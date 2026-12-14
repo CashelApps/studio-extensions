@@ -55,7 +55,15 @@ Set `official` to false. Include a warning for tools that change or delete recor
 }
 ```
 
-Reviewers check the publisher, the source diff and the actual package, including dependencies, new permissions and programs the plugin can run. When the Builders GitHub option is available, submit the approved digest from your existing listing. A directory entry alone does not grant Marketplace approval.
+Reviewers check the publisher, the source diff and the actual package, including dependencies, new permissions and programs the plugin can run.
+
+### Sending releases to Marketplace
+
+When **Automatic GitHub reviews** is available in [Builders](https://builders.cashel.io/builders/dashboard/add-ons), a listing owner or manager can open **Submit a Version** and link the public repository and exact plugin ID once. Use the same values as `repository` and `id` above. This authorises Marketplace to submit the current and future matching releases on your behalf.
+
+After a listing change merges, [Publish directory](https://github.com/CashelApps/studio-extensions/actions/workflows/publish.yml) checks the release and signs a new directory. Marketplace checks that directory every few minutes. For an eligible linked listing, it verifies the package and opens a pending review. You can follow the version in Builders without submitting the digest again. Installation through Marketplace still requires approval and a Cashel stamp.
+
+If a draft pack or pending review is already open, finish it first. Marketplace checks the current directory entry again on its next pass. Choose **Pause automatic reviews** to stop future imports. Existing reviews and live versions stay in place.
 
 To update a plugin, change its listing in a new pull request. Use a new version and release tag. Explain any new access. Keep the old release available for people using that version. Request a maintainer review before transferring ownership.
 
