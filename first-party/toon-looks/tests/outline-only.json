@@ -1,0 +1,24 @@
+{
+  "about": "An outline can be applied and taken off without any shader or material",
+  "space": "3d",
+  "start": [
+    { "edit": "create_scene", "scene": "main", "name": "Main" },
+    { "edit": "create_object", "object": "world", "name": "World", "parent": { "scene": "main" } },
+    { "edit": "set_setting", "target": { "on": "object", "object": "world", "key": "world" }, "value": { "bool": true } }
+  ],
+  "steps": [
+    {
+      "tool": "apply_look",
+      "arguments": { "preset": "custom", "ink": false, "steps": false, "extra": "none", "outline": true },
+      "expect": { "says": "outlines on", "changes": true }
+    },
+    {
+      "tool": "take_off_look",
+      "expect": { "says": "Took the toon look off", "changes": true }
+    },
+    {
+      "tool": "take_off_look",
+      "expect": { "says": "nothing to take off", "changes": false }
+    }
+  ]
+}

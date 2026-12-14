@@ -1,0 +1,702 @@
+{
+  "theme": "studio",
+  "mode": "studio",
+  "nav": "sidebar",
+  "pages": [
+    {
+      "id": "overview",
+      "title": "Overview",
+      "icon": "map",
+      "group": "Story",
+      "count": {"bind": "problem_count"},
+      "ui": [
+        {
+          "astryx": "EmptyState",
+          "when": {"key": "map_summary", "is": ""},
+          "props": {
+            "title": "Map the game's stories",
+            "icon": "map",
+            "description": "Reads every conversation, who talks and every quest, and lists anything that would stop them working. It changes nothing."
+          },
+          "slots": {
+            "actions": [
+              {
+                "astryx": "Button",
+                "run": "story_map",
+                "props": {"label": "Map the stories", "variant": "primary", "icon": "map"}
+              }
+            ]
+          }
+        },
+        {
+          "astryx": "VStack",
+          "when": {"key": "map_summary", "not": ""},
+          "props": {"gap": 4},
+          "children": [
+            {
+              "astryx": "HStack",
+              "props": {"gap": 2, "hAlign": "between", "vAlign": "center"},
+              "children": [
+                {
+                  "astryx": "StackItem",
+                  "props": {"size": "fill"},
+                  "children": [
+                    {
+                      "astryx": "Markdown",
+                      "bind": {"children": "map_summary"},
+                      "props": {"density": "compact"}
+                    }
+                  ]
+                },
+                {
+                  "astryx": "StackItem",
+                  "props": {"size": "hug"},
+                  "children": [
+                    {
+                      "astryx": "Button",
+                      "run": "story_map",
+                      "props": {"label": "Refresh", "variant": "secondary", "icon": "restart", "size": "sm"}
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "astryx": "Banner",
+              "when": {"key": "problem_count", "is": 0},
+              "props": {
+                "status": "success",
+                "title": "Nothing stops the stories or quests working",
+                "description": "The map found no issues. Play through the conversation to verify choices and quest progress."
+              }
+            },
+            {
+              "astryx": "Section",
+              "when": {"key": "problems", "not": []},
+              "props": {
+                "title": "To fix",
+                "kind": "Table",
+                "note": "Each one stops a story or quest",
+                "padding": 4
+              },
+              "children": [
+                {
+                  "astryx": "Table",
+                  "bind": {"data": "problems"},
+                  "props": {
+                    "columns": [
+                      {
+                        "key": "area",
+                        "header": "Area",
+                        "kind": "badge",
+                        "tones": {"Story": "purple", "Quest": "orange", "Screens": "blue", "Talk": "teal"},
+                        "width": 110
+                      },
+                      {"key": "what", "header": "What stops it working, and the fix"}
+                    ],
+                    "density": "compact",
+                    "dividers": "rows",
+                    "textOverflow": "wrap",
+                    "verticalAlign": "top"
+                  }
+                }
+              ]
+            },
+            {
+              "astryx": "Collapsible",
+              "props": {
+                "trigger": "Every story and node",
+                "defaultIsOpen": true,
+                "kind": "Tree",
+                "note": "Who speaks, lines, choices and jumps"
+              },
+              "children": [
+                {
+                  "astryx": "TreeList",
+                  "bind": {"items": "map_tree"},
+                  "props": {"density": "compact", "variant": "lineGuides"}
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "talk",
+      "title": "Who talks",
+      "icon": "chat",
+      "group": "Story",
+      "ui": [
+        {
+          "astryx": "Section",
+          "props": {"title": "Who talks", "kind": "Table", "note": "From the last map", "padding": 4},
+          "children": [
+            {
+              "astryx": "EmptyState",
+              "when": {"key": "map_summary", "is": ""},
+              "props": {
+                "title": "Not mapped yet",
+                "icon": "chat",
+                "isCompact": true,
+                "description": "Map the stories to list every character who talks, where they start and when."
+              },
+              "slots": {
+                "actions": [
+                  {
+                    "astryx": "Button",
+                    "run": "story_map",
+                    "props": {"label": "Map the stories", "variant": "primary", "icon": "map"}
+                  }
+                ]
+              }
+            },
+            {
+              "astryx": "Table",
+              "when": {"key": "map_summary", "not": ""},
+              "bind": {"data": "map_talks"},
+              "props": {
+                "columns": [
+                  {"key": "who", "header": "Character"},
+                  {"key": "node", "header": "Starts at", "kind": "mono"},
+                  {"key": "story", "header": "Story", "kind": "mono"},
+                  {
+                    "key": "starts",
+                    "header": "When",
+                    "kind": "badge",
+                    "tones": {"Presses Talk": "blue", "Comes near": "teal"},
+                    "width": 140
+                  }
+                ],
+                "density": "compact",
+                "dividers": "rows",
+                "textOverflow": "truncate"
+              }
+            }
+          ]
+        },
+        {
+          "astryx": "Section",
+          "props": {"title": "Make someone talk", "kind": "Controls", "padding": 4},
+          "children": [
+            {
+              "astryx": "VStack",
+              "props": {"gap": 3},
+              "children": [
+                {
+                  "astryx": "Text",
+                  "props": {"type": "supporting"},
+                  "children": "Start a character's conversation at a node of the game's stories. Their Make them talk button in the Objects tab does the same for the character it's on."
+                },
+                {
+                  "astryx": "Grid",
+                  "props": {"columns": 2, "gap": 3},
+                  "children": [
+                    {
+                      "astryx": "TextInput",
+                      "props": {
+                        "label": "Character",
+                        "placeholder": "A character's name",
+                        "size": "sm",
+                        "startIcon": "person"
+                      },
+                      "key": "talk_character",
+                      "default": ""
+                    },
+                    {
+                      "astryx": "TextInput",
+                      "props": {
+                        "label": "Starts at node",
+                        "placeholder": "Their name's node, or the only one",
+                        "size": "sm"
+                      },
+                      "key": "talk_node",
+                      "default": ""
+                    }
+                  ]
+                },
+                {
+                  "astryx": "SegmentedControl",
+                  "props": {"label": "They start talking when a player", "size": "sm"},
+                  "children": [
+                    {
+                      "astryx": "SegmentedControlItem",
+                      "props": {"value": "on_press", "label": "Presses Talk"}
+                    },
+                    {"astryx": "SegmentedControlItem", "props": {"value": "when_near", "label": "Comes near"}}
+                  ],
+                  "key": "talk_starts",
+                  "default": "on_press"
+                },
+                {
+                  "astryx": "HStack",
+                  "props": {"gap": 2},
+                  "children": [
+                    {
+                      "astryx": "Button",
+                      "run": "give_talk",
+                      "props": {"label": "Make them talk", "variant": "primary", "icon": "chat"}
+                    }
+                  ]
+                },
+                {
+                  "astryx": "Card",
+                  "when": {"key": "talk_said", "not": ""},
+                  "props": {"variant": "muted", "padding": 3, "elevation": "none"},
+                  "children": [
+                    {
+                      "astryx": "HStack",
+                      "props": {"gap": 2, "vAlign": "start"},
+                      "children": [
+                        {"astryx": "Icon", "props": {"icon": "chat", "color": "accent"}},
+                        {"astryx": "Text", "bind": {"children": "talk_said"}}
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "quests",
+      "title": "Quests",
+      "icon": "flag",
+      "group": "Story",
+      "ui": [
+        {
+          "astryx": "Section",
+          "props": {"title": "Quests", "kind": "Table", "note": "From the last map", "padding": 4},
+          "children": [
+            {
+              "astryx": "EmptyState",
+              "when": {"key": "map_summary", "is": ""},
+              "props": {
+                "title": "Not mapped yet",
+                "icon": "flag",
+                "isCompact": true,
+                "description": "Map the stories to list every quest, who gives it, its steps and what comes next."
+              },
+              "slots": {
+                "actions": [
+                  {
+                    "astryx": "Button",
+                    "run": "story_map",
+                    "props": {"label": "Map the stories", "variant": "primary", "icon": "map"}
+                  }
+                ]
+              }
+            },
+            {
+              "astryx": "Table",
+              "when": {"key": "map_summary", "not": ""},
+              "bind": {"data": "map_quests"},
+              "props": {
+                "columns": [
+                  {"key": "title", "header": "Quest"},
+                  {"key": "quest", "header": "Id", "kind": "mono"},
+                  {"key": "giver", "header": "Given by"},
+                  {"key": "steps", "header": "Steps", "align": "end", "width": 80},
+                  {"key": "next", "header": "Then", "kind": "mono"}
+                ],
+                "density": "compact",
+                "dividers": "rows",
+                "textOverflow": "truncate"
+              }
+            }
+          ]
+        },
+        {
+          "astryx": "Section",
+          "props": {"title": "Make a quest", "kind": "Controls", "padding": 4},
+          "children": [
+            {
+              "astryx": "VStack",
+              "props": {"gap": 3},
+              "children": [
+                {
+                  "astryx": "Text",
+                  "props": {"type": "supporting"},
+                  "children": "A character offers the quest when the player talks to them, and the player's progress is kept for stories, screens and scripts to read."
+                },
+                {
+                  "astryx": "Grid",
+                  "props": {"columns": 2, "gap": 3},
+                  "children": [
+                    {
+                      "astryx": "TextInput",
+                      "props": {
+                        "label": "Title",
+                        "placeholder": "Mara's Lamp",
+                        "size": "sm",
+                        "startIcon": "flag"
+                      },
+                      "key": "quest_title",
+                      "default": ""
+                    },
+                    {
+                      "astryx": "TextInput",
+                      "props": {
+                        "label": "Given by",
+                        "placeholder": "A character's name",
+                        "size": "sm",
+                        "startIcon": "person"
+                      },
+                      "key": "quest_giver",
+                      "default": ""
+                    }
+                  ]
+                },
+                {
+                  "astryx": "TextInput",
+                  "props": {
+                    "label": "What it's about",
+                    "placeholder": "The harbour lamp is out and ships can't see the rocks.",
+                    "size": "sm"
+                  },
+                  "key": "quest_says",
+                  "default": ""
+                },
+                {
+                  "astryx": "TextArea",
+                  "props": {
+                    "label": "Steps, one a line",
+                    "description": "talk, reach, collect, deliver … to, defeat, defend, survive. Add : and what the player is told.",
+                    "rows": 5,
+                    "maxLength": 4000,
+                    "placeholder": "collect oil 2: Find two cans of lamp oil\ndeliver oil 2 to keeper\ntalk mara",
+                    "size": "sm"
+                  },
+                  "key": "quest_steps",
+                  "default": ""
+                },
+                {
+                  "astryx": "Collapsible",
+                  "props": {
+                    "trigger": "Rewards, lines and what comes next",
+                    "defaultIsOpen": false,
+                    "kind": "Controls",
+                    "note": "Optional"
+                  },
+                  "children": [
+                    {
+                      "astryx": "VStack",
+                      "props": {"gap": 3},
+                      "children": [
+                        {
+                          "astryx": "TextArea",
+                          "props": {
+                            "label": "Rewards, one a line",
+                            "description": "<state>.<field> +n adds, = n sets: coins.count +10",
+                            "rows": 3,
+                            "maxLength": 1000,
+                            "placeholder": "coins.count +10",
+                            "size": "sm"
+                          },
+                          "key": "quest_rewards",
+                          "default": ""
+                        },
+                        {
+                          "astryx": "TextInput",
+                          "props": {
+                            "label": "The giver offers it saying",
+                            "placeholder": "Made from the title",
+                            "size": "sm"
+                          },
+                          "key": "quest_offer",
+                          "default": ""
+                        },
+                        {
+                          "astryx": "TextInput",
+                          "props": {
+                            "label": "The giver thanks them saying",
+                            "placeholder": "You did it. Thank you!",
+                            "size": "sm"
+                          },
+                          "key": "quest_thanks",
+                          "default": ""
+                        },
+                        {
+                          "astryx": "Grid",
+                          "props": {"columns": 2, "gap": 3},
+                          "children": [
+                            {
+                              "astryx": "TextInput",
+                              "props": {
+                                "label": "Then offers the quest",
+                                "description": "Make the last quest of a chain first, then each one before it.",
+                                "placeholder": "A quest's id",
+                                "size": "sm",
+                                "startIcon": "route"
+                              },
+                              "key": "quest_then",
+                              "default": ""
+                            },
+                            {
+                              "astryx": "TextInput",
+                              "props": {"label": "Quest id", "placeholder": "From the title", "size": "sm"},
+                              "key": "quest_id",
+                              "default": ""
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "astryx": "HStack",
+                  "props": {"gap": 2},
+                  "children": [
+                    {
+                      "astryx": "Button",
+                      "run": "make_quest",
+                      "props": {"label": "Make quest", "variant": "primary", "icon": "flag"}
+                    }
+                  ]
+                },
+                {
+                  "astryx": "Card",
+                  "when": {"key": "quest_said", "not": ""},
+                  "props": {"variant": "muted", "padding": 3, "elevation": "none"},
+                  "children": [
+                    {
+                      "astryx": "HStack",
+                      "props": {"gap": 2, "vAlign": "start"},
+                      "children": [
+                        {"astryx": "Icon", "props": {"icon": "flag", "color": "accent"}},
+                        {"astryx": "Text", "bind": {"children": "quest_said"}}
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "import",
+      "title": "Import Yarn",
+      "icon": "download",
+      "group": "Add",
+      "ui": [
+        {
+          "astryx": "Section",
+          "props": {"title": "Yarn story", "kind": "Controls", "note": "Yarn Spinner 1, 2 or 3", "padding": 4},
+          "children": [
+            {
+              "astryx": "VStack",
+              "props": {"gap": 3},
+              "children": [
+                {
+                  "astryx": "Text",
+                  "props": {"type": "supporting"},
+                  "children": "Paste a Yarn 1, 2 or 3 story, or the Yarn editor's JSON. The box holds 4,000 characters. For a longer story, use the assistant. Entering an existing story id replaces that file. Check custom commands before choosing who tells it."
+                },
+                {
+                  "astryx": "TextArea",
+                  "props": {
+                    "label": "Yarn story",
+                    "rows": 12,
+                    "maxLength": 4000,
+                    "placeholder": "title: Start\n---\nMara: The lamp went out again.\n===",
+                    "size": "sm"
+                  },
+                  "key": "yarn_text",
+                  "default": ""
+                },
+                {
+                  "astryx": "Grid",
+                  "props": {"columns": 3, "gap": 3},
+                  "children": [
+                    {
+                      "astryx": "TextInput",
+                      "props": {"label": "Story name", "placeholder": "From its first node", "size": "sm"},
+                      "key": "yarn_name",
+                      "default": ""
+                    },
+                    {
+                      "astryx": "TextInput",
+                      "props": {
+                        "label": "Who tells it",
+                        "placeholder": "A character, or none",
+                        "size": "sm",
+                        "startIcon": "person"
+                      },
+                      "key": "yarn_character",
+                      "default": ""
+                    },
+                    {
+                      "astryx": "TextInput",
+                      "props": {"label": "Starts at node", "placeholder": "Its first node", "size": "sm"},
+                      "key": "yarn_start",
+                      "default": ""
+                    }
+                  ]
+                },
+                {
+                  "astryx": "SegmentedControl",
+                  "props": {"label": "They start talking when a player", "size": "sm"},
+                  "children": [
+                    {
+                      "astryx": "SegmentedControlItem",
+                      "props": {"value": "on_press", "label": "Presses Talk"}
+                    },
+                    {"astryx": "SegmentedControlItem", "props": {"value": "when_near", "label": "Comes near"}}
+                  ],
+                  "key": "yarn_starts",
+                  "default": "on_press"
+                },
+                {
+                  "astryx": "HStack",
+                  "props": {"gap": 2},
+                  "children": [
+                    {
+                      "astryx": "Button",
+                      "run": "import_yarn",
+                      "props": {"label": "Import story", "variant": "primary", "icon": "download"}
+                    }
+                  ]
+                },
+                {
+                  "astryx": "Card",
+                  "when": {"key": "import_said", "not": ""},
+                  "props": {"variant": "muted", "padding": 3, "elevation": "none"},
+                  "children": [
+                    {
+                      "astryx": "HStack",
+                      "props": {"gap": 2, "vAlign": "start"},
+                      "children": [
+                        {"astryx": "Icon", "props": {"icon": "book", "color": "accent"}},
+                        {"astryx": "Text", "bind": {"children": "import_said"}}
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "screens",
+      "title": "Screens",
+      "icon": "screens",
+      "group": "Add",
+      "ui": [
+        {
+          "astryx": "Section",
+          "props": {
+            "title": "Talk and quest screens",
+            "kind": "Controls",
+            "note": "Goes on the game's HUD",
+            "padding": 4
+          },
+          "children": [
+            {
+              "astryx": "VStack",
+              "props": {"gap": 3},
+              "children": [
+                {
+                  "astryx": "Text",
+                  "props": {"type": "supporting"},
+                  "children": "Adds the talk box, its choices and a quest tracker to the HUD. Pick a look to start from: its colours, corners and font are a few CSS variables, so the game's own theme, or the assistant, takes them the rest of the way."
+                },
+                {
+                  "astryx": "SegmentedControl",
+                  "props": {"label": "Look", "size": "sm", "layout": "fill"},
+                  "children": [
+                    {
+                      "astryx": "SegmentedControlItem",
+                      "props": {"value": "plain", "label": "Plain", "icon": "window"}
+                    },
+                    {
+                      "astryx": "SegmentedControlItem",
+                      "props": {"value": "pixel", "label": "Pixel", "icon": "grid"}
+                    },
+                    {
+                      "astryx": "SegmentedControlItem",
+                      "props": {"value": "storybook", "label": "Storybook", "icon": "bookOpen"}
+                    },
+                    {
+                      "astryx": "SegmentedControlItem",
+                      "props": {"value": "sci_fi", "label": "Sci-fi", "icon": "spark"}
+                    },
+                    {
+                      "astryx": "SegmentedControlItem",
+                      "props": {"value": "cartoon", "label": "Cartoon", "icon": "star"}
+                    }
+                  ],
+                  "key": "screens_look",
+                  "default": "plain"
+                },
+                {
+                  "astryx": "Switch",
+                  "props": {"label": "Talk box and choices"},
+                  "key": "screens_talk",
+                  "default": true
+                },
+                {
+                  "astryx": "Switch",
+                  "props": {"label": "Quest tracker"},
+                  "key": "screens_tracker",
+                  "default": true
+                },
+                {
+                  "astryx": "HStack",
+                  "props": {"gap": 2},
+                  "children": [
+                    {
+                      "astryx": "Button",
+                      "run": "add_screens",
+                      "props": {"label": "Add screens", "variant": "primary", "icon": "screens"}
+                    }
+                  ]
+                },
+                {
+                  "astryx": "Card",
+                  "when": {"key": "screens_said", "not": ""},
+                  "props": {"variant": "muted", "padding": 3, "elevation": "none"},
+                  "children": [
+                    {
+                      "astryx": "HStack",
+                      "props": {"gap": 2, "vAlign": "start"},
+                      "children": [
+                        {"astryx": "Icon", "props": {"icon": "screens", "color": "accent"}},
+                        {"astryx": "Text", "bind": {"children": "screens_said"}}
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "help",
+      "title": "How it works",
+      "icon": "help",
+      "group": "Help",
+      "ui": [
+        {
+          "astryx": "Section",
+          "props": {"title": "How stories and quests work", "padding": 4},
+          "children": [
+            {
+              "astryx": "Markdown",
+              "props": {"density": "compact"},
+              "children": "**Stories** are Yarn Spinner 3 files in the game's `dialogue` folder. Lines are `Name: words`, choices start with `->`, and `<<if>>`, `<<set>>`, `<<jump>>` and the standard functions work as Yarn Spinner's own documentation says.\n\n**Talking:** a character starts at one node. A player near them presses Talk (E, Enter or the pad's left button) to start and to go on.\n\n**Quests** are the game's missions. Each one keeps the player's progress as `$quest_<id>_status` (0 not taken, 1 taken, 2 done, 3 failed), so any story can read it: `<<if $quest_maras_lamp_status == 2>>`.\n\n**Commands** like `<<give_item lamp>>` reach the character's scripts as events. List them in the character's commands; Import and Make them talk do that for you.\n\n**Ask the assistant** for anything bigger: \"import this .yarn file for the harbour keeper\", \"make a three-quest chain for Mara\" or \"restyle the talk box like our menus\"."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

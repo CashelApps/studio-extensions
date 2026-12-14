@@ -1,0 +1,26 @@
+{
+  "about": "A builder's own material must survive a colliding paint id through apply and removal",
+  "space": "3d",
+  "start": [
+    { "edit": "create_scene", "scene": "main", "name": "Main" },
+    { "edit": "create_object", "object": "block", "name": "Block", "parent": { "scene": "main" } },
+    { "edit": "set_setting", "target": { "on": "object", "object": "block", "key": "shape" }, "value": { "text": "box" } },
+    { "edit": "set_setting", "target": { "on": "object", "object": "block", "key": "colour" }, "value": { "colour": "#3366ccff" } },
+    { "edit": "set_material", "material": "toon_looks_paint_3366ccff", "definition": { "name": "Keep this material", "colour": "#f0d050ff", "metalness": 0.6, "roughness": 0.2 } }
+  ],
+  "steps": [
+    {
+      "tool": "take_off_look",
+      "expect": { "says": "nothing to take off", "changes": false, "game_has": "Keep this material" }
+    },
+    {
+      "tool": "apply_look",
+      "arguments": { "preset": "cartoon" },
+      "expect": { "says": "Your material is unchanged", "changes": true, "game_has": "Keep this material" }
+    },
+    {
+      "tool": "take_off_look",
+      "expect": { "says": "Took the toon look off", "changes": true, "game_has": "Keep this material" }
+    }
+  ]
+}

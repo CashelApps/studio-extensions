@@ -1,0 +1,6 @@
+{
+  "label": "Quest talk",
+  "description": "Lets a character's conversation hand out the quest it holds: a line running <<quest_start>> gives the talking player the holder's waiting quest, as its mission behaviour would. Put it on the character with the mission and dialogue behaviours, and list quest_start in the dialogue's commands.",
+  "settings": {},
+  "state": {}
+}

@@ -1,0 +1,26 @@
+{
+  "about": "Changing areas does not create an improvement and skipped checks have no score",
+  "space": "2d",
+  "steps": [
+    {
+      "tool": "check_health",
+      "arguments": { "areas": ["content"] },
+      "expect": { "says": "Needs work, 74 out of 100", "changes": false }
+    },
+    {
+      "tool": "check_health",
+      "arguments": { "areas": ["play"] },
+      "expect": { "says": "Nothing was checked", "changes": false }
+    },
+    {
+      "tool": "check_health",
+      "arguments": { "areas": ["game"] },
+      "expect": { "says": "Checked 1 area", "changes": false }
+    },
+    {
+      "tool": "check_health",
+      "arguments": { "areas": ["content"] },
+      "expect": { "says": "The same as the last matching check", "changes": false }
+    }
+  ]
+}

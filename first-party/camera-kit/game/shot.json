@@ -1,0 +1,40 @@
+{
+  "label": "Camera shot",
+  "version": 1,
+  "description": "One way of seeing the game: where the camera sits, what it follows and looks at, and how it blends in. It does nothing on its own: the camera director on the game's camera shows the live shot with the highest priority, so a game switches shots by turning them on and off or by a zone its targets walk into. In 2D only where it sits counts.",
+  "settings": {
+    "priority": {"label": "Priority", "description": "The live shot with the highest priority and boost is shown; a tie keeps the shot already showing.", "kind": {"kind": "int", "min": 0, "max": 1000}, "default": {"int": 10}},
+    "player": {"label": "Player", "description": "0 shows it to every player; 1 to 8 only to that player, who then follows their own copy of each target.", "kind": {"kind": "int", "min": 0, "max": 8}, "default": {"int": 0}},
+    "follow": {"label": "Where it sits", "description": "stay: where the shot object is. follow: at the targets plus the offset. framed: the same, but only once the targets leave the dead zone. group: back along the offset far enough to fit every target. rail: on the path through the rail objects nearest the targets.", "kind": {"kind": "choice", "options": ["stay", "follow", "framed", "group", "rail"]}, "default": {"text": "follow"}},
+    "look": {"label": "Which way it looks", "description": "targets: at the targets' middle plus the look offset. own: the way the shot object faces. mimic: the way the first target faces.", "kind": {"kind": "choice", "options": ["targets", "own", "mimic"]}, "default": {"text": "targets"}},
+    "targets": {"label": "Targets", "description": "The objects it follows and looks at, by id, with spaces between: every copy of each counts.", "kind": {"kind": "text", "max_chars": 200}, "default": {"text": ""}},
+    "offset": {"label": "Offset from the targets", "description": "Where it sits from the targets' middle, in metres: x across, y up, z towards the viewer.", "kind": {"kind": "vector3", "min": -1000, "max": 1000}, "default": {"vector3": [0, 4, 9]}},
+    "offset_turns": {"label": "Offset turns with the target", "description": "On, the offset turns with the first target, so the camera stays behind it.", "kind": {"kind": "bool"}, "default": {"bool": false}},
+    "look_offset": {"label": "Look offset", "description": "Where it looks from the targets' middle, in metres, such as a little above the feet.", "kind": {"kind": "vector3", "min": -100, "max": 100}, "default": {"vector3": [0, 1, 0]}},
+    "lag": {"label": "Follow lag, seconds", "description": "How long it takes to catch most of the way up to where it should be; 0 sticks to it.", "kind": {"kind": "number", "min": 0, "max": 10, "step": 0.01}, "default": {"number": 0.25}},
+    "turn_lag": {"label": "Turn lag, seconds", "description": "How long it takes to turn most of the way to where it should look; 0 turns at once.", "kind": {"kind": "number", "min": 0, "max": 10, "step": 0.01}, "default": {"number": 0.1}},
+    "lead": {"label": "Look ahead, seconds", "description": "Moves the targets' middle ahead by how fast they move, so the view leads a runner or a car.", "kind": {"kind": "number", "min": 0, "max": 3, "step": 0.05}, "default": {"number": 0}},
+    "dead_zone": {"label": "Dead zone, metres", "description": "For framed: how far the targets may move each way, across, up and in depth, before the camera moves.", "kind": {"kind": "vector3", "min": 0, "max": 100}, "default": {"vector3": [1.5, 1, 1.5]}},
+    "field_of_view": {"label": "Field of view, degrees", "description": "How wide it sees, top to bottom; 0 keeps the game's own.", "kind": {"kind": "number", "min": 0, "max": 120, "step": 0.5}, "default": {"number": 0}},
+    "padding": {"label": "Group padding, metres", "description": "For group: room left round the targets.", "kind": {"kind": "number", "min": 0, "max": 100, "step": 0.1}, "default": {"number": 2}},
+    "min_distance": {"label": "Nearest, metres", "description": "For group: the closest it comes to the targets' middle.", "kind": {"kind": "number", "min": 0, "max": 10000, "step": 0.1}, "default": {"number": 6}},
+    "max_distance": {"label": "Furthest, metres", "description": "For group: the furthest it goes from the targets' middle.", "kind": {"kind": "number", "min": 0, "max": 10000, "step": 0.1}, "default": {"number": 40}},
+    "rail": {"label": "Rail objects", "description": "For rail: the objects its path runs through, in order, by id with spaces between.", "kind": {"kind": "text", "max_chars": 200}, "default": {"text": ""}},
+    "limit": {"label": "Keep inside a box", "description": "On, it never leaves the box from the lowest corner to the highest, such as a level's edges.", "kind": {"kind": "bool"}, "default": {"bool": false}},
+    "limit_min": {"label": "Box lowest corner", "kind": {"kind": "vector3", "min": -100000, "max": 100000}, "default": {"vector3": [-50, -50, -50]}},
+    "limit_max": {"label": "Box highest corner", "kind": {"kind": "vector3", "min": -100000, "max": 100000}, "default": {"vector3": [50, 50, 50]}},
+    "zone": {"label": "Zone object", "description": "When set, the shot is live only while a target is inside the zone's box round this object, such as a room.", "kind": {"kind": "text", "max_chars": 64}, "default": {"text": ""}},
+    "zone_size": {"label": "Zone size, metres", "description": "The zone's box, across, up and in depth, centred on the zone object.", "kind": {"kind": "vector3", "min": 0, "max": 100000}, "default": {"vector3": [10, 6, 10]}},
+    "blend": {"label": "Blend in, seconds", "description": "How long the camera takes to move over from the shot before it; 0 cuts.", "kind": {"kind": "number", "min": 0, "max": 10, "step": 0.05}, "default": {"number": 1}},
+    "ease": {"label": "Blend ease", "description": "How the blend moves: cut, linear, ease_in, ease_out, ease_in_out or overshoot.", "kind": {"kind": "choice", "options": ["ease_in_out", "linear", "ease_in", "ease_out", "overshoot", "cut"]}, "default": {"text": "ease_in_out"}}
+  },
+  "state": {
+    "camera_shot": {
+      "label": "Camera shot",
+      "fields": {
+        "on": {"label": "On", "kind": {"kind": "bool"}, "default": {"bool": true}},
+        "boost": {"label": "Priority boost", "kind": {"kind": "int", "min": -1000, "max": 1000}, "default": {"int": 0}}
+      }
+    }
+  }
+}

@@ -1,0 +1,91 @@
+{
+  "id": "cashel.camera-kit",
+  "name": "Camera Kit",
+  "version": "1.1.1",
+  "maker": "Cashel",
+  "licence": "Proprietary",
+  "description": "Camera shots for any game, 2D or 3D: follow a player, frame a group, ride a rail, switch by room or zone, and blend smoothly between shots with eases, picked by priority. Add a shot from the popup in one click; the assistant knows how to use every one.",
+  "needs": {
+    "studio_tools": 2,
+    "sockets": 7,
+    "script_api": 166
+  },
+  "docs": "docs",
+  "skill": "skills/camera-kit",
+  "reaches": {
+    "reads_game": "Finds the game's camera, players and camera shots to set new shots up and check them.",
+    "changes_game": "Adds camera shots and the camera director to the game's objects."
+  },
+  "game_parts": [
+    {
+      "kind": "behaviour",
+      "id": "shot",
+      "about": "One way of seeing the game: where the camera sits, what it follows and looks at, its priority and how it blends in.",
+      "declaration": "game/shot.json",
+      "code": "game/shot.luau"
+    },
+    {
+      "kind": "behaviour",
+      "id": "director",
+      "about": "Goes on the game's camera and shows the live shot with the highest priority, blending between shots.",
+      "declaration": "game/director.json",
+      "code": "game/director.luau"
+    }
+  ],
+  "studio_parts": [
+    {
+      "kind": "tool",
+      "id": "add_camera_shot",
+      "code": "studio/add_shot.luau",
+      "input": "studio/add_shot.json",
+      "description": "Adds a camera shot of one kind (follow, behind, side_scroller, top_down, isometric, group, rail, room or cutscene) that follows the given targets, the chosen object or the players, and puts the camera director on the game's camera if it has none. Stops and says so until the game holds the Camera Kit's game parts (take_plugin_parts).",
+      "faces": [
+        {
+          "socket": "tab.objects.item",
+          "label": "Follow with a camera shot"
+        },
+        {
+          "socket": "palette",
+          "label": "Add a camera shot"
+        }
+      ]
+    },
+    {
+      "kind": "tool",
+      "id": "list_camera_shots",
+      "code": "studio/list_shots.luau",
+      "input": "studio/list_shots.json",
+      "description": "Lists every camera shot in the game, highest priority first, with how it sits, what it follows, its zone and whether it starts on, and which object carries the director. Changes nothing.",
+      "faces": [
+        {
+          "socket": "palette",
+          "label": "List camera shots"
+        }
+      ]
+    },
+    {
+      "kind": "tool",
+      "id": "check_cameras",
+      "code": "studio/check.luau",
+      "input": "studio/check.json",
+      "description": "Checks the game's camera shots and director and says what would keep a shot from showing as meant (no director, missing targets, ties, broken rails or zones), each with its fix. Changes nothing.",
+      "faces": [
+        {
+          "socket": "palette",
+          "label": "Check cameras"
+        },
+        {
+          "socket": "tab.objects",
+          "label": "Check cameras"
+        }
+      ]
+    },
+    {
+      "kind": "panel",
+      "id": "camera",
+      "socket": "popup",
+      "label": "Camera shots",
+      "ui": "studio/popup.json"
+    }
+  ]
+}

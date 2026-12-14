@@ -1,0 +1,66 @@
+{
+  "id": "cashel.toon-looks",
+  "name": "Toon Looks",
+  "version": "1.1.1",
+  "maker": "Cashel",
+  "licence": "Proprietary",
+  "description": "Makes any 3D game toon in one press: anime, bold cartoon, comic book, storybook, pencil sketch or soft clay, or your own mix. Light falls in flat bands with a coloured shade, ink lines trace every model, imported ones too, and the colours step into a painted palette. One Undo takes it back.",
+  "needs": { "studio_tools": 1, "sockets": 7, "script_api": 1 },
+  "docs": "docs",
+  "skill": "skills/toon-looks",
+  "reaches": {
+    "reads_game": "Reads the game's materials, scenes, world and cameras to find what a look can style.",
+    "changes_game": "Turns the game's materials and plain shapes toon, and adds its ink, colour, dot and hatching screen effects and outlines to the world and cameras.",
+    "plays_tests": "What does it cost? draws the game as it starts with and without the look, to say what the look costs a frame."
+  },
+  "game_parts": [
+    { "kind": "shader", "id": "cel", "file": "game/shaders/cel.glsl",
+      "about": "Light in flat bands with a coloured shade, a rim on the lit edge and one hard shine, worn by a material as its shader." },
+    { "kind": "shader", "id": "ink", "file": "game/shaders/ink.glsl",
+      "about": "A screen effect: ink lines where the depth jumps and where a surface folds, fading with distance." },
+    { "kind": "shader", "id": "steps", "file": "game/shaders/steps.glsl",
+      "about": "A screen effect: the whole picture's colours in flat steps of brightness, richer." },
+    { "kind": "shader", "id": "halftone", "file": "game/shaders/halftone.glsl",
+      "about": "A screen effect: comic-book dots in the shade." },
+    { "kind": "shader", "id": "hatch", "file": "game/shaders/hatch.glsl",
+      "about": "A screen effect: pencil hatching in the shade on warm paper." }
+  ],
+  "studio_parts": [
+    {
+      "kind": "tool",
+      "id": "apply_look",
+      "code": "studio/apply.luau",
+      "description": "Gives the whole 3D game a toon look as one change: one of six looks (anime, cartoon, comic, storybook, sketch, clay), or custom with its own values. Pressing it again with other values changes the look in place.",
+      "input": "studio/apply.json",
+      "faces": [
+        { "socket": "palette", "label": "Make the game toon" },
+        { "socket": "assistant.commands", "label": "toon" }
+      ]
+    },
+    {
+      "kind": "tool",
+      "id": "take_off_look",
+      "code": "studio/take_off.luau",
+      "description": "Takes the toon look off, putting the game's materials, shapes, world and cameras back as they were before it, and keeping anything changed since.",
+      "input": "studio/take_off.json",
+      "faces": [
+        { "socket": "palette", "label": "Take the toon look off" }
+      ]
+    },
+    {
+      "kind": "tool",
+      "id": "price_look",
+      "code": "studio/price.luau",
+      "description": "Draws the game as it starts with and without a toon look, changing nothing, and says what the look costs a frame.",
+      "input": "studio/price.json"
+    },
+    { "kind": "panel", "id": "looks", "socket": "popup", "label": "Toon Looks", "ui": "studio/looks.json" },
+    { "kind": "panel", "id": "preview", "socket": "popup", "label": "Preview", "stage": "studio/preview.json" }
+  ],
+  "tune": [
+    { "key": "ink", "trades": "Ink lines round every model and on its folds for a little GPU time", "try": [true, false] },
+    { "key": "steps", "trades": "Colour steps across the whole picture for a little GPU time", "try": [true, false] },
+    { "key": "extra", "trades": "Printed dots or pencil hatching in the shade for a little GPU time", "try": ["none", "halftone", "hatching"] },
+    { "key": "outline", "trades": "The engine's outlines draw every object a second time, which costs most in big, busy scenes", "try": [true, false] }
+  ]
+}

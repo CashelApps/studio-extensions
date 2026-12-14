@@ -1,0 +1,17 @@
+{
+  "type": "object",
+  "properties": {
+    "asset": {
+      "type": "string",
+      "description": "The model asset's id. Not needed when pressed on a model in Assets or Objects."
+    },
+    "keep": {
+      "type": "number",
+      "minimum": 0.02,
+      "maximum": 1,
+      "default": 0.5,
+      "description": "Target fraction of triangles to keep. A value of 0.5 targets half. A value of 1 keeps the original."
+    }
+  },
+  "additionalProperties": false
+}

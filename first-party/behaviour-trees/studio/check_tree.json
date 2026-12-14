@@ -1,0 +1,9 @@
+{
+  "type": "object",
+  "properties": {
+    "tree": { "type": "string", "description": "The tree to read, as one line or an indented outline. Omit this field to inspect an object." },
+    "from": { "type": "string", "description": "A recipe to read instead, such as guard or ranged." },
+    "object": { "type": "string", "description": "An object whose own tree (or its recipe's) to read when no tree is given." }
+  },
+  "additionalProperties": false
+}

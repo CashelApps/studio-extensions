@@ -1,0 +1,79 @@
+{
+  "description": "Enemies and characters that think: pick a ready-made brain (guard, patroller, hunter, ranged, coward, critter, turret, swarm or boss) or write a behaviour tree in one line, then see it drawn and checked. Works in every 2D and 3D game, side-on, top-down, on the ground or flying.",
+  "game_parts": [
+    {
+      "about": "The tree brain: thinks with a behaviour tree a few times a second and moves the way it decided.",
+      "code": "game/ai.luau",
+      "declaration": "game/ai.json",
+      "id": "ai",
+      "kind": "behaviour"
+    },
+    {
+      "about": "A shot a tree brain fires with shoot.",
+      "code": "game/shot.luau",
+      "declaration": "game/shot.json",
+      "id": "shot",
+      "kind": "behaviour"
+    },
+    {
+      "about": "The tree words, the reader and the runner the tree brain thinks with.",
+      "code": "game/trees.luau",
+      "id": "trees",
+      "kind": "module"
+    }
+  ],
+  "id": "cashel.behaviour-trees",
+  "licence": "Proprietary",
+  "maker": "Cashel",
+  "name": "Behaviour trees",
+  "needs": { "script_api": 1, "sockets": 7, "studio_tools": 1 },
+  "reaches": {
+    "changes_game": "Makes enemies, gives them the tree brain and sets their trees.",
+    "reads_game": "Finds the object to make an enemy of, the game's players and whether the game is 2D or 3D."
+  },
+  "docs": "docs",
+  "skill": "skills/behaviour-trees",
+  "studio_parts": [
+    {
+      "code": "studio/make_enemy.luau",
+      "description": "Makes an enemy with a ready-made brain: gives the chosen object (or a new one beside the first player) the tree brain, set for this game's world.",
+      "faces": [
+        { "label": "Make it an enemy", "socket": "tab.objects.item" },
+        { "label": "New enemy", "socket": "tab.ai" }
+      ],
+      "id": "make_enemy",
+      "input": "studio/make_enemy.json",
+      "kind": "tool"
+    },
+    {
+      "code": "studio/set_tree.luau",
+      "description": "Checks a one-line behaviour tree and, when it reads cleanly, gives it to an object's tree brain.",
+      "id": "set_tree",
+      "input": "studio/set_tree.json",
+      "kind": "tool"
+    },
+    {
+      "code": "studio/check_tree.luau",
+      "description": "Reads a one-line behaviour tree (or a recipe's, or an object's own) and draws it, with what is wrong in it and how to fix it.",
+      "faces": [ { "label": "Show its tree", "socket": "tab.objects.item" } ],
+      "id": "check_tree",
+      "input": "studio/check_tree.json",
+      "kind": "tool"
+    },
+    {
+      "code": "studio/words.luau",
+      "description": "Lists every word a behaviour tree can use, with what it takes and what it does.",
+      "id": "words",
+      "input": "studio/words.json",
+      "kind": "tool"
+    },
+    {
+      "id": "trees",
+      "kind": "panel",
+      "label": "Behaviour trees",
+      "socket": "popup",
+      "ui": "studio/trees.json"
+    }
+  ],
+  "version": "1.1.1"
+}

@@ -1,0 +1,434 @@
+{
+  "theme": "studio",
+  "mode": "studio",
+  "nav": "sidebar",
+  "pages": [
+    {
+      "id": "overview",
+      "title": "Overview",
+      "icon": "shieldCheck",
+      "group": "Health",
+      "ui": [
+        {
+          "astryx": "EmptyState",
+          "when": {"key": "detail_words", "is": ""},
+          "props": {
+            "title": "No check yet",
+            "icon": "shieldCheck",
+            "description": "Press Quick check for a look in a second or two, or Full check to also play the game, run its tests, measure its frame rate and watch its picture. Your game is never changed."
+          },
+          "slots": {
+            "actions": [
+              {
+                "astryx": "ButtonGroup",
+                "props": {"label": "Check the game"},
+                "children": [
+                  {
+                    "astryx": "Button",
+                    "run": "check_health",
+                    "args": {"depth": "quick"},
+                    "props": {
+                      "label": "Quick check",
+                      "icon": "shieldCheck",
+                      "variant": "secondary",
+                      "tooltip": "Reads the game: a second or two."
+                    }
+                  },
+                  {
+                    "astryx": "Button",
+                    "run": "check_health",
+                    "args": {"depth": "full"},
+                    "props": {
+                      "label": "Full check",
+                      "icon": "gauge",
+                      "variant": "primary",
+                      "tooltip": "Also plays the game, runs its tests, measures its frame rate and watches its picture: up to half a minute."
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "astryx": "VStack",
+          "when": {"key": "detail_words", "not": ""},
+          "props": {"gap": 4},
+          "children": [
+            {
+              "astryx": "HStack",
+              "props": {"hAlign": "between", "vAlign": "center", "gap": 3, "wrap": "wrap"},
+              "children": [
+                {
+                  "astryx": "Text",
+                  "props": {"type": "supporting", "maxLines": 2},
+                  "children": "Checks this game for what to fix first, whatever kind of game it is. It only reads and plays copies, so it never changes your game."
+                },
+                {
+                  "astryx": "ButtonGroup",
+                  "props": {"label": "Check the game"},
+                  "children": [
+                    {
+                      "astryx": "Button",
+                      "run": "check_health",
+                      "args": {"depth": "quick"},
+                      "props": {
+                        "label": "Quick check",
+                        "icon": "shieldCheck",
+                        "variant": "secondary",
+                        "tooltip": "Reads the game: a second or two."
+                      }
+                    },
+                    {
+                      "astryx": "Button",
+                      "run": "check_health",
+                      "args": {"depth": "full"},
+                      "props": {
+                        "label": "Full check",
+                        "icon": "gauge",
+                        "variant": "primary",
+                        "tooltip": "Also plays the game, runs its tests, measures its frame rate and watches its picture: up to half a minute."
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "astryx": "Card",
+              "props": {"variant": "muted", "padding": 4, "elevation": "none"},
+              "children": [
+                {
+                  "astryx": "HStack",
+                  "props": {"gap": 5, "vAlign": "center"},
+                  "children": [
+                    {
+                      "astryx": "VStack",
+                      "props": {"gap": 0, "hAlign": "center"},
+                      "children": [
+                        {
+                          "astryx": "Text",
+                          "bind": {"children": "score_words"},
+                          "props": {"type": "display-2", "weight": "bold", "hasTabularNumbers": true}
+                        },
+                        {
+                          "astryx": "Text",
+                          "props": {"type": "supporting", "textWrap": "nowrap"},
+                          "children": "out of 100"
+                        }
+                      ]
+                    },
+                    {
+                      "astryx": "VStack",
+                      "props": {"gap": 2, "width": "100%"},
+                      "children": [
+                        {
+                          "astryx": "HStack",
+                          "props": {"gap": 2, "vAlign": "center", "wrap": "wrap"},
+                          "children": [
+                            {"astryx": "Badge", "bind": {"label": "grade", "variant": "grade_variant"}},
+                            {
+                              "astryx": "Text",
+                              "bind": {"children": "found_words"},
+                              "props": {"weight": "medium"}
+                            }
+                          ]
+                        },
+                        {
+                          "astryx": "ProgressBar",
+                          "bind": {"value": "score", "variant": "score_variant"},
+                          "props": {"label": "Health score", "isLabelHidden": true, "max": 100}
+                        },
+                        {
+                          "astryx": "Text",
+                          "bind": {"children": "detail_words"},
+                          "props": {"type": "supporting", "maxLines": 3}
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "astryx": "Section",
+              "props": {"title": "Areas", "kind": "Table", "note": "Each out of 100", "padding": 4},
+              "children": [
+                {
+                  "astryx": "Table",
+                  "bind": {"data": "area_rows"},
+                  "props": {
+                    "columns": [
+                      {"key": "area", "header": "Area", "width": 130},
+                      {"key": "part", "header": "Score", "kind": "meter", "width": 170},
+                      {"key": "grade", "header": "Grade", "kind": "badge", "toneKey": "tone", "width": 130},
+                      {"key": "words", "header": "What it found"}
+                    ],
+                    "density": "compact",
+                    "dividers": "rows",
+                    "textOverflow": "wrap",
+                    "verticalAlign": "top"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fix",
+      "title": "What to fix",
+      "icon": "list",
+      "group": "Health",
+      "count": {"bind": "found_count"},
+      "ui": [
+        {
+          "astryx": "EmptyState",
+          "when": {"key": "found_words", "is": ""},
+          "props": {
+            "title": "No check yet",
+            "icon": "list",
+            "isCompact": true,
+            "description": "Check the game and what to fix shows here, worst first."
+          },
+          "slots": {
+            "actions": [
+              {
+                "astryx": "ButtonGroup",
+                "props": {"label": "Check the game"},
+                "children": [
+                  {
+                    "astryx": "Button",
+                    "run": "check_health",
+                    "args": {"depth": "quick"},
+                    "props": {
+                      "label": "Quick check",
+                      "icon": "shieldCheck",
+                      "variant": "secondary",
+                      "tooltip": "Reads the game: a second or two."
+                    }
+                  },
+                  {
+                    "astryx": "Button",
+                    "run": "check_health",
+                    "args": {"depth": "full"},
+                    "props": {
+                      "label": "Full check",
+                      "icon": "gauge",
+                      "variant": "primary",
+                      "tooltip": "Also plays the game, runs its tests, measures its frame rate and watches its picture: up to half a minute."
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "astryx": "EmptyState",
+          "when": {"key": "found_words", "is": "No score"},
+          "props": {
+            "title": "No score",
+            "icon": "list",
+            "isCompact": true,
+            "description": "No area could be checked. See Overview for the reasons, then try another area or a full check."
+          }
+        },
+        {
+          "astryx": "EmptyState",
+          "when": {"key": "found_words", "is": "Nothing to fix"},
+          "props": {
+            "title": "Nothing to fix",
+            "icon": "circleCheck",
+            "isCompact": true,
+            "description": "Every area it checked looks healthy. Check again after big changes."
+          }
+        },
+        {
+          "astryx": "Section",
+          "when": {"key": "findings", "not": []},
+          "props": {
+            "title": "Worst first",
+            "kind": "Table",
+            "note": "Fix first, then worth fixing, then tips",
+            "padding": 4
+          },
+          "children": [
+            {
+              "astryx": "Table",
+              "bind": {"data": "findings"},
+              "props": {
+                "columns": [
+                  {
+                    "key": "level",
+                    "header": "Level",
+                    "kind": "badge",
+                    "tones": {
+                      "Fix first": "error",
+                      "Worth fixing": "warning",
+                      "Tip": "info",
+                      "Note": "neutral"
+                    },
+                    "width": 130
+                  },
+                  {"key": "area", "header": "Area", "width": 110},
+                  {"key": "what", "header": "What it found"},
+                  {"key": "fix", "header": "How to fix it"}
+                ],
+                "density": "compact",
+                "dividers": "rows",
+                "textOverflow": "wrap",
+                "verticalAlign": "top"
+              }
+            }
+          ]
+        },
+        {
+          "astryx": "Text",
+          "when": {"key": "findings", "not": []},
+          "props": {"type": "supporting"},
+          "children": "Ask the assistant to fix these: it can run this check itself, worst first, and check again when it is done."
+        }
+      ]
+    },
+    {
+      "id": "history",
+      "title": "History",
+      "icon": "history",
+      "group": "Health",
+      "ui": [
+        {
+          "astryx": "EmptyState",
+          "when": {"key": "history", "is": []},
+          "props": {
+            "title": "No checks yet",
+            "icon": "history",
+            "isCompact": true,
+            "description": "Each check of this game is kept here, so you can see its score move."
+          }
+        },
+        {
+          "astryx": "Section",
+          "when": {"key": "history", "not": []},
+          "props": {"title": "Last 8 checks", "kind": "Table", "note": "Newest first", "padding": 4},
+          "children": [
+            {
+              "astryx": "Table",
+              "bind": {"data": "history"},
+              "props": {
+                "columns": [
+                  {"key": "run", "header": "Check", "kind": "mono", "align": "end", "width": 80},
+                  {
+                    "key": "depth",
+                    "header": "Kind",
+                    "kind": "badge",
+                    "tones": {"Quick": "neutral", "Full": "blue"},
+                    "width": 100
+                  },
+                  {"key": "part", "header": "Score", "kind": "meter", "width": 190},
+                  {"key": "grade", "header": "Grade", "kind": "badge", "toneKey": "tone", "width": 130},
+                  {"key": "found", "header": "Found", "align": "end"}
+                ],
+                "density": "compact",
+                "dividers": "rows"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "full",
+      "title": "Full check",
+      "icon": "gauge",
+      "group": "Settings",
+      "ui": [
+        {
+          "astryx": "Section",
+          "props": {
+            "title": "What a full check does",
+            "kind": "Controls",
+            "note": "Kept for this game",
+            "padding": 4
+          },
+          "children": [
+            {
+              "astryx": "VStack",
+              "props": {"gap": 3},
+              "children": [
+                {
+                  "astryx": "Text",
+                  "props": {"type": "supporting"},
+                  "children": "A quick check reads the game. A full check also does what each switch says; switch off what you don't need."
+                },
+                {
+                  "astryx": "Switch",
+                  "key": "include_world",
+                  "default": true,
+                  "props": {
+                    "label": "Check roads and ground",
+                    "description": "Roads that lead nowhere, ground with spikes or steps."
+                  }
+                },
+                {
+                  "astryx": "Switch",
+                  "key": "include_tests",
+                  "default": true,
+                  "props": {
+                    "label": "Run the saved tests",
+                    "description": "Proves the game still does what its tests say."
+                  }
+                },
+                {
+                  "astryx": "Switch",
+                  "key": "include_play",
+                  "default": true,
+                  "props": {
+                    "label": "Play the game for a few seconds",
+                    "description": "Catches script errors and falls as the game starts."
+                  }
+                },
+                {
+                  "astryx": "Switch",
+                  "key": "include_speed",
+                  "default": true,
+                  "props": {
+                    "label": "Measure the frame rate",
+                    "description": "Says what slows the game down, where it can draw here."
+                  }
+                },
+                {
+                  "astryx": "Switch",
+                  "key": "include_looks",
+                  "default": true,
+                  "props": {
+                    "label": "Watch the picture for glitches",
+                    "description": "Flicker, black squares and light that pops."
+                  }
+                },
+                {
+                  "astryx": "HStack",
+                  "props": {"hAlign": "end"},
+                  "children": [
+                    {
+                      "astryx": "Button",
+                      "run": "check_health",
+                      "args": {"depth": "full"},
+                      "props": {
+                        "label": "Full check",
+                        "icon": "gauge",
+                        "variant": "primary",
+                        "tooltip": "Also plays the game, runs its tests, measures its frame rate and watches its picture: up to half a minute."
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "type": "object",
+  "properties": {
+    "object": { "type": "string", "maxLength": 64, "description": "The character's object id; the Objects tab's row hands it." },
+    "talk_character": { "type": "string", "maxLength": 64, "description": "The character's object id or name, when no row handed one." },
+    "talk_node": { "type": "string", "maxLength": 64, "description": "The node of the game's stories the conversation starts at, by its title." },
+    "talk_starts": { "type": "string", "enum": ["on_press", "when_near"], "description": "on_press (a player presses Talk near them, the default) or when_near (as soon as a player comes near)." }
+  }
+}

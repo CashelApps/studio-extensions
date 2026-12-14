@@ -1,0 +1,104 @@
+{
+  "id": "cashel.river-tools",
+  "name": "River Tools",
+  "version": "1.1.1",
+  "maker": "Cashel",
+  "licence": "Proprietary",
+  "description": "Draw a river over any terrain, or let the assistant draw one, and it carves the bed, fills it with flowing water, shapes sandy or muddy shores and sets how fast it runs. A foam shader whitens fast and shallow water, a drift behaviour turns floating things to face downstream as the current carries them, and a check finds where a river would run uphill.",
+  "category": "plugin",
+  "needs": {
+    "studio_tools": 4,
+    "sockets": 7,
+    "script_api": 145
+  },
+  "docs": "docs",
+  "skill": "skills/river-tools",
+  "reaches": {
+    "reads_game": "Finds the terrain and reads the ground's height along the river, to carve it and to check it runs downhill.",
+    "changes_game": "Carves the river's bed and shores into the terrain and sets how fast its water runs and how it looks."
+  },
+  "game_parts": [
+    {
+      "kind": "shader",
+      "id": "foam",
+      "about": "The river's surface: streaks that run downstream with the water and white foam where it is fast or shallow.",
+      "file": "game/foam.glsl"
+    },
+    {
+      "kind": "behaviour",
+      "id": "drifts",
+      "about": "Turns a floating object to face downstream as the current carries it, as a log or a boat left alone on a river does.",
+      "declaration": "game/drifts.json",
+      "code": "game/drifts.luau"
+    }
+  ],
+  "studio_parts": [
+    {
+      "kind": "tool",
+      "id": "carve_river",
+      "code": "studio/carve_river.luau",
+      "input": "studio/carve_river.schema.json",
+      "description": "Carves a river into a terrain along a path from its spring to its mouth: the bed, flowing water, shaped shores of the chosen ground, and its speed and look. Give `path` as [x, z] points from the terrain's middle, or draw it on the stage. One change, one Undo.",
+      "faces": [
+        {
+          "socket": "popup",
+          "label": "Carve river"
+        },
+        {
+          "socket": "tab.objects.item",
+          "label": "Carve a river here"
+        },
+        {
+          "socket": "palette",
+          "label": "Carve a river"
+        },
+        {
+          "socket": "assistant.commands",
+          "label": "river"
+        }
+      ]
+    },
+    {
+      "kind": "tool",
+      "id": "check_river",
+      "code": "studio/check_river.luau",
+      "input": "studio/check_river.schema.json",
+      "description": "Reads the ground along a river's path and says where it would run uphill, where it is too steep for calm water and where it falls, without changing anything.",
+      "faces": [
+        {
+          "socket": "popup",
+          "label": "Check river"
+        },
+        {
+          "socket": "palette",
+          "label": "Check a river runs downhill"
+        }
+      ]
+    },
+    {
+      "kind": "panel",
+      "id": "river",
+      "socket": "popup",
+      "label": "River",
+      "ui": "studio/river.json"
+    },
+    {
+      "kind": "panel",
+      "id": "preview",
+      "socket": "popup",
+      "label": "Draw and preview",
+      "stage": "studio/preview.json"
+    }
+  ],
+  "tune": [
+    {
+      "key": "every",
+      "trades": "How often each drifting object looks at the water: 1 every tick is smoothest; 2 or 4 do half or a quarter of the script work on a river full of floating things, turning a little later.",
+      "try": [
+        1,
+        2,
+        4
+      ]
+    }
+  ]
+}

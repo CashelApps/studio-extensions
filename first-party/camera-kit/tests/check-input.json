@@ -1,0 +1,30 @@
+{
+  "about": "Invalid room sizes and incomplete rails stop before creating objects or taking parts",
+  "space": "3d",
+  "steps": [
+    {
+      "tool": "add_camera_shot",
+      "socket": "palette",
+      "arguments": { "kind": "rail", "rail": "entrance" },
+      "expect": { "stops": "two different rail object ids", "changes": false }
+    },
+    {
+      "tool": "add_camera_shot",
+      "socket": "palette",
+      "arguments": { "kind": "rail", "rail": "entrance entrance" },
+      "expect": { "stops": "two different rail object ids", "changes": false }
+    },
+    {
+      "tool": "add_camera_shot",
+      "socket": "palette",
+      "arguments": { "kind": "rail", "rail": "entrance corner entrance" },
+      "expect": { "stops": "take_plugin_parts", "changes": false }
+    },
+    {
+      "tool": "add_camera_shot",
+      "socket": "palette",
+      "arguments": { "kind": "room", "zone_size": [8, -1, 10] },
+      "expect": { "stops": "Each room size", "changes": false }
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "about": "A quick check reads a small game and changes nothing",
+  "space": "3d",
+  "start": [
+    { "edit": "create_scene", "scene": "yard", "name": "Yard" }
+  ],
+  "steps": [
+    {
+      "tool": "check_health",
+      "arguments": { "depth": "quick" },
+      "socket": "palette",
+      "expect": { "says": "out of 100", "changes": false }
+    }
+  ]
+}

@@ -1,0 +1,424 @@
+-- What River Tools' tools share: finding the terrain, reading where it
+-- sits, turning a drawn stroke into a river's path, and finding a way
+-- down when no path is given. Everything here reads the game; nothing
+-- changes it.
+
+local river = {}
+
+-- The most points a river's path holds (the Studio's sculpt_terrain
+-- takes up to 64).
+river.MOST_POINTS = 64
+
+-- The settings the person keeps on the popup's River panel, with the
+-- values a tool uses when neither they nor the caller set one.
+river.DEFAULTS = {
+	width = 6,
+	depth = 1.5,
+	banks = 15,
+	follow_valleys = true,
+	flow_speed = 1.2,
+	shore = "Sand",
+	shore_width = 4,
+	foam = true,
+}
+
+-- What each number setting may be, as the tools' input schemas say.
+river.RANGES = {
+	width = { 1, 60 },
+	depth = { 0.3, 12 },
+	banks = { 5, 70 },
+	flow_speed = { 0, 6 },
+	shore_width = { 0, 30 },
+}
+
+-- The shores a river may have painted, by their ground type.
+river.SHORES = { Sand = true, Mud = true, Ground = true, Rock = true, Grass = true, Snow = true, none = true }
+
+-- The id the plugin's foam shader has once its parts are in a game: the
+-- plugin's id and the part's, each `.` written `-` and each `-` inside a
+-- word `_`.
+river.FOAM_SHADER = "cashel-river_tools-foam"
+
+-- Whether the game has taken the foam shader from River Tools' parts.
+function river.has_foam()
+	local files = studio.list_game_files()
+	for _, file in ipairs(files.files or {}) do
+		if file.path == "shaders/" .. river.FOAM_SHADER .. ".glsl" then
+			return true
+		end
+	end
+	return false
+end
+
+-- The tool's settings: its arguments, then the panel's kept values, then
+-- the defaults.
+function river.settings(input)
+	local given = input.arguments or {}
+	local panel = {}
+	local ok, kept = pcall(studio.read_panel, { part = "river" })
+	if ok and type(kept) == "table" then
+		panel = kept.state or kept
+	end
+	local out = {}
+	for key, default in pairs(river.DEFAULTS) do
+		local value = given[key]
+		if value == nil then
+			value = panel[key]
+		end
+		if value == nil then
+			value = default
+		end
+		out[key] = value
+	end
+	-- The Studio checks only which arguments are given, so each is held
+	-- to the schema's range here, in words the caller can act on.
+	for key, range in pairs(river.RANGES) do
+		local value = out[key]
+		if type(value) ~= "number" or value ~= value or value < range[1] or value > range[2] then
+			error(string.format("`%s` is a number from %g to %g, not %s.", key, range[1], range[2], tostring(value)))
+		end
+	end
+	for _, key in ipairs({ "follow_valleys", "foam" }) do
+		if type(out[key]) ~= "boolean" then
+			error(string.format("`%s` is true or false, not %s.", key, tostring(out[key])))
+		end
+	end
+	if type(out.shore) ~= "string" or not river.SHORES[out.shore] then
+		error("`shore` is one of Sand, Mud, Ground, Rock, Grass, Snow or none, not " .. tostring(out.shore) .. ".")
+	end
+	out.mouth_width = given.mouth_width
+	if out.mouth_width == nil then
+		out.mouth_width = panel.mouth_width
+	end
+	if out.mouth_width == nil then
+		out.mouth_width = math.min(120, out.width * 2)
+	end
+	local mouth = out.mouth_width
+	if type(mouth) ~= "number" or mouth ~= mouth or mouth < 1 or mouth > 120 then
+		error("`mouth_width` is a number from 1 to 120, not " .. tostring(mouth) .. ".")
+	end
+	return out
+end
+
+local function coordinate(n)
+	return type(n) == "number" and n == n and math.abs(n) <= 3.4e38
+end
+
+-- Check caller input, drawn lines and saved paths before any sampling or
+-- editing. A click in one place cannot define a direction for the current.
+function river.check_path(path)
+	if type(path) ~= "table" or #path < 2 or #path > river.MOST_POINTS then
+		error("Give the river 2 to 64 [x, z] points from its spring to its mouth.", 0)
+	end
+	local moved = false
+	for i = 1, #path do
+		local point = path[i]
+		if type(point) ~= "table" or #point ~= 2 or not coordinate(point[1]) or not coordinate(point[2]) then
+			error("River point " .. i .. " needs two finite coordinates, [x, z] in metres.", 0)
+		end
+		moved = moved or point[1] ~= path[1][1] or point[2] ~= path[1][2]
+	end
+	if not moved then
+		error("The river's points are all in one place. Draw a line from its spring to its mouth.", 0)
+	end
+end
+
+-- Both the terrain and the line come from the same stroke. Ignore clicks
+-- and strokes from a different brush when the stage shares a pointer.
+local function last_stroke(pointer)
+	if pointer == nil then
+		return nil
+	end
+	if type(pointer) ~= "table" or (pointer.strokes ~= nil and type(pointer.strokes) ~= "table") then
+		error("Draw the river again or give its path as [x, z] points.", 0)
+	end
+	local strokes = pointer.strokes or {}
+	for i = #strokes, 1, -1 do
+		local stroke = strokes[i]
+		if type(stroke) ~= "table" then
+			error("The drawn line couldn't be read. Draw the river again.", 0)
+		end
+		local tool = stroke.tool or stroke.brush
+		if not tool or tool == "river" then
+			if type(stroke.points) == "table" and #stroke.points >= 2 then
+				return stroke
+			elseif type(stroke["local"]) == "table" and #stroke["local"] >= 2 then
+				error("Draw the river over the terrain in the live view or give its path as [x, z] points.", 0)
+			end
+		end
+	end
+	return nil
+end
+
+-- The game's 3D planes, in world metres and degrees, with any parent
+-- transforms already applied. A terrain lies flat, so only its yaw
+-- is needed for points drawn on it.
+function river.terrains()
+	local out = {}
+	local cursor
+	repeat
+		local page = studio.query_objects({
+			settings = { 'shape = "plane"' },
+			limit = 50,
+			cursor = cursor,
+		})
+		for _, object in ipairs(page.objects) do
+			table.insert(out, {
+				id = object.id,
+				x = object.position[1],
+				z = object.position[3],
+				turn = object.rotation[2],
+				half_x = math.abs(object.scale[1]) / 2,
+				half_z = math.abs(object.scale[3]) / 2,
+			})
+		end
+		if page.next and page.next == cursor then
+			error("The list of terrains stopped advancing. Try again after the game finishes loading.", 0)
+		end
+		cursor = page.next
+	until not cursor
+	return out
+end
+
+-- The terrain a tool works on: the one it is given, the object handed to
+-- it or drawn on when that is a terrain, or the game's only terrain.
+-- Raises plain words when there is none or more than one to choose from.
+function river.terrain(input)
+	local all = river.terrains()
+	local by_id = {}
+	local ids = {}
+	for _, terrain in ipairs(all) do
+		by_id[terrain.id] = terrain
+		table.insert(ids, terrain.id)
+	end
+	local args = input.arguments or {}
+	local given = args.terrain
+	local stroke = args.path == nil and last_stroke(args.pointer)
+	if stroke and stroke.object and (not by_id[stroke.object] or (given and given ~= stroke.object)) then
+		error("The last line is on a different object. Choose the terrain and draw the river on it again.", 0)
+	end
+	if given ~= nil then
+		if type(given) ~= "string" then
+			error("Give the terrain's object id as text.", 0)
+		end
+		if by_id[given] then
+			return by_id[given]
+		end
+		error("`" .. given .. "` isn't a terrain: give a 3D plane object's id, or leave `terrain` out to use the game's only terrain.")
+	end
+	if stroke and stroke.object then
+		return by_id[stroke.object]
+	end
+	local handed = input.handed or {}
+	if handed.object and by_id[handed.object] then
+		return by_id[handed.object]
+	end
+	if #all == 1 then
+		return all[1]
+	end
+	if #all == 0 then
+		error("This game has no terrain to carve a river into: add one first (a 3D plane object), then draw the river over it.")
+	end
+	error("This game has " .. #all .. " terrains (" .. table.concat(ids, ", ") .. "): choose the one the river runs over, or give its id as `terrain`.")
+end
+
+local function far(a, b, gap)
+	local dx, dz = a[1] - b[1], a[2] - b[2]
+	return dx * dx + dz * dz >= gap * gap
+end
+
+-- Where a point in the world (x, z) lies on `terrain`, in metres from its
+-- middle along its own sides: the offset from its middle turned back by
+-- its turn, as the engine reads ground under a world point.
+function river.on_terrain(terrain, x, z)
+	local dx, dz = x - terrain.x, z - terrain.z
+	if terrain.turn == 0 then
+		return { dx, dz }
+	end
+	local a = math.rad(terrain.turn)
+	local c, s = math.cos(a), math.sin(a)
+	return { c * dx - s * dz, s * dx + c * dz }
+end
+
+-- The path the person drew on the preview: the last stroke of its river
+-- brush, in metres from the terrain's middle, its points kept `gap`
+-- metres apart and at most 64. Nil when nothing was drawn; a stroke with
+-- only the model's own points, which the quick model view gives, raises
+-- plain words, since a terrain is drawn on in the live view.
+function river.drawn(pointer, terrain, gap)
+	local stroke = last_stroke(pointer)
+	if not stroke then
+		return nil
+	end
+	local points = {}
+	for _, at in ipairs(stroke.points) do
+		if type(at) ~= "table" or not coordinate(at[1]) or not coordinate(at[3]) then
+			error("The line needs points on the ground. Draw the river again in the live view.", 0)
+		end
+		local point = river.on_terrain(terrain, at[1], at[3])
+		if #points == 0 or far(points[#points], point, gap) then
+			table.insert(points, point)
+		end
+	end
+	local last = stroke.points[#stroke.points]
+	local final = river.on_terrain(terrain, last[1], last[3])
+	if #points < 2 or far(points[#points], final, 0.01) then
+		table.insert(points, final)
+	end
+	-- Keep evenly spread points when there are too many.
+	if #points > river.MOST_POINTS then
+		local thinned = {}
+		for i = 1, river.MOST_POINTS do
+			local at = 1 + math.floor((i - 1) * (#points - 1) / (river.MOST_POINTS - 1) + 0.5)
+			table.insert(thinned, points[at])
+		end
+		points = thinned
+	end
+	if #points < 2 then
+		return nil
+	end
+	return points
+end
+
+-- The ground's height at each of `points`, from check_terrain.
+function river.heights(terrain, points)
+	local out = {}
+	for first = 1, #points, 64 do
+		local some = {}
+		for i = first, math.min(first + 63, #points) do
+			table.insert(some, points[i])
+		end
+		local checked = studio.check_terrain({ terrain = terrain.id, points = some, heights_only = true })
+		-- Each is `{at = {x, z}, height = metres}`, with no height off the
+		-- terrain, which stays nil here rather than reading as 0 m.
+		for i, height in ipairs(checked.heights or {}) do
+			out[first + i - 1] = height.height
+		end
+	end
+	return out
+end
+
+-- A way down when no path is given: from the terrain's highest ground,
+-- away from its edges, to the lowest point on its edge, winding through
+-- the low ground between them. The ground is read in one grid of lanes
+-- across the straight line, and the path is the one through the lowest
+-- ground that moves at most one lane a step, found by a running best
+-- (dynamic programming), so it bends the way water would.
+function river.way_down(terrain)
+	local spring_ring, edge_ring = {}, {}
+	local steps = 6
+	for i = 0, steps do
+		for j = 0, steps do
+			local u, v = i / steps * 2 - 1, j / steps * 2 - 1
+			local point = { u * terrain.half_x * 0.92, v * terrain.half_z * 0.92 }
+			if i == 0 or j == 0 or i == steps or j == steps then
+				table.insert(edge_ring, point)
+			elseif math.abs(u) <= 0.7 and math.abs(v) <= 0.7 then
+				table.insert(spring_ring, point)
+			end
+		end
+	end
+	local inner = river.heights(terrain, spring_ring)
+	local edge = river.heights(terrain, edge_ring)
+	local spring, high = spring_ring[1], -math.huge
+	for i = 1, #spring_ring do
+		local height = inner[i]
+		if height and height > high then
+			spring, high = spring_ring[i], height
+		end
+	end
+	local mouth, low = edge_ring[1], math.huge
+	for i = 1, #edge_ring do
+		local height = edge[i]
+		if height and height < low then
+			mouth, low = edge_ring[i], height
+		end
+	end
+	if high == -math.huge or low == math.huge then
+		error("The terrain's ground couldn't be read to find a way down: give the river's `path`.")
+	end
+	return river.wind(terrain, spring, mouth), high, low
+end
+
+-- The path from `spring` to `mouth` through the lowest ground between
+-- them, in lanes across the straight line between them.
+function river.wind(terrain, spring, mouth)
+	local STEPS, LANES = 14, 7
+	local dx, dz = mouth[1] - spring[1], mouth[2] - spring[2]
+	local length = math.sqrt(dx * dx + dz * dz)
+	if length < 1 then
+		return { spring, mouth }
+	end
+	-- Across the line, lanes six tenths of a step apart each way.
+	local ax, az = -dz / length, dx / length
+	local gap = length / STEPS * 0.6
+	local middle = (LANES + 1) / 2
+	local grid = {}
+	for k = 1, STEPS - 1 do
+		local t = k / STEPS
+		for lane = 1, LANES do
+			local off = (lane - middle) * gap
+			local x = spring[1] + dx * t + ax * off
+			local z = spring[2] + dz * t + az * off
+			x = math.max(-terrain.half_x * 0.95, math.min(terrain.half_x * 0.95, x))
+			z = math.max(-terrain.half_z * 0.95, math.min(terrain.half_z * 0.95, z))
+			table.insert(grid, { x, z })
+		end
+	end
+	local heights = river.heights(terrain, grid)
+	local function at(k, lane)
+		return (k - 1) * LANES + lane
+	end
+	-- best[k][lane]: the lowest sum of heights reaching that lane at step
+	-- k, starting from the spring's middle lane; a lane away from the
+	-- middle costs a little, so flat ground keeps the line.
+	local best, from = {}, {}
+	for k = 1, STEPS - 1 do
+		best[k], from[k] = {}, {}
+		for lane = 1, LANES do
+			-- Ground that couldn't be read is never chosen over ground
+			-- that could.
+			local own = (heights[at(k, lane)] or 1e9) + math.abs(lane - middle) * 0.05
+			local pick, value = nil, math.huge
+			if k == 1 then
+				if math.abs(lane - middle) <= 1 then
+					pick, value = middle, 0
+				end
+			else
+				for before = math.max(1, lane - 1), math.min(LANES, lane + 1) do
+					if best[k - 1][before] < value then
+						pick, value = before, best[k - 1][before]
+					end
+				end
+			end
+			best[k][lane] = value + own
+			from[k][lane] = pick
+		end
+	end
+	-- End next to the mouth's middle lane.
+	local last, value = middle, math.huge
+	for lane = math.max(1, middle - 1), math.min(LANES, middle + 1) do
+		if best[STEPS - 1][lane] < value then
+			last, value = lane, best[STEPS - 1][lane]
+		end
+	end
+	local lanes = {}
+	local lane = last
+	for k = STEPS - 1, 1, -1 do
+		lanes[k] = lane
+		lane = from[k][lane] or middle
+	end
+	local path = { spring }
+	for k = 1, STEPS - 1 do
+		table.insert(path, grid[at(k, lanes[k])])
+	end
+	table.insert(path, mouth)
+	return path
+end
+
+-- Where `points` come from, for the tool's words.
+function river.place(point)
+	return string.format("(%.0f, %.0f)", point[1], point[2])
+end
+
+return river

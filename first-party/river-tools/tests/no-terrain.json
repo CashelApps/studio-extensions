@@ -1,0 +1,17 @@
+{
+  "about": "A game with no ground to carve into says so and changes nothing",
+  "space": "3d",
+  "steps": [
+    {
+      "tool": "carve_river",
+      "socket": "palette",
+      "arguments": { "path": [[-40, 0], [40, 0]] },
+      "expect": { "stops": "no terrain" }
+    },
+    {
+      "tool": "check_river",
+      "socket": "palette",
+      "expect": { "stops": "no terrain" }
+    }
+  ]
+}

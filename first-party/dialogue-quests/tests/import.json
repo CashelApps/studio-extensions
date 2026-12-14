@@ -1,0 +1,136 @@
+{
+  "about": "Importing a Yarn story and making characters talk",
+  "start": [
+    {
+      "edit": "create_scene",
+      "scene": "main",
+      "name": "Main"
+    },
+    {
+      "edit": "create_object",
+      "object": "hero",
+      "name": "Hero",
+      "parent": {
+        "scene": "main"
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "hero",
+        "key": "player"
+      },
+      "value": 1
+    },
+    {
+      "edit": "create_object",
+      "object": "mara",
+      "name": "Mara",
+      "parent": {
+        "scene": "main"
+      }
+    },
+    {
+      "edit": "create_object",
+      "object": "keeper",
+      "name": "Lighthouse Keeper",
+      "parent": {
+        "scene": "main"
+      }
+    }
+  ],
+  "steps": [
+    {
+      "tool": "story_map",
+      "expect": {
+        "changes": false
+      }
+    },
+    {
+      "tool": "import_yarn",
+      "arguments": {
+        "yarn_text": "title: Harbour\ntags: start\n---\nMara: The lamp went out again.\n<<if $asked>>\nMara: You asked me already.\n<<else if $asked == false>>\nMara: Will you help?\n<<endif>>\n<<set $asked to true>>\n<<PlaySound bell>>\n[[Ask about the keeper|Keeper Talk]]\n[[Leave]]\n===\ntitle: Keeper Talk\n---\nMara: The keeper lives up the hill.\n===\ntitle: Leave\n---\nMara: Safe travels.\n===\n",
+        "yarn_name": "harbour",
+        "yarn_character": "Mara"
+      },
+      "expect": {
+        "says": "Imported the story harbour",
+        "changes": true,
+        "game_has": "Keeper_Talk"
+      }
+    },
+    {
+      "tool": "import_yarn",
+      "arguments": {
+        "yarn_text": "just some words"
+      },
+      "expect": {
+        "stops": "node"
+      }
+    },
+    {
+      "tool": "import_yarn",
+      "arguments": {
+        "yarn_text": ""
+      },
+      "expect": {
+        "stops": "Paste a Yarn story"
+      }
+    },
+    {
+      "tool": "give_talk",
+      "arguments": {
+        "talk_node": "Keeper_Talk"
+      },
+      "handed": {
+        "object": "keeper"
+      },
+      "socket": "tab.objects.item",
+      "expect": {
+        "says": "Lighthouse Keeper starts talking at Keeper_Talk",
+        "changes": true
+      }
+    },
+    {
+      "tool": "give_talk",
+      "arguments": {
+        "talk_character": "nobody",
+        "talk_node": "Leave"
+      },
+      "expect": {
+        "stops": "no object called nobody"
+      }
+    },
+    {
+      "tool": "story_map",
+      "expect": {
+        "says": "3 nodes",
+        "changes": false
+      }
+    },
+    {
+      "tool": "import_yarn",
+      "arguments": {
+        "yarn_text": "title: Twice\n---\nMara: One. // a writer's note\n<<jump {$where}>>\n===\ntitle: Twice\n---\nMara: Two.\n===\n",
+        "yarn_name": "twice",
+        "yarn_character": "Mara"
+      },
+      "expect": {
+        "says": "renamed another node called Twice",
+        "changes": true
+      }
+    },
+    {
+      "tool": "import_yarn",
+      "arguments": {
+        "yarn_text": "title: Dice\n---\nMara: You rolled {dice(6)}.\n===\n",
+        "yarn_name": "dice"
+      },
+      "expect": {
+        "says": "won't play",
+        "changes": true
+      }
+    }
+  ]
+}
