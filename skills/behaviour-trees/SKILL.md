@@ -41,12 +41,20 @@ a body and health. An existing one keeps its own setup. Positive speed
 sets run speed to 1.5 times walking speed, capped at 100. A zero value
 for speed, sight or damage keeps the character's own value.
 
-Choose `critter` for a harmless animal, `guard` for returning to a post,
-`patroller` for a route, `hunter` for a roaming character that alerts
-others or `coward` for retreating when hurt. The other recipes are
-`ranged`, `turret`, `swarm` and `boss`. Read the preview to see their
-specific conditions. A recipe's explicit distances take precedence
-over general settings.
+| Recipe | Behaviour |
+| --- | --- |
+| guard | Stands at its post. Attacks a player it sees, searches where it lost them, checks noises, then goes back. |
+| patroller | Walks round its post. Attacks on sight, searches, checks noises, then carries on. |
+| hunter | Roams. Calls the others when it sees a player, then hunts them down. |
+| ranged | Keeps its distance and shoots its `shot` object at players it sees. |
+| coward | Fights, but runs once it is down to half its health. |
+| critter | Harmless: runs from players it sees. |
+| turret | Never moves: turns to a player it sees and shoots. |
+| swarm | Rushes any player nearby, seen or not, in a crowd. |
+| boss | Fights in two phases: hits in combos, then chases and shoots once hurt. |
+
+Read the preview to see the conditions. A recipe’s explicit distances take
+precedence over general settings.
 
 ## Check and give a custom tree
 
