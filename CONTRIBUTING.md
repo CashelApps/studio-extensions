@@ -61,6 +61,8 @@ To update a plugin, change its listing in a new pull request. Use a new version 
 
 ## Skills
 
+For a skill bundled with a Cashel plugin, edit its original under `first-party/<plugin>/skills/<plugin>/SKILL.md` and run `python scripts/first_party.py --sync`. Commit both copies. The validation check catches differences so people using the directory get the same instructions as people installing the plugin.
+
 Add one UTF-8 file at `skills/<id>/SKILL.md`, up to 64 KiB. Use a name up to 64 characters with the same spelling rules as connectors. Include a one-line description and plain instructions. [Playtest notes](skills/playtest-notes/SKILL.md) shows the format.
 
 ```markdown

@@ -1,0 +1,133 @@
+"""Check Cashel's editable plugin sources and generate directory skill copies."""
+import argparse
+import hashlib
+import json
+from pathlib import Path
+import re
+import stat
+from zipfile import ZipFile
+
+from catalog import MAX_BYTES, ROOT, data, name, require, skill, unique
+from releases import inspect_pack
+
+EXTENSIONS = {".json", ".txt", ".md", ".lua", ".luau", ".py", ".glsl"}
+EXPECTED = {"aseprite-bridge", "behaviour-trees", "blender-bridge", "camera-kit",
+            "dialogue-quests", "project-health", "river-tools", "toon-looks"}
+# Changes to existing notices need explicit review, including the MIT component.
+NOTICES = {
+    "aseprite-bridge": "4bc142e0e9777733ff44e441d7f1b43b85647b241c174a0554ca6ab7320df65c",
+    "behaviour-trees": "0ae514493f2f4cd4ebc9f8f181a29bac1972237884bff0646e56d7006e908f4a",
+    "blender-bridge": "8e64b4d7808736c74fd3e3894c89eaeeb0ca017958f54f92410460a09ba8feb1",
+    "camera-kit": "5b613e4b352e821abf375e29eb3cfd831926c7bb7ae20884e74c853a4dad9a3c",
+    "dialogue-quests": "8417e0959722cbe1badb1e5d22372139ff3dbb6c6d4674a48307513ef38c41ff",
+}
+
+
+def linked(path):
+    try:
+        info = path.lstat()
+    except FileNotFoundError:
+        return False
+    return stat.S_ISLNK(info.st_mode) or bool(
+        getattr(info, "st_file_attributes", 0) & stat.FILE_ATTRIBUTE_REPARSE_POINT)
+
+
+def regular(path):
+    require(not linked(path) and path.is_file() and path.stat().st_size <= 1024 * 1024,
+            f"expected a source file of at most 1 MiB: {path}")
+    raw = path.read_bytes()
+    text = raw.decode("utf-8")
+    require(not text.startswith("\ufeff") and not re.search(
+            r"[\x00-\x08\x0b-\x1f\u202a-\u202e\u2066-\u2069]", text),
+            f"use plain UTF-8 with LF endings: {path}")
+    return text
+
+
+def inspect_source(folder):
+    slug = folder.name
+    name(slug, 64)
+    require(not linked(folder) and folder.is_dir(), f"expected a plugin folder: {slug}")
+    paths = set()
+    for path in folder.rglob("*"):
+        rel = path.relative_to(folder).as_posix().casefold()
+        require(not linked(path) and not path.name.startswith(".") and rel not in paths,
+                f"unsafe, hidden or duplicate path: {path}")
+        paths.add(rel)
+        if path.is_dir():
+            continue
+        require(path.suffix in EXTENSIONS and path.name.casefold() not in
+                {"seal.json", "cashel-plugin-files.json"}, f"unexpected source file: {path}")
+        text = regular(path)
+        if path.suffix == ".json":
+            json.loads(text, object_pairs_hook=unique)
+    manifest = data(folder / "cashel-plugin.json")
+    licence = ("Proprietary, with its Blender scripts under the MIT licence"
+               if slug == "blender-bridge" else "Proprietary")
+    if slug in NOTICES:
+        notice = folder / f"NOTICE-cashel.{slug}.txt"
+        require(notice.is_file() and hashlib.sha256(notice.read_bytes()).hexdigest() == NOTICES[slug],
+                f"review the missing or changed notice for {slug}")
+    require(manifest.get("id") == "cashel." + slug and manifest.get("maker") == "Cashel"
+            and manifest.get("category", "plugin") == "plugin" and manifest.get("licence") == licence,
+            f"unexpected maker, licence or identity in {slug}")
+    require(manifest.get("skill") == f"skills/{slug}" and manifest.get("docs") == "docs",
+            f"unexpected skill or docs in {slug}")
+    version = manifest["version"]
+    require(re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", version)
+            and f"## {version}" in regular(folder / "docs" / "changes.md").splitlines(),
+            f"document the release version in {slug}")
+    regular(folder / "docs" / "index.md")
+    source = folder / "skills" / slug / "SKILL.md"
+    body = regular(source)
+    skill(slug, body)
+    return body
+
+
+def check(root=ROOT, sync=False):
+    base = root / "first-party"
+    skills = root / "skills"
+    require(all(p.is_dir() and not linked(p) for p in (root, base, skills)), "expected source directories")
+    require({p.name for p in base.iterdir() if p.name != "README.md"} == EXPECTED,
+            "update the reviewed set when adding or retiring a first-party plugin")
+    checked = {slug:inspect_source(base / slug).encode() for slug in sorted(EXPECTED)}
+    for slug, body in checked.items():
+        dest = skills / slug / "SKILL.md"
+        require(not linked(dest.parent) and not linked(dest), f"refusing a link at {dest}")
+        if sync:
+            dest.parent.mkdir(exist_ok=True)
+            # Replace by rename so a previous hard link cannot redirect the write.
+            temp = dest.with_name(".SKILL.md.new")
+            with temp.open("xb") as file:
+                file.write(body)
+            temp.replace(dest)
+        require(dest.is_file() and dest.read_bytes() == body,
+                f"{slug} skill differs from the plugin, run python scripts/first_party.py --sync")
+    return len(checked)
+
+
+def compare_pack(slug, path, root=ROOT):
+    """Compare a locally built package with this checkout, without running it."""
+    require(slug in EXPECTED and not linked(path) and path.is_file()
+            and path.stat().st_size <= MAX_BYTES, "expected a local first-party package")
+    folder = root / "first-party" / slug
+    inspect_source(folder)
+    inspect_pack(path, data(folder / "cashel-plugin.json"))
+    sources = {p.relative_to(folder).as_posix(): p for p in folder.rglob("*") if p.is_file()}
+    generated = {"NOTICE", "cashel-plugin-files.json", "docs/REFERENCE.md"}
+    with ZipFile(path) as pack:
+        require(set(pack.namelist()) == set(sources) | generated, f"unexpected package contents for {slug}")
+        for key, file in sources.items():
+            require(pack.read(key) == file.read_bytes(), f"package differs from source at {slug}/{key}")
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    actions = parser.add_mutually_exclusive_group()
+    actions.add_argument("--sync", action="store_true", help="refresh only the eight mirrored SKILL.md files")
+    actions.add_argument("--compare", nargs=2, metavar=("SLUG", "PACKAGE"), help="compare a local build with its source")
+    args = parser.parse_args()
+    print(f"{check(sync=args.sync)} first-party plugins checked")
+    if args.compare:
+        slug, package = args.compare
+        compare_pack(slug, Path(package))
+        print(f"{slug} package matches source. Review the generated notice and reference separately.")

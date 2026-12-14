@@ -1,0 +1,144 @@
+{
+  "about": "A chain of two quests, with fetching, handing over, beating and a reward",
+  "start": [
+    {
+      "edit": "create_scene",
+      "scene": "main",
+      "name": "Main"
+    },
+    {
+      "edit": "create_object",
+      "object": "hero",
+      "name": "Hero",
+      "parent": {
+        "scene": "main"
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "hero",
+        "key": "player"
+      },
+      "value": 1
+    },
+    {
+      "edit": "declare_state",
+      "component": "coins",
+      "declaration": {
+        "label": "Coins",
+        "fields": {
+          "count": {
+            "label": "Count",
+            "kind": {
+              "kind": "int",
+              "min": 0,
+              "max": 9999
+            },
+            "default": {
+              "int": 0
+            }
+          }
+        }
+      }
+    },
+    {
+      "edit": "attach_state",
+      "object": "hero",
+      "component": "coins"
+    },
+    {
+      "edit": "create_object",
+      "object": "finn",
+      "name": "Finn",
+      "parent": {
+        "scene": "main"
+      }
+    },
+    {
+      "edit": "create_object",
+      "object": "shell",
+      "name": "Shell",
+      "parent": {
+        "scene": "main"
+      }
+    },
+    {
+      "edit": "create_object",
+      "object": "crab",
+      "name": "Big Crab",
+      "parent": {
+        "scene": "main"
+      }
+    },
+    {
+      "edit": "create_object",
+      "object": "chest",
+      "name": "Chest",
+      "parent": {
+        "scene": "main"
+      }
+    }
+  ],
+  "steps": [
+    {
+      "tool": "make_quest",
+      "arguments": {
+        "quest_title": "The Big Crab",
+        "quest_giver": "Finn",
+        "quest_steps": "defeat crab: Beat the big crab",
+        "quest_rewards": "coins.count +25"
+      },
+      "expect": {
+        "says": "Made the quest The Big Crab (the_big_crab)",
+        "changes": true,
+        "game_has": "the_big_crab"
+      }
+    },
+    {
+      "tool": "make_quest",
+      "arguments": {
+        "quest_title": "Shell Hunt",
+        "quest_giver": "Finn",
+        "quest_steps": "collect shell: Find the shell\ndeliver shell to chest: Put it in the chest",
+        "quest_then": "the_big_crab"
+      },
+      "expect": {
+        "says": "offers the_big_crab",
+        "changes": true
+      }
+    },
+    {
+      "tool": "make_quest",
+      "arguments": {
+        "quest_title": "Rich",
+        "quest_giver": "Shell",
+        "quest_steps": "talk finn",
+        "quest_rewards": "gems.count +1"
+      },
+      "expect": {
+        "stops": "no shared state called gems"
+      }
+    },
+    {
+      "tool": "make_quest",
+      "arguments": {
+        "quest_title": "Lost",
+        "quest_giver": "Shell",
+        "quest_steps": "talk finn",
+        "quest_then": "nowhere"
+      },
+      "expect": {
+        "stops": "nowhere"
+      }
+    },
+    {
+      "tool": "story_map",
+      "expect": {
+        "says": "2 quests. 2 things need fixing: no screen",
+        "changes": false
+      }
+    }
+  ]
+}

@@ -1,0 +1,336 @@
+{
+  "theme": "studio",
+  "mode": "studio",
+  "nav": "sidebar",
+  "pages": [
+    {
+      "id": "draw",
+      "title": "Draw a river",
+      "icon": "waves",
+      "group": "River",
+      "ui": [
+        {
+          "split": "draw_and_settings",
+          "panels": [
+            {
+              "label": "Draw",
+              "min": 300,
+              "start": 560,
+              "ui": [
+                {
+                  "astryx": "Section",
+                  "props": {
+                    "title": "Draw the river",
+                    "kind": "Stage",
+                    "note": "Spring to mouth",
+                    "padding": 4
+                  },
+                  "children": [
+                    {
+                      "astryx": "Text",
+                      "props": {"type": "supporting"},
+                      "children": "Pick the terrain, then drag a line over the ground from where the river rises to where it ends. The preview shows the river beside the land as it is; press Make it to keep it."
+                    },
+                    {"stage": "preview", "height": 420}
+                  ]
+                }
+              ]
+            },
+            {
+              "label": "Settings",
+              "min": 260,
+              "start": 380,
+              "ui": [
+                {
+                  "astryx": "VStack",
+                  "props": {"gap": 3},
+                  "children": [
+                    {
+                      "astryx": "Section",
+                      "props": {
+                        "title": "Shape",
+                        "kind": "Controls",
+                        "note": "Width, depth and banks",
+                        "padding": 4
+                      },
+                      "children": [
+                        {
+                          "astryx": "VStack",
+                          "props": {"gap": 2},
+                          "children": [
+                            {
+                              "astryx": "Slider",
+                              "key": "width",
+                              "default": 6,
+                              "props": {
+                                "label": "Width at the spring",
+                                "description": "Metres",
+                                "min": 1,
+                                "max": 60,
+                                "step": 0.5,
+                                "valueDisplay": "text"
+                              }
+                            },
+                            {
+                              "astryx": "Slider",
+                              "key": "mouth_width",
+                              "default": 12,
+                              "props": {
+                                "label": "Width at the mouth",
+                                "description": "Metres: rivers widen as they go",
+                                "min": 1,
+                                "max": 120,
+                                "step": 0.5,
+                                "valueDisplay": "text"
+                              }
+                            },
+                            {
+                              "astryx": "Slider",
+                              "key": "depth",
+                              "default": 1.5,
+                              "props": {
+                                "label": "Depth",
+                                "description": "Metres of water in the middle",
+                                "min": 0.3,
+                                "max": 12,
+                                "step": 0.1,
+                                "valueDisplay": "text"
+                              }
+                            },
+                            {
+                              "astryx": "Slider",
+                              "key": "banks",
+                              "default": 15,
+                              "props": {
+                                "label": "Bank slope",
+                                "description": "Degrees: low for gentle banks, high for a gorge",
+                                "min": 5,
+                                "max": 70,
+                                "step": 1,
+                                "valueDisplay": "text"
+                              }
+                            },
+                            {
+                              "astryx": "Switch",
+                              "key": "follow_valleys",
+                              "default": true,
+                              "props": {
+                                "label": "Wind through low ground",
+                                "description": "Lets the water find its own way between your points"
+                              }
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "astryx": "Section",
+                      "props": {
+                        "title": "Water and shore",
+                        "kind": "Controls",
+                        "note": "Flow, shore and foam",
+                        "padding": 4
+                      },
+                      "children": [
+                        {
+                          "astryx": "VStack",
+                          "props": {"gap": 2},
+                          "children": [
+                            {
+                              "astryx": "Slider",
+                              "key": "flow_speed",
+                              "default": 1.2,
+                              "props": {
+                                "label": "Flow speed",
+                                "description": "Metres a second: about 0.5 for a slow river, 3 for rapids",
+                                "min": 0,
+                                "max": 6,
+                                "step": 0.1,
+                                "valueDisplay": "text"
+                              }
+                            },
+                            {
+                              "astryx": "Selector",
+                              "key": "shore",
+                              "default": "Sand",
+                              "props": {
+                                "label": "Shore",
+                                "options": [
+                                  {"value": "Sand", "label": "Sand"},
+                                  {"value": "Mud", "label": "Mud"},
+                                  {"value": "Ground", "label": "Earth"},
+                                  {"value": "Rock", "label": "Stones"},
+                                  {"value": "Grass", "label": "Grass to the edge"},
+                                  {"value": "Snow", "label": "Snow"},
+                                  {"value": "none", "label": "Leave the ground as it is"}
+                                ]
+                              }
+                            },
+                            {
+                              "astryx": "Slider",
+                              "key": "shore_width",
+                              "default": 4,
+                              "props": {
+                                "label": "Shore width",
+                                "description": "Metres of shore past the water",
+                                "min": 0,
+                                "max": 30,
+                                "step": 0.5,
+                                "valueDisplay": "text"
+                              }
+                            },
+                            {
+                              "astryx": "Switch",
+                              "key": "foam",
+                              "default": true,
+                              "props": {
+                                "label": "Foam and streaks",
+                                "description": "The plugin's water shader: white water where it runs fast or shallow"
+                              }
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "astryx": "Text",
+                      "props": {"type": "supporting"},
+                      "children": "Carve from the hills finds a way down on its own, with no line to draw."
+                    },
+                    {
+                      "astryx": "HStack",
+                      "props": {"gap": 2, "wrap": "wrap"},
+                      "children": [
+                        {
+                          "astryx": "Button",
+                          "run": "carve_river",
+                          "props": {"label": "Carve from the hills", "variant": "primary", "icon": "waves"}
+                        },
+                        {
+                          "astryx": "Button",
+                          "run": "check_river",
+                          "props": {
+                            "label": "Check it runs downhill",
+                            "variant": "secondary",
+                            "icon": "check"
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "astryx": "VStack",
+                      "when": {"key": "check_rows", "not": []},
+                      "props": {"gap": 2},
+                      "children": [
+                        {
+                          "astryx": "Banner",
+                          "bind": {
+                            "status": "check_status",
+                            "title": "check_title",
+                            "description": "check_more"
+                          }
+                        },
+                        {
+                          "astryx": "Button",
+                          "open": {"page": "check", "chosen": "spring"},
+                          "props": {"label": "See where", "variant": "secondary", "icon": "map", "size": "sm"}
+                        }
+                      ]
+                    },
+                    {
+                      "astryx": "VStack",
+                      "when": {"key": "check_title", "not": ""},
+                      "props": {"gap": 2},
+                      "children": [
+                        {
+                          "astryx": "Banner",
+                          "when": {"key": "check_rows", "is": []},
+                          "bind": {"status": "check_status", "title": "check_title", "description": "check_more"}
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "check",
+      "title": "Check",
+      "icon": "shieldCheck",
+      "group": "River",
+      "count": {"bind": "check_count"},
+      "ui": [
+        {
+          "astryx": "EmptyState",
+          "when": {"key": "check_title", "is": ""},
+          "props": {
+            "title": "Not checked yet",
+            "icon": "shieldCheck",
+            "description": "Reads the ground along the river you drew or carved last, and says where the water would run uphill or fall. It changes nothing."
+          },
+          "slots": {
+            "actions": [
+              {
+                "astryx": "Button",
+                "run": "check_river",
+                "props": {"label": "Check it runs downhill", "variant": "secondary", "icon": "check"}
+              }
+            ]
+          }
+        },
+        {
+          "astryx": "VStack",
+          "when": {"key": "check_title", "not": ""},
+          "props": {"gap": 3},
+          "children": [
+            {
+              "astryx": "Banner",
+              "bind": {"status": "check_status", "title": "check_title", "description": "check_more"},
+              "slots": {
+                "endContent": [
+                  {
+                    "astryx": "Button",
+                    "run": "check_river",
+                    "props": {"label": "Check again", "variant": "secondary", "icon": "restart", "size": "sm"}
+                  }
+                ]
+              }
+            },
+            {
+              "astryx": "Section",
+              "when": {"key": "check_rows", "not": []},
+              "props": {"title": "Along the river", "kind": "Table", "note": "Spring first", "padding": 4},
+              "children": [
+                {
+                  "astryx": "Table",
+                  "bind": {"data": "check_rows"},
+                  "props": {
+                    "columns": [
+                      {
+                        "key": "what",
+                        "header": "What",
+                        "kind": "badge",
+                        "tones": {"Runs uphill": "error", "Falls": "info"},
+                        "width": 130
+                      },
+                      {"key": "at", "header": "Where", "kind": "mono", "width": 110},
+                      {"key": "message", "header": "What the water does"}
+                    ],
+                    "density": "compact",
+                    "dividers": "rows",
+                    "textOverflow": "wrap",
+                    "verticalAlign": "top"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

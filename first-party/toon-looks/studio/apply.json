@@ -1,0 +1,127 @@
+{
+  "type": "object",
+  "properties": {
+    "preset": {
+      "type": "string",
+      "enum": [
+        "anime",
+        "cartoon",
+        "comic",
+        "storybook",
+        "sketch",
+        "clay",
+        "custom"
+      ],
+      "description": "The look: one of the six, or custom for the values below (the panel's own). Missing values take the bold cartoon's."
+    },
+    "bands": {
+      "type": "number",
+      "minimum": 2,
+      "maximum": 6,
+      "description": "How many flat steps of light a surface shows."
+    },
+    "softness": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1,
+      "description": "How soft the edge between two steps is, 0 crisp."
+    },
+    "shade": {
+      "type": "string",
+      "enum": [
+        "cool",
+        "warm",
+        "neutral",
+        "deep"
+      ],
+      "description": "The colour of the shade where light doesn't reach."
+    },
+    "rim": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1,
+      "description": "How bright the light round a shape's edge is."
+    },
+    "shine": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1,
+      "description": "How strong the one hard shine spot is."
+    },
+    "ink": {
+      "type": "boolean",
+      "description": "Draws ink lines where shapes end and fold."
+    },
+    "ink_width": {
+      "type": "number",
+      "minimum": 0.5,
+      "maximum": 4,
+      "description": "How wide the ink lines are, in pixels."
+    },
+    "ink_strength": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1,
+      "description": "How dark the ink lines are."
+    },
+    "ink_colour": {
+      "type": "string",
+      "enum": [
+        "plum",
+        "black",
+        "brown",
+        "graphite",
+        "navy"
+      ],
+      "description": "The colour of the ink lines and outlines."
+    },
+    "ink_fade": {
+      "type": "number",
+      "minimum": 10,
+      "maximum": 400,
+      "description": "How far away, in metres, the ink lines fade out."
+    },
+    "creases": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1,
+      "description": "How much ink the folds inside a shape get, besides its edges."
+    },
+    "steps": {
+      "type": "boolean",
+      "description": "Draws the picture in fewer, richer colours."
+    },
+    "levels": {
+      "type": "number",
+      "minimum": 2,
+      "maximum": 8,
+      "description": "How many steps of brightness each colour has."
+    },
+    "saturation": {
+      "type": "number",
+      "minimum": 0.5,
+      "maximum": 2,
+      "description": "How rich the colours are, 1 as they were."
+    },
+    "extra": {
+      "type": "string",
+      "enum": [
+        "none",
+        "halftone",
+        "hatching"
+      ],
+      "description": "Printed dots or pencil hatching in the shade."
+    },
+    "outline": {
+      "type": "boolean",
+      "description": "Draws the engine's thick outline round each object."
+    },
+    "outline_width": {
+      "type": "number",
+      "minimum": 1,
+      "maximum": 10,
+      "description": "How thick the outline is, in pixels on a 1080p screen (it keeps its share of the screen at other sizes)."
+    }
+  },
+  "additionalProperties": false
+}

@@ -1,0 +1,34 @@
+{
+  "id": "cashel.dialogue-quests",
+  "name": "Dialogue and Quest Kit",
+  "version": "1.1.1",
+  "maker": "Cashel",
+  "licence": "Proprietary",
+  "description": "Conversations and quests for any game: import Yarn Spinner stories, make quests that characters hand out in talk, see the whole story at a glance and give the game talk and quest screens in its own look.",
+  "needs": { "studio_tools": 3, "sockets": 7, "script_api": 145 },
+  "docs": "docs",
+  "skill": "skills/dialogue-quests",
+  "reaches": {
+    "reads_game": "Reads the game's characters, dialogue files and missions to list them, check them and see who talks.",
+    "changes_game": "Writes the dialogue files, quests, talk and quest screens and character settings you ask for, and brings its Quest talk behaviour."
+  },
+  "game_parts": [
+    { "kind": "behaviour", "id": "quest_talk", "declaration": "game/quest_talk.json", "code": "game/quest_talk.luau" }
+  ],
+  "studio_parts": [
+    { "kind": "tool", "id": "story_map", "code": "studio/story_map.luau", "input": "studio/story_map.json",
+      "description": "Lists the game's conversations, who talks, its quests and anything that would stop them working, into the popup's Overview.",
+      "faces": [ { "socket": "assistant.commands", "label": "Story map" } ] },
+    { "kind": "tool", "id": "import_yarn", "code": "studio/import_yarn.luau", "input": "studio/import_yarn.json",
+      "description": "Imports a Yarn Spinner story (Yarn 1, 2 or 3, or the Yarn editor's JSON) as one of the game's dialogue files, fixing what Cashel reads differently, and can make a character start it." },
+    { "kind": "tool", "id": "give_talk", "code": "studio/give_talk.luau", "input": "studio/give_talk.json",
+      "description": "Makes a character start a conversation at a Yarn node, pressed or as a player comes near.",
+      "faces": [ { "socket": "tab.objects.item", "label": "Make them talk" } ] },
+    { "kind": "tool", "id": "make_quest", "code": "studio/make_quest.luau", "input": "studio/make_quest.json",
+      "description": "Makes a quest a character hands out in conversation: its steps (talk to, reach, collect, deliver, defeat, defend, survive), its reward, the giver's lines for each stage and the player's quest progress." },
+    { "kind": "tool", "id": "add_screens", "code": "studio/add_screens.luau", "input": "studio/add_screens.json",
+      "description": "Adds the talk box, the choices and a quest tracker to the game's HUD, in a look you pick, so its own style can take them from there.",
+      "faces": [ { "socket": "tab.screens", "label": "Talk and quest screens" } ] },
+    { "kind": "panel", "id": "kit", "socket": "popup", "label": "Dialogue and Quest Kit", "ui": "studio/popup.json" }
+  ]
+}

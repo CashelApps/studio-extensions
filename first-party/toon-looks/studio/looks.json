@@ -1,0 +1,682 @@
+{
+  "theme": "studio",
+  "mode": "studio",
+  "nav": "sidebar",
+  "pages": [
+    {
+      "id": "looks",
+      "title": "Looks",
+      "icon": "sparkles",
+      "group": "Style",
+      "ui": [
+        {
+          "astryx": "Section",
+          "props": {"title": "Pick a look", "note": "Six ready-made looks", "padding": 4},
+          "children": [
+            {
+              "astryx": "Text",
+              "props": {"type": "supporting"},
+              "children": "One press styles the whole 3D game: its materials, its plain shapes, its world and cameras. One Undo takes it back."
+            },
+            {
+              "astryx": "Grid",
+              "props": {"columns": {"minWidth": 180, "max": 3}, "gap": 2},
+              "children": [
+                {
+                  "astryx": "ClickableCard",
+                  "run": "apply_look",
+                  "args": {"preset": "anime"},
+                  "props": {"label": "Give the game the Anime look", "padding": 3, "elevation": "low"},
+                  "children": [
+                    {
+                      "astryx": "Stack",
+                      "props": {"direction": "vertical", "gap": 1},
+                      "children": [
+                        {
+                          "astryx": "Stack",
+                          "props": {"direction": "horizontal", "gap": 1.5, "vAlign": "center"},
+                          "children": [
+                            {"astryx": "Icon", "props": {"icon": "sparkles"}},
+                            {"astryx": "Heading", "props": {"level": 4}, "children": "Anime"}
+                          ]
+                        },
+                        {
+                          "astryx": "Text",
+                          "props": {"type": "supporting", "size": "sm"},
+                          "children": "Two crisp bands of light, a cool shade and fine plum lines."
+                        },
+                        {
+                          "astryx": "HStack",
+                          "props": {"gap": 1, "wrap": "wrap"},
+                          "children": [
+                            {"astryx": "Badge", "props": {"label": "2 bands", "variant": "purple"}},
+                            {"astryx": "Badge", "props": {"label": "Plum lines", "variant": "pink"}}
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "astryx": "ClickableCard",
+                  "run": "apply_look",
+                  "args": {"preset": "cartoon"},
+                  "props": {"label": "Give the game the Bold cartoon look", "padding": 3, "elevation": "low"},
+                  "children": [
+                    {
+                      "astryx": "Stack",
+                      "props": {"direction": "vertical", "gap": 1},
+                      "children": [
+                        {
+                          "astryx": "Stack",
+                          "props": {"direction": "horizontal", "gap": 1.5, "vAlign": "center"},
+                          "children": [
+                            {"astryx": "Icon", "props": {"icon": "spark"}},
+                            {"astryx": "Heading", "props": {"level": 4}, "children": "Bold cartoon"}
+                          ]
+                        },
+                        {
+                          "astryx": "Text",
+                          "props": {"type": "supporting", "size": "sm"},
+                          "children": "Three bands, a warm shade, thick black outlines and richer colours."
+                        },
+                        {
+                          "astryx": "HStack",
+                          "props": {"gap": 1, "wrap": "wrap"},
+                          "children": [
+                            {"astryx": "Badge", "props": {"label": "3 bands", "variant": "orange"}},
+                            {"astryx": "Badge", "props": {"label": "Outlines", "variant": "neutral"}},
+                            {"astryx": "Badge", "props": {"label": "Colour steps", "variant": "yellow"}}
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "astryx": "ClickableCard",
+                  "run": "apply_look",
+                  "args": {"preset": "comic"},
+                  "props": {"label": "Give the game the Comic book look", "padding": 3, "elevation": "low"},
+                  "children": [
+                    {
+                      "astryx": "Stack",
+                      "props": {"direction": "vertical", "gap": 1},
+                      "children": [
+                        {
+                          "astryx": "Stack",
+                          "props": {"direction": "horizontal", "gap": 1.5, "vAlign": "center"},
+                          "children": [
+                            {"astryx": "Icon", "props": {"icon": "grid"}},
+                            {"astryx": "Heading", "props": {"level": 4}, "children": "Comic book"}
+                          ]
+                        },
+                        {
+                          "astryx": "Text",
+                          "props": {"type": "supporting", "size": "sm"},
+                          "children": "Hard shadows, heavy ink and printed dots in the dark."
+                        },
+                        {
+                          "astryx": "HStack",
+                          "props": {"gap": 1, "wrap": "wrap"},
+                          "children": [
+                            {"astryx": "Badge", "props": {"label": "Printed dots", "variant": "red"}},
+                            {"astryx": "Badge", "props": {"label": "Heavy ink", "variant": "neutral"}}
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "astryx": "ClickableCard",
+                  "run": "apply_look",
+                  "args": {"preset": "storybook"},
+                  "props": {"label": "Give the game the Storybook look", "padding": 3, "elevation": "low"},
+                  "children": [
+                    {
+                      "astryx": "Stack",
+                      "props": {"direction": "vertical", "gap": 1},
+                      "children": [
+                        {
+                          "astryx": "Stack",
+                          "props": {"direction": "horizontal", "gap": 1.5, "vAlign": "center"},
+                          "children": [
+                            {"astryx": "Icon", "props": {"icon": "image"}},
+                            {"astryx": "Heading", "props": {"level": 4}, "children": "Storybook"}
+                          ]
+                        },
+                        {
+                          "astryx": "Text",
+                          "props": {"type": "supporting", "size": "sm"},
+                          "children": "Soft painted light, a warm shade and fine brown lines."
+                        },
+                        {
+                          "astryx": "HStack",
+                          "props": {"gap": 1, "wrap": "wrap"},
+                          "children": [
+                            {"astryx": "Badge", "props": {"label": "Soft light", "variant": "yellow"}},
+                            {"astryx": "Badge", "props": {"label": "Brown lines", "variant": "orange"}}
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "astryx": "ClickableCard",
+                  "run": "apply_look",
+                  "args": {"preset": "sketch"},
+                  "props": {"label": "Give the game the Pencil sketch look", "padding": 3, "elevation": "low"},
+                  "children": [
+                    {
+                      "astryx": "Stack",
+                      "props": {"direction": "vertical", "gap": 1},
+                      "children": [
+                        {
+                          "astryx": "Stack",
+                          "props": {"direction": "horizontal", "gap": 1.5, "vAlign": "center"},
+                          "children": [
+                            {"astryx": "Icon", "props": {"icon": "pencil"}},
+                            {"astryx": "Heading", "props": {"level": 4}, "children": "Pencil sketch"}
+                          ]
+                        },
+                        {
+                          "astryx": "Text",
+                          "props": {"type": "supporting", "size": "sm"},
+                          "children": "Graphite lines and hatching on warm paper."
+                        },
+                        {
+                          "astryx": "HStack",
+                          "props": {"gap": 1, "wrap": "wrap"},
+                          "children": [
+                            {"astryx": "Badge", "props": {"label": "Hatching", "variant": "neutral"}},
+                            {"astryx": "Badge", "props": {"label": "Graphite", "variant": "blue"}}
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "astryx": "ClickableCard",
+                  "run": "apply_look",
+                  "args": {"preset": "clay"},
+                  "props": {"label": "Give the game the Soft clay look", "padding": 3, "elevation": "low"},
+                  "children": [
+                    {
+                      "astryx": "Stack",
+                      "props": {"direction": "vertical", "gap": 1},
+                      "children": [
+                        {
+                          "astryx": "Stack",
+                          "props": {"direction": "horizontal", "gap": 1.5, "vAlign": "center"},
+                          "children": [
+                            {"astryx": "Icon", "props": {"icon": "sphere"}},
+                            {"astryx": "Heading", "props": {"level": 4}, "children": "Soft clay"}
+                          ]
+                        },
+                        {
+                          "astryx": "Text",
+                          "props": {"type": "supporting", "size": "sm"},
+                          "children": "Smooth rounded light and no lines, like modelling clay."
+                        },
+                        {
+                          "astryx": "HStack",
+                          "props": {"gap": 1, "wrap": "wrap"},
+                          "children": [
+                            {"astryx": "Badge", "props": {"label": "5 bands", "variant": "teal"}},
+                            {"astryx": "Badge", "props": {"label": "No lines", "variant": "green"}}
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "astryx": "Card",
+          "when": {"key": "said", "not": ""},
+          "props": {"variant": "muted", "padding": 3},
+          "children": [
+            {
+              "astryx": "HStack",
+              "props": {"gap": 2, "vAlign": "start"},
+              "children": [
+                {"astryx": "Icon", "props": {"icon": "info"}},
+                {"astryx": "Text", "bind": {"children": "said"}, "props": {"type": "supporting"}}
+              ]
+            }
+          ]
+        },
+        {
+          "astryx": "HStack",
+          "props": {"gap": 2, "wrap": "wrap"},
+          "children": [
+            {
+              "astryx": "Button",
+              "open": {"page": "tune", "chosen": "light"},
+              "props": {"label": "Make my own", "variant": "secondary", "icon": "tune"}
+            },
+            {
+              "astryx": "Button",
+              "run": "take_off_look",
+              "props": {"label": "Take the look off", "variant": "destructive", "icon": "undo"}
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tune",
+      "title": "Make your own",
+      "icon": "tune",
+      "group": "Style",
+      "ui": [
+        {
+          "split": "settings_and_preview",
+          "panels": [
+            {
+              "label": "Settings",
+              "min": 260,
+              "start": 400,
+              "ui": [
+                {
+                  "astryx": "VStack",
+                  "props": {"gap": 2},
+                  "children": [
+                    {
+                      "astryx": "Text",
+                      "props": {"type": "supporting"},
+                      "children": "A look picked on Looks fills these in. Change any of them, watch the preview, then put it on."
+                    },
+                    {
+                      "astryx": "CollapsibleGroup",
+                      "props": {"type": "multiple", "hasDividers": true},
+                      "children": [
+                        {
+                          "astryx": "Collapsible",
+                          "props": {
+                            "trigger": "Light",
+                            "kind": "Controls",
+                            "note": "Bands, shade, rim and shine",
+                            "defaultIsOpen": true
+                          },
+                          "children": [
+                            {
+                              "astryx": "VStack",
+                              "props": {"gap": 2, "padding": 1},
+                              "children": [
+                                {
+                                  "astryx": "Slider",
+                                  "key": "bands",
+                                  "default": 3,
+                                  "props": {
+                                    "label": "Bands of light",
+                                    "min": 2,
+                                    "max": 6,
+                                    "step": 1,
+                                    "valueDisplay": "text",
+                                    "description": "How many flat steps of light a surface shows."
+                                  }
+                                },
+                                {
+                                  "astryx": "Slider",
+                                  "key": "softness",
+                                  "default": 0.06,
+                                  "props": {
+                                    "label": "Softness",
+                                    "min": 0,
+                                    "max": 1,
+                                    "step": 0.01,
+                                    "valueDisplay": "text",
+                                    "description": "How soft the edge between two steps is."
+                                  }
+                                },
+                                {
+                                  "astryx": "SegmentedControl",
+                                  "key": "shade",
+                                  "default": "warm",
+                                  "props": {"label": "Shade", "size": "sm", "layout": "fill"},
+                                  "children": [
+                                    {
+                                      "astryx": "SegmentedControlItem",
+                                      "props": {"value": "cool", "label": "Cool"}
+                                    },
+                                    {
+                                      "astryx": "SegmentedControlItem",
+                                      "props": {"value": "warm", "label": "Warm"}
+                                    },
+                                    {
+                                      "astryx": "SegmentedControlItem",
+                                      "props": {"value": "neutral", "label": "Neutral"}
+                                    },
+                                    {
+                                      "astryx": "SegmentedControlItem",
+                                      "props": {"value": "deep", "label": "Deep"}
+                                    }
+                                  ]
+                                },
+                                {
+                                  "astryx": "Slider",
+                                  "key": "rim",
+                                  "default": 0.15,
+                                  "props": {
+                                    "label": "Rim light",
+                                    "min": 0,
+                                    "max": 1,
+                                    "step": 0.01,
+                                    "valueDisplay": "text",
+                                    "description": "Light round a shape's lit edge."
+                                  }
+                                },
+                                {
+                                  "astryx": "Slider",
+                                  "key": "shine",
+                                  "default": 0.5,
+                                  "props": {
+                                    "label": "Shine",
+                                    "min": 0,
+                                    "max": 1,
+                                    "step": 0.01,
+                                    "valueDisplay": "text",
+                                    "description": "One hard shine spot."
+                                  }
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "astryx": "Collapsible",
+                          "props": {
+                            "trigger": "Lines",
+                            "kind": "Controls",
+                            "note": "Ink lines and outlines",
+                            "defaultIsOpen": false
+                          },
+                          "children": [
+                            {
+                              "astryx": "VStack",
+                              "props": {"gap": 2, "padding": 1},
+                              "children": [
+                                {
+                                  "astryx": "Switch",
+                                  "key": "ink",
+                                  "default": true,
+                                  "props": {
+                                    "label": "Ink lines",
+                                    "description": "Lines where shapes end and fold, on imported models too."
+                                  }
+                                },
+                                {
+                                  "astryx": "Stack",
+                                  "when": {"key": "ink", "is": true},
+                                  "props": {"direction": "vertical", "gap": 2},
+                                  "children": [
+                                    {
+                                      "astryx": "Slider",
+                                      "key": "ink_width",
+                                      "default": 2,
+                                      "props": {
+                                        "label": "Line width",
+                                        "min": 0.5,
+                                        "max": 4,
+                                        "step": 0.1,
+                                        "valueDisplay": "text",
+                                        "description": "In pixels."
+                                      }
+                                    },
+                                    {
+                                      "astryx": "Slider",
+                                      "key": "ink_strength",
+                                      "default": 1,
+                                      "props": {
+                                        "label": "Line darkness",
+                                        "min": 0,
+                                        "max": 1,
+                                        "step": 0.01,
+                                        "valueDisplay": "text",
+                                        "description": "How dark the lines are."
+                                      }
+                                    },
+                                    {
+                                      "astryx": "Slider",
+                                      "key": "creases",
+                                      "default": 1,
+                                      "props": {
+                                        "label": "Fold lines",
+                                        "min": 0,
+                                        "max": 1,
+                                        "step": 0.01,
+                                        "valueDisplay": "text",
+                                        "description": "Lines inside a shape where it folds, besides its edges."
+                                      }
+                                    },
+                                    {
+                                      "astryx": "Slider",
+                                      "key": "ink_fade",
+                                      "default": 120,
+                                      "props": {
+                                        "label": "Fade out at",
+                                        "min": 10,
+                                        "max": 400,
+                                        "step": 5,
+                                        "valueDisplay": "text",
+                                        "description": "Metres away where the lines fade."
+                                      }
+                                    }
+                                  ]
+                                },
+                                {
+                                  "astryx": "SegmentedControl",
+                                  "key": "ink_colour",
+                                  "default": "black",
+                                  "props": {"label": "Ink colour", "size": "sm", "layout": "fill"},
+                                  "children": [
+                                    {
+                                      "astryx": "SegmentedControlItem",
+                                      "props": {"value": "black", "label": "Black"}
+                                    },
+                                    {
+                                      "astryx": "SegmentedControlItem",
+                                      "props": {"value": "plum", "label": "Plum"}
+                                    },
+                                    {
+                                      "astryx": "SegmentedControlItem",
+                                      "props": {"value": "brown", "label": "Brown"}
+                                    },
+                                    {
+                                      "astryx": "SegmentedControlItem",
+                                      "props": {"value": "graphite", "label": "Graphite"}
+                                    },
+                                    {
+                                      "astryx": "SegmentedControlItem",
+                                      "props": {"value": "navy", "label": "Navy"}
+                                    }
+                                  ]
+                                },
+                                {
+                                  "astryx": "Switch",
+                                  "key": "outline",
+                                  "default": true,
+                                  "props": {
+                                    "label": "Outlines",
+                                    "description": "The engine's thick line round each object."
+                                  }
+                                },
+                                {
+                                  "astryx": "Stack",
+                                  "when": {"key": "outline", "is": true},
+                                  "props": {"direction": "vertical", "gap": 2},
+                                  "children": [
+                                    {
+                                      "astryx": "Slider",
+                                      "key": "outline_width",
+                                      "default": 4,
+                                      "props": {
+                                        "label": "Outline width",
+                                        "min": 1,
+                                        "max": 10,
+                                        "step": 0.5,
+                                        "valueDisplay": "text",
+                                        "description": "In pixels on a 1080p screen."
+                                      }
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "astryx": "Collapsible",
+                          "props": {
+                            "trigger": "Colour",
+                            "kind": "Controls",
+                            "note": "Colour steps and the shade",
+                            "defaultIsOpen": false
+                          },
+                          "children": [
+                            {
+                              "astryx": "VStack",
+                              "props": {"gap": 2, "padding": 1},
+                              "children": [
+                                {
+                                  "astryx": "Switch",
+                                  "key": "steps",
+                                  "default": true,
+                                  "props": {
+                                    "label": "Colour steps",
+                                    "description": "Fewer, richer colours across the whole picture, imported models too."
+                                  }
+                                },
+                                {
+                                  "astryx": "Stack",
+                                  "when": {"key": "steps", "is": true},
+                                  "props": {"direction": "vertical", "gap": 2},
+                                  "children": [
+                                    {
+                                      "astryx": "Slider",
+                                      "key": "levels",
+                                      "default": 5,
+                                      "props": {
+                                        "label": "Steps of brightness",
+                                        "min": 2,
+                                        "max": 8,
+                                        "step": 1,
+                                        "valueDisplay": "text",
+                                        "description": "How many steps each colour has."
+                                      }
+                                    },
+                                    {
+                                      "astryx": "Slider",
+                                      "key": "saturation",
+                                      "default": 1.2,
+                                      "props": {
+                                        "label": "Richness",
+                                        "min": 0.5,
+                                        "max": 2,
+                                        "step": 0.05,
+                                        "valueDisplay": "text",
+                                        "description": "1 keeps the colours as they were."
+                                      }
+                                    }
+                                  ]
+                                },
+                                {
+                                  "astryx": "SegmentedControl",
+                                  "key": "extra",
+                                  "default": "none",
+                                  "props": {"label": "In the shade", "size": "sm", "layout": "fill"},
+                                  "children": [
+                                    {
+                                      "astryx": "SegmentedControlItem",
+                                      "props": {"value": "none", "label": "Nothing"}
+                                    },
+                                    {
+                                      "astryx": "SegmentedControlItem",
+                                      "props": {"value": "halftone", "label": "Printed dots"}
+                                    },
+                                    {
+                                      "astryx": "SegmentedControlItem",
+                                      "props": {"value": "hatching", "label": "Pencil hatching"}
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "label": "Preview",
+              "min": 280,
+              "start": 480,
+              "ui": [
+                {
+                  "astryx": "Section",
+                  "props": {
+                    "title": "Preview",
+                    "kind": "Stage",
+                    "note": "Your settings beside the game as it is",
+                    "padding": 4
+                  },
+                  "children": [
+                    {"stage": "preview", "height": 320},
+                    {
+                      "astryx": "HStack",
+                      "props": {"gap": 2, "wrap": "wrap"},
+                      "children": [
+                        {
+                          "astryx": "Button",
+                          "run": "apply_look",
+                          "args": {"preset": "custom"},
+                          "props": {"label": "Apply my settings", "variant": "primary", "icon": "brush"}
+                        },
+                        {
+                          "astryx": "Button",
+                          "run": "price_look",
+                          "args": {"preset": "custom"},
+                          "props": {
+                            "label": "What does it cost?",
+                            "variant": "secondary",
+                            "icon": "gauge",
+                            "tooltip": "Draws the game as it starts with and without your settings, changing nothing."
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "astryx": "Card",
+                      "when": {"key": "said", "not": ""},
+                      "props": {"variant": "muted", "padding": 3},
+                      "children": [
+                        {
+                          "astryx": "HStack",
+                          "props": {"gap": 2, "vAlign": "start"},
+                          "children": [
+                            {"astryx": "Icon", "props": {"icon": "info"}},
+                            {"astryx": "Text", "bind": {"children": "said"}, "props": {"type": "supporting"}}
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

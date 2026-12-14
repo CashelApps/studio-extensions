@@ -1,0 +1,6 @@
+{
+  "about": "The words tool lists every tree word",
+  "steps": [
+    { "tool": "words", "expect": { "changes": false, "says": "keep_away" } }
+  ]
+}

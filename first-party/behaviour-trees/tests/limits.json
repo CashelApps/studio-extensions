@@ -1,0 +1,15 @@
+{
+  "about": "Report invalid tree inputs without editing the game and accept valid boundary values",
+  "steps": [
+    { "tool": "check_tree", "arguments": { "tree": "" }, "expect": { "says": "tree is empty", "changes": false } },
+    { "tool": "check_tree", "arguments": { "tree": "first(hold, 💡)" }, "expect": { "says": "Unexpected symbol", "changes": false } },
+    { "tool": "check_tree", "arguments": { "tree": "chance 25" }, "expect": { "says": "share from 0 to 1", "changes": false } },
+    { "tool": "check_tree", "arguments": { "tree": "hurt 1.01" }, "expect": { "says": "share from 0 to 1", "changes": false } },
+    { "tool": "check_tree", "arguments": { "tree": "repeat 2.5(hold)" }, "expect": { "says": "whole number", "changes": false } },
+    { "tool": "check_tree", "arguments": { "tree": "near @ 5" }, "expect": { "says": "component name", "changes": false } },
+    { "tool": "check_tree", "arguments": { "tree": "keep_away 9 2" }, "expect": { "says": "nearest distance first", "changes": false } },
+    { "tool": "check_tree", "arguments": { "tree": "all(wait,wait,wait,wait,wait,wait,wait,wait,wait)" }, "expect": { "says": "the most is 8", "changes": false } },
+    { "tool": "check_tree", "arguments": { "tree": "first(all(chance 1, near @health 8, keep_away 4 4), repeat 0(wait 1))" }, "expect": { "says": "reads cleanly", "changes": false } },
+    { "tool": "set_tree", "arguments": { "object": "guide", "tree": "limit 1.5(wait)" }, "expect": { "stops": "nothing changed" } }
+  ]
+}

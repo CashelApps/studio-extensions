@@ -1,0 +1,49 @@
+{
+  "id": "cashel.blender-bridge",
+  "name": "Blender Bridge",
+  "version": "1.0.1",
+  "maker": "Cashel",
+  "licence": "Proprietary, with its Blender scripts under the MIT licence",
+  "description": "Edit a Studio model in your own Blender or reduce a GLB in the background. Saving the linked collection updates every use of its model in one undoable change.",
+  "needs": { "studio_tools": 4, "sockets": 7, "script_api": 1 },
+  "docs": "docs",
+  "skill": "skills/blender-bridge",
+  "reaches": {
+    "reads_game": "Sends the model you pick to Blender as a GLB file.",
+    "changes_game": "Brings what Blender made back as a new copy of the same model.",
+    "apps": "Opens Blender, the free 3D program on your computer, and runs this plugin's own scripts in it to read, change and write back your model."
+  },
+  "studio_parts": [
+    {
+      "kind": "bridge",
+      "id": "blender",
+      "adapter": "blender/bridge.json"
+    },
+    {
+      "kind": "tool",
+      "id": "edit_in_blender",
+      "runs": "bridge",
+      "script": "blender/edit.py",
+      "app": "open",
+      "description": "Open a model in Blender. Saving the original working file returns its linked collection to the same asset. Save As to another filename creates a separate copy.",
+      "input": "studio/edit_in_blender.json",
+      "faces": [
+        { "socket": "tab.assets.item", "label": "Edit in Blender" },
+        { "socket": "tab.objects.item", "label": "Edit model in Blender" }
+      ]
+    },
+    {
+      "kind": "tool",
+      "id": "lighten_model",
+      "runs": "bridge",
+      "script": "blender/lighten.py",
+      "description": "Reduce a model with Blender Decimate in the background. Target a fraction of triangles to keep, half by default. Report measured counts. Models with shape keys are left unchanged.",
+      "input": "studio/lighten_model.json",
+      "faces": [
+        { "socket": "tab.assets.item", "label": "Make lighter in Blender" },
+        { "socket": "tab.objects.item", "label": "Make model lighter in Blender" },
+        { "socket": "assistant.commands", "label": "lighten" }
+      ]
+    }
+  ]
+}

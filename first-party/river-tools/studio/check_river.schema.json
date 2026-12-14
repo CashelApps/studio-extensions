@@ -1,0 +1,27 @@
+{
+  "type": "object",
+  "properties": {
+    "terrain": {
+      "type": "string",
+      "description": "The terrain the river is on: a 3D plane object's id. The chosen object, or the game's only terrain, when left out."
+    },
+    "path": {
+      "type": "array",
+      "description": "The river from its spring to its mouth, 2 to 64 [x, z] points in metres from the terrain's middle.",
+      "items": {
+        "type": "array",
+        "items": {
+          "type": "number"
+        },
+        "minItems": 2,
+        "maxItems": 2
+      },
+      "minItems": 2,
+      "maxItems": 64
+    },
+    "pointer": {
+      "type": "object",
+      "description": "What the person drew on the preview: its last river stroke is the path."
+    }
+  }
+}

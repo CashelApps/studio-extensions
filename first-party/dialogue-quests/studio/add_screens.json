@@ -1,0 +1,8 @@
+{
+  "type": "object",
+  "properties": {
+    "screens_look": { "type": "string", "enum": ["plain", "pixel", "storybook", "sci_fi", "cartoon"], "description": "The look to start from: plain, pixel, storybook, sci_fi or cartoon. The game's theme can restyle it after." },
+    "screens_talk": { "type": "boolean", "description": "Adds the talk box and its choices. Yes unless you say." },
+    "screens_tracker": { "type": "boolean", "description": "Adds the quest tracker, the player's quests and their step. Yes unless you say." }
+  }
+}

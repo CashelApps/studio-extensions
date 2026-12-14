@@ -1,0 +1,88 @@
+{
+  "type": "object",
+  "properties": {
+    "terrain": {
+      "type": "string",
+      "description": "The terrain to carve: a 3D plane object's id. The chosen object, or the game's only terrain, when left out."
+    },
+    "path": {
+      "type": "array",
+      "description": "The river from its spring to its mouth, 2 to 64 [x, z] points in metres from the terrain's middle. Left out, it runs from the terrain's highest ground down to its lowest edge.",
+      "items": {
+        "type": "array",
+        "items": {
+          "type": "number"
+        },
+        "minItems": 2,
+        "maxItems": 2
+      },
+      "minItems": 2,
+      "maxItems": 64
+    },
+    "width": {
+      "type": "number",
+      "minimum": 1,
+      "maximum": 60,
+      "description": "Metres wide at its spring; 6 if unset."
+    },
+    "mouth_width": {
+      "type": "number",
+      "minimum": 1,
+      "maximum": 120,
+      "description": "Metres wide at its mouth; twice the width if unset."
+    },
+    "depth": {
+      "type": "number",
+      "minimum": 0.3,
+      "maximum": 12,
+      "description": "Metres of water in its middle; 1.5 if unset."
+    },
+    "banks": {
+      "type": "number",
+      "minimum": 5,
+      "maximum": 70,
+      "description": "The gentlest its banks are, degrees; 15 if unset."
+    },
+    "follow_valleys": {
+      "type": "boolean",
+      "description": "Whether it winds its own way through low ground between the points; true if unset."
+    },
+    "flow_speed": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 6,
+      "description": "How fast its water runs, metres a second; 1.2 if unset."
+    },
+    "shore": {
+      "type": "string",
+      "enum": [
+        "Sand",
+        "Mud",
+        "Ground",
+        "Rock",
+        "Grass",
+        "Snow",
+        "none"
+      ],
+      "description": "The ground its shores are painted with; Sand if unset, none to leave the ground as it is."
+    },
+    "shore_width": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 30,
+      "description": "Metres of shore past the water; 4 if unset."
+    },
+    "foam": {
+      "type": "boolean",
+      "description": "Whether its water wears the plugin's foam shader (taken into the game with the carve); true if unset."
+    },
+    "take_foam": {
+      "type": "boolean",
+      "description": "Whether to take the foam shader when needed. Defaults to true. The stage's try-out sets this to false and uses a shader already in the game."
+    },
+    "pointer": {
+      "type": "object",
+      "description": "What the person drew on the preview: its last river stroke is the path."
+    }
+  }
+}

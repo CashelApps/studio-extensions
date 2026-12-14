@@ -1,0 +1,177 @@
+{
+  "about": "Making a quest a character hands out, and the screens that show it",
+  "start": [
+    {
+      "edit": "create_scene",
+      "scene": "main",
+      "name": "Main"
+    },
+    {
+      "edit": "create_object",
+      "object": "hero",
+      "name": "Hero",
+      "parent": {
+        "scene": "main"
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "hero",
+        "key": "player"
+      },
+      "value": 1
+    },
+    {
+      "edit": "create_object",
+      "object": "mara",
+      "name": "Mara",
+      "parent": {
+        "scene": "main"
+      }
+    },
+    {
+      "edit": "create_object",
+      "object": "keeper",
+      "name": "Lighthouse Keeper",
+      "parent": {
+        "scene": "main"
+      }
+    },
+    {
+      "edit": "create_object",
+      "object": "dock",
+      "name": "Dock",
+      "parent": {
+        "scene": "main"
+      }
+    }
+  ],
+  "steps": [
+    {
+      "tool": "make_quest",
+      "arguments": {
+        "quest_title": "Mara's Lamp",
+        "quest_giver": "mara",
+        "quest_says": "The harbour lamp is out.",
+        "quest_steps": "talk keeper: Ask the keeper for oil\nreach dock within 4"
+      },
+      "expect": {
+        "says": "Made the quest Mara's Lamp (maras_lamp)",
+        "changes": true,
+        "game_has": "quest_maras_lamp"
+      }
+    },
+    {
+      "tool": "make_quest",
+      "arguments": {
+        "quest_title": "Maras Lamp!",
+        "quest_giver": "mara",
+        "quest_steps": "reach dock"
+      },
+      "expect": {
+        "stops": "already exists"
+      }
+    },
+    {
+      "tool": "make_quest",
+      "arguments": {
+        "quest_title": "Second",
+        "quest_giver": "mara",
+        "quest_steps": "reach dock"
+      },
+      "expect": {
+        "stops": "already hands out the quest maras_lamp"
+      }
+    },
+    {
+      "tool": "make_quest",
+      "arguments": {
+        "quest_title": "Odd",
+        "quest_giver": "keeper",
+        "quest_steps": "dance wildly"
+      },
+      "expect": {
+        "stops": "each step starts with talk"
+      }
+    },
+    {
+      "tool": "make_quest",
+      "arguments": {
+        "quest_title": "Lost",
+        "quest_giver": "nobody",
+        "quest_steps": "reach dock"
+      },
+      "expect": {
+        "stops": "no object called nobody"
+      }
+    },
+    {
+      "tool": "make_quest",
+      "arguments": {
+        "quest_title": "Data",
+        "quest_giver": "keeper",
+        "steps": [
+          {
+            "do": "deliver",
+            "object": "mara"
+          }
+        ]
+      },
+      "expect": {
+        "stops": "Step 1 (deliver) needs the item"
+      }
+    },
+    {
+      "tool": "make_quest",
+      "arguments": {
+        "quest_title": "Paid",
+        "quest_giver": "keeper",
+        "quest_steps": "reach dock",
+        "quest_rewards": "coins.count +1.2.3"
+      },
+      "expect": {
+        "stops": "is not a number"
+      }
+    },
+    {
+      "tool": "add_screens",
+      "arguments": {
+        "screens_look": "storybook"
+      },
+      "expect": {
+        "says": "Added the talk box and its choices and the quest tracker",
+        "changes": true,
+        "game_has": "dialogue-quests:talk"
+      }
+    },
+    {
+      "tool": "add_screens",
+      "arguments": {
+        "screens_look": "pixel"
+      },
+      "expect": {
+        "says": "Replaced",
+        "changes": true
+      }
+    },
+    {
+      "tool": "add_screens",
+      "arguments": {
+        "screens_look": "pixel"
+      },
+      "expect": {
+        "says": "already has these screens in the pixel look",
+        "changes": false
+      }
+    },
+    {
+      "tool": "story_map",
+      "expect": {
+        "says": "1 quest",
+        "changes": false
+      }
+    }
+  ]
+}

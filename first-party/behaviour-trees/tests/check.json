@@ -1,0 +1,184 @@
+{
+  "about": "Checking trees reads recipes and written trees and changes nothing",
+  "steps": [
+    {
+      "tool": "check_tree",
+      "arguments": {
+        "from": "guard"
+      },
+      "expect": {
+        "changes": false,
+        "says": "reads cleanly"
+      }
+    },
+    {
+      "tool": "check_tree",
+      "arguments": {
+        "tree": "selector(sequence(can_see player, hit), wander 5)"
+      },
+      "expect": {
+        "changes": false,
+        "says": "reads cleanly"
+      }
+    },
+    {
+      "tool": "check_tree",
+      "arguments": {
+        "tree": "first\n  all\n    sees player 12\n    attack\n  all\n    hears\n    go_to heard\n  patrol"
+      },
+      "expect": {
+        "changes": false,
+        "says": "reads cleanly"
+      }
+    },
+    {
+      "tool": "check_tree",
+      "arguments": {
+        "tree": "first\n  all\n    sees player\n    attak\n  patrol"
+      },
+      "expect": {
+        "changes": false,
+        "says": "line 4"
+      }
+    },
+    {
+      "tool": "check_tree",
+      "arguments": {
+        "tree": "first(all(sees player, attak), wander"
+      },
+      "expect": {
+        "changes": false,
+        "says": "doesn't read"
+      }
+    },
+    {
+      "tool": "check_tree",
+      "arguments": {
+        "from": "patroller"
+      },
+      "expect": {
+        "changes": false,
+        "says": "reads cleanly"
+      }
+    },
+    {
+      "tool": "check_tree",
+      "arguments": {
+        "from": "hunter"
+      },
+      "expect": {
+        "changes": false,
+        "says": "reads cleanly"
+      }
+    },
+    {
+      "tool": "check_tree",
+      "arguments": {
+        "from": "ranged"
+      },
+      "expect": {
+        "changes": false,
+        "says": "reads cleanly"
+      }
+    },
+    {
+      "tool": "check_tree",
+      "arguments": {
+        "from": "coward"
+      },
+      "expect": {
+        "changes": false,
+        "says": "reads cleanly"
+      }
+    },
+    {
+      "tool": "check_tree",
+      "arguments": {
+        "from": "critter"
+      },
+      "expect": {
+        "changes": false,
+        "says": "reads cleanly"
+      }
+    },
+    {
+      "tool": "check_tree",
+      "arguments": {
+        "from": "turret"
+      },
+      "expect": {
+        "changes": false,
+        "says": "reads cleanly"
+      }
+    },
+    {
+      "tool": "check_tree",
+      "arguments": {
+        "from": "swarm"
+      },
+      "expect": {
+        "changes": false,
+        "says": "reads cleanly"
+      }
+    },
+    {
+      "tool": "check_tree",
+      "arguments": {
+        "from": "boss"
+      },
+      "expect": {
+        "changes": false,
+        "says": "reads cleanly"
+      }
+    },
+    {
+      "tool": "check_tree",
+      "arguments": {
+        "tree": "first(all(sees player, attack), wait -1)"
+      },
+      "expect": {
+        "changes": false,
+        "says": "can't be below 0"
+      }
+    },
+    {
+      "tool": "check_tree",
+      "arguments": {
+        "tree": "cooldown -2(attack)"
+      },
+      "expect": {
+        "changes": false,
+        "says": "can't be below 0"
+      }
+    },
+    {
+      "tool": "check_tree",
+      "arguments": {
+        "tree": "all(sees player, emit Player-Seen)"
+      },
+      "expect": {
+        "changes": false,
+        "says": "letters, digits and _"
+      }
+    },
+    {
+      "tool": "check_tree",
+      "arguments": {
+        "tree": "do aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "expect": {
+        "changes": false,
+        "says": "the most is 29"
+      }
+    },
+    {
+      "tool": "check_tree",
+      "arguments": {
+        "from": "dragon"
+      },
+      "expect": {
+        "stops": "no dragon recipe"
+      }
+    }
+  ]
+}

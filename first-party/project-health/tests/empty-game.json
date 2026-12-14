@@ -1,0 +1,12 @@
+{
+  "about": "A new game with nothing in it is told what to make first",
+  "space": "2d",
+  "steps": [
+    {
+      "tool": "check_health",
+      "arguments": {},
+      "socket": "assistant.commands",
+      "expect": { "says": "Needs work, 74 out of 100", "changes": false }
+    }
+  ]
+}

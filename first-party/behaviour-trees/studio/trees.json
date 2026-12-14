@@ -1,0 +1,487 @@
+{
+  "theme": "studio",
+  "mode": "studio",
+  "nav": "sidebar",
+  "pages": [
+    {
+      "id": "make",
+      "title": "Make an enemy",
+      "icon": "plus",
+      "group": "Brains",
+      "ui": [
+        {
+          "split": "brain_and_object",
+          "panels": [
+            {
+              "label": "Brain",
+              "min": 240,
+              "start": 380,
+              "ui": [
+                {
+                  "astryx": "Section",
+                  "props": {
+                    "title": "Brain",
+                    "kind": "Controls",
+                    "note": "A ready-made way to think",
+                    "padding": 4
+                  },
+                  "children": [
+                    {
+                      "astryx": "RadioList",
+                      "key": "recipe",
+                      "default": "guard",
+                      "props": {"label": "Brain", "isLabelHidden": true},
+                      "children": [
+                        {
+                          "astryx": "RadioListItem",
+                          "props": {
+                            "value": "guard",
+                            "label": "Guard",
+                            "description": "Stands at its post. Attacks a player it sees, searches where it lost them, checks noises, then goes back."
+                          }
+                        },
+                        {
+                          "astryx": "RadioListItem",
+                          "props": {
+                            "value": "patroller",
+                            "label": "Patroller",
+                            "description": "Walks round its post. Attacks on sight, searches, checks noises, then carries on."
+                          }
+                        },
+                        {
+                          "astryx": "RadioListItem",
+                          "props": {
+                            "value": "hunter",
+                            "label": "Hunter",
+                            "description": "Roams. Calls the others when it sees a player, then hunts them down."
+                          }
+                        },
+                        {
+                          "astryx": "RadioListItem",
+                          "props": {
+                            "value": "ranged",
+                            "label": "Ranged",
+                            "description": "Keeps its distance and shoots its shot object at players it sees."
+                          }
+                        },
+                        {
+                          "astryx": "RadioListItem",
+                          "props": {
+                            "value": "coward",
+                            "label": "Coward",
+                            "description": "Fights, but runs once it is down to half its health."
+                          }
+                        },
+                        {
+                          "astryx": "RadioListItem",
+                          "props": {
+                            "value": "critter",
+                            "label": "Critter",
+                            "description": "Harmless: runs from players it sees."
+                          }
+                        },
+                        {
+                          "astryx": "RadioListItem",
+                          "props": {
+                            "value": "turret",
+                            "label": "Turret",
+                            "description": "Never moves: turns to a player it sees and shoots."
+                          }
+                        },
+                        {
+                          "astryx": "RadioListItem",
+                          "props": {
+                            "value": "swarm",
+                            "label": "Swarm",
+                            "description": "Rushes any player nearby, seen or not, in a crowd."
+                          }
+                        },
+                        {
+                          "astryx": "RadioListItem",
+                          "props": {
+                            "value": "boss",
+                            "label": "Boss",
+                            "description": "Fights in two phases: hits in combos, then chases and shoots once hurt."
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "label": "Enemy",
+              "min": 300,
+              "start": 540,
+              "ui": [
+                {
+                  "astryx": "VStack",
+                  "props": {"gap": 4},
+                  "children": [
+                    {
+                      "astryx": "Text",
+                      "props": {"type": "supporting"},
+                      "children": "Pick a brain, then press Make. Leave the object empty to make a new enemy beside the first player; name one to give it the brain instead."
+                    },
+                    {
+                      "astryx": "Section",
+                      "props": {"title": "Which object", "kind": "Controls", "padding": 4},
+                      "children": [
+                        {
+                          "astryx": "TextInput",
+                          "key": "object",
+                          "default": "",
+                          "props": {
+                            "label": "Object",
+                            "description": "Its id, such as goblin-1. Empty makes a new one.",
+                            "placeholder": "A new enemy",
+                            "hasClear": true
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "astryx": "Section",
+                      "props": {
+                        "title": "Tune it",
+                        "kind": "Controls",
+                        "note": "0 keeps the brain's own",
+                        "padding": 4
+                      },
+                      "children": [
+                        {
+                          "astryx": "Grid",
+                          "props": {"columns": 3, "gap": 2},
+                          "children": [
+                            {
+                              "astryx": "NumberInput",
+                              "key": "speed",
+                              "default": 0,
+                              "props": {
+                                "label": "Speed",
+                                "description": "0 keeps the brain's own.",
+                                "min": 0,
+                                "max": 100,
+                                "step": 0.5
+                              }
+                            },
+                            {
+                              "astryx": "NumberInput",
+                              "key": "sight",
+                              "default": 0,
+                              "props": {
+                                "label": "Sight",
+                                "description": "0 keeps the brain's own.",
+                                "min": 0,
+                                "max": 1000,
+                                "step": 1
+                              }
+                            },
+                            {
+                              "astryx": "NumberInput",
+                              "key": "damage",
+                              "default": 0,
+                              "props": {
+                                "label": "Damage",
+                                "description": "0 keeps the brain's own.",
+                                "min": 0,
+                                "max": 1000,
+                                "step": 1
+                              }
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "astryx": "HStack",
+                      "props": {"gap": 2},
+                      "children": [
+                        {
+                          "astryx": "Button",
+                          "run": "make_enemy",
+                          "props": {"label": "Make", "variant": "primary", "icon": "plus"}
+                        },
+                        {
+                          "astryx": "Button",
+                          "open": {"page": "tree", "chosen": "n1"},
+                          "props": {"label": "See its tree", "variant": "secondary", "icon": "gitBranch"}
+                        }
+                      ]
+                    },
+                    {
+                      "astryx": "Banner",
+                      "when": {"key": "made_title", "not": ""},
+                      "bind": {"status": "made_status", "title": "made_title", "description": "made_more"}
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tree",
+      "title": "Write a tree",
+      "icon": "gitBranch",
+      "group": "Brains",
+      "ui": [
+        {
+          "split": "write_and_see",
+          "panels": [
+            {
+              "label": "Write",
+              "min": 300,
+              "start": 520,
+              "ui": [
+                {
+                  "astryx": "VStack",
+                  "props": {"gap": 3},
+                  "children": [
+                    {
+                      "astryx": "Text",
+                      "props": {"type": "supporting"},
+                      "children": "A word, what it takes, then the parts it holds in brackets, split by commas. An outline works too: one word a line, its parts indented under it."
+                    },
+                    {
+                      "astryx": "TextArea",
+                      "key": "tree",
+                      "default": "first(all(sees player, attack), all(remembers 4, go_to seen), all(heard 6, go_to heard), go_to home)",
+                      "props": {
+                        "label": "Tree",
+                        "rows": 4,
+                        "maxLength": 1200,
+                        "placeholder": "first(all(sees player, attack), wander)"
+                      }
+                    },
+                    {
+                      "astryx": "HStack",
+                      "props": {"gap": 2, "wrap": "wrap", "vAlign": "center"},
+                      "children": [
+                        {
+                          "astryx": "Button",
+                          "run": "check_tree",
+                          "props": {"label": "Check", "variant": "primary", "icon": "shieldCheck"}
+                        },
+                        {
+                          "astryx": "Button",
+                          "run": "set_tree",
+                          "props": {
+                            "label": "Give it to the object",
+                            "variant": "secondary",
+                            "icon": "person",
+                            "tooltip": "Sets it on the object named on the Make an enemy page."
+                          }
+                        },
+                        {
+                          "astryx": "DropdownMenu",
+                          "props": {
+                            "button": {"label": "Start from a brain", "variant": "ghost"},
+                            "hasChevron": true,
+                            "items": [
+                              {
+                                "label": "Guard",
+                                "description": "Stands at its post. Attacks a player it sees, searches where it lost them, checks noises, then goes back.",
+                                "run": "check_tree",
+                                "args": {"from": "guard"}
+                              },
+                              {
+                                "label": "Patroller",
+                                "description": "Walks round its post. Attacks on sight, searches, checks noises, then carries on.",
+                                "run": "check_tree",
+                                "args": {"from": "patroller"}
+                              },
+                              {
+                                "label": "Hunter",
+                                "description": "Roams. Calls the others when it sees a player, then hunts them down.",
+                                "run": "check_tree",
+                                "args": {"from": "hunter"}
+                              },
+                              {
+                                "label": "Ranged",
+                                "description": "Keeps its distance and shoots its shot object at players it sees.",
+                                "run": "check_tree",
+                                "args": {"from": "ranged"}
+                              },
+                              {
+                                "label": "Coward",
+                                "description": "Fights, but runs once it is down to half its health.",
+                                "run": "check_tree",
+                                "args": {"from": "coward"}
+                              },
+                              {
+                                "label": "Critter",
+                                "description": "Harmless: runs from players it sees.",
+                                "run": "check_tree",
+                                "args": {"from": "critter"}
+                              },
+                              {
+                                "label": "Turret",
+                                "description": "Never moves: turns to a player it sees and shoots.",
+                                "run": "check_tree",
+                                "args": {"from": "turret"}
+                              },
+                              {
+                                "label": "Swarm",
+                                "description": "Rushes any player nearby, seen or not, in a crowd.",
+                                "run": "check_tree",
+                                "args": {"from": "swarm"}
+                              },
+                              {
+                                "label": "Boss",
+                                "description": "Fights in two phases: hits in combos, then chases and shoots once hurt.",
+                                "run": "check_tree",
+                                "args": {"from": "boss"}
+                              }
+                            ]
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "astryx": "Banner",
+                      "when": {"key": "check_title", "not": ""},
+                      "bind": {"status": "check_status", "title": "check_title", "description": "check_more"}
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "label": "How it thinks",
+              "min": 280,
+              "start": 440,
+              "ui": [
+                {
+                  "astryx": "EmptyState",
+                  "when": {"key": "tree_line", "is": ""},
+                  "props": {
+                    "title": "Nothing drawn yet",
+                    "icon": "gitBranch",
+                    "isCompact": true,
+                    "description": "Check a tree, or start from a brain, to see how it thinks, top to bottom."
+                  }
+                },
+                {
+                  "astryx": "Section",
+                  "when": {"key": "tree_line", "not": ""},
+                  "props": {"title": "How it thinks", "kind": "Tree", "note": "Top to bottom", "padding": 4},
+                  "children": [
+                    {
+                      "astryx": "VStack",
+                      "props": {"gap": 3},
+                      "children": [
+                        {
+                          "astryx": "HStack",
+                          "props": {"gap": 2, "wrap": "wrap"},
+                          "children": [
+                            {
+                              "astryx": "Badge",
+                              "props": {"label": "Branch", "variant": "blue", "icon": "gitBranch"}
+                            },
+                            {
+                              "astryx": "Badge",
+                              "props": {"label": "Wrapper", "variant": "purple", "icon": "layers"}
+                            },
+                            {
+                              "astryx": "Badge",
+                              "props": {"label": "Condition", "variant": "yellow", "icon": "eye"}
+                            },
+                            {
+                              "astryx": "Badge",
+                              "props": {"label": "Action", "variant": "green", "icon": "bolt"}
+                            }
+                          ]
+                        },
+                        {
+                          "astryx": "TreeList",
+                          "bind": {"items": "tree_items"},
+                          "props": {"variant": "lineGuides", "density": "compact"}
+                        },
+                        {
+                          "astryx": "Card",
+                          "props": {"variant": "muted", "padding": 2, "elevation": "none"},
+                          "children": [
+                            {
+                              "astryx": "Text",
+                              "bind": {"children": "tree_line"},
+                              "props": {"type": "code", "color": "secondary"}
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "words",
+      "title": "Words",
+      "icon": "book",
+      "group": "Help",
+      "ui": [
+        {
+          "astryx": "EmptyState",
+          "when": {"key": "word_rows", "is": []},
+          "props": {
+            "title": "Every word a tree can use",
+            "icon": "book",
+            "description": "Branches and wrappers hold other parts; conditions ask; actions do. List them with what each takes."
+          },
+          "slots": {
+            "actions": [
+              {
+                "astryx": "Button",
+                "run": "words",
+                "props": {"label": "List the words", "variant": "secondary", "icon": "book"}
+              }
+            ]
+          }
+        },
+        {
+          "astryx": "Section",
+          "when": {"key": "word_rows", "not": []},
+          "props": {
+            "title": "Every word",
+            "kind": "Table",
+            "note": "Branches and wrappers hold parts",
+            "padding": 4
+          },
+          "children": [
+            {
+              "astryx": "Table",
+              "bind": {"data": "word_rows"},
+              "props": {
+                "columns": [
+                  {"key": "word", "header": "Word", "kind": "mono", "width": 140},
+                  {
+                    "key": "kind",
+                    "header": "Kind",
+                    "kind": "badge",
+                    "tones": {"Branch": "blue", "Wrapper": "purple", "Condition": "yellow", "Action": "green"},
+                    "width": 120
+                  },
+                  {"key": "takes", "header": "Takes", "kind": "mono", "width": 170},
+                  {"key": "does", "header": "What it does"},
+                  {"key": "also", "header": "Also", "width": 140}
+                ],
+                "density": "compact",
+                "dividers": "rows",
+                "textOverflow": "wrap",
+                "verticalAlign": "top"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
