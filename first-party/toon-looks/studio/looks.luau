@@ -234,8 +234,24 @@ local function effects_of(values)
 end
 
 -- A reserved name alone doesn't make a file ours. Match the complete
--- bundled text or the text baked with the settings from the previous
--- press. Also recognise the stock presets from before we saved settings.
+-- bundled text or the text baked with settings from recent presses.
+-- Undo rewinds game files independently of the plugin's store.
+local HISTORY = 8
+local function previous_looks()
+	local kept = studio.read_store({ key = "recent-looks" })
+	return if type(kept) == "table" then kept else {}
+end
+
+function looks.save_settings(values)
+	local recent = { values }
+	for i, entry in previous_looks() do
+		if type(i) == "number" and i >= 1 and i < HISTORY and type(entry) == "table" then
+			table.insert(recent, (looks.settle(entry)))
+		end
+	end
+	studio.write_store({ key = "recent-looks", value = recent })
+end
+
 local function source_text(source)
 	return (string.gsub(string.gsub(source, "\r\n", "\n"), "\n$", ""))
 end
@@ -253,16 +269,24 @@ local function check_shaders(read)
 	for _, preset in looks.PRESETS do
 		remember(preset)
 	end
-	local last = studio.read_store({ key = "last-look" })
-	if type(last) == "table" then
-		remember(looks.settle(last))
+	for i, last in previous_looks() do
+		if type(i) == "number" and i >= 1 and i <= HISTORY and type(last) == "table" then
+			remember(looks.settle(last))
+		end
+	end
+	local function preserve(path)
+		error("Toon Looks left " .. path .. " unchanged. Save the custom shader under a different name, update its references and free this name before trying again.", 0)
 	end
 	for part, shader in looks.SHADER do
+		local wgsl = "shaders/" .. shader .. ".wgsl"
+		if read.shaders[wgsl] then
+			preserve(wgsl)
+		end
 		local path = "shaders/" .. shader .. ".glsl"
 		if read.shaders[path] then
 			local page = studio.read_game_file({ path = path, limit = 400 })
 			if not page or not page.content or page.next_offset or not known[part][source_text(page.content)] then
-				error("Toon Looks left " .. path .. " unchanged. Save the custom shader under a different name, update its references and free this name before trying again.", 0)
+				preserve(path)
 			end
 		end
 	end

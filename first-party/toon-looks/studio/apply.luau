@@ -19,7 +19,7 @@ function run(input)
 		else "Gave the game the " .. looks.NAMES[preset] .. " look"
 	studio.apply_game_edits({ edits = edits, reason = gave })
 	looks.keep(kept)
-	studio.write_store({ key = "last-look", value = values })
+	looks.save_settings(values)
 
 	local parts = {}
 	if done.turned > 0 then
