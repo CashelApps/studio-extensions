@@ -1,0 +1,35 @@
+{
+  "id": "cartwheel",
+  "title": "Cartwheel",
+  "about": "Characters rigged and moved: moves made from words, changed, or caught from a video.",
+  "madeBy": "Cartwheel (official)",
+  "official": true,
+  "needs": "A Cartwheel plan with API access and its project key, Node.js 22 or newer, and the cartwheel-mcp folder downloaded from GitHub, with npm ci run in it once.",
+  "link": "https://github.com/Cartwhl/cartwheel-mcp",
+  "setup": {
+    "command": "node",
+    "args": [
+      "${user_config.folder}${/}src${/}index.mjs"
+    ],
+    "env": {
+      "CARTWHEEL_API_KEY": "${user_config.api_key}"
+    }
+  },
+  "fields": [
+    {
+      "key": "folder",
+      "title": "The cartwheel-mcp folder",
+      "description": "Where you downloaded cartwheel-mcp from GitHub.",
+      "type": "directory",
+      "required": true
+    },
+    {
+      "key": "api_key",
+      "title": "Cartwheel project key",
+      "description": "Your Cartwheel project's API key.",
+      "type": "string",
+      "sensitive": true,
+      "required": true
+    }
+  ]
+}

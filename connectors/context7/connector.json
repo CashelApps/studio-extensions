@@ -1,0 +1,25 @@
+{
+  "id": "context7",
+  "title": "Context7",
+  "about": "Up-to-date guides for code libraries, so game scripts use the current way of doing things.",
+  "madeBy": "Upstash",
+  "official": true,
+  "needs": "A free Context7 key. Without one it shares a small free allowance, which can run out.",
+  "link": "https://github.com/upstash/context7",
+  "setup": {
+    "url": "https://mcp.context7.com/mcp",
+    "headers": {
+      "CONTEXT7_API_KEY": "${user_config.api_key}"
+    }
+  },
+  "fields": [
+    {
+      "key": "api_key",
+      "title": "Context7 key",
+      "description": "Free from context7.com/dashboard. It starts with ctx7sk.",
+      "type": "string",
+      "sensitive": true,
+      "required": false
+    }
+  ]
+}

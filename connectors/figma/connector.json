@@ -1,0 +1,12 @@
+{
+  "id": "figma",
+  "title": "Figma",
+  "about": "Read your menu and screen designs, so the game's screens match them.",
+  "madeBy": "Figma (official)",
+  "official": true,
+  "needs": "Figma's desktop app on a paid plan, with a Dev or Full seat, and its MCP server switched on in Dev Mode.",
+  "link": "https://help.figma.com/hc/en-us/articles/39890361040535",
+  "setup": {
+    "url": "http://127.0.0.1:3845/mcp"
+  }
+}

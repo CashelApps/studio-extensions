@@ -1,0 +1,25 @@
+{
+  "id": "github",
+  "title": "GitHub",
+  "about": "Keep a game's code, versions and to-do list on GitHub.",
+  "madeBy": "GitHub (official, online)",
+  "official": true,
+  "needs": "Any GitHub account and a token. Make one in GitHub's settings, under Developer settings.",
+  "link": "https://github.com/github/github-mcp-server",
+  "setup": {
+    "url": "https://api.githubcopilot.com/mcp/",
+    "headers": {
+      "Authorization": "Bearer ${user_config.token}"
+    }
+  },
+  "fields": [
+    {
+      "key": "token",
+      "title": "GitHub token",
+      "description": "A fine-grained token limited to the repositories you want the assistant to use.",
+      "type": "string",
+      "sensitive": true,
+      "required": true
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "id": "rodin",
+  "title": "Hyper3D Rodin",
+  "about": "Detailed 3D models made from words or pictures.",
+  "madeBy": "Hyper3D (official, online)",
+  "official": true,
+  "needs": "A Hyper3D account. You sign in once in your browser. Check that your plan lets you sell what you make.",
+  "link": "https://hyper3d.ai/features/mcp",
+  "setup": {
+    "url": "https://api.hyper3d.com/api/mcp",
+    "oauth": {
+      "clientName": "Cashel Studio"
+    }
+  },
+  "signIn": true
+}

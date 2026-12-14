@@ -1,0 +1,73 @@
+{
+  "id": "salesforce",
+  "title": "Salesforce",
+  "about": "Your Salesforce org's records, such as accounts, contacts and opportunities, to read, and with full access to change.",
+  "madeBy": "Salesforce (official, online)",
+  "official": true,
+  "needs": "A Salesforce org where an admin has switched the MCP server on (Setup, then API Catalog, then MCP Servers), and an External Client App with the mcp_api and refresh_token scopes, PKCE and JWT access tokens on, and the callback address below. It gives you the client ID. Then you sign in once in your browser. An org that has turned off signing in at login.salesforce.com needs its My Domain address instead: paste Salesforce's own setup for it.",
+  "link": "https://developer.salesforce.com/docs/platform/hosted-mcp-servers/guide/create-external-client-app.html",
+  "warning": "With Read, change and delete records, Salesforce's tools can change and delete your org's records.",
+  "setup": {
+    "url": "https://api.salesforce.com/platform/mcp/${user_config.org}/${user_config.server}",
+    "oauth": {
+      "clientId": "${user_config.client_id}",
+      "clientSecret": "${user_config.client_secret}",
+      "callbackUrl": "http://localhost:47202/callback",
+      "scope": "mcp_api refresh_token"
+    }
+  },
+  "signIn": true,
+  "fields": [
+    {
+      "key": "client_id",
+      "title": "Client ID",
+      "description": "Your External Client App's consumer key.",
+      "type": "string",
+      "required": true
+    },
+    {
+      "key": "client_secret",
+      "title": "Client secret",
+      "description": "Only when your External Client App asks for one (Require Secret for Web Server Flow).",
+      "type": "string",
+      "sensitive": true,
+      "required": false
+    },
+    {
+      "key": "server",
+      "title": "What it may do",
+      "description": "The MCP server your admin switched on.",
+      "type": "string",
+      "required": true,
+      "default": "platform/sobject-reads",
+      "choices": [
+        {
+          "value": "platform/sobject-reads",
+          "title": "Read records"
+        },
+        {
+          "value": "platform/sobject-all",
+          "title": "Read, change and delete records"
+        }
+      ]
+    },
+    {
+      "key": "org",
+      "title": "Which org",
+      "description": "A sandbox or scratch org signs in at test.salesforce.com.",
+      "type": "string",
+      "required": true,
+      "default": "v1",
+      "choices": [
+        {
+          "value": "v1",
+          "title": "Production or Developer Edition"
+        },
+        {
+          "value": "v1/sandbox",
+          "title": "Sandbox or scratch org"
+        }
+      ]
+    }
+  ]
+}

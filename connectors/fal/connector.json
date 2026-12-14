@@ -1,0 +1,17 @@
+{
+  "id": "fal",
+  "title": "fal",
+  "about": "Over a thousand AI models for pictures, video, music, sound and 3D, paid for each use.",
+  "madeBy": "fal (official, online)",
+  "official": true,
+  "needs": "A fal account with credit. You sign in once in your browser.",
+  "link": "https://fal.ai/docs/documentation/setting-up/mcp",
+  "warning": "Each model on fal has its own licence: check that the one you use lets you sell what it makes.",
+  "setup": {
+    "url": "https://mcp.fal.ai/mcp-relay",
+    "oauth": {
+      "clientName": "Cashel Studio"
+    }
+  },
+  "signIn": true
+}

@@ -1,0 +1,79 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Cashel Studio plugin listing",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "version",
+    "title",
+    "about",
+    "listing",
+    "repository",
+    "commit",
+    "tag",
+    "asset",
+    "sha256",
+    "bytes"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^[a-z0-9-]+(\\.[a-z0-9-]+)+$",
+      "maxLength": 64
+    },
+    "version": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+(-[a-zA-Z0-9.-]+)?$",
+      "maxLength": 64
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "about": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 1024
+    },
+    "listing": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^@[a-z0-9-]+/[a-z0-9-]+$"
+    },
+    "repository": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^[a-zA-Z0-9-]+/[a-zA-Z0-9._-]+$"
+    },
+    "commit": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^[0-9a-f]{40}$"
+    },
+    "tag": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._-]{0,127}$"
+    },
+    "asset": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._-]*\\.cashelplugin$",
+      "maxLength": 128
+    },
+    "sha256": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "bytes": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 536870912
+    }
+  }
+}

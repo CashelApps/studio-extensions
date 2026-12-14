@@ -1,0 +1,39 @@
+{
+  "id": "aseprite",
+  "title": "Aseprite",
+  "about": "Draw and animate pixel art sprites in Aseprite.",
+  "madeBy": "Community (not Aseprite's own)",
+  "official": false,
+  "needs": "Aseprite, uv (a Python tool), and the aseprite-mcp folder downloaded from GitHub.",
+  "link": "https://github.com/diivi/aseprite-mcp",
+  "warning": "This connector is made by the community, not by Aseprite.",
+  "setup": {
+    "command": "uv",
+    "args": [
+      "--directory",
+      "${user_config.folder}",
+      "run",
+      "-m",
+      "aseprite_mcp"
+    ],
+    "env": {
+      "ASEPRITE_PATH": "${user_config.aseprite}"
+    }
+  },
+  "fields": [
+    {
+      "key": "folder",
+      "title": "The aseprite-mcp folder",
+      "description": "Where you downloaded aseprite-mcp from GitHub.",
+      "type": "directory",
+      "required": true
+    },
+    {
+      "key": "aseprite",
+      "title": "The Aseprite program",
+      "description": "Only needed when Aseprite isn't found by itself.",
+      "type": "file",
+      "required": false
+    }
+  ]
+}

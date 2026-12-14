@@ -1,0 +1,117 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Hosted community connector",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "title",
+    "about",
+    "link",
+    "madeBy",
+    "needs",
+    "official",
+    "setup"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+      "maxLength": 24
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "about": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 1024
+    },
+    "madeBy": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "needs": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 1024
+    },
+    "link": {
+      "type": "string",
+      "format": "uri",
+      "pattern": "^https://"
+    },
+    "official": {
+      "const": false
+    },
+    "warning": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 1024
+    },
+    "signIn": {
+      "type": "boolean"
+    },
+    "setup": {
+      "type": "object",
+      "required": [
+        "url"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "url": {
+          "type": "string",
+          "pattern": "^https://"
+        },
+        "headers": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string",
+            "pattern": "^(Bearer )?\\$\\{user_config\\.[a-z][a-z0-9_]*\\}$"
+          }
+        },
+        "oauth": {
+          "type": "object"
+        }
+      }
+    },
+    "fields": {
+      "type": "array",
+      "maxItems": 16,
+      "items": {
+        "type": "object",
+        "required": [
+          "key",
+          "title",
+          "description",
+          "required",
+          "type"
+        ],
+        "properties": {
+          "key": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]{0,62}$"
+          },
+          "type": {
+            "const": "string"
+          },
+          "sensitive": {
+            "type": "boolean"
+          },
+          "required": {
+            "type": "boolean"
+          },
+          "title": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}

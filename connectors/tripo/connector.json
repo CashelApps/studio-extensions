@@ -1,0 +1,16 @@
+{
+  "id": "tripo",
+  "title": "Tripo",
+  "about": "3D models made from words or pictures, then given bones and moves.",
+  "madeBy": "Tripo (official, online)",
+  "official": true,
+  "needs": "A Tripo Studio account with credits. You sign in once in your browser. Check that your plan lets you sell what you make.",
+  "link": "https://www.tripo3d.ai/help/mcp/getting-started-with-tripo-studio-mcp",
+  "setup": {
+    "url": "https://msapi.tripo3d.ai/mcp",
+    "oauth": {
+      "clientName": "Cashel Studio"
+    }
+  },
+  "signIn": true
+}

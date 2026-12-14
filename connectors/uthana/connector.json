@@ -1,0 +1,16 @@
+{
+  "id": "uthana",
+  "title": "Uthana",
+  "about": "Lifelike human moves made from words, fitted to your own character, and trimmed, looped or joined.",
+  "madeBy": "Uthana (official, online)",
+  "official": true,
+  "needs": "An Uthana account. You sign in once in your browser. Each second of moves it makes is paid for.",
+  "link": "https://uthana.com/mcp",
+  "setup": {
+    "url": "https://mcp.uthana.com/mcp",
+    "oauth": {
+      "clientName": "Cashel Studio"
+    }
+  },
+  "signIn": true
+}

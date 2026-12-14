@@ -1,0 +1,29 @@
+{
+  "id": "meshy",
+  "title": "Meshy",
+  "about": "Turn words or a picture into a 3D model, then give it bones and moves.",
+  "madeBy": "Meshy (official)",
+  "official": true,
+  "needs": "A Meshy key (Pro plan or above) and Node.js 18 or newer.",
+  "link": "https://github.com/meshy-dev/meshy-mcp-server",
+  "setup": {
+    "command": "npx",
+    "args": [
+      "-y",
+      "@meshy-ai/meshy-mcp-server@0.6.13"
+    ],
+    "env": {
+      "MESHY_API_KEY": "${user_config.api_key}"
+    }
+  },
+  "fields": [
+    {
+      "key": "api_key",
+      "title": "Meshy key",
+      "description": "It starts with msy_. Make one at meshy.ai/settings/api.",
+      "type": "string",
+      "sensitive": true,
+      "required": true
+    }
+  ]
+}

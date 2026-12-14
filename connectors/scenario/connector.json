@@ -1,0 +1,17 @@
+{
+  "id": "scenario",
+  "title": "Scenario",
+  "about": "Game art in one style: characters, props, backgrounds, menus, 3D and sound, from models it can learn your art from.",
+  "madeBy": "Scenario (official, online)",
+  "official": true,
+  "needs": "A Scenario account. You sign in once in your browser.",
+  "link": "https://www.scenario.com/features/mcp",
+  "warning": "Scenario runs many companies' models, and each has its own rules: check that the one you use lets you sell what it makes.",
+  "setup": {
+    "url": "https://mcp.scenario.com/mcp",
+    "oauth": {
+      "clientName": "Cashel Studio"
+    }
+  },
+  "signIn": true
+}

@@ -1,0 +1,25 @@
+{
+  "id": "pixellab",
+  "title": "PixelLab",
+  "about": "Pixel art characters facing 4 or 8 ways, their animations, tilesets and map objects.",
+  "madeBy": "PixelLab (official, online)",
+  "official": true,
+  "needs": "A PixelLab account and its API token.",
+  "link": "https://www.pixellab.ai/mcp",
+  "setup": {
+    "url": "https://api.pixellab.ai/mcp",
+    "headers": {
+      "Authorization": "Bearer ${user_config.token}"
+    }
+  },
+  "fields": [
+    {
+      "key": "token",
+      "title": "PixelLab token",
+      "description": "Sign in on pixellab.ai/mcp to get it.",
+      "type": "string",
+      "sensitive": true,
+      "required": true
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "id": "huggingface",
+  "title": "Hugging Face",
+  "about": "Thousands of open models and apps: pictures, 3D, speech and more.",
+  "madeBy": "Hugging Face (official, online)",
+  "official": true,
+  "needs": "A free Hugging Face account. You sign in once in your browser.",
+  "link": "https://huggingface.co/mcp",
+  "setup": {
+    "url": "https://huggingface.co/mcp?login",
+    "oauth": {
+      "clientName": "Cashel Studio"
+    }
+  },
+  "signIn": true
+}

@@ -1,0 +1,11 @@
+{
+  "id": "blender",
+  "title": "Blender",
+  "about": "Make and change 3D models, materials and scenes in Blender, then bring them into your game.",
+  "madeBy": "Blender (official)",
+  "official": true,
+  "needs": "Blender 5.1 or newer with its MCP add-on, and the connector's .mcpb file, both from Blender Lab's page.",
+  "link": "https://www.blender.org/lab/mcp-server/",
+  "warning": "Blender's tools can run any Python code inside Blender, and that code can reach your files.",
+  "bundle": true
+}

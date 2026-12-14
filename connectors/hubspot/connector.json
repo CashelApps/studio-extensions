@@ -1,0 +1,36 @@
+{
+  "id": "hubspot",
+  "title": "HubSpot",
+  "about": "Your HubSpot CRM's contacts, companies, deals and tickets, to read and change.",
+  "madeBy": "HubSpot (official, online)",
+  "official": true,
+  "needs": "A HubSpot account where you make an MCP auth app (in HubSpot: Development, then MCP Auth Apps) with the redirect address below. It gives you the client ID and secret. Then you sign in once in your browser.",
+  "link": "https://developers.hubspot.com/docs/apps/developer-platform/build-apps/integrate-with-the-remote-hubspot-mcp-server",
+  "warning": "HubSpot's tools can change your CRM's records, not only read them.",
+  "setup": {
+    "url": "https://mcp.hubspot.com",
+    "oauth": {
+      "clientId": "${user_config.client_id}",
+      "clientSecret": "${user_config.client_secret}",
+      "callbackUrl": "http://localhost:47201/callback"
+    }
+  },
+  "signIn": true,
+  "fields": [
+    {
+      "key": "client_id",
+      "title": "Client ID",
+      "description": "From your MCP auth app's page in HubSpot.",
+      "type": "string",
+      "required": true
+    },
+    {
+      "key": "client_secret",
+      "title": "Client secret",
+      "description": "From the same page.",
+      "type": "string",
+      "sensitive": true,
+      "required": true
+    }
+  ]
+}

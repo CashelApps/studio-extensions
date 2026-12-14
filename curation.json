@@ -1,0 +1,44 @@
+{
+  "order": [
+    "blender",
+    "meshy",
+    "rodin",
+    "tripo",
+    "uthana",
+    "cartwheel",
+    "pixellab",
+    "scenario",
+    "huggingface",
+    "fal",
+    "figma",
+    "aseprite",
+    "github",
+    "context7",
+    "hubspot",
+    "salesforce"
+  ],
+  "providers": [
+    "blender",
+    "meshy",
+    "rodin",
+    "tripo",
+    "uthana",
+    "cartwheel",
+    "pixellab",
+    "scenario",
+    "huggingface",
+    "fal",
+    "figma",
+    "github",
+    "context7",
+    "hubspot",
+    "salesforce"
+  ],
+  "local": {
+    "blender": "d99ec72551206af82aaf3b96bf2907afdb5dfd3cc2b1fe242b3c8fde44abb9bf",
+    "meshy": "787bde749a9a0975263e2886049beb505c0cbc0f3514376c065919e22d6bc284",
+    "cartwheel": "87f51d38a4b7ac25368814448519bdee04356b739290ac108b2bd862222556fb",
+    "figma": "3a6e778f7f3f8f75ba1f8b98d51431b6f8b772870d5c545956ae1da66172a8dc",
+    "aseprite": "7f0c9b6555e792cea92be5c553c9eef18326c6a067e5c58f9417231ef4e9e5ca"
+  }
+}
