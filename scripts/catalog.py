@@ -67,7 +67,7 @@ def https(value):
     require(value.startswith("https://") and parsed.netloc == host and len(host) <= 253
             and re.fullmatch(r"(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,63}", host)
             and not host.endswith((".localhost", ".local", ".internal", ".invalid", ".test"))
-            and "\\" not in value and " " not in value and not parsed.fragment,
+            and "\\" not in value and " " not in value and "#" not in value,
             "use a public HTTPS address without credentials or a port")
     try:
         ipaddress.ip_address(host)
@@ -86,6 +86,7 @@ def connector(c, policy):
             words(c[k], 128 if k in ("title", "madeBy") else 1024)
     require(c["official"] is (key in policy["providers"]), "only maintainers can grant provider status")
     https(c["link"])
+    require("$" not in c["link"], "the provider link cannot contain placeholders")
     if key in policy["local"]:
         raw = (json.dumps(c, ensure_ascii=False, indent=2) + "\n").encode()
         require(hashlib.sha256(raw).hexdigest() == policy["local"][key],
@@ -95,7 +96,7 @@ def connector(c, policy):
     setup = c.get("setup")
     shape(setup, ["url"], ["headers","oauth"])
     https(setup["url"])
-    require(urlsplit(setup["url"]).query in ("","login"),
+    require("?" not in setup["url"] or urlsplit(setup["url"]).query == "login",
             "do not put tokens in the address")
     require(c.get("signIn", False) is ("oauth" in setup), "signIn must match OAuth")
     fields = {}
@@ -136,6 +137,8 @@ def connector(c, policy):
             require(re.fullmatch(r"http://localhost:[1-9][0-9]{3,4}/callback", oauth["callbackUrl"])
                     and urlsplit(oauth["callbackUrl"]).port is not None, "invalid local callback")
             words(oauth.get("scope","none"))
+            scope = oauth.get("scope", "")
+            require(not scope.startswith("!") and "$" not in scope, "use a literal OAuth scope")
             for k in ("clientId","clientSecret"):
                 match = re.fullmatch(SLOT, oauth[k])
                 require(match and match[1] in fields and (k == "clientId" or fields[match[1]].get("sensitive")),
@@ -163,7 +166,9 @@ def plugin(p):
         name(part, 64)
     words(p["title"], 128)
     words(p["about"])
-    require(len(p["listing"]) <= 130 and re.fullmatch("@" + NAME + "/" + NAME, p["listing"]), "expected @handle/slug")
+    require(len(p["listing"]) <= 130 and re.fullmatch("@" + NAME + "/" + NAME, p["listing"])
+            and all(len(part) <= 80 for part in p["listing"][1:].split("/")),
+            "expected @handle/slug with at most 80 characters per part")
     require(re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9-]{0,38}/[A-Za-z0-9][A-Za-z0-9._-]{0,99}", p["repository"])
             and ".." not in p["repository"], "expected owner/repo")
     if parts[0] == "cashel" or p["listing"].startswith("@cashel/"):

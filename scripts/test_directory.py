@@ -69,10 +69,22 @@ class Directory(unittest.TestCase):
                  link="https://example.com",madeBy="Example",setup=dict(url="https://example.com/mcp"))
         catalog.connector(c,policy)
         for override in [dict(official=True),dict(setup={"command":"node"}),dict(setup={"url":"http://127.0.0.1"}),
+                         dict(link="https://example.com/$value"),dict(link="https://example.com/#"),
+                         dict(setup={"url":"https://example.com/?"}),
                          dict(setup={"url":"https://user@example.com"}),dict(id="cashel-studio"),
                          dict(fields=[] ,setup={**c["setup"],"headers":{"Authorization":"Bearer secret"}})]:
             with self.assertRaises(ValueError):
                 catalog.connector({**c,**override},policy)
+
+    def test_oauth_scope_is_literal(self):
+        policy = catalog.data(catalog.ROOT/"curation.json")
+        row = catalog.data(catalog.ROOT/"connectors"/"hubspot"/"connector.json")
+        row["setup"]["oauth"]["scope"] = "read write"
+        catalog.connector(row, policy)
+        for value in ("!command", "$variable"):
+            row["setup"]["oauth"]["scope"] = value
+            with self.assertRaises(ValueError):
+                catalog.connector(row, policy)
 
     def test_local_program_is_frozen(self):
         row = deepcopy(next(c for c in catalog.build()["connectors"] if c["id"] == "meshy"))
@@ -83,7 +95,9 @@ class Directory(unittest.TestCase):
     def test_plugin(self):
         p = listing()
         catalog.plugin(p)
+        catalog.plugin({**p, "listing":"@author/" + "a"*80})
         for override in [dict(repository="../bad"),dict(tag="latest/branch"),dict(bytes=-2),dict(asset="../plugin.cashelplugin"),
+                         dict(listing="@author/"+"a"*81),dict(listing="@"+"a"*81+"/camera"),
                          dict(id="cashel.camera"),dict(listing="@cashel/camera"),
                          dict(url="https://other.example"),dict(sha256="b"*63),dict(commit="main"),dict(listing="@some/../one")]:
             with self.assertRaises(ValueError):
