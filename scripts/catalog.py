@@ -11,6 +11,7 @@ from urllib.parse import urlsplit
 ROOT = Path(__file__).resolve().parents[1]
 NAME = r"[a-z0-9]+(?:-[a-z0-9]+)*"
 FIELD = r"[a-z][a-z0-9_]{0,62}"
+DEVICE = r"con|prn|aux|nul|com\d|lpt\d"
 SLOT = r"\$\{user_config\.(" + FIELD + r")\}"
 NUMBER = r"(?:0|[1-9][0-9]*)"
 RELEASE_NAME = r"[A-Za-z0-9][A-Za-z0-9._-]{0,127}"
@@ -57,7 +58,7 @@ def words(value, size=1024):
 
 def name(value, length):
     require(len(value) <= length and re.fullmatch(NAME, value) and value not in RESERVED
-            and not re.fullmatch(r"con|prn|aux|nul|com\d|lpt\d", value), f"invalid ID {value}")
+            and not re.fullmatch(DEVICE, value), f"invalid ID {value}")
 
 
 def https(value):
@@ -67,7 +68,7 @@ def https(value):
     require(value.startswith("https://") and parsed.netloc == host and len(host) <= 253
             and re.fullmatch(r"(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,63}", host)
             and not host.endswith((".localhost", ".local", ".internal", ".invalid", ".test"))
-            and "\\" not in value and " " not in value and not parsed.fragment,
+            and "\\" not in value and " " not in value and "#" not in value,
             "use a public HTTPS address without credentials or a port")
     try:
         ipaddress.ip_address(host)
@@ -86,6 +87,7 @@ def connector(c, policy):
             words(c[k], 128 if k in ("title", "madeBy") else 1024)
     require(c["official"] is (key in policy["providers"]), "only maintainers can grant provider status")
     https(c["link"])
+    require("$" not in c["link"], "the provider link cannot contain placeholders")
     if key in policy["local"]:
         raw = (json.dumps(c, ensure_ascii=False, indent=2) + "\n").encode()
         require(hashlib.sha256(raw).hexdigest() == policy["local"][key],
@@ -95,7 +97,7 @@ def connector(c, policy):
     setup = c.get("setup")
     shape(setup, ["url"], ["headers","oauth"])
     https(setup["url"])
-    require(urlsplit(setup["url"]).query in ("","login"),
+    require("?" not in setup["url"] or urlsplit(setup["url"]).query == "login",
             "do not put tokens in the address")
     require(c.get("signIn", False) is ("oauth" in setup), "signIn must match OAuth")
     fields = {}
@@ -103,7 +105,8 @@ def connector(c, policy):
     for field in c.get("fields", []):
         shape(field, ["key","title","description","required","type"], ["sensitive","default","choices"])
         f = field["key"]
-        require(re.fullmatch(FIELD, f) and f not in fields and field["type"] == "string", "invalid input")
+        require(re.fullmatch(FIELD, f) and not re.fullmatch(DEVICE, f)
+                and f not in fields and field["type"] == "string", "invalid input")
         for k in ("title","description"):
             words(field[k])
         require(isinstance(field["required"], bool) and isinstance(field.get("sensitive",False), bool), "invalid flag")
@@ -136,6 +139,8 @@ def connector(c, policy):
             require(re.fullmatch(r"http://localhost:[1-9][0-9]{3,4}/callback", oauth["callbackUrl"])
                     and urlsplit(oauth["callbackUrl"]).port is not None, "invalid local callback")
             words(oauth.get("scope","none"))
+            scope = oauth.get("scope", "")
+            require(not scope.startswith("!") and "$" not in scope, "use a literal OAuth scope")
             for k in ("clientId","clientSecret"):
                 match = re.fullmatch(SLOT, oauth[k])
                 require(match and match[1] in fields and (k == "clientId" or fields[match[1]].get("sensitive")),
@@ -149,6 +154,9 @@ def skill(key, body):
     match = re.fullmatch(r"---\nname: ([^\n]+)\ndescription: ([^\n]+)\n---\n+(.+)", body, re.S)
     require(match and match[1] == key and match[3].strip(), "skill name, description or body is missing")
     words(match[2], 512)
+    require(match[2] not in (">", "|", ">-", "|-")
+            and not re.fullmatch(r"""(["'])\s*\1""", match[2]),
+            "write a non-empty description on the same line")
     heading = re.match(r"# ([^\n]+)", match[3])
     title = heading[1] if heading else key.replace("-", " ").title()
     words(title, 128)
@@ -163,7 +171,9 @@ def plugin(p):
         name(part, 64)
     words(p["title"], 128)
     words(p["about"])
-    require(len(p["listing"]) <= 130 and re.fullmatch("@" + NAME + "/" + NAME, p["listing"]), "expected @handle/slug")
+    require(len(p["listing"]) <= 130 and re.fullmatch("@" + NAME + "/" + NAME, p["listing"])
+            and all(len(part) <= 80 for part in p["listing"][1:].split("/")),
+            "expected @handle/slug with at most 80 characters per part")
     require(re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9-]{0,38}/[A-Za-z0-9][A-Za-z0-9._-]{0,99}", p["repository"])
             and ".." not in p["repository"], "expected owner/repo")
     if parts[0] == "cashel" or p["listing"].startswith("@cashel/"):
