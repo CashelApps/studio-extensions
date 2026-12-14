@@ -79,6 +79,13 @@ class Directory(unittest.TestCase):
             with self.assertRaises(ValueError):
                 catalog.connector({**c,**override},policy)
 
+    def test_windows_device_names_are_not_input_files(self):
+        policy = catalog.data(catalog.ROOT/"curation.json")
+        body = (catalog.ROOT/"connectors"/"hubspot"/"connector.json").read_text(encoding="utf-8")
+        for key in ("nul", "con", "aux", "com1", "lpt9"):
+            with self.assertRaisesRegex(ValueError, "invalid input"):
+                catalog.connector(json.loads(body.replace("client_secret",key)),policy)
+
     def test_oauth_scope_is_literal(self):
         policy = catalog.data(catalog.ROOT/"curation.json")
         row = catalog.data(catalog.ROOT/"connectors"/"hubspot"/"connector.json")

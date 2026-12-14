@@ -11,6 +11,7 @@ from urllib.parse import urlsplit
 ROOT = Path(__file__).resolve().parents[1]
 NAME = r"[a-z0-9]+(?:-[a-z0-9]+)*"
 FIELD = r"[a-z][a-z0-9_]{0,62}"
+DEVICE = r"con|prn|aux|nul|com\d|lpt\d"
 SLOT = r"\$\{user_config\.(" + FIELD + r")\}"
 NUMBER = r"(?:0|[1-9][0-9]*)"
 RELEASE_NAME = r"[A-Za-z0-9][A-Za-z0-9._-]{0,127}"
@@ -57,7 +58,7 @@ def words(value, size=1024):
 
 def name(value, length):
     require(len(value) <= length and re.fullmatch(NAME, value) and value not in RESERVED
-            and not re.fullmatch(r"con|prn|aux|nul|com\d|lpt\d", value), f"invalid ID {value}")
+            and not re.fullmatch(DEVICE, value), f"invalid ID {value}")
 
 
 def https(value):
@@ -104,7 +105,8 @@ def connector(c, policy):
     for field in c.get("fields", []):
         shape(field, ["key","title","description","required","type"], ["sensitive","default","choices"])
         f = field["key"]
-        require(re.fullmatch(FIELD, f) and f not in fields and field["type"] == "string", "invalid input")
+        require(re.fullmatch(FIELD, f) and not re.fullmatch(DEVICE, f)
+                and f not in fields and field["type"] == "string", "invalid input")
         for k in ("title","description"):
             words(field[k])
         require(isinstance(field["required"], bool) and isinstance(field.get("sensitive",False), bool), "invalid flag")
