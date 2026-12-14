@@ -62,6 +62,9 @@ class Directory(unittest.TestCase):
         for bad in [good.replace("qa-review","other"),good[:20],good.replace("Check menus.","")]:
             with self.assertRaises(ValueError):
                 catalog.skill("qa-review",bad)
+        for empty in (">", "|", ">-", "|-", "''", '""', '"  "', "'  '"):
+            with self.assertRaises(ValueError):
+                catalog.skill("qa-review",good.replace("Check menus.",empty))
 
     def test_connected_inputs(self):
         policy = {"providers":[],"local":{}}

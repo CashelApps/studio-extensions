@@ -152,6 +152,9 @@ def skill(key, body):
     match = re.fullmatch(r"---\nname: ([^\n]+)\ndescription: ([^\n]+)\n---\n+(.+)", body, re.S)
     require(match and match[1] == key and match[3].strip(), "skill name, description or body is missing")
     words(match[2], 512)
+    require(match[2] not in (">", "|", ">-", "|-")
+            and not re.fullmatch(r"""(["'])\s*\1""", match[2]),
+            "write a non-empty description on the same line")
     heading = re.match(r"# ([^\n]+)", match[3])
     title = heading[1] if heading else key.replace("-", " ").title()
     words(title, 128)
