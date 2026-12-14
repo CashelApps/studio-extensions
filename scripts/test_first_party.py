@@ -1,7 +1,10 @@
+from hashlib import sha256
+import json
 import tempfile
 import unittest
 from pathlib import Path
 from shutil import copytree
+from zipfile import ZipFile
 
 from catalog import ROOT, build
 import first_party
@@ -12,6 +15,14 @@ class FirstParty(unittest.TestCase):
         self.assertEqual(first_party.check(), 8)
         listed = {s["id"] for s in build()["skills"]}
         self.assertTrue(first_party.EXPECTED <= listed)
+
+    def test_toon_looks_bundled_shaders_match_the_editable_files(self):
+        plugin = ROOT / "first-party" / "toon-looks"
+        module = (plugin / "studio" / "shaders.luau").read_text(encoding="utf-8")
+        for part in ("cel", "ink", "steps", "halftone", "hatch"):
+            source = (plugin / "game" / "shaders" / f"{part}.glsl").read_text(encoding="utf-8")
+            self.assertNotIn("]==]", source)
+            self.assertEqual(module.count(f"\t{part} = [==[{source}]==],\n"), 1)
 
     def test_drift_is_detected_and_can_be_repaired(self):
         with tempfile.TemporaryDirectory() as scratch:
@@ -25,6 +36,30 @@ class FirstParty(unittest.TestCase):
                 first_party.check(root)
             first_party.check(root, sync=True)
             first_party.check(root)
+
+    def test_self_consistent_package_must_also_match_reviewed_source(self):
+        plugin = ROOT / "first-party" / "camera-kit"
+        files = {path.relative_to(plugin).as_posix(): path.read_bytes()
+                 for path in plugin.rglob("*") if path.is_file()}
+        manifest = json.loads(files["cashel-plugin.json"])
+        files.update({"NOTICE": b"test", "docs/REFERENCE.md": b"example"})
+        with tempfile.TemporaryDirectory() as scratch:
+            path = Path(scratch) / "fixture.zip"
+            for change in (False, True):
+                if change:
+                    files["skills/camera-kit/SKILL.md"] += b"New instructions"
+                record = dict(cashel_plugin_files=1, plugin=manifest["id"], version=manifest["version"],
+                              files=[dict(file=k, bytes=len(v), sha256="sha256:" + sha256(v).hexdigest())
+                                     for k, v in files.items()])
+                with ZipFile(path, "w") as archive:
+                    archive.writestr("cashel-plugin-files.json", json.dumps(record))
+                    for key, body in files.items():
+                        archive.writestr(key, body)
+                if change:
+                    with self.assertRaisesRegex(ValueError, "package differs"):
+                        first_party.compare_pack("camera-kit", path)
+                else:
+                    first_party.compare_pack("camera-kit", path)
 
     def test_packages_and_unapproved_executables_do_not_belong_in_sources(self):
         with tempfile.TemporaryDirectory() as scratch:

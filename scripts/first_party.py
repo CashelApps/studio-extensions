@@ -5,8 +5,10 @@ import json
 from pathlib import Path
 import re
 import stat
+from zipfile import ZipFile
 
-from catalog import ROOT, data, name, require, skill, unique
+from catalog import MAX_BYTES, ROOT, data, name, require, skill, unique
+from releases import inspect_pack
 
 EXTENSIONS = {".json", ".txt", ".md", ".lua", ".luau", ".py", ".glsl"}
 EXPECTED = {"aseprite-bridge", "behaviour-trees", "blender-bridge", "camera-kit",
@@ -103,7 +105,29 @@ def check(root=ROOT, sync=False):
     return len(checked)
 
 
+def compare_pack(slug, path, root=ROOT):
+    """Compare a locally built package with this checkout, without running it."""
+    require(slug in EXPECTED and not linked(path) and path.is_file()
+            and path.stat().st_size <= MAX_BYTES, "expected a local first-party package")
+    folder = root / "first-party" / slug
+    inspect_source(folder)
+    inspect_pack(path, data(folder / "cashel-plugin.json"))
+    sources = {p.relative_to(folder).as_posix(): p for p in folder.rglob("*") if p.is_file()}
+    generated = {"NOTICE", "cashel-plugin-files.json", "docs/REFERENCE.md"}
+    with ZipFile(path) as pack:
+        require(set(pack.namelist()) == set(sources) | generated, f"unexpected package contents for {slug}")
+        for key, file in sources.items():
+            require(pack.read(key) == file.read_bytes(), f"package differs from source at {slug}/{key}")
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--sync", action="store_true", help="refresh only the eight mirrored SKILL.md files")
-    print(f"{check(sync=parser.parse_args().sync)} first-party plugins checked")
+    actions = parser.add_mutually_exclusive_group()
+    actions.add_argument("--sync", action="store_true", help="refresh only the eight mirrored SKILL.md files")
+    actions.add_argument("--compare", nargs=2, metavar=("SLUG", "PACKAGE"), help="compare a local build with its source")
+    args = parser.parse_args()
+    print(f"{check(sync=args.sync)} first-party plugins checked")
+    if args.compare:
+        slug, package = args.compare
+        compare_pack(slug, Path(package))
+        print(f"{slug} package matches source. Review the generated notice and reference separately.")

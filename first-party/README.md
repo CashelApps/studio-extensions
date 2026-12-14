@@ -25,6 +25,10 @@ cashel-studio plugin check --for-review first-party/camera-kit
 cashel-studio plugin test first-party/camera-kit
 ```
 
+For a local build, run `python scripts/first_party.py --compare camera-kit <path-to-package>` from this checkout. This checks every source file against the package and verifies its file list. Read the generated `NOTICE` and `docs/REFERENCE.md` before approving a release.
+
+The eight plugin skills are also available individually. If you already have the plugin, it includes the same skill. Keep just one copy in Studio.
+
 A directory skill can be read independently. Its plugin tools are available only after the person installs the plugin and enables it for a game. The plugin folders are the source of the eight bundled skills. See [Contributing](../CONTRIBUTING.md#skills) to refresh the directory copies.
 
 ## Distribution
