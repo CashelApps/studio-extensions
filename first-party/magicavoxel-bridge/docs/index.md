@@ -2,7 +2,7 @@
 
 Use MagicaVoxel to edit a voxel model in the desktop Studio. The bridge works with MagicaVoxel (`.vox`) files and runs locally on your computer.
 
-1. Download MagicaVoxel for macOS or Windows from [its website](https://ephtracy.github.io/). Unzip it into Applications on a Mac, or into Program Files, your Downloads or your Desktop on Windows. There is no Linux version, so the bridge does not run on Linux.
+1. Download MagicaVoxel for macOS or Windows from [its website](https://ephtracy.github.io/). Unzip it into Applications on a Mac, or into Program Files on Windows. Studio doesn't look for programs in your Downloads or on your Desktop, so if you keep it somewhere else, select it in Customize. There is no Linux version, so the bridge does not run on Linux.
 2. In Customize, add Bridge for MagicaVoxel and review its access to your game and the editor. If Studio cannot find MagicaVoxel, select the program there.
 3. Switch the plugin on for the game.
 4. Bring your model in: in Assets, import the `.vox` file you saved in MagicaVoxel. It comes in as a model the game can draw, and Studio keeps the `.vox` file beside it.

@@ -98,6 +98,10 @@ class FirstParty(unittest.TestCase):
             self.assertNotIn(key, adapter)
         # MagicaVoxel is made for macOS and Windows only.
         self.assertEqual(set(adapter["find"]), {"macos", "windows"})
+        # A program is never looked for where downloads land, where any
+        # page can leave a file of that name; the person picks one there.
+        for path in sum(adapter["find"].values(), []):
+            self.assertNotRegex(path.casefold(), r"/(downloads|desktop)/", path)
         tools = [part for part in manifest["studio_parts"] if part["kind"] == "tool"]
         self.assertEqual([(t["runs"], t.get("app"), "script" in t) for t in tools],
                          [("bridge", "open", False)])
