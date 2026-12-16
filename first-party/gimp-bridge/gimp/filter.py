@@ -101,5 +101,5 @@ def run_filter(Gimp, _Gegl, image, arguments):
 
 
 if __name__ == "__main__":
-    job.run(globals().get("CASHEL_JOB"), "filter_picture", run_filter,
+    job.run("filter_picture", run_filter,
             "GIMP could not run this filter. Check the PNG and your local work folder.")

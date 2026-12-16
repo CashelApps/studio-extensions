@@ -18,17 +18,25 @@ import cashel_job as job  # noqa: E402
 HEX = re.compile(r"#[0-9A-Fa-f]{6}")
 
 
-def close(first, second, tolerance):
-    """Whether two colours match within the tolerance, as GIMP's selection sees it."""
-    return all(abs(a - b) <= tolerance + 1e-6 for a, b in zip(first, second))
+def same(first, second):
+    """Whether two colours are the same, allowing only for rounding.
+
+    The tolerance is left to GIMP's own selection from each corner, so a
+    corner of a different colour never starts one.
+    """
+    return all(abs(a - b) <= 1e-6 for a, b in zip(first, second))
 
 
 def rgba(color):
     return tuple(job.last_values(color.get_rgba(), 4))
 
 
-def clear_background(Gimp, image, layer, tolerance):
-    """Make the area joined to the corners see-through, where it matches the top left."""
+def clear_background(Gimp, image, layer):
+    """Make the area joined to the corners see-through, where it matches the top left.
+
+    Each corner of exactly the top left's colour starts a selection, which
+    GIMP grows by the tolerance set in its context.
+    """
     width, height = image.get_width(), image.get_height()
     corner = layer.get_pixel(0, 0)
     first = rgba(corner)
@@ -36,7 +44,7 @@ def clear_background(Gimp, image, layer, tolerance):
         return None
     operation = Gimp.ChannelOps.REPLACE
     for x, y in ((0, 0), (width - 1, 0), (0, height - 1), (width - 1, height - 1)):
-        if (x, y) == (0, 0) or close(first, rgba(layer.get_pixel(x, y)), tolerance):
+        if (x, y) == (0, 0) or same(first, rgba(layer.get_pixel(x, y))):
             image.select_contiguous_color(operation, layer, x, y)
             operation = Gimp.ChannelOps.ADD
     return "made the background see-through"
@@ -61,7 +69,7 @@ def see_through(Gimp, Gegl, image, layer, transparent, tolerance):
         Gimp.context_set_antialias(False)
         Gimp.context_set_feather(False)
         if transparent == "background":
-            words = clear_background(Gimp, image, layer, tolerance)
+            words = clear_background(Gimp, image, layer)
             if words is None:
                 return "the background was already see-through", False
         else:
@@ -105,26 +113,30 @@ def indexed(Gimp, image, colours, dither):
 
 
 def tidy(Gimp, Gegl, image, arguments):
-    # With nothing chosen, as from the button, cut the picture out.
-    nothing = not any(job.given(arguments, key) for key in ("transparent", "trim", "colours"))
-    transparent = "background" if nothing else arguments.get("transparent")
+    transparent = arguments.get("transparent")
     job.require(transparent is None or transparent == "background"
                 or (isinstance(transparent, str) and HEX.fullmatch(transparent)),
                 "Choose background, or a colour written as #rrggbb, for transparent.")
-    tolerance = job.number(arguments, "tolerance", 0, 0, 100) / 100
-    cut = nothing or job.switch(arguments, "trim", False)
+    tolerance = job.number(arguments, "tolerance", 0, 0, 100)
     colours = job.whole(arguments, "colours", 2, 2, 256) if job.given(arguments, "colours") else None
     dither = job.switch(arguments, "dither", False)
+    # A setting left at its default counts as not chosen, so an assistant that
+    # sends the defaults back gets what the button gets.
+    if transparent is None and not job.switch(arguments, "trim", False) and colours is None:
+        # With nothing chosen, as from the button, cut the picture out.
+        # trim set to false keeps the edges.
+        transparent = "background"
+        cut = job.switch(arguments, "trim", True)
+    else:
+        cut = job.switch(arguments, "trim", False)
     job.require(colours is not None or not dither, "Dithering goes with colours. Give colours too.")
-    job.require(transparent is not None or not job.given(arguments, "tolerance"),
+    job.require(transparent is not None or tolerance == 0,
                 "Tolerance goes with transparent. Give transparent too.")
-    job.require(transparent is not None or cut or colours is not None,
-                "Choose at least one of transparent, trim or colours.")
     job.as_rgb(Gimp, image)
     layer = job.only_layer(image)
     done, changed = [], False
     if transparent is not None:
-        words, did = see_through(Gimp, Gegl, image, layer, transparent, tolerance)
+        words, did = see_through(Gimp, Gegl, image, layer, transparent, tolerance / 100)
         done.append(words)
         changed = changed or did
     if cut:
@@ -142,5 +154,5 @@ def tidy(Gimp, Gegl, image, arguments):
 
 
 if __name__ == "__main__":
-    job.run(globals().get("CASHEL_JOB"), "tidy_picture", tidy,
+    job.run("tidy_picture", tidy,
             "GIMP could not tidy this picture. Check the PNG and your local work folder.")

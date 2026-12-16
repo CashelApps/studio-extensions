@@ -21,6 +21,7 @@ import cashel_job as job  # noqa: E402
 
 SEPARATE = "This copy is separate. Save the original working file with Ctrl+S to update Studio."
 NOT_SENT = "GIMP saved your work, but Studio could not receive the PNG. Save again to retry."
+UNSENT = "Your last save had not reached Studio, so it has been sent now."
 
 
 def tell(Gimp, message):
@@ -93,6 +94,31 @@ def send_saved(Gimp, Gio, folder, entry, path):
         saved.delete()
 
 
+def unsent(path, work, entry):
+    """Whether the working file holds a save that never reached Studio.
+
+    Studio rewrites the kept note each time it takes a save, so a working
+    file newer than the note was saved after that, such as just before
+    GIMP quit.
+    """
+    try:
+        note = os.stat(os.path.join(work, entry["asset"] + ".studio.json"))
+        return os.stat(path).st_mtime_ns > note.st_mtime_ns
+    except OSError:
+        return False
+
+
+def send_unsent(Gimp, Gio, folder, entry, path):
+    try:
+        send_saved(Gimp, Gio, folder, entry, path)
+    except job.Problem as error:
+        tell(Gimp, str(error))
+    except Exception:
+        tell(Gimp, NOT_SENT)
+    else:
+        tell(Gimp, UNSENT)
+
+
 def send_overwritten(folder, entry):
     """File > Overwrite writes Studio's PNG in the job folder. Pass it on whole."""
     source = os.path.join(folder, entry["file"])
@@ -150,17 +176,21 @@ def watch(Gimp, Gio, image, folder, entry, path):
 
 
 def main(Gimp, Gio):
-    folder = job.job_folder(globals().get("CASHEL_JOB"))
+    folder = job.job_folder()
     handoff = job.read_job(folder, job.EDIT)
     entry = handoff["objects"][0]
     path = job.checked(os.path.join(handoff["work"], entry["asset"] + ".xcf"))
+    late = False
     if still_ours(path, handoff["work"], entry):
         image = Gimp.file_load(Gimp.RunMode.NONINTERACTIVE, Gio.File.new_for_path(path))
         job.require(image is not None, "GIMP could not open the working file.")
+        late = unsent(path, handoff["work"], entry)
     else:
         image = bring_in(Gimp, Gio, folder, handoff, entry, path)
     Gimp.Display.new(image)
     Gimp.displays_flush()
+    if late:
+        send_unsent(Gimp, Gio, folder, entry, path)
     watch(Gimp, Gio, image, folder, entry, path)
 
 

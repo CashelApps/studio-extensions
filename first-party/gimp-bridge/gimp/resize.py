@@ -19,10 +19,12 @@ def target(width, height, arguments):
     With neither, as from the button, the picture is made half its size.
     """
     sides = job.given(arguments, "width") or job.given(arguments, "height")
-    job.require(not (sides and job.given(arguments, "percent")),
+    percent = job.number(arguments, "percent", 50, 1, 1000)
+    # A percent left at its default of 50 counts as not given, so a size wins.
+    job.require(not (sides and percent != 50),
                 "Give a percent, or a width, a height or both, but not a percent and a size.")
     if not sides:
-        scale = job.number(arguments, "percent", 50, 1, 1000) / 100
+        scale = percent / 100
         return max(1, round(width * scale)), max(1, round(height * scale))
     keep = job.switch(arguments, "keep_shape", True)
     new_width = job.whole(arguments, "width", 0, 1, job.MOST_SIDE) if job.given(arguments, "width") else None
@@ -64,5 +66,5 @@ def resize(Gimp, _Gegl, image, arguments):
 
 
 if __name__ == "__main__":
-    job.run(globals().get("CASHEL_JOB"), "resize_picture", resize,
+    job.run("resize_picture", resize,
             "GIMP could not resize this picture. Check the PNG and your local work folder.")

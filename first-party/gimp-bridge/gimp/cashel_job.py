@@ -44,16 +44,18 @@ def gimp():
     return Gimp, Gio, Gegl
 
 
-def job_folder(given):
-    """The job folder named on GIMP's command line, cross-checked with Studio's."""
-    env = os.environ.get("CASHEL_BRIDGE_JOB")
-    path = given or env
+def job_folder():
+    """The job folder Studio names in CASHEL_BRIDGE_JOB.
+
+    It never comes through GIMP's command line, where a path would be
+    pasted into Python code.
+    """
+    path = os.environ.get("CASHEL_BRIDGE_JOB")
     require(isinstance(path, str) and os.path.isabs(path))
     # A GIMP installed as a Snap cannot see hidden folders in your home.
     require(os.path.isdir(path), "GIMP cannot reach Studio's job folder. "
             "A GIMP installed as a Snap cannot: use GIMP from gimp.org, Flatpak or your system's packages.")
     folder = os.path.realpath(path)
-    require(not env or os.path.realpath(env) == folder)
     require(os.path.basename(os.path.dirname(folder)) == "jobs")
     require(re.fullmatch(r"[a-f0-9]{24}", os.path.basename(folder)))
     return folder
@@ -237,6 +239,40 @@ def flattened(Gimp, image):
     return picture
 
 
+# GIMP's PNG export settings. Studio's copy holds only the picture: no
+# metadata, thumbnail, comment or time, so an unchanged picture is written
+# the same each time.
+PNG_SETTINGS = (
+    ("interlaced", False),
+    ("bkgd", False),
+    ("offs", False),
+    ("phys", False),
+    ("time", False),
+    ("save-transparent", False),
+    ("include-exif", False),
+    ("include-iptc", False),
+    ("include-xmp", False),
+    ("include-thumbnail", False),
+    ("include-comment", False),
+)
+
+
+def save_png(Gimp, image, file):
+    """Export with settings of our own, not those saved in GIMP."""
+    procedure = Gimp.get_pdb().lookup_procedure("file-png-export")
+    require(procedure is not None, "This GIMP cannot write PNG files.")
+    config = procedure.create_config()
+    config.set_property("run-mode", Gimp.RunMode.NONINTERACTIVE)
+    config.set_property("image", image)
+    config.set_property("file", file)
+    for name, value in PNG_SETTINGS:
+        config.set_property(name, value)
+    status = procedure.run(config).index(0)
+    # Some bindings hand back the value still wrapped.
+    status = status.get_value() if hasattr(status, "get_value") else status
+    require(status == Gimp.PDBStatusType.SUCCESS, "GIMP did not finish writing the PNG.")
+
+
 def export_png(Gimp, Gio, image, folder, entry):
     """Publish only a complete PNG. The image is the caller's own to change."""
     saving = os.path.join(folder, "saving-" + entry["asset"] + ".png")
@@ -246,7 +282,7 @@ def export_png(Gimp, Gio, image, folder, entry):
                 and image.get_precision() != Gimp.Precision.U8_NON_LINEAR):
             image.convert_precision(Gimp.Precision.U8_NON_LINEAR)
         size = image.get_width(), image.get_height()
-        Gimp.file_save(Gimp.RunMode.NONINTERACTIVE, image, Gio.File.new_for_path(saving), None)
+        save_png(Gimp, image, Gio.File.new_for_path(saving))
         require(check_png(saving) == size, "GIMP did not finish writing the PNG.")
         publish(saving, checked(os.path.join(folder, entry["back"])))
         return size
@@ -255,13 +291,13 @@ def export_png(Gimp, Gio, image, folder, entry):
             os.unlink(saving)
 
 
-def run(given_folder, tool, change, failed):
+def run(tool, change, failed):
     """Run one hidden job on one picture and say what happened.
 
     `change(Gimp, Gegl, image, arguments)` changes the picture and returns
     the words to say and whether anything changed.
     """
-    folder = job_folder(given_folder)
+    folder = job_folder()
     try:
         handoff = read_job(folder, tool)
         Gimp, Gio, Gegl = gimp()

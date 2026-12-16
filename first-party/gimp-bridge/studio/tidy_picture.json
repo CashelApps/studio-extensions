@@ -14,13 +14,11 @@
       "type": "number",
       "minimum": 0,
       "maximum": 100,
-      "default": 0,
-      "description": "How far a colour may differ and still be cleared, from 0 for the exact colour to 100. Goes with transparent."
+      "description": "How far a colour may differ and still be cleared, from 0 for the exact colour to 100. 0 if not given. Goes with transparent, or with the background the tool clears when none of transparent, trim and colours is given."
     },
     "trim": {
       "type": "boolean",
-      "default": false,
-      "description": "Cut away see-through edges, leaving the smallest picture that holds everything visible."
+      "description": "Cut away see-through edges, leaving the smallest picture that holds everything visible. Off if not given, except when none of transparent, trim and colours is given: then the tool trims, and false alone clears the background without trimming."
     },
     "colours": {
       "type": "integer",
@@ -30,8 +28,7 @@
     },
     "dither": {
       "type": "boolean",
-      "default": false,
-      "description": "Mix pixels to fake the colours that were cut. Goes with colours. Leave it off for pixel art."
+      "description": "Mix pixels to fake the colours that were cut. Off if not given. Goes with colours. Leave it off for pixel art."
     }
   },
   "additionalProperties": false

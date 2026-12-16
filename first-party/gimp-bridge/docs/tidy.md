@@ -8,7 +8,9 @@ The assistant can also choose each step itself. GIMP does them in this order:
 2. **Trim** cuts away see-through edges, leaving the smallest picture that holds everything you can see. The picture's centre moves, so check where it sits in the game.
 3. **Colours** cuts the picture to at most 2 to 256 colours, with a palette GIMP makes for it. Partly see-through pixels become fully see-through or solid. **Dither** mixes pixels to fake the missing colours. Leave it off for pixel art.
 
-If there is nothing to do, such as a background that is already see-through, the picture stays as it is.
+If there is nothing to do, such as a background that is already see-through, the picture stays as it is. The result comes back as an 8-bit PNG.
+
+If the assistant turns only **Trim** off and chooses nothing else, the tool clears the background and keeps the edges. A setting left at its default, such as a tolerance of 0, counts as not chosen.
 
 ```cashel-call
 {

@@ -9,8 +9,7 @@
       "type": "number",
       "minimum": 1,
       "maximum": 1000,
-      "default": 50,
-      "description": "Resize both sides by this percent: 50 halves them, 200 doubles them. Give this or a size, not both. With neither, the picture is made half its size."
+      "description": "Resize both sides by this percent: 50 halves them, 200 doubles them. Give this or a size, not both. With neither, the picture is made half its size, and a percent of 50 next to a size is ignored."
     },
     "width": {
       "type": "integer",

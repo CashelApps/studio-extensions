@@ -4,7 +4,6 @@ No GIMP is needed. The stand-in keeps pictures as lists of pixels, reads and
 writes real PNG files, and records every GIMP call the scripts make. Every
 test picture is made here.
 """
-import ast
 import io
 import json
 import os
@@ -27,6 +26,15 @@ PLUGIN = ROOT / "first-party" / "gimp-bridge"
 ADAPTER = json.loads((PLUGIN / "gimp" / "bridge.json").read_text(encoding="utf-8"))
 JOB_ID = "0123456789abcdef01234567"
 WHITE, RED, MAGENTA, CLEAR = (255, 255, 255, 255), (200, 0, 0, 255), (255, 0, 255, 255), (0, 0, 0, 0)
+# A folder name that ran Python through the first adapter, which pasted the
+# job folder's path between triple single quotes.
+CRAFTED = "x'''}); print('INJECTED'); dict({'a': r'''"
+# GIMP 3.0's file-png-export settings: those every export procedure has,
+# then the PNG plug-in's own.
+PNG_EXPORT = {"run-mode", "image", "file", "options", "include-exif", "include-iptc", "include-xmp",
+              "include-color-profile", "include-thumbnail", "include-comment", "interlaced",
+              "compression", "bkgd", "offs", "phys", "time", "save-transparent", "optimize-palette",
+              "format"}
 
 
 def png(width, height, pixels):
@@ -292,7 +300,9 @@ class Gimp:
         self.ConvertDitherType = Enum("ConvertDitherType", "NONE", "FS")
         self.ConvertPaletteType = Enum("ConvertPaletteType", "GENERATE")
         self.SelectCriterion = Enum("SelectCriterion", "COMPOSITE")
+        self.PDBStatusType = Enum("PDBStatusType", "SUCCESS", "EXECUTION_ERROR")
         self.load_base = self.ImageBaseType.RGB
+        self.png_status = self.PDBStatusType.SUCCESS
         gimp = self
 
         class Display:
@@ -322,11 +332,42 @@ class Gimp:
                 return True, True, min(xs), min(ys), max(xs) + 1, max(ys) + 1
 
         class Config:
-            def __init__(self):
-                self.values = {}
+            def __init__(self, names=None):
+                self.values, self.names = {}, names
 
             def set_property(self, key, value):
+                # GIMP refuses a setting its procedure does not have.
+                if self.names is not None and key not in self.names:
+                    raise TypeError(f"no property named {key}")
                 self.values[key] = value
+
+        class Values:
+            def __init__(self, status):
+                self.status = status
+
+            def index(self, at):
+                assert at == 0
+                return self.status
+
+        class PngExport:
+            def create_config(self):
+                return Config(PNG_EXPORT)
+
+            def run(self, config):
+                values = dict(config.values)
+                assert values.pop("run-mode") == gimp.RunMode.NONINTERACTIVE
+                image, file = values.pop("image"), values.pop("file")
+                # A PNG holds one layer: the scripts must flatten first.
+                assert len(image.layers) == 1, "save a flattened picture"
+                gimp.log.append(("file-png-export", values))
+                if gimp.png_status == gimp.PDBStatusType.SUCCESS:
+                    Path(file.get_path()).write_bytes(png(image.width, image.height, image.layers[0].pixels))
+                return Values(gimp.png_status)
+
+        class Pdb:
+            @staticmethod
+            def lookup_procedure(name):
+                return PngExport() if name == "file-png-export" else None
 
         class DrawableFilter:
             def __init__(self, operation):
@@ -343,6 +384,7 @@ class Gimp:
                 pass
 
         self.Display, self.Layer, self.Selection, self.DrawableFilter = Display, LayerApi, Selection, DrawableFilter
+        self.pdb = Pdb()
         for name in ("interpolation", "sample_threshold", "sample_merged", "sample_criterion",
                      "sample_transparent", "diagonal_neighbors", "antialias", "feather"):
             setattr(self, "context_set_" + name, lambda value, name=name: self.context.__setitem__(name, value))
@@ -376,14 +418,15 @@ class Gimp:
             image.layers[-1].visible = layer["visible"]
         return image
 
+    def get_pdb(self):
+        return self.pdb
+
     def file_save(self, run_mode, image, file, options):
+        # Only the working file is saved this way. PNGs go through
+        # file-png-export with every setting chosen.
         assert run_mode == self.RunMode.NONINTERACTIVE and options is None
-        if file.get_path().endswith(".xcf"):
-            Path(file.get_path()).write_bytes(xcf(image))
-            return
-        # A PNG holds one layer: the scripts must flatten first.
-        assert len(image.layers) == 1, "save a flattened picture"
-        Path(file.get_path()).write_bytes(png(image.width, image.height, image.layers[0].pixels))
+        assert file.get_path().endswith(".xcf"), file.get_path()
+        Path(file.get_path()).write_bytes(xcf(image))
 
     def floating_sel_anchor(self, layer):
         raise AssertionError("no floating selection here")
@@ -437,7 +480,7 @@ class Bridge(unittest.TestCase):
         sys.dont_write_bytecode = True
         # The scripts print what they tell the artist. Keep test output quiet.
         quiet = mock.patch("sys.stdout", new_callable=io.StringIO)
-        quiet.start()
+        self.out = quiet.start()
         self.addCleanup(quiet.stop)
         import cashel_job
         cashel_job.LOOK = 0.01
@@ -469,17 +512,18 @@ class Bridge(unittest.TestCase):
         self.folder, self.work = folder, work
         return folder
 
-    def code(self, way, script, folder):
+    @staticmethod
+    def code(way, script):
+        """GIMP's batch command, filled in as Studio does: pasted in as it is."""
         args = ADAPTER[way]
-        return args[args.index("-b") + 1].replace("${script}", str(self.scripts / script)) \
-            .replace("${job}", str(folder))
+        return args[args.index("-b") + 1].replace("${script}", str(script))
 
-    def run_tool(self, script, folder, env=None):
+    def run_tool(self, script, folder, scripts=None):
         """Run a job as GIMP's batch command would. Returns what it said."""
         with mock.patch.dict(sys.modules, stand_ins(self.gimp)), \
-                mock.patch.dict(os.environ, {"CASHEL_BRIDGE_JOB": str(env or folder)}):
+                mock.patch.dict(os.environ, {"CASHEL_BRIDGE_JOB": str(folder)}):
             try:
-                exec(compile(self.code("job", script, folder), "<gimp batch>", "exec"), {})
+                exec(compile(self.code("job", (scripts or self.scripts) / script), "<gimp batch>", "exec"), {})
             except RuntimeError:
                 pass
         return json.loads((folder / "said.json").read_text(encoding="utf-8"))
@@ -501,6 +545,8 @@ class Adapter(Bridge):
             self.assertIn("--batch-interpreter=python-fu-eval", args)
             self.assertEqual(args.count("-b"), 1)
             self.assertIn("${script}", args[args.index("-b") + 1])
+            # The job folder comes from CASHEL_BRIDGE_JOB, never pasted into code.
+            self.assertEqual(re.findall(r"\$\{(\w+)\}", " ".join(args)), ["script"])
             self.assertIn("-n", args)
         self.assertTrue({"-i", "--quit"} <= set(ADAPTER["job"]))
         self.assertFalse({"-i", "--quit"} & set(ADAPTER["open"]))
@@ -532,14 +578,38 @@ class Adapter(Bridge):
                     self.assertIn(example["socket"], {face["socket"] for face in faces})
 
     def test_batch_command_keeps_awkward_paths_whole(self):
-        for script, job in (("/Users/Ann Smith/it's/edit.py", "/Users/Ann Smith/.cashel/jobs/" + JOB_ID),
-                            ("C:\\Users\\Séan\\plugins\\gimp\\tidy.py", "C:\\Users\\Séan\\bridges\\jobs\\" + JOB_ID)):
+        # Studio pastes the script's path into r"""...""" as it is. Windows
+        # forbids " in names, so every Windows path stays whole. On macOS and
+        # Linux a folder name holding """ still breaks the job: the known limit.
+        for script in ("/Users/Ann Smith/it's/gimp/edit.py",
+                       "/Users/Ann/x'''y/gimp/edit.py",
+                       '/home/ann/say "hi"/gimp/tidy.py',
+                       f"/home/ann/{CRAFTED}/gimp/resize.py",
+                       "C:\\Users\\Séan\\plugins\\gimp\\tidy.py",
+                       "C:\\Users\\Ann'''s\\it's\\gimp\\resize.py"):
             for way in ("job", "open"):
-                args = ADAPTER[way]
-                code = args[args.index("-b") + 1].replace("${script}", script).replace("${job}", job)
-                call = ast.parse(code).body[-1].value
-                self.assertEqual(ast.literal_eval(call.args[0]), script)
-                self.assertEqual(ast.literal_eval(call.keywords[0].value), {"CASHEL_JOB": job})
+                ran = []
+                runpy = types.ModuleType("runpy")
+                runpy.run_path = lambda path, **named: ran.append((path, named))
+                with mock.patch.dict(sys.modules, {"runpy": runpy}), \
+                        mock.patch("os.path.isfile", return_value=True):
+                    exec(compile(self.code(way, script), "<gimp batch>", "exec"), {})
+                self.assertEqual(ran, [(script, {"run_name": "__main__"})], script)
+        self.assertNotIn("INJECTED", self.out.getvalue())
+
+    def test_a_folder_name_written_as_python_runs_nothing(self):
+        crafted = self.root / CRAFTED / "gimp"
+        shutil.copytree(self.scripts, crafted)
+        said = self.run_tool("resize.py", self.job("resize_picture"), scripts=crafted)
+        self.assertEqual(said, {"says": "Hero: 2 by 2 pixels to 1 by 1."})
+        self.assertEqual(self.back()[:2], (1, 1))
+        self.assertNotIn("INJECTED", self.out.getvalue())
+
+    def test_a_script_gimp_cannot_reach_is_named_plainly(self):
+        for way in ("job", "open"):
+            with self.assertRaises(SystemExit) as stopped:
+                exec(compile(self.code(way, self.root / "hidden" / "resize.py"), "<gimp batch>", "exec"), {})
+            self.assertIn("A GIMP installed as a Snap cannot", stopped.exception.code)
 
 
 class Resize(Bridge):
@@ -564,7 +634,7 @@ class Resize(Bridge):
         self.assertIn(("scale", 8, 8, "InterpolationType.CUBIC"), self.gimp.log)
 
     def test_refuses_unclear_or_oversized_sizes_and_skips_no_change(self):
-        cases = (({"percent": 50, "width": 4}, "not a percent and a size"),
+        cases = (({"percent": 40, "width": 4}, "not a percent and a size"),
                  ({"width": 4, "keep_shape": False}, "both a width and a height"),
                  ({"percent": 1000}, "too big for Studio"),
                  ({"percent": 200, "method": "sinc"}, "Choose method"))
@@ -583,6 +653,26 @@ class Resize(Bridge):
         self.assertIn(("scale", 4, 2, "InterpolationType.CUBIC"), self.gimp.log)
         said = self.run_tool("resize.py", self.job("resize_picture", {}, (1, 1, [RED])))
         self.assertEqual(said, {"says": "Hero: already 1 by 1 pixels. No change."})
+
+    def test_the_default_percent_beside_a_size_is_left_out(self):
+        said = self.run_tool("resize.py", self.job("resize_picture", {"percent": 50, "width": 64},
+                                                   (128, 32, [RED] * 4096)))
+        self.assertEqual(said, {"says": "Hero: 128 by 32 pixels to 64 by 16."})
+
+
+class Export(Bridge):
+    def test_the_png_holds_no_metadata_and_a_failed_export_is_told(self):
+        self.run_tool("resize.py", self.job("resize_picture"))
+        settings = [entry[1] for entry in self.gimp.log if entry[0] == "file-png-export"]
+        self.assertEqual(settings, [{
+            "interlaced": False, "bkgd": False, "offs": False, "phys": False, "time": False,
+            "save-transparent": False, "include-exif": False, "include-iptc": False, "include-xmp": False,
+            "include-thumbnail": False, "include-comment": False}])
+        self.gimp.png_status = self.gimp.PDBStatusType.EXECUTION_ERROR
+        said = self.run_tool("resize.py", self.job("resize_picture"))
+        self.assertEqual(said, {"problem": "GIMP did not finish writing the PNG."})
+        self.assertIsNone(self.back())
+        self.assertEqual(self.leftovers(), [])
 
 
 class Filter(Bridge):
@@ -648,6 +738,27 @@ class Tidy(Bridge):
                                        "to 3 by 3. Now 3 by 3 pixels.")
         self.assertEqual(self.back()[:2], (3, 3))
 
+    def test_settings_left_at_their_defaults_count_as_not_chosen(self):
+        said = self.run_tool("tidy.py", self.job("tidy_picture", {"tolerance": 0, "dither": False}, self.RING))
+        self.assertIn("trimmed from 5 by 5 pixels to 3 by 3", said["says"])
+        said = self.run_tool("tidy.py", self.job("tidy_picture", {"trim": False}, self.RING))
+        self.assertEqual(said["says"], "Hero: made the background see-through. Now 5 by 5 pixels.")
+        self.assertEqual([p[3] for p in self.back()[2]].count(0), 16)
+        self.gimp.log.clear()
+        said = self.run_tool("tidy.py", self.job("tidy_picture", {"trim": True, "tolerance": 0},
+                                                 (3, 1, [CLEAR, RED, CLEAR])))
+        self.assertEqual(said["says"], "Hero: trimmed from 3 by 1 pixels to 1 by 1. Now 1 by 1 pixels.")
+        self.assertFalse([entry for entry in self.gimp.log if entry[0].startswith("select_contiguous")])
+
+    def test_only_corners_of_the_top_left_colour_start_the_background(self):
+        near = (250, 250, 250, 255)
+        self.run_tool("tidy.py", self.job("tidy_picture", {"transparent": "background", "tolerance": 5},
+                                          (4, 1, [WHITE, RED, RED, near])))
+        self.assertEqual([p[3] for p in self.back()[2]], [0, 255, 255, 255])
+        self.run_tool("tidy.py", self.job("tidy_picture", {"transparent": "background"},
+                                          (4, 1, [WHITE, RED, RED, WHITE])))
+        self.assertEqual([p[3] for p in self.back()[2]], [0, 255, 255, 0])
+
     def test_a_colour_goes_everywhere_and_a_missing_one_changes_nothing(self):
         keyed = (3, 1, [MAGENTA, RED, MAGENTA])
         said = self.run_tool("tidy.py", self.job("tidy_picture", {"transparent": "#FF00FF"}, keyed))
@@ -684,8 +795,7 @@ class Tidy(Bridge):
             self.assertIsNotNone(self.back())
 
     def test_refuses_unclear_requests(self):
-        for arguments, words in (({"trim": False}, "at least one"),
-                                 ({"dither": True, "trim": True}, "Dithering goes with colours"),
+        for arguments, words in (({"dither": True, "trim": True}, "Dithering goes with colours"),
                                  ({"tolerance": 10, "trim": True}, "Tolerance goes with transparent"),
                                  ({"transparent": "red"}, "#rrggbb"),
                                  ({"colours": 1}, "from 2 to 256")):
@@ -717,13 +827,18 @@ class HandOff(Bridge):
         folder = self.job("resize_picture", {"percent": 50})
         elsewhere = self.root / "elsewhere"
         elsewhere.mkdir()
-        with self.assertRaisesRegex(self.helper.Problem, "incomplete"):
-            self.helper.job_folder(str(elsewhere))
-        with mock.patch.dict(os.environ, {"CASHEL_BRIDGE_JOB": str(elsewhere)}):
+        for named, words in ((str(elsewhere), "incomplete"),
+                             (os.path.join("jobs", JOB_ID), "incomplete"),
+                             (str(self.root / "bridges" / "jobs" / ("f" * 24)), "Snap")):
+            with mock.patch.dict(os.environ, {"CASHEL_BRIDGE_JOB": named}):
+                with self.assertRaisesRegex(self.helper.Problem, words):
+                    self.helper.job_folder()
+        with mock.patch.dict(os.environ):
+            os.environ.pop("CASHEL_BRIDGE_JOB", None)
             with self.assertRaisesRegex(self.helper.Problem, "incomplete"):
-                self.helper.job_folder(str(folder))
-        with self.assertRaisesRegex(self.helper.Problem, "Snap"):
-            self.helper.job_folder(str(self.root / "bridges" / "jobs" / ("f" * 24)))
+                self.helper.job_folder()
+        with mock.patch.dict(os.environ, {"CASHEL_BRIDGE_JOB": str(folder)}):
+            self.assertEqual(self.helper.job_folder(), str(folder))
 
     def test_refuses_pictures_studio_cannot_take(self):
         folder = self.job("resize_picture", {"percent": 50})
@@ -746,7 +861,7 @@ class Edit(Bridge):
         env.start()
         self.addCleanup(env.stop)
         self.addCleanup(modules.stop)
-        code = compile(self.code("open", "edit.py", folder), "<gimp batch>", "exec")
+        code = compile(self.code("open", self.scripts / "edit.py"), "<gimp batch>", "exec")
         thread = threading.Thread(target=exec, args=(code, {}), daemon=True)
         shown = len(self.gimp.displays)
         thread.start()
@@ -816,11 +931,37 @@ class Edit(Bridge):
         self.assertIn("previous GIMP file", self.gimp.messages[-1])
         self.assertIsNone(self.back())
 
+    def test_a_save_made_just_before_quitting_is_sent_next_time(self):
+        folder = self.job("edit_in_gimp", picture=(1, 1, [RED]))
+        image, thread = self.start(folder)
+        self.close(image, thread)
+        # GIMP quit before the script saw this save, so Studio's note is older.
+        xcf, note = self.work / "hero.xcf", self.work / "hero.studio.json"
+        image.layers[0].pixels = [MAGENTA]
+        self.gimp.person_saves(image, str(xcf))
+        saved = xcf.stat().st_mtime_ns
+        os.utime(note, ns=(saved - 10**9, saved - 10**9))
+
+        folder = self.job("edit_in_gimp", picture=(1, 1, [RED]))
+        image, thread = self.start(folder)
+        self.assertTrue(until(lambda: self.back() == (1, 1, [MAGENTA])))
+        self.assertTrue(until(lambda: self.gimp.messages))
+        self.assertEqual(self.gimp.messages, ["Your last save had not reached Studio, so it has been sent now."])
+        self.close(image, thread)
+
+        # Once Studio has it, its note is newer and nothing is sent again.
+        note.write_text(json.dumps({"content": "v1"}), encoding="utf-8")
+        os.utime(note, ns=(saved + 10**9, saved + 10**9))
+        folder = self.job("edit_in_gimp", picture=(1, 1, [RED]))
+        self.close(*self.start(folder))
+        self.assertIsNone(self.back())
+        self.assertEqual(len(self.gimp.messages), 1)
+
     def test_a_refused_hand_off_is_told_in_gimp_and_opens_nothing(self):
         folder = self.job("edit_in_gimp", change=lambda h: h.update(way="job"))
         with mock.patch.dict(sys.modules, stand_ins(self.gimp)), \
                 mock.patch.dict(os.environ, {"CASHEL_BRIDGE_JOB": str(folder)}):
-            exec(compile(self.code("open", "edit.py", folder), "<gimp batch>", "exec"), {})
+            exec(compile(self.code("open", self.scripts / "edit.py"), "<gimp batch>", "exec"), {})
         self.assertEqual(self.gimp.displays, [])
         self.assertEqual(self.gimp.messages, ["The picture hand-off is incomplete. Start the tool again from Studio."])
         self.assertFalse((self.work / "hero.xcf").exists())
