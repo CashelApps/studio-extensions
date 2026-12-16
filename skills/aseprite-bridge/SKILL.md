@@ -1,11 +1,11 @@
 ---
 name: aseprite-bridge
-description: Help an artist edit a Studio PNG, sprite sheet or tile set in Aseprite, or enlarge pixel art with nearest-neighbour scaling.
+description: Help an artist edit a Studio PNG, sprite sheet or tile set in Aseprite, bring its animation frames and tags into the game, enlarge pixel art with nearest-neighbour scaling, or draw and animate pixel art from words.
 ---
 
-# Aseprite Bridge
+# Bridge for Aseprite
 
-Use this desktop plugin when the artist asks for Aseprite or a whole-number enlargement of existing pixel art. It requires their own Aseprite 1.3 or newer and permission in Customize. Check that the plugin is on for this game. If Studio cannot find it, explain how to choose the installed program in Customize. Never bypass a permission request or install software.
+Use this desktop plugin when the artist asks for Aseprite, a whole-number enlargement of existing pixel art, or pixel art drawn and animated through Aseprite. It requires their own Aseprite 1.3 or newer and permission in Customize. Check that the plugin is on for this game. If Studio cannot find it, explain how to choose the installed program in Customize. Never bypass a permission request or install software.
 
 ## Choose the work
 
@@ -15,10 +15,22 @@ Find the exact PNG asset ID in the game's assets. A button on an asset already s
 
 - To enlarge a 16 × 24 hero to 64 × 96, call `scale_pixel_art` with `{"asset":"hero","times":4}`. It runs in the background. Use whole factors from 2 to 8, default 2. For a 24 × 24 source and a 60 × 60 goal, explain that the nearest whole factors yield 48 × 48 or 72 × 72. Get the artist's choice.
 - To let the artist paint, choose **Edit in Aseprite** on the asset or use `edit_in_aseprite` with `{"asset":"hero"}` when available. It opens a window. Only open it when the artist wants to work in the editor.
+- To draw or animate, call `draw_in_aseprite` with a palette of one-letter colours and rows of letters per frame, counted from 1: `{"asset":"slime","palette":{"k":"#1a1c2c","g":"#38b764"},"frames":[{"frame":1,"rows":[".kk.","kggk"],"duration":150},{"frame":2,"y":1,"rows":[".kk.","kggk"],"duration":150}],"tags":[{"name":"idle","from":1,"to":2,"direction":"pingpong"}]}`. `.` clears a pixel and a space leaves it. Keep drawings within the picture's size; draw on a blank picture of the right size for new art.
+
+## Animations
+
+- A picture cut into frames opens in Aseprite as its frames, with their times, tags and slices. A save sends the whole sheet with its frame data, and each tag becomes an animation of every object that shows the picture, by the tag's name. Read the tool's answer: it names the animations that came in.
+- Tags play `forward`, `reverse`, `pingpong` or `pingpong_reverse`. `repeat` counts plays and 0 plays for ever; a ping-pong play is one way through, so 2 plays there and back.
+- An indexed picture keeps its exact palette: draw only with its colours, or ask the artist to change it to RGB in Aseprite.
+- A sheet whose frames can't all be one size opens as one picture, and its save keeps the game's animations as they were.
+
+## Drawing in the open window
+
+When the artist has the picture open with Edit in Aseprite, `draw_in_aseprite` draws in their window on the layer they chose, as one step they can undo, and it reaches the game when they save. Say so. Use `"save": true` only after the artist agrees, since it saves their open file. With no window open, it draws in the background and the result comes straight back to the game.
 
 ## Check the result
 
-- Scale multiplies pixel count by the square of the factor. The output must fit 32,767 pixels on each side and 67,108,864 total. Report the measured size and check Studio's imported size. A 4× enlargement of 16-pixel tiles needs 64-pixel cells if that size is retained. Verify margins, spacing, pivots and playback in the game.
-- Painting exports a flattened first frame on save. Keep a sheet arranged on one canvas. Other frames and layers remain in the local document. **Save As** to another filename detaches that copy. Close Aseprite when finished.
+- Scale multiplies pixel count by the square of the factor. The output must fit 32,767 pixels on each side and 67,108,864 total. A sheet's frame data is enlarged with it. Report the measured size and check Studio's imported size. Verify margins, spacing, pivots and playback in the game.
+- **Save As** to another filename detaches that copy. Close Aseprite when finished.
 - An older window can overwrite newer Studio edits. If Studio or another window changed the picture, stop saving the linked document. Use **Save As** to a different filename, close the session and reopen the current picture from Studio. Reconcile edits from the separate copy.
 - Confirm Studio accepted the update before reporting success. Undo in Studio reverses an accepted change and leaves the layered document alone.

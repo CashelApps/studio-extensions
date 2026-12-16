@@ -12,6 +12,8 @@ jobs:
         with:
           persist-credentials: false
           fetch-depth: 2
+      - name: Install Lua for the Aseprite bridge's script tests
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends lua5.4
       - run: python3 -m unittest discover -s scripts
       - run: python3 scripts/catalog.py
       - name: Compare release pins and inspect changed packages

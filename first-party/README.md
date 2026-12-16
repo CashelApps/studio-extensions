@@ -4,7 +4,7 @@ These are the eight plugins made by Cashel. Each folder contains a Studio plugin
 
 | Plugin | What it does | Try it with |
 | --- | --- | --- |
-| [Aseprite Bridge](aseprite-bridge/docs/index.md) | Edit and rescale pixel art in your installed copy of Aseprite. | A copy of a small sprite |
+| [Bridge for Aseprite](aseprite-bridge/docs/index.md) | Edit, rescale, draw and animate pixel art in your installed copy of Aseprite; frames and tags become the game's animations. | A copy of a small animated sprite |
 | [Behaviour Trees](behaviour-trees/docs/index.md) | Build and check character behaviours. | A character with patrol points |
 | [Blender Bridge](blender-bridge/docs/index.md) | Edit models and reduce geometry in your installed copy of Blender. | A copy of a static model |
 | [Camera Kit](camera-kit/docs/index.md) | Frame a target, follow a path or switch cameras by priority. | Two shots with different priorities |
