@@ -60,7 +60,7 @@
       "id": "make_loop",
       "runs": "bridge",
       "script": "reaper/loop.lua",
-      "description": "Make sounds loop seamlessly in REAPER in the background: the end of the looping part is crossfaded into its start (default 0.25 seconds), blended to keep the level even for changing sounds such as wind and steady ones such as a hum, so the result is that much shorter and repeats without a click. A blend that would clip turns the loop down. Updates the same assets in one undoable change.",
+      "description": "Make sounds loop seamlessly in REAPER in the background: the end of the looping part is crossfaded into its start (default 0.25 seconds), blended to keep the level even for changing sounds such as wind and steady ones such as a hum, so the result is that much shorter and repeats without a click. A blend that would clip turns the loop down, and a steady sound whose end and start are out of step is reported with how to fix it. Updates the same assets in one undoable change.",
       "input": "studio/make_loop.json",
       "faces": [
         { "socket": "tab.assets.item", "label": "Make a loop in REAPER" },

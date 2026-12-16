@@ -79,13 +79,74 @@ local function keep(linked)
   pcall(J.write, linked.mine, J.encode(linked.record))
 end
 
+-- The person's linked project, read whole, or a plain refusal when it is
+-- too big for the bridge or can't be read.
+local function linked_text(path, item)
+  local text, why = J.read_project(path)
+  if text then return text end
+  if why == "big" then
+    J.check(false, string.format("The REAPER project for %s is over %d MB, more than Bridge for REAPER reads. "
+      .. "Make it smaller, for example by removing tracks, items or plugins it no longer uses, then open the "
+      .. "sound again from Studio.", J.label(item), J.MOST_PROJECT_BYTES // 1048576))
+  end
+  J.check(false, "Bridge for REAPER could not read the REAPER project for " .. J.label(item) .. ". Another "
+    .. "program, such as a virus checker or a file sync app, may be holding it, or its permissions may not let "
+    .. "REAPER read it. Close that program or allow access, then open the sound again from Studio.")
+end
+
+-- Every copy of the sound a REAPER project in the work folder names, or
+-- nil when one of them can't be read, or there are more of them, or
+-- bigger, than the bridge reads. Projects in the folders just inside it
+-- count too, as when the person saved one with Save As into a folder of
+-- its own. Each project is looked through for names of copies and let go.
+local MOST_PROJECTS = 1024
+local MOST_PROJECT_TOTAL = 256 * 1024 * 1024
+local MOST_NAMES = 4096
+
+local function named_in(work)
+  local named, count, total = {}, 0, 0
+  local function look(folder)
+    reaper.EnumerateFiles(folder, -1)
+    for i = 0, MOST_NAMES - 1 do
+      local name = reaper.EnumerateFiles(folder, i)
+      if not name or name == "" then return true end
+      if name:lower():sub(-4) == ".rpp" then
+        count = count + 1
+        if count > MOST_PROJECTS then return false end
+        local text = J.read_project(folder .. "/" .. name)
+        -- false: removed since the folder was listed.
+        if text == nil then return false end
+        if text then
+          total = total + #text
+          if total > MOST_PROJECT_TOTAL then return false end
+          for id in text:gmatch("%f[%x](%x+)%.[wW][aA][vV]") do
+            if #id == 24 then named[id:lower()] = true end
+          end
+        end
+      end
+    end
+    return false
+  end
+  if not look(work) then return nil end
+  reaper.EnumerateSubdirectories(work, -1)
+  for i = 0, MOST_NAMES - 1 do
+    local name = reaper.EnumerateSubdirectories(work, i)
+    if not name or name == "" then return named end
+    -- The bridge's own copies of each sound hold no projects.
+    if name:sub(-6) ~= "-media" and not look(work .. "/" .. name) then return nil end
+  end
+  return nil
+end
+
 -- Remove the oldest projects from before, then every copy of the sound in
--- the media folder that no project still kept uses, so the work folder
--- doesn't grow with every change. A copy stays while the linked project
--- or one kept from before names it, as when the person copied an item
--- across from an older project, and every copy stays if one of those
--- projects can't be read. Only the bridge's own copies are looked at.
-local function prune(record, base, media)
+-- the media folder that no project still uses, so the work folder doesn't
+-- grow with every change. A copy stays while the linked project, one
+-- kept from before or any other REAPER project in the work folder names
+-- it: the person may have copied an item across from an older project, or
+-- saved a copy with Save As, which REAPER starts in the project's folder.
+-- Every copy stays if one of those projects can't be read, or there are
+-- more than the bridge reads. Only the bridge's own copies are looked at.
+local function prune(record, media, base, work)
   local previous = record.previous
   if #previous <= KEEP then return end
   while #previous > KEEP do
@@ -95,23 +156,12 @@ local function prune(record, base, media)
     os.remove(project .. "-bak")
   end
   local used = { [record.media or ""] = true }
-  local texts = { J.read(base .. ".rpp") }
-  if not texts[1] then return end
-  for _, entry in ipairs(previous) do
-    used[entry.media or ""] = true
-    local project = base .. "-previous-" .. entry.id .. ".rpp"
-    local text = J.read(project)
-    if text then texts[#texts + 1] = text elseif J.exists(project) then return end
-  end
-  local function named(id)
-    for _, text in ipairs(texts) do
-      if text:find(id .. ".wav", 1, true) then return true end
-    end
-    return false
-  end
+  for _, entry in ipairs(previous) do used[entry.media or ""] = true end
+  local named = named_in(work)
+  if not named then return end
   reaper.EnumerateFiles(media, -1)
   local names, i = {}, 0
-  while #names < 4096 do
+  while #names < MOST_NAMES do
     local name = reaper.EnumerateFiles(media, i)
     if not name or name == "" then break end
     names[#names + 1] = name
@@ -119,7 +169,7 @@ local function prune(record, base, media)
   end
   for _, name in ipairs(names) do
     local id = name:match("^(%x+)%.wav$") or name:match("^(%x+)%.wav%.reapeaks$")
-    if id and hex(id) and not used[id] and not named(id) then os.remove(media .. "/" .. name) end
+    if id and hex(id) and not used[id] and not named[id] then os.remove(media .. "/" .. name) end
   end
 end
 
@@ -139,8 +189,7 @@ local ok, unsent = pcall(function()
   if not fresh then
     -- A save made as the project closed never reached Studio: the project
     -- differs from the one last sent, so it is sent now.
-    local text = J.read(kept)
-    unsent = record.sent ~= nil and text ~= nil and J.hash(text) ~= record.sent
+    unsent = record.sent ~= nil and J.hash(linked_text(kept, item)) ~= record.sent
     project = J.open(kept)
   else
     if J.exists(kept) then
@@ -174,9 +223,9 @@ local ok, unsent = pcall(function()
   J.check(reaper.IsProjectDirty(project) == 0,
     "Could not save the REAPER project. Allow REAPER to write in Studio's work folder.")
   if fresh then J.write(note, J.encode({ content = item.content or "" })) end
-  local text = J.read(kept) or ""
+  local text = linked_text(kept, item)
   if not unsent then record.sent = J.hash(text) end
-  prune(record, base, media)
+  pcall(prune, record, media, base, job.work)
   linked = { item = item, kept = kept, mine = mine, record = record, project = project,
     target = J.folder .. "/render/" .. item.asset .. ".wav", text = text, mono = item.shape.channels == 1,
     count = reaper.GetProjectStateChangeCount(project), size = -1, steady = 0, next = 0, told = false }
@@ -256,7 +305,7 @@ local function gone()
   hand_over(true)
   if linked.told then return end
   linked.told = true
-  local text = J.read(linked.kept)
+  local text = J.read_project(linked.kept)
   if text and J.hash(text) ~= linked.record.sent then
     message("Your last save of " .. J.label(linked.item) .. " was not sent to Studio, because the project closed "
       .. "before it could go. Open the sound again with Edit in REAPER to send it.")
@@ -289,13 +338,21 @@ local function watch()
     local count = reaper.GetProjectStateChangeCount(project)
     if reaper.IsProjectDirty(project) == 0 and count ~= linked.count then
       linked.count = count
-      local text = J.read(linked.kept)
+      local text, why = J.read_project(linked.kept)
       if text and text ~= linked.text then
         linked.text = text
         local rendered = pcall(render, project)
         if not rendered then
           message("Your REAPER project is saved, but REAPER could not render it for Studio. Save again to retry.")
         end
+      elseif why == "big" then
+        message(string.format("Your REAPER project is saved, but it is over %d MB, more than Bridge for REAPER "
+          .. "reads, so it was not sent to Studio. Make it smaller, for example by removing tracks, items or "
+          .. "plugins it no longer uses, then save again.", J.MOST_PROJECT_BYTES // 1048576))
+      elseif why then
+        message("Your REAPER project is saved, but Bridge for REAPER could not read it, so it was not sent to "
+          .. "Studio. Another program, such as a virus checker or a file sync app, may be holding it. Save again "
+          .. "to retry.")
       end
     end
     hand_over(false)

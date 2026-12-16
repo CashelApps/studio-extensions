@@ -153,6 +153,9 @@ class Bridge(unittest.TestCase):
         lua.globals().LIST_FILES = lambda path: lua.table_from(
             sorted(n for n in os.listdir(path) if os.path.isfile(os.path.join(path, n)))
             if os.path.isdir(path) else [])
+        lua.globals().LIST_DIRS = lambda path: lua.table_from(
+            sorted(n for n in os.listdir(path) if os.path.isdir(os.path.join(path, n)))
+            if os.path.isdir(path) else [])
         with open(STANDIN) as f:
             lua.execute(f.read())
         if setup:
@@ -402,6 +405,61 @@ class Bridge(unittest.TestCase):
         outside = out[int(0.6 * rate):int(1.4 * rate)]
         self.assertAlmostEqual(db(rms(middle)), db(rms(outside)), delta=0.1)
         self.assertLessEqual(peak(out), 0.9001)
+        self.assertNotIn("out of step", says)
+
+    def test_loop_keeps_a_hum_with_noise_over_it_at_its_level(self):
+        # Partly alike: the hum is in step across the seam and the noise
+        # over it is not. Equal power would make the middle of the blend
+        # about 2.4 dB louder.
+        hum, rate, _ = tone(2.0, amp=0.4, freq=100)
+        hiss, _, _ = noise(2.0, amp=0.3)
+        self.sound("engine", ([a + b for a, b in zip(hum, hiss)], rate, 1))
+        self.run_tool("make_loop", "loop.lua", {"crossfade": 0.5})
+        says = self.said()["says"]
+        self.assertNotIn("out of step", says)
+        _, rate, out = self.back("engine")
+        middle = out[int(0.15 * rate):int(0.35 * rate)]
+        outside = out[int(0.6 * rate):int(1.4 * rate)]
+        self.assertAlmostEqual(db(rms(middle)), db(rms(outside)), delta=0.4)
+
+    def test_loop_says_when_a_hum_is_out_of_step_and_keeps_its_end(self):
+        # A 100 Hz hum ending half a cycle out of step with its start: the
+        # middle of any crossfade dips. The loop keeps the end it was
+        # given, and the tool says how to fix it.
+        self.sound("hum", tone(2.1, amp=0.5, freq=100))
+        self.run_tool("make_loop", "loop.lua", {"crossfade": 0.25, "end": 2.005})
+        says = self.said()["says"]
+        self.assertIn("loops every 1.755 s", says)
+        self.assertIn("out of step, so the middle of the crossfade dips", says)
+        self.assertIn("end or start moved by part of one cycle", says)
+        # A quarter of a cycle out of step is unrelated, blended at equal
+        # power and not reported.
+        self.use_job("1" * 24)
+        self.sound("hum", tone(2.1, amp=0.5, freq=100))
+        self.run_tool("make_loop", "loop.lua", {"crossfade": 0.25, "end": 2.0025})
+        says = self.said()["says"]
+        self.assertNotIn("out of step", says)
+        _, rate, out = self.back("hum")
+        middle = out[int(0.1 * rate):int(0.15 * rate)]
+        outside = out[int(0.6 * rate):int(1.4 * rate)]
+        self.assertAlmostEqual(db(rms(middle)), db(rms(outside)), delta=0.2)
+
+    def test_loop_takes_noise_with_a_steady_offset_as_unrelated(self):
+        # A steady offset is the same at both ends, but the noise over it
+        # is not: it is blended at equal power, so the noise keeps its
+        # level through the crossfade.
+        hiss, rate, _ = noise(2.0, amp=0.05)
+        self.sound("rain", ([0.2 + v for v in hiss], rate, 1))
+        self.run_tool("make_loop", "loop.lua", {"crossfade": 0.5})
+        _, rate, out = self.back("rain")
+
+        def level(part):
+            mean = sum(part) / len(part)
+            return db(rms([v - mean for v in part]))
+
+        middle = out[int(0.15 * rate):int(0.35 * rate)]
+        outside = out[int(0.6 * rate):int(1.4 * rate)]
+        self.assertAlmostEqual(level(middle), level(outside), delta=0.75)
 
     def test_loop_turns_down_a_blend_that_would_clip(self):
         # Loud noise: equal power keeps its level, but its peaks can add up.
@@ -591,15 +649,26 @@ class Bridge(unittest.TestCase):
 
     # The linked project.
 
-    def open_edit(self, content="c1", sound=None):
+    def open_edit(self, content="c1", sound=None, setup=None):
         self.sound("theme", sound or tone(1.0, amp=0.3, channels=2), name="Theme", content=content)
-        return self.run_tool("edit_in_reaper", "edit.lua", way="open")
+        return self.run_tool("edit_in_reaper", "edit.lua", way="open", setup=setup)
 
-    def again(self, content="c1", sound=None):
+    def again(self, content="c1", sound=None, setup=None):
         """Studio opens the sound again, in a new job."""
         self.jobs += 1
         self.use_job(f"{self.jobs:024x}")
-        return self.open_edit(content, sound)
+        return self.open_edit(content, sound, setup)
+
+    def locking(self, *paths):
+        """A setup that leaves these files there but unopenable, as a virus
+        checker or a sync app holding them does."""
+        def setup(standin):
+            for path in paths:
+                standin.locked[path] = True
+        return setup
+
+    def media(self, job_id):
+        return os.path.join(self.work, "theme-media", job_id + ".wav")
 
     def change_and_save(self, s, volume):
         item = s.current.tracks[1]["items"][1]
@@ -749,6 +818,96 @@ class Bridge(unittest.TestCase):
         self.assertFalse(os.path.exists(previous(2)))
         self.assertFalse(os.path.exists(first))
         self.assertEqual(len(os.listdir(os.path.join(self.work, "theme-media"))), 4)
+
+    def test_edit_keeps_every_copy_while_a_kept_project_cant_be_read(self):
+        # The fourth change removes the first project, the last to name
+        # its copy, but a project still kept is held by another program:
+        # it is there, so nothing is taken for unused.
+        for n in range(1, 5):
+            self.again(f"c{n}")
+        held = os.path.join(self.work, f"theme-previous-{3:024x}.rpp")
+        self.again("c5", setup=self.locking(held))
+        self.assertTrue(os.path.exists(self.media(f"{1:024x}")))
+        self.assertEqual(len(os.listdir(os.path.join(self.work, "theme-media"))), 5)
+        # Once it can be read again, the next change removes what no
+        # project names.
+        self.again("c6")
+        self.assertFalse(os.path.exists(self.media(f"{1:024x}")))
+        self.assertEqual(len(os.listdir(os.path.join(self.work, "theme-media"))), 4)
+
+    def test_edit_keeps_the_copies_the_persons_own_projects_name(self):
+        # The person saved copies with Save As, which REAPER starts in the
+        # work folder: one into a folder of its own, one beside the
+        # linked project. Neither is a project the bridge keeps track of.
+        self.open_edit("c1")
+        os.makedirs(os.path.join(self.work, "old"))
+        shutil.copy(os.path.join(self.work, "theme.rpp"), os.path.join(self.work, "old", "first.rpp"))
+        self.again("c2")
+        shutil.copy(os.path.join(self.work, "theme.rpp"), os.path.join(self.work, "mine.rpp"))
+        for n in range(3, 8):
+            self.again(f"c{n}")
+        self.assertTrue(os.path.exists(self.media(JOB_ID)))
+        self.assertTrue(os.path.exists(self.media(f"{1:024x}")))
+        # A copy only the removed projects named still goes.
+        self.assertFalse(os.path.exists(self.media(f"{2:024x}")))
+        self.assertEqual(len(os.listdir(os.path.join(self.work, "theme-media"))), 6)
+
+    def test_edit_removes_nothing_past_what_it_reads(self):
+        for n in range(1, 5):
+            self.again(f"c{n}")
+        # A project in the work folder too big to read: nothing goes.
+        huge = os.path.join(self.work, "huge.rpp")
+        with open(huge, "wb") as f:
+            f.truncate(32 * 1024 * 1024 + 1)
+        self.again("c5")
+        self.assertTrue(os.path.exists(self.media(f"{1:024x}")))
+        os.remove(huge)
+        # More projects than it reads: nothing goes either.
+        for n in range(1024):
+            with open(os.path.join(self.work, f"note-{n}.rpp"), "w") as f:
+                f.write("<REAPER_PROJECT\n>\n")
+        self.again("c6")
+        self.assertTrue(os.path.exists(self.media(f"{1:024x}")))
+        self.assertTrue(os.path.exists(self.media(f"{2:024x}")))
+        self.assertEqual(len(os.listdir(os.path.join(self.work, "theme-media"))), 6)
+
+    def test_edit_refuses_a_linked_project_it_cant_read_or_too_big(self):
+        self.open_edit("c1")
+        kept = os.path.join(self.work, "theme.rpp")
+        with open(kept, "rb") as f:
+            text = f.read()
+        s = self.again("c1", setup=self.locking(kept))
+        self.assertIn("could not read the REAPER project for Theme", self.messages(s)[0])
+        self.assertIn("virus checker", self.messages(s)[0])
+        self.assertEqual(len(s.defers), 0)
+        with open(kept, "rb") as f:
+            self.assertEqual(f.read(), text)
+        with open(kept, "ab") as f:
+            f.truncate(32 * 1024 * 1024 + 1)
+        s = self.again("c1")
+        self.assertIn("The REAPER project for Theme is over 32 MB", self.messages(s)[0])
+        self.assertEqual(len(s.defers), 0)
+        self.assertEqual(os.path.getsize(kept), 32 * 1024 * 1024 + 1)
+
+    def test_edit_says_a_save_it_cant_read_or_too_big_was_not_sent(self):
+        s = self.open_edit("c1")
+        kept = os.path.join(self.work, "theme.rpp")
+        # A save the bridge can't read, then one too big for it.
+        def saved(lock):
+            self.lua.execute("STANDIN.touch(STANDIN.current) STANDIN.current.dirty = 0")
+            s.locked[kept] = lock
+
+        saved(True)
+        s.tick(0.5)
+        self.assertIn("could not read it, so it was not sent", self.messages(s)[0])
+        saved(None)
+        with open(kept, "ab") as f:
+            f.truncate(32 * 1024 * 1024 + 1)
+        s.tick(0.5)
+        self.assertIn("over 32 MB", self.messages(s)[1])
+        self.assertIn("was not sent to Studio", self.messages(s)[1])
+        self.assertFalse(self.has_back("theme"))
+        self.assertEqual(len(s.defers), 1)
 
     def test_edit_keeps_the_persons_other_render_settings(self):
         s = self.open_edit()

@@ -37,7 +37,8 @@ J.run("render_stems", function(job)
   -- and timestamped copies), are removed before REAPER quits.
   local name = song.asset .. "-stems-" .. J.id
   local copy = job.work .. "/" .. name .. ".rpp"
-  J.copy(base .. ".rpp", copy)
+  J.copy(base .. ".rpp", copy, "Could not read the REAPER project for " .. J.label(song) .. ". Close any program "
+    .. "that may be holding it, such as a virus checker or a file sync app, then try again.")
   for _, path in ipairs({ copy, copy .. "-bak", copy .. "-UNDO" }) do J.leftovers[#J.leftovers + 1] = path end
   J.backups[#J.backups + 1] = { folder = job.work .. "/Backups", start = name .. "-" }
   J.open(copy)

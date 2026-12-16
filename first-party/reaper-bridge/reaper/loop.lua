@@ -48,12 +48,19 @@ J.run("make_loop", function(job)
     end, { at = 0, count = span, peak = J.peak(item.path, shape, first, span) })
     J.check(math.abs(made_shape.frames - span) <= 1,
       "REAPER rendered " .. J.label(item) .. " at another length than asked for.")
-    local looped, turned = J.loop(made, made_shape, fade, span)
+    local looped, turned, likeness = J.loop(made, made_shape, fade, span)
     J.give_back(made, item)
     local line = string.format("%s: loops every %s with a %s crossfade (was %s long).",
       J.label(item), J.seconds(looped.seconds), J.seconds(fade / rate), J.seconds(shape.seconds))
     if turned < -0.05 then
       line = line .. string.format(" Turned down %.1f dB so the crossfade doesn't clip.", -turned)
+    end
+    -- The loop's ends are left where they were asked for, so a loop cut to
+    -- the beat stays on it.
+    if likeness < J.OUT_OF_STEP then
+      line = line .. " Its end and start are out of step, so the middle of the crossfade dips. To fix it, undo this "
+        .. "change in Studio and loop it again on its own with end or start moved by part of one cycle of its "
+        .. "tone, at most half a cycle (5 ms for a 100 Hz hum)."
     end
     lines[#lines + 1] = line
   end

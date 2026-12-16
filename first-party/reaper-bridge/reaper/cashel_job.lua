@@ -241,10 +241,45 @@ local function read(path, limit)
 end
 J.read = read
 
+-- Whether something is at `path`. A file that is there but can't be
+-- opened for now, through its permissions or another program holding it
+-- (a virus checker or a sync app), counts as there, so it is never taken
+-- for missing and replaced. Only "no such file" (error 2) counts as gone.
+local NO_SUCH_FILE = 2
+
 function J.exists(path)
-  local file = io.open(path, "rb")
-  if file then file:close() end
-  return file ~= nil
+  local file, _, code = io.open(path, "rb")
+  if file then
+    file:close()
+    return true
+  end
+  return code ~= NO_SUCH_FILE
+end
+
+-- The most of one REAPER project the bridge reads, so a huge project
+-- can't stall REAPER while the bridge reads it.
+J.MOST_PROJECT_BYTES = 32 * 1024 * 1024
+
+-- Read a REAPER project whole. Gives its text; false when there is no
+-- such file; or nil and why: "big" past J.MOST_PROJECT_BYTES, or
+-- "unreadable" when it is there but can't be read.
+function J.read_project(path)
+  local file, _, code = io.open(path, "rb")
+  if not file then
+    if code == NO_SUCH_FILE then return false end
+    return nil, "unreadable"
+  end
+  local size = file:seek("end")
+  if size and size > J.MOST_PROJECT_BYTES then
+    file:close()
+    return nil, "big"
+  end
+  local text = size and file:seek("set", 0) and file:read(J.MOST_PROJECT_BYTES + 1)
+  file:close()
+  if size == 0 then return "" end
+  if not text then return nil, "unreadable" end
+  if #text > J.MOST_PROJECT_BYTES then return nil, "big" end
+  return text
 end
 
 local staged = 0
@@ -263,8 +298,8 @@ function J.write(path, text)
   J.publish(temp, path)
 end
 
-function J.copy(source, destination)
-  local input = check(io.open(source, "rb"), "Could not read Studio's sound file.")
+function J.copy(source, destination, unreadable)
+  local input = check(io.open(source, "rb"), unreadable or "Could not read Studio's sound file.")
   local ok, temp = pcall(stage, function(file)
     while true do
       local block = input:read(1048576)
@@ -488,10 +523,12 @@ end
 -- equal gain where they are the same, as in a steady hum in step with
 -- itself, and the blend between for parts partly alike. Two parts out of
 -- step, where one rises as the other falls, still dip in the middle; no
--- crossfade can help that. If the blend would pass full scale, the whole
--- loop is turned down to stay under it. Only its first `frames` frames
--- are used, when given. Returns the new shape and how many dB it was
--- turned down.
+-- crossfade can help that, and moving the loop's end would take a loop
+-- cut to the beat off it, so the likeness is given back for the tool to
+-- report. If the blend would pass full scale, the whole loop is turned
+-- down to stay under it. Only its first `frames` frames are used, when
+-- given. Returns the new shape, how many dB it was turned down and how
+-- alike the parts were, from -1 to 1.
 function J.loop(path, shape, fade, frames)
   local length = math.min(shape.frames, frames or shape.frames) - fade
   check(fade >= 1 and length >= fade, "The crossfade is too long for this sound.")
@@ -518,11 +555,11 @@ function J.loop(path, shape, fade, frames)
       local at = 1
       for n = done, done + count - 1 do
         local rise, fall = gains(n)
-        for _ = 1, channels do
+        for c = 1, channels do
           local x = (string.unpack(code, a, at) - middle) / scale
           local y = (string.unpack(code, b, at) - middle) / scale
           at = at + width
-          each(x, y, rise, fall)
+          each(x, y, rise, fall, c)
         end
       end
       done = done + count
@@ -530,14 +567,24 @@ function J.loop(path, shape, fade, frames)
     head:close()
     tail:close()
   end
-  -- How alike the parts are: 0 when unrelated, 1 when the same. Parts
-  -- that oppose each other are taken as unrelated.
-  local xy, xx, yy = 0, 0, 0
-  walk(function() return 1, 1 end, function(x, y)
-    xy, xx, yy = xy + x * y, xx + x * x, yy + y * y
+  -- How alike the parts are: 1 when the same, 0 when unrelated and below
+  -- 0 when out of step. Each channel's own average is taken away first,
+  -- so a steady offset in the sound doesn't count as alike. The blend
+  -- takes parts out of step as unrelated.
+  local sx, sy, sxy, sxx, syy = {}, {}, {}, {}, {}
+  for c = 1, channels do sx[c], sy[c], sxy[c], sxx[c], syy[c] = 0, 0, 0, 0, 0 end
+  walk(function() return 1, 1 end, function(x, y, _, _, c)
+    sx[c], sy[c], sxy[c], sxx[c], syy[c] = sx[c] + x, sy[c] + y, sxy[c] + x * y, sxx[c] + x * x, syy[c] + y * y
   end)
-  local alike = 0
-  if xx > 0 and yy > 0 then alike = math.max(0, math.min(1, xy / math.sqrt(xx * yy))) end
+  local xy, xx, yy = 0, 0, 0
+  for c = 1, channels do
+    xy = xy + sxy[c] - sx[c] * sy[c] / fade
+    xx = xx + sxx[c] - sx[c] * sx[c] / fade
+    yy = yy + syy[c] - sy[c] * sy[c] / fade
+  end
+  local likeness = 0
+  if xx > 1e-12 * fade and yy > 1e-12 * fade then likeness = math.max(-1, math.min(1, xy / math.sqrt(xx * yy))) end
+  local alike = math.max(0, likeness)
   -- Gains that keep rise^2 + fall^2 + 2 * alike * rise * fall at 1: the
   -- sine and cosine of an equal-power fade when alike is 0, and two that
   -- add up to 1 when it is 1.
@@ -598,8 +645,12 @@ function J.loop(path, shape, fade, frames)
   end)
   check(ok, problem)
   J.publish(temp, path)
-  return check(J.wav(path), "Could not finish writing a file. Check free disk space."), J.db(gain)
+  return check(J.wav(path), "Could not finish writing a file. Check free disk space."), J.db(gain), likeness
 end
+
+-- Parts of a loop this far out of step, or further, dip by about 1.5 dB
+-- or more in the middle of the crossfade, and the tool says so.
+J.OUT_OF_STEP = -0.3
 
 function J.db(amplitude)
   if amplitude <= 0 then return -math.huge end
@@ -720,7 +771,8 @@ local NEEDS = { "AddMediaItemToTrack", "AddTakeToMediaItem", "PCM_Source_CreateF
   "CountTracks", "GetMasterTrack", "Main_OnCommand", "Main_openProject", "Main_SaveProject",
   "EnumProjects", "IsProjectDirty", "RecursiveCreateDirectory", "UpdateItemInProject",
   "CalculateNormalization", "GetProjectLength", "defer", "atexit", "ShowMessageBox",
-  "time_precise", "SelectProjectInstance", "GetProjectStateChangeCount", "EnumerateFiles", "DeleteTrack" }
+  "time_precise", "SelectProjectInstance", "GetProjectStateChangeCount", "EnumerateFiles",
+  "EnumerateSubdirectories", "DeleteTrack" }
 
 function J.check_reaper()
   local version = reaper.GetAppVersion and reaper.GetAppVersion() or ""

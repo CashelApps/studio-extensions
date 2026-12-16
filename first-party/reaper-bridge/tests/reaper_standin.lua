@@ -10,7 +10,8 @@
 -- render made by adding the two channels, so a script that leaves the
 -- downmix to it is caught; 24-bit WAV files with an extra odd-sized chunk;
 -- a simple project file; tabs, a new tab per project when asked, closing
--- a tab, a backup on each save, and quitting only with nothing unsaved.
+-- a tab, a backup on each save, quitting only with nothing unsaved,
+-- listing a folder, and files that are there but can't be opened.
 --
 -- What it does not do: pitch shifting (a pitched take plays at its own
 -- pitch, louder by `pitch_overshoot` to stand for the peaks a real pitch
@@ -22,6 +23,16 @@ local S = { projects = {}, current = nil, messages = {}, defers = {}, exits = {}
   new_tabs = false, closed = {}, recent = {}, open_at_quit = nil, pitch_overshoot = 1, mix_gain = 1,
   render_seconds = 0, default_panlaw = 10 ^ (-3 / 20) }
 STANDIN = S
+
+-- Files that are there but can't be opened, as when another program such
+-- as a virus checker holds them or their permissions shut REAPER out:
+-- opening one gives "permission denied" (error 13), not "no such file".
+S.locked = {}
+local open = io.open
+io.open = function(path, mode)
+  if S.locked[path] then return nil, path .. ": Permission denied", 13 end
+  return open(path, mode)
+end
 
 local function read_wav(path)
   local f = io.open(path, "rb")
@@ -277,9 +288,9 @@ local R = reaper
 function R.get_action_context() return false, S.script, 0, 0, -1, -1, -1 end
 function R.GetAppVersion() return S.version end
 function R.RecursiveCreateDirectory(path) os.execute('mkdir -p "' .. path .. '"') return 1 end
--- The files in a folder, as REAPER lists them: it keeps the list it read,
--- and index -1 makes it read the folder again. Plain Lua can't list a
--- folder, so the tests hand in LIST_FILES.
+-- The files and folders in a folder, as REAPER lists them: it keeps the
+-- list it read, and index -1 makes it read the folder again. Plain Lua
+-- can't list a folder, so the tests hand in LIST_FILES and LIST_DIRS.
 local listed = {}
 function R.EnumerateFiles(path, index)
   if index < 0 or not listed[path] then
@@ -289,6 +300,16 @@ function R.EnumerateFiles(path, index)
   end
   if index < 0 then return nil end
   return listed[path][index + 1]
+end
+local folders = {}
+function R.EnumerateSubdirectories(path, index)
+  if index < 0 or not folders[path] then
+    local names = {}
+    for _, name in ipairs(LIST_DIRS(path)) do names[#names + 1] = name end
+    folders[path] = names
+  end
+  if index < 0 then return nil end
+  return folders[path][index + 1]
 end
 function R.ShowMessageBox(msg) S.messages[#S.messages + 1] = msg return 1 end
 function R.defer(fn) S.defers[#S.defers + 1] = fn end
