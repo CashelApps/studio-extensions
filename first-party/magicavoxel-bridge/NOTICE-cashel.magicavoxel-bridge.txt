@@ -1,0 +1,12 @@
+Bridge for MagicaVoxel (cashel.magicavoxel-bridge), made by Cashel.
+
+MagicaVoxel is a separate, free program made by ephtracy. This plugin is not
+made, endorsed or supported by MagicaVoxel's maker, and uses the name only to
+say which program it works with. It does not include MagicaVoxel or any of
+its files: it opens the copy of MagicaVoxel the person downloaded themselves,
+as its own program, on the model's .vox file. The plugin has no scripts and
+runs nothing inside MagicaVoxel.
+
+Studio reads and writes .vox files with code Cashel wrote from the format's
+public description in ephtracy's voxel-model repository, which is published
+under the MIT licence.
