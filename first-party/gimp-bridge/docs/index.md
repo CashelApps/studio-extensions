@@ -3,7 +3,7 @@
 Use GIMP, the free image editor, to edit a picture, tile set or sprite sheet from desktop Studio, or to resize it, filter it or cut it out without opening a window. The bridge works with PNGs and runs on your own computer.
 
 1. Install GIMP 3.0 or newer from [gimp.org](https://www.gimp.org/downloads/), Flatpak or your system's packages. GIMP 2.10 will not work: its Python scripting is too old for these scripts. On Linux, a GIMP installed as a Snap cannot see Studio's job folder, so use another one.
-2. In Customize, add Bridge for GIMP and review its access to your game and the editor. If Studio cannot find GIMP, choose your installed program there.
+2. In Customize, add Bridge for GIMP and review its access to your game and the editor. If Studio cannot find GIMP, choose your installed program there. If Studio cannot add the plugin at all, update Studio first: the bridge needs a recent release.
 3. Switch the plugin on for the game.
 4. In Assets, choose the picture you want to change.
 

@@ -8,6 +8,8 @@ Start with [the setup guide](docs/index.md). [Edit in GIMP](docs/edit.md) keeps 
 
 Studio starts GIMP with its own command-line options. It never clicks or types in GIMP's window. For a background job it runs `gimp -i` with no window and asks GIMP's Python to run one of this plugin's scripts on the picture, then GIMP quits. For editing it starts a separate GIMP with a window, and the script opens the picture, saves the working file and looks for each later save of it.
 
+Studio passes the script's location and the job folder to GIMP as environment variables, never inside the code GIMP runs, so a folder's name cannot change what that code does. This needs a Studio release that sets those variables for app bridges. An older Studio cannot add the plugin.
+
 ## Files and privacy
 
 Studio hands the scripts a local job folder with the chosen PNG and the tool's settings. The editing script keeps the layered XCF file and a note naming its Studio version in the game's work folder. The scripts check the folder and file names they are given, and give back only a flat PNG through Studio. They make no network requests.

@@ -514,19 +514,26 @@ class Bridge(unittest.TestCase):
         return folder
 
     @staticmethod
-    def code(way, script):
-        """GIMP's batch command, filled in as Studio does: pasted in as it is."""
+    def code(way):
+        """GIMP's batch command. Studio pastes nothing into it."""
         args = ADAPTER[way]
-        return args[args.index("-b") + 1].replace("${script}", str(script))
+        return args[args.index("-b") + 1]
+
+    @staticmethod
+    def batch(way, script, modules=None, folder=None):
+        """Run GIMP's batch command as Studio starts it: paths only in the environment."""
+        env = {"CASHEL_BRIDGE_SCRIPT": str(script)}
+        if folder is not None:
+            env["CASHEL_BRIDGE_JOB"] = str(folder)
+        with mock.patch.dict(sys.modules, modules or {}), mock.patch.dict(os.environ, env):
+            exec(compile(Bridge.code(way), "<gimp batch>", "exec"), {})
 
     def run_tool(self, script, folder, scripts=None):
         """Run a job as GIMP's batch command would. Returns what it said."""
-        with mock.patch.dict(sys.modules, stand_ins(self.gimp)), \
-                mock.patch.dict(os.environ, {"CASHEL_BRIDGE_JOB": str(folder)}):
-            try:
-                exec(compile(self.code("job", (scripts or self.scripts) / script), "<gimp batch>", "exec"), {})
-            except RuntimeError:
-                pass
+        try:
+            self.batch("job", (scripts or self.scripts) / script, stand_ins(self.gimp), folder)
+        except RuntimeError:
+            pass
         return json.loads((folder / "said.json").read_text(encoding="utf-8"))
 
     def back(self):
@@ -545,9 +552,10 @@ class Adapter(Bridge):
             args = ADAPTER[way]
             self.assertIn("--batch-interpreter=python-fu-eval", args)
             self.assertEqual(args.count("-b"), 1)
-            self.assertIn("${script}", args[args.index("-b") + 1])
-            # The job folder comes from CASHEL_BRIDGE_JOB, never pasted into code.
-            self.assertEqual(re.findall(r"\$\{(\w+)\}", " ".join(args)), ["script"])
+            # The script and the job folder come from the environment Studio
+            # sets, so no stand-in is pasted into GIMP's code or anywhere else.
+            self.assertIn('os.environ.get("CASHEL_BRIDGE_SCRIPT", "")', args[args.index("-b") + 1])
+            self.assertNotIn("${", " ".join(args))
             self.assertIn("-n", args)
         self.assertTrue({"-i", "--quit"} <= set(ADAPTER["job"]))
         self.assertFalse({"-i", "--quit"} & set(ADAPTER["open"]))
@@ -579,26 +587,46 @@ class Adapter(Bridge):
                     self.assertIn(example["socket"], {face["socket"] for face in faces})
 
     def test_batch_command_keeps_awkward_paths_whole(self):
-        # Studio pastes the script's path into r"""...""" as it is. Windows
-        # forbids " in names, so every Windows path stays whole. On macOS and
-        # Linux a folder name holding """ ends the string, and a name made for
-        # it can run Python inside GIMP: the Studio refuses such a folder from
-        # the release that ships this bridge (see the test after the next).
+        # GIMP's code reads the script's path from CASHEL_BRIDGE_SCRIPT, so
+        # no quote, brace or backslash in a folder name can end a string in it.
         for script in ("/Users/Ann Smith/it's/gimp/edit.py",
                        "/Users/Ann/x'''y/gimp/edit.py",
                        '/home/ann/say "hi"/gimp/tidy.py',
+                       '/home/ann/x"""; print("INJECTED"); s = r"""y/gimp/resize.py',
                        f"/home/ann/{CRAFTED}/gimp/resize.py",
+                       "/home/ann/${job} ${plugin}/gimp/tidy.py",
                        "C:\\Users\\Séan\\plugins\\gimp\\tidy.py",
                        "C:\\Users\\Ann'''s\\it's\\gimp\\resize.py"):
             for way in ("job", "open"):
                 ran = []
                 runpy = types.ModuleType("runpy")
                 runpy.run_path = lambda path, **named: ran.append((path, named))
-                with mock.patch.dict(sys.modules, dict(stand_ins(self.gimp), runpy=runpy)), \
-                        mock.patch("os.path.isfile", return_value=True):
-                    exec(compile(self.code(way, script), "<gimp batch>", "exec"), {})
+                with mock.patch("os.path.isfile", return_value=True):
+                    self.batch(way, script, dict(stand_ins(self.gimp), runpy=runpy))
                 self.assertEqual(ran, [(script, {"run_name": "__main__"})], script)
         self.assertNotIn("INJECTED", self.out.getvalue())
+
+    def test_no_path_ever_enters_gimps_code(self):
+        # Filling the stand-ins as Studio would changes no argument, because
+        # there are none: the script's path is read inside GIMP, never pasted.
+        crafted = '/home/ann/x"""; print("INJECTED"); s = r"""y/gimp/resize.py'
+        for way in ("job", "open"):
+            args = ADAPTER[way]
+            filled = [arg.replace("${script}", crafted).replace("${job}", crafted).replace("${plugin}", crafted)
+                      for arg in args]
+            self.assertEqual(filled, args)
+            tree = ast.parse(self.code(way))
+            kept = [node.value for node in tree.body
+                    if isinstance(node, ast.Assign) and getattr(node.targets[0], "id", None) == "s"]
+            self.assertEqual([ast.unparse(value) for value in kept],
+                             ["os.environ.get('CASHEL_BRIDGE_SCRIPT', '')"])
+            # The code's only strings are its own: the message, the variable's
+            # name, an empty default and __main__.
+            texts = {node.value for node in ast.walk(tree)
+                     if isinstance(node, ast.Constant) and isinstance(node.value, str)}
+            self.assertEqual(texts - {"CASHEL_BRIDGE_SCRIPT", "", "__main__"},
+                             {"GIMP cannot reach this plugin's scripts. A GIMP installed as a Snap cannot: "
+                              "use GIMP from gimp.org, Flatpak or your system's packages."})
 
     def test_a_folder_name_written_as_python_runs_nothing(self):
         crafted = self.root / CRAFTED / "gimp"
@@ -608,31 +636,21 @@ class Adapter(Bridge):
         self.assertEqual(self.back()[:2], (1, 1))
         self.assertNotIn("INJECTED", self.out.getvalue())
 
-    def test_three_double_quotes_in_a_folder_name_need_the_studio_to_refuse_it(self):
-        # The adapter alone cannot keep this name whole: it ends r"""...""" and
-        # the rest is Python. The Studio refuses a " pasted inside a longer
-        # argument, from the release that ships this bridge. Parsed, never run.
-        script = '/home/ann/x"""; print("INJECTED"); s = r"""y/gimp/resize.py'
-        for way in ("job", "open"):
-            tree = ast.parse(self.code(way, script))
-            kept = [ast.literal_eval(node.value) for node in tree.body
-                    if isinstance(node, ast.Assign) and getattr(node.targets[0], "id", None) == "s"]
-            self.assertNotEqual(kept[0], script)
-            self.assertIn("print", {node.func.id for node in ast.walk(tree)
-                                    if isinstance(node, ast.Call) and isinstance(node.func, ast.Name)})
-
     def test_a_script_gimp_cannot_reach_is_named_plainly(self):
         missing = self.root / "hidden" / "resize.py"
         # A hidden job stops, and GIMP's output carries the words.
         with self.assertRaises(SystemExit) as stopped:
-            exec(compile(self.code("job", missing), "<gimp batch>", "exec"), {})
+            self.batch("job", missing)
         self.assertIn("A GIMP installed as a Snap cannot", stopped.exception.code)
         # Nothing reads an open GIMP's output, so GIMP shows the words itself.
-        with mock.patch.dict(sys.modules, stand_ins(self.gimp)):
-            exec(compile(self.code("open", missing), "<gimp batch>", "exec"), {})
+        self.batch("open", missing, stand_ins(self.gimp))
         self.assertEqual(len(self.gimp.messages), 1)
         self.assertIn("A GIMP installed as a Snap cannot", self.gimp.messages[0])
         self.assertEqual(self.gimp.displays, [])
+        # A GIMP that was given no script at all says the same, and runs nothing.
+        with mock.patch.dict(os.environ), self.assertRaises(SystemExit):
+            os.environ.pop("CASHEL_BRIDGE_SCRIPT", None)
+            exec(compile(self.code("job"), "<gimp batch>", "exec"), {})
 
 
 class Resize(Bridge):
@@ -886,12 +904,13 @@ class HandOff(Bridge):
 class Edit(Bridge):
     def start(self, folder):
         modules = mock.patch.dict(sys.modules, stand_ins(self.gimp))
-        env = mock.patch.dict(os.environ, {"CASHEL_BRIDGE_JOB": str(folder)})
+        env = mock.patch.dict(os.environ, {"CASHEL_BRIDGE_JOB": str(folder),
+                                           "CASHEL_BRIDGE_SCRIPT": str(self.scripts / "edit.py")})
         modules.start()
         env.start()
         self.addCleanup(env.stop)
         self.addCleanup(modules.stop)
-        code = compile(self.code("open", self.scripts / "edit.py"), "<gimp batch>", "exec")
+        code = compile(self.code("open"), "<gimp batch>", "exec")
         thread = threading.Thread(target=exec, args=(code, {}), daemon=True)
         shown = len(self.gimp.displays)
         thread.start()
@@ -989,9 +1008,7 @@ class Edit(Bridge):
 
     def test_a_refused_hand_off_is_told_in_gimp_and_opens_nothing(self):
         folder = self.job("edit_in_gimp", change=lambda h: h.update(way="job"))
-        with mock.patch.dict(sys.modules, stand_ins(self.gimp)), \
-                mock.patch.dict(os.environ, {"CASHEL_BRIDGE_JOB": str(folder)}):
-            exec(compile(self.code("open", self.scripts / "edit.py"), "<gimp batch>", "exec"), {})
+        self.batch("open", self.scripts / "edit.py", stand_ins(self.gimp), folder)
         self.assertEqual(self.gimp.displays, [])
         self.assertEqual(self.gimp.messages, ["The picture hand-off is incomplete. Start the tool again from Studio."])
         self.assertFalse((self.work / "hero.xcf").exists())
