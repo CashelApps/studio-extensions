@@ -1,8 +1,16 @@
 -- Trim sounds in the background: cut the quiet lead-in and tail, or keep
 -- the part between two times, with a short fade at each cut.
-local _, script = reaper.get_action_context()
-if not (type(script) == "string" and script:match("[/\\]")) then script = debug.getinfo(1, "S").source:sub(2) end
-local J = dofile(script:match("^(.*[/\\])") .. "cashel_job.lua")
+local function helpers()
+  local _, script = reaper.get_action_context()
+  if not (type(script) == "string" and script:match("[/\\]")) then script = debug.getinfo(1, "S").source:sub(2) end
+  return dofile(script:match("^(.*[/\\])") .. "cashel_job.lua")
+end
+local loaded, J = pcall(helpers)
+if not loaded then
+  -- A hidden REAPER that can't load its helpers stops, so Studio isn't left waiting.
+  if os.getenv("CASHEL_BRIDGE_JOB") then reaper.Main_OnCommand(40004, 0) end
+  return
+end
 
 J.run("trim_sound", function(job)
   local args = job.arguments
@@ -15,34 +23,52 @@ J.run("trim_sound", function(job)
     "Give start or end for one sound at a time. Leave them out to cut silence from several sounds.")
   local lines = {}
   for index, item in ipairs(job.objects) do
+    J.on_time(index - 1, #job.objects)
     local shape = item.shape
-    local from, to
+    local rate, frames = shape.rate, shape.frames
+    -- Cuts fall on whole samples, so what is kept is the source's own.
+    local first, last
     if start or stop then
-      from, to = start or 0, math.min(stop or shape.seconds, shape.seconds)
-      J.check(from < to and (stop or 0) <= shape.seconds + 0.001,
+      J.check((stop or 0) <= shape.seconds + 0.001,
         "Choose start and end inside the sound, which is " .. J.seconds(shape.seconds) .. " long.")
+      first = math.floor((start or 0) * rate + 0.5)
+      last = math.min(frames, math.floor((stop or shape.seconds) * rate + 0.5))
+      J.check(first < last, "Choose start and end inside the sound, which is " .. J.seconds(shape.seconds) .. " long.")
     else
-      local threshold, first, last = J.amplitude(silence), nil, nil
+      local threshold, loud_first, loud_last = J.amplitude(silence), nil, nil
       J.levels(item.path, shape, function(frame, level)
         if level >= threshold then
-          first = first or frame
-          last = frame
+          loud_first = loud_first or frame
+          loud_last = frame
         end
       end)
-      J.check(first, J.label(item) .. " is quieter than " .. silence .. " dB all through, so there is nothing to keep.")
-      from = math.max(0, first / shape.rate - pad)
-      to = math.min(shape.seconds, (last + 1) / shape.rate + pad)
+      J.check(loud_first, J.label(item) .. " is quieter than " .. silence .. " dB all through, so there is nothing to keep.")
+      local margin = math.floor(pad * rate + 0.5)
+      first = math.max(0, loud_first - margin)
+      last = math.min(frames, loud_last + 1 + margin)
     end
-    local length = to - from
-    if from < 1 / shape.rate and to > shape.seconds - 1 / shape.rate then
-      lines[#lines + 1] = J.label(item) .. " has no quiet start or end to cut, so it was left as it is."
+    if first == 0 and last == frames then
+      if start or stop then
+        lines[#lines + 1] = "The start and end given cover the whole of " .. J.label(item) .. ", so it was left as it is."
+      else
+        lines[#lines + 1] = J.label(item) .. " has no quiet start or end to cut, so it was left as it is."
+      end
     else
-      local edge = math.min(fade, length / 2)
-      J.new_project("trim-" .. index, shape.rate)
+      local from, to, length = first / rate, last / rate, (last - first) / rate
+      local edge = math.floor(math.min(fade, length / 2) * rate + 0.5)
+      local fade_in = first > 0 and edge or 0
+      local fade_out = last < frames and edge or 0
+      J.new_project("trim-" .. index, rate)
       local track = J.track(0, nil, shape.channels)
-      local clip = J.place(track, item.path, 0, from, length)
-      J.fades(clip, from > 0 and edge or 0, to < shape.seconds and edge or 0)
-      local made = J.render(item.asset, 0, length, shape.rate, shape.channels)
+      local clip, take = J.place(track, item.path, 0, from, length)
+      J.fades(clip, fade_in / rate, fade_out / rate)
+      -- The part between the fades must come out at the level it went in.
+      local inside = (last - first) - fade_in - fade_out
+      local compare = inside > 0 and { at = fade_in, count = inside,
+        peak = J.peak(item.path, shape, first + fade_in, inside) } or nil
+      local made = J.settle(item, take, 1, function()
+        return J.render(item.asset, 0, length, rate, shape.channels)
+      end, compare)
       J.give_back(made, item)
       lines[#lines + 1] = string.format("%s: kept %s to %s, now %s long (was %s).", J.label(item),
         J.seconds(from), J.seconds(to), J.seconds(length), J.seconds(shape.seconds))

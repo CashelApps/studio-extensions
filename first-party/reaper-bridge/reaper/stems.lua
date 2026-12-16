@@ -1,9 +1,18 @@
 -- Render stems in the background: each named track of a music's REAPER
 -- project, soloed in place, through the master mix, so every stem has
--- the same length and lines up with the others.
-local _, script = reaper.get_action_context()
-if not (type(script) == "string" and script:match("[/\\]")) then script = debug.getinfo(1, "S").source:sub(2) end
-local J = dofile(script:match("^(.*[/\\])") .. "cashel_job.lua")
+-- the same length and lines up with the others. Each fills a copy of the
+-- music the assistant made first.
+local function helpers()
+  local _, script = reaper.get_action_context()
+  if not (type(script) == "string" and script:match("[/\\]")) then script = debug.getinfo(1, "S").source:sub(2) end
+  return dofile(script:match("^(.*[/\\])") .. "cashel_job.lua")
+end
+local loaded, J = pcall(helpers)
+if not loaded then
+  -- A hidden REAPER that can't load its helpers stops, so Studio isn't left waiting.
+  if os.getenv("CASHEL_BRIDGE_JOB") then reaper.Main_OnCommand(40004, 0) end
+  return
+end
 
 local function key(name)
   return (name:gsub("^%s+", ""):gsub("%s+$", ""):lower())
@@ -25,6 +34,7 @@ J.run("render_stems", function(job)
   local copy = base .. "-stems-" .. J.id .. ".rpp"
   J.copy(base .. ".rpp", copy)
   J.leftovers[#J.leftovers + 1] = copy
+  J.leftovers[#J.leftovers + 1] = copy .. "-bak"
   J.open(copy)
   local all, named = {}, {}
   for i = 0, reaper.CountTracks(0) - 1 do
@@ -48,6 +58,7 @@ J.run("render_stems", function(job)
   local shape = song.shape
   local lines = {}
   for j, target in ipairs(targets) do
+    J.on_time(j - 1, #targets)
     for _, track in ipairs(all) do reaper.SetMediaTrackInfo_Value(track, "I_SOLO", 0) end
     reaper.SetMediaTrackInfo_Value(picks[j], "I_SOLO", 2)
     local made, made_shape = J.render(target.asset, 0, length, shape.rate, shape.channels)

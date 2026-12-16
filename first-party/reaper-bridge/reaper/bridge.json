@@ -12,7 +12,9 @@
     "linux": [
       "reaper",
       "/opt/REAPER/reaper",
-      "~/opt/REAPER/reaper"
+      "~/opt/REAPER/reaper",
+      "/var/lib/flatpak/exports/bin/fm.reaper.Reaper",
+      "~/.local/share/flatpak/exports/bin/fm.reaper.Reaper"
     ]
   },
   "job": ["-newinst", "-nosplash", "-ignoreerrors", "-new", "${script}"],

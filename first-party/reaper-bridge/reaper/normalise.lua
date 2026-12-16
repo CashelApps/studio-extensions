@@ -1,9 +1,17 @@
 -- Normalise sounds in the background: to a peak level, or to a loudness
 -- in LUFS held under -1 dB true peak. What comes out is measured and set
 -- right once more if REAPER's mix moved it.
-local _, script = reaper.get_action_context()
-if not (type(script) == "string" and script:match("[/\\]")) then script = debug.getinfo(1, "S").source:sub(2) end
-local J = dofile(script:match("^(.*[/\\])") .. "cashel_job.lua")
+local function helpers()
+  local _, script = reaper.get_action_context()
+  if not (type(script) == "string" and script:match("[/\\]")) then script = debug.getinfo(1, "S").source:sub(2) end
+  return dofile(script:match("^(.*[/\\])") .. "cashel_job.lua")
+end
+local loaded, J = pcall(helpers)
+if not loaded then
+  -- A hidden REAPER that can't load its helpers stops, so Studio isn't left waiting.
+  if os.getenv("CASHEL_BRIDGE_JOB") then reaper.Main_OnCommand(40004, 0) end
+  return
+end
 
 local CEILING = -1
 
@@ -30,7 +38,12 @@ J.run("normalise_sound", function(job)
   end
   local lines = {}
   for index, item in ipairs(job.objects) do
+    J.on_time(index - 1, #job.objects)
     local shape = item.shape
+    -- Loudness in LUFS is measured over 0.4-second blocks, so a shorter
+    -- sound has none to measure.
+    J.check(to == "peak" or shape.seconds >= 0.4, J.label(item) .. " is shorter than 0.4 seconds, too short to "
+      .. "measure its loudness. Normalise it to a peak instead.")
     local peak = J.peak(item.path, shape)
     J.check(peak >= J.amplitude(-90), J.label(item) .. " is silent, so it can't be normalised.")
     J.new_project("normalise-" .. index, shape.rate)

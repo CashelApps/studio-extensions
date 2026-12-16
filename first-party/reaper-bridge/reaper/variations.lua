@@ -1,9 +1,17 @@
 -- Make variations in the background: each copy is the sound played a
 -- little higher or lower, faster or slower, louder or quieter, spread
--- evenly so no two are the same.
-local _, script = reaper.get_action_context()
-if not (type(script) == "string" and script:match("[/\\]")) then script = debug.getinfo(1, "S").source:sub(2) end
-local J = dofile(script:match("^(.*[/\\])") .. "cashel_job.lua")
+-- evenly so no two are the same, and never louder than full scale.
+local function helpers()
+  local _, script = reaper.get_action_context()
+  if not (type(script) == "string" and script:match("[/\\]")) then script = debug.getinfo(1, "S").source:sub(2) end
+  return dofile(script:match("^(.*[/\\])") .. "cashel_job.lua")
+end
+local loaded, J = pcall(helpers)
+if not loaded then
+  -- A hidden REAPER that can't load its helpers stops, so Studio isn't left waiting.
+  if os.getenv("CASHEL_BRIDGE_JOB") then reaper.Main_OnCommand(40004, 0) end
+  return
+end
 
 J.run("make_variations", function(job)
   local source, copies = J.pick(job, "Name the sound to vary as asset, and the copies to fill as assets.")
@@ -21,13 +29,14 @@ J.run("make_variations", function(job)
   -- the full range; volume and speed take the next settings round, so
   -- the highest copy isn't always the loudest or fastest.
   local function spread(j, range)
+    if range == 0 then return 0 end
     return (j % 2 == 1 and 1 or -1) * math.ceil(j / 2) / half * range
   end
   local lines = {}
   for j, copy in ipairs(copies) do
+    J.on_time(j - 1, count)
     local semitones = spread(j, pitch)
     local faster = spread(j % count + 1, speed)
-    local gain = math.min(J.amplitude(spread((j + 1) % count + 1, volume)), 0.98 / peak)
     local rate = 1 + faster / 100
     local length = shape.seconds / rate
     J.new_project("variation-" .. j, shape.rate)
@@ -35,9 +44,15 @@ J.run("make_variations", function(job)
     reaper.SetMediaItemTakeInfo_Value(take, "D_PLAYRATE", rate)
     reaper.SetMediaItemTakeInfo_Value(take, "B_PPITCH", 0)
     reaper.SetMediaItemTakeInfo_Value(take, "D_PITCH", semitones)
-    reaper.SetMediaItemTakeInfo_Value(take, "D_VOL", gain)
     reaper.UpdateItemInProject(clip)
-    local made = J.render(copy.asset, 0, length, shape.rate, shape.channels)
+    -- Changing pitch or speed changes the peak, so each copy is measured
+    -- as it comes out and kept under full scale. A copy only made louder
+    -- or quieter must also come out at exactly that level.
+    local same = semitones == 0 and rate == 1
+    local wanted = math.min(J.amplitude(spread((j + 1) % count + 1, volume)), J.FULL / peak)
+    local made, _, gain = J.settle(copy, take, wanted, function()
+      return J.render(copy.asset, 0, length, shape.rate, shape.channels)
+    end, same and { at = 0, count = shape.frames, peak = peak } or nil, J.FULL)
     J.give_back(made, copy)
     lines[#lines + 1] = string.format("%s: pitch %+.1f semitones, speed %+.0f%%, volume %+.1f dB.",
       J.label(copy), semitones, faster, J.db(gain))

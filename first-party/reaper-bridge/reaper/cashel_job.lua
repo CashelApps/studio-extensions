@@ -1,7 +1,6 @@
 -- Shared helpers for the Bridge for REAPER scripts. Each tool script
 -- loads this file, checks the job Studio handed it, does its work in
--- REAPER and writes a short answer. Written from REAPER's public
--- ReaScript documentation.
+-- REAPER and writes a short answer. Written for REAPER's ReaScript API.
 local J = {}
 
 J.PLUGIN = "cashel.reaper-bridge"
@@ -9,6 +8,18 @@ J.TITLE = "Bridge for REAPER"
 J.INVALID = "The sound hand-off is incomplete. Start the tool again from Studio."
 J.MOST_BYTES = 128 * 1024 * 1024
 J.MOST_OBJECTS = 16
+-- How much sound one background call takes, so it finishes well inside
+-- the five minutes Studio gives it: 20 minutes of sound in all, and fewer
+-- samples than 20 minutes of 48 kHz stereo.
+J.MOST_SECONDS = 20 * 60
+J.MOST_SAMPLES = 20 * 60 * 48000 * 2
+-- The time a call may take before it stops and changes nothing, leaving
+-- room to close REAPER before Studio's own limit.
+J.SECONDS = 240
+-- How near a render's level must be to the one asked for, in dB, and the
+-- loudest a tool that changes pitch or speed lets a sound be.
+J.TOLERANCE = 0.1
+J.FULL = 0.98
 
 local problem
 local function check(ok, reason)
@@ -40,6 +51,22 @@ end
 
 function J.is_object(value)
   return type(value) == "table" and getmetatable(value) == nil and value ~= J.null
+end
+
+function J.array(list)
+  return setmetatable(list or {}, ARRAY)
+end
+
+-- A short fingerprint of some text (64-bit FNV-1a), to tell whether a
+-- saved project changed since it was last sent.
+function J.hash(text)
+  local h = 0xcbf29ce484222325
+  for at = 1, #text, 4096 do
+    for _, byte in ipairs({ text:byte(at, at + 4095) }) do
+      h = (h ~ byte) * 0x100000001b3
+    end
+  end
+  return string.format("%016x", h)
 end
 
 local escapes = { ['"'] = '"', ["\\"] = "\\", ["/"] = "/", b = "\b", f = "\f",
@@ -274,20 +301,22 @@ function J.refuse(message)
 end
 
 -- WAV files: the header is walked the way Studio's import walks it, so a
--- file that passes here is complete and one Studio can read.
+-- file that passes here is complete and one Studio can read. A file over
+-- the size this bridge takes gives nil and "big".
 local FORMATS = { [1] = "int", [3] = "float" }
 
 function J.wav(path)
   local file = io.open(path, "rb")
   if not file then return nil end
-  local function done(result)
+  local function done(result, why)
     file:close()
-    return result
+    return result, why
   end
   local size = file:seek("end")
+  if size and size > J.MOST_BYTES then return done(nil, "big") end
   file:seek("set", 0)
   local head = file:read(12)
-  if not size or size < 12 or size > J.MOST_BYTES or not head or #head ~= 12
+  if not size or size < 12 or not head or #head ~= 12
     or head:sub(1, 4) ~= "RIFF" or head:sub(9, 12) ~= "WAVE"
     or string.unpack("<I4", head, 5) + 8 ~= size then
     return done(nil)
@@ -312,7 +341,8 @@ function J.wav(path)
       data, offset = length, at + 8
     end
     at = at + 8 + length + length % 2
-    if at > size then return done(nil) end
+    -- Some writers leave out the pad byte after an odd last chunk.
+    if at > size + length % 2 then return done(nil) end
   end
   if not shape or not data or not shape.format or shape.channels < 1 or shape.channels > 8
     or shape.rate < 1 or shape.rate > 192000 then
@@ -332,29 +362,45 @@ function J.wav(path)
   return done(shape)
 end
 
--- Every frame's loudest sample, from 0 to 1, read from the file itself.
-function J.levels(path, shape, each)
-  local file = check(io.open(path, "rb"), "Could not read Studio's sound file.")
-  file:seek("set", shape.offset)
+-- How a sample is stored: its string.pack code, its width in bytes, and
+-- the scale and middle that turn it into a level from -1 to 1.
+local function codec(shape)
   local width = shape.bits // 8
-  local code, scale, middle
+  if shape.format == "float" then return shape.bits == 32 and "<f" or "<d", width, 1, 0 end
+  if shape.bits == 8 then return "<I1", 1, 128, 128 end
+  return "<i" .. width, width, 2 ^ (shape.bits - 1), 0
+end
+
+-- A level from -1 to 1 as a stored sample, rounded and held in range.
+local function encoder(shape)
+  local code, _, scale, middle = codec(shape)
   if shape.format == "float" then
-    code = shape.bits == 32 and "<f" or "<d"
-    scale, middle = 1, 0
-  elseif shape.bits == 8 then
-    code, scale, middle = "<I1", 128, 128
-  else
-    code = "<i" .. width
-    scale, middle = 2 ^ (shape.bits - 1), 0
+    return function(value) return string.pack(code, value) end
   end
-  local frames_left, frame = shape.frames, 0
+  local low, high = -scale, scale - 1
+  return function(value)
+    local n = math.floor(value * scale + 0.5)
+    if n < low then n = low elseif n > high then n = high end
+    return string.pack(code, math.tointeger(n + middle))
+  end
+end
+
+-- Every frame's loudest sample, from 0 to 1, read from the file itself:
+-- `count` frames from frame `first`, or the whole file.
+function J.levels(path, shape, each, first, count)
+  first = math.max(0, math.min(first or 0, shape.frames))
+  count = math.max(0, math.min(count or shape.frames, shape.frames - first))
+  local file = check(io.open(path, "rb"), "Could not read Studio's sound file.")
+  file:seek("set", shape.offset + first * shape.align)
+  local code, width, scale, middle = codec(shape)
+  local frames_left, frame = count, first
   local per_block = math.max(1, 65536 // shape.align)
   while frames_left > 0 do
-    local count = math.min(per_block, frames_left)
-    local block = file:read(count * shape.align)
-    if not block or #block < count * shape.align then break end
+    local block_frames = math.min(per_block, frames_left)
+    local block = file:read(block_frames * shape.align)
+    if not block or #block < block_frames * shape.align then break end
     local at = 1
-    for _ = 1, count do
+    for _ = 1, block_frames do
       local loudest = 0
       for _ = 1, shape.channels do
         local sample = string.unpack(code, block, at)
@@ -365,17 +411,168 @@ function J.levels(path, shape, each)
       each(frame, loudest)
       frame = frame + 1
     end
-    frames_left = frames_left - count
+    frames_left = frames_left - block_frames
   end
   file:close()
 end
 
-function J.peak(path, shape)
+function J.peak(path, shape, first, count)
   local peak = 0
   J.levels(path, shape, function(_, level)
     if level > peak then peak = level end
-  end)
+  end, first, count)
   return peak
+end
+
+-- A WAV file's header for `frames` frames of plain samples.
+function J.header(format, channels, rate, bits, frames)
+  local align = channels * bits // 8
+  local data = frames * align
+  local fmt = string.pack("<I2I2I4I4I2I2", format == "float" and 3 or 1, channels, rate, rate * align, align, bits)
+  return "RIFF" .. string.pack("<I4", 4 + 8 + #fmt + 8 + data + data % 2) .. "WAVE"
+    .. "fmt " .. string.pack("<I4", #fmt) .. fmt .. "data" .. string.pack("<I4", data)
+end
+
+-- Fold a two-channel file to one channel in place, each sample the
+-- average of the two, so a mono sound comes out of a stereo mix at the
+-- level it went in, whatever REAPER's own downmix would do. With
+-- `only_same` it is folded only when both channels are the same all
+-- through, and otherwise left as it is. Returns the new shape, or nil
+-- when it was left.
+function J.fold(path, shape, only_same)
+  check(shape.channels == 2, "REAPER rendered an unexpected number of channels.")
+  local code, width = codec(shape)
+  local pair = code .. code:sub(2)
+  local float = shape.format == "float"
+  local input = check(io.open(path, "rb"), "Could not read the sound REAPER made.")
+  input:seek("set", shape.offset)
+  local same = true
+  local ok, temp = pcall(stage, function(file)
+    if not file:write(J.header(shape.format, 1, shape.rate, shape.bits, shape.frames)) then return false end
+    local left = shape.frames
+    local per_block = math.max(1, 65536 // shape.align)
+    while left > 0 do
+      local count = math.min(per_block, left)
+      local block = input:read(count * shape.align)
+      if not block or #block < count * shape.align then return false end
+      local out, at = {}, 1
+      for n = 1, count do
+        local a, b
+        a, b, at = string.unpack(pair, block, at)
+        if a ~= b then
+          same = false
+          if only_same then return true end
+        end
+        out[n] = string.pack(code, float and (a + b) / 2 or (a + b) // 2)
+      end
+      if not file:write(table.concat(out)) then return false end
+      left = left - count
+    end
+    if shape.frames * width % 2 == 1 and not file:write("\0") then return false end
+    return true
+  end)
+  input:close()
+  check(ok, problem)
+  if only_same and not same then
+    os.remove(temp)
+    return nil
+  end
+  J.publish(temp, path)
+  return check(J.wav(path), "Could not finish writing a file. Check free disk space.")
+end
+
+-- Make the file at `path` loop, in place: its last `fade` frames are laid
+-- over its first ones with an equal-power crossfade, so it comes out
+-- `fade` frames shorter and its end runs straight on into its start. If
+-- the blend would pass full scale, the whole loop is turned down to stay
+-- under it. Only its first `frames` frames are used, when given. Returns
+-- the new shape and how many dB it was turned down.
+function J.loop(path, shape, fade, frames)
+  local length = math.min(shape.frames, frames or shape.frames) - fade
+  check(fade >= 1 and length >= fade, "The crossfade is too long for this sound.")
+  local code, width, scale, middle = codec(shape)
+  local channels = shape.channels
+  local function blend(each)
+    local head = check(io.open(path, "rb"), "Could not read the sound REAPER made.")
+    local tail = check(io.open(path, "rb"), "Could not read the sound REAPER made.")
+    head:seek("set", shape.offset)
+    tail:seek("set", shape.offset + length * shape.align)
+    local per_block = math.max(1, 65536 // shape.align)
+    local done = 0
+    while done < fade do
+      local count = math.min(per_block, fade - done)
+      local a = head:read(count * shape.align)
+      local b = tail:read(count * shape.align)
+      if not a or not b or #a < count * shape.align or #b < count * shape.align then
+        head:close()
+        tail:close()
+        check(false, "Could not read the sound REAPER made.")
+      end
+      local at = 1
+      for n = done, done + count - 1 do
+        local angle = math.pi / 2 * (n + 0.5) / fade
+        local rise, fall = math.sin(angle), math.cos(angle)
+        for _ = 1, channels do
+          local x = (string.unpack(code, a, at) - middle) / scale
+          local y = (string.unpack(code, b, at) - middle) / scale
+          at = at + width
+          each(x * rise + y * fall)
+        end
+      end
+      done = done + count
+    end
+    head:close()
+    tail:close()
+  end
+  local peak = J.peak(path, shape, fade, length - fade)
+  blend(function(value) if math.abs(value) > peak then peak = math.abs(value) end end)
+  local gain = peak > 1 and J.FULL / peak or 1
+  local pack = encoder(shape)
+  local ok, temp = pcall(stage, function(file)
+    if not file:write(J.header(shape.format, channels, shape.rate, shape.bits, length)) then return false end
+    local out, written = {}, true
+    blend(function(value)
+      out[#out + 1] = pack(value * gain)
+      if #out >= 16384 then
+        written = file:write(table.concat(out)) and written
+        out = {}
+      end
+    end)
+    if not (file:write(table.concat(out)) and written) then return false end
+    local input = io.open(path, "rb")
+    if not input then return false end
+    input:seek("set", shape.offset + fade * shape.align)
+    local left = length - fade
+    local per_block = math.max(1, 65536 // shape.align)
+    while left > 0 do
+      local count = math.min(per_block, left)
+      local block = input:read(count * shape.align)
+      if not block or #block < count * shape.align then
+        input:close()
+        return false
+      end
+      if gain ~= 1 then
+        local parts, at = {}, 1
+        for n = 1, count * channels do
+          local value = (string.unpack(code, block, at) - middle) / scale
+          at = at + width
+          parts[n] = pack(value * gain)
+        end
+        block = table.concat(parts)
+      end
+      if not file:write(block) then
+        input:close()
+        return false
+      end
+      left = left - count
+    end
+    input:close()
+    if length * shape.align % 2 == 1 and not file:write("\0") then return false end
+    return true
+  end)
+  check(ok, problem)
+  J.publish(temp, path)
+  return check(J.wav(path), "Could not finish writing a file. Check free disk space."), J.db(gain)
 end
 
 function J.db(amplitude)
@@ -417,7 +614,8 @@ function J.start(tool, way)
     "Start this tool from Studio with its assigned job folder.")
   J.folder, J.id, J.root = folder, id, root
   local text = read(folder .. "/job.json", 2097153)
-  check(text and #text <= 2097152)
+  check(text, "REAPER could not read the job Studio handed it. Check that REAPER may read Studio's folder.")
+  check(#text <= 2097152)
   local read_ok, job = pcall(J.decode, text)
   check(read_ok and J.is_object(job) and job.layout == 1 and job.job == id and job.plugin == J.PLUGIN
     and job.tool == tool and job.way == way and plain(job.game)
@@ -426,7 +624,7 @@ function J.start(tool, way)
     "Choose from 1 to 16 sounds and start the tool again.")
   check(type(job.work) == "string" and normalized(job.work) == root .. "/work/" .. J.PLUGIN .. "/" .. job.game)
   job.work = normalized(job.work)
-  local seen = {}
+  local seen, seconds, samples = {}, 0, 0
   for _, item in ipairs(job.objects) do
     check(J.is_object(item) and item.kind == "sound" and plain(item.asset) and not reserved(item.asset)
       and not seen[item.asset], "Choose sounds or music only, each once, and start the tool again.")
@@ -435,8 +633,18 @@ function J.start(tool, way)
       and item.file == "out/" .. item.asset .. ".wav" and item.back == "back/" .. item.asset .. ".wav"
       and (item.content == nil or type(item.content) == "string"))
     item.path = folder .. "/" .. item.file
-    item.shape = check(J.wav(item.path), "Studio's copy of " .. J.label(item) .. " is missing or is not a WAV file it can read.")
+    local shape, why = J.wav(item.path)
+    check(why ~= "big", J.label(item) .. " is bigger than 128 MB, more than Bridge for REAPER takes.")
+    item.shape = check(shape, "Studio's copy of " .. J.label(item) .. " is missing or is not a WAV file it can read.")
+    seconds = seconds + shape.seconds
+    samples = samples + shape.frames * shape.channels
   end
+  -- A background call works through every sound in pure Lua as well as
+  -- in REAPER, so it takes only as much as it can finish in time.
+  check(way ~= "job" or (seconds <= J.MOST_SECONDS and samples <= J.MOST_SAMPLES), string.format(
+    "These sounds are %.1f minutes long in all, more than one call can work through in time: at most "
+    .. "20 minutes of sound, and less at a high sample rate or with many channels. Send fewer sounds in each call.",
+    seconds / 60))
   reaper.RecursiveCreateDirectory(folder .. "/back", 0)
   reaper.RecursiveCreateDirectory(folder .. "/render", 0)
   return job
@@ -499,10 +707,16 @@ function J.check_reaper()
 end
 
 -- A project of its own for a background job, in the job's folder, so the
--- person's own projects are never opened or changed.
+-- person's own projects are never opened or changed. Its pan law is set
+-- to 0 dB, so a sound in the middle of a track plays at the level it has.
 J.ACTION_RENDER = 42230 -- File: Render project, using the most recent render settings, auto-close render dialog
+J.ACTION_CLOSE = 40860 -- File: Close current project tab
 J.ACTION_QUIT = 40004 -- File: Quit REAPER
-J.BLANK = '<REAPER_PROJECT 0.1 "7.0" 0\n>\n'
+J.BLANK = '<REAPER_PROJECT 0.1 "7.0" 0\n  PANLAW 1\n  PANMODE 3\n>\n'
+-- The parts of a project's render settings that choose what is rendered
+-- (stems, selected items or tracks, razor edits, the render matrix):
+-- cleared so a render is always of the master mix. Others are kept.
+J.RENDER_SOURCE_BITS = 1 | 2 | 4 | 8 | 16 | 32 | 64 | 128 | 8192 | 16384
 
 function J.new_project(name, rate)
   local path = J.folder .. "/" .. name .. ".rpp"
@@ -515,16 +729,26 @@ function J.new_project(name, rate)
   return path
 end
 
+-- A track at its full level, panned to the middle with a 0 dB pan law,
+-- as is the master it plays through.
+local function level(track)
+  reaper.SetMediaTrackInfo_Value(track, "D_VOL", 1)
+  reaper.SetMediaTrackInfo_Value(track, "D_PAN", 0)
+  reaper.SetMediaTrackInfo_Value(track, "D_PANLAW", 1)
+end
+
 function J.track(index, name, channels)
   reaper.InsertTrackAtIndex(index, false)
   local track = check(reaper.GetTrack(0, index), "REAPER could not add a track.")
   if name then reaper.GetSetMediaTrackInfo_String(track, "P_NAME", name, true) end
   local lanes = math.max(2, channels + channels % 2)
   reaper.SetMediaTrackInfo_Value(track, "I_NCHAN", lanes)
+  level(track)
   local master = reaper.GetMasterTrack(0)
   if reaper.GetMediaTrackInfo_Value(master, "I_NCHAN") < lanes then
     reaper.SetMediaTrackInfo_Value(master, "I_NCHAN", lanes)
   end
+  level(master)
   return track
 end
 
@@ -555,7 +779,8 @@ function J.fades(item, fade_in, fade_out, shape)
 end
 
 -- Render the project's master mix between two times into this job's
--- render folder, as a WAV, and check the whole file arrived.
+-- render folder, as a WAV, and check the whole file arrived. One channel
+-- is rendered as two and folded here, so the downmix is known.
 function J.render(name, from, to, rate, channels)
   local folder = J.folder .. "/render"
   local target = folder .. "/" .. name .. ".wav"
@@ -569,19 +794,64 @@ function J.render(name, from, to, rate, channels)
   number(0, "RENDER_STARTPOS", from, true)
   number(0, "RENDER_ENDPOS", to, true)
   number(0, "RENDER_SRATE", rate, true)
-  number(0, "RENDER_CHANNELS", channels, true)
+  number(0, "RENDER_CHANNELS", math.max(2, channels), true)
   number(0, "RENDER_TAILFLAG", 0, true)
   number(0, "RENDER_ADDTOPROJ", 0, true)
   number(0, "RENDER_DITHER", 0, true)
   number(0, "RENDER_NORMALIZE", 0, true)
   reaper.Main_OnCommand(J.ACTION_RENDER, 0)
-  local shape = check(J.wav(target), "REAPER did not finish writing the sound. Check its render settings and try again.")
+  local shape, why = J.wav(target)
+  check(why ~= "big", "The sound REAPER made is bigger than 128 MB, more than Bridge for REAPER sends back. "
+    .. "Choose a shorter part and try again.")
+  check(shape, "REAPER did not finish writing the sound. Check its render settings and try again.")
+  if channels == 1 and shape.channels == 2 then shape = J.fold(target, shape) end
+  check(shape.channels == channels, "REAPER rendered an unexpected number of channels.")
   return target, shape
 end
 
--- Hand a finished file to Studio: it reads whatever is in back/.
+-- Render with `take` at `gain`, then hold the result to what was asked.
+-- `compare`, when given, is a stretch of the render (`at` and `count`, in
+-- frames) and the peak the source had over it: the render's peak there
+-- must match `peak` times the gain to within 0.1 dB. `ceiling`, when
+-- given, is the loudest the whole render may be: over it, the level asked
+-- for is turned down. Either way it is put right with a few more renders
+-- at most, and refused if it can't be. Returns the render, its shape, the
+-- level it ended at (1 is the source's own) and its peak.
+function J.settle(item, take, gain, render, compare, ceiling)
+  local wanted = gain
+  for _ = 1, 5 do
+    reaper.SetMediaItemTakeInfo_Value(take, "D_VOL", gain)
+    local made, shape = render()
+    local peak = J.peak(made, shape)
+    local off
+    if compare and compare.peak * wanted >= J.amplitude(-60) then
+      local got = peak
+      if compare.at > 0 or compare.count < shape.frames then
+        got = J.peak(made, shape, compare.at, compare.count)
+      end
+      off = got / (compare.peak * wanted)
+    end
+    if off and math.abs(J.db(off)) > J.TOLERANCE then
+      gain = gain / off
+    elseif ceiling and peak > ceiling then
+      -- A sample held at full scale hides how far over it went.
+      local down = peak >= 0.999 and 0.5 or ceiling / peak
+      gain, wanted = gain * down, wanted * down
+    else
+      return made, shape, wanted, peak
+    end
+  end
+  check(false, J.label(item) .. " came out of REAPER at another level than the one asked for, so nothing was changed.")
+end
+
+-- Hand a finished file to Studio: it reads whatever is in back/. A
+-- background call that stops part way takes back what it handed over.
+J.given = {}
+
 function J.give_back(path, item)
-  J.publish(path, J.folder .. "/" .. item.back)
+  local back = J.folder .. "/" .. item.back
+  J.publish(path, back)
+  J.given[#J.given + 1] = back
 end
 
 -- The project Studio linked to a sound, and the note saying which copy
@@ -608,30 +878,67 @@ function J.same_file(a, b)
   return type(a) == "string" and a ~= "" and tail(a) == tail(b)
 end
 
+-- The open project saved at `path`, if any.
+function J.project_at(path)
+  local i = 0
+  while true do
+    local project, open = reaper.EnumProjects(i)
+    if not project then return nil end
+    if J.same_file(open, path) then return project end
+    i = i + 1
+  end
+end
+
+-- Projects a background job opened, closed again before it quits.
+J.opened = {}
+
 function J.open(path)
   reaper.Main_openProject("noprompt:" .. path)
   local project, open = reaper.EnumProjects(-1)
   check(project and J.same_file(open, path), "REAPER could not open the project. Check the work folder and try again.")
+  J.opened[#J.opened + 1] = path
   return project
 end
 
 -- Files a job made only for itself, removed once REAPER has let go of them.
 J.leftovers = {}
 
--- Leave REAPER with nothing unsaved, so it can quit without asking.
+-- Save and close each project the job opened, whether REAPER opened it
+-- in its own tab or in place of the last, so REAPER quits without asking
+-- and doesn't reopen a job's project next time.
 function J.finish()
   pcall(function()
-    local blank = J.folder .. "/closing.rpp"
-    J.write(blank, J.BLANK)
-    reaper.Main_openProject("noprompt:" .. blank)
+    for i = #J.opened, 1, -1 do
+      local project = J.project_at(J.opened[i])
+      if project then
+        reaper.SelectProjectInstance(project)
+        if reaper.IsProjectDirty(project) ~= 0 then reaper.Main_SaveProject(project, false) end
+        reaper.Main_OnCommand(J.ACTION_CLOSE, 0)
+      end
+    end
   end)
   for _, path in ipairs(J.leftovers) do os.remove(path) end
   reaper.Main_OnCommand(J.ACTION_QUIT, 0)
 end
 
+-- Stop, changing nothing, once the call has taken its share of Studio's
+-- time, rather than be stopped part way.
+function J.on_time(done, total)
+  local now = reaper.time_precise and reaper.time_precise() or J.began
+  check(now - J.began <= J.SECONDS, string.format(
+    "This call ran out of time after %d of %d sounds, so nothing was changed. Send fewer or shorter sounds in each call.",
+    done, total))
+end
+
 -- Run a background job: check everything, do it, say what happened and
--- always quit, so a hidden REAPER never waits on a question.
+-- always quit, so a hidden REAPER never waits on a question. Run by hand
+-- in REAPER, outside Studio, it only says how to use it.
 function J.run(tool, work)
+  if not os.getenv("CASHEL_BRIDGE_JOB") then
+    reaper.ShowMessageBox("Start this tool from Studio. It works on the sounds Studio hands it.", J.TITLE, 0)
+    return
+  end
+  J.began = reaper.time_precise and reaper.time_precise() or 0
   local ok, says = pcall(function()
     local job = J.start(tool, "job")
     J.check_reaper()
@@ -640,6 +947,7 @@ function J.run(tool, work)
   if ok then
     J.say(says)
   elseif J.folder then
+    for _, back in ipairs(J.given) do os.remove(back) end
     J.refuse(problem or "REAPER could not finish the job. Check the sound and try again.")
   end
   J.finish()

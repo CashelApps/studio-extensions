@@ -20,7 +20,7 @@ NOTICES = {
     "blender-bridge": "8e64b4d7808736c74fd3e3894c89eaeeb0ca017958f54f92410460a09ba8feb1",
     "camera-kit": "5b613e4b352e821abf375e29eb3cfd831926c7bb7ae20884e74c853a4dad9a3c",
     "dialogue-quests": "8417e0959722cbe1badb1e5d22372139ff3dbb6c6d4674a48307513ef38c41ff",
-    "reaper-bridge": "21d0554ab2334c1ac85a55873bb7be174c69f6cc617016aabd2efd9fa5a5064a",
+    "reaper-bridge": "b4a8333f9b544bcdf97cc889d0a8c8d77be9545b3d49150a18e531d03b27d6b6",
 }
 
 

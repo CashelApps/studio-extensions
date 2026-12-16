@@ -4,7 +4,7 @@ Use REAPER to work on a game's sounds and music in the desktop Studio. Open a so
 
 REAPER is a trademark of Cockos Incorporated. This plugin is made by Cashel. It is not made, endorsed or supported by Cockos, and it does not include REAPER.
 
-1. Get REAPER 7 or newer from [REAPER's download page](https://www.reaper.fm/download.php) and install it in its usual place. REAPER is paid software with an evaluation period: use it as its licence allows.
+1. Get REAPER 7 or newer from [REAPER's download page](https://www.reaper.fm/download.php) and install it in its usual place. REAPER is paid software with an evaluation period. Each person who uses the bridge needs their own REAPER licence, and uses REAPER as that licence allows. REAPER 7 is the oldest version the bridge takes: its scripts were written for REAPER 7's scripting, and older versions may lack parts they use.
 2. In Customize, add Bridge for REAPER and review what it reaches. If Studio cannot find REAPER, choose your installed program there.
 3. Switch the plugin on for the game.
 4. In Assets, select the sound or music you want to change.
@@ -14,16 +14,18 @@ REAPER is a trademark of Cockos Incorporated. This plugin is made by Cashel. It 
 - [Edit in REAPER](edit.md) opens the sound in a project linked to Studio. Each save sends its mix back.
 - [Trim silence](trim.md) cuts the quiet start and end, or keeps the part between two times.
 - [Normalise](normalise.md) sets the loudest peak, or how loud the sound is overall in LUFS.
-- [Make a loop](loop.md) crossfades the end into the start so the sound repeats without a click.
+- [Make a loop](loop.md) crossfades the end into the start, keeping the level even, so the sound repeats without a click.
 - [Make variations](variations.md) fills copies of a sound with higher, lower, faster, slower, louder and quieter versions.
-- [Render stems](stems.md) renders chosen tracks of a music's REAPER project into separate sounds.
+- [Render stems](stems.md) renders chosen tracks of a music's REAPER project into copies of the music that the assistant makes first.
 
 Each update affects every use of that asset. Duplicate the asset first if you need a version alongside the original.
 
 ## What to expect
 
-- A background job starts REAPER, works in a project of its own in Studio's job folder, renders the result and closes REAPER again. Its window may show for a moment. If REAPER shows its evaluation reminder when it starts, close the reminder and the job carries on.
-- Sounds go to REAPER and come back as WAV files: a background job keeps each sound's sample rate and channels, and writes 24-bit samples.
+- A background job starts REAPER, works in a project of its own in Studio's job folder, renders the result and closes REAPER again. Its window may show for a moment. If REAPER shows a window of its own as it starts, such as its evaluation reminder, the job may wait until you close it.
+- A background call has five minutes. The scripts stop after four, and then nothing changes, so send at most 20 minutes of sound in one call, and less at a high sample rate. Each sound file can be up to 128 MB.
+- Sounds go to REAPER and come back as WAV files. A background job renders each sound at its own sample rate and number of channels.
+- What comes back is kept the way the game keeps that asset. A sound or music kept as it is comes back as REAPER rendered it. Otherwise Studio makes the game's own smaller version from it, as it does for a file you bring into Assets, and Studio's usual limits on length apply.
 - Each job starts its own REAPER. If your audio device works with only one program at a time, close REAPER before using the tools.
 - On Linux, use Edit in REAPER. The background tools need a screen, which Studio does not give a hidden program there yet.
 

@@ -2,10 +2,12 @@
 
 Select **Edit in REAPER** on a sound or music in Assets. REAPER opens a project with the sound on its own track. Change it however you like: cut, fade, add effects, record or add more tracks. Save the project with Ctrl+S or Cmd+S. Each save renders the project's master mix and sends it to Studio, which updates the same asset. Undo in Studio reverses that game change.
 
+- Save, and give it a moment to send, before you close the project or REAPER. A save made as the project or REAPER closes, when REAPER asks whether to save, reaches the project file but not Studio. If only the project closed, the bridge tells you. Either way, it sends that save the next time you choose Edit in REAPER on the sound.
 - A render you make yourself with File > Render, to the file the project already names, is sent to Studio the same way.
-- The first time, the render covers the whole project at the sound's sample rate and channels. You can change those in File > Render. The bridge keeps the output a WAV of the master mix, rendered to the file Studio expects.
+- The first time, the render covers the whole project at the sound's sample rate. You can change the bounds, rate and channels in File > Render. The bridge keeps the output a WAV of the master mix, rendered to the file Studio expects, and leaves your other render settings as they are.
+- Studio keeps what comes back the way the game keeps that asset: as REAPER rendered it for a sound kept as it is, and otherwise as the game's own smaller version.
 - **Save As** to another filename creates a separate copy. Saves to it stay in REAPER. Close REAPER to end the session.
-- The next session reopens the same project if its version matches Studio. If the sound changed in Studio, a new project starts from Studio's copy. The older project stays beside it with `-previous-` in the filename.
+- The next session reopens the same project if its version matches Studio. If the sound changed in Studio, a new project starts from Studio's copy. The older project stays beside it with `-previous-` in the filename. The newest three older projects are kept, and older ones are removed with the copies of the sound only they used.
 
 ## Avoid overwriting newer edits
 
