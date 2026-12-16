@@ -2,8 +2,9 @@
 # Copyright (c) 2026 Cashel. See NOTICE-cashel.gimp-bridge.txt.
 """Read Studio hand-offs and publish complete PNGs in the assigned folder.
 
-Written from scratch against GIMP 3's public libgimp documentation. Nothing
-here comes from GIMP's own code or from any other GIMP connector.
+Written from scratch against GIMP 3's public libgimp documentation. It
+copies no code from GIMP or from any other GIMP connector, and uses only
+the public names of GIMP's procedures and their settings.
 """
 
 import json

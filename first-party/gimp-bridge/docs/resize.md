@@ -10,7 +10,7 @@ The **method** decides how new pixels are worked out:
 - **Nearest** keeps pixel art crisp. Use whole multiples, such as 200 or 300 percent, so every pixel grows by the same amount.
 - **Linear** is quick and soft. **NoHalo** and **LoHalo** are GIMP's smoother methods, which avoid bright or dark rims round sharp edges.
 
-The new size must fit 32,767 pixels on each side and 67,108,864 pixels in all. Studio may resize imports according to your picture settings. After resizing a sprite sheet or tile set, check its cell size, spacing and animation in the game.
+The result comes back as an 8-bit PNG. The new size must fit 32,767 pixels on each side and 67,108,864 pixels in all. Studio may resize imports according to your picture settings. After resizing a sprite sheet or tile set, check its cell size, spacing and animation in the game.
 
 ```cashel-call
 {

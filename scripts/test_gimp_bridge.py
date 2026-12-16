@@ -4,6 +4,7 @@ No GIMP is needed. The stand-in keeps pictures as lists of pixels, reads and
 writes real PNG files, and records every GIMP call the scripts make. Every
 test picture is made here.
 """
+import ast
 import io
 import json
 import os
@@ -580,7 +581,9 @@ class Adapter(Bridge):
     def test_batch_command_keeps_awkward_paths_whole(self):
         # Studio pastes the script's path into r"""...""" as it is. Windows
         # forbids " in names, so every Windows path stays whole. On macOS and
-        # Linux a folder name holding """ still breaks the job: the known limit.
+        # Linux a folder name holding """ ends the string, and a name made for
+        # it can run Python inside GIMP: the Studio refuses such a folder from
+        # the release that ships this bridge (see the test after the next).
         for script in ("/Users/Ann Smith/it's/gimp/edit.py",
                        "/Users/Ann/x'''y/gimp/edit.py",
                        '/home/ann/say "hi"/gimp/tidy.py',
@@ -591,7 +594,7 @@ class Adapter(Bridge):
                 ran = []
                 runpy = types.ModuleType("runpy")
                 runpy.run_path = lambda path, **named: ran.append((path, named))
-                with mock.patch.dict(sys.modules, {"runpy": runpy}), \
+                with mock.patch.dict(sys.modules, dict(stand_ins(self.gimp), runpy=runpy)), \
                         mock.patch("os.path.isfile", return_value=True):
                     exec(compile(self.code(way, script), "<gimp batch>", "exec"), {})
                 self.assertEqual(ran, [(script, {"run_name": "__main__"})], script)
@@ -605,11 +608,31 @@ class Adapter(Bridge):
         self.assertEqual(self.back()[:2], (1, 1))
         self.assertNotIn("INJECTED", self.out.getvalue())
 
-    def test_a_script_gimp_cannot_reach_is_named_plainly(self):
+    def test_three_double_quotes_in_a_folder_name_need_the_studio_to_refuse_it(self):
+        # The adapter alone cannot keep this name whole: it ends r"""...""" and
+        # the rest is Python. The Studio refuses a " pasted inside a longer
+        # argument, from the release that ships this bridge. Parsed, never run.
+        script = '/home/ann/x"""; print("INJECTED"); s = r"""y/gimp/resize.py'
         for way in ("job", "open"):
-            with self.assertRaises(SystemExit) as stopped:
-                exec(compile(self.code(way, self.root / "hidden" / "resize.py"), "<gimp batch>", "exec"), {})
-            self.assertIn("A GIMP installed as a Snap cannot", stopped.exception.code)
+            tree = ast.parse(self.code(way, script))
+            kept = [ast.literal_eval(node.value) for node in tree.body
+                    if isinstance(node, ast.Assign) and getattr(node.targets[0], "id", None) == "s"]
+            self.assertNotEqual(kept[0], script)
+            self.assertIn("print", {node.func.id for node in ast.walk(tree)
+                                    if isinstance(node, ast.Call) and isinstance(node.func, ast.Name)})
+
+    def test_a_script_gimp_cannot_reach_is_named_plainly(self):
+        missing = self.root / "hidden" / "resize.py"
+        # A hidden job stops, and GIMP's output carries the words.
+        with self.assertRaises(SystemExit) as stopped:
+            exec(compile(self.code("job", missing), "<gimp batch>", "exec"), {})
+        self.assertIn("A GIMP installed as a Snap cannot", stopped.exception.code)
+        # Nothing reads an open GIMP's output, so GIMP shows the words itself.
+        with mock.patch.dict(sys.modules, stand_ins(self.gimp)):
+            exec(compile(self.code("open", missing), "<gimp batch>", "exec"), {})
+        self.assertEqual(len(self.gimp.messages), 1)
+        self.assertIn("A GIMP installed as a Snap cannot", self.gimp.messages[0])
+        self.assertEqual(self.gimp.displays, [])
 
 
 class Resize(Bridge):
@@ -655,9 +678,10 @@ class Resize(Bridge):
         self.assertEqual(said, {"says": "Hero: already 1 by 1 pixels. No change."})
 
     def test_the_default_percent_beside_a_size_is_left_out(self):
-        said = self.run_tool("resize.py", self.job("resize_picture", {"percent": 50, "width": 64},
-                                                   (128, 32, [RED] * 4096)))
-        self.assertEqual(said, {"says": "Hero: 128 by 32 pixels to 64 by 16."})
+        for percent in (50, None):
+            said = self.run_tool("resize.py", self.job("resize_picture", {"percent": percent, "width": 64},
+                                                       (128, 32, [RED] * 4096)))
+            self.assertEqual(said, {"says": "Hero: 128 by 32 pixels to 64 by 16."})
 
 
 class Export(Bridge):
@@ -827,8 +851,14 @@ class HandOff(Bridge):
         folder = self.job("resize_picture", {"percent": 50})
         elsewhere = self.root / "elsewhere"
         elsewhere.mkdir()
+        not_jobs = self.root / "bridges" / "notjobs" / JOB_ID
+        not_hex = self.root / "bridges" / "jobs" / JOB_ID.upper()
+        not_jobs.mkdir(parents=True)
+        not_hex.mkdir()
         for named, words in ((str(elsewhere), "incomplete"),
                              (os.path.join("jobs", JOB_ID), "incomplete"),
+                             (str(not_jobs), "incomplete"),
+                             (str(not_hex), "incomplete"),
                              (str(self.root / "bridges" / "jobs" / ("f" * 24)), "Snap")):
             with mock.patch.dict(os.environ, {"CASHEL_BRIDGE_JOB": named}):
                 with self.assertRaisesRegex(self.helper.Problem, words):

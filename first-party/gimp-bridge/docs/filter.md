@@ -19,7 +19,7 @@ Ask the assistant to run a GIMP filter on a picture, such as "blur the hero a li
 
 With no amount, the filter uses the usual one. Negative brightness, contrast and saturation lower them. Colorize tints the whole picture with one hue: 0 is red, 120 green and 240 blue. Auto levels stretches the colours to use the full range.
 
-Every filter works on colour pictures, so a grey or indexed picture comes back in full colour and looks the same apart from the filter. Blur and sharpen also soften or harden see-through edges. The assistant runs one filter at a time, so you can check each result before the next.
+Every filter works on colour pictures, so a grey or indexed picture comes back in full colour and looks the same apart from the filter. The result is an 8-bit PNG. Blur and sharpen also soften or harden see-through edges. The assistant runs one filter at a time, so you can check each result before the next.
 
 ```cashel-call
 {

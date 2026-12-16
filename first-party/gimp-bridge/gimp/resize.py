@@ -19,7 +19,7 @@ def target(width, height, arguments):
     With neither, as from the button, the picture is made half its size.
     """
     sides = job.given(arguments, "width") or job.given(arguments, "height")
-    percent = job.number(arguments, "percent", 50, 1, 1000)
+    percent = job.number(arguments, "percent", 50, 1, 1000) if job.given(arguments, "percent") else 50.0
     # A percent left at its default of 50 counts as not given, so a size wins.
     job.require(not (sides and percent != 50),
                 "Give a percent, or a width, a height or both, but not a percent and a size.")
