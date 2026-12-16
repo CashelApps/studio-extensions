@@ -1,0 +1,40 @@
+{
+  "type": "object",
+  "properties": {
+    "asset": {
+      "type": "string",
+      "description": "The picture asset's id. Not needed when pressed on a picture in Assets."
+    },
+    "percent": {
+      "type": "number",
+      "minimum": 1,
+      "maximum": 1000,
+      "default": 50,
+      "description": "Resize both sides by this percent: 50 halves them, 200 doubles them. Give this or a size, not both. With neither, the picture is made half its size."
+    },
+    "width": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 32767,
+      "description": "The new width in pixels."
+    },
+    "height": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 32767,
+      "description": "The new height in pixels."
+    },
+    "keep_shape": {
+      "type": "boolean",
+      "default": true,
+      "description": "Fit inside the width and height given and keep the picture's shape. Set false to stretch to exactly that size, which needs both."
+    },
+    "method": {
+      "type": "string",
+      "enum": ["cubic", "nearest", "linear", "nohalo", "lohalo"],
+      "default": "cubic",
+      "description": "How new pixels are worked out. Nearest keeps pixel art sharp. Cubic, the default, suits painted and photo pictures. NoHalo and LoHalo are GIMP's smoother methods."
+    }
+  },
+  "additionalProperties": false
+}

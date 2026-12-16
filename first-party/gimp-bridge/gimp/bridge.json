@@ -1,0 +1,37 @@
+{
+  "app": "GIMP",
+  "find": {
+    "macos": [
+      "/Applications/GIMP.app/Contents/MacOS/gimp",
+      "~/Applications/GIMP.app/Contents/MacOS/gimp",
+      "/Applications/GIMP-3*.app/Contents/MacOS/gimp",
+      "~/Applications/GIMP-3*.app/Contents/MacOS/gimp"
+    ],
+    "windows": [
+      "C:/Program Files/GIMP 3/bin/gimp-3*.exe",
+      "~/AppData/Local/Programs/GIMP 3/bin/gimp-3*.exe",
+      "gimp-3.exe",
+      "gimp-3.2.exe",
+      "gimp-3.0.exe"
+    ],
+    "linux": [
+      "/usr/bin/gimp-3*",
+      "/usr/local/bin/gimp-3*",
+      "/var/lib/flatpak/exports/bin/org.gimp.GIMP",
+      "~/.local/share/flatpak/exports/bin/org.gimp.GIMP",
+      "~/Applications/GIMP-3*.AppImage",
+      "gimp-3.2",
+      "gimp-3.0",
+      "gimp"
+    ]
+  },
+  "version": ["--version"],
+  "least": "3.0",
+  "job": ["-i", "-n", "-d", "-f", "--batch-interpreter=python-fu-eval", "-b", "import runpy, sys; sys.dont_write_bytecode = True; runpy.run_path(r'''${script}''', init_globals={'CASHEL_JOB': r'''${job}'''}, run_name='__main__')", "--quit"],
+  "open": ["-n", "--batch-interpreter=python-fu-eval", "-b", "import runpy, sys; sys.dont_write_bytecode = True; runpy.run_path(r'''${script}''', init_globals={'CASHEL_JOB': r'''${job}'''}, run_name='__main__')"],
+  "script": "py",
+  "sends": ["png"],
+  "brings": ["png"],
+  "get": "https://www.gimp.org/downloads/",
+  "seconds": 240
+}
