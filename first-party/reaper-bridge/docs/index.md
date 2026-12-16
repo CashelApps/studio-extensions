@@ -22,8 +22,8 @@ Each update affects every use of that asset. Duplicate the asset first if you ne
 
 ## What to expect
 
-- A background job starts REAPER, works in a project of its own in Studio's job folder, renders the result and closes REAPER again. Its window may show for a moment. If REAPER shows a window of its own as it starts, such as its evaluation reminder, the job may wait until you close it.
-- A background call has five minutes. The scripts stop after four, and then nothing changes, so send at most 20 minutes of sound in one call, and less at a high sample rate. Each sound file can be up to 128 MB.
+- A background job starts REAPER, works in a project of its own in Studio's job folder, renders the result and closes REAPER again. Its window may show for a moment. If REAPER shows a window of its own as it starts, such as its evaluation reminder, the job may wait until you close it. If REAPER can't read the job Studio hands it, for example when it isn't allowed into Studio's folder, it says so on screen and stays open, and the call ends with nothing changed when its five minutes are up.
+- A background call has five minutes. The scripts check the time between sounds and stop, changing nothing, once four minutes have passed. So send at most 20 minutes of sound in one call, counting every sound it names, such as the source and each copy for variations or stems, and less at a high sample rate. Each sound file can be up to 128 MB.
 - Sounds go to REAPER and come back as WAV files. A background job renders each sound at its own sample rate and number of channels.
 - What comes back is kept the way the game keeps that asset. A sound or music kept as it is comes back as REAPER rendered it. Otherwise Studio makes the game's own smaller version from it, as it does for a file you bring into Assets, and Studio's usual limits on length apply.
 - Each job starts its own REAPER. If your audio device works with only one program at a time, close REAPER before using the tools.

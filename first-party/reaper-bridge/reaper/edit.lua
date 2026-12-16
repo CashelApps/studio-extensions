@@ -79,21 +79,47 @@ local function keep(linked)
   pcall(J.write, linked.mine, J.encode(linked.record))
 end
 
--- Remove the oldest projects from before, and the copies of the sound
--- only they used, so the work folder doesn't grow with every change.
+-- Remove the oldest projects from before, then every copy of the sound in
+-- the media folder that no project still kept uses, so the work folder
+-- doesn't grow with every change. A copy stays while the linked project
+-- or one kept from before names it, as when the person copied an item
+-- across from an older project, and every copy stays if one of those
+-- projects can't be read. Only the bridge's own copies are looked at.
 local function prune(record, base, media)
   local previous = record.previous
-  local used = { [record.media or ""] = true }
-  for i = math.max(1, #previous - KEEP + 1), #previous do used[previous[i].media or ""] = true end
+  if #previous <= KEEP then return end
   while #previous > KEEP do
     local old = table.remove(previous, 1)
     local project = base .. "-previous-" .. old.id .. ".rpp"
     os.remove(project)
     os.remove(project .. "-bak")
-    if old.media and not used[old.media] then
-      os.remove(media .. "/" .. old.media .. ".wav")
-      os.remove(media .. "/" .. old.media .. ".wav.reapeaks")
+  end
+  local used = { [record.media or ""] = true }
+  local texts = { J.read(base .. ".rpp") }
+  if not texts[1] then return end
+  for _, entry in ipairs(previous) do
+    used[entry.media or ""] = true
+    local project = base .. "-previous-" .. entry.id .. ".rpp"
+    local text = J.read(project)
+    if text then texts[#texts + 1] = text elseif J.exists(project) then return end
+  end
+  local function named(id)
+    for _, text in ipairs(texts) do
+      if text:find(id .. ".wav", 1, true) then return true end
     end
+    return false
+  end
+  reaper.EnumerateFiles(media, -1)
+  local names, i = {}, 0
+  while #names < 4096 do
+    local name = reaper.EnumerateFiles(media, i)
+    if not name or name == "" then break end
+    names[#names + 1] = name
+    i = i + 1
+  end
+  for _, name in ipairs(names) do
+    local id = name:match("^(%x+)%.wav$") or name:match("^(%x+)%.wav%.reapeaks$")
+    if id and hex(id) and not used[id] and not named(id) then os.remove(media .. "/" .. name) end
   end
 end
 

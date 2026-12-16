@@ -9,8 +9,10 @@ local function helpers()
 end
 local loaded, J = pcall(helpers)
 if not loaded then
-  -- A hidden REAPER that can't load its helpers stops, so Studio isn't left waiting.
-  if os.getenv("CASHEL_BRIDGE_JOB") then reaper.Main_OnCommand(40004, 0) end
+  -- Said on screen, and REAPER stays open: it can't tell from here whether
+  -- Studio started it for a hidden job, which Studio stops when its time is up.
+  reaper.ShowMessageBox("Bridge for REAPER could not load its own files. Check that REAPER may read the "
+    .. "plugin's folder, then try again from Studio.", "Bridge for REAPER", 0)
   return
 end
 
@@ -31,10 +33,13 @@ J.run("render_stems", function(job)
     .. J.label(song) .. " that matches the game's copy. Open it with Edit in REAPER, save it there, then make stems.")
   -- Work on a copy beside the person's project, so its own media paths
   -- still hold and the project itself is never changed.
-  local copy = base .. "-stems-" .. J.id .. ".rpp"
+  -- The copy, and what REAPER may keep of it (a backup, its undo history
+  -- and timestamped copies), are removed before REAPER quits.
+  local name = song.asset .. "-stems-" .. J.id
+  local copy = job.work .. "/" .. name .. ".rpp"
   J.copy(base .. ".rpp", copy)
-  J.leftovers[#J.leftovers + 1] = copy
-  J.leftovers[#J.leftovers + 1] = copy .. "-bak"
+  for _, path in ipairs({ copy, copy .. "-bak", copy .. "-UNDO" }) do J.leftovers[#J.leftovers + 1] = path end
+  J.backups[#J.backups + 1] = { folder = job.work .. "/Backups", start = name .. "-" }
   J.open(copy)
   local all, named = {}, {}
   for i = 0, reaper.CountTracks(0) - 1 do

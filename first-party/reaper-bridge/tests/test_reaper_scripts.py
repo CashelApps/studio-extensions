@@ -19,7 +19,6 @@ import shutil
 import struct
 import tempfile
 import unittest
-import wave
 
 try:
     from lupa import lua54
@@ -47,18 +46,23 @@ def noise(seconds, rate=8000, amp=0.3, seed=7):
     return [amp * (rng.random() * 2 - 1) for _ in range(int(seconds * rate))], rate, 1
 
 
-def write_wav(path, sound, bits=16):
+def write_wav(path, sound, bits=16, pad=True):
+    """A plain PCM WAV. Python's wave module leaves out the pad byte after
+    an odd data chunk, which Studio refuses, so it is added here."""
     frames, rate, channels = sound
-    with wave.open(path, "wb") as w:
-        w.setnchannels(channels)
-        w.setsampwidth(bits // 8)
-        w.setframerate(rate)
-        data = bytearray()
-        for v in frames:
-            i = int(round(v * (2 ** (bits - 1) - 1)))
-            for _ in range(channels):
-                data += i.to_bytes(bits // 8, "little", signed=True)
-        w.writeframes(bytes(data))
+    data = bytearray()
+    for v in frames:
+        i = int(round(v * (2 ** (bits - 1) - 1)))
+        for _ in range(channels):
+            data += i.to_bytes(bits // 8, "little", signed=True)
+    width = bits // 8
+    fmt = struct.pack("<HHIIHH", 1, channels, rate, rate * channels * width, channels * width, bits)
+    body = b"WAVE" + b"fmt " + struct.pack("<I", len(fmt)) + fmt
+    body += b"data" + struct.pack("<I", len(data)) + bytes(data)
+    if pad and len(data) % 2:
+        body += b"\0"
+    with open(path, "wb") as f:
+        f.write(b"RIFF" + struct.pack("<I", len(body)) + body)
 
 
 def read_wav(path):
@@ -143,14 +147,17 @@ class Bridge(unittest.TestCase):
         with open(os.path.join(self.job, "job.json"), "w") as f:
             json.dump(job, f)
 
-    def run_raw(self, script, setup=None):
+    def run_raw(self, script, setup=None, folder=SCRIPTS):
         lua = lua54.LuaRuntime(unpack_returned_tuples=True)
-        lua.globals().SCRIPT_PATH = os.path.join(SCRIPTS, script)
+        lua.globals().SCRIPT_PATH = os.path.join(folder, script)
+        lua.globals().LIST_FILES = lambda path: lua.table_from(
+            sorted(n for n in os.listdir(path) if os.path.isfile(os.path.join(path, n)))
+            if os.path.isdir(path) else [])
         with open(STANDIN) as f:
             lua.execute(f.read())
         if setup:
             setup(lua.globals().STANDIN)
-        lua.execute(f"dofile({json.dumps(os.path.join(SCRIPTS, script))})")
+        lua.execute(f"dofile({json.dumps(os.path.join(folder, script))})")
         self.lua = lua
         return lua.globals().STANDIN
 
@@ -208,6 +215,27 @@ class Bridge(unittest.TestCase):
         self.assertAlmostEqual(db(peak(out)), db(0.5), delta=0.1)
         self.assertEqual(s.renders, 2)
 
+    def test_a_render_that_comes_out_silent_is_refused_at_once(self):
+        silent = lambda s: setattr(s, "mix_gain", 0)
+        cases = (
+            ("trim_sound", "trim.lua", {}),
+            ("normalise_sound", "normalise.lua", {"level": -3}),
+            ("normalise_sound", "normalise.lua", {"to": "loudness", "level": -16}),
+            ("make_loop", "loop.lua", {"crossfade": 0.1}),
+            ("make_variations", "variations.lua", {"asset": "hit", "assets": ["hit_2"]}),
+        )
+        for tool, script, arguments in cases:
+            with self.subTest(tool=tool, arguments=arguments):
+                self.jobs += 1
+                self.use_job(f"{self.jobs:024x}")
+                self.sound("hit", tone(1.0, amp=0.5, lead=0.2))
+                if tool == "make_variations":
+                    self.sound("hit_2", tone(1.0))
+                s = self.run_tool(tool, script, arguments, setup=silent)
+                self.assertIn("came out of REAPER silent, so nothing was changed", self.said()["problem"])
+                self.assertEqual(s.renders, 1)
+                self.assertFalse(self.has_back("hit") or self.has_back("hit_2"))
+
     def test_the_stand_in_catches_an_unset_pan_law_and_a_mono_render(self):
         self.sound("hit", tone(0.5, amp=0.5, lead=0.2, tail=0.2))
         self.write_job("trim_sound")
@@ -215,7 +243,7 @@ class Bridge(unittest.TestCase):
         # A project with no pan law of its own plays the middle at -3 dB,
         # and a one-channel render adds the two channels together.
         self.lua.execute(f"""
-            reaper.Main_openProject("noprompt:" .. {json.dumps(os.path.join(self.job, "trim-1.rpp"))})
+            reaper.Main_openProject("noprompt:" .. {json.dumps(os.path.join(self.job, "trim.rpp"))})
             local p = STANDIN.current
             p.panlaw = nil
             p.master.info.D_PANLAW = nil
@@ -295,6 +323,27 @@ class Bridge(unittest.TestCase):
         self.run_tool("normalise_sound", "normalise.lua", {"to": "loudness", "level": -20})
         self.assertIn("to -20 LUFS", self.said()["says"])
 
+    def test_normalise_puts_right_a_mix_at_another_level_every_way(self):
+        # Peak, loudness, and loudness held at the true-peak ceiling.
+        held = tone(1.0, amp=0.05)
+        held[0][100] = 0.5
+        cases = (
+            ({"level": -3}, tone(1.0, amp=0.25), lambda out: db(peak(out)), -3),
+            ({"to": "loudness", "level": -20}, tone(1.0, amp=0.1),
+             lambda out: -0.691 + 10 * math.log10(sum(v * v for v in out) / len(out)), -20),
+            ({"to": "loudness", "level": -6}, held, lambda out: db(peak(out)), -1),
+        )
+        for arguments, sound, measure, wanted in cases:
+            with self.subTest(arguments=arguments):
+                self.jobs += 1
+                self.use_job(f"{self.jobs:024x}")
+                self.sound("pad", sound)
+                s = self.run_tool("normalise_sound", "normalise.lua", arguments,
+                                  setup=lambda s: setattr(s, "mix_gain", 0.8))
+                _, _, out = self.back("pad")
+                self.assertAlmostEqual(measure(out), wanted, delta=0.1, msg=self.said())
+                self.assertEqual(s.renders, 2)
+
     def test_normalise_refuses_loudness_for_a_sound_under_0_4_seconds(self):
         self.sound("step", tone(0.3, amp=0.3))
         self.run_tool("normalise_sound", "normalise.lua", {"to": "loudness"})
@@ -328,8 +377,9 @@ class Bridge(unittest.TestCase):
         self.assertIn("loops every 1.750 s", self.said()["says"])
 
     def test_loop_keeps_the_level_through_the_crossfade(self):
-        # Equal power: noise is as loud in the middle of the blend as
-        # outside it, and the part outside it is the sound as it was.
+        # Noise is unrelated to itself across the seam, so it is blended at
+        # equal power: as loud in the middle of the blend as outside it, and
+        # the part outside it is the sound as it was.
         self.sound("rain", noise(2.0))
         self.run_tool("make_loop", "loop.lua", {"crossfade": 0.5})
         _, rate, out = self.back("rain")
@@ -339,13 +389,27 @@ class Bridge(unittest.TestCase):
         self.assertAlmostEqual(db(rms(middle)), db(rms(outside)), delta=1.0)
         self.assertAlmostEqual(db(peak(outside)), db(peak(source[int(0.6 * rate):int(1.4 * rate)])), delta=0.1)
 
-    def test_loop_turns_down_a_blend_that_would_clip(self):
-        # A tone in step with itself across the seam adds up in the blend.
+    def test_loop_keeps_a_steady_hum_at_its_level(self):
+        # A hum in step with itself across the seam: an equal-power fade
+        # would make the middle 3 dB louder, so the parts are measured as
+        # alike and blended at equal gain.
         self.sound("hum", tone(2.0, amp=0.9, freq=100))
         self.run_tool("make_loop", "loop.lua", {"crossfade": 0.25})
         says = self.said()["says"]
+        self.assertNotIn("Turned down", says)
+        _, rate, out = self.back("hum")
+        middle = out[int(0.1 * rate):int(0.15 * rate)]
+        outside = out[int(0.6 * rate):int(1.4 * rate)]
+        self.assertAlmostEqual(db(rms(middle)), db(rms(outside)), delta=0.1)
+        self.assertLessEqual(peak(out), 0.9001)
+
+    def test_loop_turns_down_a_blend_that_would_clip(self):
+        # Loud noise: equal power keeps its level, but its peaks can add up.
+        self.sound("rain", noise(2.0, amp=0.95))
+        self.run_tool("make_loop", "loop.lua", {"crossfade": 0.5})
+        says = self.said()["says"]
         self.assertIn("so the crossfade doesn't clip", says)
-        _, _, out = self.back("hum")
+        _, _, out = self.back("rain")
         self.assertLessEqual(peak(out), 0.981)
 
     def test_loop_refuses_a_long_crossfade(self):
@@ -438,11 +502,35 @@ class Bridge(unittest.TestCase):
         self.assertIn("Start this tool from Studio", self.messages(s)[0])
         self.assertFalse(os.path.exists(os.path.join(self.job, "said.json")))
 
-    def test_a_job_with_a_wrong_folder_still_quits(self):
+    def test_a_job_reaper_cannot_read_is_named_and_reaper_stays_open(self):
         os.environ["CASHEL_BRIDGE_JOB"] = os.path.join(self.base, "elsewhere")
         s = self.run_raw("loop.lua")
-        self.assertTrue(s.quit)
-        self.assertEqual(self.messages(s), [])
+        self.assertFalse(s.quit)
+        self.assertIn("could not read the job", self.messages(s)[0])
+
+    def test_a_tool_run_by_hand_in_the_reaper_opened_for_edit_leaves_it_open(self):
+        s = self.open_edit()
+        self.assertFalse(s.quit)
+        with open(os.path.join(self.job, "job.json")) as f:
+            job = f.read()
+        said = os.path.join(self.job, "said.json")
+        before = open(said).read() if os.path.exists(said) else None
+        s = self.run_raw("trim.lua")
+        self.assertFalse(s.quit)
+        self.assertIn("Start this tool from Studio", self.messages(s)[0])
+        self.assertEqual(open(said).read() if os.path.exists(said) else None, before)
+        with open(os.path.join(self.job, "job.json")) as f:
+            self.assertEqual(f.read(), job)
+
+    def test_a_tool_that_cannot_load_its_helpers_says_so_and_stays_open(self):
+        lonely = os.path.join(self.base, "lonely")
+        os.makedirs(lonely)
+        shutil.copy(os.path.join(SCRIPTS, "trim.lua"), lonely)
+        self.sound("hit", tone(0.5, lead=0.2))
+        self.write_job("trim_sound")
+        s = self.run_raw("trim.lua", folder=lonely)
+        self.assertFalse(s.quit)
+        self.assertIn("could not load its own files", self.messages(s)[0])
 
     def test_a_broken_wav_is_refused(self):
         self.sound("hit", tone(0.5))
@@ -451,6 +539,14 @@ class Bridge(unittest.TestCase):
             f.write(b"xx")
         self.run_tool("trim_sound", "trim.lua")
         self.assertIn("not a WAV file", self.said()["problem"])
+
+    def test_a_wav_without_its_last_pad_byte_is_refused_as_studio_refuses_it(self):
+        frames, rate, _ = tone(0.2, amp=0.3)
+        frames = frames + [0.0] * 3  # 1603 frames: 4809 bytes of samples
+        write_wav(os.path.join(self.job, "out", "tick.wav"), (frames, rate, 1), bits=24, pad=False)
+        self.add("tick")
+        self.run_tool("trim_sound", "trim.lua")
+        self.assertIn("not a WAV file it can read", self.said()["problem"])
 
     def test_a_sound_over_128_mb_is_refused_as_too_big(self):
         self.sound("huge", tone(0.1))
@@ -487,7 +583,10 @@ class Bridge(unittest.TestCase):
             s = self.run_tool("trim_sound", "trim.lua", setup=lambda s: setattr(s, "new_tabs", new_tabs))
             self.assertTrue(s.quit)
             self.assertEqual(list(s.open_at_quit.values()), [""])
-            self.assertIn(os.path.join(self.job, "trim-2.rpp"), list(s.closed.values()))
+            # One working project for the whole call, so one entry in
+            # REAPER's recent list rather than one for each sound.
+            self.assertEqual(list(s.closed.values()), [os.path.join(self.job, "trim.rpp")])
+            self.assertEqual(list(s.recent.values()), [os.path.join(self.job, "trim.rpp")])
             self.assertEqual(self.messages(s), [])
 
     # The linked project.
@@ -622,6 +721,35 @@ class Bridge(unittest.TestCase):
         self.assertEqual(len(record["previous"]), 3)
         self.assertIn(record["media"] + ".wav", media)
 
+    def test_edit_keeps_a_copy_of_the_sound_an_older_project_still_names(self):
+        self.open_edit("c1")
+        first = os.path.join(self.work, "theme-media", JOB_ID + ".wav")
+        self.assertTrue(os.path.exists(first))
+        s = self.again("c2")
+        # The person copies the first project's item into the new one.
+        self.lua.execute(f"""
+            local S = STANDIN
+            local t = S.current.tracks[1]
+            local it = {{ info = {{ D_POSITION = 1, D_LENGTH = 1 }}, takes = {{}}, track = t }}
+            it.takes[1] = {{ info = {{ D_VOL = 1 }}, item = it, source = S.read_wav({json.dumps(first)}) }}
+            t.items[#t.items + 1] = it
+            S.touch(S.current)
+            S.save(S.current)
+        """)
+        with open(os.path.join(self.work, "theme.rpp")) as f:
+            self.assertIn(JOB_ID + ".wav", f.read())
+        for n in (3, 4, 5):
+            self.again(f"c{n}")
+        previous = lambda n: os.path.join(self.work, f"theme-previous-{n:024x}.rpp")
+        self.assertFalse(os.path.exists(previous(1)))
+        self.assertTrue(os.path.exists(previous(2)))
+        self.assertTrue(os.path.exists(first))
+        # Once no kept project names it, it goes too.
+        self.again("c6")
+        self.assertFalse(os.path.exists(previous(2)))
+        self.assertFalse(os.path.exists(first))
+        self.assertEqual(len(os.listdir(os.path.join(self.work, "theme-media"))), 4)
+
     def test_edit_keeps_the_persons_other_render_settings(self):
         s = self.open_edit()
         self.lua.execute("""
@@ -661,10 +789,19 @@ class Bridge(unittest.TestCase):
         self.sound("theme", tone(1.0, amp=0.3), name="Theme", content="c1")
         self.sound("theme_drums", tone(1.0), name="Theme drums")
         self.sound("theme_bass", tone(1.0), name="Theme bass")
+        # The person keeps timestamped backups and undo history.
+        backups = os.path.join(self.work, "Backups")
+        os.makedirs(backups)
+        theirs = os.path.join(backups, "theme-2026-12-01_120000.rpp-bak")
+        with open(theirs, "w") as f:
+            f.write("theirs")
         s = self.run_tool("render_stems", "stems.lua",
-                          {"asset": "theme", "assets": ["theme_drums", "theme_bass"], "tracks": ["drums", " Bass"]})
+                          {"asset": "theme", "assets": ["theme_drums", "theme_bass"], "tracks": ["drums", " Bass"]},
+                          setup=lambda s: setattr(s, "backups", True))
         said = self.said()
         self.assertIn("Rendered 2 stems of Theme, each 1.000 s long", said.get("says", ""), said)
+        self.assertGreater(s.saves, 0)
+        self.assertEqual(os.listdir(backups), [os.path.basename(theirs)])
         channels, rate, drums = self.back("theme_drums")
         _, _, bass = self.back("theme_bass")
         self.assertEqual(channels, 1)
@@ -693,7 +830,7 @@ class Bridge(unittest.TestCase):
 
 
 @unittest.skipUnless(lua54, NEEDS_LUPA)
-class Json(unittest.TestCase):
+class Helpers(unittest.TestCase):
     def setUp(self):
         self.lua = lua54.LuaRuntime(unpack_returned_tuples=True)
         self.lua.globals().SCRIPT_PATH = os.path.join(SCRIPTS, "trim.lua")
@@ -722,6 +859,13 @@ class Json(unittest.TestCase):
         # The 64-bit FNV-1a of an empty text and of "a".
         self.assertEqual(h(self.J, ""), "cbf29ce484222325")
         self.assertEqual(h(self.J, "a"), "af63dc4c8601ec8c")
+
+    def test_a_call_gives_up_well_inside_the_time_studio_allows(self):
+        # A call that runs out of its own time says so and changes nothing,
+        # with time to spare before Studio would stop REAPER itself.
+        with open(os.path.join(SCRIPTS, "bridge.json")) as f:
+            seconds = json.load(f)["seconds"]
+        self.assertLessEqual(self.J.SECONDS + 30, seconds)
 
 
 if __name__ == "__main__":

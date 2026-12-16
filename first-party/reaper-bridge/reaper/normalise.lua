@@ -1,6 +1,7 @@
 -- Normalise sounds in the background: to a peak level, or to a loudness
--- in LUFS held under -1 dB true peak. What comes out is measured and set
--- right once more if REAPER's mix moved it.
+-- in LUFS held under -1 dB true peak. What comes out is measured against
+-- the level asked for and set right to within 0.1 dB if REAPER's mix moved
+-- it, or nothing is changed.
 local function helpers()
   local _, script = reaper.get_action_context()
   if not (type(script) == "string" and script:match("[/\\]")) then script = debug.getinfo(1, "S").source:sub(2) end
@@ -8,8 +9,10 @@ local function helpers()
 end
 local loaded, J = pcall(helpers)
 if not loaded then
-  -- A hidden REAPER that can't load its helpers stops, so Studio isn't left waiting.
-  if os.getenv("CASHEL_BRIDGE_JOB") then reaper.Main_OnCommand(40004, 0) end
+  -- Said on screen, and REAPER stays open: it can't tell from here whether
+  -- Studio started it for a hidden job, which Studio stops when its time is up.
+  reaper.ShowMessageBox("Bridge for REAPER could not load its own files. Check that REAPER may read the "
+    .. "plugin's folder, then try again from Studio.", "Bridge for REAPER", 0)
   return
 end
 
@@ -46,7 +49,7 @@ J.run("normalise_sound", function(job)
       .. "measure its loudness. Normalise it to a peak instead.")
     local peak = J.peak(item.path, shape)
     J.check(peak >= J.amplitude(-90), J.label(item) .. " is silent, so it can't be normalised.")
-    J.new_project("normalise-" .. index, shape.rate)
+    J.new_project("normalise", shape.rate)
     local track = J.track(0, nil, shape.channels)
     local _, take = J.place(track, item.path, 0, 0, shape.seconds)
     local gain, held
@@ -58,23 +61,12 @@ J.run("normalise_sound", function(job)
       if ceiling < gain then gain, held = ceiling, true end
     end
     J.check(gain <= J.amplitude(60), J.label(item) .. " is too quiet to raise that far. Record or make it louder first.")
-    reaper.SetMediaItemTakeInfo_Value(take, "D_VOL", gain)
-    local made, made_shape = J.render(item.asset, 0, shape.seconds, shape.rate, shape.channels)
-    local off
-    if to == "peak" then
-      local got = J.peak(made, made_shape)
-      off = got > 0 and J.amplitude(level) / got or 1
-    elseif not held then
-      off = loudness_gain(made, level)
-    else
-      off = 1
-    end
-    if math.abs(J.db(off)) > 0.05 then
-      gain = gain * off
-      reaper.SetMediaItemTakeInfo_Value(take, "D_VOL", gain)
-      made, made_shape = J.render(item.asset, 0, shape.seconds, shape.rate, shape.channels)
-    end
-    local now = J.db(J.peak(made, made_shape))
+    -- Each way is a change of level, so the render's peak shows whether
+    -- REAPER's mix kept it: it should be the source's peak times the gain.
+    local made, _, _, got = J.settle(item, take, gain, function()
+      return J.render(item.asset, 0, shape.seconds, shape.rate, shape.channels)
+    end, { at = 0, count = shape.frames, peak = peak })
+    local now = J.db(got)
     J.give_back(made, item)
     if to == "peak" then
       lines[#lines + 1] = string.format("%s: peak was %.1f dB, now %.1f dB.", J.label(item), J.db(peak), now)

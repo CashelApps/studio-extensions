@@ -19,7 +19,7 @@
 -- here is a plain average, close enough to check the scripts' sums).
 local S = { projects = {}, current = nil, messages = {}, defers = {}, exits = {}, quit = false,
   clock = 0, renders = 0, script = SCRIPT_PATH, version = "7.27/linux-x86_64", actions = {},
-  new_tabs = false, closed = {}, open_at_quit = nil, pitch_overshoot = 1, mix_gain = 1,
+  new_tabs = false, closed = {}, recent = {}, open_at_quit = nil, pitch_overshoot = 1, mix_gain = 1,
   render_seconds = 0, default_panlaw = 10 ^ (-3 / 20) }
 STANDIN = S
 
@@ -135,6 +135,19 @@ local function save(p)
     local bak = assert(io.open(p.path .. "-bak", "wb"))
     bak:write(before)
     bak:close()
+    -- What REAPER keeps when the person asks it to: timestamped copies in
+    -- a Backups folder beside the project, and its undo history.
+    if S.backups then
+      local dir, name = p.path:match("^(.*)/([^/]+)%.rpp$")
+      reaper.RecursiveCreateDirectory(dir .. "/Backups")
+      S.saves = (S.saves or 0) + 1
+      local copy = assert(io.open(string.format("%s/Backups/%s-2026-12-16_%06d.rpp-bak", dir, name, S.saves), "wb"))
+      copy:write(before)
+      copy:close()
+      local undo = assert(io.open(p.path .. "-UNDO", "wb"))
+      undo:write("undo")
+      undo:close()
+    end
   end
   local f = assert(io.open(p.path, "wb"))
   f:write(table.concat(lines, "\n") .. "\n")
@@ -264,6 +277,19 @@ local R = reaper
 function R.get_action_context() return false, S.script, 0, 0, -1, -1, -1 end
 function R.GetAppVersion() return S.version end
 function R.RecursiveCreateDirectory(path) os.execute('mkdir -p "' .. path .. '"') return 1 end
+-- The files in a folder, as REAPER lists them: it keeps the list it read,
+-- and index -1 makes it read the folder again. Plain Lua can't list a
+-- folder, so the tests hand in LIST_FILES.
+local listed = {}
+function R.EnumerateFiles(path, index)
+  if index < 0 or not listed[path] then
+    local names = {}
+    for _, name in ipairs(LIST_FILES(path)) do names[#names + 1] = name end
+    listed[path] = names
+  end
+  if index < 0 then return nil end
+  return listed[path][index + 1]
+end
 function R.ShowMessageBox(msg) S.messages[#S.messages + 1] = msg return 1 end
 function R.defer(fn) S.defers[#S.defers + 1] = fn end
 function R.atexit(fn) S.exits[#S.exits + 1] = fn end
@@ -274,6 +300,7 @@ function R.Main_openProject(name)
   assert(path, "a prompt would block the job")
   local p = load(path)
   if not p then return end
+  S.recent[#S.recent + 1] = path
   if not S.new_tabs then
     for i, q in ipairs(S.projects) do if q == S.current then table.remove(S.projects, i) break end end
   end
@@ -318,6 +345,10 @@ function R.InsertTrackAtIndex(i)
   local p = S.current
   table.insert(p.tracks, i + 1, { info = { I_SOLO = 0, B_MUTE = 0, I_NCHAN = 2 }, items = {} })
   touch(p)
+end
+function R.DeleteTrack(t)
+  local p = S.current
+  for i, q in ipairs(p.tracks) do if q == t then table.remove(p.tracks, i) touch(p) return end end
 end
 function R.GetTrack(_, i) return S.current.tracks[i + 1] end
 function R.CountTracks() return #S.current.tracks end

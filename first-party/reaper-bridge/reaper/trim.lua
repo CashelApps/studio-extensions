@@ -7,8 +7,10 @@ local function helpers()
 end
 local loaded, J = pcall(helpers)
 if not loaded then
-  -- A hidden REAPER that can't load its helpers stops, so Studio isn't left waiting.
-  if os.getenv("CASHEL_BRIDGE_JOB") then reaper.Main_OnCommand(40004, 0) end
+  -- Said on screen, and REAPER stays open: it can't tell from here whether
+  -- Studio started it for a hidden job, which Studio stops when its time is up.
+  reaper.ShowMessageBox("Bridge for REAPER could not load its own files. Check that REAPER may read the "
+    .. "plugin's folder, then try again from Studio.", "Bridge for REAPER", 0)
   return
 end
 
@@ -58,7 +60,7 @@ J.run("trim_sound", function(job)
       local edge = math.floor(math.min(fade, length / 2) * rate + 0.5)
       local fade_in = first > 0 and edge or 0
       local fade_out = last < frames and edge or 0
-      J.new_project("trim-" .. index, rate)
+      J.new_project("trim", rate)
       local track = J.track(0, nil, shape.channels)
       local clip, take = J.place(track, item.path, 0, from, length)
       J.fades(clip, fade_in / rate, fade_out / rate)

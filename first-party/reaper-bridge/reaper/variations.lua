@@ -8,8 +8,10 @@ local function helpers()
 end
 local loaded, J = pcall(helpers)
 if not loaded then
-  -- A hidden REAPER that can't load its helpers stops, so Studio isn't left waiting.
-  if os.getenv("CASHEL_BRIDGE_JOB") then reaper.Main_OnCommand(40004, 0) end
+  -- Said on screen, and REAPER stays open: it can't tell from here whether
+  -- Studio started it for a hidden job, which Studio stops when its time is up.
+  reaper.ShowMessageBox("Bridge for REAPER could not load its own files. Check that REAPER may read the "
+    .. "plugin's folder, then try again from Studio.", "Bridge for REAPER", 0)
   return
 end
 
@@ -39,7 +41,7 @@ J.run("make_variations", function(job)
     local faster = spread(j % count + 1, speed)
     local rate = 1 + faster / 100
     local length = shape.seconds / rate
-    J.new_project("variation-" .. j, shape.rate)
+    J.new_project("variations", shape.rate)
     local clip, take = J.place(J.track(0, nil, shape.channels), source.path, 0, 0, length)
     reaper.SetMediaItemTakeInfo_Value(take, "D_PLAYRATE", rate)
     reaper.SetMediaItemTakeInfo_Value(take, "B_PPITCH", 0)
@@ -52,7 +54,7 @@ J.run("make_variations", function(job)
     local wanted = math.min(J.amplitude(spread((j + 1) % count + 1, volume)), J.FULL / peak)
     local made, _, gain = J.settle(copy, take, wanted, function()
       return J.render(copy.asset, 0, length, shape.rate, shape.channels)
-    end, same and { at = 0, count = shape.frames, peak = peak } or nil, J.FULL)
+    end, { peak = peak, level = same }, J.FULL)
     J.give_back(made, copy)
     lines[#lines + 1] = string.format("%s: pitch %+.1f semitones, speed %+.0f%%, volume %+.1f dB.",
       J.label(copy), semitones, faster, J.db(gain))

@@ -341,8 +341,7 @@ function J.wav(path)
       data, offset = length, at + 8
     end
     at = at + 8 + length + length % 2
-    -- Some writers leave out the pad byte after an odd last chunk.
-    if at > size + length % 2 then return done(nil) end
+    if at > size then return done(nil) end
   end
   if not shape or not data or not shape.format or shape.channels < 1 or shape.channels > 8
     or shape.rate < 1 or shape.rate > 192000 then
@@ -482,17 +481,25 @@ function J.fold(path, shape, only_same)
 end
 
 -- Make the file at `path` loop, in place: its last `fade` frames are laid
--- over its first ones with an equal-power crossfade, so it comes out
--- `fade` frames shorter and its end runs straight on into its start. If
--- the blend would pass full scale, the whole loop is turned down to stay
--- under it. Only its first `frames` frames are used, when given. Returns
--- the new shape and how many dB it was turned down.
+-- over its first ones with a crossfade, so it comes out `fade` frames
+-- shorter and its end runs straight on into its start. The crossfade
+-- keeps the level even by first measuring how alike the two parts are:
+-- equal power where they are unrelated, as in wind, rain or a crowd,
+-- equal gain where they are the same, as in a steady hum in step with
+-- itself, and the blend between for parts partly alike. Two parts out of
+-- step, where one rises as the other falls, still dip in the middle; no
+-- crossfade can help that. If the blend would pass full scale, the whole
+-- loop is turned down to stay under it. Only its first `frames` frames
+-- are used, when given. Returns the new shape and how many dB it was
+-- turned down.
 function J.loop(path, shape, fade, frames)
   local length = math.min(shape.frames, frames or shape.frames) - fade
   check(fade >= 1 and length >= fade, "The crossfade is too long for this sound.")
   local code, width, scale, middle = codec(shape)
   local channels = shape.channels
-  local function blend(each)
+  -- Every sample of the two parts, start (x) and end (y), with the gains
+  -- for that frame.
+  local function walk(gains, each)
     local head = check(io.open(path, "rb"), "Could not read the sound REAPER made.")
     local tail = check(io.open(path, "rb"), "Could not read the sound REAPER made.")
     head:seek("set", shape.offset)
@@ -510,19 +517,38 @@ function J.loop(path, shape, fade, frames)
       end
       local at = 1
       for n = done, done + count - 1 do
-        local angle = math.pi / 2 * (n + 0.5) / fade
-        local rise, fall = math.sin(angle), math.cos(angle)
+        local rise, fall = gains(n)
         for _ = 1, channels do
           local x = (string.unpack(code, a, at) - middle) / scale
           local y = (string.unpack(code, b, at) - middle) / scale
           at = at + width
-          each(x * rise + y * fall)
+          each(x, y, rise, fall)
         end
       end
       done = done + count
     end
     head:close()
     tail:close()
+  end
+  -- How alike the parts are: 0 when unrelated, 1 when the same. Parts
+  -- that oppose each other are taken as unrelated.
+  local xy, xx, yy = 0, 0, 0
+  walk(function() return 1, 1 end, function(x, y)
+    xy, xx, yy = xy + x * y, xx + x * x, yy + y * y
+  end)
+  local alike = 0
+  if xx > 0 and yy > 0 then alike = math.max(0, math.min(1, xy / math.sqrt(xx * yy))) end
+  -- Gains that keep rise^2 + fall^2 + 2 * alike * rise * fall at 1: the
+  -- sine and cosine of an equal-power fade when alike is 0, and two that
+  -- add up to 1 when it is 1.
+  local function gains(n)
+    local angle = math.pi / 2 * (n + 0.5) / fade
+    local odd = (math.sin(angle) - math.cos(angle)) / 2
+    local even = math.sqrt(math.max(0, (1 - 2 * odd * odd * (1 - alike)) / (2 * (1 + alike))))
+    return even + odd, even - odd
+  end
+  local function blend(each)
+    walk(gains, function(x, y, rise, fall) each(x * rise + y * fall) end)
   end
   local peak = J.peak(path, shape, fade, length - fade)
   blend(function(value) if math.abs(value) > peak then peak = math.abs(value) end end)
@@ -694,7 +720,7 @@ local NEEDS = { "AddMediaItemToTrack", "AddTakeToMediaItem", "PCM_Source_CreateF
   "CountTracks", "GetMasterTrack", "Main_OnCommand", "Main_openProject", "Main_SaveProject",
   "EnumProjects", "IsProjectDirty", "RecursiveCreateDirectory", "UpdateItemInProject",
   "CalculateNormalization", "GetProjectLength", "defer", "atexit", "ShowMessageBox",
-  "time_precise", "SelectProjectInstance", "GetProjectStateChangeCount" }
+  "time_precise", "SelectProjectInstance", "GetProjectStateChangeCount", "EnumerateFiles", "DeleteTrack" }
 
 function J.check_reaper()
   local version = reaper.GetAppVersion and reaper.GetAppVersion() or ""
@@ -718,10 +744,21 @@ J.BLANK = '<REAPER_PROJECT 0.1 "7.0" 0\n  PANLAW 1\n  PANMODE 3\n>\n'
 -- cleared so a render is always of the master mix. Others are kept.
 J.RENDER_SOURCE_BITS = 1 | 2 | 4 | 8 | 16 | 32 | 64 | 128 | 8192 | 16384
 
+-- A background call's own project serves the whole call: it is emptied
+-- for each sound, so a call adds one project to REAPER's list of recent
+-- ones, not one for every sound.
 function J.new_project(name, rate)
   local path = J.folder .. "/" .. name .. ".rpp"
-  J.write(path, J.BLANK)
-  J.open(path)
+  local project = J.scratch == path and J.project_at(path)
+  if project then
+    reaper.SelectProjectInstance(project)
+    for i = reaper.CountTracks(0) - 1, 0, -1 do reaper.DeleteTrack(reaper.GetTrack(0, i)) end
+    check(reaper.CountTracks(0) == 0, "REAPER could not clear its working project. Try again.")
+  else
+    J.write(path, J.BLANK)
+    J.open(path)
+    J.scratch = path
+  end
   if rate then
     reaper.GetSetProjectInfo(0, "PROJECT_SRATE", rate, true)
     reaper.GetSetProjectInfo(0, "PROJECT_SRATE_USE", 1, true)
@@ -811,8 +848,11 @@ end
 
 -- Render with `take` at `gain`, then hold the result to what was asked.
 -- `compare`, when given, is a stretch of the render (`at` and `count`, in
--- frames) and the peak the source had over it: the render's peak there
--- must match `peak` times the gain to within 0.1 dB. `ceiling`, when
+-- frames, the whole render when left out) and the peak the source had
+-- over it: the render's peak there must match `peak` times the gain to
+-- within 0.1 dB. With `level = false` it only has to be heard, for a
+-- change such as a pitch shift that moves the peak. A render that comes
+-- out silent where the source isn't is refused at once. `ceiling`, when
 -- given, is the loudest the whole render may be: over it, the level asked
 -- for is turned down. Either way it is put right with a few more renders
 -- at most, and refused if it can't be. Returns the render, its shape, the
@@ -825,11 +865,11 @@ function J.settle(item, take, gain, render, compare, ceiling)
     local peak = J.peak(made, shape)
     local off
     if compare and compare.peak * wanted >= J.amplitude(-60) then
+      local at, count = compare.at or 0, compare.count or shape.frames
       local got = peak
-      if compare.at > 0 or compare.count < shape.frames then
-        got = J.peak(made, shape, compare.at, compare.count)
-      end
-      off = got / (compare.peak * wanted)
+      if at > 0 or count < shape.frames then got = J.peak(made, shape, at, count) end
+      check(got > 0, J.label(item) .. " came out of REAPER silent, so nothing was changed. Check that REAPER can read Studio's folder, then try again.")
+      if compare.level ~= false then off = got / (compare.peak * wanted) end
     end
     if off and math.abs(J.db(off)) > J.TOLERANCE then
       gain = gain / off
@@ -900,8 +940,24 @@ function J.open(path)
   return project
 end
 
--- Files a job made only for itself, removed once REAPER has let go of them.
+-- Files a job made only for itself, removed once REAPER has let go of
+-- them: whole paths, and in `J.backups` a folder and the start of the
+-- names in it, for the copies REAPER keeps when the person has asked it
+-- to (timestamped backups in a Backups folder beside the project).
 J.leftovers = {}
+J.backups = {}
+
+local function sweep(folder, start)
+  reaper.EnumerateFiles(folder, -1)
+  local names, i = {}, 0
+  while i < 65536 do
+    local name = reaper.EnumerateFiles(folder, i)
+    if not name or name == "" then break end
+    if name:sub(1, #start) == start then names[#names + 1] = name end
+    i = i + 1
+  end
+  for _, name in ipairs(names) do os.remove(folder .. "/" .. name) end
+end
 
 -- Save and close each project the job opened, whether REAPER opened it
 -- in its own tab or in place of the last, so REAPER quits without asking
@@ -918,6 +974,7 @@ function J.finish()
     end
   end)
   for _, path in ipairs(J.leftovers) do os.remove(path) end
+  for _, kept in ipairs(J.backups) do pcall(sweep, kept.folder, kept.start) end
   reaper.Main_OnCommand(J.ACTION_QUIT, 0)
 end
 
@@ -930,12 +987,31 @@ function J.on_time(done, total)
     done, total))
 end
 
+-- How Studio started this REAPER, from its job: "job" for a hidden
+-- background job, "open" for one opened for the person to work in. Gives
+-- nil and why when there is no job, or REAPER cannot read it.
+function J.way()
+  local env = os.getenv("CASHEL_BRIDGE_JOB")
+  if not env then return nil, "none" end
+  local text = read(normalized(env) .. "/job.json", 2097153)
+  local ok, job = pcall(J.decode, text and #text <= 2097152 and text or "")
+  if ok and J.is_object(job) and type(job.way) == "string" then return job.way end
+  return nil, "unread"
+end
+
 -- Run a background job: check everything, do it, say what happened and
--- always quit, so a hidden REAPER never waits on a question. Run by hand
--- in REAPER, outside Studio, it only says how to use it.
+-- quit, so a hidden REAPER never waits on a question. It quits only when
+-- Studio's job says it started this REAPER for a background job. Run by
+-- hand, outside Studio or in a REAPER Studio opened for Edit, it only says
+-- how to use it and leaves REAPER and the person's projects as they are.
+-- A job REAPER cannot read is named on screen and REAPER stays open: a
+-- hidden one is stopped by Studio when its time is up.
 function J.run(tool, work)
-  if not os.getenv("CASHEL_BRIDGE_JOB") then
-    reaper.ShowMessageBox("Start this tool from Studio. It works on the sounds Studio hands it.", J.TITLE, 0)
+  local way, why = J.way()
+  if way ~= "job" then
+    reaper.ShowMessageBox(why == "unread"
+      and "REAPER could not read the job Studio handed it, so nothing was changed. Check that REAPER may read Studio's folder."
+      or "Start this tool from Studio. It works on the sounds Studio hands it.", J.TITLE, 0)
     return
   end
   J.began = reaper.time_precise and reaper.time_precise() or 0

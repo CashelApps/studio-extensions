@@ -1,6 +1,7 @@
 -- Make seamless loops in the background: the end of the part that loops
--- is blended into its start with an equal-power crossfade, so the sound
--- runs on without a click and without a dip in the middle of the blend.
+-- is blended into its start with a crossfade that keeps the level even,
+-- for changing sounds and steady ones alike, so the sound runs on without
+-- a click and the middle of the blend is neither louder nor quieter.
 local function helpers()
   local _, script = reaper.get_action_context()
   if not (type(script) == "string" and script:match("[/\\]")) then script = debug.getinfo(1, "S").source:sub(2) end
@@ -8,8 +9,10 @@ local function helpers()
 end
 local loaded, J = pcall(helpers)
 if not loaded then
-  -- A hidden REAPER that can't load its helpers stops, so Studio isn't left waiting.
-  if os.getenv("CASHEL_BRIDGE_JOB") then reaper.Main_OnCommand(40004, 0) end
+  -- Said on screen, and REAPER stays open: it can't tell from here whether
+  -- Studio started it for a hidden job, which Studio stops when its time is up.
+  reaper.ShowMessageBox("Bridge for REAPER could not load its own files. Check that REAPER may read the "
+    .. "plugin's folder, then try again from Studio.", "Bridge for REAPER", 0)
   return
 end
 
@@ -38,7 +41,7 @@ J.run("make_loop", function(job)
       J.label(item), J.seconds(span / 3 / rate)))
     -- REAPER renders the part that loops as it is, at the level it went
     -- in; the crossfade is then laid in sample by sample.
-    J.new_project("loop-" .. index, rate)
+    J.new_project("loop", rate)
     local _, take = J.place(J.track(0, nil, shape.channels), item.path, 0, first / rate, span / rate)
     local made, made_shape = J.settle(item, take, 1, function()
       return J.render(item.asset, 0, span / rate, rate, shape.channels)
