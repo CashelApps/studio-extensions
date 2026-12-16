@@ -57,10 +57,18 @@ J.run("make_loop", function(job)
     end
     -- The loop's ends are left where they were asked for, so a loop cut to
     -- the beat stays on it.
+    -- Undo takes back the whole call, so a call of several sounds says so.
     if likeness < J.OUT_OF_STEP then
-      line = line .. " Its end and start are out of step, so the middle of the crossfade dips. To fix it, undo this "
-        .. "change in Studio and loop it again on its own with end or start moved by part of one cycle of its "
-        .. "tone, at most half a cycle (5 ms for a 100 Hz hum)."
+      local move = "with end or start moved by part of one cycle of its tone, at most half a cycle (5 ms for a "
+        .. "100 Hz hum)"
+      if #job.objects == 1 then
+        line = line .. " Its end and start are out of step, so the middle of the crossfade dips. To fix it, undo "
+          .. "this change in Studio, then loop it again " .. move .. "."
+      else
+        line = line .. string.format(" Its end and start are out of step, so the middle of the crossfade dips. "
+          .. "To fix it, undo this change in Studio, which takes back all %d sounds this call looped, then loop "
+          .. "this one again on its own %s, and loop the others again as before.", #job.objects, move)
+      end
     end
     lines[#lines + 1] = line
   end

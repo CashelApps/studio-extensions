@@ -57,16 +57,29 @@ function J.array(list)
   return setmetatable(list or {}, ARRAY)
 end
 
--- A short fingerprint of some text (64-bit FNV-1a), to tell whether a
--- saved project changed since it was last sent.
-function J.hash(text)
-  local h = 0xcbf29ce484222325
-  for at = 1, #text, 4096 do
-    for _, byte in ipairs({ text:byte(at, at + 4095) }) do
-      h = (h ~ byte) * 0x100000001b3
-    end
+-- A short fingerprint of some bytes, to tell whether a saved project
+-- changed since it was last sent: 64-bit FNV-1a, which Lua 5.4's
+-- integers, wrapping at 64 bits, work out exactly. That is enough for
+-- this. The project is the person's own, not made to fool it. No two
+-- different bytes give the same fingerprint at any step, so two files of
+-- the same length that differ in one byte always get different ones. Any
+-- other two match by chance about once in 2^64 times, and then a save
+-- isn't sent until the next one.
+local FNV_START, FNV_PRIME = 0xcbf29ce484222325, 0x100000001b3
+
+local function fnv(h, text)
+  local byte, p, n = string.byte, FNV_PRIME, #text
+  local last = n - n % 8
+  for i = 1, last, 8 do
+    local a, b, c, d, e, f, g, k = byte(text, i, i + 7)
+    h = ((((((((h ~ a) * p ~ b) * p ~ c) * p ~ d) * p ~ e) * p ~ f) * p ~ g) * p ~ k) * p
   end
-  return string.format("%016x", h)
+  for i = last + 1, n do h = (h ~ byte(text, i)) * p end
+  return h
+end
+
+function J.hash(text)
+  return string.format("%016x", fnv(FNV_START, text))
 end
 
 local escapes = { ['"'] = '"', ["\\"] = "\\", ["/"] = "/", b = "\b", f = "\f",
@@ -256,8 +269,29 @@ function J.exists(path)
   return code ~= NO_SUCH_FILE
 end
 
--- The most of one REAPER project the bridge reads, so a huge project
--- can't stall REAPER while the bridge reads it.
+-- The fingerprint of a file, read a block at a time, so a project of any
+-- size is never held whole. Gives false when there is no such file, and
+-- nil and "unreadable" when it is there but can't be read.
+function J.hash_file(path)
+  local file, _, code = io.open(path, "rb")
+  if not file then
+    if code == NO_SUCH_FILE then return false end
+    return nil, "unreadable"
+  end
+  local h = FNV_START
+  while true do
+    local block, failed = file:read(1048576)
+    if not block then
+      file:close()
+      if failed then return nil, "unreadable" end
+      return string.format("%016x", h)
+    end
+    h = fnv(h, block)
+  end
+end
+
+-- The most of one REAPER project the bridge reads whole, when it looks
+-- through the work folder's projects for the sounds they name.
 J.MOST_PROJECT_BYTES = 32 * 1024 * 1024
 
 -- Read a REAPER project whole. Gives its text; false when there is no
@@ -992,6 +1026,23 @@ function J.open(path)
   return project
 end
 
+-- The names in a folder as REAPER lists them, read afresh: its files, or
+-- with `folders` the folders in it. Gives the names and whether they are
+-- all of them, which is false when there are more than `most`.
+J.MOST_NAMES = 65536
+
+function J.list(folder, most, folders)
+  local enumerate = folders and reaper.EnumerateSubdirectories or reaper.EnumerateFiles
+  enumerate(folder, -1)
+  local names = {}
+  for i = 0, most do
+    local name = enumerate(folder, i)
+    if not name or name == "" then return names, true end
+    if i == most then return names, false end
+    names[i + 1] = name
+  end
+end
+
 -- Files a job made only for itself, removed once REAPER has let go of
 -- them: whole paths, and in `J.backups` a folder and the start of the
 -- names in it, for the copies REAPER keeps when the person has asked it
@@ -1000,15 +1051,9 @@ J.leftovers = {}
 J.backups = {}
 
 local function sweep(folder, start)
-  reaper.EnumerateFiles(folder, -1)
-  local names, i = {}, 0
-  while i < 65536 do
-    local name = reaper.EnumerateFiles(folder, i)
-    if not name or name == "" then break end
-    if name:sub(1, #start) == start then names[#names + 1] = name end
-    i = i + 1
+  for _, name in ipairs(J.list(folder, J.MOST_NAMES)) do
+    if name:sub(1, #start) == start then os.remove(folder .. "/" .. name) end
   end
-  for _, name in ipairs(names) do os.remove(folder .. "/" .. name) end
 end
 
 -- Save and close each project the job opened, whether REAPER opened it

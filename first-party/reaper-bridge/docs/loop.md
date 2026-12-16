@@ -4,7 +4,7 @@ Choose **Make a loop in REAPER** on a sound in Assets. The background tool blend
 
 - `crossfade` sets the blend in seconds, 0.25 by default and at most a third of the part that loops. Use a longer one, 1 to 2 seconds, for wind, rain or a room's hum, and a short one for a rhythmic sound.
 - For one sound, `start` and `end` choose the part that loops, in seconds. Leave them out to loop the whole sound.
-- A steady sound whose end and start are out of step, so that one rises as the other falls, dips in the middle of the blend, and no crossfade can stop that. The tool measures this and says so. Undo the change in Studio, then loop it again with `end` or `start` moved by part of one cycle of its tone, at most half a cycle: 5 ms for a 100 Hz hum. The tool never moves them itself, so a loop cut to the beat stays on the beat.
+- A steady sound whose end and start are out of step, so that one rises as the other falls, dips in the middle of the blend, and no crossfade can stop that. The tool measures this and says so. Undo the change in Studio, then loop it again with `end` or `start` moved by part of one cycle of its tone, at most half a cycle: 5 ms for a 100 Hz hum. Undo takes back every sound the call looped, so if it looped several, loop that one on its own and the others again as before. The tool never moves them itself, so a loop cut to the beat stays on the beat.
 - If the blend would pass full scale, which can happen when the peaks of a loud sound meet in it, the whole loop is turned down just enough, and the tool says by how much.
 - For music with a beat, loop on whole bars with Edit in REAPER instead, so the beat stays even.
 - Set the sound to loop where the game plays it, for example with its sound event's looping.

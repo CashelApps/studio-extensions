@@ -79,17 +79,12 @@ local function keep(linked)
   pcall(J.write, linked.mine, J.encode(linked.record))
 end
 
--- The person's linked project, read whole, or a plain refusal when it is
--- too big for the bridge or can't be read.
-local function linked_text(path, item)
-  local text, why = J.read_project(path)
-  if text then return text end
-  if why == "big" then
-    J.check(false, string.format("The REAPER project for %s is over %d MB, more than Bridge for REAPER reads. "
-      .. "Make it smaller, for example by removing tracks, items or plugins it no longer uses, then open the "
-      .. "sound again from Studio.", J.label(item), J.MOST_PROJECT_BYTES // 1048576))
-  end
-  J.check(false, "Bridge for REAPER could not read the REAPER project for " .. J.label(item) .. ". Another "
+-- The fingerprint of the person's linked project, read a block at a time
+-- whatever its size, or a plain refusal when it is there but can't be
+-- read, which REAPER couldn't open either.
+local function linked_hash(path, item)
+  local hash = J.hash_file(path)
+  return J.check(hash, "Bridge for REAPER could not read the REAPER project for " .. J.label(item) .. ". Another "
     .. "program, such as a virus checker or a file sync app, may be holding it, or its permissions may not let "
     .. "REAPER read it. Close that program or allow access, then open the sound again from Studio.")
 end
@@ -99,17 +94,17 @@ end
 -- bigger, than the bridge reads. Projects in the folders just inside it
 -- count too, as when the person saved one with Save As into a folder of
 -- its own. Each project is looked through for names of copies and let go.
+-- Only projects count towards the caps; other files, such as REAPER's
+-- timestamped backups, are passed over.
 local MOST_PROJECTS = 1024
 local MOST_PROJECT_TOTAL = 256 * 1024 * 1024
-local MOST_NAMES = 4096
 
 local function named_in(work)
   local named, count, total = {}, 0, 0
   local function look(folder)
-    reaper.EnumerateFiles(folder, -1)
-    for i = 0, MOST_NAMES - 1 do
-      local name = reaper.EnumerateFiles(folder, i)
-      if not name or name == "" then return true end
+    local names, all = J.list(folder, J.MOST_NAMES)
+    if not all then return false end
+    for _, name in ipairs(names) do
       if name:lower():sub(-4) == ".rpp" then
         count = count + 1
         if count > MOST_PROJECTS then return false end
@@ -125,17 +120,16 @@ local function named_in(work)
         end
       end
     end
-    return false
+    return true
   end
   if not look(work) then return nil end
-  reaper.EnumerateSubdirectories(work, -1)
-  for i = 0, MOST_NAMES - 1 do
-    local name = reaper.EnumerateSubdirectories(work, i)
-    if not name or name == "" then return named end
+  local folders, all = J.list(work, J.MOST_NAMES, true)
+  if not all then return nil end
+  for _, name in ipairs(folders) do
     -- The bridge's own copies of each sound hold no projects.
     if name:sub(-6) ~= "-media" and not look(work .. "/" .. name) then return nil end
   end
-  return nil
+  return named
 end
 
 -- Remove the oldest projects from before, then every copy of the sound in
@@ -159,15 +153,7 @@ local function prune(record, media, base, work)
   for _, entry in ipairs(previous) do used[entry.media or ""] = true end
   local named = named_in(work)
   if not named then return end
-  reaper.EnumerateFiles(media, -1)
-  local names, i = {}, 0
-  while #names < MOST_NAMES do
-    local name = reaper.EnumerateFiles(media, i)
-    if not name or name == "" then break end
-    names[#names + 1] = name
-    i = i + 1
-  end
-  for _, name in ipairs(names) do
+  for _, name in ipairs(J.list(media, J.MOST_NAMES)) do
     local id = name:match("^(%x+)%.wav$") or name:match("^(%x+)%.wav%.reapeaks$")
     if id and hex(id) and not used[id] and not named[id] then os.remove(media .. "/" .. name) end
   end
@@ -189,7 +175,8 @@ local ok, unsent = pcall(function()
   if not fresh then
     -- A save made as the project closed never reached Studio: the project
     -- differs from the one last sent, so it is sent now.
-    unsent = record.sent ~= nil and J.hash(linked_text(kept, item)) ~= record.sent
+    local hash = linked_hash(kept, item)
+    unsent = record.sent ~= nil and hash ~= record.sent
     project = J.open(kept)
   else
     if J.exists(kept) then
@@ -223,11 +210,11 @@ local ok, unsent = pcall(function()
   J.check(reaper.IsProjectDirty(project) == 0,
     "Could not save the REAPER project. Allow REAPER to write in Studio's work folder.")
   if fresh then J.write(note, J.encode({ content = item.content or "" })) end
-  local text = linked_text(kept, item)
-  if not unsent then record.sent = J.hash(text) end
+  local hash = linked_hash(kept, item)
+  if not unsent then record.sent = hash end
   pcall(prune, record, media, base, job.work)
   linked = { item = item, kept = kept, mine = mine, record = record, project = project,
-    target = J.folder .. "/render/" .. item.asset .. ".wav", text = text, mono = item.shape.channels == 1,
+    target = J.folder .. "/render/" .. item.asset .. ".wav", hash = hash, mono = item.shape.channels == 1,
     count = reaper.GetProjectStateChangeCount(project), size = -1, steady = 0, next = 0, told = false }
   keep(linked)
   if moved then
@@ -292,7 +279,7 @@ local function render(project)
   elseif not hand_over(true) then
     message("Your REAPER project is saved. Studio could not receive the sound. Check file access and save again.")
   else
-    linked.record.sent = J.hash(linked.text)
+    linked.record.sent = linked.hash
     keep(linked)
     return true
   end
@@ -305,8 +292,8 @@ local function gone()
   hand_over(true)
   if linked.told then return end
   linked.told = true
-  local text = J.read_project(linked.kept)
-  if text and J.hash(text) ~= linked.record.sent then
+  local hash = J.hash_file(linked.kept)
+  if hash and hash ~= linked.record.sent then
     message("Your last save of " .. J.label(linked.item) .. " was not sent to Studio, because the project closed "
       .. "before it could go. Open the sound again with Edit in REAPER to send it.")
     return
@@ -334,21 +321,18 @@ local function watch()
       return
     end
     -- A save leaves the project clean after a change. The file is read
-    -- only then, and a render runs only when what was saved is new.
+    -- only then, and a render runs only when what was saved isn't what
+    -- Studio last got, so a save after one that didn't go tries again.
     local count = reaper.GetProjectStateChangeCount(project)
     if reaper.IsProjectDirty(project) == 0 and count ~= linked.count then
       linked.count = count
-      local text, why = J.read_project(linked.kept)
-      if text and text ~= linked.text then
-        linked.text = text
+      local hash, why = J.hash_file(linked.kept)
+      if hash and hash ~= linked.record.sent then
+        linked.hash = hash
         local rendered = pcall(render, project)
         if not rendered then
           message("Your REAPER project is saved, but REAPER could not render it for Studio. Save again to retry.")
         end
-      elseif why == "big" then
-        message(string.format("Your REAPER project is saved, but it is over %d MB, more than Bridge for REAPER "
-          .. "reads, so it was not sent to Studio. Make it smaller, for example by removing tracks, items or "
-          .. "plugins it no longer uses, then save again.", J.MOST_PROJECT_BYTES // 1048576))
       elseif why then
         message("Your REAPER project is saved, but Bridge for REAPER could not read it, so it was not sent to "
           .. "Studio. Another program, such as a virus checker or a file sync app, may be holding it. Save again "

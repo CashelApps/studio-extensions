@@ -431,7 +431,9 @@ class Bridge(unittest.TestCase):
         says = self.said()["says"]
         self.assertIn("loops every 1.755 s", says)
         self.assertIn("out of step, so the middle of the crossfade dips", says)
-        self.assertIn("end or start moved by part of one cycle", says)
+        self.assertIn("undo this change in Studio, then loop it again with end or start moved by part of one "
+                      "cycle", says)
+        self.assertNotIn("takes back all", says)
         # A quarter of a cycle out of step is unrelated, blended at equal
         # power and not reported.
         self.use_job("1" * 24)
@@ -443,6 +445,18 @@ class Bridge(unittest.TestCase):
         middle = out[int(0.1 * rate):int(0.15 * rate)]
         outside = out[int(0.6 * rate):int(1.4 * rate)]
         self.assertAlmostEqual(db(rms(middle)), db(rms(outside)), delta=0.2)
+
+    def test_loop_says_undo_takes_back_every_sound_in_the_call(self):
+        # One call that looped two sounds is one change in Studio, so the
+        # advice says Undo takes both back.
+        self.sound("hum", tone(2.005, amp=0.5, freq=100))
+        self.sound("rain", noise(2.0))
+        self.run_tool("make_loop", "loop.lua", {"crossfade": 0.25})
+        says = self.said()["says"]
+        self.assertEqual(says.count("out of step"), 1)
+        self.assertIn("takes back all 2 sounds this call looped", says)
+        self.assertIn("loop this one again on its own with end or start moved", says)
+        self.assertIn("loop the others again as before", says)
 
     def test_loop_takes_noise_with_a_steady_offset_as_unrelated(self):
         # A steady offset is the same at both ends, but the noise over it
@@ -759,6 +773,23 @@ class Bridge(unittest.TestCase):
         self.assertEqual(s.renders, 0)
         self.assertFalse(self.has_back("theme"))
 
+    def test_edit_tries_again_when_a_render_failed(self):
+        s = self.open_edit("c1")
+        target = os.path.join(self.job, "render", "theme.wav")
+        s.locked[target] = True
+        self.change_and_save(s, 0.5)
+        s.tick(0.5)
+        self.assertIn("could not render it for Studio. Save again to retry", self.messages(s)[0])
+        self.assertFalse(self.has_back("theme"))
+        # Saved again with the file as it was: it is still not what Studio
+        # last got, so it goes now.
+        s.locked[target] = None
+        self.lua.execute("STANDIN.touch(STANDIN.current) STANDIN.current.dirty = 0")
+        s.tick(0.5)
+        _, _, out = self.back("theme")
+        self.assertAlmostEqual(db(peak(out)), db(0.15), delta=0.1)
+        self.assertEqual(len(self.messages(s)), 1)
+
     def test_edit_closed_with_nothing_unsent_is_quiet(self):
         s = self.open_edit("c1")
         self.change_and_save(s, 0.5)
@@ -870,8 +901,17 @@ class Bridge(unittest.TestCase):
         self.assertTrue(os.path.exists(self.media(f"{1:024x}")))
         self.assertTrue(os.path.exists(self.media(f"{2:024x}")))
         self.assertEqual(len(os.listdir(os.path.join(self.work, "theme-media"))), 6)
+        # Over 256 MB of projects in all, each under 32 MB: nothing goes.
+        for n in range(1024):
+            os.remove(os.path.join(self.work, f"note-{n}.rpp"))
+        for n in range(9):
+            with open(os.path.join(self.work, f"big-{n}.rpp"), "wb") as f:
+                f.truncate(30 * 1024 * 1024)
+        self.again("c7")
+        self.assertTrue(os.path.exists(self.media(f"{1:024x}")))
+        self.assertEqual(len(os.listdir(os.path.join(self.work, "theme-media"))), 7)
 
-    def test_edit_refuses_a_linked_project_it_cant_read_or_too_big(self):
+    def test_edit_refuses_a_linked_project_it_cant_read(self):
         self.open_edit("c1")
         kept = os.path.join(self.work, "theme.rpp")
         with open(kept, "rb") as f:
@@ -880,34 +920,83 @@ class Bridge(unittest.TestCase):
         self.assertIn("could not read the REAPER project for Theme", self.messages(s)[0])
         self.assertIn("virus checker", self.messages(s)[0])
         self.assertEqual(len(s.defers), 0)
+        self.assertNotIn(kept, list(s.recent.values()))
         with open(kept, "rb") as f:
             self.assertEqual(f.read(), text)
+        # With no save on record, as when the bridge's own note is gone, it
+        # still refuses before REAPER opens the project.
+        os.remove(os.path.join(self.work, "theme.bridge.json"))
+        s = self.again("c1", setup=self.locking(kept))
+        self.assertIn("could not read the REAPER project for Theme", self.messages(s)[0])
+        self.assertEqual(len(s.defers), 0)
+        self.assertNotIn(kept, list(s.recent.values()))
+
+    def test_edit_opens_a_big_project_and_sends_its_changes(self):
+        # The linked project is read a block at a time, so one of any size
+        # opens and its saves go.
+        s = self.open_edit("c1")
+        s.close(s.current)
+        s.tick(0.5)
+        kept = os.path.join(self.work, "theme.rpp")
         with open(kept, "ab") as f:
             f.truncate(32 * 1024 * 1024 + 1)
         s = self.again("c1")
-        self.assertIn("The REAPER project for Theme is over 32 MB", self.messages(s)[0])
-        self.assertEqual(len(s.defers), 0)
-        self.assertEqual(os.path.getsize(kept), 32 * 1024 * 1024 + 1)
+        self.assertEqual(len(self.messages(s)), 1)
+        self.assertIn("had not reached Studio, so it was sent now", self.messages(s)[0])
+        self.assertTrue(self.has_back("theme"))
+        self.assertEqual(len(s.defers), 1)
+        # A big save is seen and sent.
+        os.remove(os.path.join(self.job, "back", "theme.wav"))
+        before = s.renders
+        self.lua.execute("STANDIN.touch(STANDIN.current) STANDIN.current.dirty = 0")
+        with open(kept, "ab") as f:
+            f.truncate(40 * 1024 * 1024)
+        s.tick(0.5)
+        self.assertEqual(s.renders, before + 1)
+        self.assertTrue(self.has_back("theme"))
+        self.assertEqual(len(self.messages(s)), 1)
+        # A save with nothing new is not.
+        self.lua.execute("STANDIN.touch(STANDIN.current) STANDIN.current.dirty = 0")
+        s.tick(0.5)
+        self.assertEqual(s.renders, before + 1)
+        self.assertEqual(len(s.defers), 1)
 
-    def test_edit_says_a_save_it_cant_read_or_too_big_was_not_sent(self):
+    def test_edit_says_a_save_it_cant_read_was_not_sent(self):
         s = self.open_edit("c1")
         kept = os.path.join(self.work, "theme.rpp")
-        # A save the bridge can't read, then one too big for it.
-        def saved(lock):
-            self.lua.execute("STANDIN.touch(STANDIN.current) STANDIN.current.dirty = 0")
-            s.locked[kept] = lock
-
-        saved(True)
+        self.lua.execute("STANDIN.touch(STANDIN.current) STANDIN.current.dirty = 0")
+        s.locked[kept] = True
         s.tick(0.5)
         self.assertIn("could not read it, so it was not sent", self.messages(s)[0])
-        saved(None)
-        with open(kept, "ab") as f:
-            f.truncate(32 * 1024 * 1024 + 1)
-        s.tick(0.5)
-        self.assertIn("over 32 MB", self.messages(s)[1])
-        self.assertIn("was not sent to Studio", self.messages(s)[1])
         self.assertFalse(self.has_back("theme"))
         self.assertEqual(len(s.defers), 1)
+        # Once it can be read, the next save goes.
+        s.locked[kept] = None
+        self.change_and_save(s, 0.5)
+        s.tick(0.5)
+        self.assertTrue(self.has_back("theme"))
+
+    def test_edit_passes_over_reapers_backups_when_it_removes_copies(self):
+        # REAPER's timestamped backups, one for each save, pile up in a
+        # folder of their own. They are not projects, so they never stop
+        # the bridge removing copies no project uses.
+        for n in range(1, 5):
+            self.again(f"c{n}")
+        backups = os.path.join(self.work, "Backups")
+        os.makedirs(backups)
+        for n in range(4097):
+            with open(os.path.join(backups, f"theme-2026-12-16_{n:06d}.rpp-bak"), "w") as f:
+                f.write("<REAPER_PROJECT\n>\n")
+        self.again("c5")
+        self.assertFalse(os.path.exists(self.media(f"{1:024x}")))
+        self.assertEqual(len(os.listdir(os.path.join(self.work, "theme-media"))), 4)
+        # Past 65,536 files in one folder, it can't see every project, so
+        # every copy is kept.
+        for n in range(4097, 65537):
+            open(os.path.join(backups, f"theme-2026-12-16_{n:06d}.rpp-bak"), "w").close()
+        self.again("c6")
+        self.assertTrue(os.path.exists(self.media(f"{2:024x}")))
+        self.assertEqual(len(os.listdir(os.path.join(self.work, "theme-media"))), 5)
 
     def test_edit_keeps_the_persons_other_render_settings(self):
         s = self.open_edit()
@@ -1018,6 +1107,68 @@ class Helpers(unittest.TestCase):
         # The 64-bit FNV-1a of an empty text and of "a".
         self.assertEqual(h(self.J, ""), "cbf29ce484222325")
         self.assertEqual(h(self.J, "a"), "af63dc4c8601ec8c")
+
+    def test_a_file_is_fingerprinted_a_block_at_a_time(self):
+        base = tempfile.mkdtemp(prefix="reaper-bridge-")
+        try:
+            path = os.path.join(base, "big.rpp")
+            data = bytes((n * 7 + n // 251) % 256 for n in range(1024 * 1024 + 13))
+            with open(path, "wb") as f:
+                f.write(data)
+            hash_file = self.lua.eval("function(J, p) return J.hash_file(p) end")
+            text_hash = self.lua.eval("function(J, t) return J.hash(t) end")
+            self.assertEqual(hash_file(self.J, path), text_hash(self.J, data))
+            with open(path, "r+b") as f:
+                f.seek(1024 * 1024 + 5)
+                f.write(b"\xff")
+            self.assertNotEqual(hash_file(self.J, path), text_hash(self.J, data))
+            # Gone is false; there but unreadable is nil.
+            self.assertIs(hash_file(self.J, os.path.join(base, "none.rpp")), False)
+            self.lua.globals().STANDIN.locked[path] = True
+            self.assertEqual(tuple(hash_file(self.J, path)), (None, "unreadable"))
+            # A read that fails part way through is unreadable too, not
+            # the end of the file.
+            failing = self.lua.eval("""function(J, p)
+                local open = io.open
+                io.open = function(path, mode)
+                  if path ~= p then return open(path, mode) end
+                  local reads = 0
+                  return { close = function() end, read = function()
+                    reads = reads + 1
+                    if reads == 1 then return "<REAPER_PROJECT" end
+                    return nil, path .. ": Input/output error", 5
+                  end }
+                end
+                local hash, why = J.hash_file(p)
+                io.open = open
+                return hash, why
+            end""")
+            self.assertEqual(tuple(failing(self.J, os.path.join(base, "synced.rpp"))), (None, "unreadable"))
+        finally:
+            shutil.rmtree(base)
+
+    def test_a_listing_says_when_a_folder_holds_more_than_it_reads(self):
+        base = tempfile.mkdtemp(prefix="reaper-bridge-")
+        try:
+            g = self.lua.globals()
+            g.LIST_FILES = lambda p: self.lua.table_from(
+                sorted(n for n in os.listdir(p) if os.path.isfile(os.path.join(p, n))))
+            g.LIST_DIRS = lambda p: self.lua.table_from(
+                sorted(n for n in os.listdir(p) if os.path.isdir(os.path.join(p, n))))
+            listing = self.lua.eval(
+                "function(J, f, most, folders) local names, all = J.list(f, most, folders) "
+                "return table.concat(names, ','), all end")
+            for n in range(3):
+                open(os.path.join(base, f"f{n}"), "w").close()
+                os.mkdir(os.path.join(base, f"d{n}"))
+            self.assertEqual(tuple(listing(self.J, base, 3)), ("f0,f1,f2", True))
+            self.assertEqual(tuple(listing(self.J, base, 3, True)), ("d0,d1,d2", True))
+            open(os.path.join(base, "f3"), "w").close()
+            self.assertEqual(tuple(listing(self.J, base, 3)), ("f0,f1,f2", False))
+            self.assertEqual(tuple(listing(self.J, base, 4)), ("f0,f1,f2,f3", True))
+            self.assertEqual(self.J.MOST_NAMES, 65536)
+        finally:
+            shutil.rmtree(base)
 
     def test_a_call_gives_up_well_inside_the_time_studio_allows(self):
         # A call that runs out of its own time says so and changes nothing,
