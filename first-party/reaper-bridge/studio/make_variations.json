@@ -1,0 +1,39 @@
+{
+  "type": "object",
+  "properties": {
+    "asset": {
+      "type": "string",
+      "description": "The sound to make variations of, by asset id. It stays as it is."
+    },
+    "assets": {
+      "type": "array",
+      "items": { "type": "string" },
+      "minItems": 1,
+      "maxItems": 15,
+      "description": "The copies to fill, by asset id: make each first as a copy of the sound with set_asset."
+    },
+    "pitch": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 12,
+      "default": 2,
+      "description": "The most any copy is pitched up or down, in semitones, keeping its length."
+    },
+    "speed": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 50,
+      "default": 0,
+      "description": "The most any copy plays faster or slower, in percent, which also moves its pitch."
+    },
+    "volume": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 12,
+      "default": 2,
+      "description": "The most any copy is made louder or quieter, in decibels. Never louder than full scale."
+    }
+  },
+  "required": ["asset", "assets"],
+  "additionalProperties": false
+}

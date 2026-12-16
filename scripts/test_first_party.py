@@ -12,7 +12,7 @@ import first_party
 
 class FirstParty(unittest.TestCase):
     def test_all_plugin_skills_are_discoverable(self):
-        self.assertEqual(first_party.check(), 8)
+        self.assertEqual(first_party.check(), 9)
         listed = {s["id"] for s in build()["skills"]}
         self.assertTrue(first_party.EXPECTED <= listed)
 

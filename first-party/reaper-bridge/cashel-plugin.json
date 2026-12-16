@@ -1,0 +1,93 @@
+{
+  "id": "cashel.reaper-bridge",
+  "name": "Bridge for REAPER",
+  "version": "1.0.0",
+  "maker": "Cashel",
+  "licence": "Proprietary",
+  "description": "Edit a game's sound or music in your own copy of REAPER, or trim, normalise, loop, vary or split it into stems in the background. Each result comes back to the same asset as one change that Undo takes back.",
+  "needs": { "studio_tools": 4, "sockets": 7, "script_api": 1 },
+  "docs": "docs",
+  "skill": "skills/reaper-bridge",
+  "reaches": {
+    "reads_game": "Sends the sounds and music you pick to REAPER as WAV files.",
+    "changes_game": "Brings what REAPER made back as a new copy of the same sound.",
+    "apps": "Opens REAPER, the audio program on your computer, and runs this plugin's own scripts in it to read, change and render your sounds."
+  },
+  "studio_parts": [
+    {
+      "kind": "bridge",
+      "id": "reaper",
+      "adapter": "reaper/bridge.json"
+    },
+    {
+      "kind": "tool",
+      "id": "edit_in_reaper",
+      "runs": "bridge",
+      "script": "reaper/edit.lua",
+      "app": "open",
+      "description": "Open a sound or music in a REAPER project linked to Studio. Each save of that project renders its master mix and sends it back to the same asset. Save As to another filename makes a separate copy.",
+      "input": "studio/edit_in_reaper.json",
+      "faces": [
+        { "socket": "tab.assets.item", "label": "Edit in REAPER" }
+      ]
+    },
+    {
+      "kind": "tool",
+      "id": "trim_sound",
+      "runs": "bridge",
+      "script": "reaper/trim.lua",
+      "description": "Trim sounds in REAPER in the background: cut the quiet start and end below silence_db (default -50 dB), keeping pad seconds (default 0.01), or keep start to end for one sound. Each cut gets a short fade. Updates the same assets in one undoable change.",
+      "input": "studio/trim_sound.json",
+      "faces": [
+        { "socket": "tab.assets.item", "label": "Trim silence in REAPER" },
+        { "socket": "assistant.commands", "label": "sound-trim" }
+      ]
+    },
+    {
+      "kind": "tool",
+      "id": "normalise_sound",
+      "runs": "bridge",
+      "script": "reaper/normalise.lua",
+      "description": "Normalise sounds in REAPER in the background: to a peak level (default -1 dB), or to a loudness in LUFS (default -16) held under -1 dB true peak. Measures the result and reports it. Updates the same assets in one undoable change.",
+      "input": "studio/normalise_sound.json",
+      "faces": [
+        { "socket": "tab.assets.item", "label": "Normalise in REAPER" },
+        { "socket": "assistant.commands", "label": "sound-normalise" }
+      ]
+    },
+    {
+      "kind": "tool",
+      "id": "make_loop",
+      "runs": "bridge",
+      "script": "reaper/loop.lua",
+      "description": "Make sounds loop seamlessly in REAPER in the background: the end of the looping part is crossfaded into its start (default 0.25 seconds), so the result is that much shorter and repeats without a click. Updates the same assets in one undoable change.",
+      "input": "studio/make_loop.json",
+      "faces": [
+        { "socket": "tab.assets.item", "label": "Make a loop in REAPER" },
+        { "socket": "assistant.commands", "label": "sound-loop" }
+      ]
+    },
+    {
+      "kind": "tool",
+      "id": "make_variations",
+      "runs": "bridge",
+      "script": "reaper/variations.lua",
+      "description": "Fill copies of a sound with variations made in REAPER in the background: each is pitched, sped up or slowed and made louder or quieter by a different amount within the ranges given. Name the source as asset and copies made first with set_asset as assets. All copies change in one undoable change.",
+      "input": "studio/make_variations.json",
+      "faces": [
+        { "socket": "assistant.commands", "label": "sound-variations" }
+      ]
+    },
+    {
+      "kind": "tool",
+      "id": "render_stems",
+      "runs": "bridge",
+      "script": "reaper/stems.lua",
+      "description": "Render stems of a music's linked REAPER project in the background: each named track, soloed, into its own sound, all the same length. Name the music as asset, copies made first with set_asset as assets, and one track name for each in tracks. All stems change in one undoable change.",
+      "input": "studio/render_stems.json",
+      "faces": [
+        { "socket": "assistant.commands", "label": "music-stems" }
+      ]
+    }
+  ]
+}
