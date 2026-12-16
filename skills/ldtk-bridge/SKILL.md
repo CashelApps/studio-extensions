@@ -1,0 +1,23 @@
+---
+name: ldtk-bridge
+description: Help a person make and change a 2D level in LDtk, the level editor, and bring each save back to the same Studio level as tile maps, IntGrid collision, entities and start points.
+---
+
+# Bridge for LDtk
+
+Use this desktop plugin when the person asks for LDtk, or wants to change a level that came into Studio as an LDtk project (`.ldtk`). It requires their own copy of LDtk and permission in Customize. Check that the plugin is on for this game. If Studio cannot find LDtk, explain how to choose the installed program in Customize. Never bypass a permission request or install software.
+
+## Choose the work
+
+Use one level per call. When an asset button supplies the level, omit the `asset` argument. Find the level's asset id in the game's assets. If several levels match, ask which one the person means.
+
+- To let the person draw, choose **Edit in LDtk** on the level or call `edit_in_ldtk` with `{"asset":"level"}`. It opens a window. Only open it when the person wants to work in the editor.
+- LDtk runs no scripts, so this plugin cannot change the project for the person. When they ask you to change an LDtk level, say so, and offer to describe the change for them to make in LDtk, or to build that part of the level in Studio.
+- To make a start point, name an entity `Spawn`, `Start` or `PlayerStart`. An IntGrid layer becomes collision.
+
+## Check the result
+
+- Confirm Studio accepted the update before reporting success. Undo in Studio reverses the whole change.
+- The LDtk project is the source. Change the level's tiles and entities in LDtk, not by editing its tile maps in Studio, or the next save from LDtk sets them back.
+- A save from an older window is refused when the level changed in Studio. Ask the person to close LDtk and open the level again from Studio.
+- Keep pictures and separately saved levels inside the project's folder. Studio brings back at most 128 files and 64 MB.

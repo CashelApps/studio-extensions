@@ -1,0 +1,41 @@
+{
+  "id": "cashel.ldtk-bridge",
+  "name": "Bridge for LDtk",
+  "version": "1.0.0",
+  "maker": "Cashel",
+  "licence": "Proprietary",
+  "description": "Edit a 2D level in your own copy of LDtk. Each save of the project comes back to the same Studio level as one change you can undo. Works with levels that came into Studio as LDtk projects (.ldtk).",
+  "needs": {
+    "studio_tools": 4,
+    "sockets": 7,
+    "script_api": 1
+  },
+  "docs": "docs",
+  "skill": "skills/ldtk-bridge",
+  "reaches": {
+    "reads_game": "Sends the LDtk project a level came in as, with the level files and pictures it names, to LDtk.",
+    "changes_game": "Brings each save you make in LDtk back onto the same level.",
+    "apps": "Opens LDtk, the level editor on your computer, on the level's project. It runs no scripts in LDtk."
+  },
+  "studio_parts": [
+    {
+      "kind": "bridge",
+      "id": "ldtk",
+      "adapter": "ldtk/bridge.json"
+    },
+    {
+      "kind": "tool",
+      "id": "edit_in_ldtk",
+      "runs": "bridge",
+      "app": "open",
+      "description": "Open a level that came in as an LDtk project in LDtk. Each save of that project updates the same Studio level, its tile maps, IntGrid collision, entities and start points, as one undoable change. Save As to another filename makes a separate project that Studio does not bring back.",
+      "input": "studio/edit_in_ldtk.json",
+      "faces": [
+        {
+          "socket": "tab.assets.item",
+          "label": "Edit in LDtk"
+        }
+      ]
+    }
+  ]
+}

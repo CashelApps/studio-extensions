@@ -1,0 +1,23 @@
+---
+name: tiled-bridge
+description: Help a person make and change a 2D level in Tiled, the map editor, and bring each save back to the same Studio level as tile maps, collision, objects and start points.
+---
+
+# Bridge for Tiled
+
+Use this desktop plugin when the person asks for Tiled, or wants to change a level that came into Studio as a Tiled map (`.tmx` or `.tmj`). It requires their own Tiled 1.10 or newer and permission in Customize. Check that the plugin is on for this game. If Studio cannot find Tiled, explain how to choose the installed program in Customize. Never bypass a permission request or install software.
+
+## Choose the work
+
+Use one level per call. When an asset button supplies the level, omit the `asset` argument. Find the level's asset id in the game's assets. If several levels match, ask which one the person means.
+
+- To let the person draw, choose **Edit in Tiled** on the level or call `edit_in_tiled` with `{"asset":"level"}`. It opens a window. Only open it when the person wants to work in the editor.
+- To change the level yourself, call `change_level_in_tiled` with the `changes` in order. Positions are cells from the map's top-left at 0, 0. Read the level's layer names, tilesets and objects from the Studio level first, and use the names Tiled shows. Example: `{"asset":"level","changes":[{"do":"fill","layer":"Ground","x":0,"y":9,"width":20,"height":1,"tile":3}]}`.
+- To make a start point, add an object whose name or class is `Spawn` or `Start`. To make a solid shape, use the class `Solid` or `Collision`. A tile is solid when its tileset says so in Tiled.
+
+## Check the result
+
+- Confirm Studio accepted the update before reporting success. Report what the tool said. Undo in Studio reverses the whole change.
+- Tiled's map is the source. Change the level's tiles and objects through Tiled, not by editing its tile maps in Studio, or the next save from Tiled sets them back.
+- A save from an older window is refused when the level changed in Studio. Ask the person to close Tiled and open the level again from Studio.
+- Keep tilesets and pictures inside the level's folder. Studio brings back at most 128 files and 64 MB.

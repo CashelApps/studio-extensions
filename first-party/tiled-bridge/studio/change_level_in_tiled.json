@@ -1,0 +1,105 @@
+{
+  "type": "object",
+  "properties": {
+    "asset": {
+      "type": "string",
+      "description": "The level asset's id. Not needed when pressed on a level in Assets."
+    },
+    "changes": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 256,
+      "description": "The changes, made in order and saved once. Positions and sizes are in cells, from the map's top-left cell at 0, 0.",
+      "items": {
+        "type": "object",
+        "properties": {
+          "do": {
+            "type": "string",
+            "enum": [
+              "set_tiles",
+              "fill",
+              "add_object",
+              "move_object",
+              "remove_object",
+              "set_property",
+              "add_layer",
+              "resize"
+            ],
+            "description": "What to do."
+          },
+          "layer": {
+            "type": "string",
+            "description": "The layer's name, as Tiled shows it. For add_layer, the new layer's name."
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "tiles",
+              "objects"
+            ],
+            "description": "For add_layer: a tile layer or an object layer."
+          },
+          "x": {
+            "type": "number",
+            "description": "The cell across. For resize, how far to shift what is there."
+          },
+          "y": {
+            "type": "number",
+            "description": "The cell down. For resize, how far to shift what is there."
+          },
+          "width": {
+            "type": "number",
+            "description": "Cells across: for fill, a rectangle object or resize."
+          },
+          "height": {
+            "type": "number",
+            "description": "Cells down: for fill, a rectangle object or resize."
+          },
+          "rows": {
+            "type": "array",
+            "maxItems": 256,
+            "items": {
+              "type": "array",
+              "maxItems": 256,
+              "items": {
+                "type": "integer",
+                "minimum": -1
+              }
+            },
+            "description": "For set_tiles: rows of tile numbers from the top, each a tile's number in its tileset, -1 for an empty cell."
+          },
+          "tile": {
+            "type": "integer",
+            "minimum": -1,
+            "description": "For fill: the tile's number in its tileset, -1 to empty the cells."
+          },
+          "tileset": {
+            "type": "string",
+            "description": "The tileset's name, as Tiled shows it. The map's first tileset when left out."
+          },
+          "name": {
+            "type": "string",
+            "description": "The object's name. For set_property with a layer, the object whose properties change."
+          },
+          "class": {
+            "type": "string",
+            "description": "For add_object: its class, such as Spawn for a start point."
+          },
+          "properties": {
+            "type": "object",
+            "maxProperties": 64,
+            "description": "Properties to set, each text, a number, true or false."
+          }
+        },
+        "required": [
+          "do"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "changes"
+  ],
+  "additionalProperties": false
+}

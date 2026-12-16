@@ -1,0 +1,9 @@
+Bridge for Tiled (cashel.tiled-bridge), made by Cashel.
+
+Tiled is a separate program, made by Thorbjørn Lindeijer and its
+contributors. Cashel does not make, endorse or support Tiled, and Tiled's
+makers do not make, endorse or support this plugin. This plugin does not
+include Tiled or any of its code: it starts the copy of Tiled the person got
+themselves, as its own program, opens their level's map in it, and hands it
+this plugin's own script, written from scratch by Cashel against Tiled's
+public scripting and file format documents.
