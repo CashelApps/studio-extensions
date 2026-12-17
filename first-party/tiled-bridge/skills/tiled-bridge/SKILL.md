@@ -13,7 +13,9 @@ Use one level per call. When an asset button supplies the level, omit the `asset
 
 - To let the person draw, choose **Edit in Tiled** on the level or call `edit_in_tiled` with `{"asset":"level"}`. It opens a window. Only open it when the person wants to work in the editor.
 - To change the level yourself, call `change_level_in_tiled` with the `changes` in order. Positions are cells from the map's top-left at 0, 0. Read the level's layer names, tilesets and objects from the Studio level first, and use the names Tiled shows. Example: `{"asset":"level","changes":[{"do":"fill","layer":"Ground","x":0,"y":9,"width":20,"height":1,"tile":3}]}`.
-- To make a start point, add an object whose name or class is `Spawn` or `Start`. To make a solid shape, use the class `Solid` or `Collision`. A tile is solid when its tileset says so in Tiled.
+- To make a start point, add an object whose name or class is `Start`, `Spawn`, `Player`, `PlayerStart`, `PlayerSpawn`, `SpawnPoint` or `StartPoint` (capitals, spaces and `_` don't matter), or give it a true bool property with one of those names. A checkpoint or respawn point is not a start point: give it another name, such as `Checkpoint`, and it comes in as a marker with its properties.
+- To make a solid shape, draw a rectangle or an ellipse and give it the class `Solid`, `Collision`, `Collider`, `Wall` or `Blocked`, or put it on a layer with one of those names. A tile is solid when its tileset gives it collision shapes, or a true `collides` or `solid` property, in Tiled.
+- Objects you add inside the level in Studio stay when Tiled saves.
 
 ## Check the result
 

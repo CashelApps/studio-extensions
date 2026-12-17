@@ -13,7 +13,9 @@ Use one level per call. When an asset button supplies the level, omit the `asset
 
 - To let the person draw, choose **Edit in LDtk** on the level or call `edit_in_ldtk` with `{"asset":"level"}`. It opens a window. Only open it when the person wants to work in the editor.
 - LDtk runs no scripts, so this plugin cannot change the project for the person. When they ask you to change an LDtk level, say so, and offer to describe the change for them to make in LDtk, or to build that part of the level in Studio.
-- To make a start point, name an entity `Spawn`, `Start` or `PlayerStart`. An IntGrid layer becomes collision.
+- To make a start point, name an entity, or give it a tag, `Start`, `Spawn`, `Player`, `PlayerStart`, `PlayerSpawn`, `SpawnPoint` or `StartPoint` (capitals, spaces and `_` don't matter), or give it a true Bool field with one of those names. A checkpoint or respawn entity is not a start point: give it another name, such as `Checkpoint`, and it comes in as a marker with its fields.
+- An IntGrid layer becomes collision. An entity named or tagged `Solid`, `Collision`, `Collider`, `Wall` or `Blocked` becomes a solid box.
+- Objects you add inside the level in Studio stay when LDtk saves.
 
 ## Check the result
 

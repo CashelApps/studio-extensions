@@ -120,6 +120,27 @@ class FirstParty(unittest.TestCase):
                     self.assertNotIn("script", tool)
         self.assertEqual(manifest_bridges(tiled), {"edit_in_tiled": "tiled-open", "change_level_in_tiled": "tiled"})
 
+    def test_level_bridges_hold_to_studios_level_folder_limits_and_name_its_words(self):
+        # Studio sends and brings back a level's folder of at most 128 files,
+        # each at most 16 parts deep (its folders and itself), and 64 MB. The
+        # Tiled job script refuses a folder past the first two before it
+        # changes anything, and the pages say what a person can meet.
+        script = (ROOT / "first-party" / "tiled-bridge" / "tiled" / "change.js").read_text(encoding="utf-8")
+        self.assertIn("const MOST_FILES = 128;\n", script)
+        self.assertIn("const MOST_DEPTH = 16;\n", script)
+        for slug in ("tiled-bridge", "ldtk-bridge"):
+            plugin = ROOT / "first-party" / slug
+            for page in (plugin / "docs" / "edit.md", plugin / "skills" / slug / "SKILL.md"):
+                text = page.read_text(encoding="utf-8")
+                self.assertIn("128 files and 64 MB", text, page)
+                # Every word Studio reads as a start point, and the plain
+                # words that a checkpoint or respawn point is not one.
+                for word in ("Start", "Spawn", "Player", "PlayerStart", "PlayerSpawn", "SpawnPoint", "StartPoint"):
+                    self.assertIn(f"`{word}`", text, (page, word))
+                self.assertIn("checkpoint or respawn", text, page)
+                for word in ("Solid", "Collision", "Collider", "Wall", "Blocked"):
+                    self.assertIn(f"`{word}`", text, (page, word))
+
 
 def manifest_bridges(plugin):
     manifest = json.loads((plugin / "cashel-plugin.json").read_text(encoding="utf-8"))
