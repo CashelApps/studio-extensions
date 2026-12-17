@@ -1,0 +1,20 @@
+{
+  "app": "MagicaVoxel",
+  "find": {
+    "macos": [
+      "/Applications/MagicaVoxel.app/Contents/MacOS/MagicaVoxel",
+      "/Applications/MagicaVoxel*/MagicaVoxel.app/Contents/MacOS/MagicaVoxel",
+      "~/Applications/MagicaVoxel.app/Contents/MacOS/MagicaVoxel",
+      "~/Applications/MagicaVoxel*/MagicaVoxel.app/Contents/MacOS/MagicaVoxel"
+    ],
+    "windows": [
+      "C:/Program Files/MagicaVoxel*/MagicaVoxel.exe",
+      "C:/MagicaVoxel*/MagicaVoxel.exe",
+      "~/MagicaVoxel*/MagicaVoxel.exe"
+    ]
+  },
+  "open": ["${file}"],
+  "sends": ["vox"],
+  "brings": ["vox"],
+  "get": "https://ephtracy.github.io/"
+}

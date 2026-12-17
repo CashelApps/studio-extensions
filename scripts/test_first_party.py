@@ -12,7 +12,7 @@ import first_party
 
 class FirstParty(unittest.TestCase):
     def test_all_plugin_skills_are_discoverable(self):
-        self.assertEqual(first_party.check(), 8)
+        self.assertEqual(first_party.check(), 9)
         listed = {s["id"] for s in build()["skills"]}
         self.assertTrue(first_party.EXPECTED <= listed)
 
@@ -85,3 +85,30 @@ class FirstParty(unittest.TestCase):
             (root / "NOTICE-cashel.blender-bridge.txt").unlink()
             with self.assertRaisesRegex(ValueError, "notice"):
                 first_party.inspect_source(root)
+
+    def test_magicavoxel_bridge_only_opens_the_app_on_the_models_file(self):
+        plugin = ROOT / "first-party" / "magicavoxel-bridge"
+        manifest = json.loads((plugin / "cashel-plugin.json").read_text(encoding="utf-8"))
+        adapter = json.loads((plugin / "magicavoxel" / "bridge.json").read_text(encoding="utf-8"))
+        # MagicaVoxel runs no scripts: the bridge only opens it on the
+        # model's own .vox file, and brings each save of that file back.
+        self.assertEqual(adapter["open"], ["${file}"])
+        self.assertEqual((adapter["sends"], adapter["brings"]), (["vox"], ["vox"]))
+        for key in ("script", "job", "seconds", "version", "least"):
+            self.assertNotIn(key, adapter)
+        # MagicaVoxel is made for macOS and Windows only.
+        self.assertEqual(set(adapter["find"]), {"macos", "windows"})
+        # A program is never looked for where downloads land, where any
+        # page can leave a file of that name; the person picks one there.
+        for path in sum(adapter["find"].values(), []):
+            self.assertNotRegex(path.casefold(), r"/(downloads|desktop)/", path)
+        tools = [part for part in manifest["studio_parts"] if part["kind"] == "tool"]
+        self.assertEqual([(t["runs"], t.get("app"), "script" in t) for t in tools],
+                         [("bridge", "open", False)])
+        self.assertEqual([p for p in plugin.rglob("*") if p.is_file() and p.suffix not in {".json", ".md", ".txt"}],
+                         [], "the plugin holds no scripts or programs")
+        notice = (plugin / "NOTICE-cashel.magicavoxel-bridge.txt").read_text(encoding="utf-8")
+        self.assertIn("not\nmade, endorsed or supported by MagicaVoxel's maker", notice)
+        for page in ("README.md", "docs/index.md"):
+            self.assertIn("not made, endorsed or supported by MagicaVoxel's maker",
+                          (plugin / page).read_text(encoding="utf-8"))
