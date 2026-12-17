@@ -24,3 +24,5 @@ Use one level per call. When an asset button supplies the level, omit the `asset
 - A save from an older window is refused when the level changed in Studio. Ask the person to close Tiled and open the level again from Studio.
 - Keep tilesets and pictures inside the level's folder. Studio brings back at most 128 files and 64 MB.
 - Tileset pictures must be PNG or JPEG files of their own, not saved inside the map or tileset. Studio refuses any other kind.
+- Studio refuses a map or tileset holding anything a current Tiled doesn't write, and says where. Ask the person to open the file in a current Tiled, detach any templates, save it again and bring it again.
+- A tileset can describe at most 65,536 tiles one by one, and a shape can have at most 1,024 points.
