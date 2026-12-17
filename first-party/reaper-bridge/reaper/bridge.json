@@ -1,0 +1,27 @@
+{
+  "app": "REAPER",
+  "find": {
+    "macos": [
+      "/Applications/REAPER*.app/Contents/MacOS/REAPER",
+      "~/Applications/REAPER*.app/Contents/MacOS/REAPER"
+    ],
+    "windows": [
+      "C:/Program Files/REAPER*/reaper.exe",
+      "C:/Program Files (x86)/REAPER*/reaper.exe"
+    ],
+    "linux": [
+      "reaper",
+      "/opt/REAPER/reaper",
+      "~/opt/REAPER/reaper",
+      "/var/lib/flatpak/exports/bin/fm.reaper.Reaper",
+      "~/.local/share/flatpak/exports/bin/fm.reaper.Reaper"
+    ]
+  },
+  "job": ["-newinst", "-nosplash", "-ignoreerrors", "-new", "${script}"],
+  "open": ["-newinst", "-nosplash", "-new", "${script}"],
+  "script": "lua",
+  "sends": ["wav"],
+  "brings": ["wav"],
+  "get": "https://www.reaper.fm/download.php",
+  "seconds": 300
+}

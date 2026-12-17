@@ -1,0 +1,48 @@
+{
+  "type": "object",
+  "properties": {
+    "asset": {
+      "type": "string",
+      "description": "The sound or music asset's id. Not needed when pressed on a sound in Assets."
+    },
+    "assets": {
+      "type": "array",
+      "items": { "type": "string" },
+      "minItems": 1,
+      "maxItems": 16,
+      "description": "Several sounds to trim the same way, by asset id."
+    },
+    "silence_db": {
+      "type": "number",
+      "minimum": -90,
+      "maximum": -10,
+      "default": -50,
+      "description": "Anything quieter than this, in decibels, at the start and end is cut."
+    },
+    "pad": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1,
+      "default": 0.01,
+      "description": "Seconds of the quiet part kept before the sound starts and after it ends."
+    },
+    "fade": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1,
+      "default": 0.005,
+      "description": "Seconds of fade at each cut, so it starts and ends without a click."
+    },
+    "start": {
+      "type": "number",
+      "minimum": 0,
+      "description": "For one sound: keep from this many seconds in. Leave out to cut silence instead."
+    },
+    "end": {
+      "type": "number",
+      "minimum": 0,
+      "description": "For one sound: keep up to this many seconds in. Leave out to cut silence instead."
+    }
+  },
+  "additionalProperties": false
+}

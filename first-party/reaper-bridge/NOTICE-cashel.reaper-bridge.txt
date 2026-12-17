@@ -1,0 +1,10 @@
+Bridge for REAPER (cashel.reaper-bridge), made by Cashel.
+
+REAPER is a separate program, made by Cockos Incorporated. REAPER is a
+trademark of Cockos Incorporated, named here only to say which program
+this plugin works with. This plugin is not made, endorsed or supported
+by Cockos. It does not include REAPER or any of its code, files or
+artwork: it starts the copy of REAPER the person got and licensed
+themselves, as its own program, and hands it this plugin's own Lua
+scripts, written from scratch by Cashel for REAPER's ReaScript API.
+Each person who uses this plugin needs their own REAPER licence.

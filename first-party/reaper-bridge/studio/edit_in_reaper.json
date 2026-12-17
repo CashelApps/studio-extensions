@@ -1,0 +1,10 @@
+{
+  "type": "object",
+  "properties": {
+    "asset": {
+      "type": "string",
+      "description": "The sound or music asset's id. Not needed when pressed on a sound in Assets."
+    }
+  },
+  "additionalProperties": false
+}
