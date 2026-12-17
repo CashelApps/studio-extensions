@@ -1,6 +1,6 @@
 # Cashel plugin sources
 
-These are the nine plugins made by Cashel. Each folder contains a Studio plugin manifest, documentation, a skill and the source it uses. You can inspect a plugin at a specific commit. The folder links below open the source. A Marketplace install also requires a reviewed release and Cashel’s approval.
+These are the plugins made by Cashel. Each folder contains a Studio plugin manifest, documentation, a skill and the source it uses. You can inspect a plugin at a specific commit. The folder links below open the source. A Marketplace install also requires a reviewed release and Cashel’s approval.
 
 | Plugin | What it does | Try it with |
 | --- | --- | --- |
@@ -16,7 +16,7 @@ These are the nine plugins made by Cashel. Each folder contains a Studio plugin 
 
 ## Review a change
 
-Read the manifest and the skill first. Check each declared permission and every program the plugin can start. Compare the implementation with the previous version and try the example in a disposable game. The three editor bridges require their respective external applications for an end-to-end editor test.
+Read the manifest and the skill first. Check each declared permission and every program the plugin can start. Compare the implementation with the previous version and try the example in a disposable game. Each editor bridge requires its external application for an end-to-end editor test.
 
 On a computer with the Studio command-line tools, run the following from the repository root, substituting the folder you want to check.
 
@@ -28,9 +28,9 @@ cashel-studio plugin test first-party/camera-kit
 
 For a local build, run `python scripts/first_party.py --compare camera-kit <path-to-package>` from this checkout. This checks every source file against the package and verifies its file list. Read the generated `NOTICE` and `docs/REFERENCE.md` before approving a release.
 
-The nine plugin skills are also available individually. If you already have the plugin, it includes the same skill. Keep just one copy in Studio.
+The plugin skills are also available individually. If you already have the plugin, it includes the same skill. Keep just one copy in Studio.
 
-A directory skill can be read independently. Its plugin tools are available only after the person installs the plugin and enables it for a game. The plugin folders are the source of the nine bundled skills. See [Contributing](../CONTRIBUTING.md#skills) to refresh the directory copies.
+A directory skill can be read independently. Its plugin tools are available only after the person installs the plugin and enables it for a game. The plugin folders are the source of the bundled skills. See [Contributing](../CONTRIBUTING.md#skills) to refresh the directory copies.
 
 ## Distribution
 

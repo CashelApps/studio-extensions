@@ -125,7 +125,7 @@ def compare_pack(slug, path, root=ROOT):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     actions = parser.add_mutually_exclusive_group()
-    actions.add_argument("--sync", action="store_true", help="refresh only the nine mirrored SKILL.md files")
+    actions.add_argument("--sync", action="store_true", help="refresh only the mirrored SKILL.md files")
     actions.add_argument("--compare", nargs=2, metavar=("SLUG", "PACKAGE"), help="compare a local build with its source")
     args = parser.parse_args()
     print(f"{check(sync=args.sync)} first-party plugins checked")
