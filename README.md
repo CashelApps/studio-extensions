@@ -7,7 +7,7 @@ Find [connectors](connectors), [plugins](plugins) and [skills](skills) for Cashe
 | [Connectors](connectors) | Setups for services that give an assistant tools through MCP | [Blender](connectors/blender/connector.json) and [GitHub](connectors/github/connector.json) |
 | [Plugins](plugins) | Listings that identify one release of a plugin in its author's repository | [How to publish a plugin](CONTRIBUTING.md#plugins) |
 | [Skills](skills) | Written instructions for a task | [Playtest notes](skills/playtest-notes/SKILL.md) |
-| [Cashel plugins](first-party) | The editable sources for eight plugins made by Cashel, with their bundled skills | [Camera Kit](first-party/camera-kit) and [Project Health](first-party/project-health) |
+| [Cashel plugins](first-party) | The editable sources for the plugins made by Cashel, with their bundled skills | [Camera Kit](first-party/camera-kit) and [Project Health](first-party/project-health) |
 
 The [Cashel plugins](first-party) are available for source review. No Cashel release files or Marketplace approvals are included in this repository. A standalone skill explains a workflow. Installing it alone does not add the tools from a plugin.
 

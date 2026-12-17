@@ -16,7 +16,7 @@ These are the plugins made by Cashel. Each folder contains a Studio plugin manif
 
 ## Review a change
 
-Read the manifest and the skill first. Check each declared permission and every program the plugin can start. Compare the implementation with the previous version and try the example in a disposable game. The editor bridges require their respective external applications for an end-to-end editor test.
+Read the manifest and the skill first. Check each declared permission and every program the plugin can start. Compare the implementation with the previous version and try the example in a disposable game. Each editor bridge requires its external application for an end-to-end editor test.
 
 On a computer with the Studio command-line tools, run the following from the repository root, substituting the folder you want to check.
 
