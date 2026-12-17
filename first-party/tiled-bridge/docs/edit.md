@@ -3,6 +3,7 @@
 Select **Edit in Tiled** on a level in Assets. Tiled opens the level's map with its tilesets beside it. Draw, place objects and save with Ctrl+S or Cmd+S. Each save that Studio accepts updates the same level: its tile maps, collision, objects and start points. Undo in Studio reverses that change.
 
 - Keep tilesets and pictures inside the level's folder. Studio brings back the map, its tilesets and their pictures, at most 128 files and 64 MB, never a link.
+- Save tileset pictures as PNG or JPEG files of their own, not inside the map or tileset. Studio refuses any other kind.
 - A tile layer becomes a tile map, and its solid tiles become collision. A tile is solid when its tileset gives it collision shapes, or a true `collides` or `solid` property.
 - An object whose name or class is `Start`, `Spawn`, `Player`, `PlayerStart`, `PlayerSpawn`, `SpawnPoint` or `StartPoint` (capitals, spaces and `_` don't matter) becomes a start point, as does one with a true bool property of one of those names. A checkpoint or respawn point is not a start point: name it something else, such as `Checkpoint`, and it comes in as a marker with its properties.
 - An object with the class `Solid`, `Collision`, `Collider`, `Wall` or `Blocked`, or on a layer with one of those names, becomes a solid shape when it is a rectangle or an ellipse.

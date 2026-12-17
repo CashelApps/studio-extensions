@@ -23,3 +23,4 @@ Use one level per call. When an asset button supplies the level, omit the `asset
 - Tiled's map is the source. Change the level's tiles and objects through Tiled, not by editing its tile maps in Studio, or the next save from Tiled sets them back.
 - A save from an older window is refused when the level changed in Studio. Ask the person to close Tiled and open the level again from Studio.
 - Keep tilesets and pictures inside the level's folder. Studio brings back at most 128 files and 64 MB.
+- Tileset pictures must be PNG or JPEG files of their own, not saved inside the map or tileset. Studio refuses any other kind.

@@ -23,3 +23,4 @@ Use one level per call. When an asset button supplies the level, omit the `asset
 - The LDtk project is the source. Change the level's tiles and entities in LDtk, not by editing its tile maps in Studio, or the next save from LDtk sets them back.
 - A save from an older window is refused when the level changed in Studio. Ask the person to close LDtk and open the level again from Studio.
 - Keep pictures and separately saved levels inside the project's folder. Studio brings back at most 128 files and 64 MB.
+- Tileset pictures must be PNG or JPEG files. Studio refuses any other kind.
