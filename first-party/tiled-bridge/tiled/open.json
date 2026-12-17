@@ -1,0 +1,39 @@
+{
+  "app": "Tiled",
+  "find": {
+    "macos": [
+      "/Applications/Tiled.app/Contents/MacOS/Tiled",
+      "~/Applications/Tiled.app/Contents/MacOS/Tiled",
+      "~/Library/Application Support/Steam/steamapps/common/Tiled/Tiled.app/Contents/MacOS/Tiled"
+    ],
+    "windows": [
+      "C:/Program Files/Tiled/tiled.exe",
+      "C:/Program Files (x86)/Tiled/tiled.exe",
+      "C:/Program Files (x86)/Steam/steamapps/common/Tiled/tiled.exe",
+      "C:/Program Files/Steam/steamapps/common/Tiled/tiled.exe"
+    ],
+    "linux": [
+      "tiled",
+      "/var/lib/flatpak/exports/bin/org.mapeditor.Tiled",
+      "~/.local/share/flatpak/exports/bin/org.mapeditor.Tiled",
+      "/snap/bin/tiled",
+      "~/.steam/steam/steamapps/common/Tiled/tiled"
+    ]
+  },
+  "version": [
+    "--version"
+  ],
+  "least": "1.10",
+  "open": [
+    "${file}"
+  ],
+  "sends": [
+    "tmx",
+    "tmj"
+  ],
+  "brings": [
+    "tmx",
+    "tmj"
+  ],
+  "get": "https://www.mapeditor.org/"
+}

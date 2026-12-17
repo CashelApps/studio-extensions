@@ -1,0 +1,29 @@
+{
+  "app": "LDtk",
+  "find": {
+    "macos": [
+      "/Applications/LDtk.app/Contents/MacOS/LDtk",
+      "~/Applications/LDtk.app/Contents/MacOS/LDtk"
+    ],
+    "windows": [
+      "~/AppData/Local/Programs/LDtk/LDtk.exe",
+      "C:/Program Files/LDtk/LDtk.exe",
+      "C:/Program Files (x86)/Steam/steamapps/common/LDtk/LDtk.exe",
+      "C:/Program Files/Steam/steamapps/common/LDtk/LDtk.exe"
+    ],
+    "linux": [
+      "ldtk",
+      "~/.steam/steam/steamapps/common/LDtk/ldtk"
+    ]
+  },
+  "open": [
+    "${file}"
+  ],
+  "sends": [
+    "ldtk"
+  ],
+  "brings": [
+    "ldtk"
+  ],
+  "get": "https://ldtk.io/"
+}
