@@ -1,0 +1,35 @@
+{
+  "type": "object",
+  "properties": {
+    "asset": {
+      "type": "string",
+      "description": "The picture asset's id. Not needed when pressed on a picture in Assets."
+    },
+    "transparent": {
+      "type": "string",
+      "pattern": "^(background|#[0-9A-Fa-f]{6})$",
+      "description": "What to make see-through. background clears the area joined to the corners that matches the top-left colour. A colour such as #ff00ff clears that colour everywhere in the picture. With none of transparent, trim and colours given, the tool clears the background and trims."
+    },
+    "tolerance": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 100,
+      "description": "How far a colour may differ and still be cleared, from 0 for the exact colour to 100. 0 if not given. Goes with transparent, or with the background the tool clears when none of transparent, trim and colours is given."
+    },
+    "trim": {
+      "type": "boolean",
+      "description": "Cut away see-through edges, leaving the smallest picture that holds everything visible. Off if not given, except when none of transparent, trim and colours is given: then the tool trims, and false alone clears the background without trimming."
+    },
+    "colours": {
+      "type": "integer",
+      "minimum": 2,
+      "maximum": 256,
+      "description": "Cut the picture to at most this many colours, with a palette GIMP makes for it. Partly see-through pixels become fully see-through or solid."
+    },
+    "dither": {
+      "type": "boolean",
+      "description": "Mix pixels to fake the colours that were cut. Off if not given. Goes with colours. Leave it off for pixel art."
+    }
+  },
+  "additionalProperties": false
+}
