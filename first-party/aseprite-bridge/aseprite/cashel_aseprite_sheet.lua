@@ -47,10 +47,42 @@ function S.repeats(value)
   return S.whole(value, 0, S.MOST_REPEATS) or 0
 end
 
+-- How `frames`, each `w` by `h` and none trimmed, are laid out: in rows
+-- of `columns` from the top left, or in columns of `rows`, with no gaps,
+-- as Aseprite lays out a sheet by rows or by columns. Nil for any other
+-- layout, which a save can't keep.
+local function laid(frames, w, h)
+  for _, f in ipairs(frames) do
+    if f.px ~= 0 or f.py ~= 0 or f.w ~= w or f.h ~= h then return nil end
+  end
+  local count = #frames
+  local function fits(across, by_rows)
+    for i, f in ipairs(frames) do
+      local col, row = (i - 1) % across, (i - 1) // across
+      if not by_rows then col, row = row, col end
+      if f.x ~= col * w or f.y ~= row * h then return false end
+    end
+    return true
+  end
+  local columns = 0
+  while columns < count and frames[columns + 1].y == 0 do columns = columns + 1 end
+  if columns > 0 and fits(columns, true) then
+    return { count = count, w = w, h = h, columns = columns }
+  end
+  local rows = 0
+  while rows < count and frames[rows + 1].x == 0 do rows = rows + 1 end
+  if rows > 0 and fits(rows, false) then
+    return { count = count, w = w, h = h, rows = rows }
+  end
+  return nil
+end
+
 -- Reads the frame data at `path`, written for a `width` by `height`
 -- picture. Returns the frames (each its rectangle, where it sits in its
 -- untrimmed frame and its milliseconds), the untrimmed frame size, the
--- tags and the slices; or nil and why it opens as one picture.
+-- tags, the slices and how the frames are laid out (`layout`, nil when
+-- a save can't lay them out the same way); or nil and why it opens as
+-- one picture.
 function S.read(path, width, height)
   local text = J.read(path, S.MOST_BYTES + 1)
   if not text or #text > S.MOST_BYTES then
@@ -122,7 +154,8 @@ function S.read(path, width, height)
       end
     end
   end
-  return { frames = frames, width = fw, height = fh, tags = tags, slices = slices }
+  return { frames = frames, width = fw, height = fh, tags = tags, slices = slices,
+           layout = laid(frames, fw, fh) }
 end
 
 -- Sets `tag` (`name`, `from` and `to` counted from 1, `direction` and
@@ -193,7 +226,7 @@ function S.most_side(entry)
 end
 
 -- How many columns a sheet of `count` frames of `w` by `h` pixels needs to
--- stay within `most` pixels a side, or nil.
+-- stay within `most` pixels a side, as near square as fits, or nil.
 function S.columns(count, w, h, most)
   local columns = math.ceil(math.sqrt(count))
   if columns * w > most then columns = most // w end
@@ -226,12 +259,34 @@ local function remove(path)
   if app.fs.isFile(path) then J.check(os.remove(path), "Could not clear an old file in the Studio job folder.") end
 end
 
+-- How `sprite`'s frames are laid out in its sheet, within `most` pixels
+-- a side: as `layout` (S.read) laid out the sheet Studio sent while the
+-- frames are as many and the same size, so frame data other objects keep
+-- for the picture still finds its frames; otherwise in rows as near
+-- square as fits. Returns the sheet type, its columns and its rows, or
+-- nil when no sheet fits.
+function S.layout(sprite, layout, most)
+  local count, w, h = #sprite.frames, sprite.width, sprite.height
+  if layout and layout.count == count and layout.w == w and layout.h == h then
+    local across = layout.columns or layout.rows
+    local wide, high = across, math.ceil(count / across)
+    if layout.rows then wide, high = high, wide end
+    if wide * w <= most and high * h <= most then
+      if layout.columns then return SpriteSheetType.ROWS, layout.columns, 0 end
+      return SpriteSheetType.COLUMNS, 0, layout.rows
+    end
+  end
+  local columns = S.columns(count, w, h, most)
+  if columns then return SpriteSheetType.ROWS, columns, 0 end
+  return nil
+end
+
 -- Saves `sprite` as one sheet with its frame data: `entry.back` and
 -- `entry.data`, the data first, so Studio reads both as one change.
 local function export_sheet(sprite, entry)
   local most = S.most_side(entry)
-  local columns = S.columns(#sprite.frames, sprite.width, sprite.height, most)
-  J.check(columns, string.format(
+  local kind, columns, rows = S.layout(sprite, entry.layout, most)
+  J.check(kind, string.format(
     "Its %d frames of %d by %d pixels don't fit in one sheet of %d by %d, the most the game keeps of this picture. Use fewer or smaller frames.",
     #sprite.frames, sprite.width, sprite.height, most, most))
   local png = J.join(J.folder, "saving-" .. entry.asset .. ".png")
@@ -243,7 +298,7 @@ local function export_sheet(sprite, entry)
   app.sprite = sprite
   app.command.ExportSpriteSheet {
     ui = false, recent = false, askOverwrite = false,
-    type = SpriteSheetType.ROWS, columns = columns, rows = 0, width = 0, height = 0,
+    type = kind, columns = columns, rows = rows, width = 0, height = 0,
     bestFit = false, textureFilename = png, dataFilename = data,
     dataFormat = SpriteSheetDataFormat.JSON_ARRAY,
     borderPadding = 0, shapePadding = 0, innerPadding = 0,
@@ -291,7 +346,8 @@ end
 -- Saves `sprite` for Studio: one flat picture when it is one frame with
 -- no tags and Studio sent no frame data, otherwise a sheet of every frame
 -- with its frame data. `entry` names the asset, `back` and `data` (where
--- the picture and its data go), `with_data` and the slices kept `aside`.
+-- the picture and its data go), `with_data`, the slices kept `aside` and
+-- the `layout` of the sheet Studio sent (S.read), kept while it can be.
 function S.export(sprite, entry)
   if entry.with_data or #sprite.frames > 1 or #sprite.tags > 0 then
     return export_sheet(sprite, entry)

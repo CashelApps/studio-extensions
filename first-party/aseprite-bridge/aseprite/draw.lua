@@ -70,20 +70,20 @@ local function hidden(job, item, drawing)
   local width, height = J.dimensions(source)
   local sprite = app.open(source)
   J.check(sprite, "Aseprite could not open the PNG.")
-  local aside, with_data = {}, false
+  local aside, with_data, layout = {}, false, nil
   if item.sheet then
     local sheet, why = S.read(J.join(J.folder, item.sheet), width, height)
     J.check(sheet, why)
     local built
     built, aside = S.build(sprite, sheet)
     sprite:close()
-    sprite, with_data = built, true
+    sprite, with_data, layout = built, true, sheet.layout
   end
   D.apply(sprite, drawing, D.layer(sprite))
   S.export(sprite, {
     asset = item.asset, back = J.join(J.folder, item.back),
     data = J.join(J.folder, "back/" .. item.asset .. ".json"),
-    with_data = with_data, aside = aside, most_side = item.most_side,
+    with_data = with_data, aside = aside, most_side = item.most_side, layout = layout,
   })
   sprite:close()
 end

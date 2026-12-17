@@ -19,7 +19,7 @@ Find the exact PNG asset ID in the game's assets. A button on an asset already s
 
 ## Animations
 
-- A picture cut into frames opens in Aseprite as its frames, with their times, tags and slices. A save sends the whole sheet with its frame data, and each tag becomes an animation, by the tag's name, of every object that shows the picture and still keeps the frame data it went out with. An object given other animations meanwhile keeps them. Read the tool's answer: it names the animations that came in and any object left as it was.
+- A picture cut into frames opens in Aseprite as its frames, with their times, tags and slices. A save sends the whole sheet with its frame data, and each tag becomes an animation, by the tag's name, of every object that shows the picture and still keeps the frame data it went out with. An object given other animations meanwhile keeps them. While the frames stay as many and the same size, the sheet keeps its layout, so that object's frames still line up; adding, removing or resizing frames lays the sheet out again. Read the tool's answer: it names the animations that came in and any object left as it was, or needing new frame data because the frames moved.
 - Tags play `forward`, `reverse`, `pingpong` or `pingpong_reverse`. `repeat` counts plays and 0 plays for ever; a ping-pong play is one way through, so 2 plays there and back.
 - An indexed picture keeps its exact palette: draw only with its colours, or ask the artist to change it to RGB in Aseprite.
 - A sheet whose frames can't all be one size opens as one picture, and its save keeps the game's animations as they were.

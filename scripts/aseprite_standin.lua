@@ -528,14 +528,20 @@ function app.command.ExportSpriteSheet(p)
   local recorded = {}
   for key, value in pairs(p) do recorded[key] = value end
   report.exports[#report.exports + 1] = recorded
-  assert(p.ui == false and p.type == SpriteSheetType.ROWS and p.dataFormat == SpriteSheetDataFormat.JSON_ARRAY)
+  -- By rows, `columns` to a row; or by columns, `rows` to a column.
+  local by_rows = p.type == SpriteSheetType.ROWS
+  assert(p.ui == false and (by_rows or p.type == SpriteSheetType.COLUMNS)
+    and p.dataFormat == SpriteSheetDataFormat.JSON_ARRAY)
   local n, w, h = #s.frames, s.width, s.height
-  local columns = p.columns
-  local rows = math.ceil(n / columns)
+  local across = by_rows and p.columns or p.rows
+  assert(math.type(across) == "integer" and across >= 1)
+  local columns, rows = across, math.ceil(n / across)
+  if not by_rows then columns, rows = rows, across end
   local sheet = new_image(columns * w, rows * h, s.colorMode, s.colorMode == ColorMode.INDEXED and s.transparentColor or 0)
   local frames = list()
   for i = 1, n do
     local x, y = ((i - 1) % columns) * w, ((i - 1) // columns) * h
+    if not by_rows then x, y = ((i - 1) // rows) * w, ((i - 1) % rows) * h end
     sheet:drawImage(render(s, i), Point(x, y), 255, BlendMode.SRC)
     frames[i] = { filename = "sprite " .. (i - 1) .. ".aseprite", frame = { x = x, y = y, w = w, h = h },
                   rotated = false, trimmed = false, spriteSourceSize = { x = 0, y = 0, w = w, h = h },

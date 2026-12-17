@@ -27,29 +27,43 @@ local function still_ours(item, kept, note)
 end
 
 -- The picture Studio sent: its frames cut from the sheet when it came
--- with frame data Aseprite can keep, otherwise one canvas.
+-- with frame data Aseprite can keep, otherwise one canvas. Returns the
+-- sprite, the slices kept aside, why it opens as one picture (or nil)
+-- and how the sheet lays out its frames (S.read).
 local function fresh(item)
   local source = J.join(J.folder, item.file)
   local width, height = J.dimensions(source)
   local sprite = app.open(source)
   J.check(sprite and #sprite.frames == 1, "Aseprite could not open the PNG as a single canvas.")
-  if not item.sheet then return sprite, {}, nil end
+  if not item.sheet then return sprite, {}, nil, nil end
   local sheet, why = S.read(J.join(J.folder, item.sheet), width, height)
-  if not sheet then return sprite, {}, why end
+  if not sheet then return sprite, {}, why, nil end
   local built, aside = S.build(sprite, sheet)
   sprite:close()
-  return built, aside, nil
+  return built, aside, nil, sheet.layout
+end
+
+-- How the sheet Studio sent lays out its frames, for a layered file
+-- opened again: nil when it came without frame data or its data can't
+-- be read.
+local function sent_layout(item)
+  if not item.sheet then return nil end
+  local ok, width, height = pcall(J.dimensions, J.join(J.folder, item.file))
+  if not ok then return nil end
+  local sheet = S.read(J.join(J.folder, item.sheet), width, height)
+  return sheet and sheet.layout
 end
 
 local function open_picture(work, game, item)
   local base = J.join(work, item.asset)
   local kept, note = base .. ".aseprite", base .. ".studio.json"
-  local sprite, aside, flat
+  local sprite, aside, flat, layout
   if still_ours(item, kept, note) then
     sprite = app.open(kept)
     J.check(sprite, "Aseprite could not open the saved layered file. Check it before retrying.")
+    layout = sent_layout(item)
   else
-    sprite, aside, flat = fresh(item)
+    sprite, aside, flat, layout = fresh(item)
     local staged = J.stage("saving-note.json", { content = item.content })
     if app.fs.isFile(kept) then
       local previous = base .. "-previous-" .. J.id .. ".aseprite"
@@ -69,7 +83,7 @@ local function open_picture(work, game, item)
     sprite = sprite, kept = kept, asset = item.asset, name = item.name, game = game,
     back = J.join(J.folder, item.back), most_side = item.most_side,
     data = J.join(J.folder, "back/" .. item.asset .. ".json"),
-    with_data = item.sheet ~= nil and not flat, aside = aside or {},
+    with_data = item.sheet ~= nil and not flat, aside = aside or {}, layout = layout,
   }
 end
 

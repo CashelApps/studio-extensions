@@ -299,6 +299,110 @@ class AsepriteBridge(unittest.TestCase):
                         "keeps of this picture. Use fewer or smaller frames."))
                     self.assertEqual(list((folder / "back").iterdir()), [])
 
+    def laid_sheet(self, rects, size):
+        """Four frames of 4 by 4 at `rects` in a picture of `size`, frame i filled with its own colour."""
+        colours = [INK, LEAF, SKY, INK]
+        width, height = size
+        pixels = [CLEAR] * (width * height)
+        for (fx, fy, _, _), colour in zip(rects, colours):
+            for y in range(4):
+                for x in range(4):
+                    pixels[(fy + y) * width + fx + x] = colour
+        return png(width, height, pixels), compact(rects, size, durations=[100] * len(rects),
+                                                   tags=[{"name": "spin", "from": 0, "to": 3}])
+
+    def saved_rects(self, folder):
+        data = json.loads((folder / "back" / "hero.json").read_text(encoding="utf-8"))
+        return [(f["frame"]["x"], f["frame"]["y"], f["frame"]["w"], f["frame"]["h"]) for f in data["frames"]]
+
+    def test_a_save_keeps_the_sheet_laid_out_as_it_came(self):
+        # Other objects in the game may keep their own frame data for the
+        # picture, pointing at where its frames are: a save keeps them
+        # there while the frames are as many and the same size.
+        strip = [(0, 0, 4, 4), (4, 0, 4, 4), (8, 0, 4, 4), (12, 0, 4, 4)]
+        column = [(0, 0, 4, 4), (0, 4, 4, 4), (0, 8, 4, 4), (0, 12, 4, 4)]
+        by_columns = [(0, 0, 4, 4), (0, 4, 4, 4), (4, 0, 4, 4), (4, 4, 4, 4)]
+        cases = {
+            "a strip": (strip, (16, 4), ("ROWS", 4, 0)),
+            "a column": (column, (4, 16), ("ROWS", 1, 0)),
+            "a grid by columns": (by_columns, (8, 8), ("COLUMNS", 0, 2)),
+            "a strip with room to its right": (strip, (20, 6), ("ROWS", 4, 0)),
+        }
+        types = {3: "ROWS", 4: "COLUMNS"}
+        for case, (rects, size, laid) in cases.items():
+            with self.subTest(case):
+                shutil.rmtree(self.root / "jobs", ignore_errors=True)
+                for kept in self.work.iterdir():
+                    kept.unlink()
+                picture, sheet = self.laid_sheet(rects, size)
+                folder = self.job(EDIT, "edit_in_aseprite", "open", picture, sheet=sheet)
+                report = self.run_script("edit.lua", folder, [{"act": "paint", "frame": 3, "x": 0, "y": 0,
+                                                               "value": LEAF}, {"act": "save"}])
+                self.assertTrue(report["ran"], report.get("error"))
+                self.assertEqual(report["alerts"], [])
+                export = report["exports"][-1]
+                self.assertEqual((types[export["type"]], export["columns"], export["rows"]), laid)
+                self.assertEqual(self.saved_rects(folder), rects)
+                width, height, pixels = unpng(folder / "back" / "hero.png")
+                x, y, _, _ = rects[2]
+                self.assertEqual(pixels[y * width + x], LEAF)
+                self.assertEqual(pixels[y * width + x + 1], SKY)
+
+    def test_a_save_lays_the_sheet_out_again_when_its_frames_change(self):
+        strip = [(0, 0, 4, 4), (4, 0, 4, 4), (8, 0, 4, 4), (12, 0, 4, 4)]
+        picture, sheet = self.laid_sheet(strip, (16, 4))
+        # A frame more: five, as near square as fits.
+        folder = self.job(EDIT, "edit_in_aseprite", "open", picture, sheet=sheet)
+        self.run_script("edit.lua", folder, [{"act": "frames", "count": 1}, {"act": "save"}])
+        self.assertEqual(unpng(folder / "back" / "hero.png")[:2], (12, 8))
+        self.assertEqual(self.saved_rects(folder)[:4], [(0, 0, 4, 4), (4, 0, 4, 4), (8, 0, 4, 4), (0, 4, 4, 4)])
+        # A layout that no longer fits the most the game keeps.
+        shutil.rmtree(self.root / "jobs", ignore_errors=True)
+        for kept in self.work.iterdir():
+            kept.unlink()
+        folder = self.job(EDIT, "edit_in_aseprite", "open", picture, sheet=sheet, most_side=8)
+        report = self.run_script("edit.lua", folder, [{"act": "save"}])
+        self.assertEqual(report["alerts"], [])
+        self.assertEqual(report["exports"][-1]["columns"], 2)
+        self.assertEqual(unpng(folder / "back" / "hero.png")[:2], (8, 8))
+        # Trimmed frames, which a save sends whole.
+        shutil.rmtree(self.root / "jobs", ignore_errors=True)
+        for kept in self.work.iterdir():
+            kept.unlink()
+        width, height, pixels = frames_sheet(2, 1, 2, 2, [INK, LEAF])
+        trimmed = compact([(0, 0, 2, 2), (2, 0, 2, 2)], (width, height))
+        for frame in trimmed["frames"]:
+            frame["spriteSourceSize"] = {"x": 1, "y": 1, "w": 2, "h": 2}
+            frame["sourceSize"] = {"w": 4, "h": 4}
+        folder = self.job(EDIT, "edit_in_aseprite", "open", png(width, height, pixels), sheet=trimmed)
+        self.run_script("edit.lua", folder, [{"act": "save"}])
+        self.assertEqual(self.saved_rects(folder), [(0, 0, 4, 4), (4, 0, 4, 4)])
+
+    def test_the_layered_file_opened_again_keeps_the_sheet_laid_out_as_it_came(self):
+        strip = [(0, 0, 4, 4), (4, 0, 4, 4), (8, 0, 4, 4), (12, 0, 4, 4)]
+        picture, sheet = self.laid_sheet(strip, (16, 4))
+        folder = self.job(EDIT, "edit_in_aseprite", "open", picture, sheet=sheet)
+        self.run_script("edit.lua", folder, [{"act": "save"}])
+        shutil.rmtree(self.root / "jobs", ignore_errors=True)
+        folder = self.job(EDIT, "edit_in_aseprite", "open", picture, sheet=sheet)
+        report = self.run_script("edit.lua", folder, [{"act": "paint", "frame": 2, "x": 1, "y": 1, "value": SKY},
+                                                      {"act": "save"}])
+        sprite = [s for s in report["sprites"] if not s.get("closed")][0]
+        self.assertEqual(sprite["filename"], str(self.work / "hero.aseprite"))
+        self.assertFalse(list(self.work.glob("hero-previous-*")), "the layered file was opened again")
+        self.assertEqual(report["exports"][-1]["columns"], 4)
+        self.assertEqual(self.saved_rects(folder), strip)
+
+    def test_drawing_in_the_background_keeps_the_sheet_laid_out_as_it_came(self):
+        strip = [(0, 0, 4, 4), (4, 0, 4, 4), (8, 0, 4, 4), (12, 0, 4, 4)]
+        picture, sheet = self.laid_sheet(strip, (16, 4))
+        drawing = {"asset": "hero", "palette": {"s": "#41a6f6"}, "frames": [{"frame": 2, "rows": ["s"]}]}
+        folder = self.job(DRAW, "draw_in_aseprite", "job", picture, arguments=drawing, sheet=sheet)
+        report = self.run_script("draw.lua", folder)
+        self.assertTrue(report["ran"], report.get("error"))
+        self.assertEqual(unpng(folder / "back" / "hero.png")[:2], (16, 4))
+        self.assertEqual(self.saved_rects(folder), strip)
+
     def test_a_save_too_large_for_the_game_says_why_it_wasn_t_sent(self):
         folder = self.job(EDIT, "edit_in_aseprite", "open", png(4, 4, [INK] * 16), most_side=8)
         report = self.run_script("edit.lua", folder, [{"act": "frames", "count": 4}, {"act": "save"}])
