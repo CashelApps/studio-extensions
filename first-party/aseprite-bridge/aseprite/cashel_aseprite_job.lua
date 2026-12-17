@@ -38,7 +38,10 @@ function M.start()
   return M
 end
 
+-- Up to `limit` bytes of the plain file at `path`, or nil. Anything else
+-- (a folder, a pipe that would never end, a device) is never opened.
 function M.read(path, limit)
+  if not app.fs.isFile(path) then return nil end
   local file = io.open(path, "rb")
   if not file then return nil end
   local text = file:read(limit)
@@ -86,13 +89,14 @@ function M.plain(value)
   return type(value) == "string" and #value <= 64 and value:match("^[%w_%-]+$")
 end
 
--- The job file, checked whole: this plugin, this tool, run this way, and
--- exactly one picture with its files where Studio puts them.
-function M.load(tool, way)
-  local text = M.read(M.join(M.folder, "job.json"), M.MOST_JOB_BYTES + 1)
+-- The job file in `folder`, Studio's job `id`, checked whole: this
+-- plugin, this tool, run this way, and exactly one picture with its files
+-- where Studio puts them.
+function M.load_at(folder, id, tool, way)
+  local text = M.read(M.join(folder, "job.json"), M.MOST_JOB_BYTES + 1)
   M.check(text and #text <= M.MOST_JOB_BYTES)
   local job = json.decode(text)
-  M.check(type(job) == "table" and job.layout == 1 and job.job == M.id
+  M.check(type(job) == "table" and job.layout == 1 and job.job == id
     and job.plugin == M.plugin and job.tool == tool and job.way == way
     and M.plain(job.game) and type(job.arguments) == "table" and type(job.objects) == "table")
   M.check(#job.objects == 1, "Choose exactly one picture and start this tool again.")
@@ -104,9 +108,40 @@ function M.load(tool, way)
   M.check(item.link == job.game .. "/" .. item.asset and type(item.name) == "string"
     and item.file == "out/" .. item.asset .. ".png" and item.back == "back/" .. item.asset .. ".png"
     and (item.content == nil or type(item.content) == "string")
-    and (item.sheet == nil or item.sheet == "out/" .. item.asset .. ".json"))
-  M.check(app.fs.isFile(M.join(M.folder, item.file)), "Studio's PNG is missing. Start the tool again.")
+    and (item.sheet == nil or item.sheet == "out/" .. item.asset .. ".json")
+    and (item.most_side == nil or M.whole(item.most_side, 1, 65535)))
+  M.check(app.fs.isFile(M.join(folder, item.file)), "Studio's PNG is missing. Start the tool again.")
   return job
+end
+
+-- This script's own job file ([`M.load_at`]).
+function M.load(tool, way)
+  return M.load_at(M.folder, M.id, tool, way)
+end
+
+-- `value` as a whole number from `least` to `most`, or nil. JSON numbers
+-- may arrive as floats.
+function M.whole(value, least, most)
+  if type(value) ~= "number" or value ~= value or value % 1 ~= 0
+     or value < least or value > most then
+    return nil
+  end
+  return math.tointeger(value)
+end
+
+-- The PNG at `path` as frame data names it in `meta.picture`, so Studio
+-- reads a picture and its frame data only as one save's pair: its size in
+-- bytes, and its last 32 bytes as lowercase hex.
+function M.picture_named(path)
+  M.check(app.fs.isFile(path), "Aseprite could not finish saving the PNG.")
+  local file = io.open(path, "rb")
+  M.check(file, "Aseprite could not read back the PNG it saved.")
+  local size = file:seek("end")
+  file:seek("set", math.max(0, size - 32))
+  local tail = file:read(32) or ""
+  file:close()
+  local ends = tail:gsub(".", function(c) return string.format("%02x", c:byte()) end)
+  return { bytes = math.tointeger(size), ends = ends }
 end
 
 -- The work folder Studio keeps for this plugin and game.

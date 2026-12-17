@@ -4,15 +4,21 @@
 -- as one step they can undo, and comes to the game when they save there
 -- (or at once with `save`). Otherwise it is drawn here, hidden, and
 -- comes straight back to the same asset.
-local J = require "job"
-local S = require "sheet"
-local D = require "drawing"
+-- Aseprite keeps one Lua state for every script it runs, so each run
+-- loads its own copy of these, never one another script left behind.
+for _, name in ipairs({ "cashel_aseprite_job", "cashel_aseprite_sheet", "cashel_aseprite_drawing" }) do
+  package.loaded[name] = nil
+end
+local J = require "cashel_aseprite_job"
+local S = require "cashel_aseprite_sheet"
+local D = require "cashel_aseprite_drawing"
 
 J.start()
 
--- How long an open window's last sign of life counts, and how long to
--- wait for it to answer, in seconds.
-local FRESH, WAIT, GRACE = 3, 4, 3
+-- How long an open window's last sign of life counts; how long it has to
+-- take a drawing, about two ticks of its half-second timer; and how long
+-- it then has to draw it and answer. In seconds.
+local FRESH, CLAIM, GRACE = 3, 1.2, 3
 
 local function beat(work, asset)
   local text = J.read(J.join(work, asset .. ".open.json"), 4097)
@@ -23,33 +29,34 @@ local function beat(work, asset)
   return age >= 0 and age <= FRESH
 end
 
--- Waits up to `seconds` for `path` to appear. A hidden job has no timers,
--- so it checks the clock.
-local function wait_for(path, seconds)
-  local start, clock = os.time(), os.clock()
-  while not app.fs.isFile(path) do
-    if os.time() - start > seconds or os.clock() - clock > seconds then return false end
+-- Waits up to `seconds` until `done()` is true. A hidden job has no
+-- timers and Aseprite's scripts no sleep, so it reads the clock: kept
+-- short, as the window takes a drawing on its next tick.
+local function wait_until(done, seconds)
+  local clock, start = os.clock(), os.time()
+  while not done() do
+    if os.clock() - clock > seconds or os.time() - start > seconds + 1 then return done() end
   end
   return true
 end
 
 -- Hands the drawing to the open window and returns what it said, or nil
 -- when no window took it.
-local function to_window(job, item, work)
-  local request = J.stage("drawing.json", {
-    job = J.id, asset = item.asset, arguments = job.arguments,
-    save = job.arguments.save == true,
-  })
+local function to_window(item, work)
+  -- Only which job it is: the window reads the drawing from this job's
+  -- own file, so it draws only what Studio asked for.
+  local request = J.stage("drawing.json", { job = J.id, asset = item.asset })
   local inbox = J.join(work, item.asset .. ".draw-" .. J.id .. ".json")
   local answer = J.join(work, item.asset .. ".drawn-" .. J.id .. ".json")
   J.publish(request, inbox, J.join(J.folder, "previous-drawing.json"))
-  if not wait_for(answer, WAIT) then
+  local function taken() return not app.fs.isFile(inbox) or app.fs.isFile(answer) end
+  if not wait_until(taken, CLAIM) then
     -- Take it back unless the window has taken it; whichever rename
     -- wins, the drawing is drawn once.
     if os.rename(inbox, request) then return nil end
-    J.check(wait_for(answer, GRACE),
-      "Your open Aseprite window took the drawing but hasn't answered. Look there before trying again.")
   end
+  J.check(wait_until(function() return app.fs.isFile(answer) end, GRACE),
+    "Your open Aseprite window took the drawing but hasn't answered. Look there before trying again.")
   local text = J.read(answer, 65537)
   pcall(os.remove, answer)
   local ok, said = pcall(json.decode, text or "")
@@ -76,7 +83,7 @@ local function hidden(job, item, drawing)
   S.export(sprite, {
     asset = item.asset, back = J.join(J.folder, item.back),
     data = J.join(J.folder, "back/" .. item.asset .. ".json"),
-    with_data = with_data, aside = aside,
+    with_data = with_data, aside = aside, most_side = item.most_side,
   })
   sprite:close()
 end
@@ -93,7 +100,7 @@ local ok = pcall(function()
   local work = job.work and J.normalized(job.work) == J.root .. "/work/" .. J.plugin .. "/" .. job.game
     and app.fs.isDirectory(job.work) and job.work
   if work and beat(work, item.asset) then
-    says = to_window(job, item, work)
+    says = to_window(item, work)
   end
   if not says then
     hidden(job, item, drawing)

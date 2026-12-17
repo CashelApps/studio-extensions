@@ -8,6 +8,7 @@ the tests are skipped and say so.
 """
 import json
 import os
+import re
 import shutil
 import struct
 import subprocess
@@ -64,6 +65,12 @@ def unpng(path):
     return width, height, json.loads(data[37:])["pixels"]
 
 
+def named(path):
+    """A saved picture as its frame data names it: its bytes and last 32 bytes."""
+    raw = Path(path).read_bytes()
+    return {"bytes": len(raw), "ends": raw[-32:].hex()}
+
+
 def frames_sheet(columns, rows, w, h, colours):
     """A sheet of columns by rows frames of w by h, frame i filled with colours[i]."""
     width, height = columns * w, rows * h
@@ -101,7 +108,7 @@ class AsepriteBridge(unittest.TestCase):
     def tearDown(self):
         self.scratch.cleanup()
 
-    def job(self, job_id, tool, way, picture, arguments=None, sheet=None, content="c1"):
+    def job(self, job_id, tool, way, picture, arguments=None, sheet=None, content="c1", most_side=None):
         folder = self.root / "jobs" / job_id
         (folder / "out").mkdir(parents=True)
         (folder / "back").mkdir()
@@ -111,6 +118,8 @@ class AsepriteBridge(unittest.TestCase):
         if sheet is not None:
             (folder / "out" / "hero.json").write_text(json.dumps(sheet), encoding="utf-8")
             item["sheet"] = "out/hero.json"
+        if most_side is not None:
+            item["most_side"] = most_side
         (folder / "job.json").write_text(json.dumps({
             "layout": 1, "job": job_id, "plugin": PLUGIN_ID, "tool": tool, "game": GAME,
             "app": {"name": "Aseprite", "version": "1.3.14"}, "way": way,
@@ -181,6 +190,7 @@ class AsepriteBridge(unittest.TestCase):
                          [("walk", 0, 1, "forward", "2"), ("idle", 2, 3, "pingpong", None)])
         self.assertEqual([s["name"] for s in data["meta"]["slices"]], ["hit", "moving"])
         self.assertEqual(len(data["meta"]["slices"][1]["keys"]), 2)
+        self.assertEqual(data["meta"]["picture"], named(folder / "back" / "hero.png"))
         second = data["frames"][1]["frame"]
         self.assertEqual(pixels[second["y"] * width + second["x"]], SKY)
         self.assertEqual(pixels[second["y"] * width + second["x"] + 1], LEAF)
@@ -251,6 +261,53 @@ class AsepriteBridge(unittest.TestCase):
         self.assertEqual(data["meta"]["frameTags"][0]["direction"], "pingpong_reverse")
         self.assertEqual(data["meta"]["frameTags"][0]["repeat"], "3")
 
+    def test_a_repeat_written_with_a_point_counts_when_it_is_whole(self):
+        picture, sheet = self.walking_sheet()
+        sheet["meta"]["frameTags"] = [
+            {"name": "a", "from": 0, "to": 1, "repeat": "3.0"},
+            {"name": "b", "from": 0, "to": 1, "repeat": 4.0},
+            {"name": "c", "from": 0, "to": 1, "repeat": "2.5"},
+            {"name": "d", "from": 0, "to": 1, "repeat": "-1"},
+        ]
+        folder = self.job(EDIT, "edit_in_aseprite", "open", picture, sheet=sheet)
+        report = self.run_script("edit.lua", folder)
+        sprite = [s for s in report["sprites"] if not s.get("closed")][0]
+        self.assertEqual({t["name"]: t["repeat"] for t in sprite["tags"]}, {"a": 3, "b": 4, "c": 0, "d": 0})
+
+    def test_a_sheet_is_laid_out_within_the_most_the_game_keeps(self):
+        def frames(count):
+            return {"palette": {"k": "#1a1c2c"}, "frames": [{"frame": count, "rows": ["k"]}]}
+        cases = {
+            "four frames in two columns": (8, 4, (8, 8)),
+            "five frames that don't fit": (8, 5, None),
+            "five frames with the game's most": (None, 5, (12, 8)),
+        }
+        for case, (most, count, size) in cases.items():
+            with self.subTest(case):
+                shutil.rmtree(self.root / "jobs", ignore_errors=True)
+                folder = self.job(DRAW, "draw_in_aseprite", "job", png(4, 4, [SKY] * 16),
+                                  arguments=frames(count), most_side=most)
+                report = self.run_script("draw.lua", folder)
+                if size:
+                    self.assertTrue(report["ran"], report.get("error"))
+                    self.assertEqual(report["exports"][-1]["columns"], size[0] // 4)
+                    self.assertEqual(unpng(folder / "back" / "hero.png")[:2], size)
+                else:
+                    self.assertFalse(report["ran"])
+                    self.assertEqual(self.said(folder)["problem"], (
+                        "Its 5 frames of 4 by 4 pixels don't fit in one sheet of 8 by 8, the most the game "
+                        "keeps of this picture. Use fewer or smaller frames."))
+                    self.assertEqual(list((folder / "back").iterdir()), [])
+
+    def test_a_save_too_large_for_the_game_says_why_it_wasn_t_sent(self):
+        folder = self.job(EDIT, "edit_in_aseprite", "open", png(4, 4, [INK] * 16), most_side=8)
+        report = self.run_script("edit.lua", folder, [{"act": "frames", "count": 4}, {"act": "save"}])
+        self.assertEqual(report["alerts"], [
+            "Your Aseprite file is saved, but Studio didn't receive it. Its 5 frames of 4 by 4 pixels don't fit "
+            "in one sheet of 8 by 8, the most the game keeps of this picture. Use fewer or smaller frames."])
+        self.assertEqual(list((folder / "back").iterdir()), [])
+        self.assertFalse(list(folder.glob("saving-*")))
+
     def test_the_job_must_name_its_frame_data_where_the_studio_puts_it(self):
         picture, sheet = self.walking_sheet()
         folder = self.job(EDIT, "edit_in_aseprite", "open", picture, sheet=sheet)
@@ -277,6 +334,34 @@ class AsepriteBridge(unittest.TestCase):
         self.assertEqual(data["meta"]["slices"][0]["keys"][0]["pivot"], {"x": 6, "y": 9})
         self.assertEqual(data["meta"]["frameTags"][0]["repeat"], "2")
         self.assertEqual(unpng(folder / "back" / "hero.png")[:2], (24, 24))
+        self.assertEqual(data["meta"]["picture"], named(folder / "back" / "hero.png"))
+
+    def test_scaling_stops_before_a_picture_larger_than_the_game_keeps(self):
+        picture, sheet = self.walking_sheet()
+        cases = {
+            "past its most size": (16, 3, "Hero would be 24 by 24 pixels, larger than the 16 pixels a side"),
+            "at its most size": (16, 2, None),
+            "past the game's most": (None, 8, None),
+        }
+        for case, (most, times, words) in cases.items():
+            with self.subTest(case):
+                shutil.rmtree(self.root / "jobs", ignore_errors=True)
+                folder = self.job(SCALE, "scale_pixel_art", "job", picture, arguments={"times": times},
+                                  sheet=sheet, most_side=most)
+                report = self.run_script("scale.lua", folder)
+                if words:
+                    self.assertFalse(report["ran"])
+                    self.assertIn(words, self.said(folder)["problem"])
+                    self.assertEqual(report["sizes"], [])
+                    self.assertEqual(list((folder / "back").iterdir()), [])
+                else:
+                    self.assertTrue(report["ran"], report.get("error"))
+        # Without a most size in the job, the most the game keeps: 2,048.
+        shutil.rmtree(self.root / "jobs", ignore_errors=True)
+        folder = self.job(SCALE, "scale_pixel_art", "job", png(1025, 1, [INK] * 1025))
+        report = self.run_script("scale.lua", folder)
+        self.assertFalse(report["ran"])
+        self.assertIn("2050 by 2 pixels, larger than the 2048 pixels a side", self.said(folder)["problem"])
 
     def test_scaling_a_plain_picture_sends_no_frame_data(self):
         folder = self.job(SCALE, "scale_pixel_art", "job", png(2, 1, [INK, LEAF]))
@@ -306,6 +391,7 @@ class AsepriteBridge(unittest.TestCase):
         self.assertEqual([f["duration"] for f in data["frames"]], [150, 300])
         self.assertEqual(data["meta"]["frameTags"], [{"name": "idle", "from": 0, "to": 1, "direction": "pingpong",
                                                      "repeat": "2", "color": "#000000ff"}])
+        self.assertEqual(data["meta"]["picture"], named(folder / "back" / "hero.png"))
 
         def frame(i):
             r = data["frames"][i]["frame"]
@@ -313,6 +399,18 @@ class AsepriteBridge(unittest.TestCase):
         self.assertEqual(frame(0), [SKY, SKY, SKY, SKY, INK, INK, SKY, LEAF, CLEAR])
         # The new frame starts empty; a space leaves a pixel as it is.
         self.assertEqual(frame(1), [CLEAR, CLEAR, CLEAR, CLEAR, LEAF, CLEAR, CLEAR, CLEAR, CLEAR])
+
+    def test_many_drawings_on_one_frame_make_one_image(self):
+        made = {}
+        for count in (1, 256):
+            shutil.rmtree(self.root / "jobs", ignore_errors=True)
+            folder = self.job(DRAW, "draw_in_aseprite", "job", png(16, 16, [SKY] * 256), arguments={
+                "palette": {"k": "#1a1c2c"}, "frames": [{"frame": 1, "x": i % 16, "rows": ["k"]} for i in range(count)]})
+            report = self.run_script("draw.lua", folder)
+            self.assertTrue(report["ran"], report.get("error"))
+            made[count] = (report["images"], report["pixels"])
+        self.assertEqual(made[256], made[1])
+        self.assertEqual(made[1], (1, 256))
 
     def test_drawing_on_a_sheet_keeps_its_frames_and_adds_to_them(self):
         picture, sheet = self.walking_sheet()
@@ -406,10 +504,10 @@ class AsepriteBridge(unittest.TestCase):
                 self.assertEqual(report["ran"], allowed, self.said(folder))
                 self.assertEqual((folder / "back" / "hero.png").is_file(), allowed)
 
-    def open_window(self, picture, sheet=None, until=None):
-        """Edit in Aseprite in its own process, idling until `until` appears."""
+    def open_window(self, picture, sheet=None, until=None, before=()):
+        """Edit in Aseprite in its own process, doing `before`, then idling until `until` appears."""
         folder = self.job(EDIT, "edit_in_aseprite", "open", picture, sheet=sheet)
-        actions = [{"act": "wait", "path": str(until), "seconds": 20}]
+        actions = list(before) + [{"act": "wait", "path": str(until), "seconds": 20}]
         args, env, report = self.command("edit.lua", folder, actions)
         window = subprocess.Popen(args, env=env, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
         beat = self.work / "hero.open.json"
@@ -487,6 +585,60 @@ class AsepriteBridge(unittest.TestCase):
         self.assertFalse(list(self.work.glob("hero.draw-*")))
         self.assertTrue((draw / "back" / "hero.png").is_file())
 
+    def test_the_window_draws_only_drawings_studio_started_for_its_picture(self):
+        gone, scale, other_game, pipe = ("a" * 24, "b" * 24, "c" * 24, "d" * 24)
+        picture = png(3, 3, [SKY] * 9)
+        # A note with no Studio job behind it, a note for a job that isn't
+        # a drawing, a drawing for another game, and a drawing's note that
+        # is a pipe, which would never finish reading.
+        self.job(scale, "scale_pixel_art", "job", picture, arguments={"times": 2})
+        other = self.job(other_game, "draw_in_aseprite", "job", picture, arguments=self.slime())
+        job = json.loads((other / "job.json").read_text(encoding="utf-8"))
+        job["game"], job["objects"][0]["link"] = "g2", "g2/hero"
+        (other / "job.json").write_text(json.dumps(job), encoding="utf-8")
+        self.job(pipe, "draw_in_aseprite", "job", picture, arguments=self.slime())
+        for rid in (gone, scale, other_game):
+            (self.work / f"hero.draw-{rid}.json").write_text(json.dumps({"job": rid, "asset": "hero"}))
+        os.mkfifo(self.work / f"hero.draw-{pipe}.json")
+        folder = self.job(EDIT, "edit_in_aseprite", "open", picture)
+        report = self.run_script("edit.lua", folder, [{"act": "tick", "seconds": 1}])
+        self.assertEqual(report["transactions"], [])
+        self.assertFalse(list(self.work.glob("hero.draw-*")))
+        self.assertFalse((self.work / f"hero.drawn-{gone}.json").exists())
+
+        def problem(rid):
+            return json.loads((self.work / f"hero.drawn-{rid}.json").read_text(encoding="utf-8"))["problem"]
+        for rid in (scale, other_game):
+            self.assertEqual(problem(rid), "The drawing wasn't one Studio started for this picture, so it wasn't drawn.")
+        self.assertEqual(problem(pipe), "The drawing's note isn't a plain file, so it wasn't read.")
+
+    def test_the_window_refuses_a_drawing_into_a_copy_saved_elsewhere(self):
+        answer = self.work / f"hero.drawn-{DRAW}.json"
+        copy = self.work.parent / "copy.aseprite"
+        edit, window, edit_report = self.open_window(png(3, 3, [SKY] * 9), until=answer,
+                                                     before=[{"act": "saveas", "path": str(copy)}])
+        draw = self.job(DRAW, "draw_in_aseprite", "job", png(3, 3, [SKY] * 9), arguments=self.slime(save=True))
+        report = self.run_script("draw.lua", draw)
+        window_report = self.close_window(window, edit_report)
+        self.assertFalse(report["ran"])
+        self.assertIn("was saved as a copy somewhere else, so the drawing wasn't drawn", self.said(draw)["problem"])
+        self.assertEqual(window_report["transactions"], [])
+        self.assertEqual(window_report["saved"][-1], str(copy))
+        self.assertEqual(list((edit / "back").iterdir()), [])
+
+    def test_a_drawing_to_save_waits_for_the_person_s_own_unsaved_changes(self):
+        answer = self.work / f"hero.drawn-{DRAW}.json"
+        edit, window, edit_report = self.open_window(png(3, 3, [SKY] * 9), until=answer, before=[
+            {"act": "paint", "x": 0, "y": 0, "value": INK}])
+        draw = self.job(DRAW, "draw_in_aseprite", "job", png(3, 3, [SKY] * 9), arguments=self.slime(save=True))
+        report = self.run_script("draw.lua", draw)
+        window_report = self.close_window(window, edit_report)
+        self.assertFalse(report["ran"])
+        self.assertIn("has changes that aren't saved, so the drawing wasn't drawn or saved",
+                      self.said(draw)["problem"])
+        self.assertEqual(window_report["transactions"], [])
+        self.assertEqual(list((edit / "back").iterdir()), [])
+
     def test_closing_the_picture_ends_the_window_s_sign_of_life(self):
         folder = self.job(EDIT, "edit_in_aseprite", "open", png(2, 2, [INK] * 4))
         (self.work / "hero.draw-notanid.json").write_text("{}")
@@ -521,8 +673,19 @@ class StandIn(unittest.TestCase):
         manifest = json.loads((PLUGIN / "cashel-plugin.json").read_text(encoding="utf-8"))
         scripts = {part["script"] for part in manifest["studio_parts"] if part.get("runs") == "bridge"}
         self.assertEqual(scripts, {"aseprite/edit.lua", "aseprite/scale.lua", "aseprite/draw.lua"})
-        for name in ("job.lua", "sheet.lua", "drawing.lua"):
-            self.assertTrue((SCRIPTS / name).is_file(), name)
+        # Named for this bridge, so they never meet another script's
+        # modules of the same name in Aseprite's one Lua state.
+        modules = {"cashel_aseprite_job", "cashel_aseprite_sheet", "cashel_aseprite_drawing"}
+        self.assertEqual({p.stem for p in SCRIPTS.glob("*.lua")} - {"edit", "scale", "draw"}, modules)
+        # Each script loads its own copy of every module it uses, never
+        # one an earlier script left loaded.
+        for script in ("edit.lua", "scale.lua", "draw.lua"):
+            text = (SCRIPTS / script).read_text(encoding="utf-8")
+            cleared = re.search(r'for _, name in ipairs\(\{([^}]*)\}\) do\s+package\.loaded\[name\] = nil', text)
+            self.assertTrue(cleared, script)
+            used = set(re.findall(r'require "([a-z_]+)"', text))
+            self.assertEqual(set(re.findall(r'"([a-z_]+)"', cleared.group(1))), used, script)
+            self.assertLess(cleared.start(), text.index("require"), script)
         self.assertTrue(STANDIN.is_file())
 
 

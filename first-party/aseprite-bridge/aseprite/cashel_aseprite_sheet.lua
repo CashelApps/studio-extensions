@@ -4,7 +4,7 @@
 -- back as `back/<asset>.json` before the picture, so its frames, tags and
 -- durations come in as the picture's animations. Every number read is
 -- checked before Aseprite is asked to make anything.
-local J = require "job"
+local J = require "cashel_aseprite_job"
 
 local S = {}
 
@@ -13,8 +13,10 @@ local S = {}
 S.MOST_BYTES = 1048576
 S.MOST_FRAMES = 1024
 S.MOST_PIXELS = 67108864
--- The widest and tallest sheet Studio takes.
-S.MOST_SIDE = 8192
+-- The widest and tallest sheet the game keeps as it is, when Studio's job
+-- doesn't say (its entry's `most_side` does: the most the game keeps of
+-- the picture, or the most size the person set for it).
+S.MOST_SIDE = 2048
 S.MOST_TAGS = 64
 S.MOST_REPEATS = 65535
 
@@ -25,15 +27,7 @@ local DIRECTIONS = {
   pingpong_reverse = "PING_PONG_REVERSE",
 }
 
--- `value` as a whole number from `least` to `most`, or nil. JSON numbers
--- may arrive as floats.
-function S.whole(value, least, most)
-  if type(value) ~= "number" or value ~= value or value % 1 ~= 0
-     or value < least or value > most then
-    return nil
-  end
-  return math.tointeger(value)
-end
+S.whole = J.whole
 
 local function rect(value, most)
   if type(value) ~= "table" then return nil end
@@ -43,10 +37,11 @@ local function rect(value, most)
   return { x = x, y = y, w = w, h = h }
 end
 
--- A tag's repeat count, as sheet data writes it (a string or a number);
--- 0, none or anything else plays for ever.
+-- A tag's repeat count, as sheet data writes it (a string or a number,
+-- such as "3", 3 or 3.0); 0, none or a count that isn't whole plays for
+-- ever, as the game plays it.
 function S.repeats(value)
-  if type(value) == "string" and value:match("^%s*%d+%s*$") then
+  if type(value) == "string" and value:match("^%s*%d+%.?%d*%s*$") then
     value = tonumber(value)
   end
   return S.whole(value, 0, S.MOST_REPEATS) or 0
@@ -192,15 +187,39 @@ function S.build(source, sheet)
   return sprite, aside
 end
 
+-- The most pixels on a side Studio keeps `entry`'s picture at.
+function S.most_side(entry)
+  return entry.most_side or S.MOST_SIDE
+end
+
 -- How many columns a sheet of `count` frames of `w` by `h` pixels needs to
--- stay within Studio's largest picture, or nil.
-function S.columns(count, w, h)
+-- stay within `most` pixels a side, or nil.
+function S.columns(count, w, h, most)
   local columns = math.ceil(math.sqrt(count))
-  if columns * w > S.MOST_SIDE then columns = S.MOST_SIDE // w end
+  if columns * w > most then columns = most // w end
   if columns < 1 then return nil end
   local rows = math.ceil(count / columns)
-  if rows * h > S.MOST_SIDE then return nil end
+  if rows * h > most then return nil end
   return math.tointeger(columns)
+end
+
+-- `text`, frame data as Aseprite writes it, with `picture` in its `meta`
+-- (J.picture_named), the rest of it byte for byte as Aseprite wrote it;
+-- or nil when it has no `meta` object to put it in.
+local function naming(text, picture)
+  local named = string.format('"picture": {"bytes": %d, "ends": "%s"}', picture.bytes, picture.ends)
+  -- The last `"meta": {`: its quotes can't be inside a string, where
+  -- Aseprite writes each one as \".
+  local at, open
+  local from = 1
+  while true do
+    local s, e = text:find('"meta"%s*:%s*{', from)
+    if not s then break end
+    at, open, from = s, e, e + 1
+  end
+  if not at then return nil end
+  local empty = text:find("^%s*}", open + 1)
+  return text:sub(1, open) .. named .. (empty and "" or ", ") .. text:sub(open + 1)
 end
 
 local function remove(path)
@@ -210,8 +229,11 @@ end
 -- Saves `sprite` as one sheet with its frame data: `entry.back` and
 -- `entry.data`, the data first, so Studio reads both as one change.
 local function export_sheet(sprite, entry)
-  local columns = S.columns(#sprite.frames, sprite.width, sprite.height)
-  J.check(columns, "Its frames don't fit in one 8,192-pixel sheet. Use fewer or smaller frames.")
+  local most = S.most_side(entry)
+  local columns = S.columns(#sprite.frames, sprite.width, sprite.height, most)
+  J.check(columns, string.format(
+    "Its %d frames of %d by %d pixels don't fit in one sheet of %d by %d, the most the game keeps of this picture. Use fewer or smaller frames.",
+    #sprite.frames, sprite.width, sprite.height, most, most))
   local png = J.join(J.folder, "saving-" .. entry.asset .. ".png")
   local data = J.join(J.folder, "saving-" .. entry.asset .. ".json")
   remove(png)
@@ -239,6 +261,9 @@ local function export_sheet(sprite, entry)
     and #written.frames == #sprite.frames and type(written.meta) == "table"
     and type(written.meta.size) == "table" and written.meta.size.w == width
     and written.meta.size.h == height, "Aseprite's frame data doesn't match its sheet.")
+  -- Named for the picture beside it, so Studio never reads it with a
+  -- picture from another save.
+  local picture = J.picture_named(png)
   if entry.aside and #entry.aside > 0 then
     local slices = type(written.meta.slices) == "table" and written.meta.slices or {}
     local named = {}
@@ -247,9 +272,18 @@ local function export_sheet(sprite, entry)
       if not named[s.name] then slices[#slices + 1] = s end
     end
     written.meta.slices = slices
-    remove(data)
-    data = J.stage("saving-" .. entry.asset .. ".json", written)
+    written.meta.picture = picture
+    text = json.encode(written)
+  else
+    text = naming(text, picture)
   end
+  local read, check = pcall(json.decode, text or "")
+  J.check(read and type(check) == "table" and type(check.meta) == "table"
+    and type(check.meta.picture) == "table" and check.meta.picture.bytes == picture.bytes
+    and check.meta.picture.ends == picture.ends, "Aseprite's frame data can't name its picture.")
+  J.check(#text <= S.MOST_BYTES, "Aseprite's frame data is larger than 1 MB.")
+  remove(data)
+  data = J.stage("saving-" .. entry.asset .. ".json", text)
   J.publish(data, entry.data, J.join(J.folder, "previous-" .. entry.asset .. ".json"))
   J.publish(png, entry.back, J.join(J.folder, "previous-" .. entry.asset .. ".png"))
 end

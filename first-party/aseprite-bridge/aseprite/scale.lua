@@ -1,8 +1,13 @@
 -- Batch resize. Validate the entire hand-off before changing any picture.
 -- A sheet's frame data is enlarged with it, so its animations still line
 -- up.
-local J = require "job"
-local S = require "sheet"
+-- Aseprite keeps one Lua state for every script it runs, so each run
+-- loads its own copy of these, never one another script left behind.
+for _, name in ipairs({ "cashel_aseprite_job", "cashel_aseprite_sheet" }) do
+  package.loaded[name] = nil
+end
+local J = require "cashel_aseprite_job"
+local S = require "cashel_aseprite_sheet"
 
 J.start()
 
@@ -34,9 +39,13 @@ local ok = pcall(function()
     local width, height = J.dimensions(path)
     local w, h = width * times, height * times
     -- Check before opening or allocating a larger canvas. A factor of
-    -- eight uses 64 times as many pixels, even for a sparse sprite sheet.
-    J.check(w <= 32767 and h <= 32767 and w * h <= 67108864,
-      "The enlarged PNG would be too large. Try a smaller factor or split the sheet.")
+    -- eight uses 64 times as many pixels, even for a sparse sprite sheet,
+    -- and the game would keep a larger picture smaller, its pixels and
+    -- frames no longer lined up.
+    local most = S.most_side(item)
+    J.check(w <= most and h <= most and w * h <= S.MOST_PIXELS, string.format(
+      "%s would be %d by %d pixels, larger than the %d pixels a side the game keeps of it. Choose a smaller times.",
+      (item.name:gsub("%c", " ")), w, h, most))
     -- Its frame data first, so nothing is resized when it can't be read.
     local data
     if item.sheet then
@@ -50,6 +59,8 @@ local ok = pcall(function()
     sprite:close()
     J.check(resized, J.problem or "Aseprite could not finish resizing the PNG.")
     if data then
+      -- Named for the picture just saved, so Studio reads them as a pair.
+      data.meta.picture = J.picture_named(J.join(J.folder, item.back))
       J.stage("back/" .. item.asset .. ".json", data)
       line = line .. " Its frames were enlarged with it."
     end

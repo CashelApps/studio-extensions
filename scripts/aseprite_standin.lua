@@ -17,7 +17,7 @@ local LIST = {}
 local function list(t) return setmetatable(t or {}, LIST) end
 
 local report = { alerts = list(), transactions = list(), exports = list(), sizes = list(), saved = list(),
-                 log = list() }
+                 log = list(), images = 0, pixels = 0 }
 
 json = {}
 local function encode(value, out)
@@ -205,7 +205,18 @@ function ImageMeta:drawImage(src, pos, opacity, blend)
 end
 
 local render
+-- Counts the images a script makes, and their pixels, so a test sees
+-- what a drawing holds at once.
+local function made(image)
+  report.images = report.images + 1
+  report.pixels = report.pixels + image.width * image.height
+  return image
+end
+local image_of
 function Image(a, b, c)
+  return made(image_of(a, b, c))
+end
+function image_of(a, b, c)
   if type(a) == "number" then return new_image(a, b, c) end
   if getmetatable(a) == ImageMeta then
     if b then
@@ -588,6 +599,11 @@ for _, action in ipairs(actions) do
     local s = app.sprite
     s:saveAs(s.filename)
     handlers.aftercommand({ name = "SaveFile" })
+  elseif action.act == "saveas" then
+    -- The person saves the document under another name with Save As.
+    local s = app.sprite
+    s:saveAs(action.path)
+    handlers.aftercommand({ name = "SaveFileAs" })
   elseif action.act == "paint" then
     local s = app.sprite
     local cel = s.layers[#s.layers].cels[math.tointeger(action.frame or 1)]

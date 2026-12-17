@@ -2,8 +2,8 @@
 -- for frames, and tags that name runs of frames as animations. Read and
 -- checked whole before a pixel changes, then drawn into a sprite as one
 -- step the person can undo.
-local J = require "job"
-local S = require "sheet"
+local J = require "cashel_aseprite_job"
+local S = require "cashel_aseprite_sheet"
 
 local D = {}
 
@@ -173,6 +173,9 @@ end
 
 -- Draws `drawing` into `sprite` on `layer`, adding frames as needed, then
 -- sets its durations and tags. Checks everything before changing any.
+-- Each frame drawn on gets one new image, however many drawings land on
+-- it, and only a drawing with rows makes one; as the frames hold no more
+-- pixels in all than a sheet may, neither do the images.
 function D.apply(sprite, drawing, layer)
   J.check(layer, "This picture has no unlocked layer to draw on.")
   local colour, clear = values(sprite, drawing.colours)
@@ -183,18 +186,30 @@ function D.apply(sprite, drawing, layer)
       string.format("Tag %s ends at frame %d, past the last frame, %d.", tag.name, tag.to, frames))
   end
   J.check(sprite.width * sprite.height * frames <= S.MOST_PIXELS,
-    "That many frames would hold more than 67 million pixels.")
+    string.format("%d frames of %d by %d pixels would hold more than 67 million pixels in all.",
+      frames, sprite.width, sprite.height))
+  local drawn, order = {}, {}
   for _, entry in ipairs(drawing.frames) do
     J.check(entry.x + entry.width <= sprite.width and entry.y + #entry.rows <= sprite.height,
       string.format("Frame %d's rows run past the %d by %d picture.", entry.frame,
         sprite.width, sprite.height))
+    if #entry.rows > 0 and not drawn[entry.frame] then
+      drawn[entry.frame] = true
+      order[#order + 1] = entry.frame
+    end
   end
   while #sprite.frames < frames do sprite:newEmptyFrame(#sprite.frames + 1) end
-  for _, entry in ipairs(drawing.frames) do
-    local cel = layer:cel(entry.frame)
+  -- One image for each frame drawn on, holding what its cel showed.
+  local images = {}
+  for _, frame in ipairs(order) do
+    local cel = layer:cel(frame)
     local image = Image(sprite.spec)
     image:clear()
     if cel then image:drawImage(cel.image, cel.position, 255, BlendMode.SRC) end
+    images[frame] = image
+  end
+  for _, entry in ipairs(drawing.frames) do
+    local image = images[entry.frame]
     for r, row in ipairs(entry.rows) do
       for c = 1, #row do
         local key = row:sub(c, c)
@@ -203,13 +218,16 @@ function D.apply(sprite, drawing, layer)
         end
       end
     end
+    if entry.ms then sprite.frames[entry.frame].duration = entry.ms / 1000 end
+  end
+  for _, frame in ipairs(order) do
+    local cel = layer:cel(frame)
     if cel then
-      cel.image = image
+      cel.image = images[frame]
       cel.position = Point(0, 0)
     else
-      sprite:newCel(layer, entry.frame, image, Point(0, 0))
+      sprite:newCel(layer, frame, images[frame], Point(0, 0))
     end
-    if entry.ms then sprite.frames[entry.frame].duration = entry.ms / 1000 end
   end
   for _, tag in ipairs(drawing.tags) do S.tag(sprite, tag) end
 end
