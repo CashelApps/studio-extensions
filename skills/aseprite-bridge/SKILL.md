@@ -19,18 +19,18 @@ Find the exact PNG asset ID in the game's assets. A button on an asset already s
 
 ## Animations
 
-- A picture cut into frames opens in Aseprite as its frames, with their times, tags and slices. A save sends the whole sheet with its frame data, and each tag becomes an animation of every object that shows the picture, by the tag's name. Read the tool's answer: it names the animations that came in.
+- A picture cut into frames opens in Aseprite as its frames, with their times, tags and slices. A save sends the whole sheet with its frame data, and each tag becomes an animation, by the tag's name, of every object that shows the picture and still keeps the frame data it went out with. An object given other animations meanwhile keeps them. Read the tool's answer: it names the animations that came in and any object left as it was.
 - Tags play `forward`, `reverse`, `pingpong` or `pingpong_reverse`. `repeat` counts plays and 0 plays for ever; a ping-pong play is one way through, so 2 plays there and back.
 - An indexed picture keeps its exact palette: draw only with its colours, or ask the artist to change it to RGB in Aseprite.
 - A sheet whose frames can't all be one size opens as one picture, and its save keeps the game's animations as they were.
 
 ## Drawing in the open window
 
-When the artist has the picture open with Edit in Aseprite, `draw_in_aseprite` draws in their window on the layer they chose, as one step they can undo, and it reaches the game when they save. Say so. Use `"save": true` only after the artist agrees, since it saves their open file. With no window open, it draws in the background and the result comes straight back to the game.
+When the artist has the picture open with Edit in Aseprite, `draw_in_aseprite` draws in their window on the layer they chose, as one step they can undo, and it reaches the game when they save. Say so. Use `"save": true` only after the artist agrees, since it saves their open file; it is refused while their picture has changes they haven't saved. A window whose picture was saved as a copy elsewhere refuses drawings: ask the artist to close it or open the picture again. With no window open, it draws in the background and the result comes straight back to the game.
 
 ## Check the result
 
-- Scale multiplies pixel count by the square of the factor. The output must fit 32,767 pixels on each side and 67,108,864 total. A sheet's frame data is enlarged with it. Report the measured size and check Studio's imported size. Verify margins, spacing, pivots and playback in the game.
+- Scale multiplies pixel count by the square of the factor. The output must fit the most the game keeps of the picture: 2,048 pixels a side, or its most size when that is smaller. A sheet of frames must fit the same. A sheet's frame data is enlarged with it. Report the measured size and check Studio's imported size. Verify margins, spacing, pivots and playback in the game.
 - **Save As** to another filename detaches that copy. Close Aseprite when finished.
 - An older window can overwrite newer Studio edits. If Studio or another window changed the picture, stop saving the linked document. Use **Save As** to a different filename, close the session and reopen the current picture from Studio. Reconcile edits from the separate copy.
 - Confirm Studio accepted the update before reporting success. Undo in Studio reverses an accepted change and leaves the layered document alone.
