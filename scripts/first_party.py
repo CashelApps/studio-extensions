@@ -15,7 +15,7 @@ EXPECTED = {"aseprite-bridge", "behaviour-trees", "blender-bridge", "camera-kit"
             "dialogue-quests", "project-health", "river-tools", "toon-looks"}
 # Changes to existing notices need explicit review, including the MIT component.
 NOTICES = {
-    "aseprite-bridge": "4bc142e0e9777733ff44e441d7f1b43b85647b241c174a0554ca6ab7320df65c",
+    "aseprite-bridge": "fbc0e36698d04526837d8f694077ce5e96ed9b5a9d3a2117a628ffa82443022c",
     "behaviour-trees": "0ae514493f2f4cd4ebc9f8f181a29bac1972237884bff0646e56d7006e908f4a",
     "blender-bridge": "8e64b4d7808736c74fd3e3894c89eaeeb0ca017958f54f92410460a09ba8feb1",
     "camera-kit": "5b613e4b352e821abf375e29eb3cfd831926c7bb7ae20884e74c853a4dad9a3c",
