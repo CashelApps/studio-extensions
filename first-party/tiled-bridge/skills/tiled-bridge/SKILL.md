@@ -26,3 +26,4 @@ Use one level per call. When an asset button supplies the level, omit the `asset
 - Tileset pictures must be PNG or JPEG files of their own, not saved inside the map or tileset. Studio refuses any other kind.
 - Studio refuses a map or tileset holding anything a current Tiled doesn't write, and says where. Ask the person to open the file in a current Tiled, detach any templates, save it again and bring it again.
 - A tileset can describe at most 65,536 tiles one by one, and a shape can have at most 1,024 points.
+- Names, classes and property names in a map or tileset can't hold `<` or `>`; a property's value and a text object's words can. If Studio refuses one, ask the person to rename it in Tiled and save again.

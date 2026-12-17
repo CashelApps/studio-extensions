@@ -6,7 +6,9 @@ Select **Edit in LDtk** on a level in Assets. LDtk opens the project with its pi
 - Save tileset pictures as PNG or JPEG files. Studio refuses any other kind.
 - Studio reads projects and level files as a current LDtk saves them. It refuses a file that holds anything else, such as a key only an older LDtk writes, and says where in the file it is. Open the project in a current LDtk, save it again and bring it again.
 - Name levels, worlds and layers with letters, digits and `_`, starting with a letter or `_`. LDtk names files after them, so Studio also refuses names that Windows keeps for devices, such as `CON`, `NUL` and `COM1`.
-- An IntGrid layer can have at most 1,024 values.
+- Every other name in the project (entities, fields, enums and their values, tilesets, IntGrid values and tags) is letters, digits and `_` too, as LDtk writes it.
+- Text you write in LDtk (the project's description, notes on entities, fields and layers, a field's text and the words before or after it, rule group names) can't hold `<` or `>`. LDtk shows that text as part of its own window, so Studio refuses a project whose text holds them and says where. `&` is fine.
+- An IntGrid layer can have at most 1,024 values, and a field's text pattern at most 256 characters.
 - Each level of the project becomes a group of tile maps, laid out where the project's world places it. An IntGrid layer becomes collision, one hidden tile map for each value.
 - An entity named or tagged `Start`, `Spawn`, `Player`, `PlayerStart`, `PlayerSpawn`, `SpawnPoint` or `StartPoint` (capitals, spaces and `_` don't matter) becomes a start point, as does one with a true Bool field of one of those names. A checkpoint or respawn entity is not a start point: name it something else, such as `Checkpoint`, and it comes in as a marker with its fields.
 - An entity named or tagged `Solid`, `Collision`, `Collider`, `Wall` or `Blocked` becomes a solid box.

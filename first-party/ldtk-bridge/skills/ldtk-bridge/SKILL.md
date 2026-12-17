@@ -25,5 +25,6 @@ Use one level per call. When an asset button supplies the level, omit the `asset
 - Keep pictures and separately saved levels inside the project's folder. Studio brings back at most 128 files and 64 MB.
 - Tileset pictures must be PNG or JPEG files. Studio refuses any other kind.
 - Studio refuses a project or level file holding anything a current LDtk doesn't write, and says where. Ask the person to open the project in a current LDtk, save it again and bring it again.
-- Names of levels, worlds and layers must be letters, digits and `_`, starting with a letter or `_`, and not a name Windows keeps for a device, such as `CON`, `NUL` or `COM1`.
-- An IntGrid layer can have at most 1,024 values.
+- Names of levels, worlds and layers must be letters, digits and `_`, starting with a letter or `_`, and not a name Windows keeps for a device, such as `CON`, `NUL` or `COM1`. Every other name (entities, fields, enums and their values, tilesets, IntGrid values, tags) is letters, digits and `_` too.
+- Text written in LDtk (the project's description, notes, a field's text and the words around it, rule group names) can't hold `<` or `>`, which LDtk would show as part of its own window. `&` is fine. If Studio refuses one, ask the person to take them out in LDtk and save again.
+- An IntGrid layer can have at most 1,024 values, and a field's text pattern at most 256 characters.
