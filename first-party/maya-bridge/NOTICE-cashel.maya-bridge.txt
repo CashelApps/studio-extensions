@@ -1,0 +1,16 @@
+Bridge for Maya (cashel.maya-bridge), made by Cashel.
+
+Autodesk Maya is a separate program, made by Autodesk, Inc. Autodesk and
+Maya are trademarks of Autodesk, Inc., named here only to say which
+program this plugin works with. This plugin is not made, endorsed or
+supported by Autodesk. It does not include Maya or any of its code, files
+or artwork: it starts the copy of Maya, or of mayapy, the person got and
+licensed themselves, as its own program, and hands it this plugin's own
+Python scripts, written from scratch by Cashel against Maya's public
+Python commands and its Python API 2.0. Each person who uses this plugin
+needs their own Maya licence.
+
+The bone names of Cashel's standard skeleton are the humanoid bone names
+of VRM 1.0, an open standard by the VRM Consortium. The scripts read and
+write GLB files as the Khronos Group's glTF 2.0 specification describes,
+with no code from another glTF reader or writer.
