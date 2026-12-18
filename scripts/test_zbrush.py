@@ -78,6 +78,7 @@ class Commands:
 
     def add_button(self, name, tip, callback):
         self.buttons[name] = callback
+        return True
 
     def message_ok(self, message):
         self.messages.append(message)
@@ -115,6 +116,40 @@ class SculptTests(unittest.TestCase):
     def open(self):
         with patch.dict(os.environ, CASHEL_BRIDGE_JOB=str(self.folder)):
             edit(self.sdk, bridge)
+
+    def test_failed_transfer_clears_the_filename_preset(self):
+        for failure in (None, RuntimeError("cancelled")):
+            with self.subTest(failure=failure):
+                self.sdk = Commands()
+                with patch.object(self.sdk, "press", side_effect=failure):
+                    with self.assertRaises((bridge.Problem, RuntimeError)):
+                        self.open()
+                self.assertEqual(self.sdk.get_next_filename(), "")
+                self.open()
+                with patch.object(self.sdk, "press", side_effect=failure):
+                    self.sdk.send("Send full sculpt")
+                self.assertEqual(self.sdk.get_next_filename(), "")
+                self.assertFalse(self.output.exists())
+
+    def test_incomplete_registration_cannot_save(self):
+        for fail_at in (1, 2):
+            self.sdk = Commands()
+            register = self.sdk.add_button
+
+            def install(name, tip, callback):
+                if len(self.sdk.buttons) + 1 == fail_at:
+                    return False
+                return register(name, tip, callback)
+
+            with self.subTest(fail_at=fail_at), patch.object(self.sdk, "add_button", install):
+                with self.assertRaisesRegex(bridge.Problem, "Close ZBrush"):
+                    self.open()
+                self.assertEqual(self.sdk.messages, [])
+                if fail_at == 2:
+                    self.sdk.send("Keep sculpt for bake")
+                    self.assertIn("Close ZBrush", self.sdk.messages[-1])
+                self.assertEqual(list(self.work.iterdir()), [])
+                self.assertFalse(self.output.exists())
 
     def test_sculpt_save_reopen_and_return(self):
         self.open()
