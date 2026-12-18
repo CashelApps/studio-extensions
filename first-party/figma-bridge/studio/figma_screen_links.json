@@ -1,0 +1,9 @@
+{
+  "type": "object",
+  "properties": {
+    "check": {
+      "type": "boolean",
+      "description": "Also say which screens were changed in the Studio and whose Figma file changed since (one small question to Figma for each file)."
+    }
+  }
+}

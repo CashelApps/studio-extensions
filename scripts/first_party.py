@@ -12,7 +12,7 @@ from releases import inspect_pack
 
 EXTENSIONS = {".json", ".txt", ".md", ".lua", ".luau", ".py", ".glsl"}
 EXPECTED = {"aseprite-bridge", "behaviour-trees", "blender-bridge", "camera-kit",
-            "dialogue-quests", "project-health", "river-tools", "toon-looks"}
+            "dialogue-quests", "figma-bridge", "project-health", "river-tools", "toon-looks"}
 # Changes to existing notices need explicit review, including the MIT component.
 NOTICES = {
     "aseprite-bridge": "4bc142e0e9777733ff44e441d7f1b43b85647b241c174a0554ca6ab7320df65c",
@@ -20,6 +20,7 @@ NOTICES = {
     "blender-bridge": "8e64b4d7808736c74fd3e3894c89eaeeb0ca017958f54f92410460a09ba8feb1",
     "camera-kit": "5b613e4b352e821abf375e29eb3cfd831926c7bb7ae20884e74c853a4dad9a3c",
     "dialogue-quests": "8417e0959722cbe1badb1e5d22372139ff3dbb6c6d4674a48307513ef38c41ff",
+    "figma-bridge": "c5ff3ef7f167751b7c377f89c7a7bb6be17ab91c5763b9a06b2ffc9d46f4532c",
 }
 
 
@@ -123,7 +124,7 @@ def compare_pack(slug, path, root=ROOT):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     actions = parser.add_mutually_exclusive_group()
-    actions.add_argument("--sync", action="store_true", help="refresh only the eight mirrored SKILL.md files")
+    actions.add_argument("--sync", action="store_true", help="refresh only the mirrored SKILL.md files")
     actions.add_argument("--compare", nargs=2, metavar=("SLUG", "PACKAGE"), help="compare a local build with its source")
     args = parser.parse_args()
     print(f"{check(sync=args.sync)} first-party plugins checked")

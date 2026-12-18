@@ -14,6 +14,8 @@ jobs:
           fetch-depth: 2
       - run: python3 -m unittest discover -s scripts
       - run: python3 scripts/catalog.py
+      - name: Check Bridge for Figma's program
+        run: python3 -B -m unittest discover -s first-party/figma-bridge/tests -p 'test_*.py'
       - name: Compare release pins and inspect changed packages
         env:
           GH_TOKEN: ${{ github.token }}

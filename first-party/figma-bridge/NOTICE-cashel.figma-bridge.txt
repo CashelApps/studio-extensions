@@ -1,0 +1,11 @@
+Bridge for Figma (cashel.figma-bridge), made by Cashel.
+
+Figma is a design service made by Figma, Inc. Figma is a trademark of
+Figma, Inc., named here only to say which service this plugin works with.
+This plugin is not made, endorsed or supported by Figma. It does not
+include any of Figma's code, files or artwork: its own Python program,
+written from scratch by Cashel, reads the person's own designs from
+Figma's public REST API with the person's own Figma account and personal
+access token, and turns them into the game's screens. Each person who uses
+this plugin needs their own Figma account and uses Figma as its terms
+allow.
