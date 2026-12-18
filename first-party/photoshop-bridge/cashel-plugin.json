@@ -1,0 +1,75 @@
+{
+  "id": "cashel.photoshop-bridge",
+  "name": "Bridge for Photoshop",
+  "version": "1.0.0",
+  "maker": "Cashel",
+  "licence": "Proprietary, with its Photoshop scripts under the MIT licence",
+  "description": "Edit a Studio picture in your own Adobe Photoshop on a Mac, or resize a set, play an action, export layers as sprites or make a texture tile in the background. Each result comes back to the same asset as one change that Undo takes back.",
+  "needs": { "studio_tools": 4, "sockets": 7, "script_api": 1 },
+  "docs": "docs",
+  "skill": "skills/photoshop-bridge",
+  "reaches": {
+    "reads_game": "Sends the pictures you pick to Photoshop as PNG files.",
+    "changes_game": "Brings what Photoshop made back as a new copy of the same picture.",
+    "apps": "Runs macOS's own osascript, which asks your installed Adobe Photoshop to run this plugin's own scripts through Photoshop's scripting, to read, change and write back your pictures. Photoshop opens on screen while it works."
+  },
+  "studio_parts": [
+    {
+      "kind": "bridge",
+      "id": "photoshop",
+      "adapter": "photoshop/bridge.json"
+    },
+    {
+      "kind": "tool",
+      "id": "edit_in_photoshop",
+      "runs": "bridge",
+      "script": "photoshop/edit.js",
+      "app": "open",
+      "description": "Open a picture, sprite sheet or tile set in Photoshop as a layered working file. Each save of that file sends a flat PNG of what shows to the same asset. A save made as Photoshop quits is sent the next time the picture is opened this way. Save As to another filename makes a separate copy.",
+      "input": "studio/edit_in_photoshop.json",
+      "faces": [
+        { "socket": "tab.assets.item", "label": "Edit in Photoshop" }
+      ]
+    },
+    {
+      "kind": "tool",
+      "id": "resize_pictures",
+      "runs": "bridge",
+      "script": "photoshop/resize.js",
+      "description": "Resize one picture or a set in Photoshop in the background, by a percent or to fit a width and height. Half size when neither is given. Photoshop's automatic method by default, nearest for pixel art. Reports each measured size and updates the same assets in one undoable change.",
+      "input": "studio/resize_pictures.json",
+      "faces": [
+        { "socket": "tab.assets.item", "label": "Make smaller in Photoshop" },
+        { "socket": "assistant.commands", "label": "photoshop-smaller" }
+      ]
+    },
+    {
+      "kind": "tool",
+      "id": "run_action",
+      "runs": "bridge",
+      "script": "photoshop/action.js",
+      "description": "Play one of the person's own Photoshop actions, by its name and set, on one picture or a set in the background. Updates the same assets in one undoable change. The action is named by the person, so it has no button.",
+      "input": "studio/run_action.json"
+    },
+    {
+      "kind": "tool",
+      "id": "export_layers",
+      "runs": "bridge",
+      "script": "photoshop/layers.js",
+      "description": "Export named top layers or groups of a picture's Photoshop file, the one Edit in Photoshop keeps, as separate sprites: each fills one picture the assistant made first as a copy. Optionally trims each to its edges. Updates those pictures in one undoable change.",
+      "input": "studio/export_layers.json"
+    },
+    {
+      "kind": "tool",
+      "id": "make_tileable",
+      "runs": "bridge",
+      "script": "photoshop/tile.js",
+      "description": "Make a texture tile without seams in Photoshop in the background: wrap it round by half and blend the seams away, across, down or both. Keeps its size. Updates the same assets in one undoable change.",
+      "input": "studio/make_tileable.json",
+      "faces": [
+        { "socket": "tab.assets.item", "label": "Make tileable in Photoshop" },
+        { "socket": "assistant.commands", "label": "photoshop-tile" }
+      ]
+    }
+  ]
+}

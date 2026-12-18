@@ -1,0 +1,30 @@
+{
+  "type": "object",
+  "properties": {
+    "asset": {
+      "type": "string",
+      "description": "The picture whose Photoshop file holds the layers, by asset id. Edit it in Photoshop and save first."
+    },
+    "assets": {
+      "type": "array",
+      "items": { "type": "string" },
+      "minItems": 1,
+      "maxItems": 31,
+      "description": "The pictures to fill, one for each layer, by asset id: make each first as a copy of the picture with set_asset."
+    },
+    "layers": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1, "maxLength": 255 },
+      "minItems": 1,
+      "maxItems": 31,
+      "description": "The top layer or group for each picture in assets, by its name, in the same order."
+    },
+    "trim": {
+      "type": "boolean",
+      "default": false,
+      "description": "Cut each sprite to the edges of what it shows. Leave false to keep every sprite the whole picture's size, so they line up."
+    }
+  },
+  "required": ["asset", "assets", "layers"],
+  "additionalProperties": false
+}
