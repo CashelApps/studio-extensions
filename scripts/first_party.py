@@ -12,7 +12,14 @@ from releases import inspect_pack
 
 EXTENSIONS = {".json", ".txt", ".md", ".lua", ".luau", ".py", ".glsl"}
 EXPECTED = {"aseprite-bridge", "behaviour-trees", "blender-bridge", "camera-kit",
-            "dialogue-quests", "project-health", "river-tools", "toon-looks"}
+            "dialogue-quests", "project-health", "river-tools", "substance-designer-bridge",
+            "substance-painter-bridge", "toon-looks"}
+# Plugins with a separately licensed part, which the manifest's licence names.
+LICENCES = {
+    "blender-bridge": "Proprietary, with its Blender scripts under the MIT licence",
+    "substance-designer-bridge": "Proprietary, with its Substance 3D Designer scripts under the MIT licence",
+    "substance-painter-bridge": "Proprietary, with its Substance 3D Painter scripts under the MIT licence",
+}
 # Changes to existing notices need explicit review, including the MIT component.
 NOTICES = {
     "aseprite-bridge": "4bc142e0e9777733ff44e441d7f1b43b85647b241c174a0554ca6ab7320df65c",
@@ -20,6 +27,8 @@ NOTICES = {
     "blender-bridge": "8e64b4d7808736c74fd3e3894c89eaeeb0ca017958f54f92410460a09ba8feb1",
     "camera-kit": "5b613e4b352e821abf375e29eb3cfd831926c7bb7ae20884e74c853a4dad9a3c",
     "dialogue-quests": "8417e0959722cbe1badb1e5d22372139ff3dbb6c6d4674a48307513ef38c41ff",
+    "substance-designer-bridge": "88e996bcfd1f3d990beb44b0addd0c607ef5c6128aceb9a0bbff5f8809c4fd4e",
+    "substance-painter-bridge": "18692adaabda59ec803b4977435ed8c5bc13975b5467d7cbd1d46e46c7a3bf72",
 }
 
 
@@ -61,8 +70,7 @@ def inspect_source(folder):
         if path.suffix == ".json":
             json.loads(text, object_pairs_hook=unique)
     manifest = data(folder / "cashel-plugin.json")
-    licence = ("Proprietary, with its Blender scripts under the MIT licence"
-               if slug == "blender-bridge" else "Proprietary")
+    licence = LICENCES.get(slug, "Proprietary")
     if slug in NOTICES:
         notice = folder / f"NOTICE-cashel.{slug}.txt"
         require(notice.is_file() and hashlib.sha256(notice.read_bytes()).hexdigest() == NOTICES[slug],
@@ -123,7 +131,7 @@ def compare_pack(slug, path, root=ROOT):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     actions = parser.add_mutually_exclusive_group()
-    actions.add_argument("--sync", action="store_true", help="refresh only the eight mirrored SKILL.md files")
+    actions.add_argument("--sync", action="store_true", help="refresh only the mirrored first-party SKILL.md files")
     actions.add_argument("--compare", nargs=2, metavar=("SLUG", "PACKAGE"), help="compare a local build with its source")
     args = parser.parse_args()
     print(f"{check(sync=args.sync)} first-party plugins checked")

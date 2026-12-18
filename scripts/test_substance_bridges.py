@@ -1,0 +1,1067 @@
+"""Run the Substance bridges' scripts against stand-ins for Painter and Designer.
+
+No Adobe program is needed. The stand-ins keep projects and graphs in plain
+files, write real PNG maps, and run each script's Qt timers in order. Every
+test model and picture is made here.
+"""
+import hashlib
+import json
+import os
+import runpy
+import shutil
+import struct
+import sys
+import tempfile
+import types
+import unittest
+import zlib
+from pathlib import Path
+
+from catalog import ROOT
+
+# The plugins' own folders must stay as they are: no cache files in them.
+sys.dont_write_bytecode = True
+
+PAINTER = ROOT / "first-party" / "substance-painter-bridge"
+DESIGNER = ROOT / "first-party" / "substance-designer-bridge"
+JOB_ID = "0123456789abcdef01234567"
+GAME = "orchard"
+
+
+# ---------------------------------------------------------------- pictures
+
+def png(width, height, channels, pixels, depth=8, filters=(0,)):
+    """A PNG of 8 or 16 bits, each row filtered by the next of `filters`."""
+    colour = {1: 0, 2: 4, 3: 2, 4: 6}[channels]
+    step = channels * depth // 8
+    stride = width * step
+    if depth == 16:
+        pixels = bytes(b for value in pixels for b in (value, value ^ 0x5A))
+    raw, previous = b"", bytes(stride)
+    for row in range(height):
+        line = pixels[row * stride:(row + 1) * stride]
+        kind = filters[row % len(filters)]
+        out = bytearray(stride)
+        for i in range(stride):
+            left = line[i - step] if i >= step else 0
+            up = previous[i]
+            corner = previous[i - step] if i >= step else 0
+            if kind == 0:
+                guess = 0
+            elif kind == 1:
+                guess = left
+            elif kind == 2:
+                guess = up
+            elif kind == 3:
+                guess = (left + up) >> 1
+            else:
+                p = left + up - corner
+                pa, pb, pc = abs(p - left), abs(p - up), abs(p - corner)
+                guess = left if pa <= pb and pa <= pc else (up if pb <= pc else corner)
+            out[i] = (line[i] - guess) & 255
+        raw += bytes([kind]) + bytes(out)
+        previous = line
+
+    def chunk(kind, body):
+        return struct.pack(">I", len(body)) + kind + body + struct.pack(">I", zlib.crc32(kind + body))
+    head = struct.pack(">IIBBBBB", width, height, depth, colour, 0, 0, 0)
+    return (b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", head) + chunk(b"IDAT", zlib.compress(raw))
+            + chunk(b"IEND", b""))
+
+
+def flat(width, height, colour):
+    return png(width, height, len(colour), bytes(colour) * (width * height))
+
+
+# ------------------------------------------------------------------ models
+
+def model(materials=("Body",), uv=True, old_texture=True, extra_material=None):
+    """A GLB triangle per material, each with POSITION, maybe TEXCOORD_0 and indices."""
+    positions = struct.pack("<9f", 0, 0, 0, 1, 0, 0, 0, 1, 0)
+    uvs = struct.pack("<6f", 0, 0, 1, 0, 0, 1)
+    indices = struct.pack("<3H", 0, 1, 2) + b"\0\0"
+    old = flat(2, 2, (9, 9, 9, 255))
+    old += b"\0" * (-len(old) % 4)
+    binary = positions + uvs + indices + old
+    views = [{"buffer": 0, "byteOffset": 0, "byteLength": 36},
+             {"buffer": 0, "byteOffset": 36, "byteLength": 24},
+             {"buffer": 0, "byteOffset": 60, "byteLength": 6},
+             {"buffer": 0, "byteOffset": 68, "byteLength": len(old)}]
+    attributes = {"POSITION": 0}
+    if uv:
+        attributes["TEXCOORD_0"] = 1
+    document = {
+        "asset": {"version": "2.0", "generator": "test"},
+        "scene": 0, "scenes": [{"nodes": [0]}],
+        "nodes": [{"mesh": 0, "name": "Crate", "extras": {"kept": True}}],
+        "meshes": [{"primitives": [dict({"attributes": attributes, "indices": 2},
+                                         **({"material": n} if materials else {}))
+                                    for n in range(max(1, len(materials)))]}],
+        "accessors": [
+            {"bufferView": 0, "componentType": 5126, "count": 3, "type": "VEC3",
+             "min": [0, 0, 0], "max": [1, 1, 0]},
+            {"bufferView": 1, "componentType": 5126, "count": 3, "type": "VEC2"},
+            {"bufferView": 2, "componentType": 5123, "count": 3, "type": "SCALAR"}],
+        "bufferViews": views,
+        "buffers": [{"byteLength": len(binary)}],
+    }
+    if materials:
+        document["materials"] = [{"name": name, "pbrMetallicRoughness": {"metallicFactor": 0.2}}
+                                 for name in materials]
+        if old_texture:
+            document["images"] = [{"bufferView": 3, "mimeType": "image/png"}]
+            document["textures"] = [{"source": 0}]
+            document["materials"][0]["pbrMetallicRoughness"]["baseColorTexture"] = {"index": 0}
+            document["materials"][0]["emissiveFactor"] = [1, 0, 0]
+        if extra_material:
+            document["materials"][0].update(extra_material)
+    text = json.dumps(document).encode()
+    text += b" " * (-len(text) % 4)
+    return (struct.pack("<4sII", b"glTF", 2, 12 + 8 + len(text) + 8 + len(binary))
+            + struct.pack("<I4s", len(text), b"JSON") + text
+            + struct.pack("<I4s", len(binary), b"BIN\0") + binary)
+
+
+def parse(data):
+    length = struct.unpack("<I", data[12:16])[0]
+    document = json.loads(data[20:20 + length])
+    binary = data[20 + length + 8:]
+    return document, binary
+
+
+def image_bytes(document, binary, texture):
+    view = document["bufferViews"][document["images"][document["textures"][texture]["source"]]["bufferView"]]
+    start = view.get("byteOffset", 0)
+    return binary[start:start + view["byteLength"]]
+
+
+# ----------------------------------------------------------- module loading
+
+def load(folder, *names):
+    """Fresh copies of one plugin's helper modules, never another plugin's."""
+    for name in list(sys.modules):
+        if name.startswith("cashel_"):
+            del sys.modules[name]
+    sys.path.insert(0, str(folder))
+    try:
+        return [__import__(name) for name in names]
+    finally:
+        sys.path.remove(str(folder))
+
+
+class Loop:
+    """A stand-in for Qt: timers run in the order they were started."""
+
+    def __init__(self):
+        self.queue, self.quit, self.boxes = [], 0, []
+        loop = self
+
+        class QTimer:
+            @staticmethod
+            def singleShot(_ms, then):
+                loop.queue.append(then)
+
+        class QMessageBox:
+            Information = 1
+
+            def __init__(self, _kind, _title, text):
+                loop.boxes.append(text)
+
+            def setModal(self, _modal):
+                pass
+
+            def show(self):
+                pass
+
+        class QApplication:
+            @staticmethod
+            def instance():
+                return QApplication
+
+            @staticmethod
+            def quit():
+                loop.quit += 1
+
+        core = types.ModuleType("PySide6.QtCore")
+        core.QTimer = QTimer
+        widgets = types.ModuleType("PySide6.QtWidgets")
+        widgets.QMessageBox, widgets.QApplication = QMessageBox, QApplication
+        self.modules = {"PySide6": types.ModuleType("PySide6"), "PySide6.QtCore": core,
+                        "PySide6.QtWidgets": widgets}
+        self.modules["PySide6"].QtCore, self.modules["PySide6"].QtWidgets = core, widgets
+
+    def run(self, most=500, strict=True):
+        while self.queue and most:
+            self.queue.pop(0)()
+            most -= 1
+        assert not (strict and self.queue), "the script kept starting timers"
+
+
+class Job:
+    """A Studio job folder and work folder, laid out as the Studio lays them."""
+
+    def __init__(self, test, plugin, tool, way, arguments, data, content="c1"):
+        self.root = Path(tempfile.mkdtemp())
+        test.addCleanup(shutil.rmtree, self.root, ignore_errors=True)
+        self.folder = self.root / "jobs" / JOB_ID
+        self.work = self.root / "work" / plugin / GAME
+        (self.folder / "out").mkdir(parents=True)
+        (self.folder / "back").mkdir()
+        self.work.mkdir(parents=True)
+        self.root = self.root.resolve()
+        self.folder, self.work = self.folder.resolve(), self.work.resolve()
+        (self.folder / "out" / "crate.glb").write_bytes(data)
+        self.write(plugin, tool, way, arguments, content)
+
+    def write(self, plugin, tool, way, arguments, content="c1"):
+        (self.folder / "job.json").write_text(json.dumps({
+            "layout": 1, "job": JOB_ID, "plugin": plugin, "tool": tool, "game": GAME, "app": "x",
+            "way": way, "arguments": arguments, "work": str(self.work),
+            "objects": [{"kind": "model", "asset": "crate", "file": "out/crate.glb",
+                         "back": "back/crate.glb", "link": f"{GAME}/crate", "name": "Crate",
+                         "content": content}]}))
+
+    def said(self):
+        path = self.folder / "said.json"
+        return json.loads(path.read_text()) if path.exists() else None
+
+    def back(self):
+        path = self.folder / "back" / "crate.glb"
+        return path.read_bytes() if path.exists() else None
+
+
+# ------------------------------------------------------------ stand-in Painter
+
+class Painter:
+    """A stand-in for Painter's Python API, with the parts the scripts use."""
+
+    def __init__(self, loop, sets=("Body",), shelf=(), emissive=False):
+        self.loop, self.sets, self.shelf, self.emissive = loop, list(sets), list(shelf), emissive
+        self.handlers, self.calls, self.layers = {}, [], []
+        self.path, self.open = None, False
+        self.modules = self.build()
+
+    def emit(self, kind, event=None):
+        for handler in list(self.handlers.get(kind, [])):
+            handler(event)
+
+    def build(self):
+        painter = self
+        sp = types.ModuleType("substance_painter")
+        mods = {name: types.ModuleType("substance_painter." + name) for name in (
+            "application", "baking", "colormanagement", "event", "export", "layerstack",
+            "logging", "project", "resource", "textureset")}
+        for name, module in mods.items():
+            setattr(sp, name, module)
+        mods["application"].version_info = lambda: (10, 1, 0)
+        mods["logging"].warning = lambda _m: None
+        mods["colormanagement"].Color = lambda *rgb: ("colour",) + tuple(rgb)
+
+        event = mods["event"]
+        for kind in ("ProjectSaved", "ProjectEditionEntered", "BakingProcessEnded"):
+            setattr(event, kind, kind)
+
+        class Dispatcher:
+            @staticmethod
+            def connect_strong(kind, handler):
+                painter.handlers.setdefault(kind, []).append(handler)
+
+            @staticmethod
+            def disconnect(kind, handler):
+                painter.handlers[kind].remove(handler)
+        event.DISPATCHER = Dispatcher
+
+        project = mods["project"]
+        project.NormalMapFormat = types.SimpleNamespace(OpenGL="OpenGL")
+        project.ProjectSaveMode = types.SimpleNamespace(Full="Full")
+        project.Settings = lambda **settings: settings
+
+        def create(mesh_file_path, settings):
+            painter.calls.append(("create", Path(mesh_file_path).name, settings))
+            painter.open, painter.path = True, None
+
+        def open_(path):
+            painter.calls.append(("open", Path(path).name))
+            painter.open, painter.path = True, path
+
+        def save_as(path, _mode):
+            Path(path).write_text("project")
+            painter.path = path
+            painter.calls.append(("save_as", Path(path).name))
+            painter.emit("ProjectSaved")
+
+        def close():
+            painter.open = False
+        project.create, project.open, project.save_as, project.close = create, open_, save_as, close
+        project.is_open = lambda: painter.open
+        project.is_in_edition_state = lambda: painter.open
+        project.file_path = lambda: painter.path
+
+        textureset = mods["textureset"]
+        textureset.MeshMapUsage = types.SimpleNamespace(
+            AO="AO", Curvature="Curvature", WorldSpaceNormal="WSN", Position="Position", Thickness="Thickness")
+        textureset.ChannelType = types.SimpleNamespace(BaseColor="BaseColor", Roughness="Roughness",
+                                                       Metallic="Metallic")
+
+        class Stack:
+            def has_channel(self, _kind):
+                return True
+
+        class TextureSet:
+            def __init__(self, name):
+                self._name, self.baked = name, False
+
+            def name(self):
+                return self._name
+
+            def get_stack(self):
+                return Stack()
+
+            def has_uv_tiles(self):
+                return False
+
+            def get_mesh_map_resource(self, _usage):
+                return "ao" if self.baked else None
+        painter.texture_sets = [TextureSet(name) for name in painter.sets]
+        textureset.all_texture_sets = lambda: painter.texture_sets
+
+        baking = mods["baking"]
+
+        class Parameters:
+            @staticmethod
+            def from_texture_set(texture_set):
+                return types.SimpleNamespace(set_enabled_bakers=lambda bakers: painter.calls.append(
+                    ("bakers", texture_set.name(), tuple(bakers))))
+        baking.BakingParameters = Parameters
+
+        def bake_async(texture_set):
+            texture_set.baked = True
+            painter.loop.queue.append(lambda: painter.emit(
+                "BakingProcessEnded", types.SimpleNamespace(status=types.SimpleNamespace(name="Success"))))
+        baking.bake_async = bake_async
+
+        layerstack = mods["layerstack"]
+        layerstack.InsertPosition = types.SimpleNamespace(from_textureset_stack=lambda stack: "top")
+
+        class Layer:
+            def __init__(self, what):
+                self.what, self.sources, self.active_channels = what, {}, set()
+                painter.layers.append(self)
+
+            def set_name(self, name):
+                self.name = name
+
+            def set_source(self, kind, value):
+                self.sources[kind] = value
+        layerstack.insert_smart_material = lambda _position, material: Layer(("smart", material))
+        layerstack.insert_fill = lambda _position: Layer(("fill",))
+
+        resource = mods["resource"]
+        resource.Usage = types.SimpleNamespace(SMART_MATERIAL="smart")
+
+        class Item:
+            def __init__(self, name):
+                self.name = name
+
+            def usages(self):
+                return ["smart"]
+
+            def gui_name(self):
+                return self.name
+
+            def identifier(self):
+                return "id:" + self.name
+        resource.search = lambda query: [Item(n) for n in painter.shelf]
+
+        def export(config):
+            folder = Path(config["exportPath"])
+            presets = {p["name"]: p for p in config["exportPresets"]}
+            textures = {}
+            for entry in config["exportList"]:
+                paths = []
+                for item in presets[entry["exportPreset"]]["maps"]:
+                    if item["fileName"].endswith("-emissive") and not painter.emissive:
+                        continue
+                    path = folder / (item["fileName"].replace("$textureSet", entry["rootPath"]) + ".png")
+                    path.write_bytes(flat(4, 4, (200, 60, 30)))
+                    paths.append(str(path))
+                textures[(entry["rootPath"], "")] = paths
+            painter.calls.append(("export", sorted(presets)))
+            return types.SimpleNamespace(status=types.SimpleNamespace(name="Success"), textures=textures)
+        mods["export"].export_project_textures = export
+
+        modules = {"substance_painter": sp}
+        modules.update({"substance_painter." + name: module for name, module in mods.items()})
+        return modules
+
+
+def run_script(test, path, job, standin, loop, settings=None, most=500, strict=True):
+    """Run one tool script as the app would. The stand-ins stay in place until
+    the test ends, so the test can go on to save in the app."""
+    env = {"CASHEL_BRIDGE_JOB": str(job.folder), "CASHEL_BRIDGE_PLUGIN": str(path.parent.parent),
+           "CASHEL_BRIDGE_SCRIPT": str(path)}
+    env.update(settings or {})
+    saved_env = {key: os.environ.get(key) for key in env}
+    saved_modules = {key: sys.modules.get(key) for key in list(standin) + list(loop.modules)}
+
+    def restore():
+        for key, value in saved_env.items():
+            if value is None:
+                os.environ.pop(key, None)
+            else:
+                os.environ[key] = value
+        for key, value in saved_modules.items():
+            if value is None:
+                sys.modules.pop(key, None)
+            else:
+                sys.modules[key] = value
+    test.addCleanup(restore)
+    saved_path = list(sys.path)
+    os.environ.update(env)
+    sys.modules.update(standin)
+    sys.modules.update(loop.modules)
+    for name in list(sys.modules):
+        if name.startswith("cashel_"):
+            del sys.modules[name]
+    try:
+        runpy.run_path(str(path), run_name="__main__")
+        loop.run(most, strict)
+    finally:
+        sys.path[:] = saved_path
+        sys.dont_write_bytecode = True
+
+
+# ----------------------------------------------------------- stand-in Designer
+
+class Value:
+    def __init__(self, kind, inner):
+        self.kind, self.inner = kind, inner
+
+    def get(self):
+        return self.inner
+
+    def getType(self):
+        return types.SimpleNamespace(getId=lambda: self.kind)
+
+
+class Designer:
+    """A stand-in for Designer's Python API. Packages are JSON files."""
+
+    def __init__(self, loop, callback=True):
+        self.loop, self.packages, self.calls = loop, [], []
+        self.callbacks = []
+        self.callback = callback
+        self.modules = self.build()
+
+    def build(self):
+        designer = self
+
+        class Prop:
+            def __init__(self, identifier, kind, label=None):
+                self.identifier, self.kind, self.label = identifier, kind, label
+
+            def getId(self):
+                return self.identifier
+
+            def getLabel(self):
+                return self.label
+
+            def getType(self):
+                return types.SimpleNamespace(getId=lambda: self.kind)
+
+            def isReadOnly(self):
+                return False
+
+        class Texture:
+            def __init__(self, rgb):
+                self.rgb = rgb
+
+            def save(self, path):
+                Path(path).write_bytes(png(4, 4, 3, bytes(round(c * 255) for c in self.rgb) * 16,
+                                           filters=(0, 1, 2, 4)))
+
+        class Node:
+            def __init__(self, graph, definition):
+                self.graph, self.definition = graph, definition
+                self.colour, self.annotations, self.source = None, {}, None
+
+            def setPosition(self, _position):
+                pass
+
+            def setInputPropertyValueFromId(self, _identifier, value):
+                colour = value.get()
+                self.colour = (colour.r, colour.g, colour.b)
+
+            def setAnnotationPropertyValueFromId(self, key, value):
+                self.annotations[key] = value
+
+            def getAnnotationPropertyValueFromId(self, key):
+                return self.annotations[key]
+
+            def newPropertyConnectionFromId(self, _out, other, _in):
+                other.source = self
+
+            def getProperties(self, category):
+                return [Prop("output", "SDTexture")] if category == "output" else []
+
+            def getPropertyValue(self, _prop):
+                return Value("SDTexture", self.graph.computed.get(id(self)))
+
+        class Graph:
+            def __init__(self, package):
+                self.package, self.identifier, self.nodes = package, None, []
+                self.inputs, self.values, self.computed, self.size = {}, {}, {}, None
+                package.graphs.append(self)
+
+            def getClassName(self):
+                return "SDSBSCompGraph"
+
+            def setIdentifier(self, identifier):
+                self.identifier = identifier
+
+            def getIdentifier(self):
+                return self.identifier
+
+            def newNode(self, definition):
+                node = Node(self, definition)
+                self.nodes.append(node)
+                return node
+
+            def getOutputNodes(self):
+                return [n for n in self.nodes if n.definition == "sbs::compositing::output"]
+
+            def getProperties(self, _category):
+                return [Prop("$outputsize", "int2")] + list(self.inputs.values())
+
+            def getPropertyFromId(self, identifier, _category):
+                return Prop(identifier, "int2")
+
+            def setPropertyInheritanceMethod(self, _prop, _method):
+                pass
+
+            def setInputPropertyValueFromId(self, identifier, value):
+                self.size = (value.get().x, value.get().y)
+
+            def setPropertyValue(self, prop, value):
+                assert value.kind == prop.kind, (value.kind, prop.kind)
+                self.values[prop.identifier] = value
+
+            def getPropertyValue(self, prop):
+                return self.values.get(prop.identifier)
+
+            def compute(self):
+                designer.calls.append(("compute", self.identifier, self.size))
+                for node in self.getOutputNodes():
+                    rgb = node.source.colour
+                    usage = node.annotations["identifier"].get()
+                    if usage in self.values:
+                        grey = self.values[usage].get()
+                        rgb = (grey, grey, grey)
+                    self.computed[id(node)] = Texture(rgb)
+
+            def dump(self):
+                return {"identifier": self.identifier,
+                        "outputs": [{"usage": n.annotations["identifier"].get(), "colour": n.source.colour}
+                                    for n in self.getOutputNodes()],
+                        "inputs": {k: [p.kind, p.label] for k, p in self.inputs.items()},
+                        "values": {k: [v.kind, v.get() if isinstance(v.get(), (bool, int, float, str))
+                                       else vars(v.get())] for k, v in self.values.items()}}
+
+        class Package:
+            def __init__(self):
+                self.graphs, self.path = [], None
+
+            def getChildrenResources(self, _recursive):
+                return list(self.graphs)
+
+        def restore(path):
+            package = Package()
+            package.path = path
+            for saved in json.loads(Path(path).read_text())["graphs"]:
+                graph = Graph(package)
+                graph.identifier = saved["identifier"]
+                for output in saved["outputs"]:
+                    uniform = graph.newNode("sbs::compositing::uniform")
+                    uniform.colour = tuple(output["colour"])
+                    out = graph.newNode("sbs::compositing::output")
+                    out.annotations["identifier"] = Value("string", output["usage"])
+                    out.source = uniform
+                graph.inputs = {k: Prop(k, kind, label) for k, (kind, label) in saved["inputs"].items()}
+                graph.values = {k: Value(kind, v) for k, (kind, v) in saved["values"].items()}
+            return package
+
+        def save(package, path):
+            Path(path).write_text(json.dumps({"graphs": [g.dump() for g in package.graphs]}))
+            package.path = path
+            for callback in designer.callbacks:
+                callback(path)
+
+        class Manager:
+            def newUserPackage(self):
+                return Package()
+
+            def loadUserPackage(self, path):
+                designer.calls.append(("load", Path(path).name))
+                return restore(path)
+
+            def savePackageAs(self, package, path):
+                save(package, path)
+
+            def savePackage(self, package):
+                save(package, package.path)
+
+            def unloadUserPackage(self, package):
+                designer.calls.append(("unload",))
+
+        manager = Manager()
+
+        class Ui:
+            def openResourceInEditor(self, graph):
+                designer.calls.append(("editor", graph.identifier))
+
+        class App:
+            def getPackageMgr(self):
+                return manager
+
+            def getUIMgr(self):
+                return Ui()
+
+        app = App()
+        if self.callback:
+            app.registerAfterFileSavedCallback = lambda callback: designer.callbacks.append(callback) or 1
+        designer.app, designer.Graph, designer.Package, designer.Prop = app, Graph, Package, Prop
+        designer.save = save
+
+        sd = types.ModuleType("sd")
+        sd.getContext = lambda: types.SimpleNamespace(getSDApplication=lambda: app)
+        api = types.ModuleType("sd.api")
+        sd.api = api
+        modules = {"sd": sd, "sd.api": api}
+
+        def module(name, **names):
+            made = types.ModuleType("sd.api." + name)
+            made.__dict__.update(names)
+            modules["sd.api." + name] = made
+            return made
+
+        def vector(*keys):
+            return lambda *values: types.SimpleNamespace(**dict(zip(keys, values)))
+
+        base = module("sdbasetypes", ColorRGBA=vector("r", "g", "b", "a"), float2=vector("x", "y"),
+                      float3=vector("x", "y", "z"), float4=vector("x", "y", "z", "w"),
+                      int2=vector("x", "y"), int3=vector("x", "y", "z"), int4=vector("x", "y", "z", "w"))
+        api.sdbasetypes = base
+        module("sdproperty", SDPropertyCategory=types.SimpleNamespace(Input="input", Output="output"),
+               SDPropertyInheritanceMethod=types.SimpleNamespace(Absolute="absolute"))
+        sbs = module("sbs")
+        module("sbs.sdsbscompgraph", SDSBSCompGraph=types.SimpleNamespace(sNew=Graph))
+        sbs.sdsbscompgraph = modules["sd.api.sbs.sdsbscompgraph"]
+        module("sdtypeusage", SDTypeUsage=types.SimpleNamespace(sNew=lambda: "usage"))
+
+        class Array:
+            def __init__(self, _kind, _size):
+                self.items = []
+
+            def pushBack(self, item):
+                self.items.append(item)
+
+            def getSize(self):
+                return len(self.items)
+
+            def getItem(self, index):
+                return self.items[index]
+        module("sdvaluearray", SDValueArray=types.SimpleNamespace(sNew=Array))
+        module("sdvalueusage",
+               SDUsage=types.SimpleNamespace(sNew=lambda name, channels, space: types.SimpleNamespace(
+                   getName=lambda: name)),
+               SDValueUsage=types.SimpleNamespace(sNew=lambda usage: Value("usage", usage)))
+        for kind in ("ColorRGBA", "string", "bool", "float", "int", "float2", "float3", "float4",
+                     "int2", "int3", "int4"):
+            maker = f"SDValue{kind[0].upper()}{kind[1:]}"
+            module(f"sdvalue{kind.lower()}",
+                   **{maker: types.SimpleNamespace(sNew=lambda inner, kind=kind: Value(kind, inner))})
+        return modules
+
+
+# -------------------------------------------------------------------- tests
+
+class SharedCode(unittest.TestCase):
+    def test_both_plugins_carry_the_same_model_rewriter(self):
+        self.assertEqual((PAINTER / "painter" / "cashel_glb.py").read_bytes(),
+                         (DESIGNER / "designer" / "cashel_glb.py").read_bytes())
+
+    def test_the_job_helpers_differ_only_in_their_names(self):
+        def masked(path, slug, app):
+            text = path.read_text()
+            return text.replace(slug, "SLUG").replace(f'EDIT = "edit_in_{app}"', 'EDIT = "EDIT"')
+        self.assertEqual(masked(PAINTER / "painter" / "cashel_job.py", "substance-painter-bridge", "painter"),
+                         masked(DESIGNER / "designer" / "cashel_job.py", "substance-designer-bridge", "designer"))
+
+    def test_the_adapters_and_manifests_name_their_own_scripts(self):
+        painter = json.loads((PAINTER / "painter" / "bridge.json").read_text())
+        self.assertEqual(painter["loads_from"], {"setting": "SUBSTANCE_PAINTER_PLUGINS_PATH",
+                                                 "folder": "painter/loader"})
+        self.assertEqual(painter["job"], [])
+        designer = json.loads((DESIGNER / "designer" / "bridge.json").read_text())
+        self.assertEqual(designer["job"], ["--startup-script", "${script}"])
+        self.assertNotIn("loads_from", designer)
+        for folder in (PAINTER, DESIGNER):
+            manifest = json.loads((folder / "cashel-plugin.json").read_text())
+            for part in manifest["studio_parts"]:
+                for key in ("script", "adapter", "input"):
+                    if key in part:
+                        self.assertTrue((folder / part[key]).is_file(), part[key])
+                if part["kind"] == "tool":
+                    schema = json.loads((folder / part["input"]).read_text())
+                    self.assertFalse(schema["additionalProperties"])
+                    self.assertIn("asset", schema["properties"])
+            calls = [p for p in (folder / "docs").glob("*.md") if "cashel-call" in p.read_text()]
+            tools = {p["id"] for p in manifest["studio_parts"] if p["kind"] == "tool"}
+            named = {json.loads(p.read_text().split("```cashel-call")[1].split("```")[0])["tool"]
+                     for p in calls}
+            self.assertTrue(named <= tools)
+
+
+class ModelRewriter(unittest.TestCase):
+    def setUp(self):
+        self.glb, self.job = load(PAINTER / "painter", "cashel_glb", "cashel_job")
+
+    def maps(self, *slots):
+        return {slot: flat(2, 2, (10 * n, 20, 30)) for n, slot in enumerate(slots)}
+
+    def test_new_maps_replace_the_old_and_keep_the_rest(self):
+        data = self.glb.retexture(model(extra_material={
+            "extensions": {"KHR_materials_pbrSpecularGlossiness": {}}}), {0: self.maps("base", "orm", "normal")})
+        document, binary = parse(data)
+        self.assertEqual(document["nodes"][0]["extras"], {"kept": True})
+        self.assertIn(len(binary) - document["buffers"][0]["byteLength"], range(4))
+        material = document["materials"][0]
+        pbr = material["pbrMetallicRoughness"]
+        self.assertEqual((pbr["metallicFactor"], pbr["roughnessFactor"]), (1, 1))
+        self.assertEqual(pbr["metallicRoughnessTexture"], material["occlusionTexture"])
+        self.assertNotIn("emissiveFactor", material)
+        self.assertNotIn("KHR_materials_pbrSpecularGlossiness", material.get("extensions", {}))
+        self.assertEqual(len(document["images"]), 3)  # The old picture is gone.
+        self.assertEqual(image_bytes(document, binary, pbr["baseColorTexture"]["index"]),
+                         self.maps("base")["base"])
+        path = Path(tempfile.mkdtemp()) / "model.glb"
+        self.addCleanup(shutil.rmtree, path.parent)
+        path.write_bytes(data)
+        self.job.check_glb(str(path))
+
+    def test_shape_ignores_maps_and_sees_geometry(self):
+        before = model()
+        after = self.glb.retexture(before, {0: self.maps("base", "mr")})
+        self.assertEqual(self.glb.shape(before), self.glb.shape(after))
+        moved = bytearray(before)
+        at = before.index(b"BIN\0") + 4
+        moved[at:at + 4] = struct.pack("<f", 0.5)
+        self.assertNotEqual(self.glb.shape(before), self.glb.shape(bytes(moved)))
+
+    def test_every_material_gets_its_own_maps(self):
+        data = self.glb.retexture(model(("Wood", "Metal"), old_texture=False),
+                                  {0: self.maps("base"), 1: self.maps("base", "mr")})
+        document, _ = parse(data)
+        self.assertNotIn("metallicRoughnessTexture", document["materials"][0]["pbrMetallicRoughness"])
+        self.assertIn("metallicRoughnessTexture", document["materials"][1]["pbrMetallicRoughness"])
+        self.assertEqual(self.glb.materials(document), ["Wood", "Metal"])
+
+    def test_a_model_with_no_material_gets_one(self):
+        source, _ = parse(model(materials=()))
+        self.assertEqual(self.glb.materials(source), ["Material"])
+        document, _ = parse(self.glb.retexture(model(materials=()), {0: self.maps("base")}))
+        self.assertEqual(len(document["materials"]), 1)
+        self.assertEqual(document["meshes"][0]["primitives"][0]["material"], 0)
+
+    def test_refusals_are_plain(self):
+        with self.assertRaisesRegex(self.glb.GlbProblem, "no UV map"):
+            self.glb.retexture(model(uv=False), {0: self.maps("base")})
+        with self.assertRaises(self.glb.GlbProblem):
+            self.glb.retexture(model(), {0: self.maps("base", "orm", "mr")})
+        with self.assertRaises(self.glb.GlbProblem):
+            self.glb.read(b"not a model")
+
+
+class PictureReader(unittest.TestCase):
+    def setUp(self):
+        (self.png,) = load(DESIGNER / "designer", "cashel_png")
+
+    def test_every_filter_depth_and_colour_type_reads_back(self):
+        for channels in (1, 2, 3, 4):
+            pixels = bytes((x * 37 + y * 11 + c * 5) & 255 for y in range(5) for x in range(6)
+                           for c in range(channels))
+            for depth in (8, 16):
+                for filters in ((0,), (1,), (2,), (3,), (4,), (0, 1, 2, 3, 4)):
+                    picture = self.png.read(png(6, 5, channels, pixels, depth, filters))
+                    self.assertEqual((picture.width, picture.height, picture.channels), (6, 5, channels))
+                    self.assertEqual(picture.pixels, pixels, (channels, depth, filters))
+
+    def test_packing_is_the_way_gltf_reads_it(self):
+        rough = self.png.read(flat(2, 2, (100,)))
+        metal = self.png.read(flat(2, 2, (200,)))
+        ao = self.png.read(flat(2, 2, (50,)))
+        self.assertEqual(self.png.read(self.png.packed(rough, metal, ao)).pixels[:3], bytes([50, 100, 200]))
+        self.assertEqual(self.png.read(self.png.packed(rough, None)).pixels[:3], bytes([255, 100, 0]))
+        normal = self.png.read(flat(2, 2, (128, 40, 255)))
+        self.assertEqual(self.png.read(self.png.normal(normal, True)).pixels[:3], bytes([128, 215, 255]))
+        self.assertEqual(self.png.read(self.png.normal(normal, False)).pixels[:3], bytes([128, 40, 255]))
+        solid = self.png.read(self.png.colour(self.png.read(flat(2, 2, (1, 2, 3, 255)))))
+        self.assertEqual(solid.channels, 3)
+        clear = self.png.read(self.png.colour(self.png.read(flat(2, 2, (1, 2, 3, 9)))))
+        self.assertEqual(clear.channels, 4)
+
+    def test_mixed_sizes_and_broken_pictures_are_refused(self):
+        with self.assertRaisesRegex(self.png.PngProblem, "different sizes"):
+            self.png.packed(self.png.read(flat(2, 2, (1,))), self.png.read(flat(4, 4, (1,))))
+        with self.assertRaises(self.png.PngProblem):
+            self.png.read(flat(2, 2, (1, 2, 3))[:-20])
+
+
+class PainterLoader(unittest.TestCase):
+    def setUp(self):
+        self.loader = runpy.run_path(str(PAINTER / "painter" / "loader" / "startup" / "cashel_bridge.py"))
+        self.saved = {k: os.environ.get(k) for k in ("CASHEL_BRIDGE_PLUGIN", "CASHEL_BRIDGE_SCRIPT",
+                                                     "CASHEL_BRIDGE_JOB")}
+        self.addCleanup(self.restore)
+
+    def restore(self):
+        for key, value in self.saved.items():
+            if value is None:
+                os.environ.pop(key, None)
+            else:
+                os.environ[key] = value
+
+    def named(self, script, plugin=str(PAINTER), job="/tmp/job"):
+        os.environ.update({"CASHEL_BRIDGE_PLUGIN": plugin, "CASHEL_BRIDGE_SCRIPT": script,
+                           "CASHEL_BRIDGE_JOB": job})
+        return self.loader["job_script"]()
+
+    def test_only_the_bridges_own_tool_scripts_run(self):
+        scripts = PAINTER / "painter"
+        self.assertEqual(self.named(str(scripts / "edit.py")), os.path.realpath(scripts / "edit.py"))
+        refused = [str(scripts / "cashel_job.py"), str(scripts / "bridge.json"),
+                   str(scripts / "loader" / "startup" / "cashel_bridge.py"), str(scripts / "missing.py"),
+                   str(scripts / ".." / "painter" / ".." / "README.md"), "painter/edit.py",
+                   str(DESIGNER / "designer" / "edit.py")]
+        for script in refused:
+            self.assertIsNone(self.named(script), script)
+        self.assertIsNone(self.named(str(scripts / "edit.py"), plugin="relative"))
+        os.environ.pop("CASHEL_BRIDGE_JOB")
+        self.assertIsNone(self.loader["job_script"]())
+
+    def test_a_link_out_of_the_folder_is_refused(self):
+        folder = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, folder)
+        (folder / "painter").mkdir()
+        outside = folder / "evil.py"
+        outside.write_text("raise SystemExit")
+        (folder / "painter" / "evil.py").symlink_to(outside)
+        self.assertIsNone(self.named(str(folder / "painter" / "evil.py"), plugin=str(folder)))
+
+
+class PainterTools(unittest.TestCase):
+    PLUGIN = "cashel.substance-painter-bridge"
+
+    def run_tool(self, tool, way, arguments, data=None, job=None, **painter):
+        job = job or Job(self, self.PLUGIN, tool, way, arguments, data or model())
+        loop = Loop()
+        standin = Painter(loop, **painter)
+        script = PAINTER / "painter" / ("edit.py" if tool == "edit_in_painter" else "texture.py")
+        run_script(self, script, job, standin.modules, loop)
+        return job, standin, loop
+
+    def test_a_plain_fill_comes_back_on_the_same_model(self):
+        job, painter, loop = self.run_tool("texture_model", "job", {"base_colour": "#C0201C",
+                                                                    "roughness": 0.2, "size": 512})
+        said = job.said()
+        self.assertIn("textured with a plain fill at 512 pixels", said["says"])
+        document, _ = parse(job.back())
+        pbr = document["materials"][0]["pbrMetallicRoughness"]
+        self.assertIn("baseColorTexture", pbr)
+        self.assertIn("occlusionTexture", document["materials"][0])  # Baked AO.
+        fill = painter.layers[0]
+        self.assertEqual(fill.sources["BaseColor"][1:], (192 / 255, 32 / 255, 28 / 255))
+        self.assertTrue((job.work / "crate.spp").is_file())
+        self.assertTrue((job.work / "crate.shape.json").is_file())
+        self.assertEqual(loop.quit, 1)
+        self.assertFalse(list(job.folder.glob("painting")) + list(job.folder.glob("saving-*")))
+
+    def test_a_smart_material_is_found_by_one_word(self):
+        shelf = ("Rust Fine", "Wood Walnut Plain", "Wood Oak")
+        job, painter, _ = self.run_tool("texture_model", "job", {"smart_material": "walnut", "bake": False},
+                                        shelf=shelf)
+        self.assertIn("smart material walnut", job.said()["says"])
+        self.assertEqual(painter.layers[0].what, ("smart", "id:Wood Walnut Plain"))
+        self.assertNotIn("occlusionTexture", parse(job.back())[0]["materials"][0])
+        job, _, _ = self.run_tool("texture_model", "job", {"smart_material": "wood"}, shelf=shelf)
+        self.assertIn("Wood Oak, Wood Walnut Plain", job.said()["problem"])
+        self.assertIsNone(job.back())
+
+    def test_wrong_arguments_and_texture_sets_say_why(self):
+        job, _, loop = self.run_tool("texture_model", "job", {"size": 300})
+        self.assertIn("Choose size", job.said()["problem"])
+        self.assertEqual(loop.quit, 1)
+        job, _, _ = self.run_tool("texture_model", "job", {}, data=model(("A", "B")), sets=("A", "Z"))
+        self.assertIn("matches no material", job.said()["problem"])
+
+    def test_painting_sends_each_save_and_keeps_the_project(self):
+        job, painter, loop = self.run_tool("edit_in_painter", "open", {})
+        self.assertIsNone(job.back())  # The plugin's own first save sends nothing.
+        self.assertEqual([c[0] for c in painter.calls][:2], ["create", "save_as"])
+        painter.emit("ProjectSaved")
+        self.assertIn("baseColorTexture", parse(job.back())[0]["materials"][0]["pbrMetallicRoughness"])
+        self.assertIn("Sent Crate to Studio", loop.boxes[-1])
+        painter.path = str(job.work / "other.spp")
+        painter.emit("ProjectSaved")
+        self.assertIn("separate", loop.boxes[-1])
+
+        # Next time the same shape opens the same project, though its maps changed.
+        job.write(self.PLUGIN, "edit_in_painter", "open", {}, content="c2")
+        (job.folder / "out" / "crate.glb").write_bytes(job.back())
+        _, painter, _ = self.run_tool("edit_in_painter", "open", {}, job=job)
+        self.assertEqual(painter.calls[0], ("open", "crate.spp"))
+
+        # A new shape gets a new project and keeps the old one beside it.
+        job.write(self.PLUGIN, "edit_in_painter", "open", {}, content="c3")
+        moved = bytearray(model())
+        at = moved.index(b"BIN\0") + 4
+        moved[at:at + 4] = struct.pack("<f", 0.5)
+        (job.folder / "out" / "crate.glb").write_bytes(bytes(moved))
+        _, painter, loop = self.run_tool("edit_in_painter", "open", {}, job=job)
+        self.assertEqual(painter.calls[0][0], "create")
+        self.assertTrue((job.work / f"crate-previous-{JOB_ID}.spp").is_file())
+        self.assertIn("shape changed", loop.boxes[0])
+
+    def test_a_job_for_another_plugin_or_tool_is_refused(self):
+        job = Job(self, "cashel.other", "texture_model", "job", {}, model())
+        job, painter, loop = self.run_tool("texture_model", "job", {}, job=job)
+        self.assertIn("incomplete", job.said()["problem"])
+        self.assertEqual(painter.calls, [])
+        self.assertEqual(loop.quit, 1)
+
+    def test_scripts_leave_the_plugin_folder_unchanged(self):
+        before = sorted(p.relative_to(PAINTER).as_posix() for p in PAINTER.rglob("*"))
+        self.run_tool("texture_model", "job", {"bake": False})
+        self.assertEqual(before, sorted(p.relative_to(PAINTER).as_posix() for p in PAINTER.rglob("*")))
+
+
+class DesignerTools(unittest.TestCase):
+    PLUGIN = "cashel.substance-designer-bridge"
+    SCRIPTS = {"edit_in_designer": "edit.py", "render_material": "render.py",
+               "list_material_inputs": "inputs.py"}
+
+    def run_tool(self, tool, arguments, job=None, callback=True, before=None):
+        way = "open" if tool == "edit_in_designer" else "job"
+        job = job or Job(self, self.PLUGIN, tool, way, arguments, model(("Wood", "Metal")))
+        if job is not None:
+            job.write(self.PLUGIN, tool, way, arguments)
+        loop = Loop()
+        standin = Designer(loop, callback=callback)
+        if before:
+            before(standin, job)
+        run_script(self, DESIGNER / "designer" / self.SCRIPTS[tool], job, standin.modules, loop,
+                   most=500 if callback else 3, strict=callback)
+        return job, standin, loop
+
+    def made(self, standin, job, inputs=()):
+        """A package with a graph whose roughness is an input."""
+        package = standin.Package()
+        graph = standin.Graph(package)
+        graph.identifier = "bark"
+        for usage, colour in (("basecolor", (0.4, 0.2, 0.1)), ("roughness", (0.5, 0.5, 0.5)),
+                              ("ambientocclusion", (0.9, 0.9, 0.9))):
+            uniform = graph.newNode("sbs::compositing::uniform")
+            uniform.colour = colour
+            out = graph.newNode("sbs::compositing::output")
+            out.annotations["identifier"] = Value("string", usage)
+            out.source = uniform
+        for identifier, kind in inputs:
+            graph.inputs[identifier] = standin.Prop(identifier, kind, identifier.title())
+        standin.save(package, str(job.work / "crate.sbs"))
+        standin.callbacks.clear()
+
+    def test_a_first_render_makes_a_plain_material(self):
+        job, designer, loop = self.run_tool("render_material", {"size": 512})
+        self.assertIn("Rendered Crate at 512 pixels with 0 inputs changed, on 2 parts", job.said()["says"])
+        self.assertIn("plain one", job.said()["says"])
+        document, binary = parse(job.back())
+        for material in document["materials"]:
+            pbr = material["pbrMetallicRoughness"]
+            self.assertIn("metallicRoughnessTexture", pbr)
+            self.assertIn("normalTexture", material)
+        base = image_bytes(document, binary, document["materials"][0]["pbrMetallicRoughness"]
+                           ["baseColorTexture"]["index"])
+        (pngs,) = load(DESIGNER / "designer", "cashel_png")
+        self.assertEqual(pngs.read(base).pixels[:3], bytes([153, 153, 153]))
+        normal = image_bytes(document, binary, document["materials"][0]["normalTexture"]["index"])
+        self.assertEqual(pngs.read(normal).pixels[:3], bytes([128, 127, 255]))  # DirectX turned.
+        self.assertTrue((job.work / "crate.sbs").is_file())
+        self.assertIn(("compute", "material", (9, 9)), designer.calls)
+        self.assertEqual(loop.quit, 1)
+
+    def test_sliders_are_set_by_name_and_kept(self):
+        job = Job(self, self.PLUGIN, "render_material", "job", {}, model())
+        arguments = {"inputs": {"roughness": 0.8, "tint": "#FF0000", "scale": [2, 3]}}
+        _, designer, _ = self.run_tool(
+            "render_material", arguments, job=job,
+            before=lambda d, j: self.made(d, j, (("roughness", "float"), ("tint", "ColorRGBA"),
+                                                 ("scale", "float2"))))
+        self.assertIn("3 inputs changed", job.said()["says"])
+        document, binary = parse(job.back())
+        material = document["materials"][0]
+        self.assertEqual(material["occlusionTexture"], material["pbrMetallicRoughness"]["metallicRoughnessTexture"])
+        (pngs,) = load(DESIGNER / "designer", "cashel_png")
+        packed = pngs.read(image_bytes(document, binary, material["occlusionTexture"]["index"]))
+        self.assertEqual(packed.pixels[:3], bytes([230, 204, 0]))
+        kept = json.loads((job.work / "crate.sbs").read_text())["graphs"][0]["values"]
+        self.assertEqual(kept["roughness"], ["float", 0.8])
+        self.assertEqual(kept["tint"][0], "ColorRGBA")
+
+    def test_unknown_or_wrong_sliders_change_nothing(self):
+        job = Job(self, self.PLUGIN, "render_material", "job", {}, model())
+        self.run_tool("render_material", {"inputs": {"shine": 1}}, job=job,
+                      before=lambda d, j: self.made(d, j, (("roughness", "float"),)))
+        self.assertIn("no input called shine. It has: roughness", job.said()["problem"])
+        self.assertIsNone(job.back())
+        self.run_tool("render_material", {"inputs": {"roughness": "high"}}, job=job)
+        self.assertIn("Give roughness as a number", job.said()["problem"])
+        self.run_tool("render_material", {"inputs": {"roughness": 1}, "extra": 1}, job=job)
+        self.assertIn("Give only", job.said()["problem"])
+        plain = Job(self, self.PLUGIN, "render_material", "job", {}, model())
+        self.run_tool("render_material", {"inputs": {"roughness": 1}}, job=plain)
+        self.assertIn("no inputs to set", plain.said()["problem"])
+
+    def test_listing_says_the_sliders_and_changes_nothing(self):
+        job = Job(self, self.PLUGIN, "list_material_inputs", "job", {}, model())
+        _, designer, loop = self.run_tool(
+            "list_material_inputs", {}, job=job, before=lambda d, j: self.made(d, j, (("roughness", "float"),)))
+        says = job.said()["says"]
+        self.assertIn("material bark", says)
+        self.assertIn('"input": "roughness"', says)
+        self.assertIn("maps: ao, base, roughness", says)
+        self.assertIsNone(job.back())
+        self.assertNotIn("compute", [c[0] for c in designer.calls])
+        self.assertEqual(loop.quit, 1)
+
+    def test_editing_sends_each_save_of_the_linked_package(self):
+        for callback in (True, False):
+            job, designer, loop = self.run_tool("edit_in_designer", {}, callback=callback)
+            self.assertIn(("editor", "material"), designer.calls)
+            self.assertIsNone(job.back())
+            self.assertEqual(loop.quit, 0)
+            if callback:
+                designer.callbacks[0](str(job.work / "crate.sbs"))
+                loop.run()
+                self.assertIsNotNone(job.back())
+                designer.callbacks[0](str(job.work / "copy.sbs"))
+                self.assertIn("separate", loop.boxes[-1])
+            else:
+                # Without a save callback the script looks at the file's stamp.
+                with open(job.work / "crate.sbs", "a") as package:
+                    package.write(" ")
+                loop.run(3, strict=False)
+                self.assertIsNotNone(job.back())
+
+
+if __name__ == "__main__":
+    unittest.main()

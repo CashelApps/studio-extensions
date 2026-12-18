@@ -1,0 +1,41 @@
+{
+  "type": "object",
+  "properties": {
+    "asset": {
+      "type": "string",
+      "description": "The model asset's id. It needs a UV map."
+    },
+    "smart_material": {
+      "type": "string",
+      "maxLength": 80,
+      "description": "The name of one of Painter's smart materials, as its shelf shows it, or one word of it (several matches come back as a list to pick from). Laid on every material. Leave out for a plain fill."
+    },
+    "base_colour": {
+      "type": "string",
+      "pattern": "^#[0-9A-Fa-f]{6}$",
+      "description": "The plain fill's colour, such as #8A5A3C. Grey (#9A9A9A) when left out. Not used with a smart material."
+    },
+    "roughness": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1,
+      "description": "The plain fill's roughness, from 0 (mirror) to 1 (chalk). 0.5 when left out."
+    },
+    "metallic": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1,
+      "description": "The plain fill's metalness, 0 for most things and 1 for bare metal. 0 when left out."
+    },
+    "bake": {
+      "type": "boolean",
+      "description": "Bake ambient occlusion, curvature and the other maps smart materials read first. True when left out; false is quicker."
+    },
+    "size": {
+      "type": "integer",
+      "enum": [256, 512, 1024, 2048, 4096],
+      "description": "Each map's width and height in pixels. 2048 when left out; 1024 or less for small or pixel-art games."
+    }
+  },
+  "additionalProperties": false
+}
