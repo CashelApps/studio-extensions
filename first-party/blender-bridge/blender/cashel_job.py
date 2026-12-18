@@ -150,6 +150,19 @@ def write_json(path, value):
             os.unlink(file.name)
 
 
+def batch_summary(results):
+    """Keep the last model's result visible within Studio's 2,000 characters."""
+    full = " ".join(f"{asset}: {answer}" for asset, answer in results)
+    if len(full) <= 2000:
+        return full
+    # An approved operator returns one identical message for every model.
+    if all(answer == results[0][1] for _, answer in results):
+        return f"{results[0][1]} Models: " + ", ".join(asset for asset, _ in results)
+    return "In input order: " + " ".join(
+        f"{i}. {answer}" for i, (_, answer) in enumerate(results, start=1)
+    )
+
+
 def say(folder, says=None, problem=None):
     """Keep local paths, filenames from exceptions and tracebacks out of Studio."""
     write_json(os.path.join(folder, "said.json"), {"problem": problem} if problem else {"says": says})

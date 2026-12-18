@@ -24,11 +24,11 @@ def main():
             job.say(folder, says=operators.describe(args))
             return
         action = operators.run if tool == "run_blender_operator" else models.JOBS[tool]
-        lines = []
+        results = []
         for entry in handoff["objects"]:
             result = models.process(folder, entry, action, args)
-            lines.append(f'{entry["asset"]}: {result}')
-        job.say(folder, says=" ".join(lines))
+            results.append((entry["asset"], result))
+        job.say(folder, says=job.batch_summary(results))
     except Exception as error:
         message = str(error) if isinstance(error, job.Problem) else (
             "Blender could not finish this job. Check the models and try one at a time."

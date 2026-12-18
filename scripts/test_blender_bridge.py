@@ -78,6 +78,21 @@ class Safety(unittest.TestCase):
                     with self.assertRaises(job.Problem):
                         job.read_job(str(folder), tool)
 
+    def test_batch_summary_keeps_the_last_result(self):
+        names = [f"model{i:059d}" for i in range(16)]
+        operator = "Ran demo." + "a" * 123 + "."
+        shared = job.batch_summary([(name, operator) for name in names])
+        self.assertLessEqual(len(shared), 2000)
+        self.assertIn(names[-1], shared)
+        self.assertEqual(shared.count(operator), 1)
+        varied = job.batch_summary([
+            (name, f"QuadriFlow produced {100000+i:,} faces before GLB triangulation.")
+            for i, name in enumerate(names)
+        ])
+        self.assertLessEqual(len(varied), 2000)
+        for i in range(16):
+            self.assertIn(f"{100000+i:,}", varied)
+
     def test_collisions_links_and_external_resources(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp).resolve()
@@ -167,6 +182,8 @@ class Safety(unittest.TestCase):
                              {"tab.assets.item", "tab.objects.item", "assistant.commands"})
             fields = json.loads((ROOT / tool["input"]).read_text())["properties"]
             self.assertEqual("assets" in fields, name not in ("edit_in_blender", "blender_operators"))
+            if "assets" in fields:
+                self.assertEqual(fields["assets"]["maxItems"], 16, name)
         self.assertIn("--factory-startup", ADAPTER["job"])
         self.assertIn("--disable-autoexec", ADAPTER["job"])
 
