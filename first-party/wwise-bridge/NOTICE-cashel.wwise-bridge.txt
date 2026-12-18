@@ -1,0 +1,5 @@
+Wwise Bridge (cashel.wwise-bridge), made by Cashel.
+
+Wwise is a separate program made by Audiokinetic. This plugin
+uses its public scripting interface with a copy you install and license.
+It includes no vendor software, banks or community connector code.

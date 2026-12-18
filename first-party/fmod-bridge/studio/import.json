@@ -1,0 +1,47 @@
+{
+  "type": "object",
+  "properties": {
+    "asset": {
+      "type": "string",
+      "description": "Main sound or music asset ID, up to 60 characters. Omit on an Assets button."
+    },
+    "assets": {
+      "type": "array",
+      "maxItems": 16,
+      "minItems": 1,
+      "items": {
+        "type": "string"
+      },
+      "description": "Instead of asset, send several sound IDs with the main one first."
+    },
+    "event": {
+      "type": "string",
+      "description": "Exact path in FMOD Studio, such as event:/Player/Step. Omit for the selected event."
+    },
+    "sounds": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string"
+      },
+      "description": "Map source filenames without extension to existing sound or music IDs. By default the filename stem is the ID."
+    },
+    "parameters": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string"
+      },
+      "description": "Map each parameter name to speed or a shared component.field. Speed maps to speed by default."
+    },
+    "inspect": {
+      "type": "boolean",
+      "description": "Report source names, parameters and current level without changing either project."
+    },
+    "level_db": {
+      "type": "number",
+      "minimum": -80,
+      "maximum": 0,
+      "description": "Request an absolute event master level. Needs event and a separate approval. Leave out for a read-only import from FMOD Studio."
+    }
+  },
+  "additionalProperties": false
+}
