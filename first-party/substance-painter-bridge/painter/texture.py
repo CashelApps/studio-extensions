@@ -24,6 +24,8 @@ SIZES = (256, 512, 1024, 2048, 4096)
 # The maps Painter's smart materials read, by the names of its MeshMapUsage.
 BAKED = ("AO", "Curvature", "WorldSpaceNormal", "Position", "Thickness")
 FAILED = "Painter could not texture this model. Check the GLB and try again."
+# How long a smart material is looked for while Painter reads its shelves.
+LOOKING, LOOK_EVERY = 30, 2
 
 
 class Run:
@@ -39,10 +41,14 @@ class Run:
         self.bake = job.switch(arguments, "bake", True)
         self.size = job.choice(arguments, "size", 2048, SIZES)
         self.waiting = []
+        self.material = None
+        self.looked = 0
 
     def start(self):
         mesh = os.path.join(self.folder, self.entry["file"])
         self.shape = glb.shape(job.read_bytes(mesh))
+        # A name several materials hold is said before anything is baked;
+        # one not found yet is looked for again once the maps are baked.
         self.material = self.find_smart() if self.smart else None
         painting.create(self.sp, mesh, self.size)
         painting.when_ready(self.sp, lambda: self.step(self.bake_next))
@@ -55,7 +61,11 @@ class Run:
             self.finish(problem=str(error) if isinstance(error, (job.Problem, glb.GlbProblem)) else FAILED)
 
     def find_smart(self):
-        """The smart material whose name the assistant gave, from Painter's shelf."""
+        """The smart material whose name the assistant gave, from Painter's shelf.
+
+        None while nothing matches, which may only mean that Painter is
+        still reading its shelves as it starts: `look` asks again.
+        """
         wanted = self.smart.casefold()
         usage = getattr(self.sp.resource.Usage, "SMART_MATERIAL", None)
         near = []
@@ -71,8 +81,8 @@ class Run:
             if wanted in name.casefold():
                 near.append(item)
         names = sorted({str(item.gui_name()) for item in near})
-        job.require(near, f"Painter has no smart material whose name holds {self.smart}. "
-                          "Give the name as Painter's shelf shows it.")
+        if not near:
+            return None
         job.require(len(near) == 1, f"More than one of Painter's smart materials holds {self.smart}: "
                                     + ", ".join(names[:12]) + (", and more" if len(names) > 12 else "")
                                     + ". Give one of these names in full.")
@@ -104,7 +114,22 @@ class Run:
                     "Painter could not bake the model's maps. Try again with bake set to false.")
         painting.later(0, lambda: self.step(self.bake_next))
 
+    def look(self):
+        """Find the smart material, asking again for up to LOOKING seconds."""
+        self.material = self.find_smart()
+        if self.material is not None:
+            self.paint()
+            return
+        self.looked += 1
+        job.require(self.looked * LOOK_EVERY < LOOKING,
+                    f"Painter has no smart material whose name holds {self.smart}. "
+                    "Give the name as Painter's shelf shows it.")
+        painting.later(LOOK_EVERY, lambda: self.step(self.look))
+
     def paint(self):
+        if self.smart and self.material is None:
+            self.look()
+            return
         channels = self.sp.textureset.ChannelType
         Color = self.sp.colormanagement.Color
         for texture_set in painting.texture_sets(self.sp):
@@ -128,13 +153,15 @@ class Run:
         painting.later(0, lambda: self.step(self.export))
 
     def export(self):
-        data, count = painting.bring_back(self.sp, self.folder, self.entry)
+        data, count = painting.export_maps(self.sp, self.folder, self.entry)
         path = job.checked(os.path.join(self.work, self.entry["asset"] + ".spp"))
         kept = job.keep_previous(path, self.handoff["job"])
         self.sp.project.save_as(path, self.sp.project.ProjectSaveMode.Full)
         job.require(job.same_file(self.sp.project.file_path(), path),
                     "Painter could not save the working project.")
         job.keep_notes(self.work, self.entry, self.shape)
+        # Published last, so a job that fails before here brings nothing back.
+        painting.publish_glb(self.folder, self.entry, data)
         what = f"the smart material {self.smart}" if self.material is not None else "a plain fill"
         words = (f"{job.name_of(self.entry)}: textured with {what} at {self.size} pixels on "
                  f"{count} material{'s' if count != 1 else ''}"
@@ -153,9 +180,8 @@ class Run:
 def main():
     folder, sp = None, None
     try:
-        sp = painting.painter()
         folder = job.job_folder()
-        painting.check_version(sp)
+        sp = painting.painter()
         handoff = job.read_job(folder, TOOL)
         run = Run(sp, folder, handoff)
         main.run = run  # Keep the run alive between Painter's events.
@@ -166,8 +192,8 @@ def main():
             if folder is not None:
                 job.say(folder, problem=message)
         finally:
-            if sp is not None:
-                painting.quit_painter(sp)
+            # Quits through Qt when Painter's modules didn't load.
+            painting.quit_painter(sp)
 
 
 main()

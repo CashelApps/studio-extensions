@@ -15,9 +15,10 @@ import types
 import cashel_glb as glb
 import cashel_job as job
 
-# The oldest Painter with every part of the API these tools use.
-LEAST = (8, 0)
-TOO_OLD = "Bridge for Substance 3D Painter needs Painter 8.0 (2022) or newer."
+# The oldest Painter with every part of the API these tools use: the
+# layerstack and colormanagement modules came with Painter 10.0.
+LEAST = (10, 0)
+TOO_OLD = "Bridge for Substance 3D Painter needs Painter 10.0 or newer."
 MAP_ENDINGS = {"base": "-base.png", "orm": "-orm.png", "mr": "-mr.png",
                "normal": "-normal.png", "emissive": "-emissive.png"}
 # Painter's map names in an export preset.
@@ -25,8 +26,13 @@ AO = ("meshMap", "ambient_occlusion")
 
 
 def painter():
-    """Painter's own modules. They exist only inside Painter's Python."""
+    """Painter's own modules. They exist only inside Painter's Python.
+
+    The version is checked first, so an older Painter is told it is too
+    old rather than failing on a module it doesn't have.
+    """
     import substance_painter.application
+    check_version(substance_painter)
     import substance_painter.baking
     import substance_painter.colormanagement
     import substance_painter.event
@@ -59,8 +65,11 @@ def later(seconds, then):
 
 
 def check_version(sp):
-    version = sp.application.version_info()
-    job.require(tuple(int(part) for part in tuple(version)[:2]) >= LEAST, TOO_OLD)
+    try:
+        version = tuple(int(part) for part in tuple(sp.application.version_info())[:2])
+    except (AttributeError, TypeError, ValueError):
+        version = (0, 0)
+    job.require(version >= LEAST, TOO_OLD)
 
 
 def tell(sp, message):
@@ -82,13 +91,23 @@ def tell(sp, message):
 
 
 def quit_painter(sp):
-    """End a hidden job. Its project is saved or thrown away by then."""
+    """End a hidden job. Its project is saved or thrown away by then.
+
+    With no Painter modules (`sp` None, when they didn't load), Painter
+    is closed through its Qt loop, so a job never waits out its time.
+    """
     try:
-        if sp.project.is_open():
+        if sp is not None and sp.project.is_open():
             sp.project.close()
     finally:
-        _, QtWidgets = qt()
-        QtWidgets.QApplication.instance().quit()
+        close = getattr(getattr(sp, "application", None), "close", None)
+        try:
+            if close is None:
+                raise AttributeError("close")
+            close()
+        except Exception:
+            _, QtWidgets = qt()
+            QtWidgets.QApplication.instance().quit()
 
 
 def once(sp, kind, then):
@@ -218,7 +237,10 @@ def export_maps(sp, folder, entry):
         }
         result = sp.export.export_project_textures(config)
         status = getattr(result.status, "name", str(result.status))
-        job.require(status == "Success", "Painter could not export the maps. Check Painter's log.")
+        # A Warning still exports: it is what Painter says when a texture
+        # set lacks a channel the preset asks for, such as Emissive.
+        job.require(status in ("Success", "Warning"),
+                    "Painter could not export the maps. Check Painter's log.")
         maps = {}
         for (name, _stack), paths in dict(result.textures).items():
             number = matched.get(str(name))
@@ -226,7 +248,8 @@ def export_maps(sp, folder, entry):
             slots = maps.setdefault(number, {})
             for path in paths:
                 real = os.path.realpath(str(path))
-                job.require(os.path.dirname(real) == painting, "Painter wrote a map outside the job.")
+                job.require(os.path.normcase(os.path.dirname(real)) == os.path.normcase(os.path.realpath(painting)),
+                            "Painter wrote a map outside the job.")
                 # The file names are the preset's, so each map is told by its ending.
                 for slot, ending in MAP_ENDINGS.items():
                     if os.path.basename(real).endswith(ending):

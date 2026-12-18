@@ -287,6 +287,12 @@ def clear(material):
         pbr.pop("metallicRoughnessTexture", None)
     for key in ("normalTexture", "occlusionTexture", "emissiveTexture"):
         material.pop(key, None)
+    # Spec-gloss maps go too, before unused pictures are dropped.
+    extensions = material.get("extensions")
+    if isinstance(extensions, dict):
+        extensions.pop(SPECULAR_GLOSSINESS, None)
+        if not extensions:
+            del material["extensions"]
 
 
 def set_maps(document, binary, maps, found):
@@ -298,11 +304,6 @@ def set_maps(document, binary, maps, found):
         pbr = material.get("pbrMetallicRoughness")
         if not isinstance(pbr, dict):
             pbr = material["pbrMetallicRoughness"] = {}
-        extensions = material.get("extensions")
-        if isinstance(extensions, dict):
-            extensions.pop(SPECULAR_GLOSSINESS, None)
-            if not extensions:
-                del material["extensions"]
         if "base" in slots:
             index, binary = add_png(document, binary, slots["base"], made)
             pbr["baseColorTexture"] = {"index": index}
@@ -369,8 +370,13 @@ def shape(data):
         count = item.get("count")
         start = views[view].get("byteOffset", 0) + item.get("byteOffset", 0)
         stride = views[view].get("byteStride") or size
-        need(type(count) is int and count >= 0 and size > 0 and type(start) is int
-             and type(stride) is int and (count == 0 or start + stride * (count - 1) + size <= len(binary)),
+        # glTF's own limits: a stride from the element's size to 252 bytes,
+        # and no more elements than the binary holds, so a hostile file
+        # can never make this loop run long.
+        need(size > 0 and type(count) is int and 0 <= count <= len(binary) // size,
+             "The model's GLB is damaged.")
+        need(type(start) is int and start >= 0 and type(stride) is int and size <= stride <= 252
+             and (count == 0 or start + stride * (count - 1) + size <= len(binary)),
              "The model's GLB is damaged.")
         if stride == size:
             digest.update(binary[start:start + size * count])

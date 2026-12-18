@@ -67,10 +67,12 @@ class Session:
         designing.later(LOOK, self.look)
 
     def saved_file(self, *details):
+        # Designer calls this for every package saved, with (filePath, succeed).
+        if any(d is False for d in details):
+            return
         path = next((d for d in details if isinstance(d, str)), None)
         if path is not None and not job.same_file(path, self.path):
-            designing.tell("This copy is separate. Save the original linked Designer package "
-                           "to update Studio.")
+            # Another package the person has open; it is none of Studio's business.
             return
         self.stamp = self.now()
         designing.later(0, self.send)

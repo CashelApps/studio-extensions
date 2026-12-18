@@ -14,6 +14,8 @@ import cashel_job as job  # noqa: E402
 
 TOOL = "list_material_inputs"
 FAILED = "Designer could not read this material. Check your local work folder."
+# Studio keeps at most 2000 characters of what a bridge says.
+MOST = 1900
 
 
 def run(app, folder):
@@ -23,7 +25,7 @@ def run(app, folder):
     path = job.checked(os.path.join(handoff["work"], entry["asset"] + ".sbs"))
     if not os.path.isfile(path):
         return (f"{job.name_of(entry)} has no Designer material yet. render_material gives it a "
-                "plain one, and Paint in Designer opens it to build.")
+                "plain one, and Make material in Substance Designer opens it to build.")
     package = designing.load(app, path)
     run.package = package
     names = [str(item.getIdentifier()) for item in designing.graphs(package)]
@@ -33,10 +35,25 @@ def run(app, folder):
     lines = [f"{job.name_of(entry)}'s material {graph.getIdentifier()} "
              f"(graphs: {', '.join(names)}; maps: {', '.join(found) or 'none'})."]
     if inputs:
-        lines.append("Inputs: " + json.dumps(inputs))
+        lines.append(listed(inputs, MOST - len(lines[0]) - 1))
     else:
         lines.append("It has no inputs. Open it in Designer to change its graph.")
-    return " ".join(lines)[:1900]
+    return " ".join(lines)[:MOST]
+
+
+def listed(inputs, room):
+    """Name as many inputs as fit, whole, and say how many more there are."""
+    shown = []
+    for index, item in enumerate(inputs):
+        more = len(inputs) - index - 1
+        tail = f" and {more} more" if more else ""
+        text = "Inputs: " + json.dumps(shown + [item]) + tail
+        if len(text) > room:
+            break
+        shown.append(item)
+    left = len(inputs) - len(shown)
+    tail = f" and {left} more (name one with material to see a smaller graph)" if left else ""
+    return ("Inputs: " + json.dumps(shown) + tail)[:room]
 
 
 def main():

@@ -18,13 +18,25 @@ import sys
 sys.dont_write_bytecode = True
 
 
+# This plugin's own folder: painter/loader/startup is three below it.
+HERE = os.path.dirname(os.path.realpath(__file__))
+OWN = os.path.dirname(os.path.dirname(os.path.dirname(HERE)))
+
+
 def job_script():
-    """The bridge script the Studio named, or None when it named none of ours."""
+    """The bridge script the Studio named, or None when it named none of ours.
+
+    Ours means a script in this plugin's painter folder, worked out from
+    where this file is, never from a setting alone: the Studio's
+    CASHEL_BRIDGE_PLUGIN must name this same folder.
+    """
     plugin = os.environ.get("CASHEL_BRIDGE_PLUGIN", "")
     script = os.environ.get("CASHEL_BRIDGE_SCRIPT", "")
     if not (os.path.isabs(plugin) and os.path.isabs(script) and os.environ.get("CASHEL_BRIDGE_JOB")):
         return None
-    scripts = os.path.normcase(os.path.join(os.path.realpath(plugin), "painter"))
+    if os.path.normcase(os.path.realpath(plugin)) != os.path.normcase(OWN):
+        return None
+    scripts = os.path.normcase(os.path.join(OWN, "painter"))
     path = os.path.realpath(script)
     if os.path.normcase(os.path.dirname(path)) != scripts or not path.endswith(".py"):
         return None

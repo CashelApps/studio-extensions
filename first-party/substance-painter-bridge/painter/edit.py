@@ -95,7 +95,6 @@ def main():
     sp = None
     try:
         sp = painting.painter()
-        painting.check_version(sp)
         folder = job.job_folder()
         handoff = job.read_job(folder, job.EDIT)
         session = Session(sp, folder, handoff)
@@ -104,10 +103,8 @@ def main():
     except Exception as error:
         message = (str(error) if isinstance(error, (job.Problem, glb.GlbProblem))
                    else "Studio could not open this model in Painter. Check the GLB and your local work folder.")
-        if sp is not None:
-            painting.tell(sp, message)
-        else:
-            print(message)
+        # Shown in Painter's window, even when its modules didn't load.
+        painting.tell(sp, message)
 
 
 main()

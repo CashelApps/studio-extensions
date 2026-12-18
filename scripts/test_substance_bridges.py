@@ -115,6 +115,10 @@ def model(materials=("Body",), uv=True, old_texture=True, extra_material=None):
             document["materials"][0]["emissiveFactor"] = [1, 0, 0]
         if extra_material:
             document["materials"][0].update(extra_material)
+    return pack(document, binary)
+
+
+def pack(document, binary):
     text = json.dumps(document).encode()
     text += b" " * (-len(text) % 4)
     return (struct.pack("<4sII", b"glTF", 2, 12 + 8 + len(text) + 8 + len(binary))
@@ -235,8 +239,11 @@ class Job:
 class Painter:
     """A stand-in for Painter's Python API, with the parts the scripts use."""
 
-    def __init__(self, loop, sets=("Body",), shelf=(), emissive=False):
+    def __init__(self, loop, sets=("Body",), shelf=(), emissive=False, version=(10, 1, 0),
+                 exported="Success", crawling=0):
         self.loop, self.sets, self.shelf, self.emissive = loop, list(sets), list(shelf), emissive
+        # crawling: how many searches find nothing while Painter still reads its shelves.
+        self.version, self.exported, self.crawling = version, exported, crawling
         self.handlers, self.calls, self.layers = {}, [], []
         self.path, self.open = None, False
         self.modules = self.build()
@@ -253,7 +260,7 @@ class Painter:
             "logging", "project", "resource", "textureset")}
         for name, module in mods.items():
             setattr(sp, name, module)
-        mods["application"].version_info = lambda: (10, 1, 0)
+        mods["application"].version_info = lambda: painter.version
         mods["logging"].warning = lambda _m: None
         mods["colormanagement"].Color = lambda *rgb: ("colour",) + tuple(rgb)
 
@@ -371,7 +378,13 @@ class Painter:
 
             def identifier(self):
                 return "id:" + self.name
-        resource.search = lambda query: [Item(n) for n in painter.shelf]
+        def search(_query):
+            painter.calls.append(("search",))
+            if painter.crawling:
+                painter.crawling -= 1
+                return []
+            return [Item(n) for n in painter.shelf]
+        resource.search = search
 
         def export(config):
             folder = Path(config["exportPath"])
@@ -387,7 +400,7 @@ class Painter:
                     paths.append(str(path))
                 textures[(entry["rootPath"], "")] = paths
             painter.calls.append(("export", sorted(presets)))
-            return types.SimpleNamespace(status=types.SimpleNamespace(name="Success"), textures=textures)
+            return types.SimpleNamespace(status=types.SimpleNamespace(name=painter.exported), textures=textures)
         mods["export"].export_project_textures = export
 
         modules = {"substance_painter": sp}
@@ -773,6 +786,20 @@ class ModelRewriter(unittest.TestCase):
         self.assertEqual(len(document["materials"]), 1)
         self.assertEqual(document["meshes"][0]["primitives"][0]["material"], 0)
 
+    def test_accessors_that_reach_past_the_data_are_refused(self):
+        document, binary = parse(model())
+        for change in ({"count": 10 ** 9}, {"count": -1}, {"count": 1.5}, {"byteOffset": -4},
+                       {"byteOffset": 10 ** 9}):
+            broken = json.loads(json.dumps(document))
+            broken["accessors"][0].update(change)
+            with self.assertRaises(self.glb.GlbProblem):
+                self.glb.shape(pack(broken, binary))
+        for stride in (-12, 4, 300):
+            broken = json.loads(json.dumps(document))
+            broken["bufferViews"][broken["accessors"][0]["bufferView"]]["byteStride"] = stride
+            with self.assertRaises(self.glb.GlbProblem):
+                self.glb.shape(pack(broken, binary))
+
     def test_refusals_are_plain(self):
         with self.assertRaisesRegex(self.glb.GlbProblem, "no UV map"):
             self.glb.retexture(model(uv=False), {0: self.maps("base")})
@@ -858,6 +885,15 @@ class PainterLoader(unittest.TestCase):
         (folder / "painter" / "evil.py").symlink_to(outside)
         self.assertIsNone(self.named(str(folder / "painter" / "evil.py"), plugin=str(folder)))
 
+    def test_a_setting_naming_another_folder_runs_nothing(self):
+        # The folder is the loader's own, never what a setting says.
+        folder = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, folder)
+        (folder / "painter").mkdir()
+        (folder / "painter" / "edit.py").write_text("raise SystemExit")
+        self.assertIsNone(self.named(str(folder / "painter" / "edit.py"), plugin=str(folder)))
+        self.assertIsNone(self.named(str(folder / "painter" / "edit.py")))
+
 
 class PainterTools(unittest.TestCase):
     PLUGIN = "cashel.substance-painter-bridge"
@@ -895,6 +931,35 @@ class PainterTools(unittest.TestCase):
         self.assertNotIn("occlusionTexture", parse(job.back())[0]["materials"][0])
         job, _, _ = self.run_tool("texture_model", "job", {"smart_material": "wood"}, shelf=shelf)
         self.assertIn("Wood Oak, Wood Walnut Plain", job.said()["problem"])
+        self.assertIsNone(job.back())
+
+    def test_a_smart_material_is_looked_for_while_painter_reads_its_shelves(self):
+        shelf = ("Steel Painted Worn",)
+        job, painter, _ = self.run_tool("texture_model", "job", {"smart_material": "steel", "bake": False},
+                                        shelf=shelf, crawling=4)
+        self.assertIn("smart material steel", job.said()["says"])
+        self.assertEqual(painter.layers[0].what, ("smart", "id:Steel Painted Worn"))
+        job, painter, loop = self.run_tool("texture_model", "job", {"smart_material": "brass", "bake": False},
+                                           shelf=shelf)
+        self.assertIn("no smart material whose name holds brass", job.said()["problem"])
+        self.assertIsNone(job.back())
+        self.assertEqual(loop.quit, 1)
+        self.assertLess(len([c for c in painter.calls if c == ("search",)]), 20)
+
+    def test_an_older_painter_is_told_it_is_too_old_and_closes(self):
+        for version in ((9, 4, 0), "broken"):
+            job, painter, loop = self.run_tool("texture_model", "job", {}, version=version)
+            self.assertIn("needs Painter 10.0 or newer", job.said()["problem"])
+            self.assertEqual([c for c in painter.calls if c[0] == "create"], [])
+            self.assertEqual(loop.quit, 1)
+        job, _, loop = self.run_tool("edit_in_painter", "open", {}, version=(9, 1, 0))
+        self.assertIn("needs Painter 10.0 or newer", loop.boxes[-1])
+
+    def test_an_export_with_warnings_still_comes_back(self):
+        job, _, _ = self.run_tool("texture_model", "job", {"bake": False}, exported="Warning")
+        self.assertIn("textured with", job.said()["says"])
+        job, _, _ = self.run_tool("texture_model", "job", {"bake": False}, exported="Error")
+        self.assertIn("problem", job.said())
         self.assertIsNone(job.back())
 
     def test_wrong_arguments_and_texture_sets_say_why(self):
@@ -1043,6 +1108,16 @@ class DesignerTools(unittest.TestCase):
         self.assertNotIn("compute", [c[0] for c in designer.calls])
         self.assertEqual(loop.quit, 1)
 
+    def test_a_long_list_of_sliders_is_cut_to_whole_entries(self):
+        job = Job(self, self.PLUGIN, "list_material_inputs", "job", {}, model())
+        many = tuple((f"slider_number_{n:03}", "float") for n in range(120))
+        self.run_tool("list_material_inputs", {}, job=job, before=lambda d, j: self.made(d, j, many))
+        says = job.said()["says"]
+        self.assertLessEqual(len(says), 1900)
+        listed = says.split("Inputs: ", 1)[1]
+        self.assertRegex(listed, r"\] and \d+ more \(name one with material")
+        json.loads(listed[:listed.rindex("]") + 1])  # Whole entries only.
+
     def test_editing_sends_each_save_of_the_linked_package(self):
         for callback in (True, False):
             job, designer, loop = self.run_tool("edit_in_designer", {}, callback=callback)
@@ -1050,11 +1125,17 @@ class DesignerTools(unittest.TestCase):
             self.assertIsNone(job.back())
             self.assertEqual(loop.quit, 0)
             if callback:
-                designer.callbacks[0](str(job.work / "crate.sbs"))
+                # A failed save, or a save of another package, sends nothing and says nothing.
+                told = len(loop.boxes)
+                designer.callbacks[0](str(job.work / "crate.sbs"), False)
+                designer.callbacks[0](str(job.work / "copy.sbs"), True)
+                loop.run(strict=False)
+                self.assertIsNone(job.back())
+                self.assertEqual(len(loop.boxes), told)
+                designer.callbacks[0](str(job.work / "crate.sbs"), True)
                 loop.run()
                 self.assertIsNotNone(job.back())
-                designer.callbacks[0](str(job.work / "copy.sbs"))
-                self.assertIn("separate", loop.boxes[-1])
+                self.assertIn("Sent Crate", loop.boxes[-1])
             else:
                 # Without a save callback the script looks at the file's stamp.
                 with open(job.work / "crate.sbs", "a") as package:

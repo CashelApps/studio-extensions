@@ -2,7 +2,7 @@
 
 Use Adobe Substance 3D Painter to paint a model from desktop Studio, or let the assistant texture it in one go. The bridge works with GLB models and runs on your own computer.
 
-1. Install Substance 3D Painter 8.0 (2022) or newer from Adobe or Steam, and sign in to it once so it opens without asking.
+1. Install Substance 3D Painter 10.0 or newer from Adobe or Steam, and sign in to it once so it opens without asking.
 2. In Customize, add Bridge for Substance 3D Painter and review its access to your game and the app. If Studio cannot find Painter, choose your installed program there. If Studio cannot add the plugin at all, update Studio first: the bridge needs a recent release.
 3. Switch the plugin on for the game.
 4. In Assets or Objects, choose the model you want to paint. It needs a UV map. If it has none, unwrap it first, for example with Blender Bridge.

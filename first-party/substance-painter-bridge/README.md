@@ -1,6 +1,6 @@
 # Bridge for Substance 3D Painter
 
-Paint a Studio model in your own copy of Adobe Substance 3D Painter, or have the assistant texture it in one go with a smart material or a plain fill. The bridge works on desktop with Painter 8.0 (2022) or newer. It includes Python scripts for Painter and no part of Painter itself.
+Paint a Studio model in your own copy of Adobe Substance 3D Painter, or have the assistant texture it in one go with a smart material or a plain fill. The bridge works on desktop with Painter 10.0 or newer. It includes Python scripts for Painter and no part of Painter itself.
 
 Start with [the setup guide](docs/index.md). [Paint in Substance Painter](docs/edit.md) keeps a Painter project for each model. [Texturing in one go](docs/texture.md) is for the assistant.
 
