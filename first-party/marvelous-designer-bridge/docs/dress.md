@@ -1,0 +1,26 @@
+# Dress in Marvelous Designer
+
+Choose **Dress in Marvelous Designer** on a character in Assets or **Dress character in Marvelous Designer** on an object. Marvelous Designer opens with the bridge's script.
+
+1. Press **Run** in the Python Editor. The character comes in as the avatar, in its rest pose, at its real size.
+2. Make or drape the clothes. Leave the avatar where it is and don't change its shape: the bridge refuses clothes made on a moved or changed body.
+3. Press **Run** again. The bridge exports the clothes, fits each point to the nearest place on the body and gives it that place's bone weights. Studio brings back the character wearing them as one change you can undo.
+
+Press **Run** again whenever you change the clothes. Each send replaces the clothes from the last send, so the character never wears two copies. Close Marvelous Designer to end the session.
+
+The next session reopens the saved project while its Studio version matches. If Studio has a newer character, a fresh project starts and the older one is kept beside it with `-previous-` in the filename.
+
+The clothes move with the character's bones in the game, like a tight costume. They don't swing on their own. Check them in the game's moves, especially at the shoulders and hips, and drape again with looser patterns if they stretch.
+
+## Avoid overwriting newer edits
+
+Dress one character in one window at a time. Avoid changing the character in Studio while Marvelous Designer has it open. An older window can overwrite newer changes. If Studio changed the character, close the session and start again from Studio.
+
+```cashel-call
+{
+  "tool": "dress_in_marvelous",
+  "arguments": { "asset": "hero" },
+  "socket": "tab.assets.item",
+  "expect": { "says": "Opened" }
+}
+```
