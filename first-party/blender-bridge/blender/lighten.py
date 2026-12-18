@@ -2,14 +2,8 @@
 # Copyright (c) 2026 Cashel. See NOTICE-cashel.blender-bridge.txt.
 """Reduce geometry in an isolated Blender session and report measured counts."""
 
-import os
-import sys
-
-sys.dont_write_bytecode = True
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-
-import bpy  # noqa: E402
-import cashel_job as job  # noqa: E402
+import bpy
+import cashel_job as job
 
 
 def triangles(meshes):
@@ -26,16 +20,13 @@ def triangles(meshes):
     return count
 
 
-def lighten(folder, entry, keep):
-    job.finished(bpy.ops.wm.read_factory_settings(use_empty=True), "Could not start Blender.")
-    job.finished(bpy.ops.import_scene.gltf(filepath=os.path.join(folder, entry["file"])),
-                 "Blender could not import the GLB.")
-    meshes = [item for item in bpy.data.objects if item.type == "MESH"]
+def reduce(meshes, arguments):
+    keep = job.number(arguments, "keep", 0.5, 0.02, 1.0)
     before = triangles(meshes)
     if not before:
-        return "has no triangles to reduce. No change."
+        return False, "has no triangles to reduce. No change."
     if keep == 1:
-        return f"already keeps all {before:,} triangles. No change."
+        return False, f"already keeps all {before:,} triangles. No change."
     # Applying modifiers during GLB export removes shape keys. Leave facial
     # expressions and other morph targets intact by declining this operation.
     job.require(not job.has_shapes(meshes),
@@ -47,30 +38,5 @@ def lighten(folder, entry, keep):
     after = triangles(meshes)
     job.require(after > 0, "No triangles would remain. Try a higher keep value.")
     if after >= before:
-        return f"kept {before:,} triangles. No change."
-    # This scene contains only this GLB. Include its rig and other non-mesh
-    # nodes even if Blender left them hidden or unselected on import.
-    job.export_glb(bpy, folder, entry, export_apply=True)
-    return f"{before:,} triangles down to {after:,}."
-
-
-def main():
-    folder = job.job_folder()
-    try:
-        handoff = job.read_job(folder, "lighten_model")
-        keep = job.number(handoff["arguments"], "keep", 0.5, 0.02, 1.0)
-        lines = []
-        for entry in handoff["objects"]:
-            result = lighten(folder, entry, keep)
-            name = " ".join(entry["name"].split())[:100] or entry["asset"]
-            lines.append(f"{name}: {result}")
-        job.say(folder, says=" ".join(lines))
-    except Exception as error:
-        message = str(error) if isinstance(error, job.Problem) else (
-            "Blender could not reduce this model. Check the GLB and your local work folder."
-        )
-        job.say(folder, problem=message)
-        raise RuntimeError(message) from None
-
-
-main()
+        return False, f"kept {before:,} triangles. No change."
+    return True, f"{before:,} triangles down to {after:,}."

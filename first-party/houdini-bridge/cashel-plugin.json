@@ -1,0 +1,45 @@
+{
+  "id": "cashel.houdini-bridge",
+  "name": "Houdini Bridge",
+  "version": "1.0.0",
+  "maker": "Cashel",
+  "licence": "Proprietary",
+  "description": "Set a generator's controls and update a model with a Houdini Digital Asset. Requires Houdini 20.5+ and a commercial or eligible Indie licence for hython. Apprentice only imports glTF.",
+  "needs": { "studio_tools": 4, "sockets": 7, "script_api": 1 },
+  "docs": "docs",
+  "skill": "skills/houdini-bridge",
+  "reaches": {
+    "reads_game": "Sends one selected model to a local job. A generator can use the model as its first geometry input.",
+    "changes_game": "Replaces every use of that model with the generated static mesh as one change you can undo.",
+    "apps": "Runs Houdini's hython in the background. Loading an asset can run code with your account's permissions. Only approve files in your Cashel Houdini folder that you trust to run."
+  },
+  "studio_parts": [
+    { "kind": "bridge", "id": "houdini", "adapter": "houdini/bridge.json" },
+    {
+      "kind": "tool",
+      "id": "inspect_hda",
+      "runs": "bridge",
+      "script": "houdini/runner.py",
+      "description": "List approved Houdini files or inspect an approved generator's controls. Inspection can run asset code. Leaves the game unchanged.",
+      "input": "studio/inspect_hda.json",
+      "faces": [
+        { "socket": "tab.assets.item", "label": "Inspect Houdini generator" },
+        { "socket": "tab.objects.item", "label": "Inspect Houdini generator" },
+        { "socket": "assistant.commands", "label": "inspect-hda" }
+      ]
+    },
+    {
+      "kind": "tool",
+      "id": "run_hda",
+      "runs": "bridge",
+      "script": "houdini/runner.py",
+      "description": "Run an approved Houdini generator using its defaults and the supplied controls. Replaces the selected model with its static mesh. Check inspect_hda first.",
+      "input": "studio/run_hda.json",
+      "faces": [
+        { "socket": "tab.assets.item", "label": "Generate model in Houdini" },
+        { "socket": "tab.objects.item", "label": "Generate model in Houdini" },
+        { "socket": "assistant.commands", "label": "run-hda" }
+      ]
+    }
+  ]
+}

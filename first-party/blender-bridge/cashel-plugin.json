@@ -1,17 +1,17 @@
 {
   "id": "cashel.blender-bridge",
   "name": "Blender Bridge",
-  "version": "1.0.1",
+  "version": "1.1.0",
   "maker": "Cashel",
   "licence": "Proprietary, with its Blender scripts under the MIT licence",
-  "description": "Edit a Studio model in your own Blender or reduce a GLB in the background. Saving the linked collection updates every use of its model in one undoable change.",
+  "description": "Edit a model in Blender or prepare up to 16 GLBs at once. Simplify, retopologise, unwrap, rig, bake or run a trusted add-on. Studio updates the same assets in one undoable change.",
   "needs": { "studio_tools": 4, "sockets": 7, "script_api": 1 },
   "docs": "docs",
   "skill": "skills/blender-bridge",
   "reaches": {
-    "reads_game": "Sends the model you pick to Blender as a GLB file.",
-    "changes_game": "Brings what Blender made back as a new copy of the same model.",
-    "apps": "Opens Blender, the free 3D program on your computer, and runs this plugin's own scripts in it to read, change and write back your model."
+    "reads_game": "Sends selected models to Blender as self-contained GLBs.",
+    "changes_game": "Updates the same model assets with Blender’s results.",
+    "apps": "Runs scripts in your Blender. Listing or using operators loads your enabled add-ons. Add-ons can access your files and network. Approve only operators you trust in Blender’s local settings folder."
   },
   "studio_parts": [
     {
@@ -29,20 +29,99 @@
       "input": "studio/edit_in_blender.json",
       "faces": [
         { "socket": "tab.assets.item", "label": "Edit in Blender" },
-        { "socket": "tab.objects.item", "label": "Edit model in Blender" }
+        { "socket": "tab.objects.item", "label": "Edit model in Blender" },
+        { "socket": "assistant.commands", "label": "blender-edit" }
       ]
     },
     {
       "kind": "tool",
       "id": "lighten_model",
       "runs": "bridge",
-      "script": "blender/lighten.py",
+      "script": "blender/process.py",
       "description": "Reduce a model with Blender Decimate in the background. Target a fraction of triangles to keep, half by default. Report measured counts. Models with shape keys are left unchanged.",
       "input": "studio/lighten_model.json",
       "faces": [
         { "socket": "tab.assets.item", "label": "Make lighter in Blender" },
         { "socket": "tab.objects.item", "label": "Make model lighter in Blender" },
         { "socket": "assistant.commands", "label": "lighten" }
+      ]
+    },
+    {
+      "kind": "tool",
+      "id": "retopologise_model",
+      "runs": "bridge",
+      "script": "blender/process.py",
+      "description": "Rebuild static meshes with QuadriFlow. Needs manifold surfaces, one material per mesh. May change details and UVs. GLB triangulates the result.",
+      "input": "studio/retopologise_model.json",
+      "faces": [
+        { "socket": "tab.assets.item", "label": "Retopologise in Blender" },
+        { "socket": "tab.objects.item", "label": "Retopologise in Blender" },
+        { "socket": "assistant.commands", "label": "retopologise" }
+      ]
+    },
+    {
+      "kind": "tool",
+      "id": "unwrap_model",
+      "runs": "bridge",
+      "script": "blender/process.py",
+      "description": "Replace the active UV layout on each mesh with Smart UV Project. Existing textures may need repainting.",
+      "input": "studio/unwrap_model.json",
+      "faces": [
+        { "socket": "tab.assets.item", "label": "Unwrap in Blender" },
+        { "socket": "tab.objects.item", "label": "Unwrap in Blender" },
+        { "socket": "assistant.commands", "label": "unwrap" }
+      ]
+    },
+    {
+      "kind": "tool",
+      "id": "rig_model",
+      "runs": "bridge",
+      "script": "blender/process.py",
+      "description": "Bind a static model to a connected chain of bones along its longest axis. Useful for flexible props.",
+      "input": "studio/rig_model.json",
+      "faces": [
+        { "socket": "tab.assets.item", "label": "Rig in Blender" },
+        { "socket": "tab.objects.item", "label": "Rig in Blender" },
+        { "socket": "assistant.commands", "label": "rig" }
+      ]
+    },
+    {
+      "kind": "tool",
+      "id": "bake_model",
+      "runs": "bridge",
+      "script": "blender/process.py",
+      "description": "Bake an ambient occlusion texture for each mesh with Cycles and embed the maps in the GLB. Needs one spare UV layer.",
+      "input": "studio/bake_model.json",
+      "faces": [
+        { "socket": "tab.assets.item", "label": "Bake shading in Blender" },
+        { "socket": "tab.objects.item", "label": "Bake shading in Blender" },
+        { "socket": "assistant.commands", "label": "bake" }
+      ]
+    },
+    {
+      "kind": "tool",
+      "id": "blender_operators",
+      "runs": "bridge",
+      "script": "blender/process.py",
+      "description": "List enabled add-on operators, or name one to inspect its settings. Loads enabled add-ons in Blender and leaves the model unchanged.",
+      "input": "studio/blender_operators.json",
+      "faces": [
+        { "socket": "tab.assets.item", "label": "List Blender add-ons" },
+        { "socket": "tab.objects.item", "label": "List Blender add-ons" },
+        { "socket": "assistant.commands", "label": "blender-addons" }
+      ]
+    },
+    {
+      "kind": "tool",
+      "id": "run_blender_operator",
+      "runs": "bridge",
+      "script": "blender/process.py",
+      "description": "Run a locally approved Blender add-on operator on the selected meshes. Use only a trusted operation the person requested.",
+      "input": "studio/run_blender_operator.json",
+      "faces": [
+        { "socket": "tab.assets.item", "label": "Run a Blender add-on" },
+        { "socket": "tab.objects.item", "label": "Run a Blender add-on" },
+        { "socket": "assistant.commands", "label": "blender-run" }
       ]
     }
   ]

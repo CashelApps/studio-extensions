@@ -12,7 +12,7 @@ import first_party
 
 class FirstParty(unittest.TestCase):
     def test_all_plugin_skills_are_discoverable(self):
-        self.assertEqual(first_party.check(), 8)
+        self.assertEqual(first_party.check(), len(first_party.EXPECTED))
         listed = {s["id"] for s in build()["skills"]}
         self.assertTrue(first_party.EXPECTED <= listed)
 
@@ -73,15 +73,16 @@ class FirstParty(unittest.TestCase):
                 extra.unlink()
 
     def test_notice_and_component_licence_require_review(self):
-        with tempfile.TemporaryDirectory() as scratch:
-            root = Path(scratch) / "blender-bridge"
-            copytree(ROOT / "first-party" / "blender-bridge", root)
-            manifest = root / "cashel-plugin.json"
-            original = manifest.read_bytes()
-            manifest.write_bytes(original.replace(b"Proprietary", b"Other"))
-            with self.assertRaisesRegex(ValueError, "licence"):
-                first_party.inspect_source(root)
-            manifest.write_bytes(original)
-            (root / "NOTICE-cashel.blender-bridge.txt").unlink()
-            with self.assertRaisesRegex(ValueError, "notice"):
-                first_party.inspect_source(root)
+        for slug in ("blender-bridge", "houdini-bridge", "zbrush-bridge"):
+            with self.subTest(slug=slug), tempfile.TemporaryDirectory() as scratch:
+                root = Path(scratch) / slug
+                copytree(ROOT / "first-party" / slug, root)
+                manifest = root / "cashel-plugin.json"
+                original = manifest.read_bytes()
+                manifest.write_bytes(original.replace(b"Proprietary", b"Other"))
+                with self.assertRaisesRegex(ValueError, "licence"):
+                    first_party.inspect_source(root)
+                manifest.write_bytes(original)
+                (root / f"NOTICE-cashel.{slug}.txt").unlink()
+                with self.assertRaisesRegex(ValueError, "notice"):
+                    first_party.inspect_source(root)

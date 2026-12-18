@@ -1,0 +1,21 @@
+{
+  "app": "Houdini",
+  "find": {
+    "macos": [
+      "/Applications/Houdini/Houdini*/Frameworks/Houdini.framework/Versions/Current/Resources/bin/hython",
+      "/Library/Frameworks/Houdini.framework/Versions/Current/Resources/bin/hython",
+      "hython"
+    ],
+    "windows": [
+      "C:/Program Files/Side Effects Software/Houdini */bin/hython.exe",
+      "hython.exe"
+    ],
+    "linux": ["/opt/hfs*/bin/hython", "hython"]
+  },
+  "job": ["${script}", "${job}"],
+  "script": "py",
+  "sends": ["glb"],
+  "brings": ["glb"],
+  "get": "https://www.sidefx.com/download/",
+  "seconds": 300
+}

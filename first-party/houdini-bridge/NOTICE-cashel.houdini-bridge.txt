@@ -1,0 +1,5 @@
+Houdini Bridge (cashel.houdini-bridge), made by Cashel.
+
+Houdini is a separate application from SideFX. This plugin uses the
+person's licensed installation of Houdini and their own digital assets.
+It includes no Houdini software, digital assets or third-party connectors.
