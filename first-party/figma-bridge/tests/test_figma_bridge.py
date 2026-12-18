@@ -94,6 +94,7 @@ class FakeFigma:
         self.pictures = {"https://s3-alpha-sig.figma.com/img/abc/logo.png": PNG}
         self.rendered = {}
         self.refuse = None
+        self.refuse_paths = {}  # a path's end -> (status, body, headers)
         self.requests = []
 
     def open(self, request, timeout=None):
@@ -109,6 +110,9 @@ class FakeFigma:
         if self.refuse:
             status, body, headers = self.refuse
             return self._fail(url, status, body, headers)
+        for end, (status, body, headers) in self.refuse_paths.items():
+            if parts.path.endswith(end):
+                return self._fail(url, status, body, headers)
         path = parts.path.split("/")
         data = self.files.get(path[3] if len(path) > 3 else "")
         if data is None:
@@ -289,6 +293,69 @@ class ConverterTests(unittest.TestCase):
         self.assertNotIn("</style><b>", html)
         self.assertIn("&lt;script&gt;alert(1)&lt;/script&gt; &amp; &lt;/style&gt;&lt;b&gt;", html)
 
+    def test_joining_words_with_markup_are_text(self):
+        frame = frame_with(text_node("1:2", '{{ "<script>alert(1)</script>" }} {{ coins > 9 }} {{ "</div>" }}'))
+        converter, html = self.build(frame, "hud")
+        self.assertNotIn("<script", html)
+        self.assertNotIn('"</div>"', html)
+        self.assertIn("{{ &quot;&lt;script&gt;".replace("&quot;", '"'), html)
+        self.assertIn("{{ coins > 9 }}", html)  # a `>` alone ends nothing
+        self.assertTrue(any("`<`" in note for note in converter.notes))
+
+    def test_bound_attributes_keep_to_the_same_rules(self):
+        name = ("Go [:onclick=a :innerHTML=b :href=c :style=d :src=e v-bind:style=f @onclick=g "
+                ":title=t :class=k :aria-label=l @click.stop=go]")
+        converter, html = self.build(frame_with(text_node("1:2", "Go", name=name)), "hud")
+        for refused in (":onclick", "innerHTML", ":href", ":style", ":src", "v-bind:style", "@onclick"):
+            self.assertNotIn(refused + "=", html, refused)
+        for kept in (':title="t"', ':class="k"', ':aria-label="l"', '@click.stop="go"'):
+            self.assertIn(kept, html)
+        self.assertEqual(len([n for n in converter.notes if "can't be set" in n]), 7)
+
+    def test_a_class_from_the_name_joins_the_layers_own(self):
+        frame = frame_with({"id": "2:1", "name": 'Panel [class="glass big<x" id=shop]', "type": "FRAME",
+                            "absoluteBoundingBox": {"x": 0, "y": 0, "width": 50, "height": 50},
+                            "size": {"x": 50, "y": 50}, "relativeTransform": [[1, 0, 0], [0, 1, 0]],
+                            "children": []})
+        _, html = self.build(frame, "hud")
+        line = next(l for l in html.splitlines() if 'data-figma="2:1"' in l)
+        self.assertEqual(line.count("class="), 1)
+        self.assertIn('class="f2 glass bigx" data-figma="2:1" id="shop"', line)
+
+    def test_pictures_keep_their_corners_outline_and_see_through(self):
+        avatar = {"id": "3:1", "name": "Avatar", "type": "RECTANGLE", "cornerRadius": 40, "opacity": 0.5,
+                  "absoluteBoundingBox": {"x": 0, "y": 0, "width": 80, "height": 80},
+                  "size": {"x": 80, "y": 80}, "relativeTransform": [[1, 0, 0], [0, 1, 0]],
+                  "strokes": [{"type": "SOLID", "color": {"r": 1, "g": 1, "b": 1, "a": 1}}], "strokeWeight": 2,
+                  "fills": [{"type": "IMAGE", "imageRef": "r1", "scaleMode": "FIT"}]}
+        frame = frame_with(avatar)
+        link = "data:image/png;base64,AAAA"
+        _, html = self.build(frame, "hud", images={"3:1": link})
+        rule = next(l for l in html.splitlines() if l.startswith(".f2{"))
+        for part in ("object-fit:contain", "border-radius:40px", "opacity:0.5", "border:2px solid #ffffff"):
+            self.assertIn(part, rule)
+        # Figma's own drawing of the layer already shows them, so they aren't added twice.
+        converter = convert.Converter(frame, "hud")
+        converter.plan()
+        drawn = converter.build({"3:1": link}, drawn={"3:1"})
+        rule = next(l for l in drawn.splitlines() if l.startswith(".f2{"))
+        self.assertNotIn("opacity", rule)
+        self.assertNotIn("border-radius", rule)
+
+    def test_the_frames_own_picture_comes_when_its_background_is_kept(self):
+        fill = [{"type": "IMAGE", "imageRef": "bg", "scaleMode": "FILL"}]
+        frame = frame_with(text_node("1:2", "Hi"), fills=fill)
+        hud = convert.Converter(frame, "hud")
+        self.assertEqual(hud.plan(), [])
+        html = hud.build({})
+        self.assertFalse(hud.notes)  # left out on purpose, so nothing to say
+        self.assertNotIn("<img", html)
+        start = convert.Converter(frame, "start")
+        self.assertEqual([(n["node"], n["how"], n["ref"]) for n in start.plan()], [("1:1", "fill", "bg")])
+        html = start.build({"1:1": "data:image/png;base64,AAAA"})
+        self.assertIn('src="data:image/png;base64,AAAA"', html)
+        self.assertIn('Hi</div>', html)
+
     def test_names_cannot_break_out_of_attributes(self):
         name = "Go [@click='a\" onmouseover=\"b' title=x]"
         frame = frame_with(text_node("1:2", "Go", name=name))
@@ -438,6 +505,9 @@ class FigmaApiTests(unittest.TestCase):
                     figma_api.read_token()
                 os.chmod(path, stat.S_IRUSR | stat.S_IWUSR)
                 self.assertEqual(figma_api.read_token(), TOKEN)
+                with mock.patch.object(figma_api.os, "getuid", return_value=os.getuid() + 1):
+                    with self.assertRaisesRegex(figma_api.FigmaError, "belongs to someone else"):
+                        figma_api.read_token()
                 os.remove(path)
                 with self.assertRaisesRegex(figma_api.FigmaError, "no Figma token"):
                     figma_api.read_token()
@@ -610,6 +680,41 @@ class ToolTests(unittest.TestCase):
         self.assertEqual(len(answer["pages"][0]["frames"]), 1)  # the sticky note isn't a frame
         self.assertIn("1 frame on 1 page", answer["says"])
 
+    def test_update_sees_a_change_far_along_a_line(self):
+        data = self.fake.files[KEY]
+        title = data["nodes"]["12:34"]["document"]["children"][0]
+        title["characters"], title["characterStyleOverrides"] = "a" * 600, []
+        self.make()
+        data["version"] = "2222"
+        title["characters"] = "a" * 590 + "b" * 10
+        answer = run(self.studio, self.figma(), "update_figma_screens")
+        self.assertEqual(answer["updated"], ["main-menu"])
+        self.assertIn("b" * 10, self.studio.files["screens/main-menu.html"])
+
+    def test_a_picture_figma_refuses_never_stops_the_screen(self):
+        self.fake.refuse_paths["/images"] = (429, b'{"status":429,"err":"Rate limit exceeded"}',
+                                             {"Retry-After": "60"})
+        answer = self.make()
+        self.assertEqual(answer["pictures"], 0)
+        self.assertEqual(answer["missing"], ["Logo"])
+        self.assertIn("screens/main-menu.html", self.studio.files)
+        data = self.fake.files[KEY]
+        data["version"] = "2222"
+        data["nodes"]["12:34"]["document"]["children"][0]["characters"] = "Changed"
+        answer = run(self.studio, self.figma(), "update_figma_screens")
+        self.assertEqual(answer["updated"], ["main-menu"])
+        self.assertIn("couldn't hand out", answer["says"])
+
+    def test_replace_keeps_to_the_link_limit(self):
+        names = ["s%d" % i for i in range(server.MOST_LINKS)]
+        self.studio.store["screens"] = names
+        for name in names:
+            self.studio.store[server.store_key(name)] = {"file": KEY, "node": "12:34"}
+        self.studio.files["screens/mine.html"] = "<div>mine</div>\n"
+        with self.assertRaisesRegex(server.ToolError, "at most 64 links"):
+            self.make(screen="mine", replace=True)
+        self.assertEqual(self.studio.files["screens/mine.html"], "<div>mine</div>\n")
+
     def test_pictures_that_cannot_be_had_are_left_out(self):
         self.fake.fills["abc123ref"] = "https://evil.example/logo.png"
         self.fake.rendered["12:41"] = "https://s3-alpha-sig.figma.com/render/logo.png"
@@ -620,8 +725,9 @@ class ToolTests(unittest.TestCase):
         self.fake.rendered.clear()
         answer = self.make(screen="no-pictures")
         self.assertEqual(answer["pictures"], 0)
-        self.assertEqual(answer["left_out"], ["Logo"])
-        self.assertIn("Left out for room: Logo", answer["says"])
+        self.assertEqual(answer["left_out"], [])
+        self.assertEqual(answer["missing"], ["Logo"])
+        self.assertIn("Figma couldn't hand out the pictures of Logo", answer["says"])
 
     def test_pictures_over_the_room_left_out(self):
         self.fake.pictures["https://s3-alpha-sig.figma.com/img/abc/logo.png"] = PNG + b"\x00" * (200 * 1024)
@@ -651,9 +757,11 @@ class Streams:
     """Both ends of the program's standard input and output: the Studio's
     requests queued up, and its answers to calls back put first in line."""
 
-    def __init__(self, studio, requests):
+    def __init__(self, studio, requests, during_call=()):
         self.studio = studio
-        self.queue = collections.deque(json.dumps(r).encode() + b"\n" for r in requests)
+        self.queue = collections.deque(r if isinstance(r, bytes) else json.dumps(r).encode() + b"\n"
+                                       for r in requests)
+        self.during_call = list(during_call)  # sent while the first call back waits
         self.sent = []
 
     def readline(self):
@@ -671,6 +779,9 @@ class Streams:
                 result = {"content": [{"type": "text", "text": str(why)}], "isError": True}
             self.queue.appendleft(json.dumps({"jsonrpc": "2.0", "id": message["id"],
                                               "result": result}).encode() + b"\n")
+            for extra in reversed(self.during_call):
+                self.queue.appendleft(extra if isinstance(extra, bytes) else json.dumps(extra).encode() + b"\n")
+            self.during_call = []
         else:
             self.sent.append(message)
             if message.get("id") is not None and "result" in message and \
@@ -682,10 +793,10 @@ class Streams:
 
 
 class ProgramTests(unittest.TestCase):
-    def talk(self, requests, fake=None):
+    def talk(self, requests, fake=None, during_call=()):
         studio = FakeStudio()
         fake = fake or FakeFigma()
-        streams = Streams(studio, requests)
+        streams = Streams(studio, requests, during_call)
         server.serve(server.Link(streams, streams), figma_factory=fake.client)
         return streams.sent, studio
 
@@ -716,6 +827,20 @@ class ProgramTests(unittest.TestCase):
         self.assertIn("screens/title.html", studio.files)
         self.assertEqual(by_id[4]["error"]["code"], -32601)
         self.assertEqual(by_id[5]["result"], {})
+
+    def test_odd_lines_are_refused_and_pings_answered_mid_call(self):
+        call = {"jsonrpc": "2.0", "id": 3, "method": "tools/call",
+                "params": {"name": "screen_from_figma",
+                           "arguments": {"link": "https://www.figma.com/design/%s/x?node-id=12-34" % KEY}}}
+        sent, _ = self.talk([b"null\n", b"[1, 2]\n", b"7\n", {"jsonrpc": "2.0", "id": 1, "method": "ping"}, call],
+                            during_call=[{"jsonrpc": "2.0", "id": "p", "method": "ping"},
+                                         {"jsonrpc": "2.0", "id": "q", "method": "tools/list"}])
+        self.assertEqual([m.get("error", {}).get("code") for m in sent[:3]], [-32700] * 3)
+        by_id = {m["id"]: m for m in sent if m.get("id") is not None}
+        self.assertEqual(by_id[1]["result"], {})
+        self.assertEqual(by_id["p"]["result"], {})
+        self.assertIn("busy", by_id["q"]["error"]["message"])
+        self.assertFalse(by_id[3]["result"]["isError"])
 
     def test_a_strange_version_gets_the_programs_own(self):
         sent, _ = self.talk([{"jsonrpc": "2.0", "id": 1, "method": "initialize",

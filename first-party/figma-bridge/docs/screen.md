@@ -9,7 +9,7 @@ In Figma, right-click the frame of a menu, HUD or shop, choose **Copy/Paste as**
 - A screen of the same id that wasn't made from this frame is left alone unless you say `replace`. So is one made from this frame and changed in the Studio since.
 - A link to a file with no frame in it is refused: list the file's frames with [figma_frames](links.md) and pick one.
 
-The answer lists the fonts the screen uses, the pictures it holds and any layer it couldn't draw.
+The answer lists the fonts the screen uses, the pictures it holds, the pictures left out for room (`left_out`) or because Figma couldn't hand them out (`missing`, often its rate limit on a free seat; make the screen again later), and any layer it couldn't draw.
 
 ```cashel-call
 {

@@ -21,6 +21,7 @@ If the game already has a screen of that id, the tool refuses. Ask before saying
 
 - Tell the builder the screen is linked to their frame, and that each change in Figma comes in with an update.
 - The answer lists the fonts the design uses. Add each the game doesn't have with `find_game_fonts` and `add_game_font`, and name them in `screens/theme.css`.
+- Pictures Figma couldn't hand out (`missing`, often its rate limit on a free seat) can be fetched by making the screen again later.
 - Pictures left out for room should be added to the game's assets. Then make the screen again with `pictures`, such as `{"Logo": "logo"}`, or ask the builder to add `[asset=logo]` to the layer's name in Figma.
 - Read the notes for layers it couldn't draw, such as masks, and tell the builder which.
 - To make a button do something, the layer's name in Figma carries the screen's words in brackets: `Play [@click=start]`, `Lives [v-if="lives > 0"]`, `Row [v-for="item in shop"]`. Suggest these to the builder so the design keeps working after every update, rather than editing the linked screen. Text layers can hold `{{ score }}`.

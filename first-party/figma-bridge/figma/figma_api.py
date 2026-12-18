@@ -131,6 +131,11 @@ def _from_file(path):
         info = os.stat(path)
     except OSError:
         return None
+    # On Windows the file sits in the person's own %APPDATA%, which only they
+    # and the computer's administrators can open.
+    if os.name != "nt" and hasattr(os, "getuid") and info.st_uid != os.getuid():
+        raise FigmaError("The token file %s belongs to someone else on this computer, so it wasn't "
+                         "used. Make it again as yourself." % path)
     if os.name != "nt" and info.st_mode & (stat.S_IRWXG | stat.S_IRWXO):
         raise FigmaError("The token file %s can be read by other people on this computer, so it "
                          "wasn't used. Run `chmod 600 %s` and try again." % (path, path))

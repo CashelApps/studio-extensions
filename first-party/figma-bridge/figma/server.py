@@ -68,10 +68,13 @@ class Link:
             if not line:
                 continue
             try:
-                return json.loads(line.decode("utf-8"))
+                message = json.loads(line.decode("utf-8"))
             except (UnicodeDecodeError, ValueError):
-                self.send({"jsonrpc": "2.0", "id": None,
-                           "error": {"code": -32700, "message": "not JSON"}})
+                message = None
+            if isinstance(message, dict):
+                return message
+            self.send({"jsonrpc": "2.0", "id": None,
+                       "error": {"code": -32700, "message": "not a JSON-RPC message"}})
 
     def call(self, name, arguments):
         """Calls a Studio tool back and gives its answer, or raises ToolError
@@ -86,7 +89,9 @@ class Link:
                 raise ToolError("The Studio closed the link while %s was being called." % name)
             if message.get("id") == ask and "method" not in message:
                 break
-            if "method" in message and message.get("id") is not None:
+            if message.get("method") == "ping" and message.get("id") is not None:
+                self.send({"jsonrpc": "2.0", "id": message["id"], "result": {}})
+            elif "method" in message and message.get("id") is not None:
                 # The Studio sends one call at a time; anything else now is refused.
                 self.send({"jsonrpc": "2.0", "id": message["id"],
                            "error": {"code": -32603, "message": "busy with another call"}})
@@ -210,15 +215,21 @@ def fetch_one(figma, url):
 def fetch_pictures(figma, key, needs, budget, version=None):
     """Data links for the pictures `needs` lists, smallest first, within
     `budget` bytes: each image fill's own picture, then Figma's drawing of
-    the layers whose own picture didn't fit. Gives (links, words for what
-    was left out)."""
-    links, left, sizes = {}, [], {}
+    the layers whose own picture didn't fit. Gives a dict: `links`, `drawn`
+    (the layers whose link is Figma's drawing of them), `left` (names left
+    out for room) and `missing` (names Figma couldn't hand out). A picture
+    Figma can't give, even one refused for its rate limit, never stops the
+    screen."""
+    got = {"links": {}, "drawn": set(), "left": [], "missing": []}
     if not needs:
-        return links, left
+        return got
     fills = {}
     if any(n["how"] == "fill" or n.get("ref") for n in needs):
-        fills = figma.image_fills(key)
-    candidates = {}
+        try:
+            fills = figma.image_fills(key)
+        except figma_api.FigmaError:
+            fills = {}
+    candidates, drawn = {}, set()
     for need in needs:
         ref = need.get("ref")
         if ref and fills.get(ref):
@@ -230,28 +241,33 @@ def fetch_pictures(figma, key, needs, budget, version=None):
     redraw = [n for n in needs if n["how"] == "render" and
               (n["node"] not in candidates or len(candidates[n["node"]]) > budget // max(1, len(needs)))]
     if redraw:
-        drawn = figma.render(key, [n["node"] for n in redraw], scale=1, form="png", version=version)
+        try:
+            rendered = figma.render(key, [n["node"] for n in redraw], scale=1, form="png", version=version)
+        except figma_api.FigmaError:
+            rendered = {}
         for need in redraw:
-            url = drawn.get(need["node"])
+            url = rendered.get(need["node"])
             if not url:
                 continue
             link = fetch_one(figma, url)
             if link and (need["node"] not in candidates or len(link) < len(candidates[need["node"]])):
                 candidates[need["node"]] = link
-    for node, link in candidates.items():
-        sizes[node] = len(link) + 64
+                drawn.add(need["node"])
+    sizes = {node: len(link) + 64 for node, link in candidates.items()}
     spent = 0
     names = {n["node"]: n["name"] for n in needs}
     for node in sorted(candidates, key=lambda n: sizes[n]):
         if spent + sizes[node] <= budget:
-            links[node] = candidates[node]
+            got["links"][node] = candidates[node]
+            if node in drawn:
+                got["drawn"].add(node)
             spent += sizes[node]
         else:
-            left.append(names.get(node) or node)
+            got["left"].append(names.get(node) or node)
     for need in needs:
         if need["node"] not in candidates:
-            left.append(need["name"] or need["node"])
-    return links, left
+            got["missing"].append(need["name"] or need["node"])
+    return got
 
 
 # ---- making a screen ----------------------------------------------------------
@@ -277,19 +293,21 @@ def make_screen(figma, studio, key, node, frame, screen, options, version=None):
         raise ToolError("Frame %s makes a screen of %d KB, over the 128 KB a game screen holds. Link a "
                         "smaller frame, or split it into several screens." % (frame.get("name", node),
                                                                               len(bare) // 1024))
-    images, left = {}, []
+    got = {"links": {}, "drawn": set(), "left": [], "missing": []}
     if needs:
         studio.progress(0.5, "Fetching pictures from Figma")
-        images, left = fetch_pictures(figma, key, needs, budget, version=version)
-    source = head + converter.build(images)
+        got = fetch_pictures(figma, key, needs, budget, version=version)
+    images, drawn, left = got["links"], got["drawn"], got["left"]
+    source = head + converter.build(images, drawn)
     while len(source.encode("utf-8")) > convert.SCREEN_LIMIT and images:
         # Rounding put it over: drop the biggest picture and try again.
         biggest = max(images, key=lambda n: len(images[n]))
         left.append(next((n["name"] for n in needs if n["node"] == biggest), biggest))
         del images[biggest]
-        source = head + converter.build(images)
+        source = head + converter.build(images, drawn)
     fonts = [{"family": family, "styles": sorted(styles)} for family, styles in sorted(converter.fonts.items())]
-    return source, {"pictures": len(images), "left_out": left, "fonts": fonts, "notes": list(converter.notes)}
+    return source, {"pictures": len(images), "left_out": left, "missing": got["missing"],
+                    "fonts": fonts, "notes": list(converter.notes)}
 
 
 def options_of(arguments, kept=None):
@@ -325,6 +343,10 @@ def words_for(made):
     if made["left_out"]:
         words += (" Left out for room: %s. Add them to the game's assets and name each with "
                   "`pictures`, or [asset=<id>] in the layer's name." % ", ".join(made["left_out"][:8]))
+    if made.get("missing"):
+        words += (" Figma couldn't hand out the pictures of %s, so they are left out: make the screen "
+                  "again later, or add them to the game's assets and name each with `pictures`."
+                  % ", ".join(made["missing"][:8]))
     return words + font_words(made["fonts"])
 
 
@@ -351,7 +373,7 @@ def screen_from_figma(studio, figma, arguments):
         if kept.get("fingerprint") and studio.fingerprint(screen) != kept["fingerprint"]:
             raise ToolError("Screen %s has been changed in the Studio since it came from Figma. Say "
                             "`replace: true` to write over those changes with the frame." % screen)
-    if not existing and len(links) >= MOST_LINKS and screen not in links:
+    if len(links) >= MOST_LINKS and screen not in links:
         raise ToolError("This plugin keeps at most %d links. Unlink one first." % MOST_LINKS)
     options = options_of(arguments, kept)
     source, made = make_screen(figma, studio, key, node, frame, screen, options)
@@ -359,12 +381,14 @@ def screen_from_figma(studio, figma, arguments):
     notes = studio.write_screens({screen: source})
     links[screen] = {"file": key, "node": node, "name": frame.get("name", "")[:120],
                      "version": data.get("version"), "modified": data.get("lastModified"),
-                     "fingerprint": convert.fingerprint(source), "options": options}
+                     "fingerprint": convert.fingerprint(source), "whole": convert.whole(source),
+                     "options": options}
     studio.keep_links(links, [screen])
     says = "%s screen %s from Figma frame %s." % ("Updated" if existing else "Made", screen, frame.get("name", node))
     return {"screen": screen, "frame": frame.get("name", ""), "figma": figma_api.figma_link(key, node),
             "bytes": len(source.encode("utf-8")), "says": says + words_for(made),
-            "pictures": made["pictures"], "left_out": made["left_out"], "fonts": made["fonts"],
+            "pictures": made["pictures"], "left_out": made["left_out"], "missing": made["missing"],
+            "fonts": made["fonts"],
             "notes": made["notes"] + [str(n) for n in notes][:10], "figma_calls": len(figma.calls)}
 
 
@@ -394,7 +418,7 @@ def update_figma_screens(studio, figma, arguments):
     mine = bool(arguments.get("replace_my_changes"))
     present = set(studio.screens())
     report = {"updated": [], "unchanged": [], "skipped": []}
-    sources, notes, fonts, left = {}, [], {}, []
+    sources, notes, fonts, left, missing = {}, [], {}, [], []
     by_file, hand_changed = {}, set()
     for screen in screens:
         if screen not in present:
@@ -427,18 +451,23 @@ def update_figma_screens(studio, figma, arguments):
             except (ToolError, convert.ConvertError) as why:
                 report["skipped"].append({"screen": screen, "why": str(why)})
                 continue
-            print_ = convert.fingerprint(source)
+            print_, all_of_it = convert.fingerprint(source), convert.whole(source)
             links[screen].update({"version": data.get("version") or version,
                                   "modified": data.get("lastModified"),
                                   "name": frame.get("name", "")[:120]})
-            if print_ == links[screen].get("fingerprint") and screen not in hand_changed:
+            same = (all_of_it == links[screen]["whole"] if links[screen].get("whole")
+                    else print_ == links[screen].get("fingerprint"))
+            if same and screen not in hand_changed:
+                links[screen]["whole"] = all_of_it
                 report["unchanged"].append(screen)
                 continue
             links[screen]["fingerprint"] = print_
+            links[screen]["whole"] = all_of_it
             sources[screen] = source
             report["updated"].append(screen)
             notes.extend("%s: %s" % (screen, n) for n in made["notes"][:10])
             left.extend("%s: %s" % (screen, n) for n in made["left_out"][:8])
+            missing.extend("%s: %s" % (screen, n) for n in made["missing"][:8])
             for font in made["fonts"]:
                 fonts.setdefault(font["family"], set()).update(font["styles"])
     if sources:
@@ -460,6 +489,8 @@ def update_figma_screens(studio, figma, arguments):
         parts.append("Left %s as it is: %s." % (skipped["screen"], skipped["why"].rstrip(".")))
     if left:
         parts.append("Pictures left out for room: %s." % ", ".join(left[:8]))
+    if missing:
+        parts.append("Pictures Figma couldn't hand out, left out: %s." % ", ".join(missing[:8]))
     says = " ".join(parts) + font_words(font_list)
     report.update({"says": says, "fonts": font_list, "notes": notes[:20], "figma_calls": len(figma.calls)})
     if not report["updated"] and report["skipped"] and not report["unchanged"]:

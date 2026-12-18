@@ -37,11 +37,12 @@ SKIPPED_TYPES = {"SLICE", "CONNECTOR", "STICKY", "SHAPE_WITH_TEXT", "CODE_BLOCK"
 # Elements a layer may ask to be, with `[tag=button]` in its name.
 TAGS = {"div", "span", "button", "p", "h1", "h2", "h3", "section", "header",
         "footer", "nav", "ul", "li", "label"}
-# Attributes a layer may carry from its name. Event handlers (`on...`), links
-# and inline styles never: a screen sends the game named actions with
-# `@click` and is styled by the rules this module writes.
-ATTRIBUTE = re.compile(r"^(?:[@:][a-zA-Z][\w.:-]*|v-(?:if|else-if|else|show|for)|class|id|"
-                       r"title|aria-[a-z]+|role|disabled)$")
+# Attributes a layer may carry from its name. Event handlers (`on...`), links,
+# raw markup and inline styles never, bound with `:` or not: a screen sends the
+# game named actions with `@click` and is styled by the rules this module writes.
+PLAIN_ATTRIBUTE = r"(?:class|id|title|aria-[a-z]+|role|disabled)"
+ATTRIBUTE = re.compile(r"^(?:@[a-zA-Z][\w.:-]*|(?::|v-bind:)" + PLAIN_ATTRIBUTE +
+                       r"|v-(?:if|else-if|else|show|for)|" + PLAIN_ATTRIBUTE + r")$")
 SPECIAL = {"asset", "tag"}
 ASSET_ID = re.compile(r"^[A-Za-z0-9_][A-Za-z0-9_./-]{0,127}$")
 NAME_ATTRIBUTES = re.compile(r"\[([^\[\]]*)\]\s*$")
@@ -98,10 +99,12 @@ def colour(paint_colour, opacity=1.0):
 
 
 def escape_text(text):
-    """Escapes text for HTML, leaving `{{ }}` joining words as written."""
+    """Escapes text for HTML, leaving `{{ }}` joining words as written. Joining
+    words holding a `<` are escaped and shown as text instead, since a `<` there
+    could end the element for any reader that doesn't know them."""
     out = []
     for i, part in enumerate(re.split(r"(\{\{.*?\}\})", text, flags=re.S)):
-        if i % 2:
+        if i % 2 and "<" not in part:
             out.append(part)
         else:
             out.append(part.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;"))
@@ -150,7 +153,7 @@ def layer_attributes(name):
                 problems.append("`%s` isn't an asset id" % value)
             else:
                 special[key] = value.lower() if key == "tag" else value
-        elif ATTRIBUTE.match(key) and not key.lower().startswith("on"):
+        elif ATTRIBUTE.match(key) and not key.lower().lstrip("@:").startswith("on"):
             attributes.append((key, value))
         else:
             problems.append("`%s` can't be set from a layer's name, so it was left out" % key)
@@ -274,9 +277,11 @@ class Converter:
         _, special, _ = layer_attributes(node.get("name", ""))
         image = self._image_fill(node)
         asset = special.get("asset") or self._mapped_asset(node)
-        if image is not None and asset is None and not root:
+        if root and not self.keep_background:
+            image = None
+        if image is not None and asset is None:
             (_, _, w, h), _, _ = box_of(node)
-            if node.get("children") and node.get("type") in CONTAINER_TYPES:
+            if root or (node.get("children") and node.get("type") in CONTAINER_TYPES):
                 if image.get("imageRef"):
                     self.needs.append({"node": node["id"], "name": node.get("name", ""),
                                        "how": "fill", "ref": image["imageRef"],
@@ -312,12 +317,15 @@ class Converter:
 
     # ---- building -------------------------------------------------------
 
-    def build(self, images=None):
+    def build(self, images=None, drawn=()):
         """The screen's HTML. `images` maps a layer's node id to a data: link,
-        for the pictures `plan` listed that were fetched and fit."""
+        for the pictures `plan` listed that were fetched and fit; `drawn` names
+        the ones Figma drew whole, which already show the layer's corners,
+        outline, shadows and see-through."""
         if not self._planned:
             self.plan()
         images = images or {}
+        self.drawn = set(drawn)
         self.rules, self.count, self.notes, self.fonts = [], 0, [], {}
         body = []
         self._element(self.frame, None, body, images, root=True, depth=0)
@@ -327,10 +335,17 @@ class Converter:
         head.append("</style>")
         return "\n".join(head + body) + "\n"
 
-    def _class(self, declarations):
+    def _class(self, declarations, attributes=()):
+        """A new rule's class name, followed by any classes the layer's name
+        asks for (`[class=glass]`), so the element carries one `class`."""
         self.count += 1
         name = "f%d" % self.count
         self.rules.append(".%s{%s}" % (name, ";".join(declarations)))
+        for key, value in attributes:
+            if key == "class" and value:
+                own = " ".join(re.sub(r"[^\w-]", "", word) for word in value.split())
+                if own.strip():
+                    name += " " + own.strip()
         return name
 
     def _note(self, node, words):
@@ -355,8 +370,10 @@ class Converter:
         tag = special.get("tag", "div")
         asset = special.get("asset") or self._mapped_asset(node)
         image = self._image_fill(node)
+        if root and not self.keep_background:
+            image = None
         children = node.get("children") or []
-        is_picture = image is not None and not (children and kind in CONTAINER_TYPES)
+        is_picture = image is not None and not root and not (children and kind in CONTAINER_TYPES)
         if kind == "TEXT" and not (asset or is_picture):
             self._text(node, style, attributes, tag, out, depth)
             return
@@ -370,18 +387,22 @@ class Converter:
             fit = FIT.get((image or {}).get("scaleMode", "FILL"), "cover")
             if asset:
                 style.append("object-fit:%s" % fit)
-                name = self._class(style)
+                self._look(node, style)
+                name = self._class(style, attributes)
                 out.append('%s<img class="%s"%s src="asset:%s">' % (indent, name, extra, asset))
                 return
             link = images.get(node["id"])
             if link:
-                name = self._class(style)
+                if node["id"] not in self.drawn:
+                    style.append("object-fit:%s" % fit)
+                    self._look(node, style)
+                name = self._class(style, attributes)
                 out.append('%s<img class="%s"%s src="%s">' % (indent, name, extra, link))
             else:
                 self._note(node, "its picture didn't fit in the screen, so it is left out; add the picture "
                                  "to the game's assets and name it with [asset=<id>]")
                 self._paint(node, style, with_images=False)
-                name = self._class(style)
+                name = self._class(style, attributes)
                 out.append('%s<%s class="%s"%s></%s>' % (indent, tag, name, extra, tag))
             return
         self._paint(node, style, with_images=True, root=root)
@@ -390,13 +411,16 @@ class Converter:
             style.extend(self._flex(node, layout))
         if node.get("clipsContent") and kind in FRAME_TYPES:
             style.append("overflow:hidden")
-        name = self._class(style)
+        name = self._class(style, attributes)
         out.append('%s<%s class="%s"%s>' % (indent, tag, name, extra))
         if image is not None and not asset:
             link = images.get(node["id"])
             if link:
                 fill_style = ["position:absolute", "left:0", "top:0", "width:100%", "height:100%",
-                              "object-fit:%s" % FIT.get(image.get("scaleMode", "FILL"), "cover")]
+                              "object-fit:%s" % FIT.get(image.get("scaleMode", "FILL"), "cover"),
+                              "border-radius:inherit"]
+                if image.get("opacity", 1) < 1:
+                    fill_style.append("opacity:%s" % number(image["opacity"]))
                 out.append('%s <img class="%s" src="%s">' % (indent, self._class(fill_style), link))
             else:
                 self._note(node, "its picture fill didn't fit in the screen, so it is left out; "
@@ -409,6 +433,8 @@ class Converter:
     def _attributes(self, node, attributes):
         parts = [' data-figma="%s"' % re.sub(r"[^A-Za-z0-9:;-]", "", str(node.get("id", "")))]
         for key, value in attributes:
+            if key == "class":
+                continue
             parts.append(" %s" % key if value is None else " %s=%s" % (key, quote_attribute(value)))
         return "".join(parts)
 
@@ -529,6 +555,10 @@ class Converter:
             elif layers:
                 style.append("background:%s" % ",".join(
                     "linear-gradient(%s,%s)" % (v, v) if k == "solid" else v for k, v in layers))
+        self._look(node, style)
+
+    def _look(self, node, style):
+        """The layer's outline, corners, shadows and see-through."""
         self._stroke(node, style)
         radius = node.get("rectangleCornerRadii")
         if radius and len(radius) == 4 and any(radius):
@@ -661,8 +691,11 @@ class Converter:
         self._effects(node, style, text=True)
         self._opacity(node, style)
         content = self._runs(node, base)
+        if re.search(r"\{\{[^}]*<", node.get("characters", "") or ""):
+            self._note(node, "joining words with a `<` in them are shown as written; "
+                             "turn the comparison round, `b > a`, to keep them")
         indent = " " * min(depth, 16)
-        name = self._class(style)
+        name = self._class(style, attributes)
         if vertical in ("CENTER", "BOTTOM") and resize not in ("HEIGHT", "WIDTH_AND_HEIGHT"):
             content = "<span>%s</span>" % content
         out.append('%s<%s class="%s"%s>%s</%s>' % (indent, tag, name, self._attributes(node, attributes),
@@ -709,7 +742,7 @@ class Converter:
         self._effects(node, style, svg=True)
         self._opacity(node, style)
         style.append("overflow:visible")
-        name = self._class(style)
+        name = self._class(style, attributes)
         indent = " " * min(depth, 16)
         view = "%s %s %s %s" % (number(-margin), number(-margin), number(w + 2 * margin), number(h + 2 * margin))
         lines = ['%s<svg class="%s"%s viewBox="%s" width="%s" height="%s">'
@@ -793,6 +826,13 @@ def marker(link):
     return "<!-- Made from Figma by Bridge for Figma: file %s, frame %s. -->" % (
         re.sub(r"[^A-Za-z0-9]", "", link.get("file", "")),
         re.sub(r"[^0-9:;-]", "", link.get("node", "")))
+
+
+def whole(source):
+    """A hash of the screen's whole source, which tells an update whether
+    anything at all changed (the fingerprint reads only what the Studio's file
+    reader shows, so it misses changes far along a long line)."""
+    return "sha256:" + hashlib.sha256(source.encode("utf-8")).hexdigest()
 
 
 def fingerprint(source):
