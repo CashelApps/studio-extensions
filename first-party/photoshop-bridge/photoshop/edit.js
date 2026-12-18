@@ -1,0 +1,186 @@
+// SPDX-License-Identifier: MIT
+// Copyright (c) 2026 Cashel. See NOTICE-cashel.photoshop-bridge.txt.
+//
+// Open one Studio picture in Photoshop as a layered working file, and send
+// each save of it back. The driver has already loaded cashel_job.js.
+//
+// Photoshop can't run a script and stay free for the person at the same
+// time, so the watching is done by the driver outside Photoshop, which
+// calls this script once for each step:
+//
+// - "open" opens the working file, or makes it from Studio's PNG, and
+//   answers with its path;
+// - "look" answers whether it is still open in Photoshop;
+// - "send" writes a flat PNG of what the working file holds for Studio to
+//   bring back.
+
+var cashelEdit = (function () {
+    var UNSENT = "Your last save had not reached Studio, so it has been sent now.";
+    var PREVIOUS = "The picture changed in Studio. Your previous Photoshop file is beside this one, with \"previous\" in its name.";
+    var STALE = "This picture changed in Studio since its Photoshop file was opened. Save that file under another name "
+        + "if you want to keep it, close it, then choose Edit in Photoshop again.";
+    var FAILED = "Studio could not open this picture in Photoshop. Check the PNG and your local work folder.";
+    var NOT_SENT = "Photoshop saved your work, but Studio could not receive the PNG. Save again to try again.";
+
+    function tell(message) {
+        try {
+            alert(message, "Cashel Studio");
+        } catch (closing) {
+            // Photoshop may be closing.
+        }
+    }
+
+    function where(folder) {
+        var job = cashel.readJob(folder, cashel.EDIT, "one");
+        var entry = job.objects[0];
+        return {
+            job: job,
+            entry: entry,
+            path: cashel.join(job.work, entry.asset + ".psd"),
+            note: cashel.join(job.work, entry.asset + ".studio.json")
+        };
+    }
+
+    // The Photoshop file matches Studio's picture: it was made from it, or
+    // Studio took its last save.
+    function stillOurs(at) {
+        if (!new File(at.path).exists || !at.entry.content) {
+            return false;
+        }
+        try {
+            return cashel.readJson(at.note, 4096).content === at.entry.content;
+        } catch (none) {
+            return false;
+        }
+    }
+
+    // Whether the Photoshop file holds a save that never reached Studio.
+    // Studio writes the note again each time it takes a save, so a working
+    // file newer than the note was saved after that, such as just before
+    // Photoshop quit.
+    function unsent(at) {
+        var saved = cashel.modified(at.path);
+        var noted = cashel.modified(at.note);
+        return saved !== null && noted !== null && saved > noted;
+    }
+
+    function psdOptions() {
+        var options = new PhotoshopSaveOptions();
+        options.layers = true;
+        options.alphaChannels = true;
+        options.embedColorProfile = true;
+        return options;
+    }
+
+    // Start a fresh working file from Studio's PNG, keeping any older one.
+    function bringIn(folder, at) {
+        var told = false;
+        if (new File(at.path).exists) {
+            var previous = at.entry.asset + "-previous-" + at.job.job + ".psd";
+            cashel.require(!cashel.exists(cashel.join(at.job.work, previous)));
+            cashel.require(cashel.file(at.path).rename(previous), "Photoshop could not keep your previous file.");
+            told = true;
+        }
+        var doc = cashel.openPicture(folder, at.entry);
+        doc.saveAs(cashel.file(at.path), psdOptions(), false, Extension.LOWERCASE);
+        cashel.require(new File(at.path).exists, "Photoshop could not save the working file.");
+        cashel.writeText(at.note, cashel.writeJson({ content: at.entry.content || null }));
+        if (told) {
+            tell(PREVIOUS);
+        }
+        return doc;
+    }
+
+    // Write a flat PNG of what the working file holds now, not what the
+    // window shows later.
+    function sendSaved(folder, at) {
+        var doc = cashel.openAt(at.path);
+        if (doc !== null && doc.saved) {
+            cashel.exportPng(doc, folder, at.entry);
+            return;
+        }
+        // Unsaved changes since, or closed: open a copy of the saved file,
+        // so the person's window is left as it is.
+        var copyPath = cashel.join(folder, "sending.psd");
+        var copy = cashel.file(copyPath);
+        if (copy.exists) {
+            copy.remove();
+        }
+        cashel.require(cashel.file(at.path).copy(copyPath), "Photoshop could not read the saved working file.");
+        var saved = null;
+        try {
+            saved = app.open(cashel.file(copyPath));
+            cashel.require(saved, "Photoshop could not read the saved working file.");
+            cashel.exportPng(saved, folder, at.entry);
+        } finally {
+            if (saved !== null) {
+                cashel.close(saved);
+            }
+            if (doc !== null && cashel.alive(doc)) {
+                app.activeDocument = doc;
+            }
+            cashel.file(copyPath).remove();
+        }
+    }
+
+    function open(folder) {
+        var at = where(folder);
+        return cashel.quietly(function () {
+            var late = false;
+            var doc = cashel.openAt(at.path);
+            if (doc !== null) {
+                cashel.require(stillOurs(at), STALE);
+                late = unsent(at);
+            } else if (stillOurs(at)) {
+                doc = app.open(cashel.file(at.path));
+                cashel.require(doc, "Photoshop could not open the working file.");
+                late = unsent(at);
+            } else {
+                doc = bringIn(folder, at);
+            }
+            app.activeDocument = doc;
+            if (late) {
+                try {
+                    sendSaved(folder, at);
+                    tell(UNSENT);
+                } catch (error) {
+                    tell(cashel.isProblem(error) ? error.message : NOT_SENT);
+                }
+            }
+            return "open\n" + at.path;
+        });
+    }
+
+    function step(args) {
+        var folder;
+        try {
+            folder = cashel.jobFolder(args[2]);
+        } catch (lost) {
+            tell(FAILED);
+            return "problem";
+        }
+        var which = args[3];
+        try {
+            cashel.checkVersion();
+            if (which === "open") {
+                return open(folder);
+            }
+            var at = where(folder);
+            if (which === "look") {
+                return cashel.openAt(at.path) !== null ? "open" : "closed";
+            }
+            cashel.require(which === "send");
+            cashel.quietly(function () {
+                sendSaved(folder, at);
+            });
+            return "sent";
+        } catch (error) {
+            tell(cashel.isProblem(error) ? error.message : (which === "send" ? NOT_SENT : FAILED));
+            return "problem";
+        }
+    }
+
+    return { step: step };
+}());
+
+cashelEdit.step(cashelArguments);

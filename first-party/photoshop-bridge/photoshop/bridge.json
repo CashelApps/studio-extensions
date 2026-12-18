@@ -1,0 +1,13 @@
+{
+  "app": "Photoshop",
+  "find": {
+    "macos": ["/usr/bin/osascript"]
+  },
+  "job": ["-l", "JavaScript", "${plugin}/photoshop/drive.js", "${script}"],
+  "open": ["-l", "JavaScript", "${plugin}/photoshop/drive.js", "${script}"],
+  "script": "js",
+  "sends": ["png"],
+  "brings": ["png"],
+  "get": "https://www.adobe.com/products/photoshop.html",
+  "seconds": 300
+}

@@ -1,0 +1,30 @@
+{
+  "type": "object",
+  "properties": {
+    "asset": {
+      "type": "string",
+      "description": "The picture asset's id. Not needed when pressed on a picture in Assets."
+    },
+    "assets": {
+      "type": "array",
+      "items": { "type": "string" },
+      "minItems": 1,
+      "maxItems": 32,
+      "description": "Several textures to make tileable the same way, by asset id."
+    },
+    "direction": {
+      "type": "string",
+      "enum": ["both", "across", "down"],
+      "default": "both",
+      "description": "Which way the texture repeats: both, across only (left to right) or down only (top to bottom)."
+    },
+    "blend": {
+      "type": "number",
+      "minimum": 10,
+      "maximum": 100,
+      "default": 75,
+      "description": "How wide the soft blend over each seam is, from 10 to 100 percent of the widest it can be. Wider hides seams in busy textures; narrower keeps more of the picture as it was."
+    }
+  },
+  "additionalProperties": false
+}
