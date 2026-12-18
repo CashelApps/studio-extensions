@@ -1,0 +1,36 @@
+{
+  "type": "object",
+  "properties": {
+    "asset": {
+      "type": "string",
+      "description": "The character model's id. Not needed when pressed on a model in Assets or Objects."
+    },
+    "fabric": {
+      "type": "string",
+      "maxLength": 40,
+      "description": "A word from the name of a fabric in Marvelous Designer's own library, such as denim, silk or leather. The shortest name that holds the word is used."
+    },
+    "colour": {
+      "type": "string",
+      "description": "The fabric's colour as six hex digits, such as #3a5f8c. Give a fabric, a colour or both.",
+      "maxLength": 7
+    },
+    "pieces": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "maxLength": 64
+      },
+      "maxItems": 200,
+      "description": "The pattern pieces to change, by their names in Marvelous Designer. Every piece when left out."
+    },
+    "steps": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 3000,
+      "default": 60,
+      "description": "Simulation steps run after the change so the clothes settle with the new fabric. 0 runs none."
+    }
+  },
+  "additionalProperties": false
+}

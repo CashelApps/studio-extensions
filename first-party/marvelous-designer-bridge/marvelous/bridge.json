@@ -1,0 +1,21 @@
+{
+  "app": "Marvelous Designer",
+  "find": {
+    "macos": [
+      "/Applications/Marvelous Designer*.app/Contents/MacOS/Marvelous Designer*",
+      "/Applications/Marvelous Designer*/Marvelous Designer*.app/Contents/MacOS/Marvelous Designer*",
+      "~/Applications/Marvelous Designer*.app/Contents/MacOS/Marvelous Designer*"
+    ],
+    "windows": [
+      "C:/Program Files/Marvelous Designer*/MarvelousDesigner*.exe",
+      "C:/Program Files/CLO/Marvelous Designer*/MarvelousDesigner*.exe",
+      "C:/Program Files (x86)/Steam/steamapps/common/Marvelous Designer*/MarvelousDesigner*.exe"
+    ]
+  },
+  "job": ["${script}"],
+  "open": ["${script}"],
+  "script": "py",
+  "sends": ["glb"],
+  "brings": ["glb"],
+  "get": "https://www.marvelousdesigner.com/"
+}

@@ -1,0 +1,23 @@
+{
+  "type": "object",
+  "properties": {
+    "asset": {
+      "type": "string",
+      "description": "The character model's id. Not needed when pressed on a model in Assets or Objects."
+    },
+    "steps": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 3000,
+      "default": 200,
+      "description": "How many simulation steps Marvelous Designer runs. 200 settles most clothes; a long coat or a big skirt may need 600 or more."
+    },
+    "quality": {
+      "type": "string",
+      "enum": ["normal", "stable", "accurate", "fast"],
+      "default": "accurate",
+      "description": "Marvelous Designer's simulation preset: normal, stable (for animation), accurate (fitting) or fast (on the graphics card)."
+    }
+  },
+  "additionalProperties": false
+}
