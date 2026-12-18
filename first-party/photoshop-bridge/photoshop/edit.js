@@ -9,10 +9,15 @@
 // calls this script once for each step:
 //
 // - "open" opens the working file, or makes it from Studio's PNG, and
-//   answers with its path;
-// - "look" answers whether it is still open in Photoshop;
+//   answers "open", its path and any message for the person, a line each;
+// - "look" answers "open" or "closed", whether it is still open;
 // - "send" writes a flat PNG of what the working file holds for Studio to
-//   bring back.
+//   bring back, and answers "sent".
+//
+// A step that can't answers "problem" and a message on the next line. It
+// never shows a message in Photoshop itself: an alert there would hold the
+// driver's call until the person answered it, and macOS gives up on a call
+// after two minutes. The driver shows the message instead.
 
 var cashelEdit = (function () {
     var UNSENT = "Your last save had not reached Studio, so it has been sent now.";
@@ -22,12 +27,9 @@ var cashelEdit = (function () {
     var FAILED = "Studio could not open this picture in Photoshop. Check the PNG and your local work folder.";
     var NOT_SENT = "Photoshop saved your work, but Studio could not receive the PNG. Save again to try again.";
 
-    function tell(message) {
-        try {
-            alert(message, "Cashel Studio");
-        } catch (closing) {
-            // Photoshop may be closing.
-        }
+    // One line of an answer.
+    function line(message) {
+        return String(message).replace(/\s+/g, " ");
     }
 
     function where(folder) {
@@ -73,21 +75,17 @@ var cashelEdit = (function () {
     }
 
     // Start a fresh working file from Studio's PNG, keeping any older one.
-    function bringIn(folder, at) {
-        var told = false;
+    function bringIn(folder, at, told) {
         if (new File(at.path).exists) {
             var previous = at.entry.asset + "-previous-" + at.job.job + ".psd";
             cashel.require(!cashel.exists(cashel.join(at.job.work, previous)));
             cashel.require(cashel.file(at.path).rename(previous), "Photoshop could not keep your previous file.");
-            told = true;
+            told.push(PREVIOUS);
         }
         var doc = cashel.openPicture(folder, at.entry);
         doc.saveAs(cashel.file(at.path), psdOptions(), false, Extension.LOWERCASE);
         cashel.require(new File(at.path).exists, "Photoshop could not save the working file.");
         cashel.writeText(at.note, cashel.writeJson({ content: at.entry.content || null }));
-        if (told) {
-            tell(PREVIOUS);
-        }
         return doc;
     }
 
@@ -127,6 +125,7 @@ var cashelEdit = (function () {
         var at = where(folder);
         return cashel.quietly(function () {
             var late = false;
+            var told = [];
             var doc = cashel.openAt(at.path);
             if (doc !== null) {
                 cashel.require(stillOurs(at), STALE);
@@ -136,18 +135,18 @@ var cashelEdit = (function () {
                 cashel.require(doc, "Photoshop could not open the working file.");
                 late = unsent(at);
             } else {
-                doc = bringIn(folder, at);
+                doc = bringIn(folder, at, told);
             }
             app.activeDocument = doc;
             if (late) {
                 try {
                     sendSaved(folder, at);
-                    tell(UNSENT);
+                    told.push(UNSENT);
                 } catch (error) {
-                    tell(cashel.isProblem(error) ? error.message : NOT_SENT);
+                    told.push(cashel.isProblem(error) ? error.message : NOT_SENT);
                 }
             }
-            return "open\n" + at.path;
+            return "open\n" + at.path + (told.length ? "\n" + line(told.join(" ")) : "");
         });
     }
 
@@ -156,8 +155,7 @@ var cashelEdit = (function () {
         try {
             folder = cashel.jobFolder(args[2]);
         } catch (lost) {
-            tell(FAILED);
-            return "problem";
+            return "problem\n" + FAILED;
         }
         var which = args[3];
         try {
@@ -175,8 +173,7 @@ var cashelEdit = (function () {
             });
             return "sent";
         } catch (error) {
-            tell(cashel.isProblem(error) ? error.message : (which === "send" ? NOT_SENT : FAILED));
-            return "problem";
+            return "problem\n" + line(cashel.isProblem(error) ? error.message : (which === "send" ? NOT_SENT : FAILED));
         }
     }
 

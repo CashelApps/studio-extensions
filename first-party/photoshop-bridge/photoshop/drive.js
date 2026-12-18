@@ -18,9 +18,13 @@
 // - Edit in Photoshop ("open") asks Photoshop to open the working file,
 //   then watches it from here, outside Photoshop, so Photoshop stays free:
 //   each settled save is sent to Studio, until the file's window closes or
-//   Photoshop quits. Studio counts the app as open while this runs.
+//   Photoshop quits. Studio counts the app as open while this runs. The
+//   tool script never shows a message inside Photoshop: it answers with it,
+//   and this driver shows it.
 
 ObjC.import("Foundation");
+// NSWorkspace and NSRunningApplication are AppKit's.
+ObjC.import("AppKit");
 ObjC.import("stdlib");
 
 var PHOTOSHOP = "com.adobe.Photoshop";
@@ -31,8 +35,17 @@ var LOADER = "var cashelArguments = arguments; $.evalFile(new File(cashelArgumen
 // Photoshop is asked whether its window is still open.
 var LOOK = 0.5;
 var ASK_EVERY = 2;
-// How long Photoshop may take to start and answer, in seconds.
+// How long Photoshop may take to start and answer, in seconds: less for a
+// background job, which must finish inside the bridge's five minutes.
 var START_SECONDS = 150;
+var JOB_START_SECONDS = 90;
+// How many looks a save must stay the same before it is sent, so a save
+// Photoshop is still writing in the background is not read half done.
+var SETTLE_LOOKS = 3;
+// How long a message from the driver waits for the person, in seconds,
+// before the driver goes on watching.
+var MESSAGE_SECONDS = 60;
+var PLUGIN = "cashel.photoshop-bridge";
 // macOS's error numbers this driver tells apart.
 var NOT_ALLOWED = -1743;
 var TIMED_OUT = -1712;
@@ -42,6 +55,7 @@ var NOT_PERMITTED = "macOS did not let Studio control Photoshop. Open System Set
 var NOT_STARTED = "Photoshop did not start or answer in time. Open Photoshop, wait until it is ready, then try again.";
 var INVALID = "The picture hand-off is incomplete. Start the tool again from Studio.";
 var STOPPED = "Photoshop stopped before it finished this job.";
+var FAILED = "Studio could not open this picture in Photoshop. Check the PNG and your local work folder.";
 
 function env(name) {
     var value = $.getenv(name);
@@ -90,7 +104,7 @@ function show(message) {
     var me = Application.currentApplication();
     me.includeStandardAdditions = true;
     try {
-        me.displayAlert("Cashel Studio", { message: message, as: "warning" });
+        me.displayAlert("Cashel Studio", { message: message, as: "warning", givingUpAfter: MESSAGE_SECONDS });
     } catch (dismissed) {
         // Nothing more to do.
     }
@@ -106,7 +120,7 @@ function ask(photoshop, code, args) {
 }
 
 // Waits until Photoshop answers, starting it if it isn't running.
-function ready(photoshop) {
+function ready(photoshop, most) {
     var started = Date.now();
     while (true) {
         try {
@@ -116,7 +130,7 @@ function ready(photoshop) {
             if (number(error) === NOT_ALLOWED) {
                 return NOT_PERMITTED;
             }
-            if ((Date.now() - started) / 1000 > START_SECONDS) {
+            if ((Date.now() - started) / 1000 > most) {
                 return NOT_STARTED;
             }
             delay(1);
@@ -127,8 +141,31 @@ function ready(photoshop) {
 // One step of the tool script. A step that outlasts macOS's wait for an
 // answer goes on in Photoshop: for a background job, its said.json says
 // when it has finished.
+// The fifth argument is when this driver began, so a background job counts
+// its time from there.
 function step(photoshop, paths, which) {
-    return ask(photoshop, LOADER, [paths.helper, paths.script, paths.job, which]);
+    return ask(photoshop, LOADER, [paths.helper, paths.script, paths.job, which, String(paths.began)]);
+}
+
+// Whether another job of this plugin is waiting in Studio's jobs folder,
+// which may need the Photoshop this job would quit.
+function othersWaiting(folder) {
+    var jobs = folder.replace(/\/[^\/]*$/, "");
+    var names = ObjC.deepUnwrap($.NSFileManager.defaultManager.contentsOfDirectoryAtPathError(jobs, null)) || [];
+    var own = folder.replace(/^.*\//, "");
+    for (var i = 0; i < names.length; i += 1) {
+        if (names[i] === own) {
+            continue;
+        }
+        try {
+            if (JSON.parse(fileText(jobs + "/" + names[i] + "/job.json")).plugin === PLUGIN) {
+                return true;
+            }
+        } catch (unreadable) {
+            // Not a job of this plugin, or not written yet.
+        }
+    }
+    return false;
 }
 
 function job(photoshop, paths, started) {
@@ -145,9 +182,10 @@ function job(photoshop, paths, started) {
             said(paths.job, number(error) === NOT_ALLOWED ? NOT_PERMITTED : STOPPED);
         }
     }
-    if (started) {
-        // Quit only a Photoshop this job started, and only with nothing open:
-        // the person's work is never closed.
+    if (started && !othersWaiting(paths.job)) {
+        // Quit only a Photoshop this job started, only with nothing open and
+        // no other job of this plugin waiting for it: the person's work is
+        // never closed.
         try {
             if (ask(photoshop, "String(app.documents.length)", []) === "0") {
                 photoshop.quit();
@@ -156,6 +194,13 @@ function job(photoshop, paths, started) {
             // Left open.
         }
     }
+}
+
+// The message after the first line of an answer, or `fallback`.
+function message(answer, fallback) {
+    var at = answer.indexOf("\n");
+    var words = at < 0 ? "" : answer.substr(at + 1).replace(/\s+/g, " ");
+    return words || fallback;
 }
 
 function edit(photoshop, paths) {
@@ -167,13 +212,27 @@ function edit(photoshop, paths) {
         return;
     }
     var lines = answer.split("\n");
-    if (lines[0] !== "open" || lines.length !== 2 || lines[1].charAt(0) !== "/") {
-        // The tool script has said why in Photoshop.
+    if (lines[0] !== "open" || lines.length < 2 || lines.length > 3 || lines[1].charAt(0) !== "/") {
+        show(message(answer, FAILED));
         return;
     }
     var path = lines[1];
+    // Apple events don't bring an app forward, and the picture should be in
+    // front of the person.
+    try {
+        photoshop.activate();
+    } catch (behind) {
+        // Left where it is.
+    }
+    if (lines.length === 3) {
+        show(lines[2]);
+    }
     var sent = stamp(path);
+    // A save that couldn't be sent is not tried again until the file
+    // changes, as Studio's own watcher does.
+    var failed = "";
     var last = sent;
+    var steady = 0;
     var looks = 0;
     while (true) {
         delay(LOOK);
@@ -183,28 +242,45 @@ function edit(photoshop, paths) {
             return;
         }
         var now = stamp(path);
+        steady = now === last ? steady + 1 : 0;
         looks += 1;
         var open = true;
         if (now !== last || looks * LOOK >= ASK_EVERY) {
             looks = 0;
+            var seen = "open";
             try {
-                open = step(photoshop, paths, "look") !== "closed";
+                seen = step(photoshop, paths, "look");
             } catch (busy) {
                 // Photoshop is busy, such as with a dialog: ask again later.
-                open = true;
+                seen = "open";
             }
+            if (seen.indexOf("problem") === 0) {
+                // The hand-off is gone, such as when Studio closed: stop.
+                show(message(seen, FAILED));
+                return;
+            }
+            open = seen !== "closed";
         }
-        // A save is sent once the file has stayed the same for two looks, or
-        // at once when its window has closed and nothing can change it.
-        var settled = now !== "" && now !== sent && (!open || now === last);
+        // A save is sent once the file has stayed the same for a few looks,
+        // or at once when its window has closed and nothing can change it.
+        var settled = now !== "" && now !== sent && now !== failed && (!open || steady >= SETTLE_LOOKS);
         last = now;
         if (settled) {
+            var result = "";
             try {
-                if (step(photoshop, paths, "send") === "sent") {
-                    sent = now;
-                }
-            } catch (busy) {
-                // Tried again at the next look.
+                result = step(photoshop, paths, "send");
+            } catch (error) {
+                // Busy: tried again at the next look. Out of time: Photoshop
+                // goes on writing the PNG, and the save is not asked for again.
+                result = number(error) === TIMED_OUT ? "late" : "";
+            }
+            if (result === "sent") {
+                sent = now;
+            } else if (result === "late") {
+                failed = now;
+            } else if (result.indexOf("problem") === 0) {
+                failed = now;
+                show(message(result, FAILED));
             }
         }
         if (!open) {
@@ -233,7 +309,8 @@ function run(argv) {
     var paths = {
         helper: script.replace(/[^\/]*$/, "") + "cashel_job.js",
         script: script,
-        job: folder
+        job: folder,
+        began: Date.now()
     };
     var tell = way === "job" ? function (problem) { said(folder, problem); } : show;
     if (!installed()) {
@@ -242,7 +319,7 @@ function run(argv) {
     }
     var started = !running();
     var photoshop = Application(PHOTOSHOP);
-    var problem = ready(photoshop);
+    var problem = ready(photoshop, way === "job" ? JOB_START_SECONDS : START_SECONDS);
     if (problem) {
         tell(problem);
         return;

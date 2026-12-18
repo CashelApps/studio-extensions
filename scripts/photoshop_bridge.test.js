@@ -135,6 +135,9 @@ test("the JSON reader reads what it should and refuses what it should not", (t) 
     }
     const round = h.ps.evaluate("cashel.writeJson({ says: 'a \"b\" \\\\ \\u2028 \\n', n: [1, null, true] })");
     assert.deepEqual(JSON.parse(round), { says: "a \"b\" \\ \u2028 \n", n: [1, null, true] });
+    // Only ASCII is written, so no encoding can add a byte-order mark.
+    assert.equal(h.ps.evaluate("cashel.writeJson({ says: 'Caf\u00e9 \u2713' })"), '{"says":"Caf\\u00e9 \\u2713"}');
+    assert.equal(h.ps.evaluate("cashel.writeJson(cashel.parseJson('{\"hasOwnProperty\": 1, \"b\": 2}'))"), '{"hasOwnProperty":1,"b":2}');
     // ExtendScript has no JSON object, and neither has the stand-in.
     assert.equal(h.ps.evaluate("typeof JSON"), "undefined");
 });
@@ -288,6 +291,44 @@ test("hand-offs that are not whole or not Studio's are refused", (t) => {
     fs.symlinkSync(path.join(h.root, "job.json"), path.join(folder, "job.json"));
     assert.equal(h.run("resize.js", folder), "problem");
     assert.deepEqual(h.said(folder), { problem: incomplete });
+    // A file where the job folder should be gets no answer either.
+    const plainFile = path.join(h.root, "jobs", "0123456789abcdef0123ffff");
+    fs.writeFileSync(plainFile, "");
+    assert.equal(h.run("resize.js", plainFile), "problem");
+    // A key named like an object's own method is only a key.
+    folder = h.job("resize_pictures", { hero: [8, 8, fill(8, 8, RED)] }, { hasOwnProperty: 1 });
+    assert.equal(h.run("resize.js", folder), "done");
+});
+
+test("a background job starts no picture past its time, counted from the driver's start", (t) => {
+    const h = home(t);
+    let folder = h.job("resize_pictures", { a: [8, 8, fill(8, 8, RED)], b: [8, 8, fill(8, 8, RED)] });
+    const began = String(Date.now() - 241000);
+    assert.equal(h.ps.step(HELPER, path.join(SCRIPTS, "resize.js"), folder, "job", began), "problem");
+    assert.deepEqual(h.said(folder), { problem: "the job ran out of time after 0 of 2 pictures. Try fewer at once." });
+    assert.equal(h.back(folder, "a"), null);
+    // A start from the driver a moment ago leaves the job its time, and one
+    // that can't be this job's is not used.
+    for (const start of [String(Date.now() - 1000), "later", String(Date.now() + 3600000)]) {
+        folder = h.job("resize_pictures", { a: [8, 8, fill(8, 8, RED)] });
+        assert.equal(h.ps.step(HELPER, path.join(SCRIPTS, "resize.js"), folder, "job", start), "done", start);
+    }
+});
+
+test("a background job leaves the person's own picture active", (t) => {
+    const h = home(t);
+    layered(h);
+    const mine = h.ps.open(new (h.ps.evaluate("File"))(path.join(h.work, "hero.psd")));
+    let folder = h.job("resize_pictures", { a: [8, 8, fill(8, 8, RED)] });
+    assert.equal(h.run("resize.js", folder), "done");
+    assert.equal(h.ps.app.activeDocument, mine);
+    folder = h.job("resize_pictures", { a: [8, 8, fill(8, 8, RED)] }, { percent: 0 });
+    assert.equal(h.run("resize.js", folder), "problem");
+    assert.equal(h.ps.app.activeDocument, mine);
+    folder = layerJob(h, { asset: "hero", assets: ["hero_body"], layers: ["Hat"] });
+    assert.equal(h.run("layers.js", folder), "done");
+    assert.equal(h.ps.app.activeDocument, mine);
+    assert.deepEqual(h.ps.documents, [mine]);
 });
 
 test("an old Photoshop is told it is too old", (t) => {
@@ -484,20 +525,20 @@ test("the next session reopens the working file, and sends a save that never arr
     // Photoshop quit; a new session starts.
     h.restart();
     folder = h.job("edit_in_photoshop", { hero: [4, 4, fill(4, 4, RED), "v1"] });
-    assert.equal(h.run("edit.js", folder, "open"), "open\n" + psd);
+    assert.equal(h.run("edit.js", folder, "open"),
+                 "open\n" + psd + "\nYour last save had not reached Studio, so it has been sent now.");
     doc = h.ps.app.activeDocument;
     assert.equal(doc.list.length, 2);
     assert.deepEqual(pixel(h.back(folder, "hero"), 0, 0), BLUE);
-    assert.deepEqual(h.ps.log.alerts, ["Your last save had not reached Studio, so it has been sent now."]);
+    assert.deepEqual(h.ps.log.alerts, []);
     assert.deepEqual(fs.readdirSync(h.work).sort(), ["hero.psd", "hero.studio.json"]);
 
     // Once Studio has it, its note is newer and nothing is sent again.
     doc.close();
     fs.utimesSync(note, new Date(Date.now() + 10000), new Date(Date.now() + 10000));
     folder = h.job("edit_in_photoshop", { hero: [4, 4, fill(4, 4, RED), "v1"] });
-    h.run("edit.js", folder, "open");
+    assert.equal(h.run("edit.js", folder, "open"), "open\n" + psd);
     assert.equal(h.back(folder, "hero"), null);
-    assert.equal(h.ps.log.alerts.length, 1);
 });
 
 test("a picture changed in Studio starts a fresh working file and keeps the old one", (t) => {
@@ -510,35 +551,34 @@ test("a picture changed in Studio starts a fresh working file and keeps the old 
 
     // While the old file is open, nothing new opens.
     folder = h.job("edit_in_photoshop", { hero: [4, 4, fill(4, 4, [0, 255, 0, 255]), "v2"] });
-    assert.equal(h.run("edit.js", folder, "open"), "problem");
-    assert.match(h.ps.log.alerts[0], /^This picture changed in Studio since its Photoshop file was opened\./);
+    assert.match(h.run("edit.js", folder, "open"), /^problem\nThis picture changed in Studio since its Photoshop file was opened\./);
     assert.equal(h.ps.documents.length, 1);
 
     doc.close();
-    assert.equal(h.run("edit.js", folder, "open"), "open\n" + path.join(h.work, "hero.psd"));
+    assert.equal(h.run("edit.js", folder, "open"), "open\n" + path.join(h.work, "hero.psd")
+                 + "\nThe picture changed in Studio. Your previous Photoshop file is beside this one, with \"previous\" in its name.");
     doc = h.ps.app.activeDocument;
     assert.equal(doc.list.length, 1);
     assert.deepEqual(Array.from(doc.list[0].px.slice(0, 4)), [0, 255, 0, 255]);
     const previous = "hero-previous-" + path.basename(folder) + ".psd";
     assert.ok(fs.readdirSync(h.work).includes(previous));
-    assert.equal(h.ps.log.alerts[1], "The picture changed in Studio. Your previous Photoshop file is beside this one, with \"previous\" in its name.");
+    assert.deepEqual(h.ps.log.alerts, []);
     assert.deepEqual(JSON.parse(fs.readFileSync(path.join(h.work, "hero.studio.json"), "utf8")), { content: "v2" });
 });
 
 test("an edit hand-off that is not whole is told in Photoshop and opens nothing", (t) => {
     const h = home(t);
     let folder = h.job("edit_in_photoshop", { hero: [4, 4, fill(4, 4, RED)] }, {}, (j) => { j.way = "job"; });
-    assert.equal(h.run("edit.js", folder, "open"), "problem");
-    assert.deepEqual(h.ps.log.alerts, ["The picture hand-off is incomplete. Start the tool again from Studio."]);
+    assert.equal(h.run("edit.js", folder, "open"), "problem\nThe picture hand-off is incomplete. Start the tool again from Studio.");
     assert.equal(h.ps.documents.length, 0);
     assert.equal(fs.existsSync(path.join(h.work, "hero.psd")), false);
 
     folder = h.job("edit_in_photoshop", { a: [4, 4, fill(4, 4, RED)], b: [4, 4, fill(4, 4, RED)] });
-    assert.equal(h.run("edit.js", folder, "open"), "problem");
-    assert.equal(h.ps.log.alerts[1], "Choose exactly one picture and start this tool again.");
+    assert.equal(h.run("edit.js", folder, "open"), "problem\nChoose exactly one picture and start this tool again.");
 
     folder = h.job("edit_in_photoshop", { hero: [4, 4, fill(4, 4, RED)] });
-    assert.equal(h.run("edit.js", folder, "remove"), "problem");
+    assert.match(h.run("edit.js", folder, "remove"), /^problem\n/);
+    assert.deepEqual(h.ps.log.alerts, []);
 });
 
 // ---------------------------------------------------------------- layers
@@ -616,6 +656,7 @@ test("exporting layers refuses what it can't do", (t) => {
         [{ asset: "hero", assets: ["hero"], layers: ["Body"] }, "A layer can't fill the picture that holds the layers. Make a copy for it first."],
         [{ asset: "hero", assets: [], layers: ["Body"] }, "Name the pictures to fill, as assets: make each first as a copy of the picture."],
         [{ asset: "hero", assets: ["hero_body"], layers: ["Body"], trim: "yes" }, "Choose true or false for trim."],
+        [{ asset: "hero", assets: ["hero_body", "hero_body"], layers: ["Body", "Hat"] }, "Name each picture in assets once: each takes one layer."],
     ];
     for (const [args, message] of cases) {
         const folder = layerJob(h, args);
@@ -630,6 +671,14 @@ test("exporting layers refuses what it can't do", (t) => {
         problem: "Studio has no Photoshop file for hero that matches it. Open it with Edit in Photoshop, build the layers, save, then try again.",
     });
     assert.equal(h.ps.documents.length, 0);
+    // A save Studio never received is not exported.
+    layered(h);
+    fs.utimesSync(path.join(h.work, "hero.studio.json"), new Date(1000), new Date(1000));
+    const late = layerJob(h, { asset: "hero", assets: ["hero_body"], layers: ["Body"] });
+    assert.equal(h.run("layers.js", late), "problem");
+    assert.deepEqual(h.said(late), {
+        problem: "The Photoshop file for hero has a save Studio has not received. Choose Edit in Photoshop on it once so the save is sent, then try again.",
+    });
 });
 
 // ---------------------------------------------------------------- driver
@@ -638,7 +687,7 @@ test("exporting layers refuses what it can't do", (t) => {
 // Photoshop's "do javascript" handed to the Photoshop stand-in. Time passes
 // only through `delay`, and `at` runs the person's own steps at set times.
 function driver(h, { installed = true, running = false, allowed = true, timeOut = false, at = {} } = {}) {
-    const state = { clock: 0, running, quit: 0, alerts: [], asked: [], launched: false };
+    const state = { clock: 0, running, quit: 0, alerts: [], asked: [], launched: false, activated: 0, began: [] };
     const steps = Object.entries(at).map(([time, work]) => [Number(time), work]).sort((a, b) => a[0] - b[0]);
     const wrap = (value) => ({ value, isNil: () => value === null || value === undefined });
     const failure = (errorNumber) => Object.assign(new Error("Apple event failed"), { errorNumber });
@@ -650,6 +699,9 @@ function driver(h, { installed = true, running = false, allowed = true, timeOut 
             }
             state.running = true;
             state.asked.push(withArguments[3] || code);
+            if (withArguments[4] !== undefined) {
+                state.began.push(withArguments[4]);
+            }
             if (code === "app.version") {
                 return h.ps.app.version;
             }
@@ -667,6 +719,9 @@ function driver(h, { installed = true, running = false, allowed = true, timeOut 
             state.quit += 1;
             state.running = false;
         },
+        activate() {
+            state.activated += 1;
+        },
     };
     const $ = {
         getenv: (name) => (name === "CASHEL_BRIDGE_JOB" ? state.job : undefined),
@@ -682,6 +737,7 @@ function driver(h, { installed = true, running = false, allowed = true, timeOut 
         NSFileManager: {
             defaultManager: {
                 fileExistsAtPath: (file) => fs.existsSync(file),
+                contentsOfDirectoryAtPathError: (folder) => wrap(fs.existsSync(folder) ? fs.readdirSync(folder) : null),
                 attributesOfItemAtPathError(file) {
                     if (!fs.existsSync(file)) {
                         return wrap(null);
@@ -706,7 +762,7 @@ function driver(h, { installed = true, running = false, allowed = true, timeOut 
         },
     });
     const context = vm.createContext({
-        ObjC: { import() {}, unwrap: (value) => value.value },
+        ObjC: { import() {}, unwrap: (value) => value.value, deepUnwrap: (value) => value.value },
         $,
         Application,
         delay(seconds) {
@@ -733,6 +789,17 @@ test("the driver runs a background job, then quits a Photoshop it started", (t) 
     assert.deepEqual(h.said(folder), { says: "hero: 8 by 8 pixels to 4 by 4." });
     assert.deepEqual(mac.asked, ["app.version", "job", "String(app.documents.length)"]);
     assert.equal(mac.quit, 1);
+    // The tool script hears when the driver began.
+    assert.equal(mac.began.length, 1);
+    assert.ok(Math.abs(Number(mac.began[0]) - Date.now()) < 60000);
+
+    // Another job of this plugin waiting keeps Photoshop open for it.
+    const waiting = h.job("resize_pictures", { hero: [8, 8, fill(8, 8, RED)] });
+    folder = h.job("resize_pictures", { hero: [8, 8, fill(8, 8, RED)] });
+    mac = driver(h);
+    mac.start(folder, "resize.js");
+    assert.equal(mac.quit, 0);
+    fs.rmSync(waiting, { recursive: true });
 
     // A Photoshop the person had open is left open.
     folder = h.job("resize_pictures", { hero: [8, 8, fill(8, 8, RED)] });
@@ -837,6 +904,62 @@ test("the driver watches the working file and sends each settled save until it c
     assert.ok(mac.clock >= 6 && mac.clock < 8, String(mac.clock));
     assert.deepEqual(mac.asked.filter((step) => step === "send").length, 2);
     assert.deepEqual(mac.alerts, []);
+});
+
+test("a save that could not be sent is not tried again until the next save", (t) => {
+    const h = home(t);
+    const folder = h.job("edit_in_photoshop", { hero: [4, 4, fill(4, 4, RED), "v1"] });
+    const psd = path.join(h.work, "hero.psd");
+    const later = (seconds) => new Date(Date.now() + seconds * 1000);
+    const step = h.ps.step;
+    let refuse = true;
+    h.ps.step = (...args) => (args[3] === "send" && refuse ? "problem\nThe picture is too big for Studio." : step(...args));
+    const mac = driver(h, {
+        running: true,
+        at: {
+            2: () => {
+                paint(h.ps.app.activeDocument, BLUE);
+                save(h, h.ps.app.activeDocument);
+                fs.utimesSync(psd, later(2), later(2));
+            },
+            12: () => {
+                refuse = false;
+                const doc = h.ps.app.activeDocument;
+                paint(doc, [0, 255, 0, 255]);
+                save(h, doc);
+                fs.utimesSync(psd, later(12), later(12));
+            },
+            16: () => h.ps.app.activeDocument.close(),
+        },
+    });
+    mac.start(folder, "edit.js");
+    assert.equal(mac.asked.filter((which) => which === "send").length, 2);
+    assert.deepEqual(mac.alerts, ["The picture is too big for Studio."]);
+    assert.deepEqual(pixel(h.back(folder, "hero"), 0, 0), [0, 255, 0, 255]);
+});
+
+test("Edit brings Photoshop forward and shows the open step's message from the driver", (t) => {
+    const h = home(t);
+    let folder = h.job("edit_in_photoshop", { hero: [4, 4, fill(4, 4, RED), "v1"] });
+    let mac = driver(h, { running: true, at: { 1: () => h.ps.app.activeDocument.close() } });
+    mac.start(folder, "edit.js");
+    assert.equal(mac.activated, 1);
+    assert.deepEqual(mac.alerts, []);
+
+    // The picture changed in Studio: the message comes after Photoshop opens.
+    folder = h.job("edit_in_photoshop", { hero: [4, 4, fill(4, 4, BLUE), "v2"] });
+    mac = driver(h, { running: true, at: { 1: () => h.ps.app.activeDocument.close() } });
+    mac.start(folder, "edit.js");
+    assert.equal(mac.activated, 1);
+    assert.deepEqual(mac.alerts, ["The picture changed in Studio. Your previous Photoshop file is beside this one, with \"previous\" in its name."]);
+
+    // A refused open is shown and nothing is watched.
+    folder = h.job("edit_in_photoshop", { a: [4, 4, fill(4, 4, RED)], b: [4, 4, fill(4, 4, RED)] });
+    mac = driver(h, { running: true });
+    mac.start(folder, "edit.js");
+    assert.equal(mac.activated, 0);
+    assert.deepEqual(mac.alerts, ["Choose exactly one picture and start this tool again."]);
+    assert.deepEqual(h.ps.log.alerts, []);
 });
 
 test("the driver stops watching when Photoshop quits", (t) => {

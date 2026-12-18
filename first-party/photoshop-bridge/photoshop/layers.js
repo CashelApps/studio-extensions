@@ -25,7 +25,7 @@ var cashelLayers = (function () {
     // Show only `layer` among the top layers of `doc`.
     function only(doc, layer) {
         for (var i = 0; i < doc.layers.length; i += 1) {
-            doc.layers[i].visible = doc.layers[i] === layer;
+            doc.layers[i].visible = cashel.same(doc.layers[i], layer);
         }
     }
 
@@ -38,6 +38,7 @@ var cashelLayers = (function () {
         }
         var opened = null;
         var working = null;
+        var before = cashel.activeNow();
         try {
             cashel.checkVersion();
             var job = cashel.readJob(folder, "export_layers", "many");
@@ -52,8 +53,12 @@ var cashelLayers = (function () {
             cashel.require(layers.length === into.length, "Give one layer name for each picture in assets, in the same order.");
             var trim = cashel.flag(a, "trim", false);
             var targets = [];
+            var taken = {};
             for (var i = 0; i < into.length; i += 1) {
                 cashel.require(into[i] !== a.asset, "A layer can't fill the picture that holds the layers. Make a copy for it first.");
+                cashel.require(!(cashel.plain(into[i]) && taken["a:" + into[i]]),
+                               "Name each picture in assets once: each takes one layer.");
+                taken["a:" + into[i]] = true;
                 var entry = cashel.entryFor(job, into[i]);
                 cashel.require(entry !== null);
                 targets.push(entry);
@@ -69,6 +74,13 @@ var cashelLayers = (function () {
             cashel.require(cashel.exists(path) && source.content && kept === source.content,
                            "Studio has no Photoshop file for " + cashel.nameOf(source) + " that matches it. "
                            + "Open it with Edit in Photoshop, build the layers, save, then try again.");
+            // A save Studio never took, such as one just before Photoshop quit,
+            // would export layers that don't match the picture in Studio.
+            var saved = cashel.modified(path);
+            var noted = cashel.modified(note);
+            cashel.require(saved === null || noted === null || saved <= noted,
+                           "The Photoshop file for " + cashel.nameOf(source) + " has a save Studio has not received. "
+                           + "Choose Edit in Photoshop on it once so the save is sent, then try again.");
             var lines = cashel.quietly(function () {
                 var doc = cashel.openAt(path);
                 if (doc === null) {
@@ -118,6 +130,7 @@ var cashelLayers = (function () {
             if (opened !== null) {
                 cashel.close(opened);
             }
+            cashel.makeActive(before);
         }
     }
 

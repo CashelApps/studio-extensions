@@ -5,7 +5,8 @@
 // in the background. The driver has already loaded cashel_job.js.
 
 var cashelAction = (function () {
-    // Documents open now, so any the action opens can be closed after.
+    // Documents open now, so any the action opens can be closed after. Each
+    // is told apart by its id, never by the object Photoshop hands out.
     function openDocuments() {
         var list = [];
         for (var i = 0; i < app.documents.length; i += 1) {
@@ -16,7 +17,7 @@ var cashelAction = (function () {
 
     function among(list, doc) {
         for (var i = 0; i < list.length; i += 1) {
-            if (list[i] === doc) {
+            if (cashel.same(list[i], doc)) {
                 return true;
             }
         }
@@ -41,7 +42,7 @@ var cashelAction = (function () {
         var extra = 0;
         var now = openDocuments();
         for (var i = 0; i < now.length; i += 1) {
-            if (now[i] !== doc && !among(open, now[i])) {
+            if (!cashel.same(now[i], doc) && !among(open, now[i])) {
                 cashel.close(now[i]);
                 extra += 1;
             }

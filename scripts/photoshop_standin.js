@@ -182,8 +182,9 @@ function standin(scratch, options = {}) {
         return value instanceof UnitValue ? value.value : Number(value);
     }
 
-    // File and Folder, over real paths. `new Folder(p)` on a file gives a File,
-    // as ExtendScript's does.
+    // File and Folder, over real paths. `Folder(p)` without `new` on a file
+    // gives a File, as ExtendScript's does; `new Folder(p)` always gives a
+    // Folder, which exists when anything is at its path.
     class File {
         constructor(where) {
             this.fsName = path.resolve(String(where));
@@ -283,25 +284,30 @@ function standin(scratch, options = {}) {
         }
     }
 
-    class Folder {
-        constructor(where) {
-            const resolved = path.resolve(String(where));
+    function Folder(where) {
+        const resolved = path.resolve(String(where));
+        if (!new.target) {
             if (fs.existsSync(resolved) && fs.statSync(resolved).isFile()) {
                 return new File(resolved);
             }
-            this.fsName = resolved;
+            return new Folder(resolved);
         }
-        get exists() {
-            return fs.existsSync(this.fsName) && fs.statSync(this.fsName).isDirectory();
-        }
-        get alias() {
+        this.fsName = resolved;
+    }
+    Object.defineProperty(Folder.prototype, "exists", {
+        get() {
+            return fs.existsSync(this.fsName);
+        },
+    });
+    Object.defineProperty(Folder.prototype, "alias", {
+        get() {
             try {
                 return fs.lstatSync(this.fsName).isSymbolicLink();
             } catch (error) {
                 return false;
             }
-        }
-    }
+        },
+    });
 
     const DialogModes = { ALL: "ALL", ERROR: "ERROR", NO: "NO" };
     const Units = { PIXELS: "PIXELS", INCHES: "INCHES", CM: "CM" };
@@ -324,9 +330,13 @@ function standin(scratch, options = {}) {
 
     const documents = [];
     let active = null;
+    // Photoshop's ids for documents and layers.
+    let lastId = 0;
 
     class Layer {
         constructor(doc, name, px) {
+            lastId += 1;
+            this.id = lastId;
             this.doc = doc;
             this.name = name;
             this.px = px;
@@ -458,6 +468,8 @@ function standin(scratch, options = {}) {
 
     class Document {
         constructor(w, h, list, file) {
+            lastId += 1;
+            this.id = lastId;
             this.w = w;
             this.h = h;
             this.list = list;
@@ -793,9 +805,9 @@ function standin(scratch, options = {}) {
 
     // Runs one step as the driver's "do javascript" does: the loader with
     // the helper, the tool script, the job folder and the step's name.
-    function step(helper, script, job, which) {
+    function step(helper, script, job, which, began) {
         const loader = "var cashelArguments = arguments; $.evalFile(new File(cashelArguments[0])); $.evalFile(new File(cashelArguments[1]));";
-        sandbox.arguments = [helper, script, job, which];
+        sandbox.arguments = began === undefined ? [helper, script, job, which] : [helper, script, job, which, began];
         return String(vm.runInContext(loader, sandbox));
     }
 

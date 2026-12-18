@@ -20,8 +20,10 @@ var cashel = (function () {
     var MOST_PIXELS = 67108864;
     // The oldest Photoshop the scripts were written for: Photoshop 2021.
     var LEAST_VERSION = 22;
-    // A background job stops, changing nothing, once this many seconds have
-    // passed, so it finishes inside the bridge's own five minutes.
+    // A background job starts no more pictures once this many seconds have
+    // passed since the driver began, or since the script began when the
+    // driver gave no start, so it finishes inside the bridge's own five
+    // minutes. A picture already started is not cut short.
     var MOST_SECONDS = 240;
     // The most pictures one call may change.
     var MOST_PICTURES = 32;
@@ -203,7 +205,7 @@ var cashel = (function () {
     function unprefixed(object) {
         var out = {};
         for (var name in object) {
-            if (object.hasOwnProperty(name)) {
+            if (own(object, name)) {
                 var key = name.substr(2);
                 if (key !== "__proto__" && key !== "constructor" && key !== "prototype") {
                     out[key] = object[name];
@@ -213,8 +215,14 @@ var cashel = (function () {
         return out;
     }
 
+    // Whether `key` is the object's own, even when a key of the job's is
+    // named "hasOwnProperty".
+    function own(object, key) {
+        return Object.prototype.hasOwnProperty.call(object, key);
+    }
+
     function has(object, key) {
-        return object !== null && typeof object === "object" && object.hasOwnProperty(key);
+        return object !== null && typeof object === "object" && own(object, key);
     }
 
     function quote(text) {
@@ -224,7 +232,9 @@ var cashel = (function () {
             var code = text.charCodeAt(i);
             if (c === "\"" || c === "\\") {
                 out += "\\" + c;
-            } else if (code < 32 || code === 0x2028 || code === 0x2029) {
+            } else if (code < 32 || code > 126) {
+                // Plain ASCII only, so the file reads the same however it is
+                // decoded and starts with no byte-order mark.
                 out += "\\u" + ("0000" + code.toString(16)).slice(-4);
             } else {
                 out += c;
@@ -255,7 +265,7 @@ var cashel = (function () {
         }
         var parts = [];
         for (var key in value) {
-            if (value.hasOwnProperty(key)) {
+            if (own(value, key)) {
                 parts.push(quote(key) + ":" + writeJson(value[key]));
             }
         }
@@ -288,9 +298,10 @@ var cashel = (function () {
         return new File(path).exists || new Folder(path).exists;
     }
 
+    // `Folder(path)` without `new` gives a File when the path is a file.
     function isFolder(path) {
-        var f = new Folder(path);
-        return f.exists && !f.alias && f instanceof Folder;
+        var f = Folder(path);
+        return f instanceof Folder && f.exists && !f.alias;
     }
 
     function readText(path, limit) {
@@ -317,7 +328,9 @@ var cashel = (function () {
         // A name with a dot before its ending, which no asset's file has.
         var saving = join(parent(path), "part." + base(path));
         var f = file(saving);
-        f.encoding = "UTF-8";
+        // The scripts write only ASCII (see quote), so no encoding can add a
+        // byte-order mark, which Studio's reader refuses.
+        f.encoding = "BINARY";
         f.lineFeed = "Unix";
         require(f.open("w"), "Photoshop could not write to Studio's job folder.");
         try {
@@ -627,12 +640,55 @@ var cashel = (function () {
         return doc;
     }
 
+    // When a background job must start no more pictures: MOST_SECONDS after
+    // the driver began (`args[4]`, its clock in milliseconds), or after now.
+    function deadline(args) {
+        var now = new Date().getTime();
+        var began = Number(args[4]);
+        // A start more than ten minutes ago, or later than now, is not this
+        // job's: the bridge stops any job after at most ten minutes.
+        if (!(began >= now - 600000 && began <= now + 1000)) {
+            began = now;
+        }
+        return began + MOST_SECONDS * 1000;
+    }
+
+    // The person's active document, to make active again after a job.
+    function activeNow() {
+        try {
+            return app.documents.length > 0 ? app.activeDocument : null;
+        } catch (none) {
+            return null;
+        }
+    }
+
+    function makeActive(doc) {
+        if (doc !== null && alive(doc)) {
+            try {
+                app.activeDocument = doc;
+            } catch (gone) {
+                // Closed meanwhile.
+            }
+        }
+    }
+
+    // Whether two of Photoshop's documents or layers are the same one.
+    // Photoshop may hand out a new object for the same document each time,
+    // so they are told apart by id.
+    function same(a, b) {
+        try {
+            return a.id === b.id;
+        } catch (gone) {
+            return false;
+        }
+    }
+
     // Run one background job on each of its pictures and say what happened.
     //
     // `change(doc, args, entry, job)` changes the open picture and returns
-    // `{ says: words, changed: boolean }`. Every picture is changed and
-    // checked before any comes back: a problem with one changes none, since
-    // Studio takes nothing back when the job says a problem.
+    // `{ says: words, changed: boolean }`. Each picture's PNG is written to
+    // the back folder as it is done; when the job then says a problem,
+    // Studio takes none of them, so a problem with one changes none.
     function run(args, tool, kinds, change, failed) {
         var folder;
         try {
@@ -641,15 +697,16 @@ var cashel = (function () {
             // Without a job folder there is nowhere to say anything.
             return "problem";
         }
-        var started = new Date().getTime();
+        var until = deadline(args);
         var opened = [];
+        var before = activeNow();
         try {
             checkVersion();
             var job = readJob(folder, tool, kinds);
             var lines = quietly(function () {
                 var out = [];
                 for (var i = 0; i < job.objects.length; i += 1) {
-                    require((new Date().getTime() - started) / 1000 < MOST_SECONDS,
+                    require(new Date().getTime() < until,
                             "the job ran out of time after " + i + " of " + job.objects.length
                             + " pictures. Try fewer at once.");
                     var entry = job.objects[i];
@@ -665,12 +722,14 @@ var cashel = (function () {
                 }
                 return out;
             });
+            makeActive(before);
             say(folder, lines.join(" "));
             return "done";
         } catch (error) {
             for (var n = 0; n < opened.length; n += 1) {
                 close(opened[n]);
             }
+            makeActive(before);
             say(folder, null, isProblem(error) ? error.message : failed);
             return "problem";
         }
@@ -720,6 +779,9 @@ var cashel = (function () {
         close: close,
         alive: alive,
         exportPng: exportPng,
+        activeNow: activeNow,
+        makeActive: makeActive,
+        same: same,
         openPicture: openPicture,
         run: run
     };
