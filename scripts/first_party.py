@@ -12,7 +12,8 @@ from releases import inspect_pack
 
 EXTENSIONS = {".json", ".txt", ".md", ".lua", ".luau", ".py", ".glsl"}
 EXPECTED = {"aseprite-bridge", "behaviour-trees", "blender-bridge", "camera-kit",
-            "dialogue-quests", "project-health", "river-tools", "toon-looks"}
+            "dialogue-quests", "fmod-bridge", "project-health", "river-tools",
+            "spine-bridge", "toon-looks", "wwise-bridge"}
 # Changes to existing notices need explicit review, including the MIT component.
 NOTICES = {
     "aseprite-bridge": "4bc142e0e9777733ff44e441d7f1b43b85647b241c174a0554ca6ab7320df65c",
@@ -20,6 +21,9 @@ NOTICES = {
     "blender-bridge": "8e64b4d7808736c74fd3e3894c89eaeeb0ca017958f54f92410460a09ba8feb1",
     "camera-kit": "5b613e4b352e821abf375e29eb3cfd831926c7bb7ae20884e74c853a4dad9a3c",
     "dialogue-quests": "8417e0959722cbe1badb1e5d22372139ff3dbb6c6d4674a48307513ef38c41ff",
+    "fmod-bridge": "d65a40b22b618d2b453500b883afc164e43242f9a8a16b8daf04f820cc04959d",
+    "spine-bridge": "f0dcde11eebb9f5ccf671d856add17b812b378038dacff81fd4068076eefb536",
+    "wwise-bridge": "0bf78b2b63df41effd9430a6e1aa7ab683ef521879e015439ab0744723cacf17",
 }
 
 
@@ -123,7 +127,7 @@ def compare_pack(slug, path, root=ROOT):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     actions = parser.add_mutually_exclusive_group()
-    actions.add_argument("--sync", action="store_true", help="refresh only the eight mirrored SKILL.md files")
+    actions.add_argument("--sync", action="store_true", help="refresh only the mirrored SKILL.md files")
     actions.add_argument("--compare", nargs=2, metavar=("SLUG", "PACKAGE"), help="compare a local build with its source")
     args = parser.parse_args()
     print(f"{check(sync=args.sync)} first-party plugins checked")

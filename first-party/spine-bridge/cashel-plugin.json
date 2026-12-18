@@ -1,0 +1,56 @@
+{
+  "id": "cashel.spine-bridge",
+  "name": "Spine Bridge",
+  "version": "1.0.0",
+  "maker": "Cashel",
+  "licence": "Proprietary",
+  "description": "Animate a 2D character in Spine. Bring a skin and its animations into Studio once or update the same sprites on each export.",
+  "needs": {
+    "studio_tools": 4,
+    "sockets": 7,
+    "script_api": 1
+  },
+  "docs": "docs",
+  "skill": "skills/spine-bridge",
+  "reaches": {
+    "reads_game": "Copies your chosen PNG into a local folder for the artist.",
+    "changes_game": "Replaces the picture, rig and starting animation for every placed 2D sprite using this picture. Undo reverses one accepted export.",
+    "apps": "Runs this plugin's script in your installed Python 3 to watch or read Spine exports in the picture's local folder. Open your own licensed copy of Spine separately."
+  },
+  "studio_parts": [
+    {
+      "kind": "bridge",
+      "id": "spine",
+      "adapter": "spine/bridge.json"
+    },
+    {
+      "kind": "tool",
+      "id": "watch_spine",
+      "runs": "bridge",
+      "script": "spine/export.py",
+      "app": "open",
+      "description": "Copy the selected PNG and watch its folder for new Spine JSON exports for up to eight hours. Delete WATCHING.txt there to stop.",
+      "input": "studio/spine.json",
+      "faces": [
+        {
+          "socket": "tab.assets.item",
+          "label": "Watch Spine exports"
+        }
+      ]
+    },
+    {
+      "kind": "tool",
+      "id": "import_spine",
+      "runs": "bridge",
+      "script": "spine/export.py",
+      "description": "Stop watching the picture and import its current Spine export once. Choose a skin, the animation to play and the number of pixels per tile.",
+      "input": "studio/spine.json",
+      "faces": [
+        {
+          "socket": "tab.assets.item",
+          "label": "Import Spine export"
+        }
+      ]
+    }
+  ]
+}

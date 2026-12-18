@@ -1,0 +1,7 @@
+Spine Bridge (cashel.spine-bridge), made by Cashel.
+
+Spine is a separate product of Esoteric Software. Cashel wrote this
+adapter independently from the public Spine JSON and atlas format
+documentation. It contains no Spine editor or Spine Runtimes code.
+Use your own licensed editor and artwork you have the right to use.
+This plugin grants no rights to Spine, its runtimes or exported art.
