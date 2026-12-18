@@ -1,4 +1,4 @@
-"""Run with python3 -B scripts/test_sound_bridges.py. Node runs the actual FMOD expressions."""
+"""Run with python3 scripts/test_sound_bridges.py. Node runs the actual FMOD expressions."""
 
 from hashlib import sha256
 import importlib.util
@@ -23,7 +23,8 @@ def script(app, file="event.py"):
 def load(app):
     spec = importlib.util.spec_from_file_location(app, script(app))
     module = importlib.util.module_from_spec(spec)
-    with patch.object(sys, "path", sys.path.copy()):
+    # The plugin directory must stay byte-for-byte ready for packaging.
+    with patch.object(sys, "path", sys.path.copy()), patch.object(sys, "dont_write_bytecode", True):
         spec.loader.exec_module(module)
     return module
 
