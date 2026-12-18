@@ -1,0 +1,43 @@
+{
+  "type": "object",
+  "properties": {
+    "link": {
+      "type": "string",
+      "description": "The frame's link from Figma (right-click the frame, Copy/Paste as, Copy link to selection), or the file's key with node."
+    },
+    "node": {
+      "type": "string",
+      "description": "The frame's layer id, such as 12:34, when link is a file's key or a link with no frame."
+    },
+    "screen": {
+      "type": "string",
+      "description": "The screen's id in the game: hud, start, pause and game-over are the screens the game shows by itself. Made from the frame's name when left out."
+    },
+    "fit": {
+      "type": "string",
+      "enum": [
+        "fill",
+        "fixed"
+      ],
+      "description": "fill (the default): the frame fills the game's window and each layer keeps to its Figma constraints. fixed: the frame keeps its own size, in the middle of the window."
+    },
+    "keep_background": {
+      "type": "boolean",
+      "description": "Keep the frame's own fill as the screen's background. Kept by default, except on hud, where the game shows through."
+    },
+    "pictures": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string"
+      },
+      "description": "Layer names or ids mapped to the ids of picture assets the game already has, such as {\"Logo\": \"logo\"}, drawn in their place instead of putting Figma's picture inside the screen."
+    },
+    "replace": {
+      "type": "boolean",
+      "description": "Write over a screen of the same id that wasn't made from this frame, or that was changed in the Studio since."
+    }
+  },
+  "required": [
+    "link"
+  ]
+}

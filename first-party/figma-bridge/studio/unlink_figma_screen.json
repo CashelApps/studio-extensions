@@ -1,0 +1,12 @@
+{
+  "type": "object",
+  "properties": {
+    "screen": {
+      "type": "string",
+      "description": "The screen that should stop following its Figma frame."
+    }
+  },
+  "required": [
+    "screen"
+  ]
+}

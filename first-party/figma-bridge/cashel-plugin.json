@@ -1,0 +1,103 @@
+{
+  "id": "cashel.figma-bridge",
+  "name": "Bridge for Figma",
+  "version": "1.0.0",
+  "maker": "Cashel",
+  "licence": "Proprietary",
+  "description": "Turn a menu, HUD or shop you designed in Figma into one of the game's own screens, with its pictures, and update it from Figma whenever the design changes. Each update is one change that Undo takes back.",
+  "needs": {
+    "studio_tools": 4,
+    "sockets": 7
+  },
+  "docs": "docs",
+  "skill": "skills/figma-bridge",
+  "reaches": {
+    "reads_game": "Reads the game's screens, to tell whether one made from Figma was changed in the Studio.",
+    "changes_game": "Writes the screens it makes from your Figma frames, and keeps which frame each came from.",
+    "program": "Runs its own small Python program on this computer that reads your Figma designs from Figma's web API with your own Figma token, which stays on this computer."
+  },
+  "program": {
+    "command": "python3",
+    "args": [
+      "${plugin}/figma/server.py"
+    ],
+    "files": "figma",
+    "windows": {
+      "command": "py",
+      "args": [
+        "-3",
+        "${plugin}/figma/server.py"
+      ]
+    }
+  },
+  "studio_parts": [
+    {
+      "kind": "tool",
+      "id": "screen_from_figma",
+      "runs": "free",
+      "description": "Make one of the game's screens from a Figma frame: give the frame's link (Copy link to selection in Figma). Its layers become HTML, CSS and SVG kept to Figma's constraints and auto layout, its pictures go inside the screen while they fit, and the screen stays linked to the frame so update_figma_screens can follow it. Layer names may carry screen words in brackets, such as Play [@click=start] or Lives [v-if=\"lives > 0\"]. The screen's id comes from the frame's name unless given; a screen already in the game is only written over with replace.",
+      "input": "studio/screen_from_figma.json",
+      "faces": [
+        {
+          "socket": "palette",
+          "label": "Make a screen from Figma"
+        },
+        {
+          "socket": "assistant.commands",
+          "label": "figma-screen"
+        }
+      ]
+    },
+    {
+      "kind": "tool",
+      "id": "update_figma_screens",
+      "runs": "free",
+      "description": "Update the game's screens made from Figma to match their frames now, all of them or the ones named. Asks Figma first whether each file changed, so an unchanged design costs no reading of its layers. A screen changed in the Studio since it came from Figma is left as it is unless replace_my_changes is true. Every screen it updates changes in one change that one Undo takes back.",
+      "input": "studio/update_figma_screens.json",
+      "faces": [
+        {
+          "socket": "palette",
+          "label": "Update screens from Figma"
+        },
+        {
+          "socket": "assistant.commands",
+          "label": "figma-update"
+        }
+      ]
+    },
+    {
+      "kind": "tool",
+      "id": "figma_screen_links",
+      "runs": "free",
+      "description": "List the game's screens made from Figma, each with its frame's link and options. With check, also says which were changed in the Studio and whose Figma file changed since.",
+      "input": "studio/figma_screen_links.json",
+      "faces": [
+        {
+          "socket": "assistant.commands",
+          "label": "figma-links"
+        }
+      ]
+    },
+    {
+      "kind": "tool",
+      "id": "unlink_figma_screen",
+      "runs": "free",
+      "description": "Stop a screen following its Figma frame. The screen stays in the game as it is, and update_figma_screens leaves it alone.",
+      "input": "studio/unlink_figma_screen.json"
+    },
+    {
+      "kind": "tool",
+      "id": "figma_frames",
+      "runs": "free",
+      "description": "List the pages of a Figma file and the frames on each, with a link to each frame for screen_from_figma. Use it when a link names a file but no frame.",
+      "input": "studio/figma_frames.json"
+    },
+    {
+      "kind": "panel",
+      "id": "figma",
+      "socket": "tab.screens",
+      "label": "Figma",
+      "controls": "studio/figma-panel.json"
+    }
+  ]
+}
