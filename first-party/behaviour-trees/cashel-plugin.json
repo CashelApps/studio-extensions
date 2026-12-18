@@ -26,7 +26,7 @@
   "licence": "Proprietary",
   "maker": "Cashel",
   "name": "Behaviour trees",
-  "needs": { "script_api": 1, "sockets": 7, "studio_tools": 1 },
+  "needs": { "script_api": 203, "sockets": 7, "studio_tools": 1 },
   "reaches": {
     "changes_game": "Makes enemies, gives them the tree brain and sets their trees.",
     "reads_game": "Finds the object to make an enemy of, the game's players and whether the game is 2D or 3D."
@@ -75,5 +75,5 @@
       "ui": "studio/trees.json"
     }
   ],
-  "version": "1.1.1"
+  "version": "1.2.0"
 }

@@ -893,25 +893,20 @@ end
 -- enemies have no health still runs their trees.
 local HEALTH = { points = "health.points", safe = "health.safe" }
 
--- Takes `damage` from a target's health, as the engine's own `health`
--- counts it: not while it is still safe from its last hit. It tells the
--- target who hurt it with `attacked`, so a tree that is hit turns on
--- whoever hit it, even from a shot.
+-- Hurts a target by `damage` through the engine's one hit (#6652),
+-- `game.damage`: health counts it in whole points through what the target
+-- wears and its armour, not while it is still safe from its last hit, and
+-- the target hears `damaged` from whoever hurt it, as it hears every
+-- other hit, so a tree that is hit turns on whoever hit it. A target with
+-- no health still hears it.
 local function hurt(t, damage, by)
-	local ok, points = pcall(game.get, t, HEALTH.points)
-	if ok and type(points) == "number" then
-		local _, safe = pcall(game.get, t, HEALTH.safe)
-		if type(safe) ~= "number" or safe <= 0 then
-			-- Health counts whole points: a fraction of damage rounds to the nearest.
-			local left = math.max(0, math.floor(points - damage + 0.5))
-			pcall(game.set, t, HEALTH.points, left)
-			local seconds = game.setting(t, "safe_time", "health")
-			if type(seconds) == "number" and seconds > 0 then
-				pcall(game.set, t, HEALTH.safe, game.ticks(seconds))
-			end
-		end
+	if type(damage) ~= "number" or damage ~= damage or damage < 0 then
+		return
 	end
-	game.emit_with("attacked", by, t)
+	if not (finite(by) and by > 0 and by % 1 == 0 and game.exists(by)) then
+		by = nil
+	end
+	pcall(game.damage, t, math.min(damage, 1e9), by)
 end
 Trees.hurt = hurt
 
@@ -1708,21 +1703,15 @@ function Trees.step(me, dt)
 	end
 end
 
--- What it hears: a hit makes whoever landed it its target, an attack by
--- another tree the same, and a game-wide `noise` (with `{x, y, z}` as
--- its data, or from its source) within hearing is worth a look.
+-- What it hears: any hit makes whoever landed it its target (a weapon's,
+-- a touch, a creature's blow, or a script's or another tree's
+-- `game.damage`, all heard as `damaged` from whoever landed it), and a
+-- game-wide `noise` (with `{x, y, z}` as its data, or from its source)
+-- within hearing is worth a look.
 function Trees.hear(me, name, source)
 	local tick = game.tick()
-	if name == "hit" or name == "attacked" then
+	if name == "damaged" then
 		local by = source
-		if name == "hit" then
-			by = game.event_hit()
-		else
-			local data = game.event_data()
-			if type(data) == "number" then
-				by = data
-			end
-		end
 		if finite(by) and by > 0 and by <= 2147483647 and by % 1 == 0 and by ~= me and game.exists(by) then
 			local x, y, z = game.position_xyz(by)
 			game.set(me, "bt.target", by)
