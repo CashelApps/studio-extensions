@@ -12,7 +12,7 @@ Custom Blender features may not transfer through GLB. If the collection uses sha
 
 ## Avoid overwriting newer edits
 
-Edit one model in one window at a time. Avoid changing or reducing it in Studio while Blender has it open. An older window can overwrite newer changes. If Studio or another window changed the model, stop saving the linked file. Use **Save As** to a different filename, close the session and reopen the current model from Studio. Bring across only the edits you want to keep.
+Edit one model in one window at a time. Avoid changing or reducing it in Studio while Blender has it open. If Studio or another window changed the model, stop saving the linked file. Use **Save As** to a different filename, close the session and reopen the current model from Studio. Bring across only the edits you want to keep.
 
 ```cashel-call
 {

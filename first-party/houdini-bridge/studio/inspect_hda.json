@@ -1,0 +1,9 @@
+{
+  "type": "object",
+  "properties": {
+    "asset": { "type": "string", "description": "Model ID. Omit on the selected model's button." },
+    "hda": { "type": "string", "description": "Approved filename such as tower.hda. Omit to inspect a sole generator or list the choices." },
+    "page": { "type": "integer", "minimum": 1, "default": 1, "description": "Page of controls, starting at 1." }
+  },
+  "additionalProperties": false
+}

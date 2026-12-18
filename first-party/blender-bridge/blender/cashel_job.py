@@ -47,7 +47,8 @@ def checked(path):
 
 
 def read_json(path, limit):
-    with open(checked(path), "rb") as file:
+    require(os.path.isfile(checked(path)))
+    with open(path, "rb") as file:
         data = file.read(limit + 1)
     require(len(data) <= limit)
     value = json.loads(data)
@@ -58,7 +59,9 @@ def read_json(path, limit):
 def check_glb(path):
     """A portable GLB must not ask Blender to read other local files."""
     message = "Use a self-contained GLB with its buffers and textures embedded."
-    with open(checked(path), "rb") as file:
+    require(os.path.isfile(checked(path)), message)
+    require(os.path.getsize(path) <= 128 * 1024 * 1024, "Use a GLB up to 128 MiB.")
+    with open(path, "rb") as file:
         header = file.read(20)
         require(len(header) == 20, message)
         magic, version, size, length, kind = struct.unpack("<4sIII4s", header)
@@ -67,43 +70,73 @@ def check_glb(path):
         require(0 < length <= min(size - 20, 64 * 1024 * 1024), message)
         document = json.loads(file.read(length))
     require(isinstance(document, dict), message)
-    for group in ("buffers", "images"):
-        resources = document.get(group, [])
-        require(isinstance(resources, list), message)
-        for resource in resources:
-            require(isinstance(resource, dict), message)
-            if "uri" in resource:
-                uri = resource["uri"]
-                require(isinstance(uri, str) and uri.startswith("data:") and ";base64," in uri, message)
+
+    def embedded(value):
+        if isinstance(value, list):
+            for item in value:
+                embedded(item)
+        elif isinstance(value, dict):
+            for key, item in value.items():
+                if key == "uri":
+                    require(isinstance(item, str) and re.fullmatch(
+                        r"data:(?:image/(?:png|jpeg|webp|ktx2)|application/(?:octet-stream|gltf-buffer))"
+                        r";base64,[A-Za-z0-9+/]+={0,2}", item), message)
+                else:
+                    embedded(item)
+
+    embedded(document)
+    return document
 
 
-def read_job(folder, tool):
+def check_mesh_budget(meshes, target_faces=0):
+    """Count instances individually before expanding shared geometry."""
+    require(len(meshes) <= 1024 and sum(len(m.data.vertices) for m in meshes) <= 2_000_000
+            and sum(len(m.data.loops) for m in meshes) <= 6_000_000,
+            "Split this model into smaller groups of meshes, counting every instance.")
+    require(target_faces * len(meshes) <= 1_000_000,
+            "Reduce the total target to at most one million faces per model.")
+
+
+def read_job(folder, tools):
     job = read_json(os.path.join(folder, "job.json"), 2 * 1024 * 1024)
     require(type(job.get("layout")) is int and job["layout"] == 1 and job.get("plugin") == PLUGIN)
-    require(job.get("job") == os.path.basename(folder) and job.get("tool") == tool)
+    tool = job.get("tool")
+    allowed = (tools,) if isinstance(tools, str) else tools
+    require(job.get("job") == os.path.basename(folder) and tool in allowed)
     require(job.get("way") == ("open" if tool == "edit_in_blender" else "job"))
     require(plain(job.get("game")) and isinstance(job.get("arguments"), dict))
     entries = job.get("objects")
-    require(isinstance(entries, list) and len(entries) == 1,
-            "Choose exactly one model and start this tool again.")
+    if tool in ("edit_in_blender", "blender_operators"):
+        require(isinstance(entries, list) and len(entries) == 1, "Choose exactly one model.")
+    else:
+        require(isinstance(entries, list) and 1 <= len(entries) <= 16,
+                "Choose one to sixteen models at a time.")
     root = os.path.dirname(os.path.dirname(folder))
     work = checked(os.path.join(root, "work", PLUGIN, job["game"]))
     require(isinstance(job.get("work"), str) and os.path.isabs(job["work"]))
     require(os.path.realpath(job["work"]) == work and os.path.isdir(work))
     job["work"] = work
     require(os.path.isdir(checked(os.path.join(folder, "back"))))
-    entry = entries[0]
+    seen = set()
+    for entry in entries:
+        check_entry(folder, job["game"], entry)
+        asset = entry["asset"].casefold()
+        require(asset not in seen, "Give each model a distinct ID, even ignoring case.")
+        seen.add(asset)
+    return job
+
+
+def check_entry(folder, game, entry):
     require(isinstance(entry, dict) and entry.get("kind") == "model")
     asset = entry.get("asset")
     require(plain(asset))
     require(not re.fullmatch(r"con|aux|nul|prn|com\d|lpt\d", asset, re.I))
-    require(entry.get("link") == job["game"] + "/" + asset)
+    require(entry.get("link") == game + "/" + asset)
     require(entry.get("file") == f"out/{asset}.glb")
     require(entry.get("back") == f"back/{asset}.glb")
     require(isinstance(entry.get("name"), str))
     require("content" not in entry or isinstance(entry["content"], str))
     check_glb(os.path.join(folder, entry["file"]))
-    return job
 
 
 def write_json(path, value):
@@ -129,6 +162,12 @@ def number(arguments, key, default, least, most):
     return float(value)
 
 
+def integer(arguments, key, default, least, most):
+    value = number(arguments, key, default, least, most)
+    require(value.is_integer(), f"Choose a whole number for {key}.")
+    return int(value)
+
+
 def kept_content(work, asset):
     try:
         note = read_json(os.path.join(work, asset + ".studio.json"), 4096)
@@ -145,7 +184,7 @@ def has_shapes(items):
     return any(item.type == "MESH" and item.data.shape_keys is not None for item in items)
 
 
-def export_glb(bpy, folder, entry, **options):
+def export_glb(bpy, folder, entry, verify=None, **options):
     """Publish only a complete export. A cancelled operator can return normally."""
     with tempfile.NamedTemporaryFile(dir=folder, suffix=".glb", delete=False) as file:
         path = file.name
@@ -153,7 +192,9 @@ def export_glb(bpy, folder, entry, **options):
         finished(bpy.ops.export_scene.gltf(
             filepath=path, export_format="GLB", check_existing=False, **options,
         ), "Blender cancelled the GLB export.")
-        check_glb(path)
+        document = check_glb(path)
+        if verify:
+            verify(document)
         os.replace(path, checked(os.path.join(folder, entry["back"])))
     finally:
         if os.path.exists(path):

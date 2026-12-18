@@ -1,0 +1,26 @@
+{
+  "type": "object",
+  "properties": {
+    "asset": {
+      "type": "string",
+      "description": "The model asset's id. Not needed when pressed on a model in Assets or Objects."
+    },
+    "assets": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "minItems": 1,
+      "maxItems": 16,
+      "description": "Up to 16 model asset IDs, for example the models imported from one folder."
+    },
+    "margin": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 0.2,
+      "default": 0.02,
+      "description": "Island margin for Smart UV Project."
+    }
+  },
+  "additionalProperties": false
+}

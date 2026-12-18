@@ -1,0 +1,21 @@
+{
+  "type": "object",
+  "properties": {
+    "asset": {
+      "type": "string",
+      "description": "The model asset's id. Not needed when pressed on a model in Assets or Objects."
+    },
+    "operator": {
+      "type": "string",
+      "maxLength": 128,
+      "description": "Exact registered operator ID from the add-on listing."
+    },
+    "page": {
+      "type": "integer",
+      "minimum": 1,
+      "default": 1,
+      "description": "Which page of results to show."
+    }
+  },
+  "additionalProperties": false
+}

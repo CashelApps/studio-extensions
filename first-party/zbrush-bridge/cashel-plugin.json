@@ -1,0 +1,64 @@
+{
+  "id": "cashel.zbrush-bridge",
+  "name": "ZBrush Bridge",
+  "version": "1.0.0",
+  "maker": "Cashel",
+  "licence": "Proprietary, with its Blender scripts under the MIT licence",
+  "description": "Sculpt a static model by hand in desktop ZBrush 2026.1 or later. Make a lighter copy with the detail baked into normal and occlusion maps in Blender 4.2 or later. Replaces the original materials.",
+  "needs": { "studio_tools": 4, "sockets": 7, "script_api": 1 },
+  "docs": "docs",
+  "skill": "skills/zbrush-bridge",
+  "reaches": {
+    "reads_game": "Sends one model to ZBrush or Blender and keeps the sculpt locally for later edits.",
+    "changes_game": "Send full sculpt and the three Blender jobs replace the same model for every object using it. You can undo each update.",
+    "apps": "Runs the supplied scripts in your ZBrush to edit the shape and in your Blender to export it or reduce it and bake maps."
+  },
+  "studio_parts": [
+    { "kind": "bridge", "id": "zbrush", "adapter": "zbrush/bridge.json" },
+    { "kind": "bridge", "id": "blender", "adapter": "blender/bridge.json" },
+    {
+      "kind": "tool", "id": "sculpt_in_zbrush", "runs": "bridge", "bridge": "zbrush",
+      "script": "zbrush/edit.py", "app": "open",
+      "description": "Open a static model in ZBrush. Use ZScript > Keep sculpt for bake to stage detail or Send full sculpt to update Studio with geometry only. Work on a duplicate to preserve materials.",
+      "input": "studio/asset.json",
+      "faces": [
+        { "socket": "tab.assets.item", "label": "Sculpt in ZBrush" },
+        { "socket": "tab.objects.item", "label": "Sculpt model in ZBrush" },
+        { "socket": "assistant.commands", "label": "sculpt" }
+      ]
+    },
+    {
+      "kind": "tool", "id": "decimate_sculpt", "runs": "bridge", "bridge": "blender",
+      "script": "blender/finish.py",
+      "description": "Reduce a saved ZBrush sculpt to a fraction of its triangles and bake new normal and occlusion maps in Blender. Replaces materials on the same asset.",
+      "input": "studio/reduce.json",
+      "faces": [
+        { "socket": "tab.assets.item", "label": "Reduce and bake sculpt" },
+        { "socket": "tab.objects.item", "label": "Reduce and bake sculpt" },
+        { "socket": "assistant.commands", "label": "reduce-sculpt" }
+      ]
+    },
+    {
+      "kind": "tool", "id": "remesh_sculpt", "runs": "bridge", "bridge": "blender",
+      "script": "blender/finish.py",
+      "description": "Rebuild a closed ZBrush sculpt on a voxel grid in Blender, reduce triangles and bake new normal and occlusion maps. Replaces materials. Thin details may disappear.",
+      "input": "studio/remesh.json",
+      "faces": [
+        { "socket": "tab.assets.item", "label": "Remesh and bake sculpt" },
+        { "socket": "tab.objects.item", "label": "Remesh and bake sculpt" },
+        { "socket": "assistant.commands", "label": "remesh-sculpt" }
+      ]
+    },
+    {
+      "kind": "tool", "id": "export_sculpt", "runs": "bridge", "bridge": "blender",
+      "script": "blender/finish.py",
+      "description": "Replace the model with the full saved ZBrush sculpt in Blender. Geometry only. For a lighter result with new maps, use decimate_sculpt.",
+      "input": "studio/asset.json",
+      "faces": [
+        { "socket": "tab.assets.item", "label": "Export full sculpt" },
+        { "socket": "tab.objects.item", "label": "Export full sculpt" },
+        { "socket": "assistant.commands", "label": "export-sculpt" }
+      ]
+    }
+  ]
+}
