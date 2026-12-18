@@ -1,0 +1,132 @@
+{
+  "id": "cashel.maya-bridge",
+  "name": "Bridge for Maya",
+  "version": "1.0.0",
+  "maker": "Cashel",
+  "licence": "Proprietary",
+  "description": "Edit a Studio model, rig or animation in your own Maya and bring it back as the same model with its clips. Clean up, rename bones to Cashel's skeleton or bake animation in Maya in the background.",
+  "needs": {
+    "studio_tools": 4,
+    "sockets": 7,
+    "script_api": 1
+  },
+  "docs": "docs",
+  "skill": "skills/maya-bridge",
+  "reaches": {
+    "reads_game": "Sends the model you pick to Maya as a GLB file.",
+    "changes_game": "Brings what Maya made back as a new copy of the same model.",
+    "apps": "Opens Autodesk Maya, or mayapy for background jobs, from the copy you installed and licensed, and runs this plugin's own scripts in it to read, change and write back your model."
+  },
+  "studio_parts": [
+    {
+      "kind": "bridge",
+      "id": "maya",
+      "adapter": "maya/bridge.json"
+    },
+    {
+      "kind": "bridge",
+      "id": "mayapy",
+      "adapter": "maya/mayapy.json"
+    },
+    {
+      "kind": "tool",
+      "id": "edit_in_maya",
+      "runs": "bridge",
+      "bridge": "maya",
+      "script": "maya/edit.py",
+      "app": "open",
+      "description": "Open a model in Maya with its rig and clips. Saving the original working file returns its linked group to the same asset. Save As to another filename creates a separate copy.",
+      "input": "studio/edit_in_maya.json",
+      "faces": [
+        {
+          "socket": "tab.assets.item",
+          "label": "Edit in Maya"
+        },
+        {
+          "socket": "tab.objects.item",
+          "label": "Edit model in Maya"
+        }
+      ]
+    },
+    {
+      "kind": "tool",
+      "id": "clean_up_model",
+      "runs": "bridge",
+      "bridge": "mayapy",
+      "script": "maya/clean_up.py",
+      "description": "Clean up a model in Maya in the background: join points closer than the weld distance, prune tiny skin weights, delete empty groups and drop triangles with no area. Report measured counts. A clean model is left unchanged.",
+      "input": "studio/clean_up_model.json",
+      "faces": [
+        {
+          "socket": "tab.assets.item",
+          "label": "Clean up in Maya"
+        },
+        {
+          "socket": "tab.objects.item",
+          "label": "Clean up model in Maya"
+        },
+        {
+          "socket": "assistant.commands",
+          "label": "clean up"
+        }
+      ]
+    },
+    {
+      "kind": "tool",
+      "id": "rename_bones",
+      "runs": "bridge",
+      "bridge": "mayapy",
+      "script": "maya/rename_bones.py",
+      "description": "Rename a character's bones to Cashel's standard skeleton (hips, spine, leftUpperArm and the rest) in Maya in the background, keeping every clip. Give your own names to override the match, or check to only list the matches.",
+      "input": "studio/rename_bones.json",
+      "faces": [
+        {
+          "socket": "tab.assets.item",
+          "label": "Rename bones in Maya"
+        },
+        {
+          "socket": "assistant.commands",
+          "label": "rename bones"
+        }
+      ]
+    },
+    {
+      "kind": "tool",
+      "id": "bake_animation",
+      "runs": "bridge",
+      "bridge": "mayapy",
+      "script": "maya/bake.py",
+      "description": "Bake a model's clips to plain keys on its bones in Maya in the background, from the rig in your kept Maya file when it is still current. Optionally change the frame rate. Report clips and keys.",
+      "input": "studio/bake_animation.json",
+      "faces": [
+        {
+          "socket": "tab.assets.item",
+          "label": "Bake animation in Maya"
+        },
+        {
+          "socket": "assistant.commands",
+          "label": "bake animation"
+        }
+      ]
+    },
+    {
+      "kind": "tool",
+      "id": "update_from_maya",
+      "runs": "bridge",
+      "bridge": "mayapy",
+      "script": "maya/update.py",
+      "description": "Send the kept Maya file's linked group back as the same model, for work saved while Studio wasn't watching. Refuses when Studio's model changed since the file was made.",
+      "input": "studio/update_from_maya.json",
+      "faces": [
+        {
+          "socket": "tab.assets.item",
+          "label": "Bring back from Maya"
+        },
+        {
+          "socket": "assistant.commands",
+          "label": "bring back from maya"
+        }
+      ]
+    }
+  ]
+}

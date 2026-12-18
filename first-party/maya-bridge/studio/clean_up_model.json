@@ -1,0 +1,24 @@
+{
+  "type": "object",
+  "properties": {
+    "asset": {
+      "type": "string",
+      "description": "The model asset's id. Not needed when pressed on a model in Assets or Objects."
+    },
+    "weld": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 0.1,
+      "default": 0.0001,
+      "description": "Join points closer than this many metres. 0 joins none. Skinned meshes are never joined."
+    },
+    "prune": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 0.2,
+      "default": 0.01,
+      "description": "Drop skin weights smaller than this, then share each point's weight out again. 0 keeps them all."
+    }
+  },
+  "additionalProperties": false
+}

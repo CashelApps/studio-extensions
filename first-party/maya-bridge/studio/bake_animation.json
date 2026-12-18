@@ -1,0 +1,23 @@
+{
+  "type": "object",
+  "properties": {
+    "asset": {
+      "type": "string",
+      "description": "The model asset's id. Not needed when pressed on a model in Assets or Objects."
+    },
+    "fps": {
+      "type": "integer",
+      "enum": [
+        15,
+        24,
+        25,
+        30,
+        48,
+        50,
+        60
+      ],
+      "description": "A new frame rate for the clips. Leave it out to keep the model's own."
+    }
+  },
+  "additionalProperties": false
+}

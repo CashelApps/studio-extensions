@@ -1,0 +1,33 @@
+{
+  "app": "Maya",
+  "find": {
+    "macos": [
+      "/Applications/Autodesk/maya*/Maya.app/Contents/bin/maya"
+    ],
+    "windows": [
+      "C:/Program Files/Autodesk/Maya*/bin/maya.exe"
+    ],
+    "linux": [
+      "/usr/autodesk/maya*/bin/maya",
+      "maya"
+    ]
+  },
+  "job": [
+    "-batch",
+    "-command",
+    "python(\"import os, runpy, sys; sys.dont_write_bytecode = True; runpy.run_path(os.environ['CASHEL_BRIDGE_SCRIPT'], run_name='__main__')\")"
+  ],
+  "open": [
+    "-command",
+    "python(\"import os, runpy, sys; sys.dont_write_bytecode = True; runpy.run_path(os.environ['CASHEL_BRIDGE_SCRIPT'], run_name='__main__')\")"
+  ],
+  "script": "py",
+  "sends": [
+    "glb"
+  ],
+  "brings": [
+    "glb"
+  ],
+  "get": "https://www.autodesk.com/products/maya/",
+  "seconds": 300
+}
