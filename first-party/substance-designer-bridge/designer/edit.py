@@ -1,0 +1,108 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Cashel. See NOTICE-cashel.substance-designer-bridge.txt.
+"""Change a Studio model's material in Designer. Each save brings the maps back.
+
+One Designer package is kept per model in the plugin's work folder. A
+material doesn't depend on the model's shape, so the same package is opened
+again whatever changed in Studio.
+"""
+
+import os
+import sys
+
+# Keep the plugin folder unchanged when Designer imports the helpers.
+sys.dont_write_bytecode = True
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+
+import cashel_designer as designing  # noqa: E402
+import cashel_job as job  # noqa: E402
+
+# How often to look for a save when Designer has no save callback.
+LOOK = 1.5
+OPENING = "Studio could not open this model in Designer. Check the GLB and your local work folder."
+SENDING = ("Designer saved your work, but Studio could not receive the model. "
+           "Check the link and save again.")
+
+
+class Session:
+    def __init__(self, app, folder, handoff):
+        self.app, self.folder, self.handoff = app, folder, handoff
+        self.entry = handoff["objects"][0]
+        arguments = handoff["arguments"]
+        self.directx = job.choice(arguments, "normal_format", "directx", ("directx", "opengl")) == "directx"
+        self.wanted = job.words(arguments, "material", 64)
+        self.path = job.checked(os.path.join(handoff["work"], self.entry["asset"] + ".sbs"))
+        self.package = None
+        self.stamp = None
+        self.sending = False
+
+    def start(self):
+        if os.path.isfile(self.path):
+            self.package = designing.load(self.app, self.path)
+        else:
+            self.package = designing.starter(self.app, self.path)
+        graph = designing.graph_of(self.package, self.wanted)
+        self.app.getUIMgr().openResourceInEditor(graph)
+        self.stamp = self.now()
+        register = getattr(self.app, "registerAfterFileSavedCallback", None)
+        if register is not None:
+            # Keep the answer: Designer drops a callback whose handle is lost.
+            self.handle = register(self.saved_file)
+        else:
+            designing.later(LOOK, self.look)
+        designing.tell(f"Change the material and save to send {job.name_of(self.entry)} to Studio.")
+
+    def now(self):
+        try:
+            info = os.stat(self.path)
+            return info.st_mtime_ns, info.st_size
+        except OSError:
+            return None
+
+    def look(self):
+        stamp = self.now()
+        if stamp is not None and stamp != self.stamp:
+            self.stamp = stamp
+            self.send()
+        designing.later(LOOK, self.look)
+
+    def saved_file(self, *details):
+        # Designer calls this for every package saved, with (filePath, succeed).
+        if any(d is False for d in details):
+            return
+        path = next((d for d in details if isinstance(d, str)), None)
+        if path is not None and not job.same_file(path, self.path):
+            # Another package the person has open; it is none of Studio's business.
+            return
+        self.stamp = self.now()
+        designing.later(0, self.send)
+
+    def send(self):
+        if self.sending:
+            return
+        self.sending = True
+        try:
+            graph = designing.graph_of(self.package, self.wanted)
+            count = designing.bring_back(graph, self.folder, self.entry, self.directx)
+            designing.tell(f"Sent {job.name_of(self.entry)} to Studio with the material on "
+                           f"{count} part{'s' if count != 1 else ''}.")
+        except Exception as error:
+            designing.tell(designing.shown(error, SENDING))
+        finally:
+            self.sending = False
+
+
+def main():
+    try:
+        app = designing.designer()
+        folder = job.job_folder()
+        handoff = job.read_job(folder, job.EDIT)
+        session = Session(app, folder, handoff)
+        main.session = session  # Designer keeps the script's module; keep this too.
+        session.start()
+    except Exception as error:
+        designing.tell(designing.shown(error, OPENING))
+
+
+# Designer runs a startup script before its window is ready; start from its loop.
+designing.later(0, main)

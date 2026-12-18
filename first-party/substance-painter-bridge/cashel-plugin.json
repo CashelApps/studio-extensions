@@ -1,0 +1,44 @@
+{
+  "id": "cashel.substance-painter-bridge",
+  "name": "Bridge for Substance 3D Painter",
+  "version": "1.0.0",
+  "maker": "Cashel",
+  "licence": "Proprietary, with its Substance 3D Painter scripts under the MIT licence",
+  "description": "Paint a Studio model in your own Substance 3D Painter, or texture it in one go with a smart material. Each save brings the colour, roughness, metal, normal and glow maps back to the same model in one undoable change.",
+  "needs": { "studio_tools": 4, "sockets": 7, "script_api": 1 },
+  "docs": "docs",
+  "skill": "skills/substance-painter-bridge",
+  "reaches": {
+    "reads_game": "Sends the model you pick to Substance 3D Painter as a GLB file.",
+    "changes_game": "Brings the model back with Painter's maps on its materials, as a new copy of the same model.",
+    "apps": "Opens Adobe Substance 3D Painter on your computer, with this plugin's painter/loader folder as one of its plugins, and runs this plugin's own scripts in it to read, texture and write back your model."
+  },
+  "studio_parts": [
+    {
+      "kind": "bridge",
+      "id": "painter",
+      "adapter": "painter/bridge.json"
+    },
+    {
+      "kind": "tool",
+      "id": "edit_in_painter",
+      "runs": "bridge",
+      "script": "painter/edit.py",
+      "app": "open",
+      "description": "Open a model in Substance 3D Painter to paint it. Each save of the linked project sends the model back with its new maps. Save As to another filename creates a separate copy. The model needs a UV map.",
+      "input": "studio/edit_in_painter.json",
+      "faces": [
+        { "socket": "tab.assets.item", "label": "Paint in Substance Painter" },
+        { "socket": "tab.objects.item", "label": "Paint model in Substance Painter" }
+      ]
+    },
+    {
+      "kind": "tool",
+      "id": "texture_model",
+      "runs": "bridge",
+      "script": "painter/texture.py",
+      "description": "Texture a model in Substance 3D Painter in one go: bake its maps, lay one smart material by name or a plain fill of colour, roughness and metal on every material, and bring the maps back to the same model in one undoable change. Painter shows while it works. The project is kept, so Paint in Substance Painter carries on from it. The assistant chooses the material, so it has no button.",
+      "input": "studio/texture_model.json"
+    }
+  ]
+}
