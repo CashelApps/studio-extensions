@@ -418,6 +418,9 @@ local TOON_IGNORES = {
 	"rim_lighting_mix_factor", "matcap_factor", "clearcoat", "clearcoat_roughness",
 	"specular_intensity", "specular_colour", "sheen", "sheen_colour", "sheen_roughness",
 	"anisotropy", "anisotropy_rotation", "anisotropy_map",
+	"clearcoat_map", "clearcoat_roughness_map", "clearcoat_normal_map", "clearcoat_normal_scale",
+	"iridescence", "iridescence_ior", "iridescence_thickness_range",
+	"iridescence_map", "iridescence_thickness_map",
 }
 
 -- The values game.json writes for every material, whether set or not: a

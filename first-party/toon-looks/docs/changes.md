@@ -1,5 +1,9 @@
 # Changes
 
+## 1.1.2
+
+- A material with a pearl colour shift or its own clear coat pictures leaves those settings off while it is toon, and gets them back when the look comes off.
+
 ## 1.1.1
 
 - Both Apply and Take Off stop before changing a shader with unrecognised contents, even if its name matches a bundled shader.
