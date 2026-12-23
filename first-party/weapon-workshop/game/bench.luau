@@ -12,6 +12,8 @@ return function(Rules)
 		MOST_UNDO = 12,
 		--- How many shots of its spray a view gives.
 		SPRAY = 10,
+		--- What each of a view's facts is called, in order.
+		FACTS = { "Hit", "Rounds a minute", "Magazine", "Reload", "Aim", "Time to beat" },
 	}
 
 	-- What a card says about its part, a finish or a ready-made build:
@@ -449,13 +451,13 @@ return function(Rules)
 		out.now = Rules.ratings(book, now)
 		out.next = if shown then Rules.ratings(book, next_stats) else out.now
 
-		local function fact(id, name, from, to, better, say)
+		local function fact(id, from, to, better, say)
 			local helps = 0
 			if from ~= to and from and to then
 				helps = if (to > from) == (better > 0) then 1 else -1
 			end
 			table.insert(out.facts, {
-				id = id, name = name, now = from, next = to, helps = helps,
+				id = id, name = Bench.FACTS[#out.facts + 1], now = from, next = to, helps = helps,
 				text = if from then say(from) else "-", next_text = if to then say(to) else "-",
 			})
 		end
@@ -463,16 +465,16 @@ return function(Rules)
 			return `{Rules.plain(math.floor(value * 10 + 0.5) / 10)} s`
 		end
 		local before, after = Rules.figures(now, book.health), Rules.figures(next_stats, book.health)
-		fact("hit", "Hit", before.hit, after.hit, 1, Rules.plain)
-		fact("fire_rate", "Rounds a minute", now.fire_rate, next_stats.fire_rate, 1, Rules.plain)
-		fact("magazine", "Magazine", now.magazine, next_stats.magazine, 1, function(value)
+		fact("hit", before.hit, after.hit, 1, Rules.plain)
+		fact("fire_rate", now.fire_rate, next_stats.fire_rate, 1, Rules.plain)
+		fact("magazine", now.magazine, next_stats.magazine, 1, function(value)
 			return if value == 0 then "none" else Rules.plain(value)
 		end)
-		fact("reload_time", "Reload", now.reload_time, next_stats.reload_time, -1, tenths)
-		fact("aim_time", "Aim", now.aim_time, next_stats.aim_time, -1, function(value)
+		fact("reload_time", now.reload_time, next_stats.reload_time, -1, tenths)
+		fact("aim_time", now.aim_time, next_stats.aim_time, -1, function(value)
 			return Rules.say("aim_time", value)
 		end)
-		fact("kill_time", "Time to beat", before.kill_time, after.kill_time, -1, tenths)
+		fact("kill_time", before.kill_time, after.kill_time, -1, tenths)
 
 		out.spray = Rules.spray(next_stats, Bench.SPRAY)
 		out.code = Rules.code(book, build)
@@ -510,10 +512,14 @@ return function(Rules)
 	end
 
 	-- A build as letters: its finish's place in the kit, then for each of
-	-- the kit's slots the place of its part among that slot's parts.
+	-- the kit's slots the place of its part among that slot's parts, or
+	-- `-` for a slot the build hasn't got.
 	local function lettered(book, build)
 		local places, finish = {}, 0
-		local count = {}
+		local count, open = {}, {}
+		for _, slot in Rules.open_slots(book, build) do
+			open[slot.id] = true
+		end
 		for _, part in book.parts do
 			count[part.slot] = (count[part.slot] or 0) + 1
 			if build.parts[part.slot] == part.id then
@@ -527,7 +533,7 @@ return function(Rules)
 		end
 		local out = Bench.letter(finish)
 		for _, slot in book.slots do
-			out ..= Bench.letter(places[slot.id])
+			out ..= if open[slot.id] then Bench.letter(places[slot.id]) else "-"
 		end
 		return out
 	end
@@ -538,7 +544,8 @@ return function(Rules)
 	--- - `fit` and `view`: the build and what is shown. The first letter is
 	---   the finish's place in the kit and the rest, one for each of the
 	---   kit's slots, the part's place among that slot's parts. Places count
-	---   from 1 through `Bench.LETTERS`; `0` is none.
+	---   from 1 through `Bench.LETTERS`; `0` is none, and `-` a slot this
+	---   build hasn't got.
 	--- - `cards`: a letter for each part of the slot shown, and `marks` one
 	---   for each finish, then each ready-made build: `o` on, `f` free, `s`
 	---   swaps others off, `n` needs something first, `l` a level, `p` a

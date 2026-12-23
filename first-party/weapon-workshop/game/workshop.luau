@@ -18,6 +18,9 @@ local Workshop = {
 	KIT = "weapon-kit",
 	--- The input action every press comes in on.
 	ACTION = "workshop",
+	--- The input action an open bench screen presses every second. One that
+	--- has started and then stops was shut by the player's own back button.
+	HERE = "workshop_here",
 	--- The most letters of text the bench keeps on a player's object. The
 	--- engine keeps 384 on one object for everything it carries.
 	ROOM = 330,
@@ -671,6 +674,7 @@ end
 function Workshop.shut(body)
 	local player = game.player(body)
 	game.keep(key(player, "bench"), nil)
+	game.keep(key(player, "here"), nil)
 	put(body, "workshop.bench", CLOSED)
 	blank(body)
 end
@@ -720,6 +724,9 @@ local function apart(a, b)
 end
 
 local FAR = 20
+
+-- How many seconds an open screen may be silent before it counts as shut.
+local SILENT = 2.5
 
 -- Whether the player may open the bench where they stand.
 local function in_reach(body)
@@ -776,6 +783,14 @@ local function bench_tick(body, player)
 	end
 
 	if (pressed and not act) or (act and act[1] == "close") then
+		Workshop.shut(body)
+		return
+	end
+	local heard, here = pcall(game.pressed, body, Workshop.HERE)
+	local last = game.kept(key(player, "here"))
+	if heard and here then
+		game.keep(key(player, "here"), game.time())
+	elseif last and game.time() - last > SILENT then
 		Workshop.shut(body)
 		return
 	end
