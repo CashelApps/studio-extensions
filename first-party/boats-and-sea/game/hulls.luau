@@ -101,8 +101,8 @@ export type Design = {
 }
 
 -- Every number a design has: its label, unit, range, and how it follows
--- the boat's size when it isn't said (`grows`: with the length, the area,
--- or the weight).
+-- the boat's size when it isn't said (`grows`: with the length, its root,
+-- the area, or the weight).
 local FIELDS = {
 	{ key = "length", label = "Length", unit = "m", least = 1.5, most = 90, step = 0.1 },
 	{ key = "beam", label = "Beam", unit = "m", least = 0.5, most = 30, step = 0.05, grows = "length" },
@@ -115,7 +115,7 @@ local FIELDS = {
 	{ key = "mast", label = "Mast height", unit = "m", least = 0, most = 70, step = 0.1, grows = "length" },
 	{ key = "masts", label = "Masts", unit = "", least = 1, most = 3, step = 1 },
 	{ key = "power", label = "Motor power", unit = "kW", least = 0, most = 60000, step = 1, grows = "weight" },
-	{ key = "planing", label = "Planing speed", unit = "m/s", least = 0, most = 30, step = 0.5 },
+	{ key = "planing", label = "Planing speed", unit = "m/s", least = 0, most = 30, step = 0.5, grows = "root" },
 	{ key = "rudder", label = "Rudder area", unit = "m²", least = 0, most = 60, step = 0.01, grows = "area" },
 	{ key = "holds", label = "Watertight holds", unit = "", least = 1, most = 6, step = 1 },
 	{ key = "walls", label = "Height of the walls between holds", unit = "%", least = 0, most = 100, step = 5 },
@@ -193,7 +193,7 @@ function Hulls.make(kind_name: string, said: { [string]: any }): Design
 	end
 	d.length = number("length", base.length)
 	local k = d.length / base.length
-	local grown = { length = k, area = k * k }
+	local grown = { length = k, area = k * k, root = math.sqrt(k) }
 	for _, field in FIELDS do
 		if field.key ~= "length" then
 			if field.grows == "bulk" then
@@ -223,6 +223,11 @@ function Hulls.make(kind_name: string, said: { [string]: any }): Design
 	end
 	if d.rig == "none" then
 		d.sail = 0
+	end
+	-- A hull changed to one that rises onto the water does so at the speed
+	-- its length asks for.
+	if d.shape ~= base.shape and SHAPES[d.shape].planes and d.planing <= 0 and said.planing == nil then
+		d.planing = 2.6 * math.sqrt(d.length)
 	end
 	-- A steering blade, unless the motor itself swings.
 	if d.rudder <= 0 and d.motor ~= "outboard" and d.motor ~= "jet" then
