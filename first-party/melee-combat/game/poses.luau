@@ -450,14 +450,14 @@ end
 
 -- How far the hips of a body turned over by `angle` come down for it to
 -- lie on the ground and not in it. `parts` are the places on it that could
--- touch first, two numbers each: how far above its hips and how far out the
--- way it goes, in metres.
+-- touch first, three numbers each: how far above its hips, how far out the
+-- way it goes and how far round that it reaches, in metres.
 local HIPS = 0.95
 local function settled(angle, parts)
 	local up, along = cos(angle), sin(angle)
 	local under = 0
-	for i = 1, #parts, 2 do
-		under = max(under, parts[i + 1] * along - parts[i] * up)
+	for i = 1, #parts, 3 do
+		under = max(under, parts[i + 1] * along + parts[i + 2] * abs(along) - parts[i] * up)
 	end
 	return HIPS - under
 end
@@ -468,15 +468,18 @@ end
 function Poses.over_in_roll(u, ahead)
 	local over, go = 2 * PI * ease(u * 1.12), tucked(u)
 	local bent = rad(TUCK * go)
+	-- Its feet, its head and its back.
 	return over,
 		settled(over, {
-			-- Its feet, its head and its back.
 			0.41 * go - HIPS,
-			ahead * 0.2 * go + 0.1 * go,
+			ahead * 0.2 * go,
+			0.1,
 			0.2 + 0.6 * cos(bent),
 			ahead * 0.6 * sin(bent),
+			0.05,
 			0.3,
-			0.13 * go,
+			0,
+			0.13,
 		})
 end
 
@@ -488,7 +491,7 @@ function Poses.over_in_fall(since, left, ahead)
 	local over = PI / 2 * 0.97 * lies
 	-- It goes over on its heels or its toes, and ends flat on its back or
 	-- its front.
-	return over, settled(over, { -HIPS, 0.11 + 0.03 * ahead, 0.2, 0.12 })
+	return over, settled(over, { -HIPS, 0, 0.11 + 0.03 * ahead, 0.2, 0, 0.12 })
 end
 
 -- The rest of a body lying down: arms out to its sides.
