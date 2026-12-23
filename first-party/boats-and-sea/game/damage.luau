@@ -160,8 +160,9 @@ export type Flow = {
 -- One step of `dt` seconds. `outside(i)` is how high the sea stands at
 -- hold i's hole, over the middle of the hull and square to its deck;
 -- `rail` how far the sea is over the lower rail, and `bail` what the crew
--- throw out by hand, kilograms a second.
-function Damage.step(ship: Ship, holds: { Hold }, outside: (number) -> number, rail: number, bail: number, dt: number): Flow
+-- throw out by hand, kilograms a second, or nil on a boat that is over,
+-- whose pumps draw nothing but air.
+function Damage.step(ship: Ship, holds: { Hold }, outside: (number) -> number, rail: number, bail: number?, dt: number): Flow
 	local entering = 0
 	local worst, most = 0, 0
 	local over = Damage.swamping(ship, rail, ship.length * 0.8) / ship.holds
@@ -199,7 +200,7 @@ function Damage.step(ship: Ship, holds: { Hold }, outside: (number) -> number, r
 		end
 	end
 	-- The pumps and buckets draw on the fullest hold first.
-	local take = (ship.pump + math.max(bail, 0)) * dt
+	local take = if bail then (ship.pump + math.max(bail, 0)) * dt else 0
 	local pumped = 0
 	for _ = 1, ship.holds do
 		if take <= 0 then
@@ -245,7 +246,7 @@ function Damage.moments(ship: Ship, holds: { Hold }, heel: number, pitch: number
 			local slack = 1 - full * full
 			local wide = ship.beam * 0.8
 			local side = clamp(wide * wide / (12 * deep) * lean, -wide / 2, wide / 2) * slack
-			side = clamp(side + hold.side * wide * 0.2 * slack, -wide / 2, wide / 2)
+			side = clamp(side + hold.side * wide * 0.12 * slack, -wide / 2, wide / 2)
 			local fore = clamp(long * long / (12 * deep) * nose, -long / 2, long / 2) * slack
 			list += weight * side
 			trim += weight * (fore - Damage.along(ship, i))

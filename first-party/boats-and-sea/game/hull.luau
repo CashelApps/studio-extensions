@@ -122,13 +122,18 @@ local function flood(self, k, holds, dt, px, py, pz, qx, qy, qz, qw, up)
 			bail = 9 * busy
 		end
 	end
+	-- Over on her side or upside down, a hole lets the air out of its hold,
+	-- and the sea fills it from below wherever the hole is.
+	local over_turned = up < 0.1
 	local flow = Damage.step(k.ship, holds, function(i)
 		local hold = holds[i]
 		if hold.hole <= 0 then
 			return -math.huge
+		elseif over_turned then
+			return hold.high + k.depth * 2
 		end
 		return hold.high + over(hold.side * k.beam * 0.45, hold.high, Damage.along(k.ship, i)) / lean
-	end, rail / lean, bail, dt)
+	end, rail / lean, if over_turned then nil else bail, dt)
 	write(self, holds)
 	put(self, "boats_hull.water", flow.full)
 	local gain = flow.entering - flow.pumped
@@ -138,7 +143,7 @@ local function flood(self, k, holds, dt, px, py, pz, qx, qy, qz, qw, up)
 	local left = k.spare - flow.total
 	put(self, "boats_hull.sinks", if left <= 0 then 0 elseif gain > 0.01 then math.min(left / gain, 36000) else -1)
 	local under = left < 0 and over(0, k.depth / 2, 0) > k.depth * 0.5
-	state(self, Damage.state(holds, flow, left / (k.volume * 1000), up < 0.1, under, was), was)
+	state(self, Damage.state(holds, flow, left / (k.volume * 1000), over_turned, under, was), was)
 end
 
 function on_tick(self, dt)
