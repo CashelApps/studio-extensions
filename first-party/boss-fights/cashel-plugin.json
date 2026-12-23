@@ -5,7 +5,7 @@
   "maker": "Cashel",
   "licence": "Proprietary",
   "description": "Boss fights and smart enemies for any 2D or 3D game: phases, attacks warned on the ground, enemies that take turns, arenas with gates and waves, traps and a boss bar, each designed in a window with a live preview, a fairness check and practice fights.",
-  "needs": { "studio_tools": 4, "sockets": 12, "script_api": 203 },
+  "needs": { "studio_tools": 4, "sockets": 12, "script_api": 204 },
   "game_parts": [
     {
       "kind": "behaviour",

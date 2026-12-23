@@ -312,8 +312,12 @@ local function walk(me, s, sheet, out, x, y, height, target, tx, ty, gap, others
 	elseif target == 0 or gap < 0.01 then
 		return x, y, 0
 	elseif out.go == "target" then
-		if gap > out.gap + 0.25 then
-			gx, gy = tx + (x - tx) / gap * out.gap, ty + (y - ty) / gap * out.gap
+		-- It aims a little past where it means to stop, since a walk ends just
+		-- short, so it always comes within reach.
+		local stop = out.gap - (game.get(me, "bf.pace") > 0 and 0.1 or 0)
+		if gap > stop then
+			local near = max(0.3, out.gap - 0.45)
+			gx, gy = tx + (x - tx) / gap * near, ty + (y - ty) / gap * near
 		elseif gap < out.gap - 0.6 then
 			gx, gy = tx + (x - tx) / gap * out.gap, ty + (y - ty) / gap * out.gap
 			pace, faces = pace * 0.7, true
@@ -433,11 +437,10 @@ local function think(me, now, rate, world)
 
 	local gx, gy, pace = walk(me, s, sheet, out, x, y, height, target, tx, ty, gap, others, now, rate, world)
 	if Stage.walks(me, world) then
-		if pace > 0 then
-			game.walk_toward(me, gx, gy, pace)
-		elseif game.get(me, "bf.pace") > 0 then
-			-- It stops where it is.
-			game.walk_toward(me, x, y)
+		if pace ~= 0 then
+			game.walk_toward(me, gx, gy, abs(pace))
+		elseif game.get(me, "bf.pace") ~= 0 then
+			Stage.halt(me, x, y, world)
 		end
 	end
 	if s.mode ~= STRIKE then
@@ -522,21 +525,27 @@ function on_tick(self, dt)
 			aim = cos(aim) < 0 and pi or 0
 		end
 		if now - from < ticks and Stage.clear(self, x, y, height - Stage.body(self, world), aim, gx * dt + 0.9, world) then
-			Stage.push_along(self, cos(aim) * gx, sin(aim) * gx, world)
+			Stage.dash(self, x, y, aim, gx, world)
+			Stage.face(self, aim, world)
 		else
-			Stage.push_along(self, 0, 0, world)
+			Stage.halt(self, x, y, world)
+			game.set(self, "bf.goal", 0, 0)
 		end
-	elseif pace ~= 0 and not (walks and pace > 0) then
-		Stage.go(self, x, y, gx, gy, abs(pace), dt, world)
 	elseif not walks then
-		Stage.push_along(self, 0, 0, world)
+		if pace ~= 0 then
+			Stage.go(self, x, y, gx, gy, abs(pace), dt, world)
+		else
+			Stage.halt(self, x, y, world)
+		end
 	end
 end
 
 function on_event(self, name, source)
 	if name == "eliminated" then
-		if game.get(self, "bf.born") and game.get(self, "bf.mode") ~= IDLE then
-			tell(self, "end", { won = true, sheet = game.get(self, "bf.sheet") })
+		-- It is leaving play, so nobody can aim at it any more.
+		if game.get(self, "bf.born") then
+			local sheet = Stage.sheet(game.get(self, "bf.sheet"))
+			game.emit_with("encounter_down", { who = self, fighter = sheet.id, role = sheet.role })
 		end
 	elseif name == "boss_fighter_break" or name == "boss_fighter_wake" then
 		-- Another script asks: a parry that opens it up, or an alarm.

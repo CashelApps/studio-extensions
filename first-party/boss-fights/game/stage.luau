@@ -351,6 +351,33 @@ function Stage.go(me, x, y, tx, ty, speed, dt, world)
 	Stage.push_along(me, vx, vy, world)
 end
 
+-- One tick of a lunge along a flat angle, faster than it walks. An engine
+-- character still walks it, so it slides along walls and climbs steps.
+function Stage.dash(me, x, y, angle, speed, world)
+	local vx, vy = cos(angle) * speed, sin(angle) * speed
+	if Stage.walks(me, world) then
+		game.walk_toward(me, x + vx, y + vy, speed)
+		local _, fall = game.velocity_xyz(me)
+		game.set_velocity_xyz(me, vx, min(fall, 0), vy)
+	else
+		Stage.push_along(me, vx, vy, world)
+	end
+end
+
+-- Stands still from here on.
+function Stage.halt(me, x, y, world)
+	if Stage.walks(me, world) then
+		game.walk_toward(me, x, y)
+		local vx, fall, vy = game.velocity_xyz(me)
+		if vx * vx + vy * vy > 25 then
+			-- Out of a lunge it digs its feet in.
+			game.set_velocity_xyz(me, vx * 0.25, fall, vy * 0.25)
+		end
+	else
+		Stage.push_along(me, 0, 0, world)
+	end
+end
+
 -- Sets how fast a body moves over the ground, keeping its fall.
 function Stage.push_along(me, vx, vy, world)
 	local ox, oy, oz = game.velocity_xyz(me)
