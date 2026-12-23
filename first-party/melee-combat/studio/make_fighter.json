@@ -1,0 +1,35 @@
+{
+  "type": "object",
+  "properties": {
+    "who": {
+      "type": "string",
+      "enum": ["auto", "player", "partner", "rival"],
+      "description": "player: the one a person plays. partner: someone to practise on, who gets back up. rival: someone who fights back and leaves play when beaten. Left out, it is the object named, or the first player."
+    },
+    "object": {
+      "type": "string",
+      "maxLength": 128,
+      "description": "The id of the object to turn into a fighter. Left out, a partner or a rival is made beside the first player, looking like them in another colour."
+    },
+    "name": { "type": "string", "maxLength": 60, "description": "What to call a new partner or rival." },
+    "style": {
+      "type": "string",
+      "enum": ["", "fists", "kickboxer", "sword", "greatsword", "daggers", "spear", "sword_and_shield", "hammer", "claws", "staff"],
+      "description": "The fighting style: a whole set of moves. fists when left out. claws suits animals and monsters."
+    },
+    "moves": { "type": "string", "maxLength": 8000, "description": "Its own moves in words instead of a style's, as set_moves takes them. Check them with check_moves first." },
+    "feel": {
+      "type": "string",
+      "enum": ["", "balanced", "arcade", "weighty", "duel", "brawl"],
+      "description": "How the fight feels: balanced, arcade (fast and forgiving), weighty (slow, stamina matters), duel (guards and parries) or brawl (one against a crowd). balanced when left out."
+    },
+    "drill": {
+      "type": "string",
+      "enum": ["", "stands", "blocks", "swings", "parries", "dodges", "fights"],
+      "description": "What a partner or a rival does over and over: stands still, blocks, swings slowly, parries, dodges or fights back. A partner stands and a rival fights when left out."
+    },
+    "power": { "type": "number", "minimum": 0, "maximum": 1000, "description": "How hard it hits: 1 suits rivals with 100 health. Left out or 0, it is worked out from the health of what it fights." },
+    "looks": { "type": "boolean", "description": "Draw and pose its blows. true when left out." }
+  },
+  "additionalProperties": false
+}

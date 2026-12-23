@@ -33,6 +33,7 @@ local PART = {
 	yaw = "look.yaw",
 	locked = "lock_on.target",
 	fx_at = "melee_fx.at",
+	fx_deep = "melee_fx.deep",
 	fx_when = "melee_fx.when",
 }
 -- What hits, blocks and the rest are to the looks, by number.
@@ -248,12 +249,20 @@ local function does(o)
 	return Core.DOING[game.get(o, "melee.doing") + 1]
 end
 
--- What another part of the game may read of a fighter, or nil.
-function Layer.peek(o)
+-- A fighter as its looks see it, with its moves, or nil.
+function Layer.see(o)
 	if not game.exists(o) or not is_fighter(o) then
 		return nil
 	end
-	return fighter(o, game.tick(), game.tick_rate()).me
+	local f = fighter(o, game.tick(), game.tick_rate())
+	moves_of(f)
+	return f
+end
+
+-- What another part of the game may read of a fighter, or nil.
+function Layer.peek(o)
+	local f = Layer.see(o)
+	return f and f.me
 end
 
 -- WHERE THINGS ARE -----------------------------------------------------
@@ -410,14 +419,15 @@ end
 
 -- The one a blow is most likely meant for: near, and the way its player
 -- holds, or else the way it faces. Something behind it is only picked from
--- close by, and never while its player holds another way.
-local function choose(f, way, far)
+-- close by, and never while its player holds another way; `all` takes it
+-- wherever it is.
+local function choose(f, way, far, all)
 	local scale = f.scale
 	local best, least = nil, math.huge
 	for _, t in ipairs(foes(f, far)) do
 		local off, a, up = way_to(f, t)
 		local turn = abs(wrap(a - (way or f.face))) / PI
-		local meant = turn < 0.6 or (way == nil and off < 3 * scale)
+		local meant = all or turn < 0.6 or (way == nil and off < 3 * scale)
 		if meant and off <= far and abs(up) <= 2.5 * PERSON * scale then
 			local score = off + turn * scale * (if way then 4 else 2.2)
 			if not is_fighter(t) then
@@ -817,8 +827,12 @@ local function feel(f, t, move, answer, x, y, z, safe)
 	if kind == nil then
 		return
 	end
-	if put(o, PART.fx_when, f.now, kind) then
-		pcall(game.set_value, o, PART.fx_at, x, y, z)
+	-- Whoever is hit shows it when it has looks of its own, so three rivals
+	-- hit by one swing each do.
+	local shows = if put(t, PART.fx_at, x, y) then t else o
+	if shows == t or put(o, PART.fx_at, x, y) then
+		put(shows, PART.fx_deep, z, kind)
+		put(shows, PART.fx_when, f.now, floor((wrap(f.me.angle) + 4) * 1000))
 	end
 	local weight = min(1, 0.25 + move.damage / 40)
 	if how == "hit" or how == "broken" then
@@ -1183,7 +1197,7 @@ local TURNS = { forward = 0, left = PI / 2, right = -PI / 2, back = PI }
 local function play(f, steps, input)
 	local me, rules, world, o = f.me, f.rules, f.me.world, f.o
 	if not there(f, me.target) then
-		me.target = choose(f, nil, rules.lock_range) or 0
+		me.target = choose(f, nil, rules.lock_range, true) or 0
 	end
 	local doing = steps[me.at]
 	local seen = {}
@@ -1350,8 +1364,12 @@ function Layer.tick(o, dt)
 		measure(f)
 		me.stamina, me.balance = rules.stamina, rules.balance
 	end
+	local plays = if (rules.plays or "") ~= "" then Core.routine(rules.plays) else nil
 	if points ~= nil and points <= 0 then
 		lie(f)
+		if plays and plays.rise and now - me.began >= plays.rise * rate then
+			put(o, PART.points, game.setting(o, "most", "health"))
+		end
 		save(f)
 		return
 	elseif me.doing == "down" and me.ends - now > GONE / 2 then
@@ -1366,8 +1384,8 @@ function Layer.tick(o, dt)
 		else
 			me.at, me.since = 0, 0
 		end
-	elseif rules.plays ~= "" and rules.plays ~= nil then
-		play(f, (Core.routine(rules.plays)), input)
+	elseif plays then
+		play(f, plays, input)
 	end
 	if not f.partner then
 		hold_target(f, input.lock)

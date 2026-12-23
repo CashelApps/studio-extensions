@@ -5,12 +5,279 @@
   "maker": "Cashel",
   "licence": "Proprietary",
   "description": "Hand-to-hand fights for any 2D or 3D game: combos, blocks, parries, dodges, hit reactions, lock-on and stamina, with ten fighting styles and a combo editor to draw your own.",
-  "needs": { "script_api": 204, "sockets": 7, "studio_tools": 3 },
+  "needs": {
+    "script_api": 204,
+    "sockets": 7,
+    "studio_tools": 3
+  },
   "reaches": {
     "reads_game": "Finds the fighters, their health and how the game is seen, and reads their moves.",
     "changes_game": "Turns objects into fighters and sets their moves, buttons and looks."
   },
   "docs": "docs",
+  "provides": {
+    "melee": {
+      "version": 1,
+      "about": "Hand-to-hand fights: blows that can be blocked, parried and dodged, and fighters that take orders.",
+      "module": "contract",
+      "events": {
+        "hit": {
+          "about": "A blow landed. Told to whoever was struck.",
+          "data": [
+            {
+              "name": "by",
+              "kind": "object",
+              "about": "Whoever struck. Missing when nobody did, as with a trap."
+            },
+            {
+              "name": "who",
+              "kind": "object",
+              "about": "Whoever was struck at."
+            },
+            {
+              "name": "points",
+              "kind": "number",
+              "about": "The health it cost."
+            },
+            {
+              "name": "move",
+              "kind": "text",
+              "about": "The move's name, empty for a blow that is no fighter's move."
+            }
+          ]
+        },
+        "blocked": {
+          "about": "A blow met a raised guard.",
+          "data": [
+            {
+              "name": "by",
+              "kind": "object",
+              "about": "Whoever struck. Missing when nobody did, as with a trap."
+            },
+            {
+              "name": "who",
+              "kind": "object",
+              "about": "Whoever was struck at."
+            },
+            {
+              "name": "points",
+              "kind": "number",
+              "about": "The health it cost."
+            },
+            {
+              "name": "move",
+              "kind": "text",
+              "about": "The move's name, empty for a blow that is no fighter's move."
+            }
+          ]
+        },
+        "parried": {
+          "about": "A blow met a guard raised at the last moment, which leaves whoever struck open.",
+          "data": [
+            {
+              "name": "by",
+              "kind": "object",
+              "about": "Whoever struck. Missing when nobody did, as with a trap."
+            },
+            {
+              "name": "who",
+              "kind": "object",
+              "about": "Whoever was struck at."
+            },
+            {
+              "name": "points",
+              "kind": "number",
+              "about": "The health it cost."
+            },
+            {
+              "name": "move",
+              "kind": "text",
+              "about": "The move's name, empty for a blow that is no fighter's move."
+            }
+          ]
+        },
+        "dodged": {
+          "about": "A blow passed through a dodge.",
+          "data": [
+            {
+              "name": "by",
+              "kind": "object",
+              "about": "Whoever struck. Missing when nobody did, as with a trap."
+            },
+            {
+              "name": "who",
+              "kind": "object",
+              "about": "Whoever was struck at."
+            },
+            {
+              "name": "points",
+              "kind": "number",
+              "about": "The health it cost."
+            },
+            {
+              "name": "move",
+              "kind": "text",
+              "about": "The move's name, empty for a blow that is no fighter's move."
+            }
+          ]
+        },
+        "broken": {
+          "about": "A blow broke a guard or a fighter's balance.",
+          "data": [
+            {
+              "name": "by",
+              "kind": "object",
+              "about": "Whoever struck. Missing when nobody did, as with a trap."
+            },
+            {
+              "name": "who",
+              "kind": "object",
+              "about": "Whoever was struck at."
+            },
+            {
+              "name": "points",
+              "kind": "number",
+              "about": "The health it cost."
+            },
+            {
+              "name": "move",
+              "kind": "text",
+              "about": "The move's name, empty for a blow that is no fighter's move."
+            }
+          ]
+        },
+        "down": {
+          "about": "A blow knocked a fighter to the ground.",
+          "data": [
+            {
+              "name": "by",
+              "kind": "object",
+              "about": "Whoever struck. Missing when nobody did, as with a trap."
+            },
+            {
+              "name": "who",
+              "kind": "object",
+              "about": "Whoever was struck at."
+            }
+          ]
+        }
+      },
+      "functions": {
+        "order": {
+          "about": "Has a fighter nobody plays do something. Answers whether it is a fighter that can.",
+          "takes": [
+            {
+              "name": "fighter",
+              "kind": "object",
+              "about": "The fighter."
+            },
+            {
+              "name": "what",
+              "kind": "text",
+              "about": "light, heavy, special, dodge, parry, guard or stop."
+            },
+            {
+              "name": "seconds",
+              "kind": "number",
+              "about": "How long to hold a guard, 1 when left out."
+            }
+          ],
+          "gives": "bool"
+        },
+        "strike": {
+          "about": "Strikes anything with health. A fighter can block, parry or dodge it. Answers hit, blocked, parried, dodged, broken or missed.",
+          "takes": [
+            {
+              "name": "target",
+              "kind": "object",
+              "about": "Whom to strike."
+            },
+            {
+              "name": "by",
+              "kind": "object",
+              "about": "Whoever strikes, or nothing."
+            },
+            {
+              "name": "points",
+              "kind": "number",
+              "about": "The damage before any guard."
+            },
+            {
+              "name": "shape",
+              "kind": "text",
+              "about": "The kind of blow it lands as, such as kick or over."
+            }
+          ],
+          "gives": "text"
+        },
+        "stagger": {
+          "about": "Leaves a fighter open to blows.",
+          "takes": [
+            {
+              "name": "fighter",
+              "kind": "object",
+              "about": "The fighter."
+            },
+            {
+              "name": "seconds",
+              "kind": "number",
+              "about": "For how long."
+            }
+          ],
+          "gives": "bool"
+        },
+        "doing": {
+          "about": "What a fighter is doing: ready, wind_up, strike, recover, guard, dodge, hurt, broken or down.",
+          "takes": [
+            {
+              "name": "fighter",
+              "kind": "object",
+              "about": "The fighter."
+            }
+          ],
+          "gives": "text"
+        },
+        "is_guarding": {
+          "about": "Whether a fighter's guard is up.",
+          "takes": [
+            {
+              "name": "fighter",
+              "kind": "object",
+              "about": "The fighter."
+            }
+          ],
+          "gives": "bool"
+        },
+        "target": {
+          "about": "Whom a fighter is fighting, or nothing.",
+          "takes": [
+            {
+              "name": "fighter",
+              "kind": "object",
+              "about": "The fighter."
+            }
+          ],
+          "gives": "object"
+        },
+        "move": {
+          "about": "The numbers of one of a fighter's moves, or nothing when it has no such move.",
+          "takes": [
+            {
+              "name": "fighter",
+              "kind": "object",
+              "about": "The fighter."
+            },
+            {
+              "name": "name",
+              "kind": "text",
+              "about": "The move's name."
+            }
+          ],
+          "gives": "table"
+        }
+      }
+    }
+  },
   "game_parts": [
     {
       "kind": "behaviour",
@@ -30,6 +297,25 @@
       "id": "layer",
       "about": "What joins those rules to a Cashel game: aiming, moving, hitting and sounds.",
       "code": "game/layer.luau"
+    },
+    {
+      "kind": "module",
+      "id": "poses",
+      "about": "Where a blade, a hand, a foot and the chest are at each moment of a blow, a block or a fall.",
+      "code": "game/poses.luau"
+    },
+    {
+      "kind": "module",
+      "id": "contract",
+      "about": "What other plugins and the game's own scripts may ask of a fight: orders, strikes, and what a fighter is doing.",
+      "code": "game/contract.luau"
+    },
+    {
+      "kind": "behaviour",
+      "id": "looks",
+      "about": "Shows a fight on any model or sprite: streaks, bursts, a guard, a lock-on mark, poses for any skeleton, clips, sounds and camera shake.",
+      "declaration": "game/looks.json",
+      "code": "game/looks.luau"
     }
   ]
 }

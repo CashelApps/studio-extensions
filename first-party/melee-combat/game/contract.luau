@@ -1,0 +1,59 @@
+-- The `melee` contract: what another plugin or a game's own script may ask
+-- of a fight, whoever provides it. A game reaches it as
+-- `require(game.ReplicatedStorage["contract-melee-1"])`.
+local Core = require(game.ReplicatedStorage["cashel-melee_combat-core"])
+local Layer = require(game.ReplicatedStorage["cashel-melee_combat-layer"])
+
+local Contract = {}
+
+-- Has a fighter nobody plays do something: "light", "heavy", "special",
+-- "dodge", "parry", "guard" for so many seconds, or "stop". Answers whether
+-- it is a fighter that can.
+function Contract.order(fighter, what, seconds)
+	return Layer.order(fighter, what, seconds)
+end
+
+-- Strikes anything with health for `points`, from `by`, the way a named
+-- blow such as "kick" or "over" would. A fighter can block, parry or dodge
+-- it. Answers "hit", "blocked", "parried", "dodged", "broken" or "missed".
+function Contract.strike(target, by, points, shape)
+	return Layer.hurt(target, by, points, shape)
+end
+
+-- Leaves a fighter open to blows for so many seconds.
+function Contract.stagger(fighter, seconds)
+	return Layer.stagger(fighter, seconds)
+end
+
+-- What a fighter is doing: "ready", "wind_up", "strike", "recover",
+-- "guard", "dodge", "hurt", "broken" or "down"; "" for anything else.
+function Contract.doing(fighter)
+	local me = Layer.peek(fighter)
+	return if me then me.doing else ""
+end
+
+function Contract.is_guarding(fighter)
+	return Contract.doing(fighter) == "guard"
+end
+
+-- Whom a fighter is fighting, or nil.
+function Contract.target(fighter)
+	local me = Layer.peek(fighter)
+	if me and me.target ~= 0 and game.exists(me.target) then
+		return me.target
+	end
+	return nil
+end
+
+-- The numbers of one of a fighter's moves by name: `wind`, `hit` and `rest`
+-- in sixtieths of a second, `damage`, `reach` in metres and the rest that
+-- `docs/moves.md` lists. nil when it has no such move.
+function Contract.move(fighter, name)
+	local f = Layer.see(fighter)
+	return f and f.set.moves[name]
+end
+
+Contract.STYLES = Core.STYLE_ORDER
+Contract.SHAPES = Core.SHAPE_ORDER
+
+return Contract

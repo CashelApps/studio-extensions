@@ -1343,12 +1343,15 @@ local STEPS = {
 	wait = "Does nothing for this many seconds.",
 	near = "Waits until its target is this close, in metres.",
 	come = "Walks up to its target until it is this close, in metres.",
+	rise = "Gets back up this many seconds after its health runs out, with all of it back.",
 }
-local STEP_ORDER = { "light", "heavy", "special", "dodge", "guard", "parry", "wait", "near", "come" }
+local STEP_ORDER = { "light", "heavy", "special", "dodge", "guard", "parry", "wait", "near", "come", "rise" }
 Core.STEPS, Core.STEP_ORDER = STEPS, STEP_ORDER
-local STEP_NUMBER = { light = 0, heavy = 0, special = 0, guard = 1, parry = 3, wait = 1, near = 3, come = 1.5 }
+local STEP_NUMBER = { light = 0, heavy = 0, special = 0, guard = 1, parry = 3, wait = 1, near = 3, come = 1.5, rise = 2 }
 local WAYS = { back = true, forward = true, left = true, right = true }
 
+-- A routine's steps, and what is wrong with it. `rise` is no step of its
+-- own: it goes on the list as `steps.rise`.
 function Core.routine(text)
 	local steps, problems = {}, {}
 	local listed = string.gsub(text or "", "[;\n]", ",")
@@ -1377,7 +1380,12 @@ function Core.routine(text)
 			if words[2] and value == nil then
 				problems[#problems + 1] = '"' .. what .. '" takes a number, not "' .. words[2] .. '".'
 			end
-			steps[#steps + 1] = { what = what, value = min(60, max(0, value or STEP_NUMBER[what])) }
+			value = min(60, max(0, value or STEP_NUMBER[what]))
+			if what == "rise" then
+				steps.rise = value
+			else
+				steps[#steps + 1] = { what = what, value = value }
+			end
 		end
 	end
 	return steps, problems
