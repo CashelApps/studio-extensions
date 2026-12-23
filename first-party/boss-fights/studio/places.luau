@@ -184,4 +184,31 @@ function Places.find(look, given, ahead)
 	return x, ground, z
 end
 
+-- How big an arena is across and deep, from its object.
+function Places.size(look, arena)
+	local size = arena.node and (look.three_d and arena.node.scale or arena.node.size)
+	if type(size) ~= "table" then
+		return 20, 20
+	end
+	return tonumber(size[1]) or 20, tonumber(look.three_d and size[3] or size[2]) or 20
+end
+
+-- Where the nth object that is only copied waits: beside the fight's arena,
+-- or beside the first player where there is none.
+function Places.aside(look, fight, n)
+	local arena = Game.arena(fight)
+	local x, y, z, half = 0, 0, 0, 10
+	if arena then
+		local wide, deep = Places.size(look, arena)
+		x, y, z, half = arena.x or 0, arena.y or 0, arena.z or 0, wide / 2
+		if look.world == "side" then
+			y = y - deep / 2
+		end
+	elseif look.players[1] then
+		x, y, z = look.players[1].x or 0, look.players[1].y or 0, look.players[1].z or 0
+	end
+	x = x + half + 6 + (n - 1) * 3
+	return x, look.world == "top" and y or Game.ground(look, x, y, z) or y, z
+end
+
 return Places

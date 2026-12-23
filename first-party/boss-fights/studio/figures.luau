@@ -3,6 +3,7 @@
 -- 1 wide and 2 tall before `size`, facing -z, and the rest are held by it.
 -- A flat game draws `flat`, wide and tall in metres, and two eyes.
 local Game = require("./game")
+local Places = require("./places")
 
 local Figures = {}
 
@@ -162,6 +163,121 @@ function Figures.fights(edits, id, node, one)
 		settings.moves = { text = one.stands and "stands" or "walks" }
 	end
 	Game.behave(edits, id, "fighter", Game.FIGHTER, settings, node and Game.carries(node, Game.FIGHTER))
+end
+
+---------------------------------------------------------------------------
+-- Copies
+---------------------------------------------------------------------------
+
+-- The body a new fighter of a role stands in.
+Figures.OF = { boss = "giant", elite = "knight", soldier = "soldier", shooter = "archer", helper = "critter" }
+
+-- An object that fights by a sheet already, its template before one that is
+-- in play, or nil.
+function Figures.source(sheet)
+	local found
+	for _, one in ipairs(Game.placed(Game.FIGHTER)) do
+		if one.settings.sheet == sheet then
+			if one.template then
+				return one
+			end
+			found = found or one
+		end
+	end
+	return found
+end
+
+-- Copies an object with everything it holds. The copy goes by the first free
+-- number after the object's own id, which is the id the edit gives it.
+function Figures.copy(edits, source, taken)
+	local word = string.sub(source.id, 1, 52)
+	local used = {}
+	for _, one in ipairs(Game.ask({ name = word .. "*", fields = {} })) do
+		used[one.id] = true
+	end
+	local n = 2
+	while used[word .. "-" .. n] or taken[word .. "-" .. n] do
+		n += 1
+	end
+	local id = word .. "-" .. n
+	taken[id] = true
+	edits[#edits + 1] = { edit = "duplicate_objects", objects = { source.id } }
+	return id
+end
+
+-- Puts one more of a fighter in the scene: a copy of one that is there, so
+-- a model the game gave it comes too, or a new plain body. `one` is as
+-- `make` takes it, with `x, y, z` on the ground.
+function Figures.place(edits, look, sheet, raw, one, taken)
+	local source = Figures.source(sheet)
+	local role = raw.role or "soldier"
+	if not source then
+		one.id = Game.new_id(one.id or sheet, taken)
+		one.name = one.name or raw.name or sheet
+		one.body = one.body or Figures.OF[role]
+		one.sheet, one.health = sheet, raw.health
+		Figures.make(edits, look, one)
+		return one.id
+	end
+	local id = Figures.copy(edits, source, taken)
+	edits[#edits + 1] = Game.set(id, "template", { bool = one.template == true })
+	-- As high over the ground as the one it is a copy of.
+	local lift = 0
+	if look.world ~= "top" and not source.template then
+		local under = Game.ground(look, source.x or 0, source.y or 0, source.z or 0, source.id)
+		lift = under and math.max(0, math.min(20, (source.y or 0) - under)) or 0
+	elseif look.world ~= "top" then
+		local body = look.three_d and source.node and source.node.scale or source.node and source.node.size
+		local tall = type(body) == "table" and tonumber(body[2]) or 1
+		lift = look.three_d and tall or tall / 2
+	end
+	edits[#edits + 1] = Game.at(look, id, one.x, one.y + lift, one.z)
+	local behaviour = source.behaviour or "fighter"
+	edits[#edits + 1] = {
+		edit = "configure_behaviour", object = id, behaviour = behaviour,
+		settings = { sheet = { text = sheet }, fight = { text = one.fight or "" } },
+	}
+	return id
+end
+
+-- Makes sure waves and calls have an object to copy for a fighter, and that
+-- its sheet names it. It answers whether it made one.
+local function template(edits, look, sheet, raw, x, y, z, taken)
+	local named = raw.object ~= nil and raw.object ~= "" and Game.object(raw.object, {})
+	if named or (raw.object and taken[raw.object]) then
+		return false
+	end
+	local source = Figures.source(sheet)
+	if source and source.template then
+		raw.object = source.id
+		return false
+	end
+	raw.object = Figures.place(edits, look, sheet, raw, {
+		id = string.gsub(sheet, "_", "-") .. "-copy", x = x, y = y, z = z, template = true,
+	}, taken)
+	return true
+end
+
+-- The same for every fighter of `who`, made beside the arena of `fight`.
+function Figures.needed(edits, look, raw, who, fight)
+	local ids, taken, made = {}, {}, 0
+	for id in pairs(who) do
+		ids[#ids + 1] = id
+	end
+	table.sort(ids)
+	for _, id in ipairs(ids) do
+		local sheet = raw.fighters[id]
+		if type(sheet) == "table" then
+			local x, y, z = Places.aside(look, fight, made + 1)
+			if template(edits, look, id, sheet, x, y, z, taken) then
+				made += 1
+			end
+		end
+	end
+	if made > 0 then
+		Game.templates(edits, look)
+	end
+	return made
 end
 
 return Figures

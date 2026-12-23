@@ -316,6 +316,29 @@ function Game.placed(kind, most)
 	return kept.placed[kind]
 end
 
+-- An arena and the walls, posts and lamps that were made with it. They are
+-- told by their ids, so a gate of the person's own is left alone.
+function Game.pieces(arena)
+	local out = { arena.id }
+	for _, one in ipairs(ask({ name = arena.id .. "-*", fields = {}, limit = 200 })) do
+		local rest = string.sub(one.id, #arena.id + 1)
+		if string.find(rest, "^%-wall%-%d+$") or string.find(rest, "^%-post%-%d+$") or string.find(rest, "^%-post%-%d+%-lamp$") then
+			out[#out + 1] = one.id
+		end
+	end
+	return out
+end
+
+-- The arena of a fight, or nil.
+function Game.arena(fight)
+	for _, one in ipairs(Game.placed(Game.ARENA)) do
+		if one.settings.fight == fight then
+			return one
+		end
+	end
+	return nil
+end
+
 ---------------------------------------------------------------------------
 -- Edits
 ---------------------------------------------------------------------------
@@ -415,7 +438,7 @@ end
 
 -- The height of the ground under a place, looked for from `y` first, so a
 -- roof overhead isn't taken for it, then from high above.
-function Game.ground(look, x, y, z)
+function Game.ground(look, x, y, z, skip)
 	if look.world == "top" then
 		return y
 	end
@@ -423,7 +446,7 @@ function Game.ground(look, x, y, z)
 		local ok, hit = pcall(function()
 			return studio.cast_ray({
 				from = { x = x, y = from, z = look.three_d and z or nil }, toward = { x = 0, y = -1, z = look.three_d and 0 or nil },
-				reach = 120, scene = look.scene,
+				reach = 120, scene = look.scene, skip = skip and { skip } or nil,
 			})
 		end)
 		if ok and hit and hit.hit then

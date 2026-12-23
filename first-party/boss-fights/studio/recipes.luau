@@ -144,7 +144,7 @@ end
 -- fight wants: practice fights on paper set it.
 local FIGHTS = {
 	guardian = {
-		label = "Guardian", icon = "shield", strikes = 0.85, name = "The Gatekeeper",
+		label = "Guardian", wide = 24, icon = "shield", strikes = 0.85, name = "The Gatekeeper",
 		about = "Slow and heavy. Wide swings, a shockwave that is safe up close, a charge, and guards at half health.",
 		make = function()
 			local guard, guard_body = soldier("Gate guard")
@@ -168,7 +168,7 @@ local FIGHTS = {
 		end,
 	},
 	beast = {
-		label = "Beast", icon = "paw", strikes = 0.65, name = "Old Thornback",
+		label = "Beast", wide = 28, icon = "paw", strikes = 0.65, name = "Old Thornback",
 		about = "Fast and wild. Bites in twos, pounces from afar, whips its tail and gets quicker as it is hurt.",
 		make = function()
 			local cub, cub_body = critter("Thornling")
@@ -196,7 +196,7 @@ local FIGHTS = {
 		end,
 	},
 	caster = {
-		label = "Caster", icon = "flame", strikes = 0.95, name = "The Ember Seer",
+		label = "Caster", wide = 28, icon = "flame", strikes = 0.95, name = "The Ember Seer",
 		about = "Keeps away and fills the ground with fire. Bolts, a rain of embers, a beam, and a burst for those who get close.",
 		make = function()
 			return {
@@ -224,7 +224,7 @@ local FIGHTS = {
 		end,
 	},
 	engine = {
-		label = "Engine", icon = "gear", strikes = 0.85, name = "The Old Engine", stands = true,
+		label = "Engine", wide = 32, icon = "gear", strikes = 0.85, name = "The Old Engine", stands = true,
 		about = "Never moves. Spokes, rings and slow shots make patterns to walk through, more of them as it breaks.",
 		make = function()
 			return {
@@ -248,7 +248,7 @@ local FIGHTS = {
 		end,
 	},
 	duelist = {
-		label = "Duelist", icon = "bolt", strikes = 0.95, name = "Corrin Vale",
+		label = "Duelist", wide = 20, icon = "bolt", strikes = 0.95, name = "Corrin Vale",
 		about = "One against one. Quick chains of three with a long rest after, and a stance that breaks when hit at the right time.",
 		make = function()
 			return {
@@ -273,7 +273,7 @@ local FIGHTS = {
 		end,
 	},
 	summoner = {
-		label = "Summoner", icon = "users", strikes = 0.95, name = "Mother Hollow",
+		label = "Summoner", wide = 26, icon = "users", strikes = 0.95, name = "Mother Hollow",
 		about = "Weak alone and never alone. Her brood comes first, then more at every third of her health.",
 		make = function()
 			local brood, brood_body = critter("Hollow child")
@@ -299,7 +299,7 @@ local FIGHTS = {
 		end,
 	},
 	twins = {
-		label = "Two at once", icon = "layers", strikes = 0.7, name = "The Bridge Wardens",
+		label = "Two at once", wide = 26, icon = "layers", strikes = 0.7, name = "The Bridge Wardens",
 		about = "Two leaders, one quick and one heavy, who take turns so there is always a way through. Both get a bar.",
 		make = function()
 			return {
@@ -326,7 +326,7 @@ local FIGHTS = {
 		end,
 	},
 	patrol = {
-		label = "Patrol", icon = "flag", strikes = 1.4, name = "The Road Patrol", group = true,
+		label = "Patrol", wide = 22, icon = "flag", strikes = 1.4, name = "The Road Patrol", group = true,
 		about = "Three soldiers and an archer who take turns: one steps in while the rest circle. Then a second group.",
 		make = function()
 			local man, man_body = soldier("Road soldier")
@@ -342,7 +342,7 @@ local FIGHTS = {
 		end,
 	},
 	swarm = {
-		label = "Swarm", icon = "bug", strikes = 2.4, name = "The Nest", group = true,
+		label = "Swarm", wide = 24, icon = "bug", strikes = 2.4, name = "The Nest", group = true,
 		about = "Many small, quick fighters in four waves, three attacking at a time, and a big one at the end.",
 		make = function()
 			local small, small_body = critter("Nestling")
@@ -358,6 +358,29 @@ local FIGHTS = {
 }
 Recipes.FIGHTS = FIGHTS
 Recipes.ORDER = { "guardian", "beast", "caster", "engine", "duelist", "summoner", "twins", "patrol", "swarm" }
+
+-- Fighters to start one from: the helpers, and whoever leads each fight.
+Recipes.SHEETS = { "soldier", "archer", "critter" }
+for _, id in ipairs(Recipes.ORDER) do
+	Recipes.SHEETS[#Recipes.SHEETS + 1] = id
+end
+
+-- One of those: its sheet as a book writes it, and its body. It comes alone,
+-- so a leader calls nobody.
+function Recipes.sheet(from)
+	if from == "soldier" then
+		return soldier("Soldier")
+	elseif from == "archer" then
+		return archer("Archer")
+	elseif from == "critter" then
+		return critter("Critter")
+	end
+	local lead = FIGHTS[from].make()[1]
+	for _, phase in ipairs(lead.raw.phases or {}) do
+		phase.call, phase.count = nil, nil
+	end
+	return lead.raw, lead.body, FIGHTS[from].strikes
+end
 
 ---------------------------------------------------------------------------
 -- Making one right for the game
@@ -404,35 +427,53 @@ function Recipes.mend(raw, player)
 	return n
 end
 
--- A recipe's fighters for this player and difficulty, at `size` times its
--- own. The ground a player can cover sets the sizes of attacks as well as
--- the warnings, so a slow game's fight is smaller, not only slower.
+-- One sheet for this player and difficulty, at `size` times its own. The
+-- ground a player can cover sets the sizes of attacks as well as the
+-- warnings, so a slow game's fight is smaller, not only slower.
+local function fit_sheet(raw, player, hard, strikes, size)
+	strikes = strikes * hard.damage * player.health / 100
+	raw.health = math.min(999, whole(raw.health * hard.health * player.hit / 10, 1))
+	if raw.stance then
+		raw.stance = whole(raw.stance * player.hit / 10, 1)
+	end
+	raw.speed = hundredths(raw.speed * math.max(0.5, math.min(2.5, player.speed / 5)))
+	for _, key in ipairs({ "keep", "wait", "sight" }) do
+		raw[key] = raw[key] and hundredths(raw[key] * size)
+	end
+	for _, a in ipairs(raw.attacks) do
+		a.damage = whole(a.damage * strikes, 1)
+		a.warn = hundredths(a.warn * hard.warn)
+		a.lock = a.lock and hundredths(a.lock * hard.warn)
+		for _, key in ipairs({ "radius", "inner", "length", "width", "near", "far", "spread", "lunge" }) do
+			a[key] = a[key] and hundredths(a[key] * size)
+		end
+	end
+	Recipes.mend(raw, player)
+end
+
+-- A recipe's fighters for this player and difficulty.
 function Recipes.fit(recipe, player, difficulty, size)
 	local hard = Recipes.DIFFICULTIES[difficulty] or Recipes.DIFFICULTIES.fair
 	local people, waves, fight = FIGHTS[recipe].make()
-	local strikes = FIGHTS[recipe].strikes * hard.damage * player.health / 100
-	size = size or 1
 	for _, one in ipairs(people) do
-		local raw = one.raw
-		raw.health = math.min(999, whole(raw.health * hard.health * player.hit / 10, 1))
-		if raw.stance then
-			raw.stance = whole(raw.stance * player.hit / 10, 1)
-		end
-		raw.speed = hundredths(raw.speed * math.max(0.5, math.min(2.5, player.speed / 5)))
-		for _, key in ipairs({ "keep", "wait", "sight" }) do
-			raw[key] = raw[key] and hundredths(raw[key] * size)
-		end
-		for _, a in ipairs(raw.attacks) do
-			a.damage = whole(a.damage * strikes, 1)
-			a.warn = hundredths(a.warn * hard.warn)
-			a.lock = a.lock and hundredths(a.lock * hard.warn)
-			for _, key in ipairs({ "radius", "inner", "length", "width", "near", "far", "spread", "lunge" }) do
-				a[key] = a[key] and hundredths(a[key] * size)
-			end
-		end
-		Recipes.mend(raw, player)
+		fit_sheet(one.raw, player, hard, FIGHTS[recipe].strikes, size or 1)
 	end
 	return people, waves, fight
+end
+
+-- One of the sheets to start from, for this player.
+function Recipes.fit_sheet(from, player, size)
+	local raw, body, strikes = Recipes.sheet(from)
+	fit_sheet(raw, player, Recipes.DIFFICULTIES.fair, strikes or 1, size or 1)
+	return raw, body
+end
+
+-- One attack for this player: its warning long enough to walk out of.
+function Recipes.fit_attack(name, player)
+	local raw = { name = "One", attacks = { attack(name) } }
+	raw.attacks[1].damage = whole(raw.attacks[1].damage * player.health / 100, 1)
+	Recipes.mend(raw, player)
+	return raw.attacks[1]
 end
 
 return Recipes
