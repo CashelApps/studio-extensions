@@ -66,7 +66,7 @@ local function born(me, world, now)
 		s.ready[i] = 0
 	end
 	s.home = { x, y, height }
-	s.seen, s.seed, s.locks = -1, 1 + (me * 7919 + 17) % 100000, 0
+	s.seen, s.seed, s.locks, s.came = -1, 1 + (me * 7919 + 17) % 100000, 0, now
 	game.set(me, bf.sheet, sheet.number or 0)
 	game.set(me, bf.fight, fight.number or 0)
 	game.set(me, bf.side, Rules.side(sheet.role))
@@ -128,6 +128,9 @@ local function find(me, s, sheet, fight, x, y, height, now, rate, world)
 			-- It waits for its fight to begin.
 			return 0, false
 		end
+	elseif fight.number and now - s.came < 0.5 * rate then
+		-- An arena it stands in may be about to take it on.
+		return 0, false
 	end
 	local who = game.setting(me, "fights")
 	local reach = fighting and fight.leash + sheet.sight or sheet.sight * (s.mode == IDLE and 1 or 1.6)

@@ -116,8 +116,11 @@ function Places.arena(edits, look, one)
 		end
 	elseif one.round then
 		local sides = math.max(8, math.min(14, math.floor((hx + hz) * pi / 6 + 0.5)))
+		-- A gap between two posts faces the way the players come from, never a
+		-- post to walk into.
+		local first = (look.three_d and pi / 2 or -pi / 2) - pi / sides
 		for n = 1, sides do
-			local a, b = (n - 1) * 2 * pi / sides, n * 2 * pi / sides
+			local a, b = first + (n - 1) * 2 * pi / sides, first + n * 2 * pi / sides
 			local ax, az = x + math.cos(a) * hx, cz + math.sin(a) * hz
 			local bx, bz = x + math.cos(b) * hx, cz + math.sin(b) * hz
 			local dx, dz = bx - ax, bz - az

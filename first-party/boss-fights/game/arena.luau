@@ -50,8 +50,9 @@ end
 -- 0, or no further than that outside it when it is below.
 local function inside(me, o, more, world)
 	local dx, dy, hx, hy = within(me, o, world)
-	hx, hy = max(0.1, hx - more), max(0.1, hy - more)
-	if game.setting(me, "round") then
+	-- Side-on, everybody stands at the bottom of it, or jumps above.
+	hx, hy = max(0.1, hx - more), max(0.1, hy - (world == Stage.SIDE and -2.5 or more))
+	if world ~= Stage.SIDE and game.setting(me, "round") then
 		return (dx / hx) ^ 2 + (dy / hy) ^ 2 <= 1
 	end
 	return abs(dx) <= hx and abs(dy) <= hy

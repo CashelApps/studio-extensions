@@ -17,7 +17,7 @@
     },
     "gates": {
       "label": "Gates",
-      "kind": { "kind": "text", "max_chars": 400 },
+      "kind": { "kind": "text", "max_chars": 2000 },
       "default": { "text": "" },
       "description": "The objects that shut the way out while it is fought, by their ids with a space between. Place each where it stands when shut; it waits out of the way until then."
     },
@@ -29,7 +29,7 @@
     },
     "spots": {
       "label": "Ways in",
-      "kind": { "kind": "text", "max_chars": 400 },
+      "kind": { "kind": "text", "max_chars": 2000 },
       "default": { "text": "" },
       "description": "The objects where its waves come in, by their ids with a space between. With none they come in round the edge, away from the players."
     },

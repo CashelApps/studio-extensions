@@ -41,7 +41,7 @@ local BODIES = {
 	engine = {
 		size = 1.6, colour = "#39444a", flat = { 2.4, 2.4 },
 		parts = {
-			{ "cylinder", 0, -0.72, 0, 1.7, 0.56, 1.7, "#2d363b" }, { "cylinder", 0, -0.12, 0, 1.2, 0.7, 1.2, "#4b5a61" },
+			{ "sphere", 0, -0.86, 0, 2, 0.6, 2, "#2d363b" }, { "box", 0, -0.12, 0, 1.05, 0.8, 1.05, "#4b5a61" },
 			{ "sphere", 0, 0.62, 0, 0.95, 0.95, 0.95, "#5f7079" }, { "sphere", 0, 0.62, -0.32, 0.42, 0.42, 0.42, "#6fe3ff", true },
 			{ "box", -0.72, -0.1, 0, 0.22, 0.9, 0.3, "#b0792f" }, { "box", 0.72, -0.1, 0, 0.22, 0.9, 0.3, "#b0792f" },
 		},
@@ -105,7 +105,7 @@ local function part(edits, look, id, parent, name, shape, x, y, z, wide, tall, d
 			edits[#edits + 1] = Game.set(id, "glow_strength", { number = 0.7 })
 		end
 	else
-		edits[#edits + 1] = Game.set(id, "order", { int = 1 })
+		edits[#edits + 1] = Game.set(id, "layer", { int = 1 })
 	end
 end
 
