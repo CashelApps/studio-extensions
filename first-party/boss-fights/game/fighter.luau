@@ -17,6 +17,8 @@ local THINKS = 8
 local REMEMBERS = 3
 -- Seconds before a strike that its body says so.
 local FLASH = 0.28
+-- Metres below where it came in at which it has fallen out of the world.
+local FALLS = 40
 local POINTS = "health.points"
 
 local function key(me)
@@ -391,6 +393,13 @@ local function think(me, now, rate, world)
 	local fight = Stage.fight(game.get(me, bf.fight))
 	local x, y, height = Stage.place(me, world)
 	local points, share = Stage.points(me), 1
+	local fallen = world == Stage.GROUND and s.home[3] - height or world == Stage.SIDE and s.home[2] - y or 0
+	if points and points > 0 and fallen > FALLS then
+		-- It went over an edge: it is out of the fight, so nobody waits for it.
+		game.set(me, POINTS, 1)
+		game.damage(me, 1000000)
+		return
+	end
 	if points and points <= 0 then
 		-- Out of health but still standing in the game: it lies where it fell.
 		if s.mode ~= IDLE then

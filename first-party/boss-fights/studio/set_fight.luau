@@ -1,7 +1,6 @@
 -- Makes, changes or removes a fight in the book.
 local Book = require("./book")
 local Game = require("./game")
-local Rules = require("../game/rules")
 local Window = require("./window")
 
 -- Everybody a fight uses: who its waves bring, who stands in the scene for

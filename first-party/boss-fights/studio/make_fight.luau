@@ -1,7 +1,6 @@
 -- Makes a whole fight from a ready-made one: its fighters and their attacks
 -- in the book, set for this game's player, bodies for them in the scene, an
 -- arena round them and the boss bar on the HUD. One change, one Undo.
-local Rules = require("../game/rules")
 local Bar = require("./bar")
 local Book = require("./book")
 local Figures = require("./figures")
@@ -152,12 +151,13 @@ function run(input)
 		bar_place = with_bar and Game.given(args.bar_place) or nil,
 	})
 	local lead = book.fighters[ids[1]]
-	local said = { `Made {name} from the {plan.label}: {#lead.attacks} attacks` .. (#lead.phases > 1 and ` in {#lead.phases} phases` or "") .. "." }
+	local said = { `Made {name}: {#lead.attacks} attacks` .. (#lead.phases > 1 and ` in {#lead.phases} phases` or "") .. "." }
 	if fight.waves then
 		said[#said + 1] = `It comes in {#fight.waves} waves.`
 	end
 	if with_arena then
-		said[#said + 1] = "The arena shuts as a player walks in and opens when the fight is won."
+		said[#said + 1] = args.walls ~= false and "The arena shuts as a player walks in and opens when the fight is won."
+			or "The fight starts as a player walks into its arena."
 	end
 	if gave > 0 then
 		said[#said + 1] = "The player had no health, so they were given 100."

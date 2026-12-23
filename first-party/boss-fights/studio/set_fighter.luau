@@ -48,7 +48,7 @@ function run(input)
 		raw.fighters[id] = sheet
 		local _, book = Window.apply({ raw = raw, reason = "Boss Fights: add " .. sheet.name, sel = { fighter = id, attack = "", phase = "1" } })
 		return {
-			says = `Added {sheet.name} with {#book.fighters[id].attacks} attacks. Put it in the scene with place_fighter, or in a wave with set_wave.`,
+			says = `Added {sheet.name} with {#book.fighters[id].attacks} {#book.fighters[id].attacks == 1 and "attack" or "attacks"}. Put it in the scene with place_fighter, or in a wave with set_wave.`,
 			fighter = id, page = "fighters",
 		}
 	end

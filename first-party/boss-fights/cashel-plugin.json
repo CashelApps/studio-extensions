@@ -139,6 +139,14 @@
       "description": "Makes the arena a fight is fought in, or makes the one it has anew: a space that shuts as a player walks in, starts over if the players fall and opens once the fight is won.",
       "faces": []
     },
+    {
+      "kind": "tool",
+      "id": "practice_fight",
+      "code": "studio/practice_fight.luau",
+      "input": "studio/practice_fight.json",
+      "description": "Plays a fight on paper dozens of times against a player who is new to it, one who knows it and one who has mastered it. It says how often each wins, how long it takes, how both healths go and which attacks land. Changes nothing.",
+      "faces": []
+    },
     { "kind": "panel", "id": "fights", "socket": "popup", "label": "Boss Fights", "ui": "studio/fights.json" }
   ]
 }

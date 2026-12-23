@@ -1069,8 +1069,9 @@ function Rules.check(fighter, player)
 			local how = (not still and attack.lock <= 0) and "It follows the player right up to the strike."
 				or "A player has " .. tidy(given) .. " s to get out and needs " .. tidy(need) .. " s."
 			say("unfair", i, nil, name .. " can't be dodged. " .. how,
-				(still and "Warn for " or "Let it stop following ") .. tidy(lock) .. " s"
-					.. (still and "." or " before it strikes."), set)
+				still and "Warn for " .. tidy(lock) .. " s."
+					or (set[2] and "Warn for " .. tidy(set[2].value) .. " s, and let" or "Let") .. " it stop following "
+						.. tidy(lock) .. " s before it strikes.", set)
 		elseif hurts and attack.damage * hardest >= player.health then
 			if given < need * 1.5 + 0.2 then
 				say("warn", i, nil, name .. " takes all of a player's health in one hit, with little time to see it.",
@@ -1208,6 +1209,8 @@ function Rules.play(book, fight, waves, player, seed, longest)
 	local hits, wave, next_wave, now = 0, 0, 0, 0
 	local step = player.speed / rate
 	local pool, spent = 0, 0
+	-- How much there was to work out, so a caller with little time can stop.
+	local work = 0
 
 	local function use_of(id, i)
 		local key = id .. "." .. i
@@ -1263,6 +1266,7 @@ function Rules.play(book, fight, waves, player, seed, longest)
 				}
 			end
 		end
+		work = work + 4 + #others * 7 + #marks * 2
 		for _, entry in ipairs(others) do
 			local one = entry.at
 			local sheet, s = one.sheet, one.s
@@ -1370,17 +1374,20 @@ function Rules.play(book, fight, waves, player, seed, longest)
 		-- The player gets out of what they have seen, or goes and hits.
 		local swinging = now < me.busy
 		if not swinging and threatened(marks, now, me.x, me.y) then
-			local best, soonest = 1, 99
-			for w, way in ipairs(WAYS) do
-				for k = 1, 14 do
-					if k >= soonest then
+			local best = nil
+			for k = 1, 14 do
+				for w, way in ipairs(WAYS) do
+					work = work + #marks
+					if not threatened(marks, now, me.x + way[1] * step * k, me.y + way[2] * step * k) then
+						best = w
 						break
 					end
-					if not threatened(marks, now, me.x + way[1] * step * k, me.y + way[2] * step * k) then
-						best, soonest = w, k
-					end
+				end
+				if best then
+					break
 				end
 			end
+			best = best or 1
 			me.x, me.y = me.x + WAYS[best][1] * step, me.y + WAYS[best][2] * step
 		elseif not swinging then
 			local near, at = huge, nil
@@ -1445,7 +1452,7 @@ function Rules.play(book, fight, waves, player, seed, longest)
 	line[#line + 1] = { at = now / rate, player = max(0, me.health / player.health), foes = pool > 0 and 1 - spent / pool or 0 }
 	return {
 		won = won, seconds = now / rate, hits = hits, left = max(0, me.health / player.health),
-		uses = uses, line = line, story = story, seed = seed,
+		uses = uses, line = line, story = story, seed = seed, work = work,
 	}
 end
 
@@ -1463,13 +1470,20 @@ end
 
 -- Plays a fight `runs` times and adds it up: the share won, the middle
 -- length and hits, each attack's record, and the fight nearest the middle.
-function Rules.odds(book, fight, waves, player, runs, seed, longest)
-	local wins, list, uses = 0, {}, {}
+-- With `most` it stops early once that much has been worked out (a fight of
+-- a minute against one boss is about 8,000), and `runs` says how many it was.
+function Rules.odds(book, fight, waves, player, runs, seed, longest, most)
+	local wins, list, uses, work = 0, {}, {}, 0
 	seed = seed or 1
 	for i = 1, runs do
+		if most and i > 1 and work >= most then
+			runs = i - 1
+			break
+		end
 		local one = Rules.play(book, fight, waves, player, seed, longest)
 		seed = one.seed
 		one.run = i
+		work = work + one.work
 		list[i] = one
 		if one.won then
 			wins = wins + 1

@@ -323,7 +323,7 @@
     {"call": "check", "give": [{"fighter_of": "warden"}, {"player": {}}], "want": [{}]},
     {"call": "check", "give": [{"fighter_of": "husk"}, {"player": {}}], "want": [[{"level": "tip", "place": 1, "phase": 1, "set": {}, "attack": 0, "what": "Husk is slower than the player and reaches 2 m, so a player can walk away for ever.", "fix": "Give it one attack that lunges or reaches 8 m."}]]},
     {"call": "check", "give": [{"fighter_of": "archer"}, {"player": {}}], "want": [{}]},
-    {"call": "check", "give": [{"fighter_of": "cruel"}, {"player": {}}], "want": [[{"level": "unfair", "place": 1, "phase": 0, "set": [{"key": "lock", "value": 0.9}, {"key": "warn", "value": 1.1}], "attack": 1, "what": "snap can't be dodged. It follows the player right up to the strike.", "fix": "Let it stop following 0.9 s before it strikes."}, {"level": "warn", "place": 2, "phase": 1, "set": {}, "attack": 0, "what": "Cruel never rests long enough to be hit back.", "fix": "Rest 0.8 s after its biggest attack."}]]},
+    {"call": "check", "give": [{"fighter_of": "cruel"}, {"player": {}}], "want": [[{"level": "unfair", "place": 1, "phase": 0, "set": [{"key": "lock", "value": 0.9}, {"key": "warn", "value": 1.1}], "attack": 1, "what": "snap can't be dodged. It follows the player right up to the strike.", "fix": "Warn for 1.1 s, and let it stop following 0.9 s before it strikes."}, {"level": "warn", "place": 2, "phase": 1, "set": {}, "attack": 0, "what": "Cruel never rests long enough to be hit back.", "fix": "Rest 0.8 s after its biggest attack."}]]},
     {"call": "verdict", "give": [1], "want": ["Very easy"]},
     {"call": "verdict", "give": [0.8], "want": ["Easy"]},
     {"call": "verdict", "give": [0.5], "want": ["Fair"]},
