@@ -16,5 +16,10 @@ little extra speed.
 Running into a parapet never throws the character off a roof. Where the drop
 behind something is long, it only goes over when the player presses jump: how
 long is `vault_drop` in [Tuning](tuning.md#vault). Give a wall the **Parkour
-surface** behaviour with Vault off to keep players from going over it at all,
-such as at the edge of the map.
+surface** behaviour with Can be vaulted off to keep players from going over it
+at all, such as at the edge of the map.
+
+A player who runs up to a car means to get in, so a car people drive is only
+vaulted by a jump at it. Giving a character parkour sets that on the cars the
+game has. On one added later, set the same behaviour's Can be vaulted to
+jump.

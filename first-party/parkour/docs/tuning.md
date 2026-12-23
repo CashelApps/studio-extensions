@@ -156,7 +156,7 @@ walls allow. Nothing needs it: what has none allows everything.
 
 | Setting | What it is |
 | --- | --- |
-| `vault` | Off, nobody goes over it or up onto it. |
+| `vault` | running goes over it or up onto it as over anything else, jump only when a player jumps at it, as suits a car they may want to get into, and off never. |
 | `wall_run` | Off, nobody runs along it. |
 | `wall_climb` | Off, nobody runs up it. |
 | `grapple` | Off, a rope takes no hold of it. |

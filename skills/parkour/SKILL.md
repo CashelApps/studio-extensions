@@ -112,6 +112,10 @@ run `map_moves` again: a place that was safely out of reach may not be now.
   the gap rather than over the edge.
 - A zipline goes down from its start, or a rider crawls.
 - Walls for running along are plain, tall and longer than one run.
+- A car, a boat or anything else a player gets into has the Parkour surface
+  behaviour with `vault` set to `jump`, or running up to it to get in vaults
+  onto its roof. `give_parkour` sets it on those the game has with a driver's
+  seat. Set it yourself on one you add later.
 - To keep a player out of somewhere, use `map_moves` to prove it, then the
   Parkour surface behaviour on the wall they would use.
 

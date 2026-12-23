@@ -88,9 +88,10 @@ local function area(args, start, s)
 			local dx, dz = abs(at[1] - x), abs(at[3] - z)
 			if dx < near and dz < near then
 				top = max(top, at[2] + size[2] / 2 + 3 * s)
-				-- A ground that goes on for ever says nothing of where the
+				-- A wide ground under everything says nothing of where the
 				-- level is.
-				if hx < near and hz < near then
+				local ground = min(hx, hz) >= 20 * s and at[2] + size[2] / 2 <= y + 0.5 * s
+				if hx < near and hz < near and not ground then
 					x0, x1 = min(x0, at[1] - hx), max(x1, at[1] + hx)
 					z0, z1 = min(z0, at[3] - hz), max(z1, at[3] + hz)
 				end
@@ -105,7 +106,7 @@ local function area(args, start, s)
 	-- A little ground round it all, and no more than can be looked at well.
 	local most = 110 * s
 	local function fit(low, high, centre)
-		low, high = low - 2 * s, high + 2 * s
+		low, high = low - 4 * s, high + 4 * s
 		if high - low > most then
 			low = math.clamp(centre - most / 2, low, high - most)
 			high = low + most

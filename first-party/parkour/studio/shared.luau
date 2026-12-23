@@ -84,14 +84,11 @@ end
 
 -- Writes `shown` over the popup's values and keeps the rest.
 function kit.show(shown)
-	local ok, state = pcall(studio.read_panel, { part = kit.PANEL })
-	if not ok or type(state) ~= "table" then
-		state = studio.object()
-	end
+	local state = studio.read_panel({ part = kit.PANEL })
 	for key, value in shown do
 		state[key] = value
 	end
-	pcall(studio.write_panel, { part = kit.PANEL, state = state })
+	studio.write_panel({ part = kit.PANEL, state = state })
 end
 
 -- The game's files -------------------------------------------------------

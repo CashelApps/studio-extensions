@@ -92,6 +92,28 @@ local function cameras(edits, id, top)
 	return set
 end
 
+-- What people get in and drive goes over by a jump and no other way, unless
+-- its maker has said otherwise, as edits. Answers how many it told.
+local function mind_cars(edits)
+	local seated, told, count = {}, {}, 0
+	for _, seat in kit.objects({ settings = { "seat" }, limit = 200 }) do
+		seated[seat.parent.id] = seat.parent.kind == "object"
+	end
+	if next(seated) == nil then
+		return 0
+	end
+	for _, one in kit.carriers(kit.SURFACE) do
+		told[one.id] = true
+	end
+	for _, car in kit.objects({ settings = { "vehicle", "body" }, limit = 200 }) do
+		if seated[car.id] and not told[car.id] and count < 100 then
+			kit.behave(edits, car.id, kit.SURFACE, "parkour-surface", { vault = { text = "jump" } })
+			count += 1
+		end
+	end
+	return count
+end
+
 -- An object that throws one kind of particle when the looks ask. It has no
 -- shape, so nothing of it is seen; hiding it would stop its particles too.
 local function thrower(edits, scene, id, definition)
@@ -211,6 +233,11 @@ function run(input)
 		table.insert(notes, "the camera widens with speed")
 	end
 
+	-- A player who runs up to a car means to get in: only a jump goes over it.
+	if has("vault") and mind_cars(edits) > 0 then
+		table.insert(notes, "it goes over a car people drive only when it jumps at it")
+	end
+
 	studio.apply_game_edits({ edits = edits, reason = `Give {object.name} parkour moves` })
 
 	local on, off = {}, {}
@@ -231,13 +258,6 @@ function run(input)
 	if has("zipline") or has("rail") then
 		says ..= " Ziplines and rails need add_line, and map_moves shows where it can go."
 	end
-	kit.show({
-		who = id,
-		who_name = object.name,
-		style = now.style or "arcade",
-		said_status = "success",
-		said_title = `{object.name} can do parkour`,
-		said_more = `{#on} moves in the {now.style or "arcade"} style. Play the game to try them.`,
-	})
+	kit.show({ who = id, map_old = "Its moves have changed since this map was drawn." })
 	return { object = id, style = now.style or "arcade", moves = on, edits = #edits, says = says }
 end

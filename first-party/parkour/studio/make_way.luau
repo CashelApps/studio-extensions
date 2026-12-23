@@ -147,10 +147,6 @@ function run(input)
 	end
 	studio.apply_game_edits({ edits = edits, reason = `Make a way{if title then ` to {title}` else ""} for {object.name}` })
 	local says = `Added {WORDS[with]} ({ids[1]}) from {kit.figure(from[1], 1)}, {kit.figure(from[2], 1)}, {kit.figure(from[3], 1)} to {kit.figure(to[1], 1)}, {kit.figure(to[2], 1)}, {kit.figure(to[3], 1)}.{note} map_moves shows whether it gets there now.`
-	kit.show({
-		map_old = "The level has changed since this map was drawn.",
-		said_status = "success", said_title = `Added {WORDS[with]}`,
-		said_more = `{if title then `A way to {title}.` else "A way across."} Map it again to check.`,
-	})
+	kit.show({ map_old = "The level has changed since this map was drawn." })
 	return { ids = ids, with = with, says = says }
 end

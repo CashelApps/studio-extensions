@@ -220,6 +220,5 @@ function run(input)
 		says ..= ` Something of the level stands in it {kit.figure(blocked, 0)} m along: give at and facing to put it elsewhere.`
 	end
 	says ..= " Delete that one object to take it all away. After tuning a move, make the course again to fit."
-	kit.show({ said_status = "success", said_title = "Added a practice course", said_more = `{#stations} places, {kit.figure(f, 0)} m long, {side}.` })
 	return { object = root, long = f, high = high, climb_at = up, stations = stations, says = says }
 end

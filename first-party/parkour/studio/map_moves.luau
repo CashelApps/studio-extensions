@@ -207,7 +207,11 @@ function run(input)
 			break
 		end
 		placed += 1
-		table.insert(steps, { step = "text", x = px(place.x), y = py(place.z) + 4, align = "middle", size = "label", fill = "text",
+		-- Beside a place too small to hold it, where an arrow lands.
+		local room = (place.area ^ 0.5) / ask.cell * U
+		local small = room < 60
+		table.insert(steps, { step = "text", x = px(place.x) + if small then room / 2 + 12 else 0, y = py(place.z) + 4,
+			align = if small then "start" else "middle", size = "label", fill = "text",
 			text = `{kit.figure(place.y - ground.y, 1)} m` })
 	end
 	-- Each one out of reach by its number in the list.
@@ -252,7 +256,7 @@ function run(input)
 		close += if one.close then 1 else 0
 	end
 	if #misses > 0 then
-		says ..= ` {#map.missed} {if #map.missed == 1 then "place is" else "places are"} out of reach{if close > 0 then `, {close} only just` else ""}.`
+		says ..= ` {#map.missed} {if #map.missed == 1 then "place is" else "places are"} {if close == #map.missed then "just " else ""}out of reach{if close > 0 and close < #map.missed then `, {close} of them only just` else ""}.`
 	end
 
 	local key = {}
@@ -262,10 +266,9 @@ function run(input)
 		end
 	end
 	kit.show({
-		who = map.object.id, who_name = who,
+		who = map.object.id,
 		map_old = "", map_says = says, map_items = items, map_misses = misses, map_missed = #misses,
 		map_key = key, map_view = { fit = true, request = tostring(map.rays) },
-		map_wide = floor(map.across * ask.cell + 0.5),
 	})
 
 	-- For the assistant: each miss with the call that makes a way to it.

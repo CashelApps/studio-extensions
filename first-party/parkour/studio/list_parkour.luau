@@ -63,10 +63,27 @@ function run(input)
 		if not one then
 			error(`The game has no object {args.pick}.`, 0)
 		end
-		kit.show({ who = one.id, who_name = one.name })
+		kit.show({ who = one.id })
 		return { ready = true, says = `The window shows {one.name} now.` }
 	end
-	local out = { ready = false, flat = kit.flat(), people = {}, lines = {}, points = {} }
+	-- What the window's parts show, said with nothing in it until a character
+	-- has the moves.
+	local out = {
+		ready = false,
+		flat = kit.flat(),
+		people = {},
+		lines = {},
+		points = {},
+		who = "",
+		who_name = "",
+		match = false,
+		style = "",
+		style_name = "",
+		walks = false,
+		tall = "",
+		run = "",
+		reaches = {},
+	}
 	if out.flat then
 		out.says = "Parkour moves are for 3D games: this one is flat."
 		return out
@@ -105,7 +122,7 @@ function run(input)
 			id = line.id,
 			name = line.name,
 			kind = if kind == "rail" then "Rail" else "Zipline",
-			says = (if speed > 0 then `{kit.figure(speed, 1)} m/s` else "At the rider's own speed")
+			says = (if speed > 0 then `{kit.figure(speed, 1)} m/s` else "Rider's own speed")
 				.. (if line.settings.one_way == true then ", one way" else ", both ways"),
 		})
 	end

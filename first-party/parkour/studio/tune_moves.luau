@@ -208,10 +208,6 @@ function run(input)
 		.. (if t.wall_run then `, runs {kit.figure(r.wall_along)} m along a wall and gets up a {kit.figure(r.edge_up)} m one` else "")
 		.. (if t.grapple then `, and its rope reaches {kit.figure(r.grapple, 1)} m` else "")
 		.. "."
-	kit.show({
-		who = id, who_name = object.name, style = kit.given(after.style) or "arcade",
-		said_status = "success", said_title = `Tuned {object.name}`,
-		said_more = string.gsub(kit.join(words), "^%l", string.upper) .. ".",
-	})
+	kit.show({ who = id, map_old = "Its moves have changed since this map was drawn." })
 	return { object = id, says = says }
 end

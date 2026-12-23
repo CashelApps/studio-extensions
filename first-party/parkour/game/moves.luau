@@ -380,12 +380,14 @@ end
 
 -- Looks for something ahead a body could go over: a flat box as wide as its
 -- shoulders, from the lowest edge worth a vault to the highest, so it meets
--- a rail or a thin floor as well as a wall.
-local function look(s, b, world, now, dx, dz, reach, least, most)
+-- a rail or a thin floor as well as a wall. What its world says waits for a
+-- jump, such as a car its player may be about to get into, it only sees then.
+local function look(s, b, w, world, now, dx, dz, reach, least, most, asked)
   s.seen, s.seen_at = NOTHING, now
   local hit, _, _, _, nx, ny, nz, far =
     world:sweep(b.x, b.y + least, b.z, dx, dz, reach, most - least, b.wide * 0.7, "vault")
-  if hit and ny <= 0.65 and -(nx * dx + nz * dz) >= 0.45 then
+  if hit and ny <= 0.65 and -(nx * dx + nz * dz) >= 0.45
+    and (asked or w.alone or not b.grounded or not world.waits or not world:waits(hit)) then
     s.seen = FACE
     s.ax, s.az = b.x + dx * far, b.z + dz * far
     s.bx, s.bz = flat(nx, nz)
@@ -571,7 +573,7 @@ function STARTS.vault(s, b, w, world, t, now, dt)
   end
   if s.doing ~= "wall_climb" and now - s.seen_at >= (if s.seen == LEDGE or (s.seen == NO_WAY and b.grounded) then HOLDS else GLANCE)
     and turn(s, world) then
-    look(s, b, world, now, dx, dz, b.wide + pace * 0.42 + 0.05, least, t.vault_height)
+    look(s, b, w, world, now, dx, dz, b.wide + pace * 0.42 + 0.05, least, t.vault_height, asked)
   end
   return false
 end

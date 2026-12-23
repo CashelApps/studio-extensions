@@ -140,6 +140,5 @@ function run(input)
 	if not kit.carriers(kit.RUNNER, 1)[1] then
 		says ..= " No character has parkour yet, so nothing rides it: give_parkour gives one the moves."
 	end
-	kit.show({ said_status = "success", said_title = `Added a {kind}`, said_more = says })
 	return { ids = ids, length = whole, posts = posts, says = says }
 end

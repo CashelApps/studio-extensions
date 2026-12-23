@@ -24,9 +24,9 @@ local function said(n)
 	return tostring(round(n))
 end
 
--- "1.35": a setting, as its row shows it.
+-- "1.35" or "38.9": a setting, as its row shows it.
 local function set(n)
-	return tostring(floor(n * 100 + 0.5) / 100)
+	return tostring(if n >= 9.995 then round(n) else floor(n * 100 + 0.5) / 100)
 end
 Pictures.said = said
 

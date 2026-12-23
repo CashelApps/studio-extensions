@@ -324,7 +324,13 @@ local function usable(hit, use)
   if game.has(hit, "character") then
     return false
   end
-  return not (use and game.setting(hit, use, SURFACE) == false)
+  local says = use and game.setting(hit, use, SURFACE)
+  return says ~= false and says ~= "off"
+end
+
+-- Whether a player only means to go over it when they jump at it.
+function World:waits(hit)
+  return game.setting(hit, "vault", SURFACE) == "jump"
 end
 
 function World:ray(x, y, z, dx, dy, dz, reach, use)

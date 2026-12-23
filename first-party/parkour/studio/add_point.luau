@@ -50,6 +50,5 @@ function run(input)
 		studio.apply_game_edits({ edits = edits, reason = "Add grapple points" })
 	end
 	local says = `A rope takes hold of {kit.join(ids)} first now.`
-	kit.show({ said_status = "success", said_title = "Added grapple points", said_more = says })
 	return { ids = ids, says = says }
 end

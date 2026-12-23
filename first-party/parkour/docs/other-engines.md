@@ -24,8 +24,9 @@ out, and three small tables:
   plays: it climbs over what has stopped it without being asked.
 - **A world** to ask: `ray` and `sweep` for what is solid, `line` for the
   nearest zipline or rail, `hook` for what a rope would hold, `place` for
-  where a thing that moves is now, `slip` for how a floor slides, and `spare`
-  for whether this step has time for one more look ahead: answer true, or
+  where a thing that moves is now, `slip` for how a floor slides, `waits` for
+  what a player only goes over by jumping at it (leave it out for none), and
+  `spare` for whether this step has time for one more look ahead: answer true, or
   share the looks out among a crowd as `engine.luau` does. A ray
   or a sweep that starts inside something answers with it at once, 0 away.
 
