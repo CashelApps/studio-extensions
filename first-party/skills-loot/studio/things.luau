@@ -455,8 +455,10 @@ function Things.materials(flat: boolean, shaders)
 		return {}
 	end
 	return {
-		["rpg-steel"] = { name = "Steel", colour = "#cfd6deff", metalness = 1, roughness = 0.32 },
-		["rpg-gold"] = { name = "Gold", colour = "#e6b04aff", metalness = 1, roughness = 0.28 },
+		-- Bare metal is black where there is nothing bright to mirror, so what
+		-- drops in a cave glows a little: far too faint to see by day.
+		["rpg-steel"] = { name = "Steel", colour = "#cfd6deff", metalness = 0.75, roughness = 0.34, emissive = "#8fa0b4ff", emissive_nits = 0.3 },
+		["rpg-gold"] = { name = "Gold", colour = "#e6b04aff", metalness = 0.75, roughness = 0.3, emissive = "#e09a2cff", emissive_nits = 0.9 },
 		["rpg-gloss"] = { name = "Glass and gems", colour = "#ffffffff", roughness = 0.12, clearcoat = 0.6 },
 		["rpg-ring"] = { name = "Ring on the ground", colour = "#ffffff80", type = "basic", shader = shaders.ring, uniforms = { tint = { 1, 0.6, 0.25 }, progress = 0.5, form = { 0, 1 } }, double_sided = true },
 		["rpg-glow"] = { name = "Ability light", colour = "#ffffff80", type = "basic", shader = shaders.glow, uniforms = { tint = { 1, 0.75, 0.4 }, progress = 0 } },

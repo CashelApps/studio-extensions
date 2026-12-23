@@ -152,7 +152,7 @@ Looks.LIST = {
 .rpg-head::before { content: ""; flex: 0 0 auto; width: 0.5em; height: 0.9em; background: var(--rpg-accent); }
 .rpg-head { justify-content: flex-start; }
 .rpg-head span:first-of-type { flex: 1 1 0; }
-.rpg-tip-line::before { transform: none; width: 0.6em; height: 0.12em; }
+.rpg-tip-line::before { transform: none; width: 0.6em; height: 0.12em; margin-top: 0.59em; }
 ]==],
 		frame = [==[<div class="rpg-corner c1"></div><div class="rpg-corner c2"></div><div class="rpg-corner c3"></div><div class="rpg-corner c4"></div>]==],
 		rim = [==[<svg class="rpg-rim" viewBox="0 0 100 100"><circle cx="50" cy="50" r="45" fill="none" stroke="#04111a" stroke-width="9"/><circle cx="50" cy="50" r="46" fill="none" stroke="#3fd2f5" stroke-width="3" stroke-dasharray="58 14.3"/><circle cx="50" cy="50" r="41" fill="none" stroke="#8fe9ff" stroke-width="1"/></svg>]==],
@@ -289,8 +289,8 @@ Looks.LIST = {
 .rpg-thing .rpg-ic, .rpg-spot .rpg-ic, .rpg-node.has .rpg-ic, .rpg-figure .rpg-ic, .rpg-news .rpg-thing .rpg-ic { filter: none; }
 .rpg-bar-fill { background: linear-gradient(var(--c) 50%, var(--c-deep) 50%); transition-timing-function: steps(4); }
 .rpg-hit b { animation-timing-function: steps(6); }
-.rpg-node.can { animation: rpg-blink 1s steps(2) infinite; }
-.rpg-call.new { animation: rpg-blink 1s steps(2) infinite; }
+.rpg-node.can { animation: rpg-blink 1s steps(2) 4; }
+.rpg-call.new { animation: rpg-blink 1s steps(2) 4; }
 .rpg-news { animation: none; }
 .rpg-tip-line::before { transform: none; }
 @keyframes rpg-blink { from { border-color: #ffcf3f; } to { border-color: #5b4f96; } }

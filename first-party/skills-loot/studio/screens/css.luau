@@ -107,10 +107,12 @@ return [==[
 .rpg-tip-top { display: flex; align-items: center; gap: 0.7em; }
 .rpg-tip-top .rpg-slot { flex: 0 0 auto; }
 .rpg-tip-name { font-family: var(--rpg-title-font); font-size: 1.12em; line-height: 1.15; color: var(--r, var(--rpg-title)); font-weight: var(--rpg-bold); }
-.rpg-tip-line { display: flex; align-items: baseline; gap: 0.45em; }
-.rpg-tip-line::before { content: ""; flex: 0 0 auto; width: 0.36em; height: 0.36em; background: var(--rpg-accent); transform: rotate(45deg) translateY(-0.12em); }
-.rpg-tip-more { color: var(--rpg-dim); font-style: italic; }
-.rpg-does { display: flex; flex-wrap: wrap; gap: 0.4em; margin-top: 0.6em; }
+.rpg-tip-line { display: flex; align-items: flex-start; gap: 0.45em; }
+.rpg-tip-line::before { content: ""; flex: 0 0 auto; width: 0.36em; height: 0.36em; margin-top: 0.47em; background: var(--rpg-accent); transform: rotate(45deg); }
+.rpg-tip-more { margin-top: 0.35em; color: var(--rpg-dim); font-style: italic; }
+.rpg-tip-worth { margin-top: 0.35em; color: var(--rpg-dim); }
+.rpg-tip .rpg-head { margin-top: 0.35em; }
+.rpg-does { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4em; margin-top: 0.6em; }
 
 .rpg-trees { flex: 1 1 0; }
 .rpg-trees .rpg-tabs { flex: 1 1 0; min-width: 0; flex-wrap: wrap; }
@@ -123,7 +125,7 @@ return [==[
 .rpg-wires path.lit { stroke: var(--c); stroke-width: 0.2; }
 .rpg-node { position: absolute; width: 3.6em; height: 3.6em; margin: -1.8em 0 0 -1.8em; display: flex; align-items: center; justify-content: center; background: var(--rpg-slot); border: var(--rpg-edge-wide) solid var(--rpg-slot-edge); border-radius: var(--rpg-round-node); box-shadow: var(--rpg-slot-shadow); transition: border-color 0.15s, transform 0.12s; }
 .rpg-node .rpg-ic { width: 2.4em; height: 2.4em; margin-top: -0.35em; opacity: 0.35; filter: grayscale(1); transition: opacity 0.2s; }
-.rpg-node.can { border-color: var(--rpg-accent); animation: rpg-call 1.6s ease-in-out infinite; }
+.rpg-node.can { border-color: var(--rpg-accent); animation: rpg-call 1.6s ease-in-out 3; }
 .rpg-node.can .rpg-ic { opacity: 0.8; filter: grayscale(0.35); }
 .rpg-node.has { border-color: var(--c); background: var(--rpg-slot-over); }
 .rpg-node.has .rpg-ic { opacity: 1; filter: drop-shadow(0 0.09em 0.07em rgba(0, 0, 0, 0.55)); }
@@ -136,9 +138,8 @@ return [==[
 
 .rpg-loadout { flex: 0 0 auto; gap: 0.5em; }
 .rpg-loadout .rpg-hot { padding-top: 0.5em; justify-content: flex-start; flex-wrap: wrap; row-gap: 0.9em; }
-.rpg-spares { display: flex; flex-wrap: wrap; gap: 0.4em; min-height: 3.1em; padding: 0.35em; border: var(--rpg-edge-wide) dashed var(--rpg-slot-edge); border-radius: var(--rpg-round-slot); }
-.rpg-spare-none { flex: 1 1 auto; align-self: center; text-align: center; }
-.rpg-spares .rpg-thing ~ .rpg-spare-none { display: none; }
+.rpg-spares { display: flex; flex-wrap: wrap; gap: 0.4em; min-height: 2.1em; padding: 0.35em; border: var(--rpg-edge-wide) dashed var(--rpg-slot-edge); border-radius: var(--rpg-round-slot); }
+.rpg-spare-hint { flex: 1 1 auto; align-self: center; text-align: center; }
 .rpg-spares[over] { border-color: var(--rpg-focus); background: var(--rpg-slot-over); }
 .rpg-spares .rpg-thing { position: relative; inset: auto; width: 2.9em; height: 2.9em; background: var(--rpg-slot); }
 .rpg-spares .rpg-thing .rpg-ic { width: 2.1em; height: 2.1em; }
@@ -200,14 +201,14 @@ return [==[
 .rpg-call .rpg-ic { --c: var(--rpg-hud-ink); width: 1.9em; height: 1.9em; }
 .rpg-call .rpg-badge { position: absolute; right: -0.6em; top: -0.7em; margin: 0; }
 .rpg-call .rpg-cap { top: auto; bottom: -0.8em; }
-.rpg-call.new { animation: rpg-call 1.6s ease-in-out infinite; }
+.rpg-call.new { animation: rpg-call 1.6s ease-in-out 3; }
 
 .rpg-news { position: absolute; right: 4.5vw; bottom: 34vh; display: flex; align-items: center; gap: 0.6em; padding: 0.4em 1em 0.4em 0.4em; background: var(--rpg-toast); border: var(--rpg-edge-wide) solid var(--r); border-radius: var(--rpg-round-small); box-shadow: var(--rpg-hud-shadow); animation: rpg-slide 0.28s cubic-bezier(0.2, 0.9, 0.3, 1.1); }
 .rpg-news .rpg-thing { position: relative; width: 2.8em; height: 2.8em; }
 .rpg-news .rpg-thing .rpg-ic { width: 2em; height: 2em; }
 .rpg-news b { color: var(--r); }
 .rpg-rose { position: absolute; left: 0; right: 0; top: 17vh; display: flex; flex-direction: column; align-items: center; animation: rpg-rose 3.2s ease-out both; }
-.rpg-rose-word { padding: 0 1.2em; font-family: var(--rpg-title-font); font-size: 3em; line-height: 1.15; font-weight: var(--rpg-bold); letter-spacing: 0.12em; color: var(--rpg-rose); text-shadow: 0 0.05em 0.1em rgba(0, 0, 0, 0.8), 0 0 0.6em var(--rpg-rose-glow); }
+.rpg-rose-word { white-space: nowrap; padding: 0 1.2em; font-family: var(--rpg-title-font); font-size: 3em; line-height: 1.15; font-weight: var(--rpg-bold); letter-spacing: 0.12em; color: var(--rpg-rose); text-shadow: 0 0.05em 0.1em rgba(0, 0, 0, 0.8), 0 0 0.6em var(--rpg-rose-glow); }
 .rpg-rose-rule { width: 22em; height: 0.12em; background: linear-gradient(90deg, transparent, var(--rpg-rose), transparent); margin: 0.3em 0; animation: rpg-rule 0.6s ease-out both; }
 .rpg-rose-more { padding: 0.1em 0.9em; font-weight: var(--rpg-bold); color: #ffffff; text-shadow: 0 0.05em 0.12em #000000, 0 0 0.35em #000000; }
 
@@ -236,7 +237,7 @@ return [==[
 @keyframes rpg-pop { 0% { opacity: 0; transform: translateY(0.5em) scale(0.5); } 14% { opacity: 1; transform: translateY(0) scale(1.25); } 26% { transform: translateY(-0.15em) scale(1); } 70% { opacity: 1; transform: translateY(-0.9em) scale(1); } 100% { opacity: 0; transform: translateY(-1.5em) scale(0.95); } }
 @keyframes rpg-call { 0% { box-shadow: 0 0 0 0 var(--rpg-focus-soft); } 70% { box-shadow: 0 0 0 0.55em transparent; } 100% { box-shadow: 0 0 0 0.55em transparent; } }
 @keyframes rpg-ready { 0% { transform: scale(1.18); } 100% { transform: scale(1); } }
-@keyframes rpg-low { 0%, 100% { filter: brightness(1); } 50% { filter: brightness(1.55); } }
+@keyframes rpg-low { 0%, 100% { opacity: 1; } 50% { opacity: 0.55; } }
 
 @media (max-height: 30em) {
   .rpg-class { gap: 0.35em; padding: 0.7em 1em; }

@@ -55,7 +55,7 @@ local CARD = [==[<div class="rpg-card rpg-tip">
           <div class="rpg-tip-more" v-if="local.tip.about">{{ local.tip.about }}</div>
           <div class="rpg-bad" v-for="need in local.tip.needs" :key="need">{{ need }}</div>
           <template v-if="local.tip.other"><div class="rpg-line"></div><div class="rpg-dim">Next to {{ local.tip.other }}</div><div v-for="v in local.tip.versus" :key="v[0]" :class="v[1] ? 'rpg-good' : 'rpg-bad'">{{ v[0] }}</div></template>
-          <div class="rpg-dim" v-if="local.tip.price">Worth {{ number(local.tip.price) }}</div>
+          <div class="rpg-tip-worth" v-if="local.tip.price">Worth {{ number(local.tip.price) }}</div>
         </div>
         <div class="rpg-does">$(does)</div>
       </div>
@@ -182,6 +182,7 @@ export function again(local, place, worn, hero) {
   if (tip && tip.slot === place.slot && tip.from === local.from && tip.key !== place.key) tell(local, place, worn, hero, local.from);
 }
 export function about(local, id) {
+  if (!STATS[id]) return;
   local.tip = null;
   local.at = 0;
   local.about = { name: STATS[id][0], says: STATS[id][2] };
@@ -362,7 +363,7 @@ function Hero.markup(S): (string, string)
 		purse = if coin then `<div class="rpg-purse i-{coin.id}">{Icons.svg(Icons.of_item(coin))}<span>\{\{ number(me.pack.count['{coin.id}']) }}</span></div>` else "",
 		close = S.controls.hero_here,
 		cross = Bits.CROSS,
-		figure = if S.flat then crest else `<c-model class="rpg-live" object="{S.hero}" camera-orbit="0deg 82deg 3.1m"></c-model>`,
+		figure = if S.flat then crest else `<c-model class="rpg-live" object="{S.hero}" camera-orbit="195deg 82deg 95%"></c-model>`,
 		worn = Hero.place(S, { group = "worn", class = "rpg-on", accept = ' :c-accept="p.worn"', empty = empty }),
 		stats = table.concat(shown, Bits.NEXT),
 		bag = Hero.place(S, { group = "bag" }),

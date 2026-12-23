@@ -73,8 +73,7 @@ local KEYS = [==[<div class="rpg-card rpg-loadout" @drop="rpg('move')"><template
         <div class="rpg-head">On your keys</div>
         <div class="rpg-hot">$(slots)</div>
         <div class="rpg-spares" c-drop="known" c-name="spare" c-order="game" c-many>$(spares)
-<div class="rpg-dim rpg-spare-none">All your abilities are on keys.</div></div>
-        <div class="rpg-dim">Drag an ability onto a key.</div>
+<div class="rpg-dim rpg-spare-hint">Drag an ability onto a key.</div></div>
       </template></div>]==]
 
 local SLOT = [==[<div class="rpg-slot" c-drop="hotbar" c-name="$(slot)" c-order="game"><div class="rpg-thing" v-if="h[$(at)] > 0" tabindex="0" c-drag="h-$(slot)" :class="'a' + h[$(at)]" @focus="ability(h[$(at)])" @pointerenter="ability(h[$(at)])">$(icons)</div><span class="rpg-cap" v-if="settings.control_labels.$(keys)$(slot)">{{ settings.control_labels.$(keys)$(slot) }}</span></div>]==]
@@ -94,6 +93,7 @@ const spentOn = (ranks, tree) => {
 // What a skill needs before it is learnt: [the words, whether it is met].
 export const needsOf = (n, ranks, who) => {
   const skill = SKILLS[n], out = [];
+  if (!skill) return out;
   if (skill.level > 1) out.push(["Needs level " + skill.level, who[0] >= skill.level]);
   for (const need of skill.needs) out.push(["Needs " + SKILLS[need].name, rankOf(ranks, need) > 0]);
   if (skill.points > 0) out.push(["Needs " + skill.points + " points in " + TREES[skill.tree], spentOn(ranks, skill.tree) >= skill.points]);
@@ -111,15 +111,17 @@ const tell = (local, n, ranks, who) => {
   local.now = rank > 0 ? skill.gives[rank - 1] : [];
   local.next = more ? skill.gives[rank] : [];
   local.facts = skill.teaches ? ABILITIES[skill.teaches].facts : [];
-  local.needs = needs;
+  // Once a skill is learnt, only what still stands in the way is worth a line.
+  local.needs = rank > 0 ? needs.filter((need) => !need[1]) : needs;
   local.seen = ranks.join() + who.join();
 };
 export function pick(local, n, ranks, who) {
-  tell(local, n, ranks, who);
+  if (SKILLS[n]) tell(local, n, ranks, who);
 }
 // The card follows what is learnt while it is read.
 export function see(local, ranks, who) {
-  if (local.skill && local.skill.n && local.seen !== ranks.join() + who.join()) tell(local, local.skill.n, ranks, who);
+  if (!ranks || !who || !local.skill || !local.skill.n) return;
+  if (local.seen !== ranks.join() + who.join()) tell(local, local.skill.n, ranks, who);
 }
 export function ability(local, n) {
   const one = ABILITIES[n];
