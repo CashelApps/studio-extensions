@@ -1,0 +1,335 @@
+{
+  "about": "What the rules answer. Any copy of them, in any language, has to give the same. `want` lists what each call gives back, in order; numbers match to 1 part in a million.",
+  "book": {
+    "book": 1,
+    "fighters": {
+      "warden": {
+        "name": "The Warden",
+        "title": "Keeper of the gate",
+        "role": "boss",
+        "health": 300,
+        "sight": 14,
+        "keep": 2,
+        "speed": 3,
+        "stance": 60,
+        "stagger": 2,
+        "phases": [
+          {
+            "name": "Awake"
+          },
+          {
+            "name": "Furious",
+            "at": 0.5,
+            "speed": 1.3,
+            "pace": 1.5,
+            "damage": 1.2,
+            "roar": 1.5,
+            "call": "husk",
+            "count": 2
+          }
+        ],
+        "attacks": [
+          {
+            "id": "slam",
+            "name": "Slam",
+            "shape": "circle",
+            "at": "target",
+            "radius": 2.5,
+            "warn": 1.2,
+            "lock": 0.9,
+            "damage": 18,
+            "near": 0,
+            "far": 6,
+            "cooldown": 2,
+            "rest": 1
+          },
+          {
+            "id": "sweep",
+            "name": "Sweep",
+            "shape": "cone",
+            "at": "ahead",
+            "radius": 4,
+            "angle": 110,
+            "warn": 0.9,
+            "lock": 0.9,
+            "damage": 14,
+            "far": 4,
+            "cooldown": 2.5,
+            "rest": 1,
+            "next": "slam"
+          },
+          {
+            "id": "charge",
+            "name": "Charge",
+            "shape": "line",
+            "at": "ahead",
+            "length": 12,
+            "width": 2,
+            "warn": 1,
+            "lock": 0.7,
+            "damage": 22,
+            "near": 5,
+            "far": 12,
+            "lunge": 10,
+            "cooldown": 6,
+            "rest": 1.2
+          },
+          {
+            "id": "waves",
+            "name": "Shock waves",
+            "shape": "ring",
+            "at": "self",
+            "inner": 1,
+            "radius": 2.5,
+            "count": 4,
+            "every": 0.3,
+            "spread": 1.5,
+            "warn": 0.8,
+            "lock": 0,
+            "damage": 10,
+            "far": 7,
+            "tall": 0.6,
+            "cooldown": 8,
+            "rest": 1
+          },
+          {
+            "id": "rain",
+            "name": "Rain",
+            "shape": "circle",
+            "at": "around",
+            "radius": 1.6,
+            "count": 6,
+            "every": 0.2,
+            "spread": 6,
+            "warn": 1.2,
+            "lock": 1,
+            "damage": 12,
+            "far": 20,
+            "cooldown": 7,
+            "rest": 1.2,
+            "phases": [
+              2
+            ]
+          },
+          {
+            "id": "cross",
+            "name": "Cross",
+            "shape": "cross",
+            "at": "target",
+            "length": 5,
+            "width": 1.4,
+            "warn": 1.1,
+            "lock": 0.8,
+            "damage": 15,
+            "near": 3,
+            "far": 10,
+            "cooldown": 5,
+            "rest": 0.8,
+            "phases": [
+              2
+            ]
+          }
+        ]
+      },
+      "husk": {
+        "name": "Husk",
+        "role": "soldier",
+        "health": 30,
+        "speed": 3.4,
+        "attacks": [
+          {
+            "id": "swipe",
+            "shape": "cone",
+            "at": "ahead",
+            "radius": 2.2,
+            "angle": 90,
+            "warn": 0.7,
+            "lock": 0.6,
+            "damage": 6,
+            "far": 2,
+            "cooldown": 1.5
+          }
+        ]
+      },
+      "archer": {
+        "name": "Archer",
+        "role": "shooter",
+        "health": 20,
+        "keep": 8,
+        "attacks": [
+          {
+            "id": "volley",
+            "shape": "shot",
+            "at": "ahead",
+            "count": 3,
+            "fan": 15,
+            "every": 0,
+            "radius": 0.3,
+            "length": 16,
+            "speed": 12,
+            "warn": 0.8,
+            "lock": 0.3,
+            "damage": 8,
+            "near": 4,
+            "far": 14,
+            "cooldown": 3
+          }
+        ]
+      },
+      "cruel": {
+        "name": "Cruel",
+        "role": "elite",
+        "health": 40,
+        "attacks": [
+          {
+            "id": "snap",
+            "shape": "circle",
+            "at": "target",
+            "radius": 3,
+            "warn": 0.3,
+            "lock": 0,
+            "damage": 120,
+            "far": 8,
+            "rest": 0.1,
+            "cooldown": 0.5
+          }
+        ]
+      }
+    },
+    "fights": {
+      "gate": {
+        "name": "The Gate",
+        "turns": 1,
+        "far_turns": 1,
+        "rest": 0.5,
+        "waves": [
+          [
+            {
+              "fighter": "husk",
+              "count": 3
+            },
+            {
+              "fighter": "archer"
+            }
+          ],
+          [
+            {
+              "fighter": "warden"
+            }
+          ]
+        ]
+      }
+    }
+  },
+  "cases": [
+    {"call": "inside", "give": ["circle", 3.49, 0, 60, 7.2, 2.0, -1.51, -4.48, -3.43, 0], "want": [false]},
+    {"call": "inside", "give": ["circle", 2.49, 0, 220, 5.72, 1.63, -2.92, -2.83, -2.21, 0], "want": [false]},
+    {"call": "inside", "give": ["circle", 4.67, 0, 90, 6.81, 0.73, 0.71, -0.55, -3.68, 0], "want": [true]},
+    {"call": "inside", "give": ["circle", 4.89, 0, 90, 7.8, 0.9, -2.0, -1.86, -3.01, 0], "want": [true]},
+    {"call": "inside", "give": ["circle", 4.5, 0, 90, 7.7, 1.84, 2.8, 3.94, -2.01, 0], "want": [true]},
+    {"call": "inside", "give": ["circle", 2.44, 0, 90, 4.32, 1.2, 1.9, 0.86, 0.96, 0], "want": [true]},
+    {"call": "inside", "give": ["circle", 3.83, 0, 140, 7.09, 1.47, -1.11, -0.19, 2.05, 0], "want": [true]},
+    {"call": "inside", "give": ["circle", 2.51, 0, 220, 3.23, 0.93, 2.73, -3.03, 2.56, 0], "want": [false]},
+    {"call": "inside", "give": ["circle", 4.67, 0, 60, 4.56, 1.17, -1.94, -4.22, -3.51, 0], "want": [false]},
+    {"call": "inside", "give": ["ring", 3.76, 1.0, 90, 6.6, 0.75, 0.6, 4.24, -4.68, 0], "want": [false]},
+    {"call": "inside", "give": ["ring", 3.96, 0.34, 140, 5.28, 1.36, -2.67, 4.16, -4.67, 0], "want": [false]},
+    {"call": "inside", "give": ["ring", 2.97, 0.84, 90, 7.91, 1.62, -2.2, 3.96, -0.86, 0], "want": [false]},
+    {"call": "inside", "give": ["ring", 1.68, 0.37, 60, 7.22, 1.13, -0.28, 4.99, 3.52, 0], "want": [false]},
+    {"call": "inside", "give": ["ring", 4.9, 0.45, 220, 6.44, 1.17, -1.36, -0.3, 4.02, 0], "want": [true]},
+    {"call": "inside", "give": ["ring", 1.45, 0.82, 90, 6.13, 1.5, -0.97, -4.11, -2.28, 0], "want": [false]},
+    {"call": "inside", "give": ["ring", 4.37, 0.87, 220, 7.88, 2.32, 0.11, 0.29, -3.34, 0], "want": [true]},
+    {"call": "inside", "give": ["ring", 4.35, 0.94, 220, 4.41, 0.74, 1.03, -0.83, 1.17, 0], "want": [true]},
+    {"call": "inside", "give": ["ring", 1.9, 0.05, 90, 3.55, 2.34, -0.1, 0.48, -0.85, 0], "want": [true]},
+    {"call": "inside", "give": ["cone", 2.4, 0.66, 60, 5.95, 1.03, 2.42, -4.99, -0.95, 0], "want": [false]},
+    {"call": "inside", "give": ["cone", 2.11, 0.41, 60, 6.44, 1.59, 2.79, 0.5, -1.99, 0], "want": [false]},
+    {"call": "inside", "give": ["cone", 2.18, 0.51, 140, 7.79, 2.07, -0.49, 3.13, 1.42, 0], "want": [false]},
+    {"call": "inside", "give": ["cone", 2.48, 0.14, 220, 5.82, 2.32, 2.81, 1.09, -1.49, 0], "want": [false]},
+    {"call": "inside", "give": ["cone", 4.57, 0.0, 60, 4.63, 2.25, 0.24, -1.75, 3.76, 0], "want": [false]},
+    {"call": "inside", "give": ["cone", 3.89, 0.29, 220, 6.04, 1.45, 0.87, 1.04, 2.43, 0], "want": [true]},
+    {"call": "inside", "give": ["cone", 3.53, 0.96, 140, 5.59, 1.67, 0.44, 2.4, -1.04, 0], "want": [true]},
+    {"call": "inside", "give": ["cone", 4.48, 0.87, 220, 3.76, 1.06, -1.34, -3.38, -2.13, 0], "want": [true]},
+    {"call": "inside", "give": ["cone", 3.46, 0.8, 60, 3.01, 1.81, -2.33, -1.64, -1.32, 0], "want": [true]},
+    {"call": "inside", "give": ["line", 4.04, 0, 220, 6.68, 2.07, 1.82, 2.13, 4.24, 0], "want": [false]},
+    {"call": "inside", "give": ["line", 4.83, 0, 60, 4.83, 2.07, -1.83, -1.76, -3.27, 0], "want": [true]},
+    {"call": "inside", "give": ["line", 4.56, 0, 60, 4.23, 2.29, -0.2, -4.94, 4.8, 0], "want": [false]},
+    {"call": "inside", "give": ["line", 4.85, 0, 60, 5.48, 2.33, 2.67, -4.28, 2.6, 0], "want": [true]},
+    {"call": "inside", "give": ["line", 3.89, 0, 60, 7.05, 2.4, 1.51, -3.05, -1.56, 0], "want": [false]},
+    {"call": "inside", "give": ["line", 1.57, 0, 60, 5.88, 1.13, -0.98, 3.48, 0.19, 0], "want": [false]},
+    {"call": "inside", "give": ["line", 1.2, 0, 90, 4.36, 1.9, -2.12, 4.67, 0.53, 0], "want": [false]},
+    {"call": "inside", "give": ["line", 2.73, 0, 60, 8.0, 1.96, 2.35, -3.52, 2.81, 0], "want": [true]},
+    {"call": "inside", "give": ["line", 3.19, 0, 90, 7.83, 0.85, -2.89, -4.87, -1.15, 0], "want": [true]},
+    {"call": "inside", "give": ["cross", 1.95, 0, 60, 3.04, 1.99, -0.49, 0.04, 1.11, 0], "want": [true]},
+    {"call": "inside", "give": ["cross", 4.17, 0, 90, 3.19, 1.29, -0.93, -4.79, -2.02, 0], "want": [false]},
+    {"call": "inside", "give": ["cross", 2.8, 0, 140, 5.84, 1.1, 0.5, 0.94, -1.09, 0], "want": [true]},
+    {"call": "inside", "give": ["cross", 2.51, 0, 60, 6.22, 0.7, -1.73, 1.19, -4.02, 0], "want": [false]},
+    {"call": "inside", "give": ["cross", 3.05, 0, 140, 7.15, 0.85, -0.89, -0.06, 0.66, 0], "want": [true]},
+    {"call": "inside", "give": ["cross", 1.83, 0, 60, 6.71, 0.81, 2.31, -1.26, -1.59, 0], "want": [true]},
+    {"call": "inside", "give": ["cross", 4.26, 0, 90, 6.71, 1.07, 1.98, 1.26, -1.11, 0], "want": [false]},
+    {"call": "inside", "give": ["cross", 3.52, 0, 140, 5.96, 2.18, 2.49, 3.36, 0.94, 0], "want": [false]},
+    {"call": "inside", "give": ["cross", 3.26, 0, 140, 5.81, 0.62, -2.74, 3.24, -0.06, 0], "want": [false]},
+    {"about": "a body's half width reaches in", "call": "inside", "give": ["cone", 4, 0, 90, 0, 0, 0, 2, 2.3, 0.4], "want": [true]},
+    {"call": "random", "give": [1], "want": [7.826e-06, 16807]},
+    {"call": "random", "give": [2026], "want": [0.015856224, 34050982]},
+    {"call": "random", "give": [0], "want": [7.826e-06, 16807]},
+    {"call": "marks", "give": [{"attack_of": "warden", "attack": 1}, {"x": 1, "y": 2}, {"x": 5, "y": 5}, 77], "want": [[{"x": 5, "y": 5, "turn": 0.643501109, "wait": 0, "inner": 0, "outer": 2.5, "follows": true}], 77]},
+    {"call": "marks", "give": [{"attack_of": "warden", "attack": 2}, {"x": 1, "y": 2}, {"x": 5, "y": 5}, 77], "want": [[{"x": 1, "y": 2, "turn": 0.643501109, "wait": 0, "inner": 0, "outer": 4, "follows": false}], 77]},
+    {"call": "marks", "give": [{"attack_of": "warden", "attack": 3}, {"x": 1, "y": 2}, {"x": 5, "y": 5}, 77], "want": [[{"x": 1, "y": 2, "turn": 0.643501109, "wait": 0, "inner": 0, "outer": 2.5, "follows": false}], 77]},
+    {"call": "marks", "give": [{"attack_of": "warden", "attack": 4}, {"x": 1, "y": 2}, {"x": 5, "y": 5}, 77], "want": [[{"x": 1, "y": 2, "turn": 0.643501109, "wait": 0, "inner": 1, "outer": 2.5, "follows": false}, {"x": 1, "y": 2, "turn": 0.643501109, "wait": 0.3, "inner": 2.5, "outer": 4, "follows": false}, {"x": 1, "y": 2, "turn": 0.643501109, "wait": 0.6, "inner": 4, "outer": 5.5, "follows": false}, {"x": 1, "y": 2, "turn": 0.643501109, "wait": 0.9, "inner": 5.5, "outer": 7, "follows": false}], 77]},
+    {"call": "marks", "give": [{"attack_of": "warden", "attack": 5}, {"x": 1, "y": 2}, {"x": 5, "y": 5}, 77], "want": [[{"x": 5, "y": 5, "turn": 0.643501109, "wait": 0, "inner": 0, "outer": 1.6, "follows": true}, {"x": 5.101895542, "y": 5.10635778, "turn": 0.643501109, "wait": 0.2, "inner": 0, "outer": 1.6, "follows": true}, {"x": 3.968907068, "y": 7.339829155, "turn": 0.643501109, "wait": 0.4, "inner": 0, "outer": 1.6, "follows": true}, {"x": 5.580364712, "y": 4.297177909, "turn": 0.643501109, "wait": 0.6, "inner": 0, "outer": 1.6, "follows": true}, {"x": 4.330569645, "y": 9.686100633, "turn": 0.643501109, "wait": 0.8, "inner": 0, "outer": 1.6, "follows": true}, {"x": 8.264472698, "y": 4.405984029, "turn": 0.643501109, "wait": 1, "inner": 0, "outer": 1.6, "follows": true}], 2085964656]},
+    {"call": "marks", "give": [{"attack_of": "warden", "attack": 6}, {"x": 1, "y": 2}, {"x": 5, "y": 5}, 77], "want": [[{"x": 5, "y": 5, "turn": 0.643501109, "wait": 0, "inner": 0, "outer": 2.5, "follows": true}], 77]},
+    {"call": "marks", "give": [{"attack_of": "archer", "attack": 1}, {"x": 1, "y": 2}, {"x": 5, "y": 5}, 77], "want": [[{"x": 1, "y": 2, "turn": 0.381701721, "wait": 0, "inner": 0, "outer": 0.3, "follows": false}, {"x": 1, "y": 2, "turn": 0.643501109, "wait": 0, "inner": 0, "outer": 0.3, "follows": false}, {"x": 1, "y": 2, "turn": 0.905300497, "wait": 0, "inner": 0, "outer": 0.3, "follows": false}], 77]},
+    {"about": "on top of each other it keeps the way it faces", "call": "marks", "give": [{"attack_of": "warden", "attack": 2}, {"x": 1, "y": 2, "turn": 1.5}, {"x": 1, "y": 2}, 1], "want": [[{"x": 1, "y": 2, "turn": 1.5, "wait": 0, "inner": 0, "outer": 4, "follows": false}], 1]},
+    {"call": "phase", "give": [{"fighter_of": "warden"}, 1, 1], "want": [1]},
+    {"call": "phase", "give": [{"fighter_of": "warden"}, 0.51, 1], "want": [1]},
+    {"call": "phase", "give": [{"fighter_of": "warden"}, 0.5, 1], "want": [2]},
+    {"call": "phase", "give": [{"fighter_of": "warden"}, 0.2, 1], "want": [2]},
+    {"call": "phase", "give": [{"fighter_of": "warden"}, 0.9, 2], "want": [2]},
+    {"call": "choose", "give": [{"fighter_of": "warden"}, 1, 1, {"none": true}, 100, 0, 0.1], "want": [1]},
+    {"call": "choose", "give": [{"fighter_of": "warden"}, 1, 1, {"none": true}, 100, 0, 0.9], "want": [4]},
+    {"call": "choose", "give": [{"fighter_of": "warden"}, 1, 8, {"none": true}, 100, 0, 0.5], "want": [3]},
+    {"call": "choose", "give": [{"fighter_of": "warden"}, 1, 1, [500, 500, 0, 500], 100, 0, 0.5], "want": {}},
+    {"call": "choose", "give": [{"fighter_of": "warden"}, 1, 30, {"none": true}, 100, 0, 0.5], "want": {}},
+    {"call": "choose", "give": [{"fighter_of": "warden"}, 1, 1, {"none": true}, 100, 1, 0.3], "want": [2]},
+    {"call": "choose", "give": [{"fighter_of": "warden"}, 1, 1, {"none": true}, 100, 1, 0.05], "want": [1]},
+    {"call": "stand", "give": [{"fighter_of": "warden"}, 1, 0.5, {"none": true}, 0], "want": [2]},
+    {"call": "stand", "give": [{"fighter_of": "warden"}, 1, 3, {"none": true}, 0], "want": [3]},
+    {"call": "stand", "give": [{"fighter_of": "warden"}, 1, 9, {"none": true}, 0], "want": [9]},
+    {"call": "stand", "give": [{"fighter_of": "warden"}, 1, 25, {"none": true}, 0], "want": [11.04]},
+    {"about": "a shooter backs off", "call": "stand", "give": [{"fighter_of": "archer"}, 1, 2, {"none": true}, 0], "want": [8]},
+    {"call": "drift", "give": [0, [0.3]], "want": [-1]},
+    {"call": "drift", "give": [0, [-0.3]], "want": [1]},
+    {"call": "drift", "give": [0, [2]], "want": [0]},
+    {"call": "drift", "give": [0, {"none": true}], "want": [0]},
+    {"call": "drift", "give": [3.1, [-3.1]], "want": [-1]},
+    {"call": "queue", "give": [{"id": 1, "side": 1, "mode": 2, "asked": 10, "began": 50}, [{"id": 1, "side": 1, "mode": 2, "asked": 10, "began": 50}, {"id": 2, "side": 1, "mode": 1, "asked": 20, "began": -1}, {"id": 3, "side": 1, "mode": 1, "asked": 20, "began": 30}, {"id": 4, "side": 2, "mode": 3, "asked": 5, "began": 60}, {"id": 5, "side": 0, "mode": 2, "asked": 0, "began": 90}]], "want": [0, 0, 60]},
+    {"call": "queue", "give": [{"id": 2, "side": 1, "mode": 1, "asked": 20, "began": -1}, [{"id": 1, "side": 1, "mode": 2, "asked": 10, "began": 50}, {"id": 2, "side": 1, "mode": 1, "asked": 20, "began": -1}, {"id": 3, "side": 1, "mode": 1, "asked": 20, "began": 30}, {"id": 4, "side": 2, "mode": 3, "asked": 5, "began": 60}, {"id": 5, "side": 0, "mode": 2, "asked": 0, "began": 90}]], "want": [1, 0, 60]},
+    {"call": "queue", "give": [{"id": 3, "side": 1, "mode": 1, "asked": 20, "began": 30}, [{"id": 1, "side": 1, "mode": 2, "asked": 10, "began": 50}, {"id": 2, "side": 1, "mode": 1, "asked": 20, "began": -1}, {"id": 3, "side": 1, "mode": 1, "asked": 20, "began": 30}, {"id": 4, "side": 2, "mode": 3, "asked": 5, "began": 60}, {"id": 5, "side": 0, "mode": 2, "asked": 0, "began": 90}]], "want": [1, 1, 60]},
+    {"call": "queue", "give": [{"id": 4, "side": 2, "mode": 3, "asked": 5, "began": 60}, [{"id": 1, "side": 1, "mode": 2, "asked": 10, "began": 50}, {"id": 2, "side": 1, "mode": 1, "asked": 20, "began": -1}, {"id": 3, "side": 1, "mode": 1, "asked": 20, "began": 30}, {"id": 4, "side": 2, "mode": 3, "asked": 5, "began": 60}, {"id": 5, "side": 0, "mode": 2, "asked": 0, "began": 90}]], "want": [0, 0, 50]},
+    {"call": "queue", "give": [{"id": 5, "side": 0, "mode": 2, "asked": 0, "began": 90}, [{"id": 1, "side": 1, "mode": 2, "asked": 10, "began": 50}, {"id": 2, "side": 1, "mode": 1, "asked": 20, "began": -1}, {"id": 3, "side": 1, "mode": 1, "asked": 20, "began": 30}, {"id": 4, "side": 2, "mode": 3, "asked": 5, "began": 60}, {"id": 5, "side": 0, "mode": 2, "asked": 0, "began": 90}]], "want": [0, 0, 60]},
+    {"call": "dodge", "give": [{"attack_of": "warden", "attack": 1}, {"player": {}}], "want": [0.9, 0.8]},
+    {"call": "describe", "give": [{"attack_of": "warden", "attack": 1}], "want": ["2.5 m circle on the player, 1.2 s warning, 18 damage"]},
+    {"call": "dodge", "give": [{"attack_of": "warden", "attack": 2}, {"player": {}}], "want": [0.9, 0.5]},
+    {"call": "describe", "give": [{"attack_of": "warden", "attack": 2}], "want": ["110 degree cone, 4 m ahead, 0.9 s warning, 14 damage"]},
+    {"call": "dodge", "give": [{"attack_of": "warden", "attack": 3}, {"player": {}}], "want": [0.7, 0.5]},
+    {"call": "describe", "give": [{"attack_of": "warden", "attack": 3}], "want": ["12 by 2 m line ahead, 1 s warning, 22 damage"]},
+    {"call": "dodge", "give": [{"attack_of": "warden", "attack": 4}, {"player": {}}], "want": [0.8, 0.45]},
+    {"call": "describe", "give": [{"attack_of": "warden", "attack": 4}], "want": ["ring from 1 to 2.5 m round the fighter, 4 of them, 0.8 s warning, 10 damage"]},
+    {"call": "dodge", "give": [{"attack_of": "warden", "attack": 6}, {"player": {}}], "want": [0.8, 0.498016]},
+    {"call": "describe", "give": [{"attack_of": "warden", "attack": 6}], "want": ["10 m cross on the player, 1.1 s warning, 15 damage"]},
+    {"call": "dodge", "give": [{"attack_of": "archer", "attack": 1}, {"player": {}}], "want": [0.633333333, 0.44]},
+    {"call": "describe", "give": [{"attack_of": "archer", "attack": 1}], "want": ["shot at 12 m a second ahead, 3 of them, 0.8 s warning, 8 damage"]},
+    {"call": "dodge", "give": [{"attack_of": "cruel", "attack": 1}, {"player": {}}], "want": [0, 0.9]},
+    {"call": "describe", "give": [{"attack_of": "cruel", "attack": 1}], "want": ["3 m circle on the player, 0.3 s warning, 120 damage"]},
+    {"call": "check", "give": [{"fighter_of": "warden"}, {"player": {}}], "want": [{}]},
+    {"call": "check", "give": [{"fighter_of": "husk"}, {"player": {}}], "want": [[{"level": "tip", "place": 1, "phase": 1, "set": {}, "attack": 0, "what": "Husk is slower than the player and reaches 2 m, so a player can walk away for ever.", "fix": "Give it one attack that lunges or reaches 8 m."}]]},
+    {"call": "check", "give": [{"fighter_of": "archer"}, {"player": {}}], "want": [{}]},
+    {"call": "check", "give": [{"fighter_of": "cruel"}, {"player": {}}], "want": [[{"level": "unfair", "place": 1, "phase": 0, "set": [{"key": "lock", "value": 0.9}, {"key": "warn", "value": 1.1}], "attack": 1, "what": "snap can't be dodged. It follows the player right up to the strike.", "fix": "Let it stop following 0.9 s before it strikes."}, {"level": "warn", "place": 2, "phase": 1, "set": {}, "attack": 0, "what": "Cruel never rests long enough to be hit back.", "fix": "Rest 0.8 s after its biggest attack."}]]},
+    {"call": "verdict", "give": [1], "want": ["Very easy"]},
+    {"call": "verdict", "give": [0.8], "want": ["Easy"]},
+    {"call": "verdict", "give": [0.5], "want": ["Fair"]},
+    {"call": "verdict", "give": [0.2], "want": ["Hard"]},
+    {"call": "verdict", "give": [0], "want": ["Very hard"]},
+    {"about": "a boss wakes, warns, strikes, is staggered, changes phase and goes home", "call": "think", "rate": 60, "give": [{"fighter_of": "warden"}, {"fight_of": "gate"}], "steps": [{"now": 0, "see": {"seen": false, "gap": 20, "share": 1, "away": 3, "busy": 0, "before": 0, "began": -1, "roll": 0.5}}, {"now": 10, "see": {"seen": true, "gap": 9, "share": 1, "away": 3, "busy": 0, "before": 0, "began": -1, "roll": 0.5}}, {"now": 11, "see": {"seen": true, "gap": 9, "share": 1, "away": 3, "busy": 0, "before": 0, "began": -1, "roll": 0.5}}, {"now": 13, "see": {"seen": true, "gap": 9, "share": 1, "away": 3, "busy": 0, "before": 0, "began": -1, "roll": 0.5}}, {"now": 70, "see": {"seen": true, "gap": 6, "share": 1, "away": 3, "busy": 0, "before": 0, "began": -1, "roll": 0.5}}, {"now": 71, "see": {"seen": true, "gap": 6, "share": 1, "away": 3, "busy": 0, "before": 0, "began": -1, "roll": 0.5}}, {"now": 80, "see": {"seen": true, "gap": 6, "share": 1, "away": 3, "busy": 0, "before": 0, "began": -1, "roll": 0.5}}, {"now": 90, "see": {"seen": true, "gap": 2, "share": 1, "away": 3, "busy": 0, "before": 0, "began": -1, "roll": 0.5}}, {"now": 160, "see": {"seen": true, "gap": 2, "share": 1, "away": 3, "busy": 0, "before": 0, "began": -1, "roll": 0.9}}, {"now": 170, "hurt": 70}, {"now": 200, "see": {"seen": true, "gap": 2, "share": 1, "away": 3, "busy": 0, "before": 0, "began": -1, "roll": 0.5}}, {"now": 300, "see": {"seen": true, "gap": 2, "share": 0.4, "away": 3, "busy": 0, "before": 0, "began": -1, "roll": 0.5}}, {"now": 310, "see": {"seen": true, "gap": 2, "share": 0.4, "away": 3, "busy": 0, "before": 0, "began": -1, "roll": 0.5}}, {"now": 395, "see": {"seen": true, "gap": 2, "share": 0.4, "away": 3, "busy": 0, "before": 0, "began": -1, "roll": 0.99}}, {"now": 470, "see": {"seen": true, "gap": 2, "share": 0.4, "away": 3, "busy": 0, "before": 0, "began": -1, "roll": 0.5}}, {"now": 560, "see": {"seen": true, "gap": 2, "share": 0.4, "away": 3, "busy": 0, "before": 0, "began": -1, "roll": 0.5}}, {"now": 600, "see": {"seen": false, "gap": 2, "share": 0.4, "away": 3, "busy": 0, "before": 0, "began": -1, "roll": 0.5}}, {"now": 601, "see": {"seen": false, "gap": 2, "share": 0.4, "away": 0.2, "busy": 0, "before": 0, "began": -1, "roll": 0.5}}], "want": [{"mode": 0, "gap": 2, "go": "still", "phase": 1}, {"event": "wake", "mode": 1, "gap": 4.7, "go": "target", "phase": 1}, {"event": "warn", "mode": 2, "gap": 2, "attack": 3, "go": "still", "phase": 1}, {"mode": 2, "gap": 2, "go": "still", "phase": 1}, {"mode": 2, "gap": 2, "go": "still", "phase": 1}, {"event": "strike", "mode": 3, "gap": 2, "attack": 3, "go": "still", "phase": 1}, {"event": "rest", "mode": 4, "gap": 2, "go": "still", "phase": 1}, {"mode": 4, "gap": 2, "go": "still", "phase": 1}, {"event": "warn", "mode": 2, "gap": 2, "attack": 4, "go": "still", "phase": 1}, {"broke": true, "mode": 5}, {"mode": 5, "gap": 2, "go": "still", "phase": 1}, {"event": "phase", "mode": 6, "gap": 2, "go": "still", "phase": 2}, {"mode": 6, "gap": 2, "go": "still", "phase": 2}, {"event": "warn", "mode": 2, "gap": 2, "attack": 5, "go": "still", "phase": 2}, {"event": "strike", "mode": 3, "gap": 2, "attack": 5, "go": "still", "phase": 2}, {"event": "rest", "mode": 4, "gap": 2, "go": "still", "phase": 2}, {"mode": 4, "gap": 2, "go": "still", "phase": 2}, {"mode": 4, "gap": 2, "go": "still", "phase": 2}]},
+    {"about": "a soldier waits its turn", "call": "think", "rate": 60, "give": [{"fighter_of": "husk"}, {"fight_of": "gate"}], "steps": [{"now": 0, "see": {"seen": true, "gap": 3, "share": 1, "away": 3, "busy": 0, "before": 0, "began": -1, "roll": 0.5}}, {"now": 1, "see": {"seen": true, "gap": 1.5, "share": 1, "away": 3, "busy": 1, "before": 0, "began": -1, "roll": 0.5}}, {"now": 2, "see": {"seen": true, "gap": 1.5, "share": 1, "away": 3, "busy": 0, "before": 1, "began": -1, "roll": 0.5}}, {"now": 3, "see": {"seen": true, "gap": 1.5, "share": 1, "away": 3, "busy": 0, "before": 0, "began": 0, "roll": 0.5}}, {"now": 40, "see": {"seen": true, "gap": 1.5, "share": 1, "away": 3, "busy": 0, "before": 0, "began": 0, "roll": 0.5}}], "want": [{"event": "wake", "mode": 1, "gap": 4.5, "go": "target", "phase": 1}, {"mode": 1, "gap": 4.5, "go": "round", "phase": 1}, {"mode": 1, "gap": 4.5, "go": "round", "phase": 1}, {"mode": 1, "gap": 1.8, "go": "target", "phase": 1}, {"event": "warn", "mode": 2, "gap": 1.8, "attack": 1, "go": "still", "phase": 1}]}
+  ]
+}

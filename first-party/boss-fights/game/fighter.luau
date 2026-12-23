@@ -1,0 +1,620 @@
+-- The fighter: one boss, soldier or helper of a fight. The rules decide what
+-- it does; this finds who it fights, tells the rules what it can see, and
+-- carries out what they answer.
+local Stage = require(game.ReplicatedStorage["cashel-boss_fights-stage"])
+local Rules = Stage.Rules
+local bf_fight = Stage.bf_fight
+
+local floor, sqrt, max, min, abs, pi = math.floor, math.sqrt, math.max, math.min, math.abs, math.pi
+local atan2, cos, sin = math.atan2, math.cos, math.sin
+
+local IDLE, READY, WARN, STRIKE = Rules.IDLE, Rules.READY, Rules.WARN, Rules.STRIKE
+local DOWN, ROAR, HOME = Rules.DOWN, Rules.ROAR, Rules.HOME
+
+-- How many times a second it thinks. It moves on every tick between.
+local THINKS = 8
+-- Seconds it remembers somebody it can no longer see.
+local REMEMBERS = 3
+-- Seconds before a strike that its body says so.
+local FLASH = 0.28
+local POINTS = "health.points"
+
+local function key(me)
+	return "bf." .. me
+end
+
+local function tell(me, what, data)
+	data.who = me
+	game.emit_with("encounter_" .. what, data, me)
+end
+
+---------------------------------------------------------------------------
+-- Its own record
+---------------------------------------------------------------------------
+
+-- Forgets the records of fighters that have left play, and adds this one.
+local function enrol(me)
+	local still = {}
+	for _, o in ipairs(game.kept("bf.all") or {}) do
+		if o ~= me then
+			if game.exists(o) then
+				still[#still + 1] = o
+			else
+				game.keep(key(o), nil)
+			end
+		end
+	end
+	still[#still + 1] = me
+	game.keep("bf.all", still)
+end
+
+-- What it starts a fight with. A copy brought in by an arena or by another
+-- fighter was told which sheet and fight it is; one placed in the scene goes
+-- by its settings.
+local function born(me, world, now)
+	local sheet = Stage.sheet(game.get(me, "bf.sheet"))
+	if not sheet.number then
+		sheet = Stage.sheet(game.setting(me, "sheet"))
+	end
+	local fight = Stage.fight(game.get(me, "bf.fight"))
+	if not fight.number then
+		fight = Stage.fight(game.setting(me, "fight"))
+	end
+	local x, y, height = Stage.place(me, world)
+	local s = Rules.fresh(sheet, now)
+	for i = 1, #sheet.attacks do
+		s.ready[i] = 0
+	end
+	s.home = { x, y, height }
+	s.seen, s.seed, s.locks = -1, 1 + (me * 7919 + 17) % 100000, 0
+	game.set(me, "bf.sheet", sheet.number or 0)
+	game.set(me, "bf.fight", fight.number or 0)
+	game.set(me, "bf.side", Rules.side(sheet.role))
+	game.set(me, "bf.stance", 1)
+	game.set(me, "bf.mode", IDLE)
+	game.set(me, "bf.phase", 1)
+	-- A 3D body faces where its model does; a flat one looks left.
+	local aim = pi
+	if world == Stage.GROUND then
+		local qx, qy, qz, qw = game.rotation(me)
+		aim = atan2(-(1 - 2 * (qx * qx + qy * qy)), -(2 * (qx * qz + qw * qy)))
+	end
+	game.set(me, "bf.aim", aim)
+	-- The book says how much health it has.
+	if Stage.has(me, "health") then
+		game.set(me, POINTS, sheet.health)
+	end
+	s.health = sheet.health
+	game.set(me, "bf.born", true)
+	enrol(me)
+	return s
+end
+
+---------------------------------------------------------------------------
+-- What it can tell of the world
+---------------------------------------------------------------------------
+
+-- What others of the group are doing: everybody after the same target.
+local function group(me, target)
+	local all = game.objects("bf")
+	local targets = game.get_many(all, "bf.target")
+	local modes = game.get_many(all, "bf.mode")
+	local sides = game.get_many(all, "bf.side")
+	local asked, began = game.get_many(all, "bf.turns")
+	local others = {}
+	for i, o in ipairs(all) do
+		if o ~= me and targets[i] == target and modes[i] ~= IDLE and modes[i] ~= HOME then
+			others[#others + 1] = { id = o, side = sides[i], mode = modes[i], asked = asked[i], began = began[i] }
+		end
+	end
+	return others
+end
+
+-- Who it fights now: the one it already has while that still holds, else
+-- the nearest it can see. An arena that has begun shows it everybody inside.
+local function find(me, s, sheet, fight, x, y, height, now, rate, world)
+	local arena = game.get(me, "bf.arena")
+	local fighting = false
+	if arena ~= 0 and game.exists(arena) and Stage.has(arena, "bf_fight") then
+		fighting = game.get(arena, bf_fight.on) == 1
+		if not fighting and s.mode == IDLE and s.seen < 0 then
+			-- It waits for its fight to begin.
+			return 0, false
+		end
+	end
+	local who = game.setting(me, "fights")
+	local reach = fighting and fight.leash + sheet.sight or sheet.sight * (s.mode == IDLE and 1 or 1.6)
+	local target = game.get(me, "bf.target")
+	if target ~= 0 and Stage.alive(target) then
+		local tx, ty = Stage.place(target, world)
+		if sqrt((tx - x) ^ 2 + (ty - y) ^ 2) <= reach then
+			if fighting or Stage.sees(me, target, world) then
+				s.seen = now
+			end
+			if now - s.seen <= REMEMBERS * rate then
+				return target, true
+			end
+		end
+	end
+	for i, o in ipairs(Stage.foes(me, who, x, y, height, reach, world)) do
+		if fighting or Stage.sees(me, o, world) then
+			s.seen = now
+			return o, true
+		elseif i >= 4 then
+			break
+		end
+	end
+	return 0, false
+end
+
+---------------------------------------------------------------------------
+-- What it does
+---------------------------------------------------------------------------
+
+-- Lights its body up in the colour of its attack, or puts it back.
+local function glow(me, world, strength, attack)
+	if world ~= Stage.GROUND then
+		return
+	end
+	local cue = game.setting(me, "cue")
+	if cue ~= "auto" and cue ~= "glow" then
+		return
+	end
+	if not strength then
+		pcall(game.set_glow, me)
+		return
+	end
+	local r, g, b = Stage.colour(attack.colour)
+	pcall(game.set_glow, me, strength, r or 1, g or 0.3, b or 0.12)
+end
+
+-- Puts the marks of an attack on the ground.
+local function warn(me, s, sheet, attack, number, x, y, height, target, now, rate, world)
+	local aim = game.get(me, "bf.aim")
+	local tx, ty, theight = x + cos(aim) * attack.far * 0.5, y + sin(aim) * attack.far * 0.5, height
+	if target ~= 0 then
+		tx, ty, theight = Stage.place(target, world)
+	end
+	if world == Stage.SIDE then
+		-- On a side-on stage it strikes along the floor.
+		ty = y
+	end
+	local list, seed = Rules.marks(attack, { x = x, y = y, turn = aim }, { x = tx, y = ty }, s.seed)
+	s.seed = seed
+	local hue = Stage.hue(Stage.colour(attack.colour))
+	local phase = sheet.phases[s.phase]
+	local lasts = max(1, Rules.ticks(attack.strike, rate))
+	local side = Stage.WHOM[game.setting(me, "fights")] or 0
+	local kind = game.setting(me, "mark")
+	if kind == "" then
+		kind = Stage.MARK
+	end
+	local under = Stage.body(me, world)
+	local target_under = target ~= 0 and Stage.body(target, world) or under
+	local reaches = attack.shape == "cone" or attack.shape == "line" or attack.shape == "shot"
+	local far_line = attack.shape == "line" and attack.at == "target"
+	for _, mark in ipairs(list) do
+		local wait = floor(mark.wait * rate + 0.5)
+		local strike = s.till + wait
+		local follow, ox, oy = 0, 0, 0
+		if mark.follows then
+			follow, ox, oy = 1, mark.ox, mark.oy
+		elseif attack.at == "ahead" or (reaches and attack.at ~= "self" and not far_line) then
+			-- It keeps in front of its fighter as that turns.
+			follow, ox, oy = 2, sqrt((mark.x - x) ^ 2 + (mark.y - y) ^ 2), Stage.turned(mark.turn - aim)
+		end
+		Stage.mark(kind, {
+			form = Stage.FORM[attack.shape],
+			outer = mark.outer, inner = mark.inner, angle = attack.angle,
+			length = attack.length, width = attack.shape == "shot" and attack.radius * 2 or attack.width,
+			tall = attack.tall,
+			x = mark.x, y = mark.y, turn = mark.turn,
+			height = (mark.follows or far_line) and theight - target_under or height - under,
+			show = now + wait, strike = strike, lock = strike - Rules.ticks(attack.lock, rate), over = strike + lasts,
+			by = me, aims = target, side = side, began = now, attack = number,
+			follow = follow, ox = ox, oy = oy,
+			damage = floor(attack.damage * phase.damage + 0.5), push = attack.push, speed = attack.speed, hue = hue,
+		}, world)
+	end
+	-- It may turn until the last mark stops following.
+	s.locks = max(0, s.till + floor((attack.count - 1) * attack.every * rate + 0.5) - Rules.ticks(attack.lock, rate))
+end
+
+-- Calls helpers in: copies of a fighter's own object, round the caller.
+local function call_in(me, who, count, x, y, height, world)
+	local sheet = Stage.sheet(who)
+	if sheet.object == "" then
+		game.log("Boss Fights: " .. sheet.name .. " has no object to copy, so nobody came.")
+		return
+	end
+	local arena, fight = game.get(me, "bf.arena"), game.get(me, "bf.fight")
+	local ground = height - Stage.body(me, world)
+	local base = game.get(me, "bf.aim")
+	for i = 1, count do
+		local turn = base + pi / 2 + (i - 0.5 - count / 2) * min(1.1, 2 * pi / count)
+		local px, py = x + cos(turn) * 3.2, y + sin(turn) * 3.2
+		if world == Stage.SIDE then
+			px, py = x + (i % 2 == 0 and 1 or -1) * (2 + floor((i - 1) / 2) * 1.4), y
+		elseif not Stage.clear(me, x, y, ground, turn, 3.2, world) then
+			px, py = x + cos(turn) * 1.2, y + sin(turn) * 1.2
+		end
+		local floor_ = Stage.floor(px, py, ground, world, { me })
+		Stage.bring(sheet.object, px, py, floor_, sheet, fight, arena, world)
+	end
+end
+
+-- Carries out what just happened to it.
+local function happened(me, s, sheet, out, x, y, height, target, gap, now, rate, world)
+	local event = out.event
+	local phase = sheet.phases[s.phase]
+	if event == "wake" then
+		Stage.act(me, "", "taunt", target, world)
+		pcall(game.look_at, me, target ~= 0 and target or nil, 600)
+		tell(me, "wake", { target = target })
+	elseif event == "warn" then
+		local attack = sheet.attacks[out.attack]
+		warn(me, s, sheet, attack, out.attack, x, y, height, target, now, rate, world)
+		glow(me, world, 0.35, attack)
+		Stage.sound(attack.sound)
+		Stage.act(me, attack.play, "brace", target, world)
+		tell(me, "warn", { target = target, attack = attack.id, seconds = attack.warn, damage = attack.damage })
+	elseif event == "strike" then
+		local attack = sheet.attacks[out.attack]
+		glow(me, world, nil)
+		Stage.sound(attack.sound_strike)
+		if attack.play_strike ~= "" then
+			Stage.act(me, attack.play_strike, nil, target, world)
+		end
+		-- A charge runs its whole line; any other lunge stops in front of who
+		-- it is after.
+		local far = attack.lunge
+		if attack.shape ~= "line" and target ~= 0 then
+			far = min(far, max(0, gap - 0.9))
+		end
+		game.set(me, "bf.goal", far / max(attack.strike, 0.15), 0)
+		tell(me, "strike", { target = target, attack = attack.id })
+	elseif event == "phase" then
+		glow(me, world, nil)
+		if phase.play ~= "" or phase.roar > 0 then
+			Stage.act(me, phase.play, "taunt", target, world)
+		end
+		Stage.sound(phase.sound)
+		if phase.roar > 0 then
+			Stage.shake(x, y, height, 25, 0.35, min(1, phase.roar), world)
+		end
+		if out.call then
+			call_in(me, out.call, out.count, x, y, height, world)
+		end
+		tell(me, "phase", { phase = s.phase, name = phase.name })
+	elseif event == "calm" then
+		pcall(game.look_at, me, nil)
+		tell(me, "calm", {})
+	end
+end
+
+-- Breaks its stance: it drops what it was doing and stands open.
+local function broken(me, s, sheet, world)
+	game.set(me, "bf.attack", 0, s.last)
+	glow(me, world, nil)
+	Stage.act(me, "", "stagger", 0, world)
+	tell(me, "stagger", { seconds = (s.till - s.from) / game.tick_rate() })
+end
+
+-- Where to walk until the next thought, and how fast: less than nothing to
+-- step round facing its target, more to walk facing its way.
+local function walk(me, s, sheet, out, x, y, height, target, tx, ty, gap, others, now, rate, world)
+	if (s.mode ~= READY and s.mode ~= HOME) or game.setting(me, "moves") == "stands" then
+		return x, y, 0
+	end
+	local pace, gx, gy, faces = sheet.speed * sheet.phases[s.phase].speed, x, y, false
+	if out.go == "home" then
+		gx, gy = s.home[1], s.home[2]
+	elseif target == 0 or gap < 0.01 then
+		return x, y, 0
+	elseif out.go == "target" then
+		if gap > out.gap + 0.25 then
+			gx, gy = tx + (x - tx) / gap * out.gap, ty + (y - ty) / gap * out.gap
+		elseif gap < out.gap - 0.6 then
+			gx, gy = tx + (x - tx) / gap * out.gap, ty + (y - ty) / gap * out.gap
+			pace, faces = pace * 0.7, true
+		else
+			return x, y, 0
+		end
+	elseif out.go == "round" then
+		-- It keeps its distance and drifts to where the group is thin.
+		if world == Stage.SIDE then
+			gx, gy = tx + (x < tx and -1 or 1) * out.gap, y
+			if abs(gx - x) < 0.35 then
+				return x, y, 0
+			end
+		else
+			local mine = atan2(y - ty, x - tx)
+			local angles = {}
+			for _, other in ipairs(others) do
+				local ox, oy = Stage.place(other.id, world)
+				angles[#angles + 1] = atan2(oy - ty, ox - tx)
+			end
+			local drift = Rules.drift(mine, angles)
+			if drift == 0 and floor((now + me * 37) / (rate * 2.5)) % 3 == 0 then
+				-- With room to spare it still paces now and then.
+				drift = me % 2 == 0 and 1 or -1
+			end
+			local angle = mine + drift * min(0.6, 1.6 / max(1, out.gap))
+			gx, gy = tx + cos(angle) * out.gap, ty + sin(angle) * out.gap
+		end
+		local off = sqrt((gx - x) ^ 2 + (gy - y) ^ 2)
+		if off < 0.35 then
+			return x, y, 0
+		end
+		faces = off <= 3
+		pace = faces and pace * 0.55 or pace
+	else
+		return x, y, 0
+	end
+	if world ~= Stage.SIDE then
+		-- It keeps out of the others' way.
+		for _, other in ipairs(others) do
+			local ox, oy = Stage.place(other.id, world)
+			local dx, dy = x - ox, y - oy
+			local d2 = dx * dx + dy * dy
+			if d2 < 2.6 and d2 > 0.0001 then
+				local d = sqrt(d2)
+				gx, gy = gx + dx / d * (1.65 - d), gy + dy / d * (1.65 - d)
+			end
+		end
+	end
+	local wx, wy = Stage.way(me, x, y, height, gx, gy, world)
+	if not wx then
+		return x, y, 0
+	end
+	return wx, wy, faces and -pace or pace
+end
+
+-- One thought.
+local function think(me, now, rate, world)
+	local s = game.get(me, "bf.born") and game.kept(key(me)) or born(me, world, now)
+	local sheet = Stage.sheet(game.get(me, "bf.sheet"))
+	local fight = Stage.fight(game.get(me, "bf.fight"))
+	local x, y, height = Stage.place(me, world)
+	local points, share = Stage.points(me), 1
+	if points and points <= 0 then
+		-- Out of health but still standing in the game: it lies where it fell.
+		if s.mode ~= IDLE then
+			glow(me, world, nil)
+			s.mode, s.attack = IDLE, 0
+			game.set(me, "bf.mode", IDLE)
+			game.set(me, "bf.target", 0)
+			game.set(me, "bf.attack", 0, 0)
+			game.set(me, "bf.pace", 0)
+			game.keep(key(me), s)
+		end
+		return
+	elseif points then
+		share = min(1, points / sheet.health)
+		if points < s.health then
+			if Rules.hurt(sheet, s, now, rate, s.health - points) then
+				broken(me, s, sheet, world)
+			end
+			if s.mode == IDLE then
+				-- A hit from out of sight wakes it.
+				s.seen = now
+			end
+		end
+		s.health = points
+	end
+
+	local target, seen = find(me, s, sheet, fight, x, y, height, now, rate, world)
+	local gap, tx, ty = 0, x, y
+	if target ~= 0 then
+		tx, ty = Stage.place(target, world)
+		gap = world == Stage.SIDE and abs(tx - x) or sqrt((tx - x) ^ 2 + (ty - y) ^ 2)
+	end
+	local others = target ~= 0 and group(me, target) or {}
+	local me_too = { id = me, side = Rules.side(sheet.role), mode = s.mode, asked = s.asked, began = s.began }
+	local busy, before, began = Rules.queue(me_too, others)
+	local was = s.mode
+	local out = Rules.think(sheet, fight, s, now, rate, {
+		seen = seen, gap = gap, share = share,
+		away = sqrt((x - s.home[1]) ^ 2 + (world == Stage.SIDE and 0 or (y - s.home[2]) ^ 2)),
+		busy = busy, before = before, began = began, roll = game.random(),
+	})
+	for i = 1, #sheet.attacks do
+		s.ready[i] = s.ready[i] or 0
+	end
+	happened(me, s, sheet, out, x, y, height, target, gap, now, rate, world)
+	if was == HOME and s.mode == IDLE then
+		-- Home again, it is as fresh as when the fight began.
+		s.seen = -1
+		if points then
+			game.set(me, POINTS, sheet.health)
+			s.health = sheet.health
+		end
+	end
+
+	local gx, gy, pace = walk(me, s, sheet, out, x, y, height, target, tx, ty, gap, others, now, rate, world)
+	if Stage.walks(me, world) then
+		if pace > 0 then
+			game.walk_toward(me, gx, gy, pace)
+		elseif game.get(me, "bf.pace") > 0 then
+			-- It stops where it is.
+			game.walk_toward(me, x, y)
+		end
+	end
+	if s.mode ~= STRIKE then
+		game.set(me, "bf.goal", gx, gy)
+	end
+	game.set(me, "bf.pace", pace)
+	game.set(me, "bf.target", s.mode == IDLE and 0 or target)
+	game.set(me, "bf.mode", s.mode)
+	game.set(me, "bf.phase", s.phase)
+	game.set(me, "bf.when", s.from, s.till)
+	game.set(me, "bf.attack", s.attack, s.last)
+	game.set(me, "bf.turns", s.asked, s.began)
+	game.set(me, "bf.locks", s.mode == WARN and s.locks or 0)
+	if sheet.stance > 0 then
+		game.set(me, "bf.stance", s.mode == DOWN and 0 or Rules.stance(sheet, s, now, rate) / sheet.stance)
+	end
+	game.keep(key(me), s)
+end
+
+---------------------------------------------------------------------------
+-- Every tick
+---------------------------------------------------------------------------
+
+function on_tick(self, dt)
+	local now, rate = game.tick(), game.tick_rate()
+	local world = Stage.world()
+	local mode = game.get(self, "bf.mode")
+	local from, till = game.get(self, "bf.when")
+	-- It thinks on its own ticks, so a crowd's thinking is spread out, and
+	-- exactly as what it is doing ends, so a strike lands on its tick.
+	local timed = mode ~= IDLE and mode ~= READY and mode ~= HOME
+	local due = (now + self) % max(1, floor(rate / THINKS)) == 0
+	if timed then
+		-- While it warns it still counts its hits, which can stop it.
+		due = now >= till or due
+	end
+	if due or not game.get(self, "bf.born") then
+		think(self, now, rate, world)
+		mode = game.get(self, "bf.mode")
+		from, till = game.get(self, "bf.when")
+	end
+	if mode == IDLE then
+		return
+	end
+	local sheet = Stage.sheet(game.get(self, "bf.sheet"))
+	local x, y, height = Stage.place(self, world)
+	local target, pace = game.get(self, "bf.target"), game.get(self, "bf.pace")
+	local attack = sheet.attacks[(game.get(self, "bf.attack"))]
+	local walks = Stage.walks(self, world)
+	local gx, gy = game.get(self, "bf.goal")
+
+	if mode == WARN and attack and now == max(from + 1, till - Rules.ticks(FLASH, rate)) then
+		glow(self, world, 2.6, attack)
+	end
+
+	-- Turning: to its target, until what it warns of is locked.
+	local tx, ty
+	if (mode == READY or mode == ROAR or (mode == WARN and now < game.get(self, "bf.locks")))
+		and target ~= 0 and game.exists(target)
+	then
+		tx, ty = Stage.place(target, world)
+	elseif mode == HOME and pace > 0 then
+		tx, ty = gx, gy
+	end
+	if tx and (tx - x) ^ 2 + (ty - y) ^ 2 > 0.01 then
+		local aim = game.get(self, "bf.aim")
+		local new = Stage.turn(aim, atan2(ty - y, tx - x), sheet.turn * pi / 180 * dt)
+		if new ~= aim then
+			game.set(self, "bf.aim", new)
+		end
+		-- A character that walks turns itself.
+		if not (walks and pace > 0) then
+			Stage.face(self, new, world)
+		end
+	end
+
+	if mode == STRIKE and gx > 0 and game.setting(self, "moves") ~= "stands" then
+		-- A lunge carries it along its aim while the strike lasts.
+		local ticks = max(1, Rules.ticks(max(attack and attack.strike or 0, 0.15), rate))
+		local aim = game.get(self, "bf.aim")
+		if world == Stage.SIDE then
+			aim = cos(aim) < 0 and pi or 0
+		end
+		if now - from < ticks and Stage.clear(self, x, y, height - Stage.body(self, world), aim, gx * dt + 0.9, world) then
+			Stage.push_along(self, cos(aim) * gx, sin(aim) * gx, world)
+		else
+			Stage.push_along(self, 0, 0, world)
+		end
+	elseif pace ~= 0 and not (walks and pace > 0) then
+		Stage.go(self, x, y, gx, gy, abs(pace), dt, world)
+	elseif not walks then
+		Stage.push_along(self, 0, 0, world)
+	end
+end
+
+function on_event(self, name, source)
+	if name == "eliminated" then
+		if game.get(self, "bf.born") and game.get(self, "bf.mode") ~= IDLE then
+			tell(self, "end", { won = true, sheet = game.get(self, "bf.sheet") })
+		end
+	elseif name == "boss_fighter_break" or name == "boss_fighter_wake" then
+		-- Another script asks: a parry that opens it up, or an alarm.
+		local s = game.kept(key(self))
+		if not s or not game.get(self, "bf.born") then
+			return
+		end
+		local now, rate = game.tick(), game.tick_rate()
+		if name == "boss_fighter_wake" then
+			s.seen = now
+		elseif s.mode ~= IDLE and s.mode ~= DOWN then
+			local sheet = Stage.sheet(game.get(self, "bf.sheet"))
+			local data = game.event_data()
+			local seconds = type(data) == "table" and tonumber(data.seconds) or sheet.stagger
+			s.mode, s.from, s.till = DOWN, now, now + max(1, Rules.ticks(max(0, min(20, seconds)), rate))
+			s.stance, s.hurt, s.attack, s.asked = sheet.stance, s.till, 0, s.till
+			broken(self, s, sheet, Stage.world())
+			game.set(self, "bf.mode", DOWN)
+			game.set(self, "bf.when", s.from, s.till)
+			game.set(self, "bf.stance", 0)
+			game.set(self, "bf.pace", 0)
+			game.set(self, "bf.locks", 0)
+		end
+		game.keep(key(self), s)
+	end
+end
+
+---------------------------------------------------------------------------
+-- Signs over its head
+---------------------------------------------------------------------------
+
+function on_show(objects, dt)
+	local world = game.kept("bf.world")
+	if world == nil then
+		return
+	end
+	local now, rate = game.tick(), game.tick_rate()
+	local room = 24
+	for _, o in ipairs(objects) do
+		local mode = game.get(o, "bf.mode")
+		if (mode == WARN or mode == DOWN) and room > 0 then
+			local cue = game.setting(o, "cue")
+			local x, y, height = Stage.place(o, world)
+			local _, above = Stage.body(o, world)
+			local big = max(0.7, min(2.2, above))
+			local from, till = game.get(o, "bf.when")
+			local function draw(shape, across, up, deep, w, h, r, g, b)
+				if world == Stage.GROUND then
+					game.show_piece(shape, x + across, height + above + up, y + deep, 0, 0, 0, 1, w, h, w, r, g, b)
+				else
+					game.show_piece(shape, x + across, y + above + up, 0, 0, 0, 0, 1, w, h, 1, r, g, b)
+				end
+			end
+			if mode == DOWN and cue ~= "none" then
+				-- Dizzy: three lights go round its head.
+				for i = 0, 2 do
+					local a = now / rate * 4 + i * 2 * pi / 3
+					local d = 0.16 * big
+					draw("sphere", cos(a) * 0.38 * big, 0.22 * big + (world == Stage.GROUND and 0 or sin(a) * 0.1 * big),
+						sin(a) * 0.38 * big, d, d, 1, 0.86, 0.3)
+				end
+				room = room - 1
+			elseif mode == WARN and (cue == "sign" or (cue == "auto" and world ~= Stage.GROUND)) then
+				local attack = Stage.sheet(game.get(o, "bf.sheet")).attacks[(game.get(o, "bf.attack"))]
+				local r, g, b = Stage.colour(attack and attack.colour)
+				r, g, b = r or 1, g or 0.29, b or 0.18
+				-- It drops in, and turns white as the strike comes.
+				local pop = min(1, (now - from) / (0.12 * rate))
+				local hot = till - now <= FLASH * rate
+				if hot then
+					r, g, b = 1, 1, 1
+				end
+				local up = (0.3 + 0.25 * (1 - pop) ^ 2) * big
+				local w = 0.13 * big * (hot and 1.25 or 1)
+				draw("box", 0, up + 0.36 * big, 0, w, 0.4 * big, r, g, b)
+				draw("box", 0, up, 0, w, w, r, g, b)
+				room = room - 1
+			end
+		end
+	end
+end

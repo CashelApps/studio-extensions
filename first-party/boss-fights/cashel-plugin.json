@@ -1,0 +1,63 @@
+{
+  "id": "cashel.boss-fights",
+  "name": "Boss Fights",
+  "version": "1.0.0",
+  "maker": "Cashel",
+  "licence": "Proprietary",
+  "description": "Boss fights and smart enemies for any 2D or 3D game: phases, attacks warned on the ground, enemies that take turns, arenas with gates and waves, traps and a boss bar, each designed in a window with a live preview, a fairness check and practice fights.",
+  "needs": { "studio_tools": 4, "sockets": 12, "script_api": 203 },
+  "game_parts": [
+    {
+      "kind": "behaviour",
+      "id": "fighter",
+      "declaration": "game/fighter.json",
+      "code": "game/fighter.luau",
+      "about": "A boss, soldier or helper: finds who to fight, takes its turn, warns, strikes and changes phase as its sheet says."
+    },
+    {
+      "kind": "behaviour",
+      "id": "mark",
+      "declaration": "game/mark.json",
+      "code": "game/mark.luau",
+      "about": "A warning on the ground that hurts whoever still stands in it as it strikes. On its own it is a trap that repeats."
+    },
+    {
+      "kind": "behaviour",
+      "id": "arena",
+      "declaration": "game/arena.json",
+      "code": "game/arena.luau",
+      "about": "The space a fight is fought in: shuts its gates, brings the waves, starts over if the players fall and opens once it is won."
+    },
+    {
+      "kind": "behaviour",
+      "id": "boss_bar",
+      "declaration": "game/boss_bar.json",
+      "code": "game/boss_bar.luau",
+      "about": "Keeps the health, stance, phase and wave of the fight each player is in, for the HUD to draw."
+    },
+    {
+      "kind": "module",
+      "id": "rules",
+      "code": "game/rules.luau",
+      "about": "The rules of a fight, with no engine in them: phases, turns, choosing attacks, shapes, fairness and practice fights."
+    },
+    {
+      "kind": "module",
+      "id": "stage",
+      "code": "game/stage.luau",
+      "about": "The thin layer between the rules and this engine: seeing, walking, turning, hitting and laying marks."
+    },
+    {
+      "kind": "module",
+      "id": "encounter",
+      "code": "game/encounter.luau",
+      "about": "What other scripts and plugins ask of a fight: start it, stagger a fighter, warn of anything, bring somebody in."
+    },
+    {
+      "kind": "shader",
+      "id": "warning",
+      "file": "game/warning.glsl",
+      "about": "The glowing shape a warning draws on the ground of a 3D game."
+    }
+  ]
+}
