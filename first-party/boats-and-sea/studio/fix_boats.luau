@@ -19,8 +19,9 @@ local function sailor(w, boat, scene)
 	w:object(id, "Sailor", { scene = scene })
 	w:set(id, {
 		body = "kinematic", collider = "capsule", collider_size = { 0.6, 1.8, 0.6 }, shape = "capsule", scale = { 0.6, 1.8, 0.6 },
-		colour = "#f0b429", position = { x, y + boat.d.depth / 2 + 1.1, z + boat.d.length * 0.2 },
+		colour = "#f0b429",
 	})
+	harbour.stand(w, boat.d, boat.where.position, harbour.heading(boat.where.rotation), { { id = id, scale = { 0.6, 1.8, 0.6 } } })
 	table.insert(w.edits, { edit = "set_setting", target = { on = "object", object = id, key = "player" }, value = { int = 1 } })
 	table.insert(w.edits, { edit = "attach_behaviour", object = id, behaviour = "walk", kind = "character.move" })
 	table.insert(w.edits, { edit = "attach_behaviour", object = id, behaviour = "boats_crew", kind = kit.CREW })
@@ -83,7 +84,10 @@ function run(input)
 			local x, z = boat.where.position[1], boat.where.position[3]
 			local berth = place.berth(seen.waters, x, z, place.needs(boat.d), place.boats(boat.id), checks.skip(boat.id))
 			if berth then
-				w:set(boat.id, { position = { berth.x, berth.water.level + yard.height(boat.d), berth.z }, rotation = { 0, -berth.heading, 0 } })
+				local was, at = boat.where, { berth.x, berth.water.level + yard.height(boat.d), berth.z }
+				local aboard = harbour.aboard(boat.d, was.position, harbour.heading(was.rotation))
+				w:set(boat.id, { position = at, rotation = { 0, -berth.heading, 0 } })
+				harbour.stand(w, boat.d, at, berth.heading, aboard)
 				table.insert(did, `moved {boat.name} {math.floor(berth.away + 0.5)} m to open water`)
 			else
 				table.insert(couldnt, `no open water within a mile is deep enough for {boat.name}`)

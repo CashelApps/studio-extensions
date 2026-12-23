@@ -15,9 +15,12 @@ local HULL_LOOK, SAIL_LOOK = "boats-hull", "boats-sail"
 
 -- What the engine's own boat keeps while it floats, for the behaviour to
 -- fill its holds by.
+local KILOS = { kind = "number", min = 0, max = 100000000, step = 0.01 }
 local CAR_FIELDS = {
-	flooded = "Water aboard, kilograms",
-	depth = "How deep its keel is, metres",
+	flooded = { "Water aboard, kilograms", KILOS, { number = 0 } },
+	depth = { "How deep its keel is, metres", KILOS, { number = 0 } },
+	engine = { "Engine running", { kind = "bool" }, { bool = true } },
+	starts = { "Engine free to start", { kind = "bool" }, { bool = true } },
 }
 
 local function round(x, places)
@@ -272,9 +275,9 @@ end
 function yard.car(w, written)
 	local component = if written then declaration(written) else { label = "Boat afloat", fields = {} }
 	local short = written == nil
-	for field, label in CAR_FIELDS do
-		if not component.fields[field] then
-			component.fields[field] = { label = label, kind = { kind = "number", min = 0, max = 100000000, step = 0.01 }, default = { number = 0 } }
+	for name, field in CAR_FIELDS do
+		if not component.fields[name] then
+			component.fields[name] = { label = field[1], kind = field[2], default = field[3] }
 			short = true
 		end
 	end

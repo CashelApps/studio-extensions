@@ -6,6 +6,7 @@
     "boats_race": {
       "label": "Its race",
       "fields": {
+        "waits": {"label": "The race waits for a player to take a helm", "kind": {"kind": "bool"}, "default": {"bool": false}},
         "racing": {"label": "Its boat is in a race", "kind": {"kind": "bool"}, "default": {"bool": false}},
         "place": {"label": "Place, 1 for the lead", "kind": {"kind": "int", "min": 0, "max": 4096}, "default": {"int": 0}},
         "boats": {"label": "Boats racing", "kind": {"kind": "int", "min": 0, "max": 4096}, "default": {"int": 0}},

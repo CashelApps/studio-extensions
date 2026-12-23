@@ -4,6 +4,8 @@
 
 local kit = require("./shared")
 local place = require("./place")
+local Hulls = require("game/hulls")
+local Plan = require("game/plan")
 
 local harbour = {}
 
@@ -137,6 +139,61 @@ function harbour.crew(w, racing)
 		end
 	end
 	return given
+end
+
+-- Which way a boat points, in degrees from north, from her turn as the game
+-- writes it.
+function harbour.heading(rotation)
+	local turn = rotation[2]
+	if math.abs(rotation[1]) > 90 then
+		turn = 180 - turn
+	end
+	return (-turn) % 360
+end
+
+-- The players standing on a boat of design `d` that lies at `at`.
+function harbour.aboard(d, at, heading)
+	local out = {}
+	local turn = math.rad(heading)
+	for _, player in harbour.players() do
+		if player.parent.kind == "scene" then
+			local dx, dz = player.position[1] - at[1], player.position[3] - at[3]
+			local across, along = dx * math.cos(turn) + dz * math.sin(turn), -dx * math.sin(turn) + dz * math.cos(turn)
+			local up = player.position[2] - at[2]
+			if math.abs(across) < d.beam / 2 + 0.6 and math.abs(along) < d.length / 2 + 0.6 and up > -d.depth and up < d.depth + 6 then
+				table.insert(out, player)
+			end
+		end
+	end
+	return out
+end
+
+-- Stands those players (`{ id, scale }`) on her deck by her open seats, now
+-- that she lies at `at`.
+function harbour.stand(w, d, at, heading, players)
+	if #players == 0 then
+		return
+	end
+	local spots = {}
+	for _, seat in Plan.of(d, Hulls).seats do
+		if not seat.inside then
+			table.insert(spots, seat)
+		end
+	end
+	if #spots == 0 then
+		spots = { { x = 0, y = d.depth / 2, z = d.length * 0.36 } }
+	end
+	local turn = math.rad(heading)
+	for i, player in players do
+		local spot = spots[(i - 1) % #spots + 1]
+		w:set(player.id, {
+			position = {
+				at[1] + spot.x * math.cos(turn) - spot.z * math.sin(turn),
+				at[2] + spot.y + math.max(math.abs(player.scale[2]), 1.8) / 2 - 0.6,
+				at[3] + spot.x * math.sin(turn) + spot.z * math.cos(turn),
+			},
+		})
+	end
 end
 
 -- The game itself -------------------------------------------------------------

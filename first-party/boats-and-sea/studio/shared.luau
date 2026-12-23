@@ -311,14 +311,19 @@ function kit.behaviour(object, kind)
 	return nil, nil
 end
 
--- Whether the game took the plugin's game parts.
-function kit.has_parts()
+-- Whether the game has a file at `path`.
+function kit.exists(path)
 	for _, f in studio.list_game_files({}).files or {} do
-		if f.path == "behaviours/" .. kit.BOAT .. ".json" then
+		if f.path == path then
 			return true
 		end
 	end
 	return false
+end
+
+-- Whether the game took the plugin's game parts.
+function kit.has_parts()
+	return kit.exists("behaviours/" .. kit.BOAT .. ".json")
 end
 
 -- "3d" or "2d": the game's space.

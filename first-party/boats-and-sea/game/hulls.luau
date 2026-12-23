@@ -260,7 +260,7 @@ function Hulls.read(text: string): (Design?, string?)
 			local whole = string.gsub(string.lower(line), "[%s%-]+", "_")
 			local found = if KINDS[whole] then whole else ALSO[whole]
 			if not found then
-				return nil, `"{line}" isn't a kind of boat here. The kinds are {table.concat(Hulls.KIND_NAMES, ", ")}.`
+				return nil, `"{line}" isn't a kind of boat here. Write a kind and then what to change, such as sloop, length 9, paint #f4f1e8. The kinds are {table.concat(Hulls.KIND_NAMES, ", ")}.`
 			elseif kind_name then
 				return nil, "A design starts from one kind of boat."
 			end

@@ -12,6 +12,7 @@ local EVERY = 6
 
 local function standing(self)
 	local race = Aboard.first("boats_course")
+	put(self, "boats_race.waits", race ~= nil and Aboard.get(race, "boats_course.waiting") == true)
 	if not race or not Aboard.has(self, "boats_crew") then
 		return nil
 	end

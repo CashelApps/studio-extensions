@@ -72,12 +72,24 @@ function Course.lay(name: string, x: number, z: number, size: number, from: numb
 	}
 end
 
+-- Which way the boats point as they wait: at the first mark, or, where a
+-- boat with sails can't point so near the wind (it blows from `from`, and
+-- she sails no closer to it than `closest` degrees), off it on starboard
+-- tack, so she draws away as soon as the race is on.
+function Course.points(laid: Laid, from: number, closest: number): number
+	local off = (from - laid.heading + 180) % 360 - 180
+	if closest >= 90 or math.abs(off) > closest + 4 then
+		return laid.heading
+	end
+	return (from - closest - 8) % 360
+end
+
 -- Where the `i`th of `count` boats waits behind the line, `long` metres of
 -- boat and `beam` across: rows of up to four, the middle ones first.
 function Course.grid(laid: Laid, i: number, count: number, long: number, beam: number): Place
 	local a = math.rad(laid.heading)
 	local ahead_x, ahead_z = math.sin(a), -math.cos(a)
-	local wide = math.max(beam * 2.4, beam + 5)
+	local wide = math.max(beam * 2.4, beam + 5, long)
 	local row = (i - 1) // 4
 	local in_row = math.min(count - row * 4, 4)
 	local across = ((i - 1) % 4 - (in_row - 1) / 2) * wide

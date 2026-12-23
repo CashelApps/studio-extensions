@@ -234,9 +234,9 @@ function on_tick(self, dt)
 		throttle, rudder = -0.8, -rudder
 	elseif not sailing or power == "both" then
 		throttle = pace * (if math.abs(off) > 70 then 0.55 else 1) * game.setting(self, "throttle", KIND)
-	elseif way < 0.8 and math.abs(Sea.turn(from - heading)) < rig.upwind * 0.8 and power ~= "sails" then
+	elseif power ~= "sails" and Sails.caught(k.rig, Aboard.get(self, "boats_ship.angle") or 180, way, k.length, true) then
 		-- Caught head to wind: a touch of the engine brings her round.
-		throttle = 0.5
+		throttle = 0.6
 	end
 	if sails then
 		Aboard.set(self, "boats_ship.order", if sailing then math.max(pace, 0.3) else 0)

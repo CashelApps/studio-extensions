@@ -6,7 +6,11 @@
   "licence": "Proprietary",
   "description": "Boats that sail, motor, flood and sink on any water in a 3D game, and a Dockyard to design them in.",
   "category": "plugin",
-  "needs": { "studio_tools": 5, "sockets": 12, "script_api": 237 },
+  "needs": {
+    "studio_tools": 5,
+    "sockets": 12,
+    "script_api": 237
+  },
   "docs": "docs",
   "skill": "skills/boats-and-sea",
   "reaches": {
@@ -14,39 +18,241 @@
     "changes_game": "Builds and tunes boats."
   },
   "game_parts": [
-    { "kind": "module", "id": "sea", "about": "Wind, seas and storms.", "code": "game/sea.luau" },
-    { "kind": "module", "id": "sails", "about": "What a sail pulls.", "code": "game/sails.luau" },
-    { "kind": "module", "id": "hulls", "about": "The kinds of boat.", "code": "game/hulls.luau" },
-    { "kind": "module", "id": "damage", "about": "Holes and holds.", "code": "game/damage.luau" },
-    { "kind": "module", "id": "shapes", "about": "What boats look like.", "code": "game/shapes.luau" },
-    { "kind": "module", "id": "plan", "about": "Where a boat's parts and weights go.", "code": "game/plan.luau" },
-    { "kind": "module", "id": "course", "about": "Races: laying a course and who is ahead.", "code": "game/course.luau" },
-    { "kind": "module", "id": "aboard", "about": "What a boat's behaviours share.", "code": "game/aboard.luau" },
-    { "kind": "module", "id": "dress", "about": "Draws a boat in the game.", "code": "game/dress.luau" },
-    { "kind": "shader", "id": "sail", "about": "Sailcloth in the wind.", "file": "game/shaders/sail.glsl" },
-    { "kind": "behaviour", "id": "boat", "about": "Sails the boat it is on.", "declaration": "game/boat.json", "code": "game/boat.luau" },
-    { "kind": "behaviour", "id": "hull", "about": "Holes, flooding and sinking.", "declaration": "game/hull.json", "code": "game/hull.luau" },
-    { "kind": "behaviour", "id": "crew", "about": "Who is aboard, mending and bailing.", "declaration": "game/crew.json", "code": "game/crew.luau" },
-    { "kind": "behaviour", "id": "weather", "about": "Plays a weather plan.", "declaration": "game/weather.json", "code": "game/weather.luau" },
-    { "kind": "behaviour", "id": "skipper", "about": "The game sails a boat itself.", "declaration": "game/skipper.json", "code": "game/skipper.luau" },
-    { "kind": "behaviour", "id": "race", "about": "Starts and follows a race.", "declaration": "game/race.json", "code": "game/race.luau" },
-    { "kind": "behaviour", "id": "racer", "about": "How a player's race is going.", "declaration": "game/racer.json", "code": "game/racer.luau" },
-    { "kind": "behaviour", "id": "buoy", "about": "Rides the waves.", "declaration": "game/buoy.json", "code": "game/buoy.luau" },
-    { "kind": "world_maker", "id": "fleet", "about": "Draws the game's boats as it starts.", "file": "game/fleet.luau" }
+    {
+      "kind": "module",
+      "id": "sea",
+      "about": "Wind, seas and storms.",
+      "code": "game/sea.luau"
+    },
+    {
+      "kind": "module",
+      "id": "sails",
+      "about": "What a sail pulls.",
+      "code": "game/sails.luau"
+    },
+    {
+      "kind": "module",
+      "id": "hulls",
+      "about": "The kinds of boat.",
+      "code": "game/hulls.luau"
+    },
+    {
+      "kind": "module",
+      "id": "damage",
+      "about": "Holes and holds.",
+      "code": "game/damage.luau"
+    },
+    {
+      "kind": "module",
+      "id": "shapes",
+      "about": "What boats look like.",
+      "code": "game/shapes.luau"
+    },
+    {
+      "kind": "module",
+      "id": "plan",
+      "about": "Where a boat's parts and weights go.",
+      "code": "game/plan.luau"
+    },
+    {
+      "kind": "module",
+      "id": "course",
+      "about": "Races: laying a course and who is ahead.",
+      "code": "game/course.luau"
+    },
+    {
+      "kind": "module",
+      "id": "aboard",
+      "about": "What a boat's behaviours share.",
+      "code": "game/aboard.luau"
+    },
+    {
+      "kind": "module",
+      "id": "dress",
+      "about": "Draws a boat in the game.",
+      "code": "game/dress.luau"
+    },
+    {
+      "kind": "shader",
+      "id": "sail",
+      "about": "Sailcloth in the wind.",
+      "file": "game/shaders/sail.glsl"
+    },
+    {
+      "kind": "behaviour",
+      "id": "boat",
+      "about": "Sails the boat it is on.",
+      "declaration": "game/boat.json",
+      "code": "game/boat.luau"
+    },
+    {
+      "kind": "behaviour",
+      "id": "hull",
+      "about": "Holes, flooding and sinking.",
+      "declaration": "game/hull.json",
+      "code": "game/hull.luau"
+    },
+    {
+      "kind": "behaviour",
+      "id": "crew",
+      "about": "Who is aboard, mending and bailing.",
+      "declaration": "game/crew.json",
+      "code": "game/crew.luau"
+    },
+    {
+      "kind": "behaviour",
+      "id": "weather",
+      "about": "Plays a weather plan.",
+      "declaration": "game/weather.json",
+      "code": "game/weather.luau"
+    },
+    {
+      "kind": "behaviour",
+      "id": "skipper",
+      "about": "The game sails a boat itself.",
+      "declaration": "game/skipper.json",
+      "code": "game/skipper.luau"
+    },
+    {
+      "kind": "behaviour",
+      "id": "race",
+      "about": "Starts and follows a race.",
+      "declaration": "game/race.json",
+      "code": "game/race.luau"
+    },
+    {
+      "kind": "behaviour",
+      "id": "racer",
+      "about": "How a player's race is going.",
+      "declaration": "game/racer.json",
+      "code": "game/racer.luau"
+    },
+    {
+      "kind": "behaviour",
+      "id": "buoy",
+      "about": "Rides the waves.",
+      "declaration": "game/buoy.json",
+      "code": "game/buoy.luau"
+    },
+    {
+      "kind": "world_maker",
+      "id": "fleet",
+      "about": "Draws the game's boats as it starts.",
+      "file": "game/fleet.luau"
+    }
   ],
   "studio_parts": [
-    { "kind": "tool", "id": "build_boat", "code": "studio/build_boat.luau", "input": "studio/any.json", "description": "Builds a boat.", "faces": [] },
-    { "kind": "tool", "id": "load_design", "code": "studio/load_design.luau", "input": "studio/any.json", "description": "Opens a design.", "faces": [] },
-    { "kind": "tool", "id": "save_design", "code": "studio/save_design.luau", "input": "studio/any.json", "description": "Saves a design.", "faces": [] },
-    { "kind": "tool", "id": "read_design", "code": "studio/read_design.luau", "input": "studio/any.json", "description": "Reads a design.", "faces": [] },
-    { "kind": "tool", "id": "read_saved", "code": "studio/read_saved.luau", "input": "studio/any.json", "description": "Reads saved designs.", "faces": [] },
-    { "kind": "tool", "id": "read_weather", "code": "studio/read_weather.luau", "input": "studio/any.json", "description": "Reads weather.", "faces": [] },
-    { "kind": "tool", "id": "pick_weather", "code": "studio/pick_weather.luau", "input": "studio/any.json", "description": "Picks weather.", "faces": [] },
-    { "kind": "tool", "id": "set_weather", "code": "studio/set_weather.luau", "input": "studio/any.json", "description": "Sets weather.", "faces": [] },
-    { "kind": "tool", "id": "read_fleet", "code": "studio/read_fleet.luau", "input": "studio/any.json", "description": "Reads the fleet.", "faces": [] },
-    { "kind": "tool", "id": "set_skipper", "code": "studio/set_skipper.luau", "input": "studio/any.json", "description": "Sets a skipper.", "faces": [] },
-    { "kind": "tool", "id": "lay_course", "code": "studio/lay_course.luau", "input": "studio/any.json", "description": "Lays a race.", "faces": [] },
-    { "kind": "tool", "id": "fix_boats", "code": "studio/fix_boats.luau", "input": "studio/any.json", "description": "Fixes boats.", "faces": [] },
-    { "kind": "tool", "id": "add_sea", "code": "studio/add_sea.luau", "input": "studio/any.json", "description": "Adds a sea.", "faces": [] }
+    {
+      "kind": "tool",
+      "id": "build_boat",
+      "code": "studio/build_boat.luau",
+      "input": "studio/any.json",
+      "description": "Builds a boat.",
+      "faces": []
+    },
+    {
+      "kind": "tool",
+      "id": "load_design",
+      "code": "studio/load_design.luau",
+      "input": "studio/any.json",
+      "description": "Opens a design.",
+      "faces": []
+    },
+    {
+      "kind": "tool",
+      "id": "save_design",
+      "code": "studio/save_design.luau",
+      "input": "studio/any.json",
+      "description": "Saves a design.",
+      "faces": []
+    },
+    {
+      "kind": "tool",
+      "id": "read_design",
+      "code": "studio/read_design.luau",
+      "input": "studio/any.json",
+      "description": "Reads a design.",
+      "faces": []
+    },
+    {
+      "kind": "tool",
+      "id": "read_saved",
+      "code": "studio/read_saved.luau",
+      "input": "studio/any.json",
+      "description": "Reads saved designs.",
+      "faces": []
+    },
+    {
+      "kind": "tool",
+      "id": "read_weather",
+      "code": "studio/read_weather.luau",
+      "input": "studio/any.json",
+      "description": "Reads weather.",
+      "faces": []
+    },
+    {
+      "kind": "tool",
+      "id": "pick_weather",
+      "code": "studio/pick_weather.luau",
+      "input": "studio/any.json",
+      "description": "Picks weather.",
+      "faces": []
+    },
+    {
+      "kind": "tool",
+      "id": "set_weather",
+      "code": "studio/set_weather.luau",
+      "input": "studio/any.json",
+      "description": "Sets weather.",
+      "faces": []
+    },
+    {
+      "kind": "tool",
+      "id": "read_fleet",
+      "code": "studio/read_fleet.luau",
+      "input": "studio/any.json",
+      "description": "Reads the fleet.",
+      "faces": []
+    },
+    {
+      "kind": "tool",
+      "id": "set_skipper",
+      "code": "studio/set_skipper.luau",
+      "input": "studio/any.json",
+      "description": "Sets a skipper.",
+      "faces": []
+    },
+    {
+      "kind": "tool",
+      "id": "lay_course",
+      "code": "studio/lay_course.luau",
+      "input": "studio/any.json",
+      "description": "Lays a race.",
+      "faces": []
+    },
+    {
+      "kind": "tool",
+      "id": "fix_boats",
+      "code": "studio/fix_boats.luau",
+      "input": "studio/any.json",
+      "description": "Fixes boats.",
+      "faces": []
+    },
+    {
+      "kind": "tool",
+      "id": "add_sea",
+      "code": "studio/add_sea.luau",
+      "input": "studio/any.json",
+      "description": "Adds a sea.",
+      "faces": []
+    },
+    {
+      "kind": "tool",
+      "id": "add_gauges",
+      "code": "studio/add_gauges.luau",
+      "input": "studio/any.json",
+      "description": "Adds the gauges.",
+      "faces": []
+    }
   ]
 }

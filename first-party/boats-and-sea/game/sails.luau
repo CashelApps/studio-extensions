@@ -120,6 +120,15 @@ function Sails.best_sheet(rig_name: string, angle: number): number
 	return best
 end
 
+-- Whether a boat `length` metres long is caught head to wind: too near the
+-- wind's eye for her sails to draw, `angle` degrees off her bow as felt
+-- aboard, and too slow to carry her way round. One with an engine then
+-- helps herself with it, more while her helm is `turning` her out of it.
+function Sails.caught(rig_name: string, angle: number, speed: number, length: number, turning: boolean): boolean
+	local rig = RIGS[rig_name] or RIGS.none
+	return math.abs(angle) < rig.upwind * 0.5 and speed < (if turning then 0.17 else 0.08) * math.sqrt(9.81 * length)
+end
+
 -- What a pull puts on the mast, newtons: its push sideways, or before the
 -- wind a share of its drive, which buries the bow long before it lays the
 -- boat over.

@@ -7,6 +7,7 @@
     "sailing": {"label": "Who trims the sails", "description": "auto: the crew trims and reefs, and forward and back at the helm set more sail or less. hands: the helm also hauls the sheets in and out with the two sheet actions, nobody reefs for them, and a boat pushed too hard can go over. none: the sails are only for looks.", "kind": {"kind": "choice", "options": ["auto", "hands", "none"]}, "default": {"text": "auto"}},
     "sheet_in": {"label": "Haul in action", "description": "With hands: the input action that hauls the sails in.", "kind": {"kind": "text", "max_chars": 64}, "default": {"text": "sheet_in"}},
     "sheet_out": {"label": "Ease out action", "description": "With hands: the input action that lets the sails out.", "kind": {"kind": "text", "max_chars": 64}, "default": {"text": "sheet_out"}},
+    "engine_helps": {"label": "Engine helps the sails", "description": "Off, a boat with sails sails: at a player's helm her engine runs only in a calm, astern, or to bring her bow round when she is caught head to wind. On, it runs whenever the helm presses ahead.", "kind": {"kind": "bool"}, "default": {"bool": false}},
     "moors": {"label": "Drops anchor when left", "description": "With nobody at the helm it lowers its sails and holds where it was left, instead of drifting off.", "kind": {"kind": "bool"}, "default": {"bool": true}}
   },
   "state": {

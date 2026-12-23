@@ -100,6 +100,36 @@ local function sail(self, k, rider, left, dt, wx, wz, vx, vy, vz, heading, heel,
 	return push * k.lever - out, drive * k.lever
 end
 
+-- Whether her engine rests while a player sails her: a boat with sails makes
+-- her way by them, and her engine is for a calm, for going astern, and to
+-- bring her bow round when she is caught head to wind.
+local function rests(self, k, rider, speed)
+	if not rider or k.rig == "none" or game.get(self, "boats_ship.order") <= 0.01 or game.setting(self, "sailing", KIND) == "none" or game.setting(self, "engine_helps", KIND) then
+		return false
+	end
+	local across = game.stick(rider)
+	across += Aboard.press(rider, "right") - Aboard.press(rider, "left")
+	local caught = Sails.caught(k.rig, game.get(self, "boats_ship.angle"), speed, k.length, math.abs(across) > 0.3)
+	return game.get(self, "boats_ship.wind") > 1.5 and not caught
+end
+
+-- Rests her engine or lets it run, by the game's own `car` state.
+local function engine(self, resting)
+	local starts = Aboard.get(self, "car.starts")
+	if starts == nil then
+		return
+	end
+	if starts == resting then
+		Aboard.set(self, "car.starts", not resting)
+	end
+	local running = Aboard.get(self, "car.engine")
+	if resting and running == true then
+		Aboard.set(self, "car.engine", false)
+	elseif resting and running ~= "off" and type(running) == "string" then
+		Aboard.set(self, "car.engine", "off")
+	end
+end
+
 -- The water her hull drags round with it slows her rolling and pitching,
 -- and a hull up on top of the water rides on its own speed, which holds it
 -- level, off the back of a wave too: the turning forces of both, newton
@@ -264,6 +294,7 @@ function on_tick(self, dt)
 	local boom, fill, set = game.get(self, "boats_ship.boom"), game.get(self, "boats_ship.fill"), game.get(self, "boats_ship.set")
 	local wind_x, wind_z = Aboard.wind(px, pz)
 	local list, trim = sail(self, k, rider, left, dt, wind_x, wind_z, vx, vy, vz, heading, heel, k.mass + aboard)
+	engine(self, rests(self, k, rider, speed))
 	moor(self, k, left, dt, px, pz, vx, vy, vz)
 	local ahead_x, ahead_z = math.sin(math.rad(heading)), -math.cos(math.rad(heading))
 	local held_list, held_trim = steady(self, k, speed, heel, k.mass + aboard, bow_y, ahead_x, ahead_z)

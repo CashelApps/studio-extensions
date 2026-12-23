@@ -9,6 +9,7 @@ local harbour = require("./harbour")
 local Dock = require("./dock")
 local Course = require("game/course")
 local Hulls = require("game/hulls")
+local Sails = require("game/sails")
 local Sea = require("game/sea")
 
 local LINE = "boat-race"
@@ -168,7 +169,7 @@ function run(input)
 	local wide = if rd.length > d.length then rd else d
 	local needs = place.needs(d)
 	needs.draws = math.max(needs.draws, place.needs(rd).draws)
-	local gate = math.max(wide.beam * 4, 9)
+	local gate = math.max(wide.beam * 2, math.min(count + 1, 4) * math.max(wide.beam * 2.4, wide.beam + 5, wide.length) / 2 + 2)
 	local start = place.start()
 	local skip = { yours.id }
 	for _, part in { "deck", "top", "port", "starboard", "keel" } do
@@ -210,19 +211,22 @@ function run(input)
 	-- Yours turns to face the first mark where she lies; the rivals wait
 	-- beside and behind her.
 	local racing = { yours.id }
-	if place.fits(water, at.x, at.z, laid.heading, needs, {}, skip) then
-		w:set(yours.id, { rotation = { 0, -laid.heading, 0 } })
+	local bow = Course.points(laid, from, if d.sail > 0 then Sails.RIGS[d.rig].upwind else 180)
+	if place.fits(water, at.x, at.z, bow, needs, {}, skip) then
+		w:set(yours.id, { rotation = { 0, -bow, 0 } })
+		harbour.stand(w, d, here.position, bow, harbour.aboard(d, here.position, harbour.heading(here.rotation)))
 	end
 	yard.materials(w, kit.main().materials or {})
 	yard.car(w, (kit.main().state or {}).car)
 	local short = 0
+	bow = Course.points(laid, from, if rd.sail > 0 then Sails.RIGS[rd.rig].upwind else 180)
 	for i = 1, count do
 		local spot = Course.grid(laid, i + 1, count + 1, wide.length, wide.beam)
-		if place.fits(water, spot.x, spot.z, laid.heading, place.needs(rd), {}, skip) then
+		if place.fits(water, spot.x, spot.z, bow, place.needs(rd), {}, skip) then
 			local id = `{LINE}-rival{i}`
 			local dressed = Hulls.read(Hulls.write(rd))
 			dressed.paint, dressed.cloth = PAINTS[(i - 1) % #PAINTS + 1][1], PAINTS[(i - 1) % #PAINTS + 1][2]
-			yard.build(w, dressed, id, RIVALS[i], { scene = scene }, { spot.x, water.level, spot.z }, laid.heading, {}, { toughness = kit.tough(rd) })
+			yard.build(w, dressed, id, RIVALS[i], { scene = scene }, { spot.x, water.level, spot.z }, bow, {}, { toughness = kit.tough(rd) })
 			table.insert(w.edits, { edit = "attach_behaviour", object = id, behaviour = "boats_skipper", kind = kit.SKIPPER })
 			w:give(id, "boats_skipper", { mode = "round", marks = marks, reach = math.max(reach * 0.7, 12), throttle = 0.95 - i * 0.05 })
 			table.insert(w.edits, { edit = "set_setting", target = { on = "behaviour", object = id, behaviour = "boats_skipper", key = "laps" }, value = { int = laps } })

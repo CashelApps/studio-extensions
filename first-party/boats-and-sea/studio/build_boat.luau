@@ -46,7 +46,6 @@ local function asked(args)
 end
 
 local function refit(w, d, boat, args)
-	local turned = args.pointer and args.pointer.moved
 	local settings = {}
 	for _, key in { "sailing", "moors" } do
 		if args[key] ~= nil then
@@ -54,9 +53,14 @@ local function refit(w, d, boat, args)
 		end
 	end
 	yard.refit(w, d, boat.id, boat.name, boat.behaviour, yard.parts_of(boat.id), settings)
-	local at = kit.query({ 'vehicle = "boat"' }, {}, boat.name)
+	-- A hull nobody has toughened takes the knocks its new kind takes.
+	local old = Hulls.read(boat.settings.design or "sloop") or d
+	local hull, has = kit.behaviour(boat.object, kit.HULL)
+	if hull and has.toughness == kit.tough(old) then
+		w:give(boat.id, hull, { toughness = kit.tough(d) })
+	end
 	local where = nil
-	for _, object in at do
+	for _, object in kit.query({ 'vehicle = "boat"' }, {}, boat.name) do
 		if object.id == boat.id then
 			where = object
 		end
@@ -64,17 +68,15 @@ local function refit(w, d, boat, args)
 	if not where then
 		return "where she lay"
 	end
-	local x, z, facing = where.position[1], where.position[3], nil
-	if turned and #turned > 0 then
-		x, z, facing = asked(args)
-	end
+	local x, z, facing = asked(args)
+	x, z = x or where.position[1], z or where.position[3]
 	local water = place.water(kit.waters(), x, z)
 	if where.parent.kind == "scene" and water then
-		local settings = { position = { x, water.level + yard.height(d), z } }
-		if facing then
-			settings.rotation = { 0, -facing, 0 }
-		end
-		w:set(boat.id, settings)
+		local heading = harbour.heading(where.rotation)
+		local aboard = harbour.aboard(old, where.position, heading)
+		local at = { x, water.level + yard.height(d), z }
+		w:set(boat.id, if facing then { position = at, rotation = { 0, -facing, 0 } } else { position = at })
+		harbour.stand(w, d, at, facing or heading, aboard)
 	end
 	return if facing then "where you put her" else "where she lay"
 end
