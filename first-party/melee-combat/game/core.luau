@@ -415,6 +415,58 @@ function Core.read(text)
 	return set, problems
 end
 
+-- The same set read a move at a time, as each is asked for: what a game
+-- uses, since a fighter needs its first moves and the one it is on, not all
+-- of a long text sixty times a second. It says nothing about mistakes and
+-- leaves them out, as `Core.read` does.
+local function unsaid() end
+function Core.open(text)
+	local quoted = {}
+	text = string.gsub(text, "[\1\r]", " ")
+	if string.find(text, '"', 1, true) then
+		text = string.gsub(text, '"([^"\n]*)"', function(words)
+			quoted[#quoted + 1] = string.sub(words, 1, 32)
+			return "\1" .. #quoted
+		end)
+	end
+	local bodies, count, first = {}, 0, nil
+	for _, entry in ipairs(string.split(string.gsub(text, "\n", ";"), ";")) do
+		local name, body = string.match(entry, "^%s*([^:]-)%s*:(.*)$")
+		if name then
+			name = string.lower(name)
+			if name == "start" then
+				first = body
+			elseif bodies[name] == nil and count < MOST_MOVES and is_name(name) then
+				bodies[name] = body
+				count += 1
+			end
+		end
+	end
+	local function links(body, owner)
+		local out = {}
+		for _, link in ipairs(read_links(body, owner, unsaid)) do
+			if bodies[link.to] then
+				out[#out + 1] = link
+			end
+		end
+		return out
+	end
+	local moves = setmetatable({}, {
+		__index = function(moves, name)
+			local body = bodies[name]
+			if body == nil then
+				return nil
+			end
+			local what, after = string.match(body, "^([^>]*)>(.*)$")
+			local move = read_move(name, what or body, quoted, unsaid)
+			move.links = if after then links(after, name) else {}
+			rawset(moves, name, move)
+			return move
+		end,
+	})
+	return { start = links(first or "", "start"), moves = moves }
+end
+
 local function plain(value)
 	local text = string.format("%.3f", value)
 	text = string.gsub(text, "0+$", "")
@@ -673,13 +725,12 @@ end
 -- its style's.
 function Core.set_for(style, text)
 	if type(text) == "string" and string.find(text, "%S") then
-		local set, problems = Core.read(text)
+		local set = Core.open(text)
 		if #set.start > 0 then
-			return set, problems
+			return set
 		end
 	end
-	local built = Core.STYLES[style] or Core.STYLES.fists
-	return built.set, built.problems
+	return (Core.STYLES[style] or Core.STYLES.fists).set
 end
 
 -- THE FIGHT ------------------------------------------------------------
@@ -695,13 +746,16 @@ local RULES = {
 	balance = 0, -- what it can take before a hit staggers it; 0: every hit does
 	guards = 0.8, -- the share of a blocked blow its guard stops
 	parry = 0.18, -- seconds at the start of a block that parry
-	dodge = "roll", -- "step", "roll", "dash" or "none"
+	dodges = "roll", -- "step", "roll", "dash" or "none"
+	dodge_cost = 14,
 	dodge_distance = 3,
 	dodge_safe = 0.28, -- seconds of a dodge nothing can hit it
 	tough = 1, -- the share of a stun and a push it takes
 	hit_stop = 1, -- how much of a move's hit stop it has
 	buffer = 0.25, -- seconds a press is remembered for
+	snap = 1.2, -- metres further than its step it goes to reach a target
 }
+Core.RULES = RULES
 function Core.rules(over)
 	local rules = {}
 	for key, value in pairs(RULES) do
@@ -714,6 +768,7 @@ function Core.rules(over)
 end
 
 local GUARD_ARC = math.rad(210)
+Core.GUARD_ARC = GUARD_ARC
 local BROKEN, STAGGERED, GROUNDED = 1.2, 0.9, 1.1
 local STAMINA_WAIT, BALANCE_WAIT, COMBO_WAIT, TAKEN_WAIT = 0.6, 2.5, 1.5, 0.9
 local PARRY_WAIT = 0.4
@@ -956,6 +1011,14 @@ function Core.step(me, input, set, rules, now)
 	advance(me, input, set, rules, now, news)
 
 	local doing = me.doing
+	if doing == "ready" and me.move ~= "" and now > me.chain then
+		-- Nothing can follow its last move any more.
+		me.move, me.struck = "", ""
+		me.button, me.landed, me.strikes, me.charge = 0, 0, 0, 0
+	end
+	if me.open ~= 0 and now > me.open_until then
+		me.open = 0
+	end
 	if rules.stamina > 0 and me.stamina < rules.stamina and now - me.spent_at >= STAMINA_WAIT * rules.rate then
 		if doing == "ready" or doing == "guard" then
 			local share = if doing == "guard" then 0.35 else 1
@@ -975,13 +1038,13 @@ function Core.step(me, input, set, rules, now)
 		me.want = 0
 	end
 	if asked and me.want == CODES.dodge then
-		if (free or after or early or doing == "guard") and not shut and DODGES[rules.dodge] and able(me, rules) then
+		if (free or after or early or doing == "guard") and not shut and DODGES[rules.dodges] and able(me, rules) then
 			me.want, me.chain, me.charge = 0, 0, 0
 			me.move = ""
 			me.open = 0
-			enter(me, "dodge", now, ticks(rules, DODGES[rules.dodge]))
+			enter(me, "dodge", now, ticks(rules, DODGES[rules.dodges]))
 			me.angle = input.dodge_way or me.angle
-			spend(me, rules, rules.dodge_cost or 14, now)
+			spend(me, rules, rules.dodge_cost, now)
 			news[#news + 1] = { what = "dodge" }
 		end
 	elseif asked and me.want <= 3 then
@@ -1040,8 +1103,10 @@ end
 
 -- How fast it goes along `me.angle` now, in metres a second for a person's
 -- size: a move's step, a dodge, or being thrown back. Nil when nothing
--- moves it, so it walks as it likes.
-function Core.speed(me, set, rules, now)
+-- moves it, so it walks as it likes. `gap` is how far short of its target
+-- the blow would fall, when it has one: it steps just far enough to land,
+-- up to `snap` further than the move's own step, and never past it.
+function Core.speed(me, set, rules, now, gap)
 	if now < me.freeze then
 		return 0
 	end
@@ -1064,6 +1129,9 @@ function Core.speed(me, set, rules, now)
 		local at = if doing == "wind_up" then now - me.began - from else (wind - from) + now - me.began
 		if at < 0 or at >= long then
 			return 0
+		end
+		if gap and move.step >= 0 then
+			return min(move.step + rules.snap, max(0, gap) * long / (long - at)) * rate / long
 		end
 		return move.step * rate / long
 	elseif doing == "dodge" then
@@ -1117,7 +1185,8 @@ end
 -- What a blow does to a fighter, whose own move set is `set`. `hit` holds
 -- the `move`, its `charge`, the `points` it is worth, `from` (the angle
 -- between the way this fighter faces and the way to whoever hit it, 0 to
--- pi) and `way` (the angle it would be thrown along). Changes `him`, and
+-- pi), `way` (the angle it would be thrown along) and `knock` (how much of
+-- the move's push and lift it has, 1 unless said). Changes `him`, and
 -- answers:
 --   how     "hit", "blocked", "parried", "dodged", "broken" or "missed"
 --   points  what is left to take from its health
@@ -1147,7 +1216,8 @@ function Core.take(him, set, rules, hit, now)
 		end
 	end
 
-	local points, push = hit.points, move.push
+	local knock = hit.knock or 1
+	local points, push, lift = hit.points, move.push * knock, move.lift * knock
 	local how = "hit"
 	if doing == "guard" and hit.from <= GUARD_ARC / 2 and not move.unblockable then
 		if now < him.ends then
@@ -1207,13 +1277,13 @@ function Core.take(him, set, rules, hit, now)
 	if move.down and rules.tough > 0 then
 		enter(him, "down", now, ticks(rules, GROUNDED))
 	elseif stun > 0.02 then
-		if move.lift > 0 then
-			stun = max(stun, move.lift * 0.09)
+		if lift > 0 then
+			stun = max(stun, lift * 0.09)
 		end
 		enter(him, "hurt", now, ticks(rules, stun))
 	end
 	hold(freeze)
-	return { how = how, points = points, push = push * rules.tough, lift = move.lift * rules.tough, heavy = true }
+	return { how = how, points = points, push = push * rules.tough, lift = lift * rules.tough, heavy = true }
 end
 
 -- What landing a blow does to whoever threw it.
@@ -1264,10 +1334,11 @@ local STEPS = {
 	parry = "Waits up to this many seconds for a blow and parries it.",
 	wait = "Does nothing for this many seconds.",
 	near = "Waits until its target is this close, in metres.",
+	come = "Walks up to its target until it is this close, in metres.",
 }
-local STEP_ORDER = { "light", "heavy", "special", "dodge", "guard", "parry", "wait", "near" }
+local STEP_ORDER = { "light", "heavy", "special", "dodge", "guard", "parry", "wait", "near", "come" }
 Core.STEPS, Core.STEP_ORDER = STEPS, STEP_ORDER
-local STEP_NUMBER = { light = 0, heavy = 0, special = 0, guard = 1, parry = 3, wait = 1, near = 3 }
+local STEP_NUMBER = { light = 0, heavy = 0, special = 0, guard = 1, parry = 3, wait = 1, near = 3, come = 1.5 }
 local WAYS = { back = true, forward = true, left = true, right = true }
 
 function Core.routine(text)
@@ -1346,8 +1417,9 @@ function Core.play(steps, at, since, me, rules, sees, now)
 		done = gone >= step.value or opened(me, now) == PARRIED
 	elseif what == "wait" then
 		done = gone >= step.value
-	elseif what == "near" then
+	elseif what == "near" or what == "come" then
 		done = sees.far ~= nil and sees.far <= step.value
+		input.come = if what == "come" and not done then step.value else nil
 	end
 	if done then
 		at = if at >= #steps then 1 else at + 1
