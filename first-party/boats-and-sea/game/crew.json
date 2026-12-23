@@ -1,7 +1,7 @@
 {
   "label": "Crew",
   "version": 1,
-  "description": "Put it on each player's character: the boat it steps aboard knows it, it plugs holes and bails while it holds the work action, and it carries that boat's readings (speed, wind, lean, water aboard, time left afloat, its place in a race) for the game's screens to show.",
+  "description": "Put it on each player's character: the boat it steps aboard knows it, it plugs holes and bails while it holds the work action, and it carries that boat's readings (speed, wind, lean, water aboard, time left afloat) for the game's screens to show.",
   "settings": {
     "work_action": {"label": "Mend and bail action", "description": "The input action held to plug the boat's holes and then bail it out. Empty and this one can't.", "kind": {"kind": "text", "max_chars": 64}, "default": {"text": "boat_work"}}
   },
@@ -23,23 +23,6 @@
         "hull": {"label": "0 fit, 1 holed, 2 flooding, 3 sinking, 4 sunk, 5 capsized", "kind": {"kind": "int", "min": 0, "max": 5}, "default": {"int": 0}},
         "water": {"label": "Water aboard, 0 dry to 1 full", "kind": {"kind": "number", "min": 0, "max": 1, "step": 0.001}, "default": {"number": 0}},
         "sinks": {"label": "Seconds until she goes under, -1 when she won't", "kind": {"kind": "number", "min": -1, "max": 36000, "step": 0.1}, "default": {"number": -1}}
-      }
-    },
-    "boats_race": {
-      "label": "Its race",
-      "fields": {
-        "racing": {"label": "Its boat is in a race", "kind": {"kind": "bool"}, "default": {"bool": false}},
-        "place": {"label": "Place, 1 for the lead", "kind": {"kind": "int", "min": 0, "max": 4096}, "default": {"int": 0}},
-        "boats": {"label": "Boats racing", "kind": {"kind": "int", "min": 0, "max": 4096}, "default": {"int": 0}},
-        "lap": {"label": "Lap it is on", "kind": {"kind": "int", "min": 0, "max": 1000000}, "default": {"int": 0}},
-        "laps": {"label": "Laps in the race, 0 for ever", "kind": {"kind": "int", "min": 0, "max": 1000}, "default": {"int": 0}},
-        "mark": {"label": "The mark it makes for, from 1", "kind": {"kind": "int", "min": 0, "max": 4096}, "default": {"int": 0}},
-        "metres": {"label": "Metres to that mark", "kind": {"kind": "number", "min": 0, "max": 1000000, "step": 0.1}, "default": {"number": 0}},
-        "bearing": {"label": "Where that mark is off the bow, degrees", "kind": {"kind": "number", "min": -180, "max": 180, "step": 0.1}, "default": {"number": 0}},
-        "clock": {"label": "Seconds since the start", "kind": {"kind": "number", "min": 0, "max": 1000000, "step": 0.01}, "default": {"number": 0}},
-        "best": {"label": "Best lap, seconds, 0 for none yet", "kind": {"kind": "number", "min": 0, "max": 1000000, "step": 0.01}, "default": {"number": 0}},
-        "starts_in": {"label": "Seconds until the start", "kind": {"kind": "number", "min": 0, "max": 600, "step": 0.01}, "default": {"number": 0}},
-        "finished": {"label": "It is home", "kind": {"kind": "bool"}, "default": {"bool": false}}
       }
     }
   }

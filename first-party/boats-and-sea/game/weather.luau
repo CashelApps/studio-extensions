@@ -5,6 +5,8 @@
 -- lightning; the boats feel its gusts where they are (aboard.luau).
 
 local Sea = require(game.ReplicatedStorage["cashel-boats_and_sea-sea"])
+local Aboard = require(game.ReplicatedStorage["cashel-boats_and_sea-aboard"])
+local put = Aboard.put
 
 local KIND = "cashel.boats_and_sea.weather"
 -- How many times a second the wind and the sky move on.
@@ -46,8 +48,8 @@ local function raise(self, now, tick, rate)
 	if math.abs(height - last) < math.max(0.05, last * 0.06) or (since < 11 * rate and last >= 0) then
 		return
 	end
-	game.set(self, "boats_weather.waves", height)
-	game.set(self, "boats_weather.raised", tick)
+	put(self, "boats_weather.waves", height)
+	put(self, "boats_weather.raised", tick)
 	for _, sea in waters(self) do
 		local red, green, blue, clear = game.water(sea)
 		-- Long seas come slower: a chop slaps, a storm's waves roll.
@@ -81,7 +83,7 @@ local function strike(self, now, tick, rate)
 		local since = tick - flash
 		local lit = if since < 3 then 1.6 elseif since < 6 then 0.3 elseif since < 9 then 1.1 else 0
 		if since >= 9 then
-			game.set(self, "boats_weather.flash", 0)
+			put(self, "boats_weather.flash", 0)
 			game.clear_lighting("exposure_compensation")
 		else
 			game.set_lighting("exposure_compensation", lit)
@@ -92,8 +94,8 @@ local function strike(self, now, tick, rate)
 	if not now.lightning or every <= 0 or tick % rate ~= 0 or game.random() > 1 / every then
 		return
 	end
-	game.set(self, "boats_weather.flash", tick)
-	local near = game.objects("boats_ship")
+	put(self, "boats_weather.flash", tick)
+	local near = Aboard.all("boats_ship")
 	local x, z = 0, 0
 	if #near > 0 then
 		x, _, z = game.position_xyz(near[game.random(#near)])
@@ -107,16 +109,16 @@ function on_tick(self, _dt)
 	local began = game.get(self, "boats_weather.began")
 	if began < 0 then
 		began = tick
-		game.set(self, "boats_weather.began", tick)
-		game.set(self, "boats_weather.moved", tick)
+		put(self, "boats_weather.began", tick)
+		put(self, "boats_weather.moved", tick)
 	end
 	if tick % math.max(math.floor(rate / TURNS), 1) ~= 0 and game.get(self, "boats_weather.flash") == 0 then
 		return
 	end
 	local now = Sea.now(plan_of(self), (tick - began) / rate, game.setting(self, "from", KIND), game.setting(self, "ease", KIND))
 	strike(self, now, tick, rate)
-	game.set(self, "boats_weather.blown", (game.get(self, "boats_weather.blown") + now.wind * (tick - game.get(self, "boats_weather.moved")) / rate) % 1000000)
-	game.set(self, "boats_weather.moved", tick)
+	put(self, "boats_weather.blown", (game.get(self, "boats_weather.blown") + now.wind * (tick - game.get(self, "boats_weather.moved")) / rate) % 1000000)
+	put(self, "boats_weather.moved", tick)
 	local wx, wz = Sea.vector(now.wind, now.from)
 	game.set_wind(clamp(wx, -100, 100), 0, clamp(wz, -100, 100))
 	raise(self, now, tick, rate)
@@ -126,14 +128,14 @@ function on_tick(self, _dt)
 	if force ~= was then
 		game.emit_with(if force > was then "boats_wind_rises" else "boats_wind_drops", { force = force, word = now.word }, self)
 	end
-	game.set(self, "boats_weather.force", now.force)
-	game.set(self, "boats_weather.wind", now.wind)
-	game.set(self, "boats_weather.from", now.from)
-	game.set(self, "boats_weather.rain", now.rain)
-	game.set(self, "boats_weather.left", now.left)
-	game.set(self, "boats_weather.next", now.next_force or -1)
-	game.set(self, "boats_weather.gusty", game.setting(self, "gusty", KIND))
-	game.set(self, "boats_weather.lightning", now.lightning)
+	put(self, "boats_weather.force", now.force)
+	put(self, "boats_weather.wind", now.wind)
+	put(self, "boats_weather.from", now.from)
+	put(self, "boats_weather.rain", now.rain)
+	put(self, "boats_weather.left", now.left)
+	put(self, "boats_weather.next", now.next_force or -1)
+	put(self, "boats_weather.gusty", game.setting(self, "gusty", KIND))
+	put(self, "boats_weather.lightning", now.lightning)
 end
 
 function on_event(self, name)
@@ -147,6 +149,6 @@ function on_event(self, name)
 		else
 			game.keep("boats.plan")
 		end
-		game.set(self, "boats_weather.began", game.tick())
+		put(self, "boats_weather.began", game.tick())
 	end
 end

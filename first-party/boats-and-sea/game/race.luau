@@ -1,12 +1,11 @@
 -- The race behaviour: put it on one object, such as the start line. It
 -- counts the boats down, follows each one round the marks in order, and
 -- knows who is ahead (course.luau has the rules). Boats the game sails wait
--- for the start, and each player's Crew carries their place, lap, next mark
--- and the clock for the game's screens to show (`me.boats_race.place`).
+-- for the start, and a player's Racer shows how theirs is doing.
 
 local Course = require(game.ReplicatedStorage["cashel-boats_and_sea-course"])
-local Sea = require(game.ReplicatedStorage["cashel-boats_and_sea-sea"])
 local Aboard = require(game.ReplicatedStorage["cashel-boats_and_sea-aboard"])
+local put = Aboard.put
 
 local KIND = "cashel.boats_and_sea.race"
 -- The boats are looked at this many ticks apart.
@@ -40,8 +39,7 @@ local function boats_of(self)
 	if words ~= "" then
 		return named(words)
 	end
-	local known, all = pcall(game.objects, "boats_ship")
-	return if known then all else {}
+	return Aboard.all("boats_ship")
 end
 
 local function key(self)
@@ -51,7 +49,7 @@ end
 local function hold(boats, held)
 	for _, boat in boats do
 		if Aboard.has(boat, "boats_skipper") then
-			game.set(boat, "boats_skipper.held", held)
+			Aboard.set(boat, "boats_skipper.held", held)
 		end
 	end
 end
@@ -66,56 +64,25 @@ local function begin(self)
 		table.insert(racers, racer)
 	end
 	game.keep(key(self), racers)
-	game.set(self, "boats_course.began", game.tick())
-	game.set(self, "boats_course.running", false)
-	game.set(self, "boats_course.over", false)
-	game.set(self, "boats_course.home", 0)
+	put(self, "boats_course.began", game.tick())
+	put(self, "boats_course.running", false)
+	put(self, "boats_course.over", false)
+	put(self, "boats_course.home", 0)
 	hold(boats, true)
 	for _, boat in boats do
 		if Aboard.has(boat, "boats_skipper") then
-			game.set(boat, "boats_skipper.mark", 0)
-			game.set(boat, "boats_skipper.lap", 0)
+			Aboard.set(boat, "boats_skipper.mark", 0)
+			Aboard.set(boat, "boats_skipper.lap", 0)
 		end
 	end
-end
-
--- Hands each player aboard a racing boat what a screen shows of it; the
--- clock is under 0 until the start.
-local function tell(racers, marks, laps, clock)
-	local known, crew = pcall(game.objects, "boats_race")
-	for _, one in if known then crew else {} do
-		local boat = game.get(one, "boats_crew.boat")
-		local mine = nil
-		for _, racer in racers do
-			if racer.boat == boat then
-				mine = racer
-			end
-		end
-		game.set(one, "boats_race.racing", mine ~= nil)
-		if mine and #marks > 0 then
-			local mark = marks[mine.mark]
-			game.set(one, "boats_race.place", mine.place)
-			game.set(one, "boats_race.boats", #racers)
-			game.set(one, "boats_race.lap", if laps > 0 then math.min(mine.lap + 1, laps) else mine.lap + 1)
-			game.set(one, "boats_race.laps", laps)
-			game.set(one, "boats_race.mark", mine.mark)
-			game.set(one, "boats_race.metres", math.min(mine.gap, 1000000))
-			game.set(one, "boats_race.bearing", Sea.turn(math.deg(math.atan2(mark.x - mine.x, mine.z - mark.z)) - Aboard.heading(boat)))
-			game.set(one, "boats_race.clock", if mine.done >= 0 then mine.done else math.max(clock, 0))
-			game.set(one, "boats_race.best", mine.best)
-			game.set(one, "boats_race.starts_in", math.max(-clock, 0))
-			game.set(one, "boats_race.finished", mine.done >= 0)
-		end
-	end
-end
-
-function on_start(self)
-	begin(self)
 end
 
 function on_tick(self, _dt)
 	if game.tick() % EVERY ~= 0 then
 		return
+	end
+	if game.get(self, "boats_course.began") < 0 then
+		begin(self)
 	end
 	local racers = game.kept(key(self))
 	if not racers then
@@ -124,14 +91,14 @@ function on_tick(self, _dt)
 	local clock = (game.tick() - game.get(self, "boats_course.began")) / game.tick_rate() - game.setting(self, "countdown", KIND)
 	local marks, laps = marks_of(self), game.setting(self, "laps", KIND)
 	if clock < 0 or #marks == 0 then
-		game.set(self, "boats_course.starts_in", math.max(-clock, 0))
+		put(self, "boats_course.starts_in", math.max(-clock, 0))
 		Course.places(racers)
-		tell(racers, marks, laps, clock)
+		game.keep(key(self), racers)
 		return
 	end
 	if not game.get(self, "boats_course.running") then
-		game.set(self, "boats_course.running", true)
-		game.set(self, "boats_course.starts_in", 0)
+		put(self, "boats_course.running", true)
+		put(self, "boats_course.starts_in", 0)
 		local boats = {}
 		for _, racer in racers do
 			table.insert(boats, racer.boat)
@@ -166,13 +133,12 @@ function on_tick(self, _dt)
 			racer.boat
 		)
 	end
-	game.set(self, "boats_course.home", home)
+	put(self, "boats_course.home", home)
 	if home == #racers and #racers > 0 and not game.get(self, "boats_course.over") then
-		game.set(self, "boats_course.over", true)
+		put(self, "boats_course.over", true)
 		game.emit("boats_race_over", self)
 	end
 	game.keep(key(self), racers)
-	tell(racers, marks, laps, clock)
 end
 
 function on_event(self, name)

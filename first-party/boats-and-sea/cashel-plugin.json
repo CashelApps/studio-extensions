@@ -30,6 +30,7 @@
     { "kind": "behaviour", "id": "weather", "about": "Plays a weather plan.", "declaration": "game/weather.json", "code": "game/weather.luau" },
     { "kind": "behaviour", "id": "skipper", "about": "The game sails a boat itself.", "declaration": "game/skipper.json", "code": "game/skipper.luau" },
     { "kind": "behaviour", "id": "race", "about": "Starts and follows a race.", "declaration": "game/race.json", "code": "game/race.luau" },
+    { "kind": "behaviour", "id": "racer", "about": "How a player's race is going.", "declaration": "game/racer.json", "code": "game/racer.luau" },
     { "kind": "world_maker", "id": "fleet", "about": "Draws the game's boats as it starts.", "file": "game/fleet.luau" }
   ],
   "studio_parts": [

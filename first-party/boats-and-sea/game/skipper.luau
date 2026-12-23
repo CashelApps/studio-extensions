@@ -9,6 +9,7 @@
 local Sea = require(game.ReplicatedStorage["cashel-boats_and_sea-sea"])
 local Sails = require(game.ReplicatedStorage["cashel-boats_and_sea-sails"])
 local Aboard = require(game.ReplicatedStorage["cashel-boats_and_sea-aboard"])
+local put = Aboard.put
 
 local KIND = "cashel.boats_and_sea.skipper"
 -- It thinks this many ticks apart, and looks round it every few thoughts.
@@ -53,9 +54,8 @@ local function quarry(self, px, py, pz)
 		return named(words)[1]
 	end
 	local best, near = nil, math.huge
-	local known, crew = pcall(game.objects, "boats_crew")
-	for _, one in if known then crew else {} do
-		local boat = game.get(one, "boats_crew.boat")
+	for _, one in Aboard.all("boats_crew") do
+		local boat = Aboard.get(one, "boats_crew.boat")
 		if boat > 0 and boat ~= self and game.exists(boat) then
 			local x, _, z = game.position_xyz(boat)
 			local far = (x - px) ^ 2 + (z - pz) ^ 2
@@ -85,13 +85,13 @@ local function wants(self, mode, k, px, py, pz)
 			game.emit_with("boats_mark", { mark = at, lap = lap + 1 }, self)
 			if at == #marks then
 				lap += 1
-				game.set(self, "boats_skipper.lap", lap)
+				put(self, "boats_skipper.lap", lap)
 				game.emit_with(if laps > 0 and lap >= laps then "boats_finished" else "boats_lap", { lap = lap }, self)
 				if laps > 0 and lap >= laps then
 					return nil
 				end
 			end
-			game.set(self, "boats_skipper.mark", at % #marks)
+			put(self, "boats_skipper.mark", at % #marks)
 			x, _, z = game.position_xyz(marks[at % #marks + 1])
 		end
 		return x, z, 1
@@ -158,28 +158,27 @@ local function clear_way(self, k, px, py, pz, heading, way)
 	return best, true
 end
 
-function on_start(self)
-	local x, _, z = game.position_xyz(self)
-	game.set(self, "boats_skipper.home", x, z)
-end
-
 function on_tick(self, dt)
 	if (game.tick() + self) % EVERY ~= 0 then
 		return
 	end
 	local k = Aboard.of(self)
 	local px, py, pz = game.position_xyz(self)
+	if not game.get(self, "boats_skipper.begun") then
+		put(self, "boats_skipper.begun", true)
+		put(self, "boats_skipper.home", px, pz)
+	end
 	local vx, _, vz = game.velocity_xyz(self)
 	local way = math.sqrt(vx * vx + vz * vz)
 	local mode = game.setting(self, "mode", KIND)
 	local sails = Aboard.has(self, "boats_ship") and k.rig ~= "none"
 	local x, z, pace = wants(self, mode, k, px, py, pz)
-	local down = Aboard.has(self, "boats_hull") and game.get(self, "boats_hull.state") >= 4
+	local down = Aboard.has(self, "boats_hull") and Aboard.get(self, "boats_hull.state") >= 4
 	if not x or down or game.get(self, "boats_skipper.held") then
-		game.set(self, "boats_skipper.under_way", false)
+		put(self, "boats_skipper.under_way", false)
 		game.drive(self, 0, 0, 0)
 		if sails then
-			game.set(self, "boats_ship.order", 0)
+			Aboard.set(self, "boats_ship.order", 0)
 		end
 		return
 	end
@@ -209,10 +208,10 @@ function on_tick(self, dt)
 			-- The clear way lies into the wind: it goes about.
 			tack = -tack
 		end
-		game.set(self, "boats_skipper.swerve", swerve)
+		put(self, "boats_skipper.swerve", swerve)
 	end
 	steer_for += swerve
-	game.set(self, "boats_skipper.tack", tack)
+	put(self, "boats_skipper.tack", tack)
 
 	-- Aground or in irons, it backs off for a few seconds.
 	local stuck = game.get(self, "boats_skipper.stuck")
@@ -224,7 +223,7 @@ function on_tick(self, dt)
 	else
 		stuck = if stuck < 0 then math.min(stuck + dt * EVERY, 0) else 0
 	end
-	game.set(self, "boats_skipper.stuck", stuck)
+	put(self, "boats_skipper.stuck", stuck)
 
 	local off = Sea.turn(steer_for - heading)
 	-- It meets the turn before it is round, so a heavy hull doesn't swing past.
@@ -240,17 +239,17 @@ function on_tick(self, dt)
 		throttle = 0.5
 	end
 	if sails then
-		game.set(self, "boats_ship.order", if sailing then math.max(pace, 0.3) else 0)
+		Aboard.set(self, "boats_ship.order", if sailing then math.max(pace, 0.3) else 0)
 	end
 	game.drive(self, throttle, rudder, 0)
-	game.set(self, "boats_skipper.under_way", true)
-	game.set(self, "boats_skipper.distance", math.min(distance, 1000000))
-	game.set(self, "boats_skipper.steering", steer_for % 360)
+	put(self, "boats_skipper.under_way", true)
+	put(self, "boats_skipper.distance", math.min(distance, 1000000))
+	put(self, "boats_skipper.steering", steer_for % 360)
 end
 
 function on_event(self, name)
 	if name == "boats_restart" then
-		game.set(self, "boats_skipper.mark", 0)
-		game.set(self, "boats_skipper.lap", 0)
+		put(self, "boats_skipper.mark", 0)
+		put(self, "boats_skipper.lap", 0)
 	end
 end

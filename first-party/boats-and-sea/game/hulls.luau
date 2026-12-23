@@ -448,6 +448,8 @@ export type Afloat = {
 	centre: number, -- how high it balances over the middle of its hull
 	floats: { { x: number, y: number, volume: number, hx: number, hy: number, area: number } },
 	volume: number,
+	-- The square metres of its hull's plan the water has hold of, at rest.
+	skin: number,
 }
 
 -- A boat's floats: eight to a box, one in each corner. The pair fore and
@@ -465,18 +467,26 @@ function Hulls.floats(d: Design, extra: number?): Afloat
 			end
 		end
 	end
-	return { mass = d.weight + (extra or 0), centre = Hulls.balance(d), floats = floats, volume = volume }
+	local a = { mass = d.weight + (extra or 0), centre = Hulls.balance(d), floats = floats, volume = volume, skin = 0 }
+	local _, _, _, skin = Hulls.lean(a, 0)
+	a.skin = skin
+	return a
 end
 
 -- Where the surface stands over the balance point with the boat leaning
 -- `heel` degrees (starboard down), its righting arm in metres (positive
--- when it comes back up), and how high the middle of its wet part is over
--- its keel line; nil when it is too heavy to float.
-function Hulls.lean(a: Afloat, heel: number): (number?, number, number)
+-- when it comes back up), how high the middle of its wet part is over its
+-- keel line, and how much of its plan is wet; nil when it is too heavy to
+-- float.
+function Hulls.lean(a: Afloat, heel: number): (number?, number, number, number)
 	local s, c = math.sin(math.rad(heel)), math.cos(math.rad(heel))
 	local wanted = a.mass / WATER
 	if wanted >= a.volume then
-		return nil, 0, 0
+		local all = 0
+		for _, f in a.floats do
+			all += f.area
+		end
+		return nil, 0, 0, all
 	end
 	local xs, ys, reaches = {}, {}, {}
 	local low, high = math.huge, -math.huge
@@ -501,15 +511,16 @@ function Hulls.lean(a: Afloat, heel: number): (number?, number, number)
 		end
 	end
 	local at = (low + high) / 2
-	local arm, deep, total = 0, 0, 0
+	local arm, deep, total, skin = 0, 0, 0, 0
 	for i, f in a.floats do
 		local share, below = Hulls.wet(reaches[i], at - ys[i])
 		local v = f.volume * share
+		skin += f.area * share
 		arm += v * xs[i]
 		deep += v * (ys[i] - below)
 		total += v
 	end
-	return at, arm / total, deep / total
+	return at, arm / total, deep / total, skin
 end
 
 -- How many times its drag a hull meets with the waves it makes.
@@ -546,13 +557,8 @@ function Hulls.drag(d: Design, a: Afloat, speed: number): (number, number)
 			wet = (wet + rest * math.max(1 - lift, 0.02)) / 2
 		end
 	end
-	local area = 0
-	for _, f in a.floats do
-		area += f.area * (if f.hy > 0 then 1 else 0)
-	end
-	-- Each float's share of the hull's plan; the lower ones carry the wet.
 	local linear = 0.15 * math.min(5 / d.length, 1) * a.mass * wet * speed
-	local squared = 0.5 * WATER * set.drag * Hulls.waves(speed, d.length, set.planing) * area * wet * speed * speed
+	local squared = 0.5 * WATER * set.drag * Hulls.waves(speed, d.length, set.planing) * a.skin * wet / rest * speed * speed
 	return linear + squared, wet
 end
 
@@ -701,10 +707,6 @@ end
 function Hulls.sailer(d: Design, f: Figures, high: number, lean: number?): any
 	local a = Hulls.floats(d)
 	local set = Hulls.settings(d)
-	local area = 0
-	for _, float in a.floats do
-		area += float.area
-	end
 	local wet = clamp(a.mass / (WATER * a.volume), 0.01, 1)
 	local lean_to = lean or clamp(math.min(f.dips * 0.75, f.most_at * 0.7), 6, 26)
 	return {
@@ -714,7 +716,7 @@ function Hulls.sailer(d: Design, f: Figures, high: number, lean: number?): any
 			return (Hulls.drag(d, a, speed))
 		end,
 		slide = function(force: number, _speed: number): number
-			local square = 0.5 * WATER * set.keel * area * wet
+			local square = 0.5 * WATER * set.keel * a.skin
 			local line = 1.5 * a.mass * wet
 			return (-line + math.sqrt(line * line + 4 * square * force)) / (2 * square)
 		end,
@@ -741,6 +743,7 @@ export type Facts = {
 	lean: number, -- the most it is sailed heeled, degrees
 	stands: number, -- the heeling moment it stands up to at that lean
 	crew: number,
+	planing: number, -- the speed it rides on top of the water from, or 0
 }
 
 function Hulls.facts(d: Design, high: number): Facts
@@ -775,6 +778,7 @@ function Hulls.facts(d: Design, high: number): Facts
 		lean = lean,
 		stands = stands,
 		crew = crew,
+		planing = Hulls.settings(d).planing,
 	}
 end
 

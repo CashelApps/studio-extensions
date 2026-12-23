@@ -7,9 +7,16 @@ local Dress = require(game.ReplicatedStorage["cashel-boats_and_sea-dress"])
 
 local KIND = "cashel.boats_and_sea.boat"
 
+local function has(object, component)
+	local known, yes = pcall(game.has, object, component)
+	return known and yes
+end
+
 function on_start()
 	local kinds = {}
-	for _, boat in game.objects("boats_ship") do
+	-- A game that took the plugin may have no boat yet.
+	local known, boats = pcall(game.objects, "boats_ship")
+	for _, boat in if known then boats else {} do
 		kinds[game.kind(boat)] = true
 	end
 	if next(kinds) == nil then
@@ -18,7 +25,7 @@ function on_start()
 	local drawn = {}
 	for _, boat in workspace:GetChildren() do
 		local id = game.kind(boat)
-		if not kinds[id] or not game.has(boat, "boats_ship") then
+		if not kinds[id] or not has(boat, "boats_ship") then
 			continue
 		end
 		local design = game.setting(boat, "design", KIND)
@@ -39,6 +46,6 @@ function on_start()
 			end
 		end
 		Dress.bare(parts)
-		game.set(boat, "boats_ship.drawn", true)
+		pcall(game.set, boat, "boats_ship.drawn", true)
 	end
 end

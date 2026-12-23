@@ -15,6 +15,7 @@ local Hulls = require(game.ReplicatedStorage["cashel-boats_and_sea-hulls"])
 local Shapes = require(game.ReplicatedStorage["cashel-boats_and_sea-shapes"])
 local Dress = require(game.ReplicatedStorage["cashel-boats_and_sea-dress"])
 local Aboard = require(game.ReplicatedStorage["cashel-boats_and_sea-aboard"])
+local put = Aboard.put
 
 local KIND = Aboard.BOAT
 local turned, part_of = Aboard.turned, Aboard.part_of
@@ -35,8 +36,8 @@ local function sail(self, k, rider, left, dt, wx, wz, vx, vy, vz, heading, heel,
 	local mode = game.setting(self, "sailing", KIND)
 	local rig = Sails.RIGS[k.rig]
 	local felt, angle = Sea.apparent(wx, wz, vx, vz, heading)
-	game.set(self, "boats_ship.wind", felt)
-	game.set(self, "boats_ship.angle", angle)
+	put(self, "boats_ship.wind", felt)
+	put(self, "boats_ship.angle", angle)
 	if k.rig == "none" or mode == "none" then
 		return 0, 0
 	end
@@ -46,11 +47,11 @@ local function sail(self, k, rider, left, dt, wx, wz, vx, vy, vz, heading, heel,
 		local _, ahead = game.stick(rider)
 		if math.abs(ahead) > 0.3 then
 			order = clamp(order + ahead * HOIST * dt, 0, 1)
-			game.set(self, "boats_ship.order", order)
+			put(self, "boats_ship.order", order)
 		end
 	elseif left and order > 0 then
 		order = math.max(order - HOIST * dt, 0)
-		game.set(self, "boats_ship.order", order)
+		put(self, "boats_ship.order", order)
 	end
 	local best = Sails.best_sheet(k.rig, angle)
 	if mode == "hands" then
@@ -78,11 +79,11 @@ local function sail(self, k, rider, left, dt, wx, wz, vx, vy, vz, heading, heel,
 	local share = if order > 0 then set / order * across else 0
 	local drive, push = pull.drive * share, pull.side * share
 	local ideal = Sails.pull(k.rig, k.sail * order, felt, angle, best, heel)
-	game.set(self, "boats_ship.sheet", sheet)
-	game.set(self, "boats_ship.boom", boom)
-	game.set(self, "boats_ship.set", set)
-	game.set(self, "boats_ship.fill", if order > 0 then pull.fill * across else 0)
-	game.set(self, "boats_ship.trim", if ideal.drive > 1 then clamp(pull.drive / ideal.drive, 0, 1) else 1)
+	put(self, "boats_ship.sheet", sheet)
+	put(self, "boats_ship.boom", boom)
+	put(self, "boats_ship.set", set)
+	put(self, "boats_ship.fill", if order > 0 then pull.fill * across else 0)
+	put(self, "boats_ship.trim", if ideal.drive > 1 then clamp(pull.drive / ideal.drive, 0, 1) else 1)
 	if drive ~= 0 or push ~= 0 then
 		-- Along the bow and square to it, level with the sea.
 		local a = math.rad(heading)
@@ -96,6 +97,23 @@ local function sail(self, k, rider, left, dt, wx, wz, vx, vy, vz, heading, heel,
 	return push * k.lever - out, drive * k.lever
 end
 
+-- The water her hull drags round with it slows her rolling and pitching,
+-- and a hull up on top of the water rides on its own speed, which holds it
+-- level, off the back of a wave too: the turning forces of both, newton
+-- metres, to starboard and bow down.
+local function steady(self, k, speed, heel, mass, bow_x, bow_y, bow_z, right_x, right_y, right_z)
+	local x, y, z = game.spin(self)
+	local up = if k.planing > 0 then math.min((speed / k.planing) ^ 2, 1) else 0
+	local wide, long = mass * (0.4 * k.beam) ^ 2, mass * (0.25 * k.length) ^ 2
+	local list = -wide * (0.5 + 3 * up) * (x * bow_x + y * bow_y + z * bow_z)
+	local trim = long * (0.3 + 1.7 * up) * (x * right_x + y * right_y + z * right_z)
+	if up > 0 and math.abs(heel) < 90 then
+		list -= mass * 9.81 * 0.3 * k.beam * up * math.sin(math.rad(heel))
+		trim += mass * 9.81 * 0.12 * k.length * up * bow_y
+	end
+	return list, trim
+end
+
 -- Left with nobody at the helm, her sails down and her way lost, she lies
 -- to her anchor: free to swing and ride the waves, held within a boat's
 -- length of where it was dropped.
@@ -103,7 +121,7 @@ local function moor(self, k, left, dt, px, pz, vx, vy, vz)
 	local down = game.get(self, "boats_ship.moored")
 	if not left then
 		if down then
-			game.set(self, "boats_ship.moored", false)
+			put(self, "boats_ship.moored", false)
 		end
 		return
 	end
@@ -112,8 +130,8 @@ local function moor(self, k, left, dt, px, pz, vx, vy, vz)
 	end
 	if not down then
 		if vx * vx + vz * vz < 2.25 then
-			game.set(self, "boats_ship.moored", true)
-			game.set(self, "boats_ship.anchor", px, pz)
+			put(self, "boats_ship.moored", true)
+			put(self, "boats_ship.anchor", px, pz)
 		end
 		return
 	end
@@ -122,7 +140,7 @@ local function moor(self, k, left, dt, px, pz, vx, vy, vz)
 	local far = math.sqrt(dx * dx + dz * dz)
 	if far > 40 + 4 * k.length then
 		-- Carried off, by the game or a tow: it drops again where it is.
-		game.set(self, "boats_ship.moored", false)
+		put(self, "boats_ship.moored", false)
 		return
 	end
 	local slack = k.length * 0.5
@@ -166,7 +184,7 @@ local function fit_out(self, id, design)
 		game.keep(key, Dress.plain(pieces))
 	end
 	Dress.bare(parts)
-	game.set(self, "boats_ship.drawn", true)
+	put(self, "boats_ship.drawn", true)
 end
 
 local function stepped(x, step)
@@ -232,8 +250,9 @@ function on_tick(self, dt)
 	local _, up = turned(0, 1, 0, qx, qy, qz, qw)
 	local heading = math.deg(math.atan2(bow_x, -bow_z)) % 360
 	local heel = math.deg(math.atan2(-right_y, up))
-	game.set(self, "boats_ship.heel", heel)
-	game.set(self, "boats_ship.speed", vx * bow_x + vz * bow_z)
+	put(self, "boats_ship.heel", heel)
+	local speed = vx * bow_x + vz * bow_z
+	put(self, "boats_ship.speed", speed)
 
 	local rider = Aboard.helm(self, id)
 	local left = not rider and not Aboard.has(self, "boats_skipper") and game.setting(self, "moors", KIND)
@@ -242,6 +261,8 @@ function on_tick(self, dt)
 	local wind_x, wind_z = Aboard.wind(px, pz)
 	local list, trim = sail(self, k, rider, left, dt, wind_x, wind_z, vx, vy, vz, heading, heel, k.mass + aboard)
 	moor(self, k, left, dt, px, pz, vx, vy, vz)
+	local held_list, held_trim = steady(self, k, speed, heel, k.mass + aboard, bow_x, bow_y, bow_z, right_x, right_y, right_z)
+	list, trim = list + held_list, trim + held_trim
 
 	Aboard.lean(self, id, list, trim, dt, bow_x, bow_y, bow_z, right_x, right_y, right_z)
 	trim_look(self, id, design, boom, fill, set)

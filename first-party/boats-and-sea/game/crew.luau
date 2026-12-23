@@ -5,6 +5,7 @@
 
 local Sea = require(game.ReplicatedStorage["cashel-boats_and_sea-sea"])
 local Aboard = require(game.ReplicatedStorage["cashel-boats_and_sea-aboard"])
+local put = Aboard.put
 
 local KIND = "cashel.boats_and_sea.crew"
 -- Who is aboard what is looked at this many ticks apart.
@@ -14,7 +15,7 @@ local EVERY = 6
 -- of which are inside the box of its hull and a little over it.
 local function boat_under(self)
 	local x, y, z = game.position_xyz(self)
-	for _, boat in game.nearby_xyz(x, y, z, 60, "boats_hull") do
+	for _, boat in Aboard.near(x, y, z, 60, "boats_hull") do
 		local k = Aboard.of(boat)
 		local px, py, pz = game.position_xyz(boat)
 		local lx, ly, lz = Aboard.unturned(x - px, y - py, z - pz, game.rotation(boat))
@@ -38,37 +39,37 @@ function on_tick(self, _dt)
 		if boat > 0 then
 			game.emit("boats_aboard", self)
 		end
-		game.set(self, "boats_crew.boat", boat)
+		put(self, "boats_crew.boat", boat)
 	end
 	if boat == 0 then
-		game.set(self, "boats_crew.working", false)
-		game.set(self, "boats_crew.helm", false)
+		put(self, "boats_crew.working", false)
+		put(self, "boats_crew.helm", false)
 		return
 	end
-	local how, water = game.get(boat, "boats_hull.state"), game.get(boat, "boats_hull.water")
+	local how, water = Aboard.get(boat, "boats_hull.state"), Aboard.get(boat, "boats_hull.water")
 	local work = game.setting(self, "work_action", KIND)
-	game.set(self, "boats_crew.helm", Aboard.helm(boat, game.kind(boat)) == self)
-	game.set(self, "boats_crew.working", work ~= "" and game.held(self, work) and (how > 0 or water > 0))
-	game.set(self, "boats_crew.hull", how)
-	game.set(self, "boats_crew.water", water)
-	game.set(self, "boats_crew.sinks", game.get(boat, "boats_hull.sinks"))
+	put(self, "boats_crew.helm", Aboard.helm(boat, game.kind(boat)) == self)
+	put(self, "boats_crew.working", work ~= "" and game.held(self, work) and (how > 0 or water > 0))
+	put(self, "boats_crew.hull", how)
+	put(self, "boats_crew.water", water)
+	put(self, "boats_crew.sinks", Aboard.get(boat, "boats_hull.sinks"))
 	local vx, _, vz = game.velocity_xyz(boat)
-	game.set(self, "boats_crew.knots", Sea.knots(math.sqrt(vx * vx + vz * vz)))
-	game.set(self, "boats_crew.heading", Aboard.heading(boat))
+	put(self, "boats_crew.knots", Sea.knots(math.sqrt(vx * vx + vz * vz)))
+	put(self, "boats_crew.heading", Aboard.heading(boat))
 	local rigged = Aboard.of(boat).rig ~= "none"
 	if rigged and Aboard.has(boat, "boats_ship") then
-		game.set(self, "boats_crew.wind", Sea.knots(game.get(boat, "boats_ship.wind")))
-		game.set(self, "boats_crew.angle", game.get(boat, "boats_ship.angle"))
-		game.set(self, "boats_crew.heel", game.get(boat, "boats_ship.heel"))
-		game.set(self, "boats_crew.boom", game.get(boat, "boats_ship.boom"))
-		game.set(self, "boats_crew.sail", game.get(boat, "boats_ship.set"))
-		game.set(self, "boats_crew.trim", game.get(boat, "boats_ship.trim"))
+		put(self, "boats_crew.wind", Sea.knots(Aboard.get(boat, "boats_ship.wind")))
+		put(self, "boats_crew.angle", Aboard.get(boat, "boats_ship.angle"))
+		put(self, "boats_crew.heel", Aboard.get(boat, "boats_ship.heel"))
+		put(self, "boats_crew.boom", Aboard.get(boat, "boats_ship.boom"))
+		put(self, "boats_crew.sail", Aboard.get(boat, "boats_ship.set"))
+		put(self, "boats_crew.trim", Aboard.get(boat, "boats_ship.trim"))
 	else
 		local x, _, z = game.position_xyz(boat)
 		local wind_x, wind_z = Aboard.wind(x, z)
 		local felt, angle = Sea.apparent(wind_x, wind_z, vx, vz, Aboard.heading(boat))
-		game.set(self, "boats_crew.wind", Sea.knots(felt))
-		game.set(self, "boats_crew.angle", angle)
-		game.set(self, "boats_crew.sail", -1)
+		put(self, "boats_crew.wind", Sea.knots(felt))
+		put(self, "boats_crew.angle", angle)
+		put(self, "boats_crew.sail", -1)
 	end
 end

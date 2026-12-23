@@ -1,7 +1,7 @@
 {
   "label": "Race",
   "version": 1,
-  "description": "Put it on one object, such as a start line: it counts the boats down, follows each round the marks in order, and knows their laps, times and places. Boats with a Skipper wait for the start, and each player's Crew carries their place, lap, next mark and clock for the game's screens.",
+  "description": "Put it on one object, such as a start line: it counts the boats down, follows each round the marks in order, and knows their laps, times and places. Boats with a Skipper wait for the start, and a player's Racer shows how theirs is doing.",
   "settings": {
     "marks": {"label": "Marks", "description": "The ids of the objects the boats round in order, split by commas, the finish last, such as: buoy-1, buoy-2, finish.", "kind": {"kind": "text", "max_chars": 384}, "default": {"text": ""}},
     "laps": {"label": "Laps", "description": "How many times round makes a race, 0 for ever.", "kind": {"kind": "int", "min": 0, "max": 1000}, "default": {"int": 2}},
@@ -17,7 +17,7 @@
         "over": {"label": "Every boat is home", "kind": {"kind": "bool"}, "default": {"bool": false}},
         "starts_in": {"label": "Seconds until the start", "kind": {"kind": "number", "min": 0, "max": 600, "step": 0.01}, "default": {"number": 0}},
         "home": {"label": "Boats home", "kind": {"kind": "int", "min": 0, "max": 4096}, "default": {"int": 0}},
-        "began": {"label": "The tick its count began", "kind": {"kind": "int", "min": 0, "max": 2000000000}, "default": {"int": 0}}
+        "began": {"label": "The tick its count began", "kind": {"kind": "int", "min": -1, "max": 2000000000}, "default": {"int": -1}}
       }
     }
   }

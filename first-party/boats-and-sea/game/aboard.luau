@@ -13,6 +13,11 @@ local Aboard = {}
 Aboard.BOAT = "cashel.boats_and_sea.boat"
 Aboard.HULL = "cashel.boats_and_sea.hull"
 
+-- How a behaviour writes its own state. Spelt `game.set` in a script, a
+-- field's name is one Cashel gives every player and scripted object of a
+-- game that never attaches the behaviour, which would then look like boats.
+Aboard.put = game.set
+
 -- Whether an object keeps `component`, and one of its fields, for a
 -- component the game may not have at all: false and nil then.
 function Aboard.has(object, component)
@@ -25,13 +30,34 @@ function Aboard.get(object, field)
 	return if known then value else nil
 end
 
+function Aboard.set(object, field, value)
+	pcall(game.set, object, field, value)
+end
+
+-- Every object that keeps `component`, the first of them, and those near a
+-- place: none when the game has no such component.
+function Aboard.all(component)
+	local known, all = pcall(game.objects, component)
+	return if known then all else {}
+end
+
+function Aboard.first(component)
+	local known, one = pcall(game.first_object, component)
+	return if known then one else nil
+end
+
+function Aboard.near(x, y, z, reach, component)
+	local known, all = pcall(game.nearby_xyz, x, y, z, reach, component)
+	return if known then all else {}
+end
+
 -- The kilograms of water the engine floats the boat with.
 function Aboard.flooded(self)
 	return Aboard.get(self, "car.flooded") or 0
 end
 
 function Aboard.flood(self, kilograms)
-	pcall(game.set, self, "car.flooded", kilograms)
+	Aboard.set(self, "car.flooded", kilograms)
 end
 
 -- Turning by a quaternion, and back.
@@ -58,7 +84,7 @@ function Aboard.known(design)
 	local ship = Damage.ship(d, f.volume)
 	k = {
 		mass = f.mass, length = f.length, beam = f.beam, depth = f.depth, volume = f.volume, spare = f.spare, middle = f.middle,
-		lever = f.lever, lean = f.lean, stands = f.stands, crew = f.crew, rig = d.rig, sail = d.sail, ship = ship,
+		lever = f.lever, lean = f.lean, stands = f.stands, crew = f.crew, planing = f.planing, rig = d.rig, sail = d.sail, ship = ship,
 	}
 	game.keep(key, k)
 	return k
@@ -87,10 +113,10 @@ end
 -- the world's own steady wind.
 function Aboard.wind(x, z)
 	local wind_x, _, wind_z = game.wind()
-	local known, sky = pcall(game.first_object, "boats_weather")
-	if known and sky then
+	local sky = Aboard.first("boats_weather")
+	if sky then
 		local wind, from = Sea.from_vector(wind_x, wind_z)
-		local strength, veer = Sea.gust(x, z, game.get(sky, "boats_weather.blown"), from, game.get(sky, "boats_weather.gusty"))
+		local strength, veer = Sea.gust(x, z, Aboard.get(sky, "boats_weather.blown"), from, Aboard.get(sky, "boats_weather.gusty"))
 		wind_x, wind_z = Sea.vector(wind * strength, from + veer)
 	end
 	return wind_x, wind_z

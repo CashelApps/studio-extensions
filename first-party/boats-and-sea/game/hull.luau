@@ -7,6 +7,7 @@
 
 local Damage = require(game.ReplicatedStorage["cashel-boats_and_sea-damage"])
 local Aboard = require(game.ReplicatedStorage["cashel-boats_and_sea-aboard"])
+local put = Aboard.put
 
 local KIND = Aboard.HULL
 local turned, unturned = Aboard.turned, Aboard.unturned
@@ -31,9 +32,9 @@ end
 
 local function write(self, holds)
 	for i, hold in holds do
-		game.set(self, "boats_hull.hold" .. i, hold.water, hold.hole * 10000)
+		put(self, "boats_hull.hold" .. i, hold.water, hold.hole * 10000)
 		if hold.hole > 0 then
-			game.set(self, "boats_hull.spot" .. i, hold.high, hold.side)
+			put(self, "boats_hull.spot" .. i, hold.high, hold.side)
 		end
 	end
 end
@@ -43,7 +44,7 @@ local function state(self, now, was)
 	if now == was then
 		return
 	end
-	game.set(self, "boats_hull.state", now)
+	put(self, "boats_hull.state", now)
 	local capsized = Damage.CAPSIZED
 	if was == capsized and now ~= capsized then
 		game.emit("boats_righted", self)
@@ -129,12 +130,12 @@ local function flood(self, k, holds, dt, px, py, pz, qx, qy, qz, qw, up)
 		return hold.high + over(hold.side * k.beam * 0.45, hold.high, Damage.along(k.ship, i)) / lean
 	end, rail / lean, bail, dt)
 	write(self, holds)
-	game.set(self, "boats_hull.water", flow.full)
+	put(self, "boats_hull.water", flow.full)
 	local gain = flow.entering - flow.pumped
-	game.set(self, "boats_hull.entering", gain)
+	put(self, "boats_hull.entering", gain)
 	Aboard.flood(self, flow.total)
 	local left = k.spare - flow.total
-	game.set(self, "boats_hull.sinks", if left <= 0 then 0 elseif gain > 0.01 then math.min(left / gain, 36000) else -1)
+	put(self, "boats_hull.sinks", if left <= 0 then 0 elseif gain > 0.01 then math.min(left / gain, 36000) else -1)
 	local under = left < 0 and over(0, k.depth / 2, 0) > k.depth * 0.5
 	state(self, Damage.state(holds, flow, left / (k.volume * 1000), up < 0.1, under, was), was)
 end
@@ -184,9 +185,9 @@ function on_event(self, name, source)
 	if name == "vehicle_put_back" or name == "boats_mend" then
 		-- Afloat again: her holes are mended and her holds are dry.
 		write(self, Damage.dry(Aboard.of(self, script.Parent.Size).ship))
-		game.set(self, "boats_hull.water", 0)
-		game.set(self, "boats_hull.entering", 0)
-		game.set(self, "boats_hull.sinks", -1)
+		put(self, "boats_hull.water", 0)
+		put(self, "boats_hull.entering", 0)
+		put(self, "boats_hull.sinks", -1)
 		Aboard.flood(self, 0)
 		state(self, 0, game.get(self, "boats_hull.state"))
 	elseif not game.setting(self, "flooding", KIND) then
