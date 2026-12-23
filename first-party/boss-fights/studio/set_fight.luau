@@ -64,10 +64,14 @@ local function clear(raw, book, id)
 			end
 		end
 	end
-	for sheet in pairs(mine) do
-		raw.fighters[sheet] = nil
+	local names = {}
+	for _, sheet in ipairs(book.fighter_ids) do
+		if mine[sheet] then
+			names[#names + 1] = book.fighters[sheet].name
+			raw.fighters[sheet] = nil
+		end
 	end
-	return objects
+	return objects, names
 end
 
 function run(input)
@@ -85,14 +89,18 @@ function run(input)
 	local id = Window.fight(was, args.fight)
 	local name = was.fights[id].name
 	if args.remove == true then
-		local objects = args.scene ~= false and clear(raw, was, id) or {}
+		local objects, names = {}, {}
+		if args.scene ~= false then
+			objects, names = clear(raw, was, id)
+		end
 		raw.fights[id] = nil
 		local edits = {}
 		if #objects > 0 then
 			edits[1] = { edit = "delete_objects", objects = objects }
 		end
 		Window.apply({ raw = raw, edits = edits, reason = "Boss Fights: remove " .. name, sel = { fight = "", fighter = "", attack = "", phase = "1" } })
-		return { says = Window.saved(kept) .. `Removed {name}` .. (#objects > 0 and " with its arena and its fighters." or "."), page = "fights" }
+		return { says = Window.saved(kept) .. `Removed {name}` .. (#objects > 0 and " with what it had in the scene." or ".")
+			.. (#names > 0 and ` {Game.list(names)} left the book with it, as no other fight uses {#names == 1 and "that fighter" or "them"}.` or ""), page = "fights" }
 	end
 	raw.fights[id] = Window.merge("g", args, raw.fights[id])
 	local changed, book = Window.apply({ raw = raw, reason = "Boss Fights: change " .. name, sel = { fight = id } })

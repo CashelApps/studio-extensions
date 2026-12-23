@@ -41,8 +41,11 @@ function run(input)
 		end
 	end
 	studio.apply_game_edits({ edits = edits, reason = "Boss Fights: the look of its warnings" })
+	local said = {}
+	said[1] = style
+	said[#said + 1] = colour
 	return {
-		says = `Every warning is {Game.list({ style or nil, colour or nil })} now` .. (traps > 0 and `, {traps == 1 and "the trap" or traps .. " traps"} too.` or ".")
+		says = `Every warning is {Game.list(said)} now` .. (traps > 0 and `, {traps == 1 and "the trap" or traps .. " traps"} too.` or ".")
 			.. " An attack with a colour of its own keeps it.",
 	}
 end

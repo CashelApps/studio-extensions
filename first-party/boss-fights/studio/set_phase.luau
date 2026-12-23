@@ -111,6 +111,10 @@ function run(input)
 	else
 		phases[at].count = nil
 	end
+	if args.call ~= nil and args.new ~= true and args.remove ~= true then
+		local caller = phases[at].name and phases[at].name ~= "" and phases[at].name or "Phase " .. at
+		what = phases[at].call and `{caller} calls in {was.fighters[phases[at].call].name} now, {phases[at].count} at once.` or `{caller} calls nobody in now.`
+	end
 	local _, book = Window.apply({
 		raw = raw, edits = edits, reason = "Boss Fights: phases of " .. sheet.name, sel = { fighter = id, phase = tostring(at) },
 	})

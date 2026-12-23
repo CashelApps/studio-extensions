@@ -154,5 +154,10 @@ function run(input)
 		args.next = args.row.id ~= own and args.row.id or ""
 	end
 	attacks[at] = put(args, attacks[at], #sheet.phases)
-	return done(`Saved {attacks[at].name or name}.`, own, "change " .. name .. " of " .. sheet.name)
+	local what = `Saved {attacks[at].name or name}.`
+	if args.next ~= nil then
+		local after = Window.index(sheet, attacks[at].next or "")
+		what = after and `{sheet.attacks[after].name} follows {attacks[at].name or name} now.` or `Nothing follows {attacks[at].name or name} now.`
+	end
+	return done(what, own, "change " .. name .. " of " .. sheet.name)
 end

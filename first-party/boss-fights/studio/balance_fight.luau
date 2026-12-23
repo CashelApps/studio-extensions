@@ -89,7 +89,7 @@ function run(input)
 		by = 1
 	end
 	local raw = by == 1 and base or turned(base, who, by)
-	local report = Practice.report(Rules.read(Book.copy(raw)), id, cast, player, 40, Practice.MOST / 2)
+	local report = Practice.report(Rules.read(Book.copy(raw)), id, cast, player, 40, Practice.MOST / 2, Practice.known(tries, by))
 	local won, aimed = report.rows[2].won, math.floor(want * 100 + 0.5)
 	if by == 1 and #kept == 0 then
 		return { says = `{name} is {aim} already: a player who knows it wins about {won}% of the time.`, fight = id, won = won }
