@@ -14,8 +14,18 @@
     "name": { "type": "string", "maxLength": 60, "description": "What to call a new partner or rival." },
     "style": {
       "type": "string",
-      "enum": ["", "fists", "kickboxer", "sword", "greatsword", "daggers", "spear", "sword_and_shield", "hammer", "claws", "staff"],
+      "enum": ["", "fists", "kickboxer", "sword", "greatsword", "daggers", "spear", "sword_and_shield", "hammer", "axe", "claws", "staff"],
       "description": "The fighting style: a whole set of moves. fists when left out. claws suits animals and monsters."
+    },
+    "second": {
+      "type": "string",
+      "enum": ["", "none", "fists", "kickboxer", "sword", "greatsword", "daggers", "spear", "sword_and_shield", "hammer", "axe", "claws", "staff"],
+      "description": "Another style the player carries and changes to with a button of its own, such as spear. none takes it away again."
+    },
+    "third": {
+      "type": "string",
+      "enum": ["", "none", "fists", "kickboxer", "sword", "greatsword", "daggers", "spear", "sword_and_shield", "hammer", "axe", "claws", "staff"],
+      "description": "A third style, after the second."
     },
     "moves": { "type": "string", "maxLength": 8000, "description": "Its own moves in words instead of a style's, as save_moves takes them. Check them with check_moves first." },
     "feel": {

@@ -2,7 +2,7 @@
 
 ## 1.0.0
 
-- The first version: ten fighting styles made from 24 kinds of blow, with
+- The first version: eleven fighting styles made from 24 kinds of blow, with
   combos, charged moves, blocks, parries, dodges, stamina, balance,
   knockdowns, hit stop and lock-on, in 3D, side-on and top-down games.
 - Poses for any skeleton with no animations needed, a drawn weapon for each

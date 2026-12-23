@@ -470,7 +470,8 @@ end
 -- to hold. A weapon is a few pieces along one line out of the hand: where
 -- a piece starts and ends in metres from the grip, how wide and how thick
 -- it is, and what it is made of. A piece with `across` lies over the line,
--- as a sword's guard does. `points` is where it points while the hands are
+-- as a sword's guard does, and one with `aside` sits that far to the side
+-- its edge leads, as an axe's blade does. `points` is where it points while the hands are
 -- up (right, up, ahead) and `hangs` where it does with the arms down.
 local UP, HANGING = { -0.32, 0.78, 0.55 }, { 0.12, -0.5, 0.85 }
 local function sword(long, wide, grip, guard)
@@ -507,6 +508,17 @@ local WEAPONS = {
 			{ from = 0.7, to = 0.94, across = 0.1, thick = 0.215, of = "gold" },
 		},
 		points = { -0.3, 0.85, 0.42 }, hangs = { 0.12, -0.6, 0.78 },
+	},
+	axe = {
+		right = {
+			{ from = -0.18, to = 0.62, wide = 0.036, thick = 0.032, of = "wood" },
+			{ from = -0.14, to = 0.07, wide = 0.044, thick = 0.04, of = "grip" },
+			{ from = 0.45, to = 0.58, across = 0.11, thick = 0.052, of = "steel" },
+			{ from = 0.44, to = 0.59, across = 0.09, aside = 0.09, thick = 0.032, of = "steel" },
+			{ from = 0.4, to = 0.62, across = 0.05, aside = 0.15, thick = 0.018, of = "steel" },
+			{ from = 0.38, to = 0.64, across = 0.016, aside = 0.18, thick = 0.012, of = "shine" },
+		},
+		points = UP, hangs = { 0.12, -0.6, 0.78 },
 	},
 	staff = {
 		right = {

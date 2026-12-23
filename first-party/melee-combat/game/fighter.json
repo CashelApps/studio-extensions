@@ -30,6 +30,7 @@
           "spear",
           "sword_and_shield",
           "hammer",
+          "axe",
           "claws",
           "staff"
         ]
@@ -37,7 +38,7 @@
       "default": {
         "text": "fists"
       },
-      "description": "The moves it fights with: fists, kickboxer, sword, greatsword, daggers, spear, sword_and_shield, hammer, claws or staff. Its own moves below are used instead when they are written."
+      "description": "The moves it fights with: fists, kickboxer, sword, greatsword, daggers, spear, sword_and_shield, hammer, axe, claws or staff. Its own moves below are used instead when they are written."
     },
     "moves": {
       "label": "Its own moves",
@@ -115,6 +116,28 @@
         "text": ""
       },
       "description": "The input action that holds on to the nearest rival and lets go again. Blank where the camera has a lock-on of its own, which it follows."
+    },
+    "carries": {
+      "label": "Also carries",
+      "kind": {
+        "kind": "text",
+        "max_chars": 200
+      },
+      "default": {
+        "text": ""
+      },
+      "description": "Other styles it can change to while it plays, such as spear, axe 1.4. A number is how hard it hits with that one, in place of its Power. Blank: only its own."
+    },
+    "switch": {
+      "label": "Next weapon button",
+      "kind": {
+        "kind": "text",
+        "max_chars": 64
+      },
+      "default": {
+        "text": ""
+      },
+      "description": "The input action that changes to the next style it carries. Blank: none, and a script can still change it."
     },
     "power": {
       "label": "Power",

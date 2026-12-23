@@ -22,7 +22,13 @@ script beside it, and turn off an older one on the same object.
 - `make_fighter` picks free buttons and answers which. Tell the person
   those. It takes the engine's own melee weapon off the player.
 - Styles: `fists`, `kickboxer`, `sword`, `greatsword`, `daggers`, `spear`,
-  `sword_and_shield`, `hammer`, `claws` (animals and monsters) and `staff`.
+  `sword_and_shield`, `hammer`, `axe`, `claws` (animals and monsters) and
+  `staff`.
+- `{"style":"sword","second":"spear","third":"axe"}` has the player carry
+  more, with one button to change. Where weapons are found, crafted or
+  bought instead, the game's script calls
+  `require(game.ReplicatedStorage["contract-melee-1"]).take_up(hero, "spear", 1.4)`,
+  the number being how hard it hits.
 - Feels: `balanced`, `arcade` (fast, forgiving), `weighty` (slow, stamina
   matters), `duel` (guards and parries) and `brawl` (one against many).
 - `{"who":"partner","drill":"stands"}` adds somebody to practise on. Drills

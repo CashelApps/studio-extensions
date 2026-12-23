@@ -79,6 +79,21 @@ function run(input)
 	if drill and Common.DRILLS[drill] == nil then
 		error("There is no routine called " .. drill .. ". Pick " .. Common.list_of(Common.DRILL_ORDER, "or") .. ".", 0)
 	end
+	-- What else it carries, in order, said once each.
+	local second, third = given(args.second), given(args.third)
+	local carries = nil
+	if second or third then
+		local list = {}
+		for _, one in ipairs({ second or "none", third or "none" }) do
+			if one ~= "none" and Core.STYLES[one] == nil then
+				error("There is no style called " .. one .. ". Pick " .. Common.list_of(Core.STYLE_ORDER, "or") .. ".", 0)
+			end
+			if one ~= "none" and one ~= (style or "") and not table.find(list, one) then
+				list[#list + 1] = one
+			end
+		end
+		carries = table.concat(list, ", ")
+	end
 	local moves = given(args.moves)
 	if moves then
 		local _, problems = Core.read(moves)
@@ -170,7 +185,11 @@ function run(input)
 		settings.plays = { text = "" }
 		local inputs = outline.head.inputs or {}
 		local chosen, more
-		chosen, more, pressed = Buttons.plan(inputs, had or {}, swung)
+		if carries then
+			settings.carries = { text = carries }
+		end
+		local changes = carries or (had and had.carries) or ""
+		chosen, more, pressed = Buttons.plan(inputs, had or {}, swung, { switch = changes ~= "" })
 		-- The third-person camera has a lock-on of its own, which the
 		-- fighter follows: the button goes there.
 		local camera = outline.deep and Common.carrying("camera.third_person")[1]
@@ -197,6 +216,9 @@ function run(input)
 			settings[job] = { text = action }
 		end
 	else
+		if given(carries) then
+			says[#says + 1] = "Nobody plays it, so it carries only its own style: a script can change it with take_up."
+		end
 		for _, row in ipairs(Buttons.JOBS) do
 			if made and had then
 				settings[row.job] = { text = "" }
@@ -222,7 +244,12 @@ function run(input)
 	-- WHAT TO SAY.
 	local called = Core.STYLES[style or (had and had.style) or Core.STYLE_ORDER[1]].label
 	local title = if made then "Made " .. made else name .. (if fresh then " can fight now" else " is set up again")
-	local first = title .. ", with " .. (if moves then "its own moves" else "the " .. string.lower(called) .. " style") .. "."
+	local also = {}
+	for _, one in ipairs(Core.carried(if played then carries or (had and had.carries) else nil)) do
+		also[#also + 1] = string.lower(Core.STYLES[Core.STYLE_ORDER[one.style]].label)
+	end
+	local first = title .. ", with " .. (if moves then "its own moves" else "the " .. string.lower(called) .. " style")
+		.. (if also[1] then ", and carries the " .. Common.list_of(also, "and") .. " too" else "") .. "."
 	-- The popup shows the buttons as a table of their own.
 	local more = table.concat(says, " ")
 	table.insert(says, 1, first)
@@ -230,9 +257,11 @@ function run(input)
 	if pressed then
 		local words = {}
 		for _, row in ipairs(Buttons.JOBS) do
-			local with = Buttons.words(pressed[row.job])
-			rows[#rows + 1] = { button = row.label, press = with }
-			words[#words + 1] = row.label .. ": " .. with
+			if pressed[row.job] then
+				local with = Buttons.words(pressed[row.job])
+				rows[#rows + 1] = { button = row.label, press = with }
+				words[#words + 1] = row.label .. ": " .. with
+			end
 		end
 		says[#says + 1] = table.concat(words, ". ") .. "."
 	end

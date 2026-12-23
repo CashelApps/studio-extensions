@@ -25,6 +25,7 @@
                   {"value": "spear", "label": "Spear"},
                   {"value": "sword_and_shield", "label": "Sword and shield"},
                   {"value": "hammer", "label": "Hammer"},
+                  {"value": "axe", "label": "Axe"},
                   {"value": "claws", "label": "Claws"},
                   {"value": "staff", "label": "Staff"}
                 ],

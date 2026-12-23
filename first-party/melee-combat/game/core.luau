@@ -726,6 +726,22 @@ shove: bash damage 7 push 5;
 drop: dive reach 2.1 damage 26 balance 60 down]],
 	},
 	{
+		"axe",
+		"Axe",
+		"Chops that bite: slower than a sword, harder to stand up to, and a held cleave that splits a guard.",
+		[[
+start: light chop, heavy cleave, special whirl, forward+heavy split, run+light leap, run+heavy leap, air+light drop, air+heavy drop, dodge+light hew, perfect+heavy split, parry+light hew, parry+heavy split, block+light haft, down+heavy split;
+chop: overhead wind 0.2 rest 0.32 damage 15 balance 26 stamina 9 reach 1.9 push 1.6 stop 0.07 > light hew, heavy cleave;
+hew: slash wind 0.17 rest 0.32 damage 14 balance 24 stamina 9 push 2 stop 0.07 > light back_hew, heavy split;
+back_hew: backslash wind 0.17 rest 0.36 damage 16 balance 28 stamina 9 push 3 stun 0.42 stop 0.07 > light chop, heavy whirl;
+cleave: slash wind 0.3 hit 0.14 rest 0.44 damage 24 balance 42 stamina 15 reach 2.1 arc 140 push 3.6 stun 0.46 stop 0.1 charge 0.7 > light back_hew;
+split: overhead wind 0.34 rest 0.5 damage 30 balance 50 stamina 17 reach 2 push 2 stun 0.5 stop 0.12 breaks;
+whirl: spin wind 0.26 damage 12 reach 2.1 hits 2;
+leap: overhead wind 0.2 damage 20 balance 38 stamina 14 reach 1.9 step 2.8 lift 0 push 3 stop 0.09;
+haft: bash damage 5 reach 1.3;
+drop: dive reach 1.9 damage 20 balance 44]],
+	},
+	{
 		"claws",
 		"Claws",
 		"For beasts and monsters: swipes, a bite, and a leap from a long way off.",
@@ -775,6 +791,28 @@ function Core.set_for(style, text)
 		return Core.open(text, set)
 	end
 	return set
+end
+
+-- What a fighter carries besides its own style, from its setting's words:
+-- "spear, axe 1.4" is a spear and an axe that hits with a power of 1.4.
+-- Each is a style by its place in the list and its power, or 0 to keep the
+-- fighter's own. Whatever isn't a style is left out.
+local carried = {}
+function Core.carried(text)
+	text = text or ""
+	local list = carried[text]
+	if list then
+		return list
+	end
+	list = {}
+	for word, power in string.gmatch(text .. ",", "%s*([%a_]+)%s*([%d%.]*)%s*,") do
+		local at = table.find(Core.STYLE_ORDER, word)
+		if at and #list < 8 then
+			list[#list + 1] = { style = at, power = max(0, min(1000, tonumber(power) or 0)) }
+		end
+	end
+	carried[text] = list
+	return list
 end
 
 -- THE FIGHT ------------------------------------------------------------

@@ -67,6 +67,6 @@ function run(input)
 	return {
 		styles = styles,
 		now = now,
-		says = "Ten styles. " .. now.name .. ": " .. now.moves .. " moves. Its best string is " .. now.presses .. ", for " .. now.damage .. " damage.",
+		says = "Eleven styles. " .. now.name .. ": " .. now.moves .. " moves. Its best string is " .. now.presses .. ", for " .. now.damage .. " damage.",
 	}
 end

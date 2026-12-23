@@ -7,7 +7,9 @@ hear what happens in a fight and tell fighters what to do.
 
 Whoever is struck gets one of these events, with `by`, `who`, `points` and
 `move`: `melee_hit`, `melee_blocked`, `melee_parried`, `melee_dodged` and
-`melee_broken`. `melee_down` says somebody was knocked to the ground.
+`melee_broken`. `melee_down` says somebody was knocked to the ground, and
+`melee_took`, with `who`, `style` and `power`, that somebody changed what
+they fight with.
 
 ```luau
 function on_event(object, name, source, note)
@@ -41,6 +43,9 @@ end
 - `strike(target, by, points, shape)` hits anything with health and answers
   `hit`, `blocked`, `parried`, `dodged`, `broken` or `missed`.
 - `stagger(fighter, seconds)` leaves a fighter open.
+- `take_up(fighter, style, power)` puts another style in its hands, as when
+  it picks up a spear. `power` is how hard it hits with it, and `""` gives it
+  back the style it was made with. `style(fighter)` says what it has now.
 - `doing(fighter)`, `is_guarding(fighter)` and `target(fighter)` say what it
   is up to, and `move(fighter, name)` gives a move's numbers.
 
@@ -51,6 +56,6 @@ the same online, in replays and when rolled back.
 {
   "tool": "list_styles",
   "arguments": {},
-  "expect": { "changes": false, "says": "Ten styles" }
+  "expect": { "changes": false, "says": "Eleven styles" }
 }
 ```

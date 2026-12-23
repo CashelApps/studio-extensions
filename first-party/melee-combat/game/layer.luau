@@ -137,15 +137,45 @@ local function pack_struck(list)
 		(list[4] or 0) + (list[5] or 0) * 65536 + (list[6] or 0) * 4294967296
 end
 
+-- What it is asked for, and what it has in its hands when that isn't its
+-- own style: `held` is a style by its place in the list and `might` its
+-- power in hundredths, each 0 for the fighter's own. All four are in one
+-- number of its state.
+local function pack_wants(me)
+	return me.want + 8 * me.button + 64 * me.held + 4096 * me.might
+end
+
+local function take_in_hand(f)
+	local me, rules = f.me, f.rules
+	f.set = nil
+	rules.style, rules.moves, rules.power = nil, nil, nil
+	if me.held > 0 then
+		rules.style, rules.moves = Core.STYLE_ORDER[me.held] or Core.STYLE_ORDER[1], ""
+	end
+	if me.might > 0 then
+		rules.power = me.might / 100
+	end
+end
+
 local function load(f)
 	local o = f.o
+	local wants, want_at = game.get(o, "melee.wants")
 	local me = {
 		doing = Core.DOING[game.get(o, "melee.doing") + 1],
 		stamina = game.get(o, "melee.stamina"),
 		balance = game.get(o, "melee.balance"),
 		combo = game.get(o, "melee.combo"),
 		target = game.get(o, "melee.target"),
+		want = wants % 8,
+		button = floor(wants / 8) % 8,
+		held = floor(wants / 64) % 64,
+		might = floor(wants / 4096),
+		want_at = want_at,
 	}
+	f.me = me
+	if me.held > 0 or me.might > 0 then
+		take_in_hand(f)
+	end
 	-- A move is kept as its place in the set, which reads its text once.
 	local at = game.get(o, "melee.move")
 	me.move = if at > 0 then moves_of(f).order[at] or "" else ""
@@ -157,9 +187,7 @@ local function load(f)
 	me.hurt_at, me.guard_at = game.get(o, "melee.hurt")
 	me.angle, me.charge = game.get(o, "melee.aim")
 	me.at, me.since = game.get(o, "melee.step")
-	local wants, bits
-	wants, me.want_at = game.get(o, "melee.wants")
-	me.want, me.button = wants % 8, floor(wants / 8)
+	local bits
 	me.speed, bits = game.get(o, "melee.drive")
 	me.strikes = bit32.extract(bits, 0, 4)
 	me.landed = bit32.extract(bits, 4, 2)
@@ -167,7 +195,7 @@ local function load(f)
 	me.taken = bit32.extract(bits, 8, 8)
 	me.world = bit32.extract(bits, 16, 2)
 	me.tall = bit32.extract(bits, 18, 14) / 100
-	f.me, f.was, f.bits = me, table.clone(me), bits
+	f.was, f.bits = table.clone(me), bits
 	f.scale = (if me.tall > 0 then me.tall else PERSON) / PERSON
 end
 
@@ -219,8 +247,9 @@ local function save(f)
 	pair("melee.hurt", "hurt_at", "guard_at")
 	pair("melee.aim", "angle", "charge")
 	pair("melee.step", "at", "since")
-	if me.want ~= was.want or me.button ~= was.button or me.want_at ~= was.want_at then
-		game.set(o, "melee.wants", me.want + 8 * me.button, me.want_at)
+	local wants = pack_wants(me)
+	if wants ~= pack_wants(was) or me.want_at ~= was.want_at then
+		game.set(o, "melee.wants", wants, me.want_at)
 	end
 	local bits = me.strikes
 		+ me.landed * 16
@@ -274,6 +303,63 @@ function Layer.health_share(o)
 	end
 	local ok, most = pcall(game.setting, o, "most", "health")
 	return if ok and type(most) == "number" and most > 0 then max(0, min(1, points / most)) else -1
+end
+
+-- WHAT IS IN ITS HANDS -------------------------------------------------
+
+-- Has a fighter fight with another style from now on, `power` being how hard
+-- it hits with it (0: as hard as it always does). What it was in the middle
+-- of was the old weapon's, so it ends. The game and its rules hear of it as
+-- `melee_took`.
+local BUSY = { wind_up = true, strike = true, recover = true }
+local function take_up(f, held, power)
+	local me = f.me
+	local might = max(0, min(100000, floor((power or 0) * 100 + 0.5)))
+	if me.held == held and me.might == might then
+		return
+	end
+	local changed = me.held ~= held
+	me.held, me.might = held, might
+	take_in_hand(f)
+	if changed then
+		me.move, me.struck, me.charge, me.chain = "", {}, 0, 0
+		if BUSY[me.doing] then
+			me.doing, me.began, me.ends, me.speed = "ready", f.now, f.now, 0
+		end
+		pcall(game.emit_with, "melee_took", { who = f.o, style = f.rules.style, power = f.rules.power }, f.o)
+	end
+end
+
+-- The next of what it carries: its own style, then each in its list, then
+-- its own again.
+local function take_next(f)
+	local list = Core.carried(f.rules.carries or "")
+	if #list == 0 then
+		return
+	end
+	local at = 0
+	for i, one in ipairs(list) do
+		if one.style == f.me.held then
+			at = i
+		end
+	end
+	local one = list[at + 1]
+	take_up(f, if one then one.style else 0, one and one.power)
+end
+
+-- Puts a style in a fighter's hands by its name: "" gives it back its own.
+function Layer.take_up(o, style, power)
+	if not game.exists(o) or not is_fighter(o) then
+		return false
+	end
+	local held = if style == nil or style == "" then 0 else table.find(Core.STYLE_ORDER, style)
+	if held == nil then
+		return false
+	end
+	local f = fighter(o, game.tick(), game.tick_rate())
+	take_up(f, held, tonumber(power))
+	save(f)
+	return true
 end
 
 -- WHERE THINGS ARE -----------------------------------------------------
@@ -521,6 +607,10 @@ local function buttons(o, rules)
 	if pressed(o, rules.lock) then
 		input = input or { hold = {} }
 		input.lock = true
+	end
+	if pressed(o, rules.switch) then
+		input = input or { hold = {} }
+		input.switch = true
 	end
 	return input
 end
@@ -1411,6 +1501,9 @@ function Layer.tick(o, dt)
 	end
 	if not f.partner then
 		hold_target(f, input.lock)
+	end
+	if input.switch and (me.doing == "ready" or me.doing == "guard" or me.doing == "recover") then
+		take_next(f)
 	end
 	if input.light or input.heavy or input.special or input.dodge or me.want ~= 0 then
 		look_round(f, input)

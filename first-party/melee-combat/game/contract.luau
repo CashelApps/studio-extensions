@@ -25,6 +25,20 @@ function Contract.stagger(fighter, seconds)
 	return Layer.stagger(fighter, seconds)
 end
 
+-- Puts another fighting style in a fighter's hands from now on, such as
+-- "spear" when it picks one up, hitting with `power` (left out: its own).
+-- "" gives it back the style and the moves it was made with. Answers whether
+-- it is a fighter and there is such a style.
+function Contract.take_up(fighter, style, power)
+	return Layer.take_up(fighter, style, power)
+end
+
+-- The style a fighter fights with now, or nil for anything else.
+function Contract.style(fighter)
+	local f = Layer.see(fighter)
+	return f and f.rules.style
+end
+
 -- What a fighter is doing: "ready", "wind_up", "strike", "recover",
 -- "guard", "dodge", "hurt", "broken" or "down"; "" for anything else.
 function Contract.doing(fighter)

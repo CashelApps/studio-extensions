@@ -31,6 +31,10 @@ Buttons.JOBS = {
 		job = "lock", label = "Lock on", names = { "lock_on", "lock", "target" },
 		tries = { { "mouse:middle" }, { "key:q", "key:tab", "key:z" }, { "key:y", "key:b" }, { "pad:right_stick", "pad:up" } },
 	},
+	{
+		job = "switch", label = "Next weapon", names = { "next_weapon", "switch_weapon", "swap_weapon" }, asked = true,
+		tries = { {}, { "key:tab", "key:t", "key:z", "key:x" }, { "key:o", "key:u" }, { "pad:right", "pad:up", "pad:down" } },
+	},
 }
 
 local NAMES = {
@@ -56,8 +60,9 @@ end
 
 -- Which action does each job, the edits that make the ones the game lacks,
 -- and what each is pressed with. `kept` holds what the fighter has set
--- already, and `first` an action to use for its light attack.
-function Buttons.plan(inputs, kept, first)
+-- already, `first` is an action to use for its light attack, and `also` names
+-- the jobs that are only for a fighter which asks for them.
+function Buttons.plan(inputs, kept, first, also)
 	local used = {}
 	for _, action in pairs(inputs) do
 		for _, binding in ipairs(action.bindings or {}) do
@@ -67,6 +72,9 @@ function Buttons.plan(inputs, kept, first)
 	local chosen, edits, pressed = {}, {}, {}
 	for _, row in ipairs(Buttons.JOBS) do
 		local job = row.job
+		if row.asked and not (also and also[job]) then
+			continue
+		end
 		local names = table.clone(row.names)
 		if job == "light" and first then
 			table.insert(names, 1, first)

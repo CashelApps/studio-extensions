@@ -4,7 +4,7 @@ Hand-to-hand fights for any Cashel game: 3D, side-on or from above, with a
 model, a sprite or a plain box. One press gives the player light, heavy and
 special attacks that string into combos, with blocks, parries, dodges,
 stamina and lock-on. Rivals reel, fall and fly, and partners stand in for
-practice. A combo editor draws which move follows which and plays the result
+practice, and a player can carry several weapons and change between them. A combo editor draws which move follows which and plays the result
 on a copy of the game.
 
 Requires Studio tools 5, sockets 12 and game script API 204 or later.
@@ -14,7 +14,7 @@ See `NOTICE-cashel.melee-combat.txt` for the licence terms.
 
 - `game/core.luau`: the rules. It reads a move set from its words, says what
   a fighter may do next and what a blow does to whoever it meets. It holds
-  the ten styles and the 24 kinds of blow, and knows nothing of any engine.
+  the eleven styles and the 24 kinds of blow, and knows nothing of any engine.
 - `game/poses.luau`: where the hands, feet, head and blade are at each moment
   of a move, also free of any engine.
 - `game/layer.luau`: the thin layer that joins the rules to a Cashel game:

@@ -1,8 +1,12 @@
 # Make a fighter
 
-Pick one of ten **styles**: Fists, Kickboxer, Sword, Greatsword, Daggers,
-Spear, Sword and shield, Hammer, Claws or Staff. The chart beside them
+Pick one of eleven **styles**: Fists, Kickboxer, Sword, Greatsword, Daggers,
+Spear, Sword and shield, Hammer, Axe, Claws or Staff. The chart beside them
 shows the picked style's speed, reach and power, each out of 100.
+
+**Also carries** gives the player a second and a third weapon, and one
+button that goes through them in turn. Each is a whole style: its own
+moves, reach and combos, and its own weapon in the hand.
 
 Then pick how the fight **feels**:
 

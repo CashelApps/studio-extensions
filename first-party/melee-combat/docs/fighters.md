@@ -38,6 +38,11 @@ hurt, whether it fights or not. A crate without health is only pushed.
 - **Balance** is what a brute or a boss can take before a blow staggers it.
   At 0 every blow does.
 - **Parry window** and **Dodge safe time** are how forgiving those two are.
+- **Also carries** is what else it can fight with, such as `spear, axe 1.4`,
+  where a number is how hard it hits with that one. **Next weapon button**
+  changes to the next. A game where weapons are found or bought leaves both
+  blank and has a script call `take_up`, as [the scripts page](scripts.md)
+  shows.
 - **Closing in** is how much further than a move's own step a fighter goes
   to reach whoever it aims at. At 0 the player has to walk up first.
 - **Plays by itself** is a routine, such as `come 1.5, light, light, heavy,

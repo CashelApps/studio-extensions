@@ -105,6 +105,19 @@
         "says": "best string",
         "changes": false
       }
+    },
+    {
+      "tool": "make_fighter",
+      "arguments": {
+        "style": "sword",
+        "second": "spear",
+        "third": "axe"
+      },
+      "expect": {
+        "says": "carries the spear and axe too",
+        "changes": true,
+        "game_has": "spear, axe"
+      }
     }
   ]
 }

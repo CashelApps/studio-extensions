@@ -829,7 +829,15 @@ local function draw_weapon(pen, looks, f, move, now, turned, fx, fy, fz)
 						end
 						local mid, long = (bit.from + bit.to) / 2 * s, (bit.to - bit.from) * s
 						pen.thick = bit.thick * s
-						piece(pen, hx + tx * mid, hy + ty * mid, hz + tz * mid, tx, ty, tz, ex, ey, ez, long, (bit.across or bit.wide) * s, r, g, b)
+						local x, y, z = hx + tx * mid, hy + ty * mid, hz + tz * mid
+						if bit.aside then
+							-- The way its edge leads, square to the way it points.
+							local along = ex * tx + ey * ty + ez * tz
+							local wx, wy, wz = ex - tx * along, ey - ty * along, ez - tz * along
+							local out = bit.aside * s / max(0.001, sqrt(wx * wx + wy * wy + wz * wz))
+							x, y, z = x + wx * out, y + wy * out, z + wz * out
+						end
+						piece(pen, x, y, z, tx, ty, tz, ex, ey, ez, long, (bit.across or bit.wide) * s, r, g, b)
 					end
 				end
 			end
