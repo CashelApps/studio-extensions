@@ -594,7 +594,8 @@ end
 -- `turn` is how it is worked: `boom` swings by the sheet, `jib` the same
 -- about its stay, `yard` is braced round. `lean` is how far its y leans
 -- aft, in degrees. `drops` marks a spar that comes down as the sail under
--- it is reefed, by the sail's height.
+-- it is reefed, by the sail's height, and `peak` how many degrees it slopes
+-- up while there is sail under it.
 --
 -- A sail's mesh is flat; the game bends it (shaders/sail.glsl) from its
 -- `edge`, {front at the foot, front at the head, back at the foot, back at
@@ -609,6 +610,7 @@ export type Piece = {
 	turn: string,
 	sail: boolean,
 	drops: number,
+	peak: number,
 	edge: { number },
 	cut: { number },
 }
@@ -669,12 +671,12 @@ function Shapes.rig(d: any): { Piece }
 	local deck = d.depth / 2
 	local h = hull_of(d)
 	local function sail(name: string, at: Point, turn: string, lean: number, edge: { number }, cut: { number })
-		table.insert(pieces, { name = name, mesh = cloth(edge, cut, d.cloth), at = at, lean = lean, turn = turn, sail = true, drops = 0, edge = edge, cut = cut })
+		table.insert(pieces, { name = name, mesh = cloth(edge, cut, d.cloth), at = at, lean = lean, turn = turn, sail = true, drops = 0, peak = 0, edge = edge, cut = cut })
 	end
-	local function spar(name: string, at: Point, turn: string, drops: number, points: { Point }, from: number, to: number, colour: string)
+	local function spar(name: string, at: Point, turn: string, points: { Point }, from: number, to: number, colour: string, drops: number?, peak: number?)
 		local m = new()
 		bar(m, points, from, to, 6, colour)
-		table.insert(pieces, { name = name, mesh = m, at = at, lean = 0, turn = turn, sail = false, drops = drops, edge = {}, cut = {} })
+		table.insert(pieces, { name = name, mesh = m, at = at, lean = 0, turn = turn, sail = false, drops = drops or 0, peak = peak or 0, edge = {}, cut = {} })
 	end
 	-- A three-cornered sail set on a stay from the bow, `area` of it.
 	local function jib(mast: any, stem: Point, tall: number, area: number)
@@ -701,7 +703,7 @@ function Shapes.rig(d: any): { Piece }
 				y += high
 				local at = { 0, y - 0.04, mast.z - thick * 3.2 }
 				sail("sail" .. id .. n, at, "yard", 0, { -head / 2, -wide / 2, head / 2, wide / 2 }, { -high * 0.94, 0, 0, -0.16 })
-				spar("yard" .. id .. n, at, "yard", 0, { { -head * 0.54, 0.04, thick * 1.6 }, { 0, 0.04, thick * 1.6 }, { head * 0.54, 0.04, thick * 1.6 } }, thick, thick, SPAR)
+				spar("yard" .. id .. n, at, "yard", { { -head * 0.54, 0.04, thick * 1.6 }, { 0, 0.04, thick * 1.6 }, { head * 0.54, 0.04, thick * 1.6 } }, thick, thick, SPAR)
 			end
 		elseif d.rig == "lateen" then
 			-- A three-cornered sail under a long yard slung from the mast, its
@@ -712,7 +714,7 @@ function Shapes.rig(d: any): { Piece }
 			local fore, aft = -long * 0.34, long * 0.26
 			local foot = each * 2 / tall
 			sail("sail" .. id, at, "boom", 0, { fore, aft, fore + foot, aft + 0.05 }, { tall, 0.25, 0, 0.12 })
-			spar("yard" .. id, at, "boom", 0, { { 0, -0.12, fore - 0.16 }, { 0, tall / 2, (fore + aft) / 2 - 0.02 }, { 0, tall + 0.2, aft + 0.12 } }, thick * 0.9, thick * 0.6, SPAR)
+			spar("yard" .. id, at, "boom", { { 0, -0.12, fore - 0.16 }, { 0, tall / 2, (fore + aft) / 2 - 0.02 }, { 0, tall + 0.2, aft + 0.12 } }, thick * 0.9, thick * 0.6, SPAR)
 		elseif d.rig == "gaff" or d.rig == "lug" then
 			-- Four-cornered, a boom at its foot and a spar along its head.
 			local staysail = d.rig == "gaff" and i == 1
@@ -724,8 +726,8 @@ function Shapes.rig(d: any): { Piece }
 			local peak = foot * (if d.rig == "gaff" then 0.5 else 0.16)
 			local head = foot * (if d.rig == "gaff" then 0.7 else 0.96)
 			sail("sail" .. id, at, "boom", 0, { fore, fore, fore + foot, fore + head }, { luff, 0, peak, 0.1 })
-			spar("boom" .. id, at, "boom", 0, { { 0, -0.05, fore }, { 0, -0.05, fore + foot * 1.04 } }, thick, thick * 0.8, SPAR)
-			spar("gaff" .. id, at, "boom", luff, { { 0, luff + 0.04, fore - 0.05 }, { 0, luff + peak + 0.05, fore + head + 0.05 } }, thick * 0.9, thick * 0.6, SPAR)
+			spar("boom" .. id, at, "boom", { { 0, -0.05, fore }, { 0, -0.05, fore + foot * 1.04 } }, thick, thick * 0.8, SPAR)
+			spar("gaff" .. id, at, "boom", { { 0, luff + 0.04, fore - 0.05 }, { 0, luff + peak + 0.05, fore + head + 0.05 } }, thick * 0.9, thick * 0.6, SPAR, luff, math.deg(math.atan2(peak, head)))
 			if staysail then
 				local bow = if h.lines.sprit then sprit_end(h) else { 0, rail_at(h, 0.04) + 0.1, -d.length * 0.47 }
 				jib(mast, { 0, bow[2] + 0.05, bow[3] + d.length * 0.02 }, deck + mast.high * 0.86 - bow[2], main * 0.43)
@@ -737,7 +739,7 @@ function Shapes.rig(d: any): { Piece }
 			local luff = mast.high * 0.9 - (at[2] - deck)
 			local foot = main * 2 / (luff * 1.05)
 			sail("sail" .. id, at, "boom", 0, { thick * 1.6, thick * 1.6, foot, foot * 0.07 }, { luff, 0, 0, 0.1 })
-			spar("boom" .. id, at, "boom", 0, { { 0, -0.05, 0.04 }, { 0, -0.05, foot * 1.05 } }, thick * 0.9, thick * 0.8, METAL)
+			spar("boom" .. id, at, "boom", { { 0, -0.05, 0.04 }, { 0, -0.05, foot * 1.05 } }, thick * 0.9, thick * 0.8, METAL)
 			if d.rig == "sloop" and i == 1 then
 				local low = if d.shape == "twin" or d.shape == "raft" then deck else rail_at(h, 0.04)
 				jib(mast, { 0, low + 0.1, -d.length * 0.455 }, mast.high * 0.88, each * 0.42)

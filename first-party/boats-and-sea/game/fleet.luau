@@ -18,7 +18,7 @@ local function draw(design, drawn)
 	end
 	look = { pieces = Dress.pieces(Hulls.read(design) or Hulls.make("sloop", {})), patterns = {} }
 	for i, piece in look.pieces do
-		local pattern = Dress.made(piece.mesh)
+		local pattern = Dress.made(piece)
 		pattern.Name = Dress.pattern(design, i)
 		pattern.Transparency = 1
 		pattern.Parent = workspace

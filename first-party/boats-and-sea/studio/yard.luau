@@ -136,7 +136,7 @@ function yard.materials(w, written)
 	} })
 	table.insert(w.edits, { edit = "set_material", material = SAIL_LOOK, definition = {
 		name = "Sailcloth", colour = "#ffffffff", vertex_colours = true, roughness = 0.86, metalness = 0, double_sided = true,
-		vertex_shader = "cashel-boats_and_sea-sail", vertex_reach = 16,
+		vertex_shader = "cashel-boats_and_sea-sail", vertex_reach = 4,
 		uniforms = { edge = { 0, 0, 1, 1 }, cut = { 0, 0, 0, 0 }, middle = { 0, 0, 0, 0 }, wind = { 0, 0, 0, 1 } },
 	} })
 end

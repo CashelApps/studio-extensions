@@ -252,10 +252,12 @@ local function fit_out(self, id, design, hung)
 		put(self, "boats_ship.hung", Dress.done(self))
 		return
 	end
-	if hung == 0 then
-		Dress.bare(self, id)
-	end
 	local last = math.min(hung + HANGS, #look)
+	if hung == 0 then
+		-- Taking the blocks off is most of a tick's work.
+		Dress.bare(self, id)
+		last = 1
+	end
 	for i = hung + 1, last do
 		local pattern = workspace:FindFirstChild(Dress.pattern(design, i))
 		if pattern then
@@ -284,6 +286,8 @@ local function trim_look(self, id, design, was_boom, was_fill, was_set)
 	local full = stepped(fill, 0.04)
 	local flap = stepped((1 - full) * clamp(wind / 9, 0, 1), 0.1)
 	local up = math.max(stepped(set, 0.02), 0.02)
+	-- A gaff lies down on the boom with the last of its sail (sail.glsl).
+	local peaked = math.min(up * 4, 1)
 	for _, piece in Dress.spars(design) do
 		local it = part_of(self, id, piece.name)
 		if not it then
@@ -298,12 +302,21 @@ local function trim_look(self, id, design, was_boom, was_fill, was_set)
 			yaw = side * (90 - sheet) * math.min(math.abs(boom) / 20, 1)
 		end
 		if piece.turn ~= "" then
-			local a, l = math.rad(yaw) / 2, math.rad(piece.lean) / 2
+			local at, mid, lean = piece.at, piece.mid, piece.lean
+			if piece.drops > 0 then
+				lean = piece.peak - math.deg(math.atan(math.tan(math.rad(piece.peak)) * peaked))
+			end
+			local a, l = math.rad(yaw) / 2, math.rad(lean) / 2
 			local sa, ca, sl, cl = math.sin(a), math.cos(a), math.sin(l), math.cos(l)
 			local qx, qy, qz, qw = sl * ca, cl * sa, -sl * sa, cl * ca
 			-- It turns about where it hangs, and is drawn about its middle.
-			local at, mid = piece.at, piece.mid
-			local x, y, z = turned(mid[1], mid[2] - piece.drops * (1 - up), mid[3], qx, qy, qz, qw)
+			local x, y, z
+			if piece.drops > 0 then
+				local over = mid[2] - piece.drops
+				x, y, z = turned(mid[1], over * peaked + piece.drops * up, mid[3], 0, sa, 0, ca)
+			else
+				x, y, z = turned(mid[1], mid[2], mid[3], qx, qy, qz, qw)
+			end
 			game.set_rotation(it, qx, qy, qz, qw)
 			game.set_position_xyz(it, at[1] + x, at[2] + y, at[3] + z)
 		end

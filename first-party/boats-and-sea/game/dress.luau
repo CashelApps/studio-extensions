@@ -25,14 +25,14 @@ end
 export type Piece = {
 	name: string, -- the end of its part's id
 	at: { number }, mid: { number }, -- where it hangs, and its mesh's middle from there
-	lean: number, turn: string, drops: number, sail: boolean,
+	lean: number, turn: string, drops: number, peak: number, sail: boolean,
 	edge: { number }, cut: { number },
 	mesh: any?, -- its corners and faces, only while it is being made
 }
 
 -- What a boat of design `d` is drawn as, its hull first.
 function Dress.pieces(d: any): { Piece }
-	local hull = { name = "look", mesh = Shapes.boat(d, Hulls.boxes(d), Hulls.facts(d, 0).middle), at = { 0, 0, 0 }, lean = 0, turn = "", drops = 0, sail = false, edge = {}, cut = {} }
+	local hull = { name = "look", mesh = Shapes.boat(d, Hulls.boxes(d), Hulls.facts(d, 0).middle), at = { 0, 0, 0 }, lean = 0, turn = "", drops = 0, peak = 0, sail = false, edge = {}, cut = {} }
 	local pieces = { hull }
 	for _, piece in Shapes.rig(d) do
 		table.insert(pieces, piece)
@@ -102,7 +102,7 @@ function Dress.keep(design: string, pieces: { Piece })
 		if piece.turn ~= "" or piece.sail then
 			table.insert(spars, piece.name)
 			table.insert(spars, piece.turn)
-			table.insert(spars, coded(if piece.sail then i else -i, piece.drops, piece.lean, at[1], at[2], at[3], mid[1], mid[2], mid[3]))
+			table.insert(spars, coded(if piece.sail then i else -i, piece.drops, piece.peak, piece.lean, at[1], at[2], at[3], mid[1], mid[2], mid[3]))
 		end
 	end
 	Aboard.keep("boats.look." .. Hulls.mark(design), table.concat(look, "\n"))
@@ -136,19 +136,35 @@ function Dress.spars(design: string): { any }
 	for i = 1, #parts, 3 do
 		local n = decoded(parts[i + 2])
 		table.insert(out, {
-			name = parts[i], turn = parts[i + 1], sail = n[1] > 0, i = math.floor(math.abs(n[1]) + 0.5), drops = n[2], lean = n[3],
-			at = { n[4], n[5], n[6] }, mid = { n[7], n[8], n[9] },
+			name = parts[i], turn = parts[i + 1], sail = n[1] > 0, i = math.floor(math.abs(n[1]) + 0.5), drops = n[2], peak = n[3], lean = n[4],
+			at = { n[5], n[6], n[7] }, mid = { n[8], n[9], n[10] },
 		})
 	end
 	return out
 end
 
--- A MeshPart showing `mesh`, not yet in play.
-function Dress.made(mesh: any): any
+-- How many times bigger than its mesh a piece is shown. A shader moves a
+-- corner at most REACH of its mesh's own metres, on some computers less than
+-- a tall sail has to come down, so a sail is cut small enough that no corner
+-- goes further than that, wherever on the cloth it ends up.
+local REACH = 4
+local function grown(piece: Piece): number
+	if not piece.sail then
+		return 1
+	end
+	local edge, cut = piece.edge, piece.cut
+	local wide = math.max(edge[3], edge[4]) - math.min(edge[1], edge[2])
+	local tall = math.abs(cut[1]) + math.abs(cut[2]) + math.abs(cut[3])
+	return math.max(math.sqrt(wide * wide + tall * tall) / (REACH * 0.9), 1)
+end
+
+-- A MeshPart showing `piece`, not yet in play.
+function Dress.made(piece: Piece): any
+	local mesh, k = piece.mesh, grown(piece)
 	local e = AssetService:CreateEditableMesh()
 	local places, corners, dyes, dyed = {}, {}, {}, {}
 	for i = 1, #mesh.x do
-		places[i] = Vector3.new(mesh.x[i], mesh.y[i], mesh.z[i])
+		places[i] = Vector3.new(mesh.x[i], mesh.y[i], mesh.z[i]) / k
 	end
 	-- Whole lists at a time, which costs a fraction of a call a corner.
 	local first = e:AddVertices(places) - 1
@@ -190,14 +206,16 @@ function Dress.wear(boat: any, id: string, from: any, piece: Piece)
 	if not object then
 		return
 	end
-	object.Size = Vector3.one
+	local k = grown(piece)
+	object.Size = Vector3.one * k
 	object.CFrame = CFrame.new(piece.at[1], piece.at[2], piece.at[3]) * CFrame.Angles(math.rad(piece.lean), 0, 0)
 	object.Color = Color3.new(1, 1, 1)
 	object:ApplyMesh(from)
 	if piece.sail then
-		object:SetShaderParameter("edge", piece.edge)
-		object:SetShaderParameter("cut", piece.cut)
-		object:SetShaderParameter("middle", { piece.mid[1], piece.mid[2], piece.mid[3], 0 })
+		local edge, cut, mid = piece.edge, piece.cut, piece.mid
+		object:SetShaderParameter("edge", { edge[1] / k, edge[2] / k, edge[3] / k, edge[4] / k })
+		object:SetShaderParameter("cut", { cut[1] / k, cut[2] / k, cut[3] / k, cut[4] })
+		object:SetShaderParameter("middle", { mid[1] / k, mid[2] / k, mid[3] / k, 0 })
 	end
 end
 
