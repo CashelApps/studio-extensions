@@ -20,7 +20,7 @@
       },
       "description": "The colour of that streak. Its edge is always lighter.",
       "default": {
-        "colour": "#cfe4ffff"
+        "colour": "#80bdffff"
       }
     },
     "bursts": {
@@ -99,7 +99,21 @@
       "kind": {
         "kind": "object"
       },
-      "description": "An object of the game whose model the streaks and bursts are drawn with, such as a glowing box kept out of sight. Blank: plain boxes. The plugin's own set-up makes one in a 3D game."
+      "description": "An object of the game whose model the bright edges and the lock-on mark are drawn with, such as a glowing box kept out of sight. Blank: plain boxes. The plugin's own set-up makes one in a 3D game."
+    },
+    "spark": {
+      "label": "Sparks drawn as",
+      "kind": {
+        "kind": "object"
+      },
+      "description": "An object of the game whose model the sparks of a burst are drawn with, stretched long and thin, such as a glowing ball kept out of sight. Blank: plain balls. The plugin's own set-up makes one in a 3D game."
+    },
+    "haze": {
+      "label": "Streaks drawn as",
+      "kind": {
+        "kind": "object"
+      },
+      "description": "An object of the game whose model the wide part of a streak is drawn with, such as a glowing see-through box kept out of sight. Blank: the same as the bright edges. The plugin's own set-up makes one in a 3D game."
     },
     "poses": {
       "label": "Poses",
@@ -123,7 +137,7 @@
         "kind": "text",
         "max_chars": 2000
       },
-      "description": "Which of the model's or sprite's animations to play for what, such as light: Slash, slam: Heavy slash, guard: Block, hurt: Hit, dodge: Roll. Names a move, a shape of blow, or guard, blocked, parry, hurt, broken, dodge, down or rise.",
+      "description": "Which of the model's or sprite's animations to play for what, such as light: Slash, slam: Heavy slash, guard: Block, hurt: Hit, dodge: Roll. Names a move, a shape of blow, or stance (standing ready), guard, blocked, parry, hurt, broken, dodge, down or rise.",
       "default": {
         "text": ""
       }

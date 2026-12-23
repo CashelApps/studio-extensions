@@ -238,7 +238,7 @@ function Frames.bout(a, b, seconds)
 			local far = math.abs(other.x - side.x)
 			local threat = other.me.doing == "wind_up" and other.me.ends - now <= rate * 0.12 or other.me.doing == "strike"
 			local input
-			input, side.at, side.since = Core.play(side.steps, side.at, side.since, me, side.rules, { far = far, threat = threat }, now)
+			input, side.at, side.since = Core.play(side.steps, side.at, side.since, me, side.rules, { far = far, threat = threat, held = Core.held(me, side.set) }, now)
 			input.dodge_way = if input.way == "forward" then 0 else math.pi
 			input.target = { stunned = other.me.doing == "hurt" or other.me.doing == "broken", down = other.me.doing == "down" }
 			for _, news in ipairs(Core.step(me, input, side.set, side.rules, now)) do

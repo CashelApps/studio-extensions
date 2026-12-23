@@ -1211,7 +1211,7 @@ local function play(f, steps, input)
 		me.target = choose(f, nil, rules.lock_range, true) or 0
 	end
 	local doing = steps[me.at]
-	local seen = {}
+	local seen = { held = Core.held(me, moves_of(f)) }
 	local far, a = 0, 0
 	if me.target ~= 0 then
 		far, a = way_to(f, me.target)

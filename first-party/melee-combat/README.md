@@ -21,8 +21,8 @@ See `NOTICE-cashel.melee-combat.txt` for the licence terms.
   aiming, walking up, hitting, sounds and lock-on.
 - `game/fighter.luau` and `game/fighter.json`: the Melee fighter behaviour.
 - `game/looks.luau` and `game/looks.json`: the Fight looks behaviour, which
-  draws the swings, bursts, guards and the lock-on mark, poses the skeleton
-  or plays its clips, and shakes the camera.
+  draws the weapon, the swings, bursts, guards and the lock-on mark, poses
+  the skeleton or plays its clips, and shakes the camera.
 - `game/contract.luau`: the `melee` contract other scripts and plugins use.
 - `studio/popup.json` and `studio/moves_bar.json`: the popup's pages.
 - `studio/combos.json`: the combo editor's cards. `studio/moves.luau` turns

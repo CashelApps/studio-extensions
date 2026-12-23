@@ -33,6 +33,17 @@ local function ease(t)
 end
 Poses.ease, Poses.out, Poses.mix = ease, out, mix
 
+local function straightened(x, y, f)
+	local long = max(0.001, sqrt(x * x + y * y + f * f))
+	return x / long, y / long, f / long
+end
+
+-- How wide a streak is, `t` of the way from its newest place to its tail:
+-- it opens at once from the blade and closes to a point.
+local function tapers(t)
+	return (1 - t) ^ 1.25
+end
+
 -- SWINGS ---------------------------------------------------------------
 
 local POKES = 4
@@ -63,8 +74,9 @@ local EDGE = {
 		local a = side * half * (1 - 2 * u)
 		return sin(a) * reach, 0.22, cos(a) * reach
 	end,
+	-- All the way round, from the side it is held out on.
 	spin = function(side, u, reach)
-		local a = side * PI * (1 - 2 * u)
+		local a = side * (PI / 3 - 2 * PI * u)
 		return sin(a) * reach, 1.08, cos(a) * reach
 	end,
 	flurry = function(side, u, reach)
@@ -85,16 +97,38 @@ function Poses.edge(path, side, u, reach, arc)
 	return (EDGE[path] or EDGE.straight)(side, clamp(u), reach, half_of(arc))
 end
 
+-- How far along its path a blow is as it lands: the wind-up brings it that
+-- far, and the blow itself carries it past.
+local MEETS = { straight = 0.55, swing = 0.4, back = 0.4, rise = 0.45, over = 0.62, low = 0.4, spin = 0.17, flurry = 0.12 }
+
+-- How far along its path a blow is, or nil before it starts, and how far
+-- drawn back it is until then, both from 0 to 1. `lead` is the share of the
+-- wind-up it is already coming round in.
+function Poses.along(path, part, u, lead)
+	if part == "recover" then
+		return 1, 1
+	end
+	local meets = MEETS[path] or MEETS.straight
+	if part == "strike" then
+		return mix(meets, 1, clamp(u)), 1
+	end
+	local t = (u - (1 - lead)) / lead
+	if t > 0 then
+		return meets * t * t, 1
+	end
+	return nil, ease(u / (1 - lead) * 1.1)
+end
+
 local ROUND = { swing = true, back = true, rise = true, over = true, low = true, spin = true }
 
--- The streak a blow leaves in the air: a list of short pieces from the
--- newest to the oldest, each with its middle (x, y, f), the way it runs
--- (tx, ty, tf), the way its width lies (rx, ry, rf), how long and how wide
--- it is, and `age` from 0 at the edge to 1 at its tail. `left` runs from 1
--- as the blow ends to 0 when its streak is gone.
-local PIECES = 11
+-- The streak a blow leaves in the air, as a ribbon: places from the newest
+-- to the oldest, each with where its outer edge is (x, y, f), the way in
+-- across it (ix, iy, if_) and how wide it is there, which comes to nothing at
+-- its tail. `left` runs from 1 as the blow ends to 0 when its streak is
+-- gone.
+local PLACES = 14
 function Poses.swoosh(move, side, u, left)
-	local pieces = {}
+	local ribbon = {}
 	local round = ROUND[move.path]
 	-- The edge flies past what it hits and slows, so the streak is widest
 	-- in the middle of the blow.
@@ -102,33 +136,21 @@ function Poses.swoosh(move, side, u, left)
 	local span = if move.path == "spin" then 0.5 else if round then 0.62 else 0.5
 	local tail = max(0, head - span * left)
 	if head - tail < 0.02 then
-		return pieces
+		return ribbon
 	end
-	local n = if round then PIECES else 4
-	local px, py, pf = Poses.edge(move.path, side, head, move.reach, move.arc)
-	for i = 1, n do
-		local at = mix(head, tail, i / n)
-		local x, y, f = Poses.edge(move.path, side, at, move.reach, move.arc)
-		local tx, ty, tf = px - x, py - y, pf - f
-		local long = sqrt(tx * tx + ty * ty + tf * tf)
-		if long > 0.001 then
-			local mx, my, mf = (px + x) / 2, (py + y) / 2, (pf + f) / 2
-			-- Its width runs back towards the shoulder.
-			local rx, ry, rf = mx * 0.9, my - 1.2, mf
-			local wide = max(0.001, sqrt(rx * rx + ry * ry + rf * rf))
-			local age = (i - 0.5) / n
-			pieces[#pieces + 1] = {
-				x = mx, y = my, f = mf,
-				tx = tx / long, ty = ty / long, tf = tf / long,
-				rx = rx / wide, ry = ry / wide, rf = rf / wide,
-				long = long * 1.12,
-				wide = (if round then 0.34 * move.reach else 0.1) * (1 - age) * (0.35 + 0.65 * left),
-				age = age,
-			}
+	local n = if round then PLACES else 4
+	local across = (if round then 0.34 * move.reach else 0.1) * (0.35 + 0.65 * left)
+	for i = 0, n do
+		local x, y, f = Poses.edge(move.path, side, mix(head, tail, i / n), move.reach, move.arc)
+		-- Its width runs back towards the shoulder.
+		local ix, iy, if_ = straightened(-x * 0.9, 1.2 - y, -f)
+		if not round then
+			-- A straight blow's stands on edge.
+			ix, iy, if_ = 0, -1, 0
 		end
-		px, py, pf = x, y, f
+		ribbon[i + 1] = { x = x, y = y, f = f, ix = ix, iy = iy, if_ = if_, wide = across * tapers(i / n) }
 	end
-	return pieces
+	return ribbon
 end
 
 -- BURSTS ---------------------------------------------------------------
@@ -245,10 +267,10 @@ end
 -- The pose for one moment of a blow: a table of places for whichever of
 -- `chest` (where it looks), `right`, `left`, `right_foot` and `left_foot`
 -- the pose moves. The rest stay as the model's own animation has them.
--- `part` is "wind_up", "strike" or "recover" and `u` how far through it.
--- With `turned` the whole body is spun by whoever draws it, so a spin's
--- hands stay out ahead of the chest.
-function Poses.blow(move, part, u, turned)
+-- `part` is "wind_up", "strike" or "recover", `u` how far through it and
+-- `lead` as `Poses.along` takes it. With `turned` the whole body is spun by
+-- whoever draws it, so a spin's hands stay out ahead of the chest.
+function Poses.blow(move, part, u, lead, turned)
 	local side = if move.limb == "left" then -1 else 1
 	local path = move.path
 	local pose = {}
@@ -261,12 +283,14 @@ function Poses.blow(move, part, u, turned)
 		-- A shoulder charge leads with the shoulder.
 		from, to = { 20, 18 }, { -48, 24 }
 	end
+	local on, drawn = Poses.along(path, part, u, lead)
+	-- How far it has come from where it was drawn back to.
+	local gone = if on then clamp(on / (MEETS[path] or MEETS.straight)) else 0
 	local a, b
-	if part == "wind_up" then
-		local t = ease(u * 1.25)
-		a, b = from[1] * t, from[2] * t
-	elseif part == "strike" then
-		local t = out(u * 1.15)
+	if on == nil then
+		a, b = from[1] * drawn, from[2] * drawn
+	elseif part ~= "recover" then
+		local t = out(on * 1.1)
 		a, b = mix(from[1], to[1], t), mix(from[2], to[2], t)
 	else
 		local t = 1 - ease(u)
@@ -280,20 +304,20 @@ function Poses.blow(move, part, u, turned)
 		if path == "spin" and turned then
 			x, y, f = limb_side * 0.75, 1.2, 0.45
 		else
-			x, y, f = Poses.edge(path, side, clamp((u - late) / (1 - late)), move.reach, move.arc)
+			x, y, f = Poses.edge(path, side, (on - late) / (1 - late), move.reach, move.arc)
 		end
 		return x, y, f
 	end
 	if foot then
 		local rest = { 0.12, 0.09, 0.02 }
-		local drawn = if path == "low" then { 0.34, 0.24, 0.05 } else { 0.16, 0.62, 0.22 }
-		if part == "wind_up" then
-			pose.right_foot = blend(rest, drawn, ease(u))
-		elseif part == "strike" then
+		local raised = if path == "low" then { 0.34, 0.24, 0.05 } else { 0.16, 0.62, 0.22 }
+		if on == nil then
+			pose.right_foot = blend(rest, raised, drawn)
+		elseif part ~= "recover" then
 			local x, y, f = through(1, 0)
 			local high = if path == "low" then 0.16 else y - 0.3
 			local x1, y1, f1 = leg_to(1, x, high, f)
-			pose.right_foot = blend(drawn, { x1, y1, f1 }, out(u * 2))
+			pose.right_foot = blend(raised, { x1, y1, f1 }, gone)
 		else
 			local x, y, f = Poses.edge(path, side, 1, move.reach, move.arc)
 			local x1, y1, f1 = leg_to(1, x, if path == "low" then 0.16 else y - 0.3, f)
@@ -312,19 +336,19 @@ function Poses.blow(move, part, u, turned)
 		if move.limb == "body" and path == "straight" then
 			place = { hand * 0.12, 1.2, 0.24 }
 		else
-			local drawn = DRAWN[path] or DRAWN.straight
+			local held = DRAWN[path] or DRAWN.straight
 			-- Both hands on one haft: the other follows the first.
 			local across = if #hands > 1 then side * (0.1 * hand) else 0
-			local back = { side * drawn[1] + across, drawn[2] - (if hand ~= side then 0.12 else 0), drawn[3] }
-			if part == "wind_up" then
-				place = blend(rest, back, ease(u * 1.2))
-			elseif part == "strike" then
+			local back = { side * held[1] + across, held[2] - (if hand ~= side then 0.12 else 0), held[3] }
+			if on == nil then
+				place = blend(rest, back, drawn)
+			elseif part ~= "recover" then
 				local x, y, f = through(hand, if hand == side then 0 else 0.04)
 				if path == "flurry" and hand ~= side then
 					x = -x
 				end
 				local x1, y1, f1 = arm_to(hand, x + across, y, f)
-				place = blend(back, { x1, y1, f1 }, out(u * 4))
+				place = blend(back, { x1, y1, f1 }, gone)
 			else
 				local x, y, f = Poses.edge(path, side, 1, move.reach, move.arc)
 				if path == "spin" and turned then
@@ -496,11 +520,6 @@ local WEAPONS = {
 }
 Poses.WEAPONS = WEAPONS
 
-local function straightened(x, y, f)
-	local long = max(0.001, sqrt(x * x + y * y + f * f))
-	return x / long, y / long, f / long
-end
-
 -- Between two ways, through the near side.
 local function swung(a, b, t)
 	return straightened(mix(a[1], b[1], t), mix(a[2], b[2], t), mix(a[3], b[3], t))
@@ -521,8 +540,8 @@ local COCKED = {
 
 -- The way a weapon points (right, up, ahead) at one moment, from the hand
 -- `hand` (1 right, -1 left) at `hx, hy, hf`, and the way its edge leads.
--- `part` and `u` are as `Poses.blow` takes them.
-function Poses.weapon(weapon, move, part, u, hand, hx, hy, hf)
+-- `part`, `u`, `lead` and `turned` are as `Poses.blow` takes them.
+function Poses.weapon(weapon, move, part, u, lead, turned, hand, hx, hy, hf)
 	local up = { weapon.points[1] * hand, weapon.points[2], weapon.points[3] }
 	if move and move.limb ~= "foot" and move.limb ~= "body" then
 		local side = if move.limb == "left" then -1 else 1
@@ -531,7 +550,9 @@ function Poses.weapon(weapon, move, part, u, hand, hx, hy, hf)
 		local back = { cocked[1] * side, cocked[2], cocked[3] }
 		local swings = move.limb == "both" or side == hand or path == "flurry" or path == "spin"
 		if swings then
-			local at = if part == "wind_up" then 0 elseif part == "strike" then u else 1
+			local on, drawn = Poses.along(path, part, u, lead)
+			-- Held out to the side when the body does the turning.
+			local at = if path == "spin" and turned then 0 else on or 0
 			local x, y, f = Poses.edge(path, side, at, move.reach, move.arc)
 			if path == "flurry" then
 				x, f = hand * 0.1, max(f, 1)
@@ -540,10 +561,10 @@ function Poses.weapon(weapon, move, part, u, hand, hx, hy, hf)
 			local x1, y1, f1 = Poses.edge(path, side, min(1, at + 0.04), move.reach, move.arc)
 			local x0, y0, f0 = Poses.edge(path, side, max(0, at - 0.04), move.reach, move.arc)
 			local ex, ey, ef = straightened(x1 - x0, y1 - y0, f1 - f0)
-			if part == "wind_up" then
-				tx, ty, tf = swung(up, back, ease(u * 1.2))
-			elseif part == "strike" then
-				tx, ty, tf = swung(back, { tx, ty, tf }, out(u * 5))
+			if on == nil then
+				tx, ty, tf = swung(up, back, drawn)
+			elseif part ~= "recover" then
+				tx, ty, tf = swung(back, { tx, ty, tf }, clamp(on / (MEETS[path] or MEETS.straight) * 1.6))
 			else
 				tx, ty, tf = swung({ tx, ty, tf }, up, ease(u * 1.2))
 			end
@@ -571,6 +592,86 @@ function Poses.weapon(weapon, move, part, u, hand, hx, hy, hf)
 		return x, y, f, 0, 1, 0
 	end
 	return x, y, f, 0, 0, 1
+end
+
+-- TRAILS ---------------------------------------------------------------
+
+-- Which part of a blow is `on` of the way along its path, and how far
+-- through that part: `Poses.along` the other way round.
+local function moment(path, on, lead)
+	local meets = MEETS[path] or MEETS.straight
+	if on < meets then
+		return "wind_up", 1 - lead + lead * sqrt(on / meets)
+	end
+	return "strike", (on - meets) / (1 - meets)
+end
+
+-- How much of a weapon's length its streak covers, from the tip back.
+local COVERS = 0.62
+
+-- The streak of the weapon itself, or of the bare hand or foot without one:
+-- a ribbon as `Poses.swoosh` answers, from where it is now back to where it
+-- was, so the streak always starts at the blade. `u`, `lead`, `turned` and
+-- `hand` are as `Poses.blow` and `Poses.weapon` take them.
+function Poses.trail(weapon, move, u, left, lead, turned, hand)
+	local ribbon = {}
+	local path = move.path
+	local round = ROUND[path]
+	local head = clamp(u)
+	local tail = max(0, head - (if path == "spin" then 0.45 elseif round then 0.6 else 0.5) * left)
+	if head - tail < 0.02 then
+		return ribbon
+	end
+	local foot = move.limb == "foot"
+	local limb = if foot then "right_foot" elseif hand > 0 then "right" else "left"
+	local parts = if weapon and not foot then weapon[limb] else nil
+	local long, covers = 0.07, 0.14
+	if parts then
+		long = 0
+		for _, bit in ipairs(parts) do
+			long = max(long, bit.to)
+		end
+		covers = long * COVERS
+	end
+	if not round then
+		covers = min(covers, 0.09)
+	end
+	covers *= 0.35 + 0.65 * left
+	local spins = path == "spin" and turned
+	local side = if move.limb == "left" then -1 else 1
+	for i = 0, PLACES do
+		local at = mix(head, tail, i / PLACES)
+		local part, through = moment(path, at, lead)
+		local place = Poses.blow(move, part, through, lead, turned)[limb]
+		if place == nil then
+			return ribbon
+		end
+		local x, y, f = place[1], place[2], place[3]
+		local dx, dy, df
+		if parts then
+			dx, dy, df = Poses.weapon(weapon, move, part, through, lead, turned, hand, x, y, f)
+		else
+			-- From the hip or the shoulder out.
+			dx, dy, df = straightened(x - hand * 0.18, y - (if foot then 0.95 else 1.42), f)
+		end
+		if spins then
+			-- The body has turned that far with it.
+			local c, s = cos(side * 2 * PI * at), sin(side * 2 * PI * at)
+			x, f = x * c - f * s, x * s + f * c
+			dx, df = dx * c - df * s, dx * s + df * c
+		end
+		local ix, iy, if_ = -dx, -dy, -df
+		if not round then
+			-- A thrust runs along itself, so its streak stands on edge.
+			ix, iy, if_ = 0, -1, 0
+		end
+		ribbon[i + 1] = {
+			x = x + dx * long, y = y + dy * long, f = f + df * long,
+			ix = ix, iy = iy, if_ = if_,
+			wide = covers * tapers(i / PLACES),
+		}
+	end
+	return ribbon
 end
 
 return table.freeze(Poses)

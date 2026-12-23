@@ -826,6 +826,15 @@ local function ticks(rules, seconds)
 end
 Core.ticks = ticks
 
+-- How much of a wind-up is the blow already coming round, so it gets there
+-- as the wind-up ends. A blow that is held to charge it waits before that.
+local LEAD = 0.36
+Core.LEAD = LEAD
+
+local function let_go(me)
+	return max(1, floor((me.ends - me.began) * (1 - LEAD)))
+end
+
 -- A fighter with nothing happening to it.
 function Core.fresh(rules)
 	return {
@@ -966,9 +975,29 @@ local function throw(me, name, button, set, rules, now, news)
 	news[#news + 1] = { what = "swing", move = name }
 end
 
+-- Holds a blow drawn back while its button is down, for as long as the move
+-- can be charged: its wind-up waits, a tick for each tick.
+local function hold_back(me, input, set, rules, now)
+	local move = set.moves[me.move]
+	if me.doing ~= "wind_up" or move == nil or move.charge <= 0 or me.charge >= 1 or now - me.began ~= let_go(me) then
+		return
+	end
+	if input.hold and input.hold[BUTTONS[me.button]] then
+		me.charge = min(1, me.charge + 1 / ticks(rules, move.charge))
+		me.began += 1
+		me.ends += 1
+	end
+end
+
+-- How many seconds the blow it winds up has been held for.
+function Core.held(me, set)
+	local move = set.moves[me.move]
+	return if me.doing == "wind_up" and move then me.charge * move.charge else 0
+end
+
 -- Moves on to whatever comes after what it was doing, as many times as its
 -- time has run out.
-local function advance(me, input, set, rules, now, news)
+local function advance(me, set, rules, now, news)
 	for _ = 1, 8 do
 		local doing = me.doing
 		if doing == "ready" or doing == "guard" or now < me.ends then
@@ -976,16 +1005,6 @@ local function advance(me, input, set, rules, now, news)
 		end
 		local move = set.moves[me.move]
 		if doing == "wind_up" and move then
-			if move.charge > 0 then
-				local most = ticks(rules, move.charge)
-				local held = input.hold and input.hold[BUTTONS[me.button]]
-				if held and now < me.ends + most then
-					me.charge = (now - me.ends) / most
-					return
-				end
-				me.charge = min(1, max(0, now - me.ends) / most)
-				me.ends = now
-			end
 			enter(me, "strike", me.ends, ticks(rules, move.hit / rules.pace))
 			me.strikes, me.struck = 0, {}
 			news[#news + 1] = { what = "strike", move = me.move, charge = me.charge }
@@ -1052,7 +1071,8 @@ function Core.step(me, input, set, rules, now)
 		me.balance = rules.balance
 	end
 
-	advance(me, input, set, rules, now, news)
+	hold_back(me, input, set, rules, now)
+	advance(me, set, rules, now, news)
 
 	local doing = me.doing
 	if doing == "ready" and me.move ~= "" and now > me.chain then
@@ -1161,7 +1181,7 @@ function Core.speed(me, set, rules, now, gap)
 		if move == nil then
 			return nil
 		end
-		if doing == "recover" or me.charge > 0 and doing == "wind_up" then
+		if doing == "recover" or doing == "wind_up" and me.charge > 0 and now - me.began <= let_go(me) then
 			return 0
 		end
 		-- The step goes through the second half of the wind-up and the
@@ -1428,9 +1448,9 @@ function Core.routine(text)
 end
 
 -- What a routine presses this tick. `at` is the step it is on and `since`
--- the tick that step began. `sees` says how far its target is and whether
--- a blow is about to land on it. Answers the input, then the new `at` and
--- `since`.
+-- the tick that step began. `sees` says how far its target is, whether a
+-- blow is about to land on it and how long it has held its own blow back.
+-- Answers the input, then the new `at` and `since`.
 function Core.play(steps, at, since, me, rules, sees, now)
 	local input = { hold = {} }
 	if #steps == 0 or now < me.freeze then
@@ -1449,7 +1469,7 @@ function Core.play(steps, at, since, me, rules, sees, now)
 		-- The blow it asked for, not the one before it.
 		if me.button == code and me.doing == "strike" and me.began > since or me.doing == "hurt" or gone > 2.5 then
 			done = true
-		elseif me.button == code and me.doing == "wind_up" and step.value > 0 and now - me.ends >= step.value * rules.rate then
+		elseif me.button == code and me.doing == "wind_up" and step.value > 0 and (sees.held or 0) >= step.value then
 			input.hold[what] = nil
 		elseif me.doing == "ready" or me.doing == "recover" or me.doing == "guard" then
 			input[what] = me.want ~= code

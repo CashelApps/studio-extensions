@@ -67,6 +67,8 @@ before a plain `heavy` or `light`. Numbers left out are the blow's own.
 - A model with a skeleton is posed with no animations. When it has clips,
   set `clips` on Fight looks, such as `light: Slash, guard: Block, hurt: Hit`.
   Worked-out poses use rig controls 3 to 7.
+- A plain weapon of its style is drawn in its hand until the game gives it
+  one of its own. `weapon` on Fight looks picks another or `none`.
 - `add_bars` adds health, stamina, the rival and the combo count, in the look
   that fits the game: `plain`, `pixel`, `storybook`, `sci_fi` or `cartoon`,
   in the `corner` or `versus`. It replaces its own marked block only.
@@ -77,7 +79,7 @@ before a plain `heavy` or `light`. Numbers left out are the blow's own.
 ## Verify
 
 Playtest with the buttons it answered. Hold each for a few ticks near a
-rival and read `melee.combo` and the rival's `health.current`. Then take a
+rival and read `melee.combo` and the rival's `health.points`. Then take a
 picture in the middle of a swing. `practice` plays a move set on a copy of
 the game with nothing to set up, and `try_bout` weighs two styles without
 one. If a blow never lands, check **Whom it hits**, the teams, that the rival

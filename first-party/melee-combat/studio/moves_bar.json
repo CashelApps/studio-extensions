@@ -8,51 +8,14 @@
       "children": [
         {
           "astryx": "HStack",
-          "props": {"gap": 2, "vAlign": "center"},
-          "children": [
-            {
-              "astryx": "StackItem",
-              "when": {"key": "title", "not": ""},
-              "props": {"size": "fill"},
-              "children": [
-                {
-                  "astryx": "VStack",
-                  "props": {"gap": 0},
-                  "children": [
-                    {"astryx": "Text", "bind": {"children": "title"}, "props": {"weight": "semibold"}},
-                    {
-                      "astryx": "Text",
-                      "props": {"type": "supporting"},
-                      "children": "Start and each move is a card. Join a follow-up to the move it leads to, and say what is pressed: light, hit heavy, parry light."
-                    }
-                  ]
-                }
-              ]
-            },
-            {
-              "astryx": "StackItem",
-              "when": {"key": "title", "is": ""},
-              "props": {"size": "fill"},
-              "children": [
-                {
-                  "astryx": "Text",
-                  "props": {"type": "supporting"},
-                  "children": "Open a style or a fighter to start from. Each move is a card, joined to the moves that can follow it."
-                }
-              ]
-            }
-          ]
-        },
-        {
-          "astryx": "HStack",
-          "props": {"gap": 2, "vAlign": "center", "wrap": "wrap"},
+          "props": {"gap": 2, "vAlign": "end", "wrap": "wrap"},
           "children": [
             {
               "astryx": "Selector",
               "key": "open_style",
               "default": "fists",
               "props": {
-                "label": "Style to open",
+                "label": "Style",
                 "options": [
                   {"value": "fists", "label": "Fists"},
                   {"value": "kickboxer", "label": "Kickboxer"},
@@ -65,8 +28,6 @@
                   {"value": "claws", "label": "Claws"},
                   {"value": "staff", "label": "Staff"}
                 ],
-                "size": "sm",
-                "isLabelHidden": true,
                 "width": 190
               }
             },
@@ -74,16 +35,22 @@
               "astryx": "Button",
               "run": "load_moves",
               "args": {"from": "style", "style": {"bind": "open_style"}, "moves": "", "fighter": ""},
-              "props": {"label": "Open the style", "variant": "secondary", "icon": "book", "size": "sm"}
+              "props": {"label": "Open the style", "variant": "secondary", "icon": "book"}
             },
             {"field": {"kind": "object", "key": "fighter", "label": "Fighter"}},
             {
               "astryx": "Button",
               "run": "load_moves",
               "args": {"from": "fighter", "style": "", "moves": ""},
-              "props": {"label": "Open its moves", "variant": "secondary", "icon": "person", "size": "sm"}
+              "props": {"label": "Open its moves", "variant": "secondary", "icon": "person"}
             }
           ]
+        },
+        {
+          "astryx": "Text",
+          "when": {"key": "checked_title", "is": ""},
+          "props": {"type": "supporting"},
+          "children": "Open a style or a fighter to start from. Each move is a card, joined to the moves that can follow it."
         },
         {
           "astryx": "VStack",
@@ -91,7 +58,17 @@
           "props": {"gap": 2},
           "children": [
             {
+              "astryx": "HStack",
+              "when": {"key": "checked_status", "is": "info"},
+              "props": {"gap": 1, "vAlign": "center", "wrap": "wrap"},
+              "children": [
+                {"astryx": "Text", "bind": {"children": "checked_title"}, "props": {"weight": "semibold"}},
+                {"astryx": "Text", "bind": {"children": "checked_more"}, "props": {"type": "supporting"}}
+              ]
+            },
+            {
               "astryx": "Banner",
+              "when": {"key": "checked_status", "not": "info"},
               "bind": {"status": "checked_status", "title": "checked_title", "description": "checked_more"}
             },
             {
@@ -104,7 +81,7 @@
         },
         {
           "astryx": "Collapsible",
-          "props": {"trigger": "In words", "defaultIsOpen": false},
+          "props": {"trigger": "In words", "kind": "Controls", "defaultIsOpen": false},
           "children": [
             {
               "astryx": "VStack",

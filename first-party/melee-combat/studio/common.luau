@@ -521,10 +521,16 @@ local function give(edits, node, id, behaviour, kind, settings)
 end
 Common.give = give
 
-Common.GLOW = "fight-glow"
+-- What the looks draw with in a 3D game, each a glowing shape kept out of
+-- sight: bright edges, sparks, and the see-through part of a streak.
+local DRAWN_WITH = {
+	{ setting = "glow", id = "fight-glow", name = "Fight glow", shape = "box", colour = "#ffffffff" },
+	{ setting = "spark", id = "fight-spark", name = "Fight spark", shape = "sphere", colour = "#ffffffff" },
+	{ setting = "haze", id = "fight-haze", name = "Fight haze", shape = "box", colour = "#ffffff52" },
+}
 
--- Adds the looks: the drawn swings and bursts, and in 3D the bright box
--- kept out of sight that they are drawn with.
+-- Adds the looks: the drawn swings and bursts, and in 3D what they are
+-- drawn with.
 function Common.give_looks(edits, outline, node, id, shake)
 	local settings = {}
 	local fresh = Common.behaviour(node, Common.LOOKS) == nil
@@ -532,26 +538,28 @@ function Common.give_looks(edits, outline, node, id, shake)
 		settings.shake = { number = shake }
 	end
 	if fresh and outline.deep then
-		local glow = Common.GLOW
-		if not outline.glow and not Common.exists(glow) then
-			for _, edit in ipairs({
-				{
-					edit = "set_material",
-					material = glow,
-					definition = { name = "Fight glow", type = "basic", colour = "#ffffffff", emissive = "#ffffffff", emissive_nits = 220 },
-				},
-				{ edit = "create_object", object = glow, name = "Fight glow", parent = { scene = outline.scene } },
-				Common.set(glow, "template", { bool = true }),
-				Common.set(glow, "body", { text = "none" }),
-				Common.set(glow, "shape", { text = "box" }),
-				Common.set(glow, "material", { material = glow }),
-				Common.set(glow, "position", Common.beside(outline, node, 0)),
-			}) do
-				edits[#edits + 1] = edit
+		for _, one in ipairs(DRAWN_WITH) do
+			local kind = one.id
+			if not outline.glow and not Common.exists(kind) then
+				for _, edit in ipairs({
+					{
+						edit = "set_material",
+						material = kind,
+						definition = { name = one.name, type = "basic", colour = one.colour },
+					},
+					{ edit = "create_object", object = kind, name = one.name, parent = { scene = outline.scene } },
+					Common.set(kind, "template", { bool = true }),
+					Common.set(kind, "body", { text = "none" }),
+					Common.set(kind, "shape", { text = one.shape }),
+					Common.set(kind, "material", { material = kind }),
+					Common.set(kind, "position", Common.beside(outline, node, 0)),
+				}) do
+					edits[#edits + 1] = edit
+				end
 			end
+			settings[one.setting] = { object = kind }
 		end
 		outline.glow = true
-		settings.glow = { object = glow }
 	end
 	give(edits, node, id, Common.LOOKS_ID, Common.LOOKS, settings)
 end

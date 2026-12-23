@@ -13,6 +13,8 @@ local PI = math.pi
 local SIDE, TOP, DEEP = Layer.SIDE, Layer.TOP, Layer.DEEP
 local EFFECT = Layer.EFFECT
 local FIGHTER = "cashel.melee_combat.fighter"
+-- The colour of a swing whose looks say none.
+local SWING = { 0.5, 0.74, 1 }
 
 -- SKELETONS ------------------------------------------------------------
 
@@ -221,7 +223,7 @@ local function pose_for(f, move, shows, since, turned)
 	local doing, now = me.doing, f.now
 	local u = through(me, now)
 	if MOVING[doing] and move then
-		return Poses.blow(move, doing, u, turned)
+		return Poses.blow(move, doing, u, Core.LEAD, turned)
 	elseif shows == "parry" then
 		return Poses.parry(since / 0.4)
 	elseif shows == "stance" then
@@ -427,8 +429,23 @@ local function piece(pen, x, y, z, tx, ty, tz, rx, ry, rz, long, wide, r, g, b)
 		game.show_piece(pen.shape, x, y, z, qx, qy, qz, qw, long, pen.thick, wide, r, g, b)
 	else
 		local a = math.atan2(ty, tx) / 2
-		game.show_piece("box", x, y, 0, 0, 0, sin(a), cos(a), long, wide, 1, r, g, b)
+		game.show_piece(if pen.shape == pen.spark then "sphere" else "box", x, y, 0, 0, 0, sin(a), cos(a), long, wide, 1, r, g, b)
 	end
+end
+
+-- A sliver that comes to a point at both ends.
+local function sliver(pen, x, y, z, tx, ty, tz, long, wide, r, g, b)
+	local thick = pen.thick
+	pen.shape, pen.thick = pen.spark, wide
+	-- It is as thick as it is wide, so any way across it does.
+	local rx, ry, rz = 0, 1, 0
+	if pen.world ~= DEEP then
+		rx, ry = -ty, tx
+	elseif abs(ty) > 0.9 then
+		rx, ry = 1, 0
+	end
+	piece(pen, x, y, z, tx, ty, tz, rx, ry, rz, long, wide, r, g, b)
+	pen.shape, pen.thick = pen.glow, thick
 end
 
 local function read_colour(text, r, g, b)
@@ -457,31 +474,90 @@ end
 
 -- Drawing -------------------------------------------------------------
 
-local function draw_swing(pen, looks, f, move, u, left, fx, fy, fz)
-	local a = f.me.angle
-	local side = if move.limb == "left" then -1 else 1
-	local r, g, b = read_colour(looks.swing_colour, 0.81, 0.89, 1)
-	local grow = f.rules.reach
-	for _, bit in ipairs(Poses.swoosh(move, side, u, left)) do
-		local x, y, z = step_of(pen, a, bit.x * grow, bit.y, bit.f * grow)
-		-- Ways, not places: a flat game's middle is taken off again.
-		local ox, oy, oz = step_of(pen, a, 0, 0, 0)
-		local tx, ty, tz = step_of(pen, a, bit.tx, bit.ty, bit.tf)
-		local rx, ry, rz = step_of(pen, a, bit.rx, bit.ry, bit.rf)
-		tx, ty, tz, rx, ry, rz = tx - ox, ty - oy, tz - oz, rx - ox, ry - oy, rz - oz
-		local far = sqrt(tx * tx + ty * ty + tz * tz)
-		if far > 0.05 * pen.scale then
-			tx, ty, tz = tx / far, ty / far, tz / far
-			local long, wide = bit.long * far * grow, bit.wide * pen.scale * grow
-			local pale = 0.75 * (1 - bit.age)
-			x, y, z = fx + x, fy + y, fz + z
-			piece(pen, x, y, z, tx, ty, tz, rx, ry, rz, long, wide, r + (1 - r) * pale, g + (1 - g) * pale, b + (1 - b) * pale)
-			-- Its cutting edge, brighter and thinner, along the outside.
-			local out = sqrt(rx * rx + ry * ry + rz * rz)
-			if out > 0.01 then
-				local by = wide * 0.5 / out
-				piece(pen, x + rx * by, y + ry * by, z + rz * by, tx, ty, tz, rx, ry, rz, long, wide * 0.18, 1, 1, 1)
+-- The strips a streak is drawn as, from its outer edge in: how far across it
+-- each lies, how much of its width it takes, and how much of its colour it
+-- keeps.
+local STRIPS = {
+	{ at = 0.08, wide = 0.16, keeps = 1 },
+	{ at = 0.26, wide = 0.2, keeps = 0.9 },
+	{ at = 0.48, wide = 0.24, keeps = 0.78 },
+	{ at = 0.8, wide = 0.4, keeps = 0.64 },
+}
+
+-- Draws a streak from its ribbon, `grow` times its size: soft strips that
+-- fade inwards, and a thin bright edge along the outside. A flat game's lie
+-- in its plane, however the blow runs.
+local function draw_streak(pen, looks, a, ribbon, grow, fx, fy, fz)
+	local n = #ribbon
+	if n < 2 then
+		return
+	end
+	local r, g, b = read_colour(looks.swing_colour, SWING[1], SWING[2], SWING[3])
+	local s = pen.scale
+	-- Ways, not places: a flat game's middle is taken off again.
+	local ox, oy, oz = step_of(pen, a, 0, 0, 0)
+	local places = table.create(n)
+	for i, at in ipairs(ribbon) do
+		local x, y, z = step_of(pen, a, at.x * grow, at.y, at.f * grow)
+		local ix, iy, iz = step_of(pen, a, at.ix, at.iy, at.if_)
+		local wide = at.wide * grow
+		places[i] = { fx + x, fy + y, fz + z, (ix - ox) * wide, (iy - oy) * wide, (iz - oz) * wide, at.wide * grow * s }
+	end
+	for i = 2, n do
+		local one, two = places[i - 1], places[i]
+		local rx, ry, rz = one[4] + two[4], one[5] + two[5], one[6] + two[6]
+		local fades = 1 - (i - 1.5) / (n - 1)
+		local wide = (one[7] + two[7]) / 2
+		for k = 0, #STRIPS do
+			local strip = STRIPS[k]
+			local at = if strip then strip.at else 0
+			local ax, ay, az = one[1] + one[4] * at, one[2] + one[5] * at, one[3] + one[6] * at
+			local bx, by, bz = two[1] + two[4] * at, two[2] + two[5] * at, two[3] + two[6] * at
+			local tx, ty, tz = ax - bx, ay - by, az - bz
+			local far = sqrt(tx * tx + ty * ty + tz * tz)
+			if far > 0.004 * s then
+				tx, ty, tz = tx / far, ty / far, tz / far
+				local x, y, z = (ax + bx) / 2, (ay + by) / 2, (az + bz) / 2
+				if strip then
+					-- Palest at the blade and its edge, deepest at its tail.
+					local pale, keeps = 0.55 * fades * strip.keeps, strip.keeps
+					pen.shape, pen.thick = pen.haze, 0.004 * s
+					piece(pen, x, y, z, tx, ty, tz, rx, ry, rz, far, wide * strip.wide, (r + (1 - r) * pale) * keeps, (g + (1 - g) * pale) * keeps, (b + (1 - b) * pale) * keeps)
+				else
+					-- The edge, whitest where the blow is now.
+					local pale = 0.75 * fades
+					pen.shape, pen.thick = pen.glow, 0.01 * s
+					piece(pen, x, y, z, tx, ty, tz, rx, ry, rz, far * 1.04, max(0.004 * s, min(wide * 0.09, 0.022 * s)) * (0.3 + 0.7 * fades), r + (1 - r) * pale, g + (1 - g) * pale, b + (1 - b) * pale)
+				end
 			end
+		end
+	end
+	pen.shape, pen.thick = pen.glow, 0.02 * s
+end
+
+-- What a fighter holds: what its looks say, or what its style fights with.
+local function weapon_of(looks, f)
+	local kind = looks.weapon
+	return Poses.WEAPONS[if kind == "auto" or kind == "none" then f.rules.style else kind]
+end
+
+-- The streak of a blow, `u` of the way along its path. With `follows` it is
+-- the streak of the weapon, hand or foot the poses move, and `turned` is
+-- whether they turn the whole body too. Without, there is nothing to follow
+-- and it runs as far out as the blow reaches.
+local function draw_swing(pen, looks, f, move, u, left, follows, turned, fx, fy, fz)
+	local a = f.me.angle
+	local first = if move.limb == "left" then -1 else 1
+	if not follows then
+		draw_streak(pen, looks, a, Poses.swoosh(move, first, u, left), f.rules.reach, fx, fy, fz)
+		return
+	end
+	local weapon = weapon_of(looks, f)
+	local both = move.limb == "both" or move.path == "flurry" or move.path == "spin"
+	for hand = first, -first, -2 * first do
+		-- The other hand has a streak of its own only with a weapon in it.
+		if hand == first or (both and weapon and weapon[if hand > 0 then "right" else "left"]) then
+			draw_streak(pen, looks, a, Poses.trail(weapon, move, u, left, Core.LEAD, turned, hand), 1, fx, fy, fz)
 		end
 	end
 end
@@ -512,15 +588,8 @@ local function draw_burst(pen, looks, kind, t, tick, x, y, z)
 	for i, spike in ipairs(spikes) do
 		local sx, sy, sz = spike.x, spike.y, spike.z
 		local at = spike.out * s
-		-- Its flat side anywhere but along itself.
-		local rx, ry, rz = 0, 1, 0
-		if flat then
-			rx, ry = -sy, sx
-		elseif abs(sy) > 0.9 then
-			rx, ry = 1, 0
-		end
 		local pale = if i % 3 == 0 then 0.75 else 0.15
-		piece(pen, x + sx * at, y + sy * at, z + sz * at, sx, sy, sz, rx, ry, rz, spike.long * s, spike.wide * s, r + (1 - r) * pale, g + (1 - g) * pale, b + (1 - b) * pale)
+		sliver(pen, x + sx * at, y + sy * at, z + sz * at, sx, sy, sz, spike.long * s, spike.wide * s, r + (1 - r) * pale, g + (1 - g) * pale, b + (1 - b) * pale)
 	end
 	-- The flash at the middle: a star facing the camera, gone at once.
 	if t < 0.5 then
@@ -529,16 +598,14 @@ local function draw_burst(pen, looks, kind, t, tick, x, y, z)
 		for i = 0, 3 do
 			local a = (tick % 97) * 0.7 + i * PI / 4
 			local tx, ty, tz = across(pen, a)
-			local rx, ry, rz = across(pen, a + PI / 2)
 			local long = far * (if i % 2 == 0 then 1 else 0.6)
-			-- Wide and short, then thin and long, so each arm comes to a point.
-			piece(pen, x, y, z, tx, ty, tz, rx, ry, rz, long * 0.45, 0.13 * far * left, 1, 0.97, 0.88)
-			piece(pen, x, y, z, tx, ty, tz, rx, ry, rz, long, 0.05 * far * left, 1, 0.97, 0.88)
+			sliver(pen, x, y, z, tx, ty, tz, long, 0.07 * far * left, 1, 0.97, 0.88)
 		end
 	end
 	if ring then
-		local n = 14
+		local n = 24
 		local far, wide = ring.out * s, ring.wide * s
+		pen.shape = pen.haze
 		for i = 1, n do
 			local a = (i + 0.5) * 2 * PI / n
 			-- Level in 3D, as dust runs out along the ground.
@@ -553,6 +620,7 @@ local function draw_burst(pen, looks, kind, t, tick, x, y, z)
 				piece(pen, x + px * far, y + py * far, z + pz * far, tx, ty, tz, px, py, pz, long, wide, r, g, b)
 			end
 		end
+		pen.shape = pen.glow
 	end
 end
 
@@ -672,17 +740,13 @@ end
 
 -- A plain weapon in its hands, for a fighter whose game gives it nothing to
 -- hold. `turned` is how draw_body turned the body over, if it did: the hands
--- it reads are from before that.
+-- it reads are from before that. Answers whether it drew one.
 local function draw_weapon(pen, looks, f, move, now, turned, fx, fy, fz)
 	local me = f.me
-	local kind = looks.weapon
-	if kind == "auto" then
-		kind = f.rules.style
-	end
-	local weapon = Poses.WEAPONS[kind]
+	local weapon = weapon_of(looks, f)
 	local fights = MOVING[me.doing] and move ~= nil
 	if weapon == nil or (pen.world ~= DEEP and not fights) then
-		return
+		return false
 	end
 	local shown = game.get(f.o, "melee_fx.was")
 	local how, shows = floor(shown / 4096), SHOWS[floor(shown / 1024) % 4]
@@ -690,7 +754,7 @@ local function draw_weapon(pen, looks, f, move, now, turned, fx, fy, fz)
 		-- Its own weapon, or clips that show one, come first.
 		local ok, thing = pcall(game.in_hand, f.o)
 		if (ok and thing) or (pen.world ~= DEEP and how == PLAYED) then
-			return
+			return false
 		end
 	end
 	local part = me.doing
@@ -712,7 +776,7 @@ local function draw_weapon(pen, looks, f, move, now, turned, fx, fy, fz)
 	-- is on the hands are where the pose puts them.
 	local pose = nil
 	if how == POSED or fights then
-		pose = pose_for(f, move, shows, (now - game.get(f.o, "melee_fx.when")) / f.rate, turned ~= nil)
+		pose = pose_for(f, move, shows, (now - game.get(f.o, "melee_fx.when")) / f.rate, rig ~= nil)
 	end
 	local face = if how == POSED then Layer.facing(me.world, f.o) or a else a
 	local sr, sg, sb = read_colour(looks.weapon_colour, 0.74, 0.79, 0.86)
@@ -740,7 +804,7 @@ local function draw_weapon(pen, looks, f, move, now, turned, fx, fy, fz)
 				tx, ty, tz = step_of(pen, a, out, 0, 1)
 				ex, ey, ez = step_of(pen, a, 0, 1, 0)
 			else
-				local px, py, pf, qx, qy, qf = Poses.weapon(weapon, if fights then move else nil, part, u, hand, place[1], place[2], place[3])
+				local px, py, pf, qx, qy, qf = Poses.weapon(weapon, if fights then move else nil, part, u, Core.LEAD, rig ~= nil, hand, place[1], place[2], place[3])
 				tx, ty, tz = step_of(pen, a, px, py, pf)
 				ex, ey, ez = step_of(pen, a, qx, qy, qf)
 			end
@@ -771,7 +835,8 @@ local function draw_weapon(pen, looks, f, move, now, turned, fx, fy, fz)
 			end
 		end
 	end
-	pen.thick, pen.shape = 0.02 * f.scale, looks.glow or "box"
+	pen.thick, pen.shape = 0.02 * f.scale, pen.glow
+	return true
 end
 
 -- Turns a whole body over from its hips: a roll, a fall or a spin. The
@@ -809,9 +874,10 @@ local function draw_body(pen, f, move, now)
 	end
 	local s = pen.scale
 	local u = through(me, now)
-	if me.doing == "strike" and move and move.path == "spin" then
+	if move and move.path == "spin" and (me.doing == "wind_up" or me.doing == "strike") then
+		local on = Poses.along("spin", me.doing, u, Core.LEAD)
 		local side = if move.limb == "left" then -1 else 1
-		return turn_body(f.o, rig.hips, 0, 1, 0, side * 2 * PI * u, 0)
+		return if on then turn_body(f.o, rig.hips, 0, 1, 0, side * 2 * PI * on, 0) else nil
 	end
 	local dx, _, dz = Layer.way_of(me.world, me.angle)
 	if me.doing == "dodge" and f.rules.dodges == "roll" then
@@ -844,7 +910,9 @@ local function show(o, now, seconds, pen, glows)
 	end
 	pen.world, pen.scale = me.world, f.scale
 	pen.thick = 0.02 * f.scale
-	pen.shape = looks.glow or "box"
+	pen.glow = looks.glow or "box"
+	pen.spark, pen.haze = looks.spark or "sphere", looks.haze or pen.glow
+	pen.shape = pen.glow
 	local own, theirs = game.get(o, "melee_fx.under")
 	local fx, fy, fz
 	if me.world == DEEP then
@@ -859,16 +927,20 @@ local function show(o, now, seconds, pen, glows)
 
 	local move = f.set.moves[me.move]
 	local turned = draw_body(pen, f, move, now)
-	if armed then
-		draw_weapon(pen, looks, f, move, now, turned, fx, fy, fz)
-	end
+	local drawn = armed and draw_weapon(pen, looks, f, move, now, turned, fx, fy, fz)
 	if move and looks.swings then
-		if me.doing == "strike" then
-			draw_swing(pen, looks, f, move, through(me, now), 1, fx, fy, fz)
+		local how = floor(game.get(o, "melee_fx.was") / 4096)
+		local follows = how == POSED or (drawn and how ~= PLAYED)
+		local rigged = rig_of(game.get(o, "melee_fx.rig")) ~= nil
+		if me.doing == "wind_up" or me.doing == "strike" then
+			local on = Poses.along(move.path, me.doing, through(me, now), Core.LEAD)
+			if on then
+				draw_swing(pen, looks, f, move, on, 1, follows, rigged, fx, fy, fz)
+			end
 		elseif me.doing == "recover" then
 			local left = 1 - (now - me.began) / f.rate / 0.14
 			if left > 0 then
-				draw_swing(pen, looks, f, move, 1, left, fx, fy, fz)
+				draw_swing(pen, looks, f, move, 1, left, follows, rigged, fx, fy, fz)
 			end
 		end
 	end
