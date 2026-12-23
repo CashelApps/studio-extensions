@@ -1,5 +1,6 @@
 -- Puts digging on the game's screen: the bag, the tools, the depth, what
 -- the detector hears and the shop. Calling it again changes its look.
+local Build = require("./build")
 local Dress = require("./dress")
 local Figures = require("./figures")
 local Hud = require("./hud")
@@ -35,7 +36,7 @@ function run(input)
 	local edits = {}
 	Dress.put(edits, figures, look or (kept and kept.look) or "plain", parts, nil)
 	local seconds = Kit.whole(arguments, "autosave", 10, 3600)
-	local world = World.object()
+	local world = if seconds then Build.world(edits) else nil
 	if seconds and world then
 		table.insert(edits, Kit.set(world.id, "autosave_seconds", { int = seconds }))
 	end

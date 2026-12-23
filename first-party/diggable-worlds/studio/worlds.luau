@@ -149,22 +149,17 @@ function Worlds.use(edits: { any }, read, preset, how)
 		end
 		table.insert(notes, shared)
 	end
-	local world = World.object()
 	if read.flat or read.blocks then
 		return after, notes
 	end
-	if world then
-		local surfaces = drawn(read.surfaces, preset)
-		if #surfaces <= 4000 then
-			after.surfaces = surfaces
-			if surfaces ~= read.surfaces then
-				table.insert(edits, Kit.set(world.id, "ground_surfaces", { text = surfaces }))
-			end
-		else
-			table.insert(notes, "Its grounds keep their own looks: the world's ground surfaces have no room for more.")
+	local surfaces = drawn(read.surfaces, preset)
+	if #surfaces <= 4000 then
+		after.surfaces = surfaces
+		if surfaces ~= read.surfaces then
+			table.insert(edits, Kit.set(Build.world(edits).id, "ground_surfaces", { text = surfaces }))
 		end
 	else
-		after.surfaces = drawn(read.surfaces, preset)
+		table.insert(notes, "Its grounds keep their own looks: the world's ground surfaces have no room for more.")
 	end
 	return after, notes
 end

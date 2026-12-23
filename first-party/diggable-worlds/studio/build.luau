@@ -85,6 +85,15 @@ local function in_two(text: string): (string, string)
 	return first, (string.gsub(string.sub(text, #first + 2), "^%s+", ""))
 end
 
+--- The object that holds the world's own settings, added to a 3D game that
+--- has none; nil in a flat game with none.
+function Build.world(edits: { any })
+	if World.object() == nil and not World.flat() then
+		World.now_has(Build.object(edits, "world", "World", { world = { bool = true } }))
+	end
+	return World.object()
+end
+
 --- How much of a tick's script work, in percent, one call may do in a 3D
 --- game: a bite looks for ore in all the ground it cuts, and a blast in much
 --- more, which an online game has the least time for.
@@ -92,11 +101,15 @@ Build.SHARE = 75
 
 -- Gives a 3D game's scripts that share where they have less, and says so.
 local function share_time(edits: { any }): string?
-	local world = World.object()
-	if world == nil or World.flat() or (world.fields.call_share or 25) >= Build.SHARE then
+	if World.flat() then
+		return nil
+	end
+	local world = Build.world(edits)
+	if (world.fields.call_share or 25) >= Build.SHARE then
 		return nil
 	end
 	table.insert(edits, Kit.set(world.id, "call_share", { int = Build.SHARE }))
+	world.fields.call_share = Build.SHARE
 	return `The World's call_share is now {Build.SHARE}, so a big bite or blast has the script time it needs.`
 end
 

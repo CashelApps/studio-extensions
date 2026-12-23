@@ -180,6 +180,11 @@ function World.object()
 	return cache.world or nil
 end
 
+--- Says that the game now has `id` for its world object.
+function World.now_has(id: string)
+	cache.world = { id = id, name = "World", fields = {} }
+end
+
 -- The colours a world's blocks have until it gives them its own.
 local BLOCK_COLOURS =
 	"659448 996949 9295a0 d1ae68 98603f 3e734b b95943 434956 d7d1bb 5b93b3 2d655e e9a33b b45068 795994 99cada faf1d5"
