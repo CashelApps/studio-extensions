@@ -7,6 +7,7 @@ place in the kit until you give it an object.
 
 ```cashel-call
 {
+  "space": "3d",
   "start": [
     {"edit": "create_scene", "scene": "main", "name": "Main"},
     {"edit": "create_object", "object": "hero", "name": "Hero", "parent": {"scene": "main"}},
@@ -27,6 +28,7 @@ own, so old saves and share codes here keep working.
 
 ```cashel-call
 {
+  "space": "3d",
   "start": [
     {"edit": "create_scene", "scene": "main", "name": "Main"},
     {"edit": "create_object", "object": "hero", "name": "Hero", "parent": {"scene": "main"}},

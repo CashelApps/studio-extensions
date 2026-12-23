@@ -359,8 +359,17 @@ local function pieces_of(gun, fresh)
 	return out
 end
 
+-- Stops with what to do when a behaviour was put on an object by hand in a
+-- game that was never given the text it remembers.
+local function remembers(object, field)
+	if not pcall(game.get, object, field) then
+		error("Weapon workshop: this game isn't ready for its weapons yet. Press Set up on the Weapon workshop's Overview.", 0)
+	end
+end
+
 --- One tick of a weapon object. Between changes it reads two texts.
 function Workshop.gun_tick(gun)
+	remembers(gun, "workshop_gun.code")
 	local code, done = game.get(gun, "workshop_gun.code"), game.get(gun, "workshop_gun.done")
 	if code == done then
 		return
@@ -1088,6 +1097,7 @@ function Workshop.player_tick(body, dt)
 	if not book or player == 0 then
 		return
 	end
+	remembers(body, "workshop.fit")
 	load(body, player)
 
 	-- A weapon newly in hand: take its sights down, and give it the

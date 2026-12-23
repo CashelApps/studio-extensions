@@ -66,16 +66,6 @@
           "default": {
             "int": 0
           }
-        },
-        "seen": {
-          "label": "What the weapon showed when it was put on",
-          "kind": {
-            "kind": "text",
-            "max_chars": 120
-          },
-          "default": {
-            "text": ""
-          }
         }
       }
     }

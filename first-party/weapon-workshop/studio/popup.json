@@ -236,7 +236,7 @@
 								},
 								{
 									"astryx": "Dialog",
-									"props": {"button": {"label": "Name and health", "icon": "gear", "variant": "ghost"}, "title": "The kit", "description": null, "width": 460},
+									"props": {"button": {"label": "Name and health", "icon": "gear", "variant": "ghost"}, "title": "The kit", "width": 460},
 									"slots": {
 										"footer": [
 											{
@@ -303,7 +303,7 @@
 													"astryx": "VStack",
 													"when": {"key": "read.read_kit.steps.kit.done", "is": false},
 													"props": {"gap": 3},
-													"children": [{"astryx": "Button", "open": {"page": "weapons"}, "props": {"label": "Shape a weapon", "variant": "secondary", "size": "sm"}}]
+													"children": [{"astryx": "Button", "open": {"page": "weapons", "chosen": "weapons"}, "props": {"label": "Shape a weapon", "variant": "secondary", "size": "sm"}}]
 												}
 											]
 										}
@@ -386,7 +386,7 @@
 													"astryx": "VStack",
 													"when": {"key": "read.read_kit.steps.parts.done", "is": false},
 													"props": {"gap": 3},
-													"children": [{"astryx": "Button", "open": {"page": "parts"}, "props": {"label": "Shape parts", "variant": "secondary", "size": "sm"}}]
+													"children": [{"astryx": "Button", "open": {"page": "parts", "chosen": "parts"}, "props": {"label": "Shape parts", "variant": "secondary", "size": "sm"}}]
 												}
 											]
 										}
@@ -510,7 +510,7 @@
 													"astryx": "VStack",
 													"when": {"key": "read.read_kit.steps.screen.done", "is": false},
 													"props": {"gap": 3},
-													"children": [{"astryx": "Button", "open": {"page": "screen"}, "props": {"label": "Pick a look", "variant": "secondary", "size": "sm"}}]
+													"children": [{"astryx": "Button", "open": {"page": "screen", "chosen": "screen"}, "props": {"label": "Pick a look", "variant": "secondary", "size": "sm"}}]
 												}
 											]
 										}
@@ -632,8 +632,8 @@
 															"props": {
 																"button": {"label": "New weapon", "icon": "plus", "variant": "primary", "size": "sm"},
 																"title": "Shape a new weapon",
-																"description": "The workshop draws it, gives it numbers that suit it, and puts it in the kit.",
-																"width": 460
+																"width": 460,
+																"description": "The workshop draws it, gives it numbers that suit it, and puts it in the kit."
 															},
 															"slots": {
 																"footer": [
@@ -1849,8 +1849,8 @@
 															"props": {
 																"button": {"label": "Slots", "icon": "grid", "variant": "ghost", "size": "sm"},
 																"title": "Add a slot",
-																"description": "A place on a weapon that takes a part: a string, a core, a pennant.",
-																"width": 460
+																"width": 460,
+																"description": "A place on a weapon that takes a part: a string, a core, a pennant."
 															},
 															"slots": {
 																"footer": [
@@ -1878,8 +1878,8 @@
 															"props": {
 																"button": {"label": "New part", "icon": "plus", "variant": "primary", "size": "sm"},
 																"title": "Add a part",
-																"description": "Have the workshop draw it, or use an object of the game's own.",
-																"width": 460
+																"width": 460,
+																"description": "Have the workshop draw it, or use an object of the game's own."
 															},
 															"slots": {"footer": [{"astryx": "Button", "refresh": true, "props": {"label": "Close", "variant": "ghost"}}]},
 															"children": [
@@ -3683,8 +3683,8 @@
 																	"props": {
 																		"button": {"label": "Keep as new", "icon": "plus", "variant": "primary"},
 																		"title": "Keep it as a ready-made build",
-																		"description": "Players can put the whole of it on with one press at the bench.",
-																		"width": 460
+																		"width": 460,
+																		"description": "Players can put the whole of it on with one press at the bench."
 																	},
 																	"slots": {"footer": [{"astryx": "Button", "run": "save_build", "args": {"as": "new"}, "props": {"label": "Keep it", "variant": "primary", "icon": "check"}}]},
 																	"children": [
@@ -4165,7 +4165,22 @@
 																{"astryx": "Text", "props": {"type": "supporting"}, "children": "Share code"},
 																{"astryx": "Text", "bind": {"children": "read.rate_build.code"}, "props": {"type": "code"}},
 																{"astryx": "Text", "props": {"type": "supporting"}, "children": "for weapon"},
-																{"astryx": "Text", "bind": {"children": "b_weapon"}, "props": {"type": "code"}}
+																{"astryx": "Text", "bind": {"children": "b_weapon"}, "props": {"type": "code"}},
+																{
+																	"astryx": "StackItem",
+																	"when": {"key": "b_id", "not": ""},
+																	"props": {"size": "hug"},
+																	"children": [
+																		{
+																			"astryx": "HStack",
+																			"props": {"gap": 2, "vAlign": "center"},
+																			"children": [
+																				{"astryx": "Text", "props": {"type": "supporting"}, "children": "ready-made build"},
+																				{"astryx": "Text", "bind": {"children": "b_id"}, "props": {"type": "code"}}
+																			]
+																		}
+																	]
+																}
 															]
 														}
 													]
@@ -4214,7 +4229,7 @@
 								},
 								{
 									"astryx": "StackItem",
-									"props": {"size": "static"},
+									"props": {"size": "hug"},
 									"children": [
 										{
 											"astryx": "ComplexSelector",
@@ -4267,7 +4282,7 @@
 									"bind": {"data": "balance_found"},
 									"props": {
 										"columns": [
-											{"key": "mark", "header": "", "kind": "badge", "tones": {"Never picked": "grey", "Always picked": "purple", "Wide gap": "orange"}, "width": 130},
+											{"key": "mark", "header": "", "kind": "badge", "tones": {"Never picked": "neutral", "Always picked": "purple", "Wide gap": "orange"}, "width": 130},
 											{"key": "what", "header": "What stands out"},
 											{"key": "fix", "header": "What would even it out"}
 										],
@@ -4376,7 +4391,7 @@
 								{
 									"astryx": "StackItem",
 									"when": {"key": "read.read_kit.screen.there"},
-									"props": {"size": "static"},
+									"props": {"size": "hug"},
 									"children": [
 										{
 											"astryx": "AlertDialog",
@@ -5217,20 +5232,22 @@
 										{"astryx": "Heading", "props": {"level": 4}, "children": "In play"},
 										{
 											"astryx": "Stepper",
-											"props": {"orientation": "vertical"},
+											"props": {"activeStep": 0, "orientation": "vertical"},
 											"children": [
-												{"astryx": "Step", "props": {"label": "Walk up to a bench", "description": "A light comes on. Press Work on your weapon: B, or up on a pad."}},
+												{"astryx": "Step", "props": {"step": 1, "label": "Walk up to a bench", "description": "A light comes on. Press Work on your weapon: B, or up on a pad."}},
 												{
 													"astryx": "Step",
 													"props": {
+														"step": 2,
 														"label": "Take the weapon apart",
 														"description": "It turns on the bench with a mark at each slot. Pick one and see every part that goes there, and what each would change."
 													}
 												},
-												{"astryx": "Step", "props": {"label": "Colour it", "description": "Finishes go on all of it at once. What isn't owned yet says how to get it."}},
+												{"astryx": "Step", "props": {"step": 3, "label": "Colour it", "description": "Finishes go on all of it at once. What isn't owned yet says how to get it."}},
 												{
 													"astryx": "Step",
 													"props": {
+														"step": 4,
 														"label": "Go and use it",
 														"description": "The build is on the weapon in their hands: its sights come up to the eye, and it kicks, sways and reaches as built."
 													}
@@ -5300,7 +5317,7 @@
 									"astryx": "CodeBlock",
 									"props": {
 										"code": "local workshop = require(game.ReplicatedStorage[\"cashel-weapon_workshop-workshop\"])\n\nfunction on_event(self, name, source)\n\tif name == \"boss_beaten\" then\n\t\tworkshop.give(game.player(self), \"long_barrel\")\n\t\tworkshop.tell(self, \"The long barrel is yours.\")\n\tend\nend",
-										"language": "luau",
+										"language": "text",
 										"title": "Give a part from any script"
 									}
 								}

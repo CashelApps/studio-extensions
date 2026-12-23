@@ -27,7 +27,6 @@ function run(input)
 	if not shaping.can() then
 		error("This Studio can't draw models. Update Cashel Studio, or pick one of the game's objects for each weapon and part. Nothing changed.", 0)
 	end
-	common.take(arguments, common.CORE)
 	local edits, taken, names, left, drawn, more = {}, {}, {}, 0, 0, {}
 	for _, pair in { { "weapons", 2 }, { "parts", 1 } } do
 		local list, cost = pair[1], pair[2]
@@ -60,6 +59,7 @@ function run(input)
 	if #names == 0 then
 		return common.tell(arguments, "overview", "Every weapon and part that says how it is drawn has its model.")
 	end
+	common.take(arguments, common.CORE)
 	if left > 0 then
 		table.insert(more, `{util.count(left, "more is", "more are")} left, so press it again`)
 	end

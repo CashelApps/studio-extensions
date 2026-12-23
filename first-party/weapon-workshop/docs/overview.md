@@ -19,6 +19,7 @@ slots, a finish and a place in the kit. Its model stays its own. If it has a
 
 ```cashel-call
 {
+  "space": "3d",
   "start": [
     {"edit": "create_scene", "scene": "main", "name": "Main"},
     {"edit": "create_object", "object": "hero", "name": "Hero", "parent": {"scene": "main"}},
@@ -37,6 +38,7 @@ with its id, and every problem with how to put it right.
 
 ```cashel-call
 {
+  "space": "3d",
   "start": [
     {"edit": "create_scene", "scene": "main", "name": "Main"},
     {"edit": "create_object", "object": "hero", "name": "Hero", "parent": {"scene": "main"}},
@@ -57,6 +59,7 @@ can write a whole kit at once.
 
 ```cashel-call
 {
+  "space": "3d",
   "start": [
     {"edit": "create_scene", "scene": "main", "name": "Main"},
     {"edit": "create_object", "object": "hero", "name": "Hero", "parent": {"scene": "main"}},

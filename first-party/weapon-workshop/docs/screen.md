@@ -8,6 +8,7 @@ touch.
 
 ```cashel-call
 {
+  "space": "3d",
   "start": [
     {"edit": "create_scene", "scene": "main", "name": "Main"},
     {"edit": "create_object", "object": "hero", "name": "Hero", "parent": {"scene": "main"}},
@@ -35,6 +36,7 @@ Its marked settings stay readable to this page. **Take it out** leaves the kit.
 
 ```cashel-call
 {
+  "space": "3d",
   "start": [
     {"edit": "create_scene", "scene": "main", "name": "Main"},
     {"edit": "create_object", "object": "hero", "name": "Hero", "parent": {"scene": "main"}},

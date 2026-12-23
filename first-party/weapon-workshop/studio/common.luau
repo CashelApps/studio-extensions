@@ -7,6 +7,7 @@ local bench_screen = require("./bench_screen")
 local game = require("./game")
 local kit_file = require("./kit_file")
 local shapes = require("./shapes")
+local states = require("./states")
 local util = require("./util")
 
 local common = {}
@@ -235,8 +236,13 @@ function common.apply(edits, reason: string)
 end
 
 --- Has the game take the workshop's parts `ids` in, unless this is a run on
---- a copy, where the Studio takes none.
+--- a copy, where the Studio takes none. The text their behaviours remember
+--- goes in first, as the parts can't bring it themselves.
 function common.take(arguments, ids: { string })
+	local edits = states.edits(ids)
+	if #edits > 0 then
+		common.apply(edits, "Give the workshop's weapons their memory")
+	end
 	if arguments.take_parts == false or type(studio.take_own_parts) ~= "function" then
 		return
 	end

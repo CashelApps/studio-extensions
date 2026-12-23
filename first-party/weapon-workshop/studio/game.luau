@@ -83,8 +83,18 @@ end
 
 --- Whether the game declares the shared-state component `key`.
 function game.declares(key: string): boolean
+	return game.declared(key) ~= nil
+end
+
+--- What the game declares for the shared-state component `key`, as
+--- `{ label, fields }`, or nil.
+function game.declared(key: string)
 	local state = game.main().state
-	return type(state) == "table" and state[key] ~= nil
+	local has = type(state) == "table" and state[key]
+	if type(has) ~= "table" then
+		return nil
+	end
+	return { label = has.label or key, fields = if type(has.fields) == "table" then has.fields else {} }
 end
 
 --- Whether the game has the control `id`.

@@ -12,6 +12,7 @@ It points out:
 
 ```cashel-call
 {
+  "space": "3d",
   "start": [
     {"edit": "create_scene", "scene": "main", "name": "Main"},
     {"edit": "create_object", "object": "hero", "name": "Hero", "parent": {"scene": "main"}},

@@ -39,6 +39,7 @@ share. So the order players put them on never matters.
 
 ```cashel-call
 {
+  "space": "3d",
   "start": [
     {"edit": "create_scene", "scene": "main", "name": "Main"},
     {"edit": "create_object", "object": "hero", "name": "Hero", "parent": {"scene": "main"}},
@@ -58,6 +59,7 @@ on, before you save.
 
 ```cashel-call
 {
+  "space": "3d",
   "start": [
     {"edit": "create_scene", "scene": "main", "name": "Main"},
     {"edit": "create_object", "object": "hero", "name": "Hero", "parent": {"scene": "main"}},
@@ -88,6 +90,7 @@ before the player presses.
 
 ```cashel-call
 {
+  "space": "3d",
   "start": [
     {"edit": "create_scene", "scene": "main", "name": "Main"},
     {"edit": "create_object", "object": "hero", "name": "Hero", "parent": {"scene": "main"}},
@@ -109,6 +112,7 @@ to be found. **Hide it in the world** puts one where players can pick it up.
 
 ```cashel-call
 {
+  "space": "3d",
   "start": [
     {"edit": "create_scene", "scene": "main", "name": "Main"},
     {"edit": "create_object", "object": "hero", "name": "Hero", "parent": {"scene": "main"}},
@@ -127,6 +131,7 @@ to be found. **Hide it in the world** puts one where players can pick it up.
 
 ```cashel-call
 {
+  "space": "3d",
   "start": [
     {"edit": "create_scene", "scene": "main", "name": "Main"},
     {"edit": "create_object", "object": "hero", "name": "Hero", "parent": {"scene": "main"}},

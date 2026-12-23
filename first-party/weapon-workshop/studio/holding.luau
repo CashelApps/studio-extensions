@@ -52,7 +52,8 @@ function holding.flat(edits, taken, object, weapon)
 	local settings = {}
 	local on, shooter = game.behaviour_of(object, "shooter")
 	if on then
-		settings.shot = shooter.settings.object
+		local fires = shooter.settings.object
+		settings.shot = if type(fires) == "string" then { object = fires } else nil
 		settings.by_itself = shooter.settings.by_itself
 		settings.fire_control = shooter.settings.fire
 		if shooter.settings.aim == "nearest_player" or shooter.settings.aim == "among" then
@@ -62,7 +63,7 @@ function holding.flat(edits, taken, object, weapon)
 		object.behaviours[on] = nil
 	end
 	if not game.behaviour_of(object, common.KINDS.blaster) then
-		settings.shot = settings.shot or shot(edits, taken)
+		settings.shot = settings.shot or { object = shot(edits, taken) }
 		common.join(edits, common.behave(object, common.KINDS.blaster, "blaster", settings))
 	end
 	common.join(edits, common.behave(object, common.KINDS.gun, "weapon", { weapon = weapon.id }))

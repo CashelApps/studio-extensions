@@ -4,6 +4,7 @@
 local Rules = require("game/rules")
 local common = require("./common")
 local game = require("./game")
+local states = require("./states")
 
 local checking = {}
 
@@ -63,6 +64,9 @@ function checking.all(kit, most: number)
 					"Name a field of the game's shared state on the Workshop screen page, such as hero.level.")
 			end
 		end
+	end
+	if #states.lacking({ "gun", "player", "part", "blaster" }) > 0 then
+		add(stops, "stops", "no_memory", "game", "The game doesn't have all its weapons need to remember, so they can't change in play.", "Press Set up on the Overview (set_up) to give it back.")
 	end
 	local all = {}
 	for _, list in { stops, out, looks } do

@@ -205,16 +205,6 @@
           "default": {
             "int": 0
           }
-        },
-        "code": {
-          "label": "The build it was loaded for",
-          "kind": {
-            "kind": "text",
-            "max_chars": 120
-          },
-          "default": {
-            "text": ""
-          }
         }
       }
     }

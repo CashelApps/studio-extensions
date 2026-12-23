@@ -43,36 +43,6 @@
     "workshop_gun": {
       "label": "Workshop weapon",
       "fields": {
-        "code": {
-          "label": "Its build, as a code. Give it another and it changes",
-          "kind": {
-            "kind": "text",
-            "max_chars": 120
-          },
-          "default": {
-            "text": ""
-          }
-        },
-        "done": {
-          "label": "The build it wears now",
-          "kind": {
-            "kind": "text",
-            "max_chars": 120
-          },
-          "default": {
-            "text": "-"
-          }
-        },
-        "shown": {
-          "label": "The parts to be seen on it",
-          "kind": {
-            "kind": "text",
-            "max_chars": 120
-          },
-          "default": {
-            "text": ""
-          }
-        },
         "id": {
           "label": "Its number",
           "kind": {
