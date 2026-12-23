@@ -51,7 +51,8 @@
       "arguments": {},
       "expect": {
         "changes": false,
-        "says": "set up already"
+        "says": "set up already",
+        "game_has": "shot_flash_toy"
       }
     },
     {

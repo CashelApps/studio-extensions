@@ -427,9 +427,15 @@ function Rules.open(kit)
 	book.build = by_id(book.builds)
 	-- By slot: the parts that go there, in the kit's order.
 	book.parts_in = {}
-	-- The parts that bring slots of their own.
-	book.adders = {}
+	-- The parts that bring slots of their own, and the slots that can hang on
+	-- a part rather than on the weapon.
+	book.adders, book.carried = {}, {}
 	for _, part in book.parts do
+		if type(part) == "table" and type(part.mounts) == "table" then
+			for slot in part.mounts do
+				book.carried[slot] = true
+			end
+		end
 		if type(part) == "table" and part.slot ~= nil then
 			local list = book.parts_in[part.slot]
 			if not list then
@@ -533,6 +539,19 @@ function Rules.every_slot(book, weapon)
 	return out
 end
 
+-- Whether a part on the build brings slots of its own.
+local function brings(book, build)
+	if #book.adders > 0 then
+		for _, id in build.parts or NONE do
+			local part = book.part[id]
+			if part and #listed(part.adds) > 0 then
+				return true
+			end
+		end
+	end
+	return false
+end
+
 --- The slots a build has now, in order, each `{ id, slot, index, from }`:
 --- `index` is its place in `Rules.every_slot` and `from` the part that adds
 --- it, or nil for the weapon's own.
@@ -592,6 +611,17 @@ end
 -- The fitted parts of a build, by slot order, as `{ slot, part }`.
 local function fitted(book, build)
 	local out = {}
+	if not brings(book, build) then
+		-- Only the weapon's own slots are open, which come first.
+		local weapon, parts = book.weapon[build.weapon], build.parts or NONE
+		for index, slot in weapon and Rules.every_slot(book, weapon) or NONE do
+			local part = book.part[parts[slot]]
+			if part and index <= #listed(weapon.slots) then
+				table.insert(out, { slot = slot, part = part })
+			end
+		end
+		return out
+	end
 	for _, open in Rules.open_slots(book, build) do
 		local part = build.parts and book.part[build.parts[open.id]]
 		if part then
@@ -997,11 +1027,13 @@ function Rules.figures(stats, health)
 	}
 end
 
---- A build's bars, 0 to 100, in the kit's order: `{ id, name, value }`.
-function Rules.ratings(book, stats)
+--- A build's bars, 0 to 100, in the kit's order: `{ id, name, value }`. All
+--- of them, or those from the `first` to the `last` of the kit's.
+function Rules.ratings(book, stats, first, last)
 	local figures = Rules.figures(stats, book.health)
 	local out = {}
-	for _, rating in book.ratings do
+	for at = first or 1, min(last or #book.ratings, #book.ratings) do
+		local rating = book.ratings[at]
 		local total, weights = 0, 0
 		for _, row in rating.of do
 			local value = figures[row.of]
@@ -1126,23 +1158,31 @@ function Rules.numbers(book, build)
 	return out
 end
 
+-- The build a weapon's and a finish's number say, and those of parts, which
+-- are `numbers` from `first` to `last`. A part goes in one slot only, so its
+-- number says where it goes: a save still reads right when the kit has its
+-- slots in another order now.
+local function numbered(book, weapon, finish, numbers, first, last)
+	local thing = book.weapon_numbered[weapon]
+	if not thing then
+		return nil
+	end
+	local parts, worn = {}, book.finish_numbered[finish]
+	for at = first, last do
+		local part = book.part_numbered[numbers[at] or 0]
+		if part then
+			parts[part.slot] = part.id
+		end
+	end
+	return { weapon = thing.id, parts = parts, finish = worn and worn.id or nil }
+end
+
 --- The build those numbers say, settled, and what came off. Nil when the
 --- kit has no such weapon.
 function Rules.from_numbers(book, numbers)
-	local weapon = book.weapon_numbered[numbers.weapon]
-	if not weapon then
+	local build = numbered(book, numbers.weapon, numbers.finish, numbers.slots, 1, Rules.MOST_SLOTS)
+	if not build then
 		return nil, nil
-	end
-	local build = { weapon = weapon.id, parts = {} }
-	local finish = book.finish_numbered[numbers.finish]
-	build.finish = finish and finish.id or nil
-	-- A part goes in one slot only, so its number says where it goes. A save
-	-- still reads right when the kit has its slots in another order now.
-	for index = 1, Rules.MOST_SLOTS do
-		local part = book.part_numbered[numbers.slots[index] or 0]
-		if part then
-			build.parts[part.slot] = part.id
-		end
 	end
 	return Rules.settle(book, build)
 end
@@ -1217,6 +1257,32 @@ function Rules.read_code(book, code)
 		return nil, "that code is for a weapon this game doesn't have"
 	end
 	return build, nil, off
+end
+
+local DASH = string.byte("-")
+
+--- The build of a code a game keeps for itself, as `Rules.code` wrote it for
+--- a build that was settled. It is read many times while a player works, so
+--- its last letters aren't checked and nothing is settled again: a code from
+--- anywhere else goes through `Rules.read_code`.
+function Rules.read_kept(book, code)
+	local values, count, high = {}, 0, nil
+	for _, letter in { string.byte(code, 1, -1) } do
+		if letter ~= DASH then
+			local worth = WORTH[letter]
+			if not worth then
+				return (Rules.read_code(book, code))
+			elseif high then
+				count += 1
+				values[count] = high * 32 + worth
+				high = nil
+			else
+				high = worth
+			end
+		end
+	end
+	-- The last two letters are the check.
+	return numbered(book, values[1], values[2], values, 3, count - 1)
 end
 
 --------------------------------------------------------------------------------

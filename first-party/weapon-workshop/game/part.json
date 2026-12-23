@@ -77,6 +77,30 @@
           "default": {
             "int": 0
           }
+        },
+        "ahead": {
+          "label": "How far ahead of a flat weapon it sits",
+          "kind": {
+            "kind": "number",
+            "min": -100,
+            "max": 100,
+            "step": 0.001
+          },
+          "default": {
+            "number": 0
+          }
+        },
+        "up": {
+          "label": "How far up a flat weapon it sits",
+          "kind": {
+            "kind": "number",
+            "min": -100,
+            "max": 100,
+            "step": 0.001
+          },
+          "default": {
+            "number": 0
+          }
         }
       }
     }

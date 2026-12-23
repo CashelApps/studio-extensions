@@ -8,8 +8,9 @@
 
 return function(Rules)
 	local Bench = {
-		--- How many steps back Undo goes.
-		MOST_UNDO = 12,
+		--- How long the line of codes that Undo goes back through may be: at
+		--- least a dozen steps, more for a weapon with few slots.
+		UNDO_ROOM = 320,
 		--- How many shots of its spray a view gives.
 		SPRAY = 10,
 		--- What each of a view's facts is called, in order.
@@ -96,10 +97,11 @@ return function(Rules)
 	--- A new session for a build. `slot` is the place in the kit's slots the
 	--- screen starts on: the weapon's first. A game that has the build's code
 	--- to hand may put it in the session as `code`, which saves `Bench.act`
-	--- and `Bench.view` writing it out again.
+	--- and `Bench.view` writing it out again. `undo` is the codes of the builds
+	--- before this one, each after a space, the latest last.
 	function Bench.open(book, build)
 		local first = Rules.open_slots(book, build)[1]
-		local session = { slot = 0, look = "", at = 0, undo = {}, says = "" }
+		local session = { slot = 0, look = "", at = 0, undo = "", says = "" }
 		for index, slot in book.slots do
 			if first and slot.id == first.id then
 				session.slot = index
@@ -132,7 +134,7 @@ return function(Rules)
 	--- What a player last asked for never holds a new line.
 	function Bench.write(session)
 		return table.concat({
-			session.slot, session.look, session.at, table.concat(session.undo, " "), (string.gsub(session.says, "\n", " ")),
+			session.slot, session.look, session.at, session.undo, (string.gsub(session.says, "\n", " ")),
 		}, "\n")
 	end
 
@@ -143,7 +145,7 @@ return function(Rules)
 		end
 		return {
 			slot = tonumber(parts[1]) or 0, look = parts[2], at = tonumber(parts[3]) or 0,
-			undo = if parts[4] == "" then {} else string.split(parts[4], " "), says = parts[5],
+			undo = parts[4], says = parts[5],
 		}
 	end
 
@@ -220,13 +222,9 @@ return function(Rules)
 			if same(build, made) then
 				return stay(says)
 			end
-			local undo = {}
-			for _, code in session.undo do
-				table.insert(undo, code)
-			end
-			table.insert(undo, session.code or Rules.code(book, build))
-			while #undo > Bench.MOST_UNDO do
-				table.remove(undo, 1)
+			local undo = `{session.undo} {session.code or Rules.code(book, build)}`
+			while #undo > Bench.UNDO_ROOM do
+				undo = string.sub(undo, (string.find(undo, " ", 2, true)))
 			end
 			out.undo, out.says = undo, says
 			out.look, out.at = "", 0
@@ -319,13 +317,13 @@ return function(Rules)
 			end
 			return become(kept, if #taken > 0 then `Code on, without {names(taken, book)}.` else "Code on.")
 		elseif word == "undo" then
-			local undo = {}
-			for _, code in session.undo do
-				table.insert(undo, code)
-			end
+			local undo = session.undo
 			local made
-			while #undo > 0 and not made do
-				made = Rules.read_code(book, table.remove(undo))
+			while undo ~= "" and not made do
+				local back = string.find(string.reverse(undo), " ", 1, true) or #undo
+				local code = string.sub(undo, 1 - back)
+				undo = string.sub(undo, 1, -back - 1)
+				made = Rules.read_kept(book, code)
 				if made and made.weapon ~= build.weapon then
 					made = nil
 				end
@@ -376,8 +374,9 @@ return function(Rules)
 	end
 
 	-- How many cards are worked out at a time when only the cards are asked
-	-- for. One that has to be tried on counts for them all.
-	local AT_A_TIME = 20
+	-- for. One that has to be tried on counts for them all. And how many
+	-- ratings are.
+	local AT_A_TIME, RATINGS_AT_A_TIME = 20, 5
 
 	-- The cards of the slot shown, from the one at `from` to the last, or to
 	-- as many as go at a time: `more` is then where to go on from.
@@ -492,34 +491,44 @@ return function(Rules)
 		return `{Rules.plain(math.floor(value * 10 + 0.5) / 10)} s`
 	end
 
-	-- A few numbers people compare, now and as shown, in words too when
-	-- `worded`.
-	local function facts_of(out, book, worded)
-		local now, after = out.stats, out.next_stats
-		local function fact(id, from, to, better, say)
-			local helps = 0
+	-- What each of `Bench.FACTS` is: its id, which way is better, and how it
+	-- is said.
+	local FACT = {
+		{ id = "hit", better = 1, say = Rules.plain },
+		{ id = "fire_rate", better = 1, say = Rules.plain },
+		{ id = "magazine", better = 1, say = function(value)
+			return if value == 0 then "none" else Rules.plain(value)
+		end },
+		{ id = "reload_time", better = -1, say = tenths },
+		{ id = "aim_time", better = -1, say = function(value)
+			return Rules.say("aim_time", value)
+		end },
+		{ id = "kill_time", better = -1, say = tenths },
+	}
+
+	-- The few numbers people compare, for these stats: false for a weapon
+	-- that never beats anyone.
+	local function numbers_of(book, stats)
+		return {
+			stats.damage * stats.pellets, stats.fire_rate, stats.magazine, stats.reload_time,
+			stats.aim_time, Rules.kill_time(stats, book.health, 0) or false,
+		}
+	end
+
+	-- Those numbers now and as shown, in words too when `worded`.
+	local function facts_of(out, now, after, worded)
+		for index, fact in FACT do
+			local from, to, helps = now[index] or nil, after[index] or nil, 0
 			if from ~= to and from and to then
-				helps = if (to > from) == (better > 0) then 1 else -1
+				helps = if (to > from) == (fact.better > 0) then 1 else -1
 			end
-			local row = { id = id, name = Bench.FACTS[#out.facts + 1], now = from, next = to, helps = helps }
+			local row = { id = fact.id, name = Bench.FACTS[index], now = from, next = to, helps = helps }
 			if worded then
-				row.text = if from then say(from) else "-"
-				row.next_text = if to then say(to) else "-"
+				row.text = if from then fact.say(from) else "-"
+				row.next_text = if to then fact.say(to) else "-"
 			end
 			table.insert(out.facts, row)
 		end
-		fact("hit", now.damage * now.pellets, after.damage * after.pellets, 1, Rules.plain)
-		fact("fire_rate", now.fire_rate, after.fire_rate, 1, Rules.plain)
-		fact("magazine", now.magazine, after.magazine, 1, function(value)
-			return if value == 0 then "none" else Rules.plain(value)
-		end)
-		fact("reload_time", now.reload_time, after.reload_time, -1, tenths)
-		fact("aim_time", now.aim_time, after.aim_time, -1, function(value)
-			return Rules.say("aim_time", value)
-		end)
-		local first = Rules.kill_time(now, book.health, 0)
-		local second = if after == now then first else Rules.kill_time(after, book.health, 0)
-		fact("kill_time", first, second, -1, tenths)
 	end
 
 	--- What a view is made of, in an order that suits a game that asks for
@@ -545,9 +554,12 @@ return function(Rules)
 	--- time, `only` one of `Bench.PANES`: `build` (what is shown, the code
 	--- and the words), `slots`, `cards`, `marks` (the finishes and ready-made
 	--- builds), `ratings`, `facts` or `spray`. The cards of a slot with many
-	--- parts come some at a time, and the ratings of what is shown after
-	--- those of the build: `more` is then the place to ask for next, as
-	--- `from`.
+	--- parts come some at a time, and so do the ratings, those of the build
+	--- before those of what is shown: `more` is then the place to ask for
+	--- next, as `from`. With nothing looked at the two are the same, so only
+	--- the build's are worked out and `alike` is true. The facts of a build
+	--- that is only being looked at take two times: `more` is then a text of
+	--- what the first worked out, which is handed back as `from`.
 	function Bench.view(book, build, session, holder, only, from)
 		local weapon = book.weapon[build.weapon]
 		local out = {
@@ -568,12 +580,24 @@ return function(Rules)
 		elseif only == "slots" then
 			slots_of(out, book, build)
 			return out
-		elseif only == "ratings" and (from or 1) == 1 then
-			out.now = Rules.ratings(book, Rules.stats(book, build))
+		elseif only == "ratings" and (from or 1) <= #book.ratings then
+			local first = from or 1
+			out.now = Rules.ratings(book, Rules.stats(book, build), first, first + RATINGS_AT_A_TIME - 1)
+			local last = first + #out.now - 1
+			out.alike = session.look == "" or session.look == "finish"
+			if last < #book.ratings or not out.alike then
+				out.more = last + 1
+			end
+			return out
+		elseif only == "facts" and type(from) ~= "string" then
+			local now = numbers_of(book, Rules.stats(book, build))
 			if session.look == "" or session.look == "finish" then
-				out.next = out.now
+				facts_of(out, now, now, false)
 			else
-				out.more = #out.now + 1
+				for index, value in now do
+					now[index] = tostring(value)
+				end
+				out.more = table.concat(now, " ")
 			end
 			return out
 		end
@@ -595,19 +619,28 @@ return function(Rules)
 
 		out.next_stats = Rules.stats(book, out.shown)
 		if only == "ratings" then
-			out.next = Rules.ratings(book, out.next_stats)
+			local first = from - #book.ratings
+			out.next = Rules.ratings(book, out.next_stats, first, first + RATINGS_AT_A_TIME - 1)
+			if first + #out.next <= #book.ratings then
+				out.more = from + #out.next
+			end
 			return out
-		elseif only ~= "spray" then
-			out.stats = if out.shown == build then out.next_stats else Rules.stats(book, build)
-			facts_of(out, book, only == nil)
+		elseif only == "facts" then
+			local now = {}
+			for value in string.gmatch(from, "%S+") do
+				table.insert(now, tonumber(value) or false)
+			end
+			facts_of(out, now, numbers_of(book, out.next_stats), false)
+			return out
 		end
 		if only == nil then
+			out.stats = if out.shown == build then out.next_stats else Rules.stats(book, build)
+			local after = numbers_of(book, out.next_stats)
+			facts_of(out, if out.shown == build then after else numbers_of(book, out.stats), after, true)
 			out.now = Rules.ratings(book, out.stats)
 			out.next = if out.shown == build then out.now else Rules.ratings(book, out.next_stats)
 		end
-		if only ~= "facts" then
-			out.spray = Rules.spray(out.next_stats, Bench.SPRAY)
-		end
+		out.spray = Rules.spray(out.next_stats, Bench.SPRAY)
 		return out
 	end
 

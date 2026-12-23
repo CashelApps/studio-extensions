@@ -9,7 +9,10 @@
    come up to the eye, and it kicks, sways and reaches as built.
 
 In a match, everyone sees everyone's parts and finish. A build travels as a few
-letters, so it costs next to nothing to send.
+letters, so it costs next to nothing to send, and weapons are put together a
+few parts at a time, so ten full ones at the start of a match slow nobody down.
+Players keep their builds for the match. In a game played alone, they keep them
+for good.
 
 ## What it puts in the game
 

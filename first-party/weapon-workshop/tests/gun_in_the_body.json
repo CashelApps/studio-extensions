@@ -1,0 +1,68 @@
+{
+  "about": "A gun built into the player's body becomes a thing in their hand, so two never fire at once, and keeps how it shoots",
+  "space": "3d",
+  "start": [
+    {
+      "edit": "create_scene",
+      "scene": "main",
+      "name": "Main"
+    },
+    {
+      "edit": "create_object",
+      "object": "hero",
+      "name": "Hero",
+      "parent": {
+        "scene": "main"
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "hero",
+        "key": "player"
+      },
+      "value": 1
+    },
+    {
+      "edit": "attach_behaviour",
+      "object": "hero",
+      "behaviour": "gun",
+      "kind": "weapon",
+      "settings": {
+        "damage": 17
+      }
+    }
+  ],
+  "steps": [
+    {
+      "tool": "set_up",
+      "arguments": {
+        "style": "toy",
+        "parts": false
+      },
+      "expect": {
+        "changes": true,
+        "says": "is gone, as both would fire at once",
+        "game_has": "holds_1"
+      }
+    },
+    {
+      "tool": "read_kit",
+      "arguments": {},
+      "expect": {
+        "changes": false,
+        "says": "\"damage\":17"
+      }
+    },
+    {
+      "tool": "set_up",
+      "arguments": {},
+      "expect": {
+        "changes": false,
+        "says": "set up already",
+        "game_has": "shot_mark_toy"
+      }
+    }
+  ]
+}

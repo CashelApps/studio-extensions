@@ -73,6 +73,8 @@ local PART = {
 	gun = "workshop_part.gun",
 	number = "workshop_part.number",
 	painted = "workshop_part.painted",
+	ahead = "workshop_part.ahead",
+	up = "workshop_part.up",
 	seen = "workshop_part.seen",
 	slot = "workshop_part.slot",
 	step = "workshop_part.step",
@@ -283,7 +285,10 @@ function Workshop.paint(object, finish, which, made)
 		if made and made.MaterialVariant ~= wears then
 			made.MaterialVariant = wears
 		end
-		game.set_setting(object, "material_slots", finish and finish.slots or nil, "object")
+		local slots = finish and finish.slots or nil
+		if slots or game.setting(object, "material_slots", "object") ~= nil then
+			game.set_setting(object, "material_slots", slots, "object")
+		end
 	end)
 	if not worn then
 		game.log(`Weapon workshop: the finish {finish and finish.name or "it had"} can't be worn here: {why}`)
@@ -328,13 +333,19 @@ function Workshop.weapon_of(gun, named)
 	return nil
 end
 
---- The build a code gives for this weapon, or nil.
+-- The build a code gives for this weapon, or nil, and the code again when it
+-- is written as `Rules.code` writes that build.
 local function read(code, weapon)
-	local build = Rules.read_code(book, code)
-	if build and (not weapon or build.weapon == weapon.id) then
-		return build
+	local build = Rules.read_kept(book, code)
+	local settled = build and Rules.settle(book, build)
+	if settled and Rules.code(book, settled) == code then
+		if settled.weapon == weapon.id then
+			return settled, code
+		end
+		return nil, nil
 	end
-	return nil
+	build = Rules.read_code(book, code)
+	return if build and build.weapon == weapon.id then build else nil, nil
 end
 
 --- The build a weapon object wears, or nil when it isn't one or hasn't had
@@ -347,7 +358,7 @@ function Workshop.build_of(gun)
 	if code == "" then
 		return nil
 	end
-	return (Rules.read_code(book, code))
+	return Rules.read_kept(book, code)
 end
 
 --- Gives a weapon object another build. It wears it from its next tick.
@@ -384,9 +395,31 @@ local function shown_by(gun)
 	return out
 end
 
--- Puts a copy of each part on the gun that isn't on it yet. A part that
--- came off takes itself away when it reads that it is no longer listed.
+-- The longer jobs are shared out over the whole game's ticks, so a match that
+-- begins with a dozen players and a full weapon each never asks for more in
+-- one than an online game may do. Each has a cost, a weapon's or a bench's
+-- twice a part's, and waits for the next tick when this one is full. Only one
+-- weapon is dressed in a tick, which leaves room for its parts to find their
+-- places.
+local A_TICK = 6
+local function turn(cost, dresses)
+	local tick, kept = game.tick(), tonumber(game.kept("workshop.turn")) or 0
+	-- What this tick has done so far is kept beside its number, with 8 more
+	-- once a weapon was dressed.
+	local used = if kept // 16 == tick then kept % 16 else 0
+	if used % 8 + cost > A_TICK or (dresses and used >= 8) then
+		return false
+	end
+	game.keep("workshop.turn", tostring(tick * 16 + used + cost + (if dresses then 8 else 0)))
+	return true
+end
+
+-- Puts a copy of each part on the gun that isn't on it yet, two at a time:
+-- each then takes a while to find its place, and no more are made than find
+-- theirs. Says whether all are on. A part that came off takes itself away
+-- when it reads that it is no longer listed.
 local function dress(gun, build)
+	local room, more = 2, false
 	local id = game.get(gun, GUN.id)
 	local was, now = shown_by(gun), {}
 	local finish = book.finish[build.finish or ""]
@@ -401,7 +434,10 @@ local function dress(gun, build)
 		local object = part.look and part.look.object
 		if index and object then
 			now[index + 1] = part.number
-			if was[index + 1] ~= part.number then
+			if was[index + 1] ~= part.number and room == 0 then
+				now[index + 1], more = 0, true
+			elseif was[index + 1] ~= part.number then
+				room -= 1
 				local ok, why = pcall(function()
 					if not game.kind_carries(object, PART.gun) then
 						error(`{object} doesn't carry the workshop's part behaviour`, 0)
@@ -423,6 +459,7 @@ local function dress(gun, build)
 		table.remove(now)
 	end
 	game.set(gun, GUN.shown, table.concat(now, " "))
+	return not more
 end
 
 -- Where an object is, in either kind of game.
@@ -443,10 +480,12 @@ local function remembers(object, field)
 	end
 end
 
--- A new build takes a weapon two ticks, so neither is long: its stats on
--- the first and its looks on the next. Between them `done` has one of these
--- before the code, the first for a weapon that has just come into play.
-local FRESH, CHANGED = "*", "+"
+-- A new build takes a weapon a few ticks, so none of them is long: its code
+-- is read on the first, its stats are given on the next and its looks on
+-- those after. Between them `done` has one of these before the code: what is
+-- due, for a weapon that has just come into play and for one that has changed.
+local FRESH_STATS, FRESH_LOOKS = "*", ":"
+local NEW_STATS, NEW_LOOKS = "+", "="
 
 --- One tick of a weapon object. Between changes it reads two texts.
 function Workshop.gun_tick(gun, made)
@@ -455,20 +494,44 @@ function Workshop.gun_tick(gun, made)
 	if code == done then
 		return
 	end
-	local half = string.sub(done, 1, 1)
-	if half == FRESH or half == CHANGED then
+	local due = string.sub(done, 1, 1)
+	local looks = due == FRESH_LOOKS or due == NEW_LOOKS
+	if not turn(2, looks) then
+		return
+	end
+	if looks and string.sub(done, 2) ~= code then
+		-- It was given another before this one was all on.
+		due, done = "", string.sub(done, 2)
+	end
+	if due == FRESH_STATS or due == NEW_STATS or due == FRESH_LOOKS or due == NEW_LOOKS then
 		-- The build its stats are of, even when it was given another since.
 		done = string.sub(done, 2)
-		local build = Rules.read_code(book, done)
-		if build then
+		local build = if book then Rules.read_kept(book, done) else nil
+		if build and (due == FRESH_STATS or due == NEW_STATS) then
+			local weapon = book.weapon[build.weapon]
+			local stats = Rules.stats(book, build)
+			Workshop.give_stats(gun, weapon.id, stats, game.get(gun, GUN.aimed) / 4, due == FRESH_STATS)
+			Workshop.give_flash(gun, weapon, stats.loudness)
+			game.set(gun, GUN.hip, stats.spread_hip)
+			game.set(gun, GUN.steady, stats.spread_aim)
+			game.set(gun, GUN.aim_time, stats.aim_time)
+			game.set(gun, GUN.zoom, stats.zoom)
+			game.set(gun, GUN.sway, stats.sway)
+			game.set(gun, GUN.walk, stats.move_speed)
+			game.set(gun, GUN.aim_walk, stats.aim_move_speed)
+			game.set(gun, GUN.done, (if due == FRESH_STATS then FRESH_LOOKS else NEW_LOOKS) .. done)
+			return
+		elseif build then
 			local finish = book.finish[build.finish or ""]
-			if finish or (shown_by(gun)[1] or 0) ~= 0 then
+			if (if finish then finish.number else 0) ~= (shown_by(gun)[1] or 0) then
 				Workshop.paint(gun, finish, "main", made)
 			end
-			dress(gun, build)
+			if not dress(gun, build) then
+				return
+			end
 		end
 		game.set(gun, GUN.done, done)
-		if half == CHANGED then
+		if due == NEW_LOOKS then
 			game.emit_with("workshop_changed", { code = done, weapon = build and build.weapon or "" }, gun)
 		end
 		return
@@ -491,32 +554,20 @@ function Workshop.gun_tick(gun, made)
 		game.keep("workshop.guns", tostring(id))
 		game.set(gun, GUN.id, id)
 	end
-	local build
+	local build, written
 	if code ~= "" then
-		build = read(code, weapon)
+		build, written = read(code, weapon)
 		if not build then
 			game.log(`Weapon workshop: {code} is no code for the {weapon.name}.`)
 		end
 	end
 	if not build and not fresh then
-		build = read(done, weapon)
+		build, written = read(done, weapon)
 	end
 	build = build or starts_as(gun, weapon, game.setting(gun, "build"), game.setting(gun, "luck"))
-	code = Rules.code(book, build)
-
-	local stats = Rules.stats(book, build)
-	local aimed = game.get(gun, GUN.aimed) / 4
-	Workshop.give_stats(gun, weapon.id, stats, aimed, fresh)
-	Workshop.give_flash(gun, weapon, stats.loudness)
-	game.set(gun, GUN.hip, stats.spread_hip)
-	game.set(gun, GUN.steady, stats.spread_aim)
-	game.set(gun, GUN.aim_time, stats.aim_time)
-	game.set(gun, GUN.zoom, stats.zoom)
-	game.set(gun, GUN.sway, stats.sway)
-	game.set(gun, GUN.walk, stats.move_speed)
-	game.set(gun, GUN.aim_walk, stats.aim_move_speed)
+	code = written or Rules.code(book, build)
 	game.set(gun, GUN.code, code)
-	game.set(gun, GUN.done, (if fresh then FRESH else CHANGED) .. code)
+	game.set(gun, GUN.done, (if fresh then FRESH_STATS else NEW_STATS) .. code)
 end
 
 --------------------------------------------------------------------------------
@@ -527,7 +578,7 @@ local FLAT = 9
 
 -- Puts a flat part where its gun shows it: ahead the way the gun faces, as
 -- far as the kit has it along the barrel, and as far up.
-local function beside(part, gun, place)
+local function beside(part, gun)
 	local x, y = game.position(gun)
 	local ahead, across = 1, 0
 	if carries(gun, THEIRS.facing) then
@@ -536,8 +587,8 @@ local function beside(part, gun, place)
 			across = 0
 		end
 	end
-	local at = if place then place.at else { 0, 0, 0 }
-	game.set_position(part, x - at[3] * ahead, y - at[3] * across + at[2])
+	local along = game.get(part, PART.ahead)
+	game.set_position(part, x + along * ahead, y + along * across + game.get(part, PART.up))
 end
 
 -- The gun a part's copy was made for: what it hangs on, or on its first
@@ -580,60 +631,91 @@ end
 
 --- One tick of a part's copy, or of a piece of a weapon.
 function Workshop.part_tick(part, made)
-	if game.get(part, PART.slot) == 0 then
+	local step, slot = game.get(part, PART.step), game.get(part, PART.slot)
+	-- One that is on only looks at its weapon now and then, each part of a
+	-- weapon on a tick of its own.
+	if step ~= FLAT and (step >= 2 or slot == 0) and (game.tick() + slot) % 4 ~= 0 then
+		return
+	end
+	if slot == 0 then
 		-- The part as the game placed it, to look at or pick up, or a piece of
 		-- a weapon.
 		piece_tick(part, made)
 		return
 	end
-	local step = game.get(part, PART.step)
+	if step < 2 and not turn(1) then
+		return
+	end
 	local gun = gun_of(part, step)
 	if not gun or not carries(gun, GUN.gun) then
 		game.despawn(part)
 		return
 	end
-	local slot, number = game.get(part, PART.slot), game.get(part, PART.number)
-	local shown = game.get(gun, GUN.shown)
-	if step ~= FLAT and step >= 2 and shown == game.get(part, PART.seen) then
+	local number, shown = game.get(part, PART.number), game.get(gun, GUN.shown)
+	if step >= 2 and shown == game.get(part, PART.seen) then
+		if step == FLAT then
+			beside(part, gun)
+		end
 		return
 	end
-	local build = Workshop.build_of(gun)
-	if not build or shown_by(gun)[slot + 1] ~= number then
+	local wears = shown_by(gun)
+	if wears[slot + 1] ~= number then
 		game.despawn(part)
 		return
 	end
-	local place = Mounts.part(book, build, book.slots[slot].id)
+	local id, look = book.slots[slot].id, book.part_numbered[number].look
+	local finish = book.finish_numbered[wears[1] or 0]
+	if step ~= FLAT and step >= 2 and not book.carried[id] then
+		-- It hangs on the weapon itself, so only a new finish changes it.
+		if look.paint and tonumber(string.match(game.get(part, PART.seen), "^%d+")) ~= wears[1] then
+			if not turn(1) then
+				return
+			end
+			Workshop.paint(part, finish, look.paint, made)
+		end
+		game.set(part, PART.seen, shown)
+		return
+	elseif step >= 2 and not turn(1) then
+		if step == FLAT then
+			beside(part, gun)
+		end
+		return
+	end
+	local build = Workshop.build_of(gun)
+	if not build then
+		game.despawn(part)
+		return
+	end
+	local place = Mounts.part(book, build, id)
 	if step == 0 then
 		-- Where it hangs is asked for first; its nudge there on the next
 		-- tick, once it does.
-		if not pcall(game.hang, part, gun, place and place.point or HANGS) then
-			-- Nothing hangs in a flat game: it is put beside its gun each tick.
-			game.set(part, PART.step, FLAT)
-			beside(part, gun, place)
+		if pcall(game.hang, part, gun, place and place.point or HANGS) then
+			if place and place.size ~= 1 then
+				local x, y, z = game.size(part)
+				game.set_size(part, x * place.size, y * place.size, z * place.size)
+			end
+			game.set(part, PART.step, 1)
 			return
 		end
-		if place and place.size ~= 1 then
-			local x, y, z = game.size(part)
-			game.set_size(part, x * place.size, y * place.size, z * place.size)
-		end
-		game.set(part, PART.step, 1)
-	elseif step == FLAT and shown == game.get(part, PART.seen) then
-		beside(part, gun, place)
+		-- Nothing hangs in a flat game: it is put beside its gun each tick.
+		step = FLAT
+	end
+	if step == FLAT then
+		game.set(part, PART.ahead, if place then math.clamp(-place.at[3], -100, 100) else 0)
+		game.set(part, PART.up, if place then math.clamp(place.at[2], -100, 100) else 0)
+		beside(part, gun)
 	else
-		if step == FLAT then
-			beside(part, gun, place)
-		elseif place then
+		if place then
 			game.set_grip(part, gripped(place))
 		end
-		local look = book.part_numbered[number].look
-		if look.paint then
-			Workshop.paint(part, book.finish[build.finish or ""], look.paint, made)
-		end
-		if step ~= FLAT then
-			game.set(part, PART.step, 2)
-		end
-		game.set(part, PART.seen, shown)
+		step = 2
 	end
+	if look.paint then
+		Workshop.paint(part, finish, look.paint, made)
+	end
+	game.set(part, PART.step, step)
+	game.set(part, PART.seen, shown)
 end
 
 --------------------------------------------------------------------------------
@@ -812,11 +894,22 @@ local PANES = { b = "build", c = "cards", m = "marks", r = "ratings", f = "facts
 local ALL = "bcmrfs"
 
 -- Puts a pane of what the bench shows on the player's object, where their
--- screen reads it. The cards and the ratings may take a few ticks: `sofar` is what the ones before gave, and what it answers is to be handed
+-- screen reads it. The cards, the ratings and the facts may take a few ticks:
+-- `sofar` is what the ones before gave, and what it answers is to be handed
 -- to the next, or nothing once the pane is up.
 local function show(body, build, session, holder, letter, sofar)
 	local pane = PANES[letter]
-	local view = Bench.view(book, build, session, holder, pane, #sofar + 1)
+	local from = #sofar + 1
+	if pane == "ratings" then
+		-- Two digits each.
+		from = #sofar // 2 + 1
+	elseif pane == "facts" and sofar ~= "" then
+		from = sofar
+	end
+	local view = Bench.view(book, build, session, holder, pane, from)
+	if pane == "facts" and view.more then
+		return view.more
+	end
 	local packed = Bench.pack(book, build, view, pane)
 	if pane == "cards" or pane == "ratings" then
 		local field = if pane == "cards" then "cards" else "bars"
@@ -825,6 +918,8 @@ local function show(body, build, session, holder, letter, sofar)
 			return packed[field]
 		elseif pane == "cards" then
 			put(body, ME.slot, session.slot)
+		elseif view.alike then
+			packed[field] ..= packed[field]
 		end
 	elseif pane == "build" then
 		-- Spaces read the same as dashes, and a long code can go on to a second line at one.
@@ -866,7 +961,7 @@ local KEEPS = "k"
 -- Keeps a player's build of the weapon they changed.
 local function keeps(body, player, gun)
 	local code = game.get(gun, GUN.code)
-	local build = Rules.read_code(book, code)
+	local build = Rules.read_kept(book, code)
 	if build then
 		keep_build(player, build.weapon, code)
 		save(body, player)
@@ -1031,6 +1126,9 @@ local function bench_tick(body, player, gun, dt)
 		return
 	end
 
+	if not act and not turn(2) then
+		return
+	end
 	if not act and string.sub(left, 1, 1) == KEEPS then
 		keeps(body, player, gun)
 		game.keep(key(player, "due"), `{string.sub(left, 2)}|{seen}`)
@@ -1038,7 +1136,7 @@ local function bench_tick(body, player, gun, dt)
 	end
 
 	local session = Bench.read(game.kept(key(player, "bench")))
-	local build = Rules.read_code(book, code)
+	local build = Rules.read_kept(book, code)
 	if not session or not build then
 		Workshop.shut(body)
 		return
@@ -1231,7 +1329,9 @@ local function aim_tick(body, player, dt, worn)
 		wants = ok and held and game.get(body, ME.bench) < OPEN
 			and not (carries(gun, THEIRS.weapon) and game.get(gun, THEIRS.reloading) > 0)
 	end
-	if game.setting(body, "walking") then
+	-- At an open bench it waits: a new pace takes as long to set as a pane of
+	-- the screen takes to work out, and nobody walks off with the screen up.
+	if game.setting(body, "walking") and game.get(body, ME.bench) < OPEN then
 		if worn then
 			walk(body, player, game.get(gun, if aim >= 0.5 then GUN.aim_walk else GUN.walk))
 		else
@@ -1461,10 +1561,11 @@ end
 --- shot the way the body faces, at the pointer, or at the nearest player.
 function Workshop.blaster_tick(body, dt)
 	local code = if book and carries(body, GUN.gun) then game.get(body, GUN.done) else ""
+	local due = string.sub(code, 1, 1)
 	-- Nothing to fire until its first build is on.
-	if code == "" or code == "-" or string.sub(code, 1, 1) == FRESH then
+	if code == "" or code == "-" or due == FRESH_STATS or due == FRESH_LOOKS then
 		return
-	elseif string.sub(code, 1, 1) == CHANGED then
+	elseif due == NEW_STATS or due == NEW_LOOKS then
 		code = string.sub(code, 2)
 	end
 	local wait = math.max(0, game.get(body, BLASTER.wait) - dt)
