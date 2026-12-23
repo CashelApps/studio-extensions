@@ -148,7 +148,7 @@ function run(input)
 	end
 	raw.fights[fight_id] = Window.lean("g", fight)
 	-- The Arena page goes on with the arena made here.
-	local show = { n_name = "" }
+	local show = { n_name = "", n_made = fight_id }
 	if with_arena then
 		show.r_wide, show.r_deep, show.r_round, show.r_walls = wide, deep, args.round ~= false, args.walls ~= false
 		show.r_colour, show.r_starts, show.r_again = string.upper(colour or Places.COLOUR), "enter", false

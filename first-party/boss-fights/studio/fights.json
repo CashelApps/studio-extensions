@@ -32,7 +32,7 @@
          "ui": [
           {
            "astryx": "VStack",
-           "props": {"gap":4},
+           "props": {"gap":4,"padding":2},
            "children": [
             {
              "astryx": "HStack",
@@ -256,15 +256,15 @@
                     "h": 88,
                     "steps": [
                      {"step":"rect","x":2,"y":2,"w":164,"h":84,"r":14,"stroke":"border","width":1.5},
-                     {"step":"circle","x":84,"y":30,"r":26,"stroke":"purple","width":1.5,"dashed":true,"opacity":0.8},
+                     {"step":"circle","x":84,"y":30,"r":26,"stroke":"red","width":1.5,"dashed":true,"opacity":0.6},
                      {"step":"circle","x":84,"y":30,"r":12,"stroke":"red","width":1.5,"opacity":0.45},
                      {"step":"circle","x":84,"y":30,"r":8,"fill":"red"},
                      {"step":"path","d":[["M",79.6,32.4],["L",79.04,26.8],["L",82.0,29.6],["L",84,25.6],["L",86.0,29.6],["L",88.96,26.8],["L",88.4,32.4],["Z"]],"fill":"surface"},
-                     {"step":"circle","x":108.7,"y":22.0,"r":4.5,"fill":"purple"},
-                     {"step":"circle","x":99.3,"y":51.0,"r":4.5,"fill":"purple"},
-                     {"step":"circle","x":68.7,"y":51.0,"r":4.5,"fill":"purple"},
-                     {"step":"circle","x":59.3,"y":22.0,"r":4.5,"fill":"purple"},
-                     {"step":"circle","x":84.0,"y":4.0,"r":4.5,"fill":"purple"},
+                     {"step":"circle","x":108.7,"y":22.0,"r":4.5,"fill":"red"},
+                     {"step":"circle","x":99.3,"y":51.0,"r":4.5,"fill":"red"},
+                     {"step":"circle","x":68.7,"y":51.0,"r":4.5,"fill":"red"},
+                     {"step":"circle","x":59.3,"y":22.0,"r":4.5,"fill":"red"},
+                     {"step":"circle","x":84.0,"y":4.0,"r":4.5,"fill":"red"},
                      {"step":"circle","x":84,"y":74,"r":8,"stroke":"blue","width":1.5,"opacity":0.5},
                      {"step":"circle","x":84,"y":74,"r":5,"fill":"blue"}
                     ]
@@ -339,7 +339,7 @@
                     "h": 88,
                     "steps": [
                      {"step":"rect","x":2,"y":2,"w":164,"h":84,"r":14,"stroke":"border","width":1.5},
-                     {"step":"circle","x":84,"y":74,"r":38,"stroke":"border","width":1.5,"dashed":true},
+                     {"step":"path","d":[["M",48,62],["Q",62,34,84,34],["Q",106,34,120,62]],"stroke":"border","width":1.5,"dashed":true},
                      {"step":"line","x1":66,"y1":46,"x2":76,"y2":63,"stroke":"red","width":2},
                      {"step":"line","x1":102,"y1":46,"x2":92,"y2":63,"stroke":"red","width":2},
                      {"step":"circle","x":62,"y":40,"r":7,"fill":"red"},
@@ -421,17 +421,17 @@
          "ui": [
           {
            "astryx": "VStack",
-           "props": {"gap":3},
+           "props": {"gap":3,"padding":2},
            "children": [
             {
-             "astryx": "HStack",
-             "props": {"gap":2,"vAlign":"center","hAlign":"between","wrap":"wrap"},
-             "children": [
-              {"astryx":"VStack","props":{"gap":0},"children":[{"astryx":"Heading","props":{"level":3},"bind":{"children":"read.new_fight.name"}},{"astryx":"Text","props":{"type":"supporting","color":"secondary"},"bind":{"children":"read.new_fight.facts"}}]},
-              {"astryx":"Button","run":"make_fight","args":{"drafted":true},"props":{"label":"Make this fight","variant":"primary","icon":"plus"}}
-             ]
+             "astryx": "Banner",
+             "when": {"key":"read.new_fight.made_there"},
+             "props": {"status":"success","description":"Change how it feels, or practise it before you play."},
+             "bind": {"title":"read.new_fight.made"},
+             "slots": {"endContent":[{"astryx":"Button","open":{"chosen":"top","page":"fights"},"props":{"label":"Open it","variant":"primary","size":"sm"}}]}
             },
-            {"stage":"fight_stage","height":250},
+            {"astryx":"VStack","props":{"gap":0},"children":[{"astryx":"Heading","props":{"level":3},"bind":{"children":"read.new_fight.name"}},{"astryx":"Text","props":{"type":"supporting","color":"secondary"},"bind":{"children":"read.new_fight.facts"}}]},
+            {"stage":"fight_stage","height":270},
             {"astryx":"Text","props":{"color":"secondary"},"bind":{"children":"read.new_fight.about"}},
             {
              "astryx": "SegmentedControl",
@@ -444,7 +444,7 @@
             {"astryx":"Table","props":{"density":"compact","dividers":"rows","columns":[{"key":"name","header":"Who"},{"key":"count","header":"How many"},{"key":"health","header":"Health","align":"end"},{"key":"attacks","header":"Attacks","align":"end"}]},"bind":{"data":"read.new_fight.who"}},
             {
              "astryx": "Collapsible",
-             "props": {"trigger":"More choices","note":"Name, size, arena and look"},
+             "props": {"trigger":"More choices","defaultIsOpen":false,"note":"Name, size, arena and look"},
              "children": [
               {
                "astryx": "VStack",
@@ -517,7 +517,7 @@
          "ui": [
           {
            "astryx": "VStack",
-           "props": {"gap":2},
+           "props": {"gap":2,"padding":2},
            "children": [
             {"astryx":"HStack","props":{"gap":2,"vAlign":"center","hAlign":"between"},"children":[{"astryx":"Heading","props":{"level":4},"children":"Fights"},{"astryx":"IconButton","open":{"chosen":"top","page":"new"},"props":{"label":"Make another fight","icon":"plus","variant":"ghost","size":"sm"}}]},
             {
@@ -549,7 +549,7 @@
          "ui": [
           {
            "astryx": "VStack",
-           "props": {"gap":4},
+           "props": {"gap":4,"padding":2},
            "children": [
             {
              "astryx": "HStack",
@@ -601,40 +601,39 @@
              "slots": {"endContent":[{"astryx":"Button","open":{"chosen":"top","page":"arena"},"props":{"label":"Make one","variant":"secondary","size":"sm"}}]}
             },
             {
-             "astryx": "Section",
-             "props": {"title":"Who comes, and when","padding":4,"kind":"Table"},
+             "astryx": "Card",
+             "props": {"padding":4},
              "children": [
               {
                "astryx": "VStack",
                "props": {"gap":3},
                "children": [
+                {"astryx":"Heading","props":{"level":4},"children":"Who comes, and when"},
                 {
-                 "astryx": "HStack",
+                 "astryx": "VStack",
                  "each": "read.fight_board.comes",
-                 "props": {"gap":3,"vAlign":"center"},
+                 "props": {"gap":1},
                  "children": [
-                  {"astryx":"Icon","props":{"color":"secondary"},"bind":{"icon":"item.icon"}},
-                  {
-                   "astryx": "StackItem",
-                   "props": {"size":"fill"},
-                   "children": [
-                    {
-                     "astryx": "VStack",
-                     "props": {"gap":0},
-                     "children": [
-                      {"astryx":"Text","when":{"key":"item.first"},"props":{"type":"supporting","color":"secondary"},"bind":{"children":"item.head"}},
-                      {"astryx":"HStack","props":{"gap":2,"vAlign":"center"},"children":[{"astryx":"Text","props":{"weight":"medium","maxLines":1},"bind":{"children":"item.name"}},{"astryx":"Badge","bind":{"label":"item.role","variant":"item.tone"}}]}
-                     ]
-                    }
-                   ]
-                  },
+                  {"astryx":"Text","when":{"key":"item.first"},"props":{"type":"supporting","color":"secondary"},"bind":{"children":"item.head"}},
                   {
                    "astryx": "HStack",
-                   "props": {"gap":1,"vAlign":"center"},
+                   "props": {"gap":3,"vAlign":"center"},
                    "children": [
-                    {"astryx":"IconButton","when":{"key":"item.comes"},"run":"set_wave","args":{"wave":{"bind":"item.wave"},"fighter":{"bind":"item.fighter"},"more":-1},"props":{"label":"One fewer","icon":"minus","variant":"ghost","size":"sm"}},
-                    {"astryx":"Text","props":{"hasTabularNumbers":true,"weight":"medium"},"bind":{"children":"item.times"}},
-                    {"astryx":"IconButton","when":{"key":"item.comes"},"run":"set_wave","args":{"wave":{"bind":"item.wave"},"fighter":{"bind":"item.fighter"},"more":1},"props":{"label":"One more","icon":"plus","variant":"ghost","size":"sm"}}
+                    {"astryx":"Icon","props":{"color":"secondary"},"bind":{"icon":"item.icon"}},
+                    {
+                     "astryx": "StackItem",
+                     "props": {"size":"fill"},
+                     "children": [{"astryx":"HStack","props":{"gap":2,"vAlign":"center"},"children":[{"astryx":"Text","props":{"weight":"medium","maxLines":1},"bind":{"children":"item.name"}},{"astryx":"Badge","bind":{"label":"item.role","variant":"item.tone"}}]}]
+                    },
+                    {
+                     "astryx": "HStack",
+                     "props": {"gap":1,"vAlign":"center"},
+                     "children": [
+                      {"astryx":"IconButton","when":{"key":"item.comes"},"run":"set_wave","args":{"wave":{"bind":"item.wave"},"fighter":{"bind":"item.fighter"},"more":-1},"props":{"label":"One fewer","icon":"minus","variant":"ghost","size":"sm"}},
+                      {"astryx":"Text","props":{"hasTabularNumbers":true,"weight":"medium"},"bind":{"children":"item.times"}},
+                      {"astryx":"IconButton","when":{"key":"item.comes"},"run":"set_wave","args":{"wave":{"bind":"item.wave"},"fighter":{"bind":"item.fighter"},"more":1},"props":{"label":"One more","icon":"plus","variant":"ghost","size":"sm"}}
+                     ]
+                    }
                    ]
                   }
                  ]
@@ -672,13 +671,14 @@
              ]
             },
             {
-             "astryx": "Section",
-             "props": {"title":"Taking turns","padding":4,"kind":"Controls"},
+             "astryx": "Card",
+             "props": {"padding":4},
              "children": [
               {
                "astryx": "VStack",
                "props": {"gap":3},
                "children": [
+                {"astryx":"Heading","props":{"level":4},"children":"Taking turns"},
                 {
                  "astryx": "Grid",
                  "props": {"columns":{"minWidth":240},"gap":5},
@@ -756,13 +756,14 @@
              ]
             },
             {
-             "astryx": "Section",
-             "props": {"title":"The fight","padding":4,"kind":"Controls"},
+             "astryx": "Card",
+             "props": {"padding":4},
              "children": [
               {
                "astryx": "VStack",
                "props": {"gap":3},
                "children": [
+                {"astryx":"Heading","props":{"level":4},"children":"The fight"},
                 {
                  "astryx": "Grid",
                  "props": {"columns":2,"gap":3},
@@ -811,7 +812,7 @@
          "ui": [
           {
            "astryx": "VStack",
-           "props": {"gap":2},
+           "props": {"gap":2,"padding":2},
            "children": [
             {
              "astryx": "HStack",
@@ -821,7 +822,7 @@
               {
                "astryx": "DropdownMenu",
                "props": {
-                "button": {"label":"Add","icon":"plus","variant":"ghost","size":"sm"},
+                "button": {"label":"Add","variant":"ghost","size":"sm"},
                 "items": [
                  {"label":"Soldier","icon":"shield","description":"Three close attacks, takes turns","run":"set_fighter","args":{"new":true,"from":"soldier"}},
                  {"label":"Archer","icon":"focus","description":"Keeps away and shoots","run":"set_fighter","args":{"new":true,"from":"archer"}},
@@ -865,7 +866,7 @@
          "ui": [
           {
            "astryx": "VStack",
-           "props": {"gap":4},
+           "props": {"gap":4,"padding":2},
            "children": [
             {
              "astryx": "HStack",
@@ -906,13 +907,18 @@
              "slots": {"endContent":[{"astryx":"Button","run":"open_part","args":{"fresh":true},"props":{"label":"Load it","variant":"secondary","size":"sm"}}]}
             },
             {
-             "astryx": "Section",
-             "props": {"title":"How far away it uses each attack","padding":4,"kind":"Timeline"},
+             "astryx": "Card",
+             "props": {"padding":4},
              "children": [
               {
                "astryx": "VStack",
                "props": {"gap":3},
                "children": [
+                {
+                 "astryx": "HStack",
+                 "props": {"gap":2,"vAlign":"center","hAlign":"between","wrap":"wrap"},
+                 "children": [{"astryx":"Heading","props":{"level":4},"children":"How far away it uses each attack"},{"astryx":"Button","run":"open_part","args":{"page":"attacks"},"props":{"label":"Open its attacks","variant":"ghost","icon":"chevronRight","size":"sm"}}]
+                },
                 {
                  "draw": {
                   "w": 640,
@@ -1057,14 +1063,28 @@
                  "label": "How far away each attack is used",
                  "when": {"key":"read.fight_board.fighter.rows","is":"many"}
                 },
-                {"astryx":"HStack","props":{"gap":4,"vAlign":"center","wrap":"wrap"},"children":[{"astryx":"StatusDot","props":{"variant":"error","label":"Where it is used from"}},{"astryx":"StatusDot","props":{"variant":"accent","label":"Blue line: where it stands. Dashed: where it waits its turn"}}]},
-                {"astryx":"Button","run":"open_part","args":{"page":"attacks"},"props":{"label":"Open its attacks","variant":"ghost","icon":"chevronRight","size":"sm"}}
+                {
+                 "draw": {
+                  "w": 640,
+                  "h": 20,
+                  "steps": [
+                   {"step":"rect","x":4,"y":5,"w":18,"h":10,"r":3,"fill":"red","opacity":0.6},
+                   {"step":"text","x":30,"y":15,"text":"Used from here","size":"label","fill":"muted"},
+                   {"step":"line","x1":147,"y1":2,"x2":147,"y2":18,"stroke":"blue","width":2},
+                   {"step":"text","x":164,"y":15,"text":"Where it fights from","size":"label","fill":"muted"},
+                   {"step":"line","x1":317,"y1":2,"x2":317,"y2":18,"stroke":"blue","width":2,"dashed":true},
+                   {"step":"text","x":334,"y":15,"text":"Where it waits its turn","size":"label","fill":"muted"}
+                  ]
+                 },
+                 "height": 20,
+                 "label": "Used from here, Where it fights from, Where it waits its turn"
+                }
                ]
               }
              ]
             },
             {
-             "astryx": "Section",
+             "astryx": "Card",
              "props": {"padding":4},
              "children": [
               {
@@ -1177,17 +1197,17 @@
          "ui": [
           {
            "astryx": "VStack",
-           "props": {"gap":2},
+           "props": {"gap":2,"padding":2},
            "children": [
             {
              "astryx": "HStack",
              "props": {"gap":2,"vAlign":"center","hAlign":"between"},
              "children": [
-              {"astryx":"Heading","props":{"level":4,"maxLines":1},"bind":{"children":"read.fight_board.fighter.name"}},
+              {"astryx":"VStack","props":{"gap":0},"children":[{"astryx":"Heading","props":{"level":4},"children":"Attacks"},{"astryx":"Text","props":{"type":"supporting","color":"secondary","maxLines":1},"bind":{"children":"read.fight_board.fighter.name"}}]},
               {
                "astryx": "DropdownMenu",
                "props": {
-                "button": {"label":"Add","icon":"plus","variant":"ghost","size":"sm"},
+                "button": {"label":"Add","variant":"ghost","size":"sm"},
                 "items": [
                  {"label":"Sweep","description":"Wide cone up close","run":"set_attack","args":{"new":true,"from":"sweep"}},
                  {"label":"Slam","description":"Heavy blow ahead","run":"set_attack","args":{"new":true,"from":"slam"}},
@@ -1226,7 +1246,7 @@
               }
              ]
             },
-            {"astryx":"Button","open":{"chosen":"top","page":"fighters"},"props":{"label":"Another fighter","variant":"ghost","icon":"users","size":"sm"}}
+            {"astryx":"HStack","props":{"gap":2,"vAlign":"center"},"children":[{"astryx":"Button","open":{"chosen":"top","page":"fighters"},"props":{"label":"Another fighter","variant":"ghost","icon":"users","size":"sm"}}]}
            ]
           }
          ]
@@ -1238,7 +1258,7 @@
          "ui": [
           {
            "astryx": "VStack",
-           "props": {"gap":3},
+           "props": {"gap":3,"padding":2},
            "children": [
             {
              "astryx": "HStack",
@@ -1334,7 +1354,7 @@
              "label": "The moments of the attack along a line",
              "when": {"key":"read.attack_view.there"}
             },
-            {"astryx":"HStack","props":{"gap":2,"vAlign":"center","hAlign":"between"},"children":[{"astryx":"StatusDot","bind":{"variant":"read.attack_view.tone","label":"read.attack_view.verdict"}}]},
+            {"astryx":"HStack","props":{"gap":2,"vAlign":"center"},"children":[{"astryx":"StatusDot","bind":{"variant":"read.attack_view.tone","label":"read.attack_view.verdict"}},{"astryx":"Text","bind":{"children":"read.attack_view.verdict"}}]},
             {"astryx":"Slider","key":"v_at","default":45,"props":{"label":"Moment","min":0,"max":100,"step":1,"valueDisplay":"none"}},
             {
              "astryx": "HStack",
@@ -1357,7 +1377,7 @@
              "astryx": "Banner",
              "when": {"key":"read.attack_view.fault"},
              "bind": {"status":"read.attack_view.fault_tone","title":"read.attack_view.fault_what","description":"read.attack_view.fault_fix"},
-             "slots": {"endContent":[{"astryx":"Button","when":{"key":"read.attack_view.fixable"},"run":"fix_fights","args":{"which":"attack"},"props":{"label":"Fix it","variant":"secondary","size":"sm"}}]}
+             "slots": {"endContent":[{"astryx":"Button","when":{"key":"read.attack_view.fixable"},"run":"fix_fights","args":{"fighter":{"bind":"fighter"},"attack":{"bind":"attack"},"tips":true},"props":{"label":"Fix it","variant":"secondary","size":"sm"}}]}
             },
             {
              "astryx": "HStack",
@@ -1375,15 +1395,9 @@
          "ui": [
           {
            "astryx": "VStack",
-           "props": {"gap":4},
+           "props": {"gap":4,"padding":2},
            "children": [
-            {
-             "astryx": "TabList",
-             "key": "v_tab",
-             "default": "shape",
-             "props": {"size":"sm","hasDivider":true,"isFullBleed":true},
-             "children": [{"astryx":"Tab","props":{"value":"shape","label":"Shape"}},{"astryx":"Tab","props":{"value":"time","label":"Time"}},{"astryx":"Tab","props":{"value":"hit","label":"Hit"}},{"astryx":"Tab","props":{"value":"more","label":"Combo"}},{"astryx":"Tab","props":{"value":"look","label":"Look"}}]
-            },
+            {"astryx":"TabList","key":"v_tab","default":"shape","props":{"size":"sm","hasDivider":true},"children":[{"astryx":"Tab","props":{"value":"shape","label":"Shape"}},{"astryx":"Tab","props":{"value":"time","label":"Time"}},{"astryx":"Tab","props":{"value":"hit","label":"Hit"}},{"astryx":"Tab","props":{"value":"more","label":"More"}}]},
             {
              "astryx": "VStack",
              "when": {"key":"v_tab","is":"shape"},
@@ -1478,14 +1492,8 @@
                "astryx": "MultiSelector",
                "key": "a_phases",
                "props": {"label":"Only in these phases","placeholder":"Every phase","size":"sm","options":[{"value":"1","label":"Phase 1"},{"value":"2","label":"Phase 2"},{"value":"3","label":"Phase 3"},{"value":"4","label":"Phase 4"},{"value":"5","label":"Phase 5"},{"value":"6","label":"Phase 6"}]}
-              }
-             ]
-            },
-            {
-             "astryx": "VStack",
-             "when": {"key":"v_tab","is":"look"},
-             "props": {"gap":3},
-             "children": [
+              },
+              {"astryx":"Divider"},
               {"astryx":"Switch","key":"a_own_colour","default":false,"props":{"label":"A colour of its own","labelSpacing":"spread","labelPosition":"start"}},
               {
                "astryx": "Colour",
@@ -1534,9 +1542,16 @@
          "ui": [
           {
            "astryx": "VStack",
-           "props": {"gap":2},
+           "props": {"gap":2,"padding":2},
            "children": [
-            {"astryx":"HStack","props":{"gap":2,"vAlign":"center","hAlign":"between"},"children":[{"astryx":"Heading","props":{"level":4,"maxLines":1},"bind":{"children":"read.fight_board.fighter.name"}},{"astryx":"Button","run":"set_phase","args":{"new":true},"props":{"label":"Add","variant":"ghost","icon":"plus","size":"sm"}}]},
+            {
+             "astryx": "HStack",
+             "props": {"gap":2,"vAlign":"center","hAlign":"between"},
+             "children": [
+              {"astryx":"VStack","props":{"gap":0},"children":[{"astryx":"Heading","props":{"level":4},"children":"Phases"},{"astryx":"Text","props":{"type":"supporting","color":"secondary","maxLines":1},"bind":{"children":"read.fight_board.fighter.name"}}]},
+              {"astryx":"Button","run":"set_phase","args":{"new":true},"props":{"label":"Add","variant":"ghost","icon":"plus","size":"sm"}}
+             ]
+            },
             {
              "astryx": "ClickableCard",
              "each": "read.fight_board.phases",
@@ -1546,7 +1561,7 @@
              "bind": {"label":"item.name","variant":"item.variant"},
              "children": [{"astryx":"HStack","props":{"gap":3,"vAlign":"center"},"children":[{"astryx":"VStack","props":{"gap":0},"children":[{"astryx":"Text","props":{"weight":"medium","maxLines":1},"bind":{"children":"item.name"}},{"astryx":"Text","props":{"type":"supporting","color":"secondary","maxLines":2},"bind":{"children":"item.line"}}]}]}]
             },
-            {"astryx":"Button","open":{"chosen":"top","page":"fighters"},"props":{"label":"Another fighter","variant":"ghost","icon":"users","size":"sm"}}
+            {"astryx":"HStack","props":{"gap":2,"vAlign":"center"},"children":[{"astryx":"Button","open":{"chosen":"top","page":"fighters"},"props":{"label":"Another fighter","variant":"ghost","icon":"users","size":"sm"}}]}
            ]
           }
          ]
@@ -1558,13 +1573,13 @@
          "ui": [
           {
            "astryx": "VStack",
-           "props": {"gap":4},
+           "props": {"gap":4,"padding":2},
            "children": [
             {
              "astryx": "HStack",
              "props": {"gap":2,"vAlign":"center","hAlign":"between","wrap":"wrap"},
              "children": [
-              {"astryx":"VStack","props":{"gap":0},"children":[{"astryx":"Heading","props":{"level":3},"children":"Phases"},{"astryx":"Text","props":{"type":"supporting","color":"secondary"},"children":"A fighter changes as its health runs down: quicker, stronger, with new attacks and helpers."}]},
+              {"astryx":"VStack","props":{"gap":0},"children":[{"astryx":"Heading","props":{"level":3},"bind":{"children":"read.fight_board.phase_name"}},{"astryx":"Text","props":{"type":"supporting","color":"secondary"},"children":"A fighter changes as its health runs down: quicker, stronger, with new attacks and helpers."}]},
               {
                "astryx": "HStack",
                "props": {"gap":2,"vAlign":"center"},
@@ -1637,13 +1652,14 @@
              "props": {"columns":{"minWidth":260},"gap":4},
              "children": [
               {
-               "astryx": "Section",
-               "props": {"title":"This phase","padding":4,"kind":"Controls"},
+               "astryx": "Card",
+               "props": {"padding":4},
                "children": [
                 {
                  "astryx": "VStack",
                  "props": {"gap":3},
                  "children": [
+                  {"astryx":"Heading","props":{"level":4},"children":"This phase"},
                   {"astryx":"TextInput","key":"p_name","props":{"label":"Name, shown on the boss bar","size":"sm","placeholder":"The ground gives way"}},
                   {"astryx":"Slider","key":"p_at","default":100,"when":{"key":"read.fight_board.later_phase"},"props":{"label":"Starts at this much health, in %","min":0,"max":100,"step":1,"valueDisplay":"text"}},
                   {
@@ -1661,13 +1677,14 @@
                ]
               },
               {
-               "astryx": "Section",
-               "props": {"title":"What happens as it starts","padding":4,"kind":"Controls"},
+               "astryx": "Card",
+               "props": {"padding":4},
                "children": [
                 {
                  "astryx": "VStack",
                  "props": {"gap":3},
                  "children": [
+                  {"astryx":"Heading","props":{"level":4},"children":"What happens as it starts"},
                   {
                    "astryx": "HStack",
                    "props": {"gap":2,"vAlign":"center","hAlign":"between"},
@@ -1710,13 +1727,14 @@
              ]
             },
             {
-             "astryx": "Section",
-             "props": {"title":"Attacks it uses in this phase","padding":4,"kind":"Table"},
+             "astryx": "Card",
+             "props": {"padding":4},
              "children": [
               {
                "astryx": "VStack",
                "props": {"gap":3},
                "children": [
+                {"astryx":"Heading","props":{"level":4},"children":"Attacks it uses in this phase"},
                 {
                  "astryx": "Table",
                  "props": {
@@ -1763,16 +1781,13 @@
          "ui": [
           {
            "astryx": "VStack",
-           "props": {"gap":4},
+           "props": {"gap":4,"padding":2},
            "children": [
             {"astryx":"VStack","props":{"gap":0},"children":[{"astryx":"Heading","props":{"level":3},"bind":{"children":"read.fight_board.fight.name"}},{"astryx":"Text","props":{"type":"supporting","color":"secondary"},"children":"An arena starts the fight as a player walks in, shuts round them, and opens again when it is over."}]},
             {
              "astryx": "Grid",
              "props": {"columns":2,"gap":3},
-             "children": [
-              {"astryx":"NumberInput","key":"r_wide","default":24,"props":{"label":"Across","min":4,"max":200,"step":1,"units":"m","size":"sm","hasNumberSteppers":true}},
-              {"astryx":"NumberInput","key":"r_deep","default":24,"props":{"label":"Deep, or high from the side","min":3,"max":200,"step":1,"units":"m","size":"sm","hasNumberSteppers":true}}
-             ]
+             "children": [{"astryx":"NumberInput","key":"r_wide","default":24,"props":{"label":"Across","min":4,"max":200,"step":1,"units":"m","size":"sm","hasNumberSteppers":true}},{"astryx":"NumberInput","key":"r_deep","default":24,"props":{"label":"Deep, or high","min":3,"max":200,"step":1,"units":"m","size":"sm","hasNumberSteppers":true}}]
             },
             {"astryx":"Selector","key":"r_starts","default":"enter","props":{"label":"Starts","options":[{"value":"enter","label":"When a player walks in"},{"value":"at_once","label":"As the game begins"},{"value":"asked","label":"When a script says so"}],"size":"sm"}},
             {"astryx":"Switch","key":"r_round","default":true,"props":{"label":"Round rather than square","labelSpacing":"spread","labelPosition":"start"}},
@@ -1783,14 +1798,12 @@
              "key": "r_colour",
              "default": "#FF7A3D",
              "props": {"label":"Colour of its walls","swatches":[{"label":"Ember","hex":"#FF5A36"},{"label":"Gold","hex":"#FFC53D"},{"label":"Poison","hex":"#5BD45B"},{"label":"Ice","hex":"#35D0FF"},{"label":"Deep blue","hex":"#4C6FFF"},{"label":"Curse","hex":"#A46BFF"},{"label":"Rose","hex":"#FF4F8B"},{"label":"Bone","hex":"#F3E6CF"}]}
-            },
-            {"astryx":"Button","when":{"key":"read.fight_board.fight.arena"},"run":"make_arena","args":{"drafted":true},"props":{"label":"Change the arena","variant":"primary","icon":"check"}},
-            {"astryx":"Button","when":{"key":"read.fight_board.fight.no_arena"},"run":"make_arena","args":{"drafted":true},"props":{"label":"Make the arena","variant":"primary","icon":"plus"}}
+            }
            ]
           }
          ]
         },
-        {"label":"In the scene","min":320,"start":620,"ui":[{"astryx":"VStack","props":{"gap":2},"children":[{"stage":"arena_stage","height":440},{"astryx":"Text","props":{"type":"supporting","color":"secondary"},"children":"Click on the ground to put the arena there. What you see is tried on a copy: nothing changes until you make it."}]}]}
+        {"label":"In the scene","min":320,"start":620,"ui":[{"astryx":"VStack","props":{"gap":2,"padding":2},"children":[{"stage":"arena_stage","height":440},{"astryx":"Text","props":{"type":"supporting","color":"secondary"},"children":"Click on the ground to put the arena there. What you see is tried on a copy: nothing changes until you make it."}]}]}
        ]
       }
      ]
@@ -1820,45 +1833,45 @@
          "ui": [
           {
            "astryx": "VStack",
-           "props": {"gap":4},
+           "props": {"gap":4,"padding":2},
            "children": [
             {
-             "astryx": "HStack",
-             "props": {"gap":2,"vAlign":"center","wrap":"wrap"},
+             "astryx": "Grid",
+             "props": {"columns":{"minWidth":66},"gap":2},
              "children": [
               {
                "astryx": "ClickableCard",
                "run": "open_part",
                "args": {"trap":"spikes"},
-               "props": {"label":"Spikes","padding":2,"width":86},
+               "props": {"label":"Spikes","padding":1.5},
                "children": [{"astryx":"VStack","props":{"gap":1},"children":[{"draw":{"w":32,"h":32,"steps":[{"step":"circle","x":16,"y":16,"r":11,"fill":"red-soft","stroke":"red","width":2}]},"height":30,"label":"Spikes"},{"astryx":"Text","props":{"justify":"center","weight":"medium"},"children":"Spikes"}]}]
               },
               {
                "astryx": "ClickableCard",
                "run": "open_part",
                "args": {"trap":"flames"},
-               "props": {"label":"Flames","padding":2,"width":86},
+               "props": {"label":"Flames","padding":1.5},
                "children": [{"astryx":"VStack","props":{"gap":1},"children":[{"draw":{"w":32,"h":32,"steps":[{"step":"path","d":[["M",4,16],["L",24,5],["Q",31,16,24,27],["Z"]],"fill":"red-soft","stroke":"red","width":2}]},"height":30,"label":"Flames"},{"astryx":"Text","props":{"justify":"center","weight":"medium"},"children":"Flames"}]}]
               },
               {
                "astryx": "ClickableCard",
                "run": "open_part",
                "args": {"trap":"beam"},
-               "props": {"label":"Beam","padding":2,"width":86},
+               "props": {"label":"Beam","padding":1.5},
                "children": [{"astryx":"VStack","props":{"gap":1},"children":[{"draw":{"w":32,"h":32,"steps":[{"step":"rect","x":3,"y":11,"w":26,"h":10,"r":2,"fill":"red-soft","stroke":"red","width":2}]},"height":30,"label":"Beam"},{"astryx":"Text","props":{"justify":"center","weight":"medium"},"children":"Beam"}]}]
               },
               {
                "astryx": "ClickableCard",
                "run": "open_part",
                "args": {"trap":"pulse"},
-               "props": {"label":"Pulse","padding":2,"width":86},
+               "props": {"label":"Pulse","padding":1.5},
                "children": [{"astryx":"VStack","props":{"gap":1},"children":[{"draw":{"w":32,"h":32,"steps":[{"step":"circle","x":16,"y":16,"r":9,"stroke":"red","width":6}]},"height":30,"label":"Pulse"},{"astryx":"Text","props":{"justify":"center","weight":"medium"},"children":"Pulse"}]}]
               },
               {
                "astryx": "ClickableCard",
                "run": "open_part",
                "args": {"trap":"cross"},
-               "props": {"label":"Cross","padding":2,"width":86},
+               "props": {"label":"Cross","padding":1.5},
                "children": [
                 {
                  "astryx": "VStack",
@@ -1874,7 +1887,7 @@
                "astryx": "ClickableCard",
                "run": "open_part",
                "args": {"trap":"mine"},
-               "props": {"label":"Mine","padding":2,"width":86},
+               "props": {"label":"Mine","padding":1.5},
                "children": [{"astryx":"VStack","props":{"gap":1},"children":[{"draw":{"w":32,"h":32,"steps":[{"step":"circle","x":16,"y":16,"r":11,"fill":"red-soft","stroke":"red","width":2}]},"height":30,"label":"Mine"},{"astryx":"Text","props":{"justify":"center","weight":"medium"},"children":"Mine"}]}]
               }
              ]
@@ -1933,7 +1946,7 @@
          "ui": [
           {
            "astryx": "VStack",
-           "props": {"gap":4},
+           "props": {"gap":4,"padding":2},
            "children": [
             {"stage":"trap_stage","height":300},
             {
@@ -1941,21 +1954,20 @@
              "props": {"gap":3,"vAlign":"end","wrap":"wrap"},
              "children": [
               {"astryx":"NumberInput","key":"t_count","default":1,"when":{"key":"read.trap_view.new"},"props":{"label":"How many in a row","min":1,"max":12,"step":1,"isIntegerOnly":true,"size":"sm","hasNumberSteppers":true,"width":150}},
-              {"astryx":"Button","when":{"key":"read.trap_view.new"},"run":"make_trap","args":{"drafted":true,"new":true},"props":{"label":"Lay the trap","variant":"primary","icon":"plus"}},
-              {"astryx":"Button","when":{"key":"read.trap_view.old"},"run":"make_trap","args":{"drafted":true,"object":{"bind":"t_id"}},"props":{"label":"Change this trap","variant":"primary","icon":"check"}},
               {"astryx":"Button","when":{"key":"read.trap_view.old"},"run":"make_trap","args":{"remove":true,"object":{"bind":"t_id"}},"props":{"label":"Take it out","variant":"ghost","icon":"trash"}}
              ]
             },
             {
-             "astryx": "Section",
-             "props": {"title":"In the scene","padding":4,"kind":"Table"},
+             "astryx": "Card",
+             "props": {"padding":4},
              "children": [
               {
                "astryx": "VStack",
                "props": {"gap":3},
                "children": [
+                {"astryx":"Heading","props":{"level":4},"children":"In the scene"},
                 {"astryx":"List","when":{"key":"read.trap_view.some"},"props":{"hasDividers":true,"density":"compact"},"children":[{"astryx":"ListItem","each":"read.trap_view.placed","run":"open_part","args":{"object":{"bind":"item.id"}},"bind":{"label":"item.name","description":"item.line"}}]},
-                {"astryx":"Text","when":{"key":"read.trap_view.none"},"props":{"type":"supporting","color":"secondary"},"children":"No traps yet. Click on the ground above, then lay it."}
+                {"astryx":"Text","when":{"key":"read.trap_view.none"},"props":{"type":"supporting","color":"secondary"},"children":"No traps yet. Click on the ground above, then make it in the game."}
                ]
               }
              ]
@@ -1981,13 +1993,14 @@
      "props": {"gap":4},
      "children": [
       {
-       "astryx": "Section",
-       "props": {"title":"The boss bar","padding":4,"kind":"Controls"},
+       "astryx": "Card",
+       "props": {"padding":4},
        "children": [
         {
          "astryx": "VStack",
          "props": {"gap":4},
          "children": [
+          {"astryx":"Heading","props":{"level":4},"children":"The boss bar"},
           {
            "astryx": "HStack",
            "props": {"gap":2,"vAlign":"center","hAlign":"between","wrap":"wrap"},
@@ -2010,7 +2023,7 @@
           },
           {
            "astryx": "Grid",
-           "props": {"columns":{"minWidth":210},"gap":3},
+           "props": {"columns":{"minWidth":170},"gap":3},
            "children": [
             {
              "astryx": "ClickableCard",
@@ -2164,13 +2177,14 @@
        ]
       },
       {
-       "astryx": "Section",
-       "props": {"title":"Warnings on the ground","padding":4,"kind":"Controls"},
+       "astryx": "Card",
+       "props": {"padding":4},
        "children": [
         {
          "astryx": "VStack",
          "props": {"gap":4},
          "children": [
+          {"astryx":"Heading","props":{"level":4},"children":"Warnings on the ground"},
           {
            "astryx": "Grid",
            "props": {"columns":{"minWidth":130},"gap":3},
@@ -2204,16 +2218,23 @@
                   "h": 64,
                   "steps": [
                    {"step":"circle","x":45,"y":32,"r":27,"fill":"red-soft","stroke":"red","width":2.5},
-                   {"step":"circle","x":45,"y":32,"r":19,"stroke":"red","width":1.5},
-                   {"step":"path","d":[["M",65.0,29.0],["L",69.0,32.0],["L",65.0,35.0]],"stroke":"red","width":1.5},
-                   {"step":"path","d":[["M",58.55634918610404,44.55634918610404],["L",62.55634918610404,47.55634918610404],["L",58.55634918610404,50.55634918610404]],"stroke":"red","width":1.5},
-                   {"step":"path","d":[["M",43.0,51.0],["L",47.0,54.0],["L",43.0,57.0]],"stroke":"red","width":1.5},
-                   {"step":"path","d":[["M",27.443650813895957,44.55634918610404],["L",31.443650813895957,47.55634918610404],["L",27.443650813895957,50.55634918610404]],"stroke":"red","width":1.5},
-                   {"step":"path","d":[["M",21.0,29.0],["L",25.0,32.0],["L",21.0,35.0]],"stroke":"red","width":1.5},
-                   {"step":"path","d":[["M",27.44365081389595,13.443650813895957],["L",31.44365081389595,16.443650813895957],["L",27.44365081389595,19.443650813895957]],"stroke":"red","width":1.5},
-                   {"step":"path","d":[["M",42.99999999999999,7.0],["L",46.99999999999999,10.0],["L",42.99999999999999,13.0]],"stroke":"red","width":1.5},
-                   {"step":"path","d":[["M",58.55634918610404,13.44365081389595],["L",62.55634918610404,16.44365081389595],["L",58.55634918610404,19.44365081389595]],"stroke":"red","width":1.5},
-                   {"step":"polyline","points":[[45.0,47.0],[36.2,19.9],[59.3,36.6],[30.7,36.6],[53.8,19.9]],"closed":true,"stroke":"red","width":1.5}
+                   {"step":"circle","x":45,"y":32,"r":18,"stroke":"red","width":1.5},
+                   {"step":"circle","x":45,"y":32,"r":7,"stroke":"red","width":1.5},
+                   {"step":"line","x1":65.0,"y1":32.0,"x2":68.0,"y2":32.0,"stroke":"red","width":2},
+                   {"step":"line","x1":62.3,"y1":42.0,"x2":64.4,"y2":47.8,"stroke":"red","width":2},
+                   {"step":"line","x1":55.0,"y1":49.3,"x2":57.5,"y2":53.7,"stroke":"red","width":2},
+                   {"step":"line","x1":45.0,"y1":52.0,"x2":41.3,"y2":54.7,"stroke":"red","width":2},
+                   {"step":"line","x1":35.0,"y1":49.3,"x2":32.5,"y2":53.7,"stroke":"red","width":2},
+                   {"step":"line","x1":27.7,"y1":42.0,"x2":21.6,"y2":40.9,"stroke":"red","width":2},
+                   {"step":"line","x1":25.0,"y1":32.0,"x2":22.0,"y2":32.0,"stroke":"red","width":2},
+                   {"step":"line","x1":27.7,"y1":22.0,"x2":25.6,"y2":16.2,"stroke":"red","width":2},
+                   {"step":"line","x1":35.0,"y1":14.7,"x2":32.5,"y2":10.3,"stroke":"red","width":2},
+                   {"step":"line","x1":45.0,"y1":12.0,"x2":48.7,"y2":9.3,"stroke":"red","width":2},
+                   {"step":"line","x1":55.0,"y1":14.7,"x2":57.5,"y2":10.3,"stroke":"red","width":2},
+                   {"step":"line","x1":62.3,"y1":22.0,"x2":68.4,"y2":23.1,"stroke":"red","width":2},
+                   {"step":"line","x1":45.0,"y1":25.0,"x2":45.0,"y2":14.0,"stroke":"red","width":1.5},
+                   {"step":"line","x1":51.1,"y1":35.5,"x2":60.6,"y2":41.0,"stroke":"red","width":1.5},
+                   {"step":"line","x1":38.9,"y1":35.5,"x2":29.4,"y2":41.0,"stroke":"red","width":1.5}
                   ]
                  },
                  "height": 72,
@@ -2356,7 +2377,7 @@
        "ui": [
         {
          "astryx": "VStack",
-         "props": {"gap":3},
+         "props": {"gap":3,"padding":2},
          "children": [
           {
            "astryx": "Banner",
@@ -2383,11 +2404,20 @@
                "astryx": "HStack",
                "props": {"gap":3,"vAlign":"start"},
                "children": [
-                {"astryx":"Badge","bind":{"label":"item.word","variant":"item.tone"}},
                 {
                  "astryx": "StackItem",
                  "props": {"size":"fill"},
-                 "children": [{"astryx":"VStack","props":{"gap":0},"children":[{"astryx":"Text","props":{"weight":"semibold"},"bind":{"children":"item.title"}},{"astryx":"Text","bind":{"children":"item.what"}},{"astryx":"Text","props":{"type":"supporting","color":"secondary"},"bind":{"children":"item.fix"}}]}]
+                 "children": [
+                  {
+                   "astryx": "VStack",
+                   "props": {"gap":0},
+                   "children": [
+                    {"astryx":"HStack","props":{"gap":2,"vAlign":"center","wrap":"wrap"},"children":[{"astryx":"Text","props":{"weight":"semibold"},"bind":{"children":"item.title"}},{"astryx":"Badge","bind":{"label":"item.word","variant":"item.tone"}}]},
+                    {"astryx":"Text","bind":{"children":"item.what"}},
+                    {"astryx":"Text","props":{"type":"supporting","color":"secondary"},"bind":{"children":"item.fix"}}
+                   ]
+                  }
+                 ]
                 },
                 {
                  "astryx": "HStack",
@@ -2414,54 +2444,67 @@
        "start": 330,
        "ui": [
         {
-         "astryx": "Section",
-         "props": {"title":"Checked for this player","padding":4,"kind":"Controls"},
+         "astryx": "VStack",
+         "props": {"gap":3,"padding":2},
          "children": [
           {
-           "astryx": "VStack",
-           "props": {"gap":3},
+           "astryx": "Card",
+           "props": {"padding":4},
            "children": [
             {
-             "astryx": "MetadataList",
-             "props": {"columns":"single"},
-             "children": [
-              {"astryx":"MetadataListItem","props":{"label":"Walks"},"children":[{"astryx":"Text","bind":{"children":"read.check_view.speed"}}]},
-              {"astryx":"MetadataListItem","props":{"label":"Health"},"children":[{"astryx":"Text","bind":{"children":"read.check_view.health"}}]},
-              {"astryx":"MetadataListItem","props":{"label":"Sees a warning after"},"children":[{"astryx":"Text","bind":{"children":"read.check_view.react"}}]}
-             ]
-            },
-            {"astryx":"Text","props":{"type":"supporting","color":"secondary"},"bind":{"children":"read.check_view.from"}},
-            {"astryx":"Switch","key":"y_own","default":false,"props":{"label":"Use my own numbers","labelSpacing":"spread","labelPosition":"start"}},
-            {
              "astryx": "VStack",
-             "when": {"key":"y_own"},
              "props": {"gap":3},
              "children": [
+              {"astryx":"Heading","props":{"level":4},"children":"Checked for this player"},
               {
-               "astryx": "Grid",
-               "props": {"columns":2,"gap":3},
+               "astryx": "MetadataList",
+               "props": {"columns":"single"},
                "children": [
-                {"astryx":"NumberInput","key":"y_speed","default":5,"props":{"label":"Walks at","min":0.1,"max":100,"step":0.5,"size":"sm","hasNumberSteppers":true,"units":"m/s"}},
-                {"astryx":"NumberInput","key":"y_health","default":100,"props":{"label":"Health","min":1,"max":99999,"step":10,"size":"sm","hasNumberSteppers":true}}
-               ]
-              }
-             ]
-            },
-            {
-             "astryx": "Collapsible",
-             "props": {"trigger":"How they fight","note":"Used in practice fights"},
-             "children": [
-              {
-               "astryx": "Grid",
-               "props": {"columns":2,"gap":3},
-               "children": [
-                {"astryx":"NumberInput","key":"y_hit","default":10,"props":{"label":"One hit takes","min":0.1,"max":99999,"step":1,"size":"sm","hasNumberSteppers":true}},
-                {"astryx":"NumberInput","key":"y_every","default":0.6,"props":{"label":"Hits every","min":0.05,"max":20,"step":0.05,"size":"sm","hasNumberSteppers":true,"units":"s"}},
-                {"astryx":"NumberInput","key":"y_reach","default":2,"props":{"label":"Hits reach","min":0.2,"max":200,"step":0.1,"size":"sm","hasNumberSteppers":true,"units":"m"}},
-                {"astryx":"NumberInput","key":"y_react","default":0.3,"props":{"label":"Sees after","min":0,"max":3,"step":0.05,"size":"sm","hasNumberSteppers":true,"units":"s"}}
+                {"astryx":"MetadataListItem","props":{"label":"Walks"},"children":[{"astryx":"Text","bind":{"children":"read.check_view.speed"}}]},
+                {"astryx":"MetadataListItem","props":{"label":"Health"},"children":[{"astryx":"Text","bind":{"children":"read.check_view.health"}}]},
+                {"astryx":"MetadataListItem","props":{"label":"Sees a warning after"},"children":[{"astryx":"Text","bind":{"children":"read.check_view.react"}}]}
                ]
               },
-              {"astryx":"Slider","key":"y_skill","default":0.7,"props":{"label":"Does the right thing this often","min":0,"max":1,"step":0.05,"valueDisplay":"text"}}
+              {"astryx":"Text","props":{"type":"supporting","color":"secondary"},"bind":{"children":"read.check_view.from"}},
+              {"astryx":"Switch","key":"y_own","default":false,"props":{"label":"Use my own numbers","labelSpacing":"spread","labelPosition":"start"}},
+              {
+               "astryx": "VStack",
+               "when": {"key":"y_own"},
+               "props": {"gap":3},
+               "children": [
+                {
+                 "astryx": "Grid",
+                 "props": {"columns":2,"gap":3},
+                 "children": [
+                  {"astryx":"NumberInput","key":"y_speed","default":5,"props":{"label":"Walks at","min":0.1,"max":100,"step":0.5,"size":"sm","hasNumberSteppers":true,"units":"m/s"}},
+                  {"astryx":"NumberInput","key":"y_health","default":100,"props":{"label":"Health","min":1,"max":99999,"step":10,"size":"sm","hasNumberSteppers":true}}
+                 ]
+                }
+               ]
+              },
+              {
+               "astryx": "Collapsible",
+               "props": {"defaultIsOpen":false,"trigger":"How they fight","note":"Used in practice fights"},
+               "children": [
+                {
+                 "astryx": "VStack",
+                 "props": {"gap":3},
+                 "children": [
+                  {
+                   "astryx": "Grid",
+                   "props": {"columns":2,"gap":3},
+                   "children": [
+                    {"astryx":"NumberInput","key":"y_hit","default":10,"props":{"label":"One hit takes","min":0.1,"max":99999,"step":1,"size":"sm","hasNumberSteppers":true}},
+                    {"astryx":"NumberInput","key":"y_every","default":0.6,"props":{"label":"Hits every","min":0.05,"max":20,"step":0.05,"size":"sm","hasNumberSteppers":true,"units":"s"}},
+                    {"astryx":"NumberInput","key":"y_reach","default":2,"props":{"label":"Hits reach","min":0.2,"max":200,"step":0.1,"size":"sm","hasNumberSteppers":true,"units":"m"}},
+                    {"astryx":"NumberInput","key":"y_react","default":0.3,"props":{"label":"Sees after","min":0,"max":3,"step":0.05,"size":"sm","hasNumberSteppers":true,"units":"s"}}
+                   ]
+                  },
+                  {"astryx":"Slider","key":"y_skill","default":0.7,"props":{"label":"Does the right thing this often","min":0,"max":1,"step":0.05,"valueDisplay":"text"}}
+                 ]
+                }
+               ]
+              }
              ]
             }
            ]
@@ -2505,7 +2548,7 @@
       {
        "astryx": "Grid",
        "when": {"key":"read.practice_view.there"},
-       "props": {"columns":{"minWidth":220},"gap":3},
+       "props": {"columns":3,"gap":3},
        "children": [
         {
          "astryx": "Card",
@@ -2564,14 +2607,15 @@
        ]
       },
       {
-       "astryx": "Section",
+       "astryx": "Card",
        "when": {"key":"read.practice_view.there"},
-       "props": {"title":"Make it as hard as you want","padding":4,"kind":"Controls"},
+       "props": {"padding":4},
        "children": [
         {
          "astryx": "VStack",
          "props": {"gap":3},
          "children": [
+          {"astryx":"Heading","props":{"level":4},"children":"Make it as hard as you want"},
           {
            "astryx": "HStack",
            "props": {"gap":2,"vAlign":"center","wrap":"wrap"},
@@ -2596,18 +2640,27 @@
        "props": {"columns":{"minWidth":320},"gap":4},
        "children": [
         {
-         "astryx": "Section",
-         "props": {"title":"A usual fight","padding":4,"kind":"Curve"},
-         "children": [{"astryx":"VStack","props":{"gap":3},"children":[{"astryx":"Chart","props":{"kind":"line","label":"Health left on both sides","x":"at","unit":"%","xLabel":"Seconds","series":[{"field":"player","label":"The player"},{"field":"foes","label":"The other side"}]},"bind":{"rows":"read.practice_view.line"}}]}]
-        },
-        {
-         "astryx": "Section",
-         "props": {"title":"What each attack did","padding":4,"kind":"Table"},
+         "astryx": "Card",
+         "props": {"padding":4},
          "children": [
           {
            "astryx": "VStack",
            "props": {"gap":3},
-           "children": [{"astryx":"Table","props":{"density":"compact","dividers":"rows","columns":[{"key":"name","header":"Attack"},{"key":"used","header":"Used","align":"end"},{"key":"landed","header":"Landed","kind":"meter"},{"key":"damage","header":"Damage","align":"end"}]},"bind":{"data":"read.practice_view.attacks"}}]
+           "children": [{"astryx":"Heading","props":{"level":4},"children":"A usual fight"},{"astryx":"Chart","props":{"kind":"line","label":"Health left on both sides","x":"at","unit":"%","xLabel":"Seconds","series":[{"field":"player","label":"The player"},{"field":"foes","label":"The other side"}]},"bind":{"rows":"read.practice_view.line"}}]
+          }
+         ]
+        },
+        {
+         "astryx": "Card",
+         "props": {"padding":4},
+         "children": [
+          {
+           "astryx": "VStack",
+           "props": {"gap":3},
+           "children": [
+            {"astryx":"Heading","props":{"level":4},"children":"What each attack did"},
+            {"astryx":"Table","props":{"density":"compact","dividers":"rows","columns":[{"key":"name","header":"Attack"},{"key":"used","header":"Used","align":"end"},{"key":"landed","header":"Landed","kind":"meter"},{"key":"damage","header":"Damage","align":"end"}]},"bind":{"data":"read.practice_view.attacks"}}
+           ]
           }
          ]
         }
@@ -2629,13 +2682,14 @@
      "props": {"gap":4},
      "children": [
       {
-       "astryx": "Section",
-       "props": {"title":"From nothing to a boss fight","padding":4,"kind":"Controls"},
+       "astryx": "Card",
+       "props": {"padding":4},
        "children": [
         {
          "astryx": "VStack",
          "props": {"gap":5},
          "children": [
+          {"astryx":"Heading","props":{"level":4},"children":"From nothing to a boss fight"},
           {
            "astryx": "HStack",
            "props": {"gap":3,"vAlign":"start"},
@@ -2694,13 +2748,14 @@
        ]
       },
       {
-       "astryx": "Section",
-       "props": {"title":"Good to know","padding":4,"kind":"Log"},
+       "astryx": "Card",
+       "props": {"padding":4},
        "children": [
         {
          "astryx": "VStack",
          "props": {"gap":3},
          "children": [
+          {"astryx":"Heading","props":{"level":4},"children":"Good to know"},
           {
            "astryx": "Markdown",
            "children": "- **A boss never waits for its turn.** Everybody else takes turns, so a group feels fair.\n- **A phase starts at a share of health.** Give it a new attack and a roar, and players will remember it.\n- **A safe middle, a slow turn or a long rest** is the player's reward for reading the boss.\n- **Every fight is plain data** in the game's own encounter book, so the assistant, a script or another engine can read it.\n- **Undo works on everything here.** Each press is one change."
@@ -2711,7 +2766,11 @@
       }
      ]
     },
-    {"astryx":"VStack","when":{"key":"fight","is":"-"},"children":[{"astryx":"Token","bind":{"label":"fight","description":"fighter"}},{"astryx":"Token","bind":{"label":"attack","description":"phase"}},{"astryx":"Token","bind":{"label":"a_next","description":"p_call"}},{"astryx":"Token","bind":{"label":"n_recipe","description":"t_id"}},{"astryx":"Token","bind":{"label":"t_from"}}]}
+    {
+     "astryx": "VStack",
+     "when": {"key":"fight","is":"-"},
+     "children": [{"astryx":"Token","bind":{"label":"fight","description":"fighter"}},{"astryx":"Token","bind":{"label":"attack","description":"phase"}},{"astryx":"Token","bind":{"label":"a_next","description":"p_call"}},{"astryx":"Token","bind":{"label":"n_recipe","description":"n_made"}},{"astryx":"Token","bind":{"label":"t_id","description":"t_from"}}]
+    }
    ]
   }
  ]

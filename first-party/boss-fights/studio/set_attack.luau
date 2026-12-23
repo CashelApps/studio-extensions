@@ -102,7 +102,11 @@ function run(input)
 	local own = sheet.attacks[at].id
 	if args.toggle_phase then
 		-- Used in that phase or not, told as the whole list of its phases.
+		-- Pressed in the window's list, it is the phase picked there.
 		local n, used, list = math.floor(tonumber(args.toggle_phase) or 0), {}, {}
+		if type(args.row) == "table" then
+			n = Window.picked(was, Game.window()).phase_at
+		end
 		if n < 1 or n > #sheet.phases then
 			error("This fighter has no phase " .. tostring(args.toggle_phase) .. ".", 0)
 		end

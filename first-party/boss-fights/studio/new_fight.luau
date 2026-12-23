@@ -22,7 +22,7 @@ function run()
 	local plan = Recipes.FIGHTS[picked]
 	local size = type(state.n_size) == "number" and state.n_size or 1
 	local player, theirs = Window.player(look, state)
-	local people, waves, fight = Recipes.fit(picked, player, state.n_difficulty, size)
+	local people, waves = Recipes.fit(picked, player, state.n_difficulty, size)
 	local times = {}
 	for _, wave in ipairs(waves) do
 		for _, call in ipairs(wave) do
@@ -49,11 +49,11 @@ function run()
 	end
 	facts[#facts + 1] = #waves > 1 and #waves .. " waves" or #waves[1] == 1 and waves[1][1][2] == 1 and "One against one" or "One wave"
 	facts[#facts + 1] = Rules.tidy(math.floor((plan.wide or 24) * size + 0.5)) .. " m across"
-	local turns = Rules.plain_fight()
+	local made = Game.book().book.fights[state.n_made or ""]
 	return {
+		made_there = made ~= nil, made = made and made.name .. " is in your game" or "",
 		says = "", ready = Game.ready(look), not_ready = not Game.ready(look), cards = cards, picked = picked,
 		name = plan.name, about = plan.about, who = who, facts = table.concat(facts, "  ·  "),
-		turns = (fight.turns or turns.turns) .. " at once",
 		player = `Set for a player who walks {Rules.tidy(math.floor(player.speed * 10 + 0.5) / 10)} m a second and has {math.floor(player.health + 0.5)} health.`,
 		player_from = theirs.speed and "Read from this game's player." or #look.players == 0 and "The game has no player yet." or "How fast yours walks couldn't be read: say it on the Check page.",
 		player_sure = theirs.speed ~= nil, has_bar = Bar.of(Game.hud()) ~= nil,

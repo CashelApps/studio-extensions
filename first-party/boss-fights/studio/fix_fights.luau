@@ -9,10 +9,10 @@ function run(input)
 	local look = Game.look()
 	local raw, book, kept = Window.drafted(input)
 	local found = { raw = raw, book = book, problems = Game.book().problems }
-	local which, fighter, tips = Game.given(args.which), Game.given(args.fighter), args.tips == true
+	local which, fighter, attack, tips = Game.given(args.which), Game.given(args.fighter), Game.given(args.attack), args.tips == true
 	local edits, done, fixed, left, bar = {}, {}, {}, 0, nil
 	for _, one in ipairs(Findings.list(look, found)) do
-		local wanted = which and one.id == which or not which and (not fighter or one.fighter == fighter) and (tips or one.level ~= "tip")
+		local wanted = which and one.id == which or not which and (not fighter or one.fighter == fighter) and (not attack or one.attack == attack) and (tips or one.level ~= "tip")
 		if wanted and one.mend then
 			if #edits == 0 and #fixed == 0 then
 				Game.take_parts(look)

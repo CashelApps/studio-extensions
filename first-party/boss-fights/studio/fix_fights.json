@@ -11,6 +11,11 @@
       "maxLength": 24,
       "description": "Only this fighter's findings. Absent or empty, everybody's."
     },
+    "attack": {
+      "type": "string",
+      "maxLength": 24,
+      "description": "With fighter, only what is wrong with this attack of theirs."
+    },
     "tips": {
       "type": "boolean",
       "description": "Whether tips are followed too, not only what is unfair or worth a look. False if absent."

@@ -12,7 +12,7 @@ function run(input)
 	-- Picks for the pages that make something: nothing of the book changes.
 	local show = {}
 	if Game.given(args.recipe) then
-		show.n_recipe = args.recipe
+		show.n_recipe, show.n_made = args.recipe, ""
 	end
 	if Traps.KINDS[Game.given(args.trap) or ""] then
 		show = Traps.window(Traps.read(Traps.KINDS[args.trap]), { id = "", name = "", from = args.trap, facing = Traps.faces(Game.look(), Traps.KINDS[args.trap].shape or "circle") })

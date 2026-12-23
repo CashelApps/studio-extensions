@@ -51,7 +51,7 @@
     },
     "row": {
       "type": "object",
-      "description": "The row of the window's table that was pressed: the attack that follows this one, or with toggle_phase the attack to turn on or off."
+      "description": "The row of the window's table that was pressed: the attack that follows this one, or with toggle_phase the attack to turn on or off in the phase picked there."
     },
     "name": {
       "type": "string",

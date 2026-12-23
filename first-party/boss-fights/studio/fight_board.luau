@@ -160,7 +160,8 @@ function run()
 			}
 		end
 		-- The fields count as they stand, so the drawing follows them.
-		local draft = unsaved.fits and Rules.plain_fight(Window.draft("g", state)) or fight
+		local said = unsaved.fits and Window.draft("g", state) or {}
+		local draft = { turns = said.turns or fight.turns, far_turns = said.far_turns or fight.far_turns }
 		shown.turns = View.turns(draft, near, far)
 		if near + far == 0 then
 			shown.turns_line = "Bring somebody in to see who attacks when."
@@ -246,6 +247,7 @@ function run()
 		fights = fights, fight = shown, comes = come, fighters = fighters, fighter = who, attacks = attacks, phases = phases, uses = uses,
 		reach = View.reaches(plain, at.attack), health = View.health(plain, at.phase_at),
 		next_name = follows and follows.name or "Nothing", next_there = follows ~= nil,
+		phase_name = phases[at.phase_at] and phases[at.phase_at].name or "",
 		call_name = called and called.name or "Nobody", call_there = called ~= nil,
 		first_phase = at.phase_at <= 1, later_phase = at.phase_at > 1,
 		bar = { there = bar ~= nil, none = bar == nil, look = bar or "", place = bar_at or "", line = bar and "On the HUD, at the " .. (bar_at or "top") or "Not on the HUD yet" },
