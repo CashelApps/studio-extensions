@@ -359,6 +359,11 @@ local function middle(low: number, high: number, least: number, greatest: number
 	return math.max(greatest - half, math.min((low + high) / 2, least + half))
 end
 
+-- How far round a weapon the bench looks at it from, in degrees, until a
+-- player turns it: its left, a little to the front. That is the side a light
+-- and a charm go on, and the one a player sees with it in their hands.
+local FACING = 248
+
 -- What a stage's camera sees at a metre: half as wide in the shape the scene
 -- keeps (`.ww-scene`), a little inside its edges, and half as high, below the
 -- buttons over its top corner.
@@ -490,10 +495,10 @@ local function scene(book, weapon, at, index_of, place_of, look, limits, options
 				`<c-mesh geometry="sphere" silhouette="{look.accent}" scale="0.014" position="{three(mount.at)}" v-if="me.workshop.slot == {index} && {letter("view", index)} == '0'"></c-mesh>`)
 		end
 	end
-	table.insert(out, `      <c-scene class="ww-scene" v-if="me.workshop.weapon == {at}" :camera-orbit="(local.turn ?? 112) + 'deg 77deg {metres or "72%"}'"{if target then ` camera-target="{target}"` else ""} field-of-view="24deg"{if look.hard then ' style="image-rendering: pixelated"' else ""}>`)
+	table.insert(out, `      <c-scene class="ww-scene" v-if="me.workshop.weapon == {at}" :camera-orbit="(local.turn ?? {FACING}) + 'deg 77deg {metres or "72%"}'"{if target then ` camera-target="{target}"` else ""} field-of-view="24deg"{if look.hard then ' style="image-rendering: pixelated"' else ""}>`)
 	table.insert(out, `        <c-hemisphere-light sky-colour="#e8f0f7" ground-colour="#4a443c" intensity="0.6"></c-hemisphere-light>`)
-	table.insert(out, `        <c-directional-light position="3 4 2" intensity="1"></c-directional-light>`)
-	table.insert(out, `        <c-directional-light position="-3 1.5 -3" colour="{look.accent}" intensity="0.45"></c-directional-light>`)
+	table.insert(out, `        <c-directional-light position="-3 4 2" intensity="1"></c-directional-light>`)
+	table.insert(out, `        <c-directional-light position="3 1.5 -3" colour="{look.accent}" intensity="0.45"></c-directional-light>`)
 	for _, which in { "main", "second", "own" } do
 		if #groups[which] > 0 then
 			local tint = tint_of(book, which)
@@ -651,7 +656,7 @@ local function part_card(book, part, at, options, limits)
 	table.insert(out, `            <button class="ww-go" id="ww-part-{safe(part.id)}" @click="{press("fit", part.number)}" {rests("look", part.number)}>`)
 	if part.look and part.look.object and not options.flat and limits.thumbs then
 		local tint = tint_of(book, part.look.paint)
-		table.insert(out, `              <c-model class="ww-thumb ww-lit" object="{safe(part.look.object)}" camera-orbit="125deg 68deg 96%"{if tint then ` :tint="{tint}"` else ""}></c-model>`)
+		table.insert(out, `              <c-model class="ww-thumb ww-lit" object="{safe(part.look.object)}" camera-orbit="235deg 68deg 96%"{if tint then ` :tint="{tint}"` else ""}></c-model>`)
 	elseif part.look and part.look.picture and options.flat then
 		table.insert(out, "              " .. small(part.look))
 	end
@@ -871,7 +876,7 @@ function screen.make(book, options)
 		add(if options.flat then flat(book, weapon, at, index_of, place_of, look) else scene(book, weapon, at, index_of, place_of, look, limits, options))
 	end
 	if not options.flat then
-		add('        <input class="ww-turn" type="range" min="-68" max="292" step="6" :value="local.turn ?? 112" @change="turn()" aria-label="Turn the weapon">')
+		add(`        <input class="ww-turn" type="range" min="{FACING - 180}" max="{FACING + 180}" step="6" :value="local.turn ?? {FACING}" @change="turn()" aria-label="Turn the weapon">`)
 	end
 	add('        <div class="ww-steps">')
 	add(`          <button class="ww-press" @click="{press("undo")}">Undo</button>`)
