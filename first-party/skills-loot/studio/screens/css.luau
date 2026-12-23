@@ -80,13 +80,17 @@ return [==[
 .rpg-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(3.5em, 1fr)); gap: 0.4em; padding: 0.15em; }
 .rpg-grid .rpg-slot { width: auto; height: auto; aspect-ratio: 1; }
 
+.rpg-main { display: contents; }
 .rpg-self { flex: 0 0 21em; }
+.rpg-stats { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; }
 .rpg-bag, .rpg-chest { flex: 1 1 0; }
 .rpg-tip { flex: 0 0 18.5em; }
 .rpg-tip-in { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; }
 .rpg-tip-none { flex: 1 1 0; display: flex; align-items: center; justify-content: center; padding: 0 1em; text-align: center; }
-.rpg-side { flex: 0 0 19.5em; display: flex; flex-direction: column; gap: 0.9em; min-height: 0; }
-.rpg-side .rpg-tip { flex: 1 1 0; }
+.rpg-plan { display: grid; grid-template-columns: minmax(0, 1fr) 19.5em; grid-template-rows: minmax(0, 1fr) auto; }
+.rpg-plan .rpg-trees { grid-column: 1; grid-row: 1 / 3; }
+.rpg-plan .rpg-tip { grid-column: 2; grid-row: 1; }
+.rpg-plan .rpg-loadout { grid-column: 2; grid-row: 2; }
 
 .rpg-doll { position: relative; flex: 0 0 auto; display: grid; grid-template-columns: 3.5em minmax(0, 1fr) 3.5em; gap: 0.4em; }
 .rpg-doll .rpg-on:nth-child(even) { grid-column: 1; }
@@ -109,6 +113,7 @@ return [==[
 .rpg-does { display: flex; flex-wrap: wrap; gap: 0.4em; margin-top: 0.6em; }
 
 .rpg-trees { flex: 1 1 0; }
+.rpg-trees .rpg-tabs { flex: 1 1 0; min-width: 0; flex-wrap: wrap; }
 .rpg-spend { color: var(--rpg-head); }
 .rpg-tree { position: relative; flex: 1 1 0; min-height: 0; overflow: auto; }
 .rpg-tree-about { margin: 0; padding: 0.4em 0 0.3em; text-align: center; }
@@ -138,13 +143,13 @@ return [==[
 .rpg-spares .rpg-thing { position: relative; inset: auto; width: 2.9em; height: 2.9em; background: var(--rpg-slot); }
 .rpg-spares .rpg-thing .rpg-ic { width: 2.1em; height: 2.1em; }
 
-.rpg-pick { display: flex; flex-wrap: wrap; align-items: stretch; justify-content: center; gap: 1em; padding: 0 1.1em 1.1em; flex: 1 1 0; min-height: 0; }
+.rpg-pick { display: flex; flex-wrap: wrap; align-items: stretch; justify-content: center; gap: 1em; margin: 0 1.1em 1.1em; padding: 0.5em 0 0; flex: 0 1 auto; min-height: 0; overflow-y: auto; }
 .rpg-class { position: relative; flex: 1 1 14em; max-width: 21em; display: flex; flex-direction: column; align-items: center; gap: 0.5em; padding: 1.1em 1em 1em; background: var(--rpg-card); border: var(--rpg-edge-wide) solid var(--rpg-card-edge); border-radius: var(--rpg-round-small); text-align: center; transition: transform 0.16s, border-color 0.16s; }
 .rpg-class:hover { transform: translateY(-0.4em); border-color: var(--c); }
 .rpg-class > .rpg-crest { width: 6.4em; height: 6.4em; border-color: var(--c); }
 .rpg-class > .rpg-crest .rpg-ic { width: 4.2em; height: 4.2em; }
 .rpg-ask { align-items: center; }
-.rpg-win-pick { height: auto; }
+.rpg-win-pick { height: auto; max-height: min(37.4em, 90vh); }
 .rpg-about { flex: 1 1 auto; }
 .rpg-kit { display: flex; justify-content: center; gap: 0.4em; }
 .rpg-meters { width: 100%; display: flex; flex-direction: column; gap: 0.2em; }
@@ -233,12 +238,33 @@ return [==[
 @keyframes rpg-ready { 0% { transform: scale(1.18); } 100% { transform: scale(1); } }
 @keyframes rpg-low { 0%, 100% { filter: brightness(1); } 50% { filter: brightness(1.55); } }
 
+@media (max-height: 30em) {
+  .rpg-class { gap: 0.35em; padding: 0.7em 1em; }
+  .rpg-class > .rpg-crest { width: 4.6em; height: 4.6em; }
+  .rpg-class > .rpg-crest .rpg-ic { width: 3.1em; height: 3.1em; }
+}
 @media (orientation: portrait) {
-  .rpg-body { flex-direction: column; overflow-y: auto; }
-  .rpg-body > .rpg-card { width: 100% !important; flex: 0 0 auto; }
+  .rpg-menu { padding: 3vh 4vw; }
+  .rpg-win { max-height: 94vh; }
   .rpg-top { flex-wrap: wrap; }
-  .rpg-win { max-height: 100%; }
-  .rpg-dock { bottom: 3vh; }
+  .rpg-top .rpg-who { flex: 1 1 calc(100% - 7.8em); margin-right: 3.2em; }
+  .rpg-top .rpg-x { position: absolute; right: 1.1em; top: 1.1em; }
+  .rpg-under { flex-wrap: wrap; column-gap: 0.7em; row-gap: 0.1em; }
+  .rpg-body, .rpg-main { display: flex; flex-direction: column; }
+  .rpg-main { flex: 1 1 0; min-height: 0; gap: 0.9em; overflow-y: auto; }
+  .rpg-main > .rpg-card, .rpg-main .rpg-scroll, .rpg-main .rpg-stats { flex: 0 0 auto; overflow: visible; }
+  .rpg-main .rpg-tree { flex: 0 0 auto; }
+  .rpg-board { font-size: clamp(0.72em, calc(15em / var(--wide)), 1em); }
+  .rpg-self { display: contents; }
+  .rpg-doll, .rpg-stats { padding: 0.7em 0.8em; background: var(--rpg-card); border: var(--rpg-edge-wide) solid var(--rpg-card-edge); border-radius: var(--rpg-round-small); }
+  .rpg-stats { order: 1; }
+  .rpg-stats > .rpg-line { display: none; }
+  .rpg-body .rpg-tip { flex: 0 0 10em; }
+  .rpg-win-pick .rpg-top { padding: 1.5em 2.6em 0.7em; text-align: center; }
+  .rpg-win-pick .rpg-who { margin-right: 0; }
+  .rpg-dock { bottom: 3vh; width: 88vw; flex-wrap: wrap; justify-content: space-between; row-gap: 1em; }
+  .rpg-dock .rpg-mid { order: 1; flex: 1 1 100%; }
+  .rpg-dock .rpg-hot { flex-wrap: wrap; row-gap: 0.9em; }
   .rpg-orb { width: 4.6em; height: 4.6em; }
   .rpg-spot { width: 3em; height: 3em; }
   .rpg-calls { bottom: auto; top: 4.5vh; }

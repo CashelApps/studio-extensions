@@ -89,6 +89,9 @@ function run(input)
 	if #wrote > 0 then
 		table.insert(says, "Added the HUD and the hero, skills and chest screens; add_screens gives them another look.")
 	end
+	if table.find(wrote, "rpg_class") and #B.classes > 1 then
+		table.insert(says, `The player picks one of {#B.classes} classes when the game begins; \`class\` picks it for them.`)
+	end
 	table.insert(says, Change.left(left))
 	if wants then
 		table.insert(says, wants)

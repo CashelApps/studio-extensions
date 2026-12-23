@@ -53,6 +53,7 @@
       },
       "expect": {
         "changes": true,
+        "says": "The player picks one of 3 classes",
         "game_has": "Foes beaten"
       }
     },

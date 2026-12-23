@@ -30,15 +30,13 @@ local SCREEN = [==[
     </div>
     <div class="rpg-tabs"><button class="rpg-tab" accesskey="$(hero)" @click="open('rpg_hero')">Hero<span class="rpg-badge" v-if="me.rpg.raises > 0">{{ me.rpg.raises }}</span></button><span class="rpg-tab on">Skills</span></div><button class="rpg-x" aria-label="Close" accesskey="$(close)" @click="close()">$(cross)</button>
   </div>
-  <div class="rpg-body">
+  <div class="rpg-body rpg-plan"><div class="rpg-main">
     <div class="rpg-card rpg-trees" c-tabs="trees">
       <div class="rpg-row"><div class="rpg-tabs">$(tabs)</div>$(reset)</div>
       $(trees)
     </div>
-    <div class="rpg-side">
-      $(card)
-      $(keys)
-    </div>
+    $(keys)</div>
+    $(card)
   </div>
 </div>
 <div v-if="local.skill" c-every="0.2" @every="see($(ranks), $(who))"></div>
@@ -50,7 +48,7 @@ local TAB = [==[<button class="rpg-tab t-$(id)" c-tab="$(id)"$(when)>$(icon)$(na
 local RESET = [==[<button class="rpg-key" v-if="$(any)" c-hold="0.8s" @confirm="rpg('reset')">Hold to take points back</button>]==]
 
 local TREE = [==[<div class="rpg-tree t-$(id)" c-tab-panel="$(id)"$(when)>
-        $(about)<div class="rpg-board" style="width: $(width)em; height: $(height)em"><svg class="rpg-wires" viewBox="0 0 $(width) $(height)">$(wires)</svg>$(nodes)</div>
+        $(about)<div class="rpg-board" style="--wide: $(width); width: $(width)em; height: $(height)em"><svg class="rpg-wires" viewBox="0 0 $(width) $(height)">$(wires)</svg>$(nodes)</div>
       </div>]==]
 
 local NODE = [==[<template v-for="r in [$(rank)]"><button class="rpg-node" style="left: $(x)em; top: $(y)em" aria-label="$(name)" c-hold="0.45s" :class="{has: r > 0, full: r >= $(ranks), can: r < $(ranks) && $(can)}" @focus="pick($(n), $(all), $(who))" @pointerenter="pick($(n), $(all), $(who))" @confirm="rpg('learn', '$(id)')">$(icon)<div class="rpg-held"></div><b class="rpg-rank">{{ r }}/$(ranks)</b></button></template>]==]

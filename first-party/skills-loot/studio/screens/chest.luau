@@ -17,7 +17,7 @@ local SCREEN = [==[
     <div class="rpg-who"><h1 class="rpg-title">{{ c.name }}</h1><div class="rpg-dim">{{ c.pack.used == 0 ? 'Empty' : c.pack.used + (c.pack.used == 1 ? ' thing inside' : ' things inside') }}</div></div>
     $(purse)<button class="rpg-x" aria-label="Close" accesskey="$(close)" @click="rpg('close')">$(cross)</button>
   </div>
-  <div class="rpg-body" @drop="rpg('move')">
+  <div class="rpg-body" @drop="rpg('move')"><div class="rpg-main">
     <div class="rpg-card rpg-chest">
       <div class="rpg-head"><span>Inside</span></div>
       <div class="rpg-scroll" c-list><div class="rpg-grid"><template v-for="p in c.pack.slots">$(inside)</template></div></div>
@@ -27,7 +27,7 @@ local SCREEN = [==[
       <div class="rpg-head"><span>Bag</span><span class="rpg-dim">{{ me.pack.used }} / {{ me.pack.size }}</span></div>
       <div class="rpg-scroll" c-list><div class="rpg-grid"><template v-for="p in me.pack.slots">$(bag)</template></div></div>
       <div class="rpg-does"><button class="rpg-key" @click="rpg('sort')">Sort</button></div>
-    </div>
+    </div></div>
     $(card)
   </div>
   <div v-if="local.at" c-every="0.2" @every="again(local.from == 'chest' ? c.pack.slots[local.at - 1 - c.pack.worn.length] : me.pack.slots[local.at - 1 - me.pack.worn.length], me.pack.worn, [me.rpg.level, me.rpg.class])"></div>

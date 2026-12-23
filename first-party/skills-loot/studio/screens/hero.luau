@@ -25,18 +25,18 @@ local SCREEN = [==[
     </div>
     $(tabs)$(purse)<button class="rpg-x" aria-label="Close" accesskey="$(close)" @click="close()">$(cross)</button>
   </div>
-  <div class="rpg-body">
+  <div class="rpg-body"><div class="rpg-main">
     <div class="rpg-card rpg-self">
       <div class="rpg-doll"><div class="rpg-figure" style="grid-row: 1 / span $(rows)" :class="'k' + me.rpg.class">$(figure)</div><template v-for="p in me.pack.worn">$(worn)</template></div>
-      <div class="rpg-line"></div>
+      <div class="rpg-stats"><div class="rpg-line"></div>
       <div class="rpg-head"><span>Stats</span><span class="rpg-badge" v-if="me.rpg.raises > 0">{{ me.rpg.raises }} to spend</span></div>
-      <div class="rpg-scroll" c-list>$(stats)</div>
+      <div class="rpg-scroll" c-list>$(stats)</div></div>
     </div>
     <div class="rpg-card rpg-bag" @drop="rpg('move')" @pointerleave="look(local.at ? $(picked) : null, me.pack.worn, [me.rpg.level, me.rpg.class])">
       <div class="rpg-head"><span>Bag</span><span class="rpg-dim">{{ me.pack.used }} / {{ me.pack.size }}</span></div>
       <div class="rpg-scroll" c-list><div class="rpg-grid"><template v-for="p in me.pack.slots">$(bag)</template></div></div>
       <div class="rpg-does"><button class="rpg-key" @click="rpg('sort')">Sort</button></div>
-    </div>
+    </div></div>
     $(card)
   </div>
 </div>

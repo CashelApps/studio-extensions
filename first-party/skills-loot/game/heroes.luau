@@ -645,8 +645,7 @@ end
 -- is anything else.
 local function place(n, most)
 	n = tonumber(n)
-	n = if n then math.floor(n) else nil
-	return if n and n >= 1 and n <= most then n else nil
+	return if n and n % 1 == 0 and n >= 1 and n <= most then n else nil
 end
 
 -- Moves something a player dragged on a screen. `move` is what the screen
