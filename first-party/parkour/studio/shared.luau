@@ -449,6 +449,18 @@ function kit.short_of_work(scene)
 	return nil
 end
 
+-- What to say of a scene whose World pulls everything towards a point, as on
+-- a round planet, or nil. Up is another way at every place there, and the
+-- moves are for level ground.
+function kit.round(scene)
+	for _, one in kit.objects({ settings = { "world" }, fields = { "gravity_towards" }, limit = 200 }) do
+		if (scene == nil or kit.scene_of(one) == scene) and (one.fields or {}).gravity_towards then
+			return "This world is a round planet, where everything falls towards one point. The moves are for level ground, so characters just walk, run and jump here."
+		end
+	end
+	return nil
+end
+
 -- What the rules need to know of a character itself: `walker` is its
 -- Character movement.
 function kit.me(object, walker, scene)

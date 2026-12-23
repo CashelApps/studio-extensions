@@ -266,6 +266,15 @@
          }
         },
         {
+         "astryx": "Banner",
+         "when": {"key": "read.list_parkour.round"},
+         "props": {
+          "status": "warning",
+          "title": "It only walks on this planet",
+          "description": "Everything here falls towards one point, so up is another way at every place. Parkour is for level ground."
+         }
+        },
+        {
          "astryx": "VStack",
          "props": {"gap": 2},
          "children": [
@@ -1147,7 +1156,7 @@
                 },
                 {
                  "settings": {"key": "who"},
-                 "only": ["poses", "strength", "clips", "rope", "rope_width", "handle", "marks", "mark", "dust", "sparks", "streaks", "streak", "shake"]
+                 "only": ["poses", "strength", "arms", "clips", "rope", "rope_width", "handle", "marks", "mark", "dust", "sparks", "streaks", "streak", "shake"]
                 }
                ]
               }

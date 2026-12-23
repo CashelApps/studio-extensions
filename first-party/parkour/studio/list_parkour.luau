@@ -163,6 +163,7 @@ function run(input)
 	end
 	out.keys = kit.keys(shown.settings, walker, kit.inputs())
 	out.short = kit.short_of_work(shown.scene) ~= nil
+	out.round = kit.round(shown.scene)
 	out.keyless = (out.on.grapple and not out.keys.grapple) or (out.on.dash and not out.keys.dash) or false
 	out.tall, out.run = metres(me.tall), `{kit.figure(me.run, 1)} m/s`
 	out.reaches = reaches(function(move)
@@ -197,6 +198,9 @@ function run(input)
 	end
 	if out.short then
 		out.says ..= " This world's steps are short, so its moves could be cut off in an online game: give_parkour gives them more of each step."
+	end
+	if out.round then
+		out.says ..= ` {out.round}`
 	end
 	return out
 end

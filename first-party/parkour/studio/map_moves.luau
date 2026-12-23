@@ -259,6 +259,11 @@ function run(input)
 		says ..= ` {#map.missed} {if #map.missed == 1 then "place is" else "places are"} {if close == #map.missed then "just " else ""}out of reach{if close > 0 and close < #map.missed then `, {close} of them only just` else ""}.`
 	end
 
+	local round = kit.round(map.scene)
+	if round then
+		says ..= ` {round}`
+	end
+
 	local key = {}
 	for way = 1, LEFT do
 		if counts[way] then

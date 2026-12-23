@@ -453,11 +453,14 @@ end
 
 -- From one way to another, part of the way.
 local function between(ax, ay, az, bx, by, bz, k)
-  local x, y, z, d = unit(ax + (bx - ax) * k, ay + (by - ay) * k, az + (bz - az) * k)
-  if d < 0.05 then
+  if k >= 1 then
     return bx, by, bz
+  elseif k <= 0 then
+    return ax, ay, az
   end
-  return x, y, z
+  local x, y, z, w = arc(ax, ay, az, bx, by, bz)
+  x, y, z, w = mix(0, 0, 0, 1, x, y, z, w, k)
+  return rot(x, y, z, w, ax, ay, az)
 end
 
 -- Lays a turn over bone `b`, which is to stand turned by `N` from where
@@ -484,9 +487,10 @@ local LIMBS = {
 -- clips have it. `body` has the character's level `rx rz` (right) and `fx
 -- fz` (ahead), the height of the `ground` under it, how long its `leg` is
 -- and the `scale` of its bones' own lengths. Answers a list of what to lay
--- over which bone, and where its hands and feet are then, `{x, y, z}` each
--- in the order of a pose's limbs.
-function Poses.solve(bones, body, a, b, k, weight)
+-- over which bone, and for each of a pose's limbs, in their order, where its
+-- hand or foot is then and where the limb begins: `{x, y, z, x, y, z}`. Its
+-- arms go `arms` of the way (nil for all of it).
+function Poses.solve(bones, body, a, b, k, weight, arms)
   local out, ends = {}, {}
   local hips = bones.hips
   if not hips then
@@ -588,8 +592,9 @@ function Poses.solve(bones, body, a, b, k, weight)
         gx, gy, gz = between(ex, ey, ez, gx, gy, gz, k)
         jx, jy, jz = between(vx, vy, vz, jx, jy, jz, k)
       end
-      gx, gy, gz = between(ux, uy, uz, gx, gy, gz, weight)
-      jx, jy, jz = between(lx, ly, lz, jx, jy, jz, weight)
+      local much = if names[4] then weight * (arms or 1) else weight
+      gx, gy, gz = between(ux, uy, uz, gx, gy, gz, much)
+      jx, jy, jz = between(lx, ly, lz, jx, jy, jz, much)
       local qx, qy, qz, qw = arc(ux, uy, uz, gx, gy, gz)
       qx, qy, qz, qw = mul(qx, qy, qz, qw, px, py, pz, pw)
       lay(out, one, px, py, pz, pw, qx, qy, qz, qw)
@@ -603,7 +608,7 @@ function Poses.solve(bones, body, a, b, k, weight)
       tx, ty, tz, tw = mul(tx, ty, tz, tw, qx, qy, qz, qw)
       lay(out, two, qx, qy, qz, qw, tx, ty, tz, tw)
       ends[i] = {
-        x + gx * first + jx * second, y + gy * first + jy * second, z + gz * first + jz * second,
+        x + gx * first + jx * second, y + gy * first + jy * second, z + gz * first + jz * second, x, y, z,
       }
       if tip and not names[4] then
         local toes = if b then b.toes + (a.toes - b.toes) * k else a.toes

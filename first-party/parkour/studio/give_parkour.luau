@@ -262,7 +262,10 @@ function run(input)
 	if #notes > 0 then
 		says ..= ` Also, {kit.join(notes)}.`
 	end
-	if has("zipline") or has("rail") then
+	local round = kit.round(scene)
+	if round then
+		says ..= ` {round}`
+	elseif has("zipline") or has("rail") then
 		says ..= " Ziplines and rails need add_line, and map_moves shows where it can go."
 	end
 	kit.show({ who = id, map_old = "Its moves have changed since this map was drawn." })

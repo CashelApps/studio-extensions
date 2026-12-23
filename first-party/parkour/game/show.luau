@@ -550,8 +550,9 @@ local function rope(o, c, hand, age, left, size)
     head, head, head, r * 0.8, g * 0.8, b * 0.8)
 end
 
--- The bar it hangs from and the wheel on the line.
-local function handle(c, size)
+-- The bar it hangs from and the wheel on the line. One whose hands don't go
+-- up to the bar hangs by a strap from each end of it to its shoulders.
+local function handle(c, size, ends, arms)
   local at, h = c.on, c.hold
   local qx, qy, qz, qw = arc(1, 0, 0, c.rx, 0, c.rz)
   local wide = 0.4 * size
@@ -559,6 +560,14 @@ local function handle(c, size)
   for side = -1, 1, 2 do
     local s = side * wide * 0.46
     rod(h.x + c.rx * s, h.y, h.z + c.rz * s, at.x, at.y + 0.02 * size, at.z, 0.018 * size, 0.55, 0.57, 0.6)
+    local arm = ends and ends[if side < 0 then Poses.LEFT_ARM else Poses.RIGHT_ARM]
+    if ends and (not arm or arms < 0.9) then
+      local x, y, z = c.at(side * 0.14 * size, 1.35 * size, 0)
+      if arm then
+        x, y, z = arm[4], arm[5], arm[6]
+      end
+      rod(h.x + c.rx * s, h.y, h.z + c.rz * s, x, y, z, 0.03 * size, 0.9, 0.62, 0.16)
+    end
   end
   local tx, ty, tz, tw = arc(0, 0, -1, at.ux, at.uy, at.uz)
   game.show_piece("box", at.x, at.y + 0.03 * size, at.z, tx, ty, tz, tw,
@@ -655,7 +664,8 @@ local function draw_one(o, now, know, move, age, was, k, left)
     end
   end
   local c = context(o, move, age, left, now, body, bones)
-  local hand
+  local ends
+  local arms = game.setting(o, "arms", LOOKS) or 1
   if bones.hips then
     local a = Poses.shape(move, c)
     local b
@@ -672,18 +682,19 @@ local function draw_one(o, now, know, move, age, was, k, left)
     end
     body.leg, body.scale = c.leg, know.scale
     local much = game.setting(o, "strength", LOOKS) or 1
-    local laid, ends = Poses.solve(bones, body, a, b, if b then k else 1, if b then much else k * much)
+    local laid
+    laid, ends = Poses.solve(bones, body, a, b, if b then k else 1, if b then much else k * much, arms)
     for i = 1, #laid do
       local l = laid[i]
       game.set_bone(o, l.place, l.x, l.y, l.z, l.qx, l.qy, l.qz, l.qw)
     end
-    hand = ends[Poses.RIGHT_ARM]
   end
   if move == "grapple" then
+    local hand = ends and ends[Poses.RIGHT_ARM]
     local rx, ry, rz = c.at(0.2 * size, 1.25 * size, 0.2 * size)
     rope(o, c, hand or { rx, ry, rz }, age, left, size)
   elseif move == "zipline" and not left and game.setting(o, "handle", LOOKS) ~= false then
-    handle(c, size)
+    handle(c, size, ends, arms)
   end
 end
 

@@ -889,7 +889,9 @@ function Parkour.tick(o, dt)
     end
     return
   end
-  if ask == HELD_OFF or ask == ASKS.stop or BUSY[state] then
+  -- These moves are for level ground. Where everything falls towards a point,
+  -- as round a planet, it walks as it would without them.
+  if ask == HELD_OFF or ask == ASKS.stop or BUSY[state] or game.gravity_towards() then
     put(o, OF.ask, asks, (if ask == ASKS.stop then 0 else ASK * ask) + (if player then 0 else waits))
     if doing ~= 0 then
       game.set(o, OF.doing, 0)

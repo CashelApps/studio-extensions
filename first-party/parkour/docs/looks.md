@@ -6,6 +6,9 @@ it goes over, a wall run leans off the wall. It works on any model with arms
 and legs, and needs no clips.
 
 - **Pose strength** at 1 is the whole pose. Less keeps some of the clip.
+- **Arms** at 1 lift as far as each move takes them. If a coat or a pair of
+  sleeves stretches as they lift, try 0.5: its arms stay nearer its side, and
+  it hangs from a zipline's handle by two straps.
 - **Its own clips** plays a clip of the model's instead. Name each as
   `move=clip`, such as `slide=Slide_Loop, vault=Vault`. The moves are slide,
   vault, wall_run, wall_climb, zipline, grapple, rail, roll and dash.

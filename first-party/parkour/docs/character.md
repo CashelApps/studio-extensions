@@ -20,6 +20,10 @@ each one, and online they get less. When parkour wouldn't fit, giving it to
 the character also raises **Call share** on the World, and
 the page says so if you make the steps shorter later.
 
+The moves are for level ground. On a round planet, where everything falls
+towards one point, the character walks, runs and jumps as it would without
+them, and the page says so.
+
 **What it can do now** gives the size of each move in metres, for this
 character with its own height, speed and jump: how high it vaults, how wide
 a gap it clears, how far its rope goes. Build gaps and walls to those
