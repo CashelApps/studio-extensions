@@ -3,6 +3,7 @@
 -- the world. Part of the thin layer written for Cashel (boat.luau says
 -- more); nothing here is a rule of the sea.
 
+local Sea = require(game.ReplicatedStorage["cashel-boats_and_sea-sea"])
 local Sails = require(game.ReplicatedStorage["cashel-boats_and_sea-sails"])
 local Hulls = require(game.ReplicatedStorage["cashel-boats_and_sea-hulls"])
 local Damage = require(game.ReplicatedStorage["cashel-boats_and_sea-damage"])
@@ -61,6 +62,44 @@ function Aboard.known(design)
 	}
 	game.keep(key, k)
 	return k
+end
+
+-- What boat an object is, whoever built it: its Hull's or its Boat's own
+-- words, or for a boat of the game's own a working boat of its size, which
+-- its Hull measures once (`size` is that measure).
+function Aboard.of(boat, size)
+	local design = if Aboard.has(boat, "boats_hull") then game.setting(boat, "design", Aboard.HULL) else ""
+	if design == "" and Aboard.has(boat, "boats_ship") then
+		design = game.setting(boat, "design", Aboard.BOAT)
+	end
+	if design == "" then
+		local key = "boats.own." .. Hulls.mark(game.kind(boat))
+		design = game.kept(key)
+		if size and not design then
+			design = Hulls.write(Hulls.make("trawler", { length = math.max(size.X, size.Z), beam = math.min(size.X, size.Z), depth = size.Y }))
+			game.keep(key, design)
+		end
+	end
+	return Aboard.known(design or "trawler")
+end
+
+-- The wind at a place: the weather's gusts where a Weather plays, or else
+-- the world's own steady wind.
+function Aboard.wind(x, z)
+	local wind_x, _, wind_z = game.wind()
+	local known, sky = pcall(game.first_object, "boats_weather")
+	if known and sky then
+		local wind, from = Sea.from_vector(wind_x, wind_z)
+		local strength, veer = Sea.gust(x, z, game.get(sky, "boats_weather.blown"), from, game.get(sky, "boats_weather.gusty"))
+		wind_x, wind_z = Sea.vector(wind * strength, from + veer)
+	end
+	return wind_x, wind_z
+end
+
+-- The compass heading its bow points along.
+function Aboard.heading(boat)
+	local x, _, z = Aboard.turned(0, 0, -1, game.rotation(boat))
+	return math.deg(math.atan2(x, -z)) % 360
 end
 
 -- The boat's own copy of one of its parts: the parts hang on it in the

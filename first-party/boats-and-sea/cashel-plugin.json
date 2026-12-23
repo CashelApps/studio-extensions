@@ -6,7 +6,7 @@
   "licence": "Proprietary",
   "description": "Boats that sail, motor, flood and sink on any water in a 3D game, and a Dockyard to design them in.",
   "category": "plugin",
-  "needs": { "studio_tools": 5, "sockets": 12, "script_api": 231 },
+  "needs": { "studio_tools": 5, "sockets": 12, "script_api": 237 },
   "docs": "docs",
   "skill": "skills/boats-and-sea",
   "reaches": {
@@ -25,6 +25,9 @@
     { "kind": "shader", "id": "sail", "about": "Sailcloth in the wind.", "file": "game/shaders/sail.glsl" },
     { "kind": "behaviour", "id": "boat", "about": "Sails the boat it is on.", "declaration": "game/boat.json", "code": "game/boat.luau" },
     { "kind": "behaviour", "id": "hull", "about": "Holes, flooding and sinking.", "declaration": "game/hull.json", "code": "game/hull.luau" },
+    { "kind": "behaviour", "id": "crew", "about": "Who is aboard, mending and bailing.", "declaration": "game/crew.json", "code": "game/crew.luau" },
+    { "kind": "behaviour", "id": "weather", "about": "Plays a weather plan.", "declaration": "game/weather.json", "code": "game/weather.luau" },
+    { "kind": "behaviour", "id": "skipper", "about": "The game sails a boat itself.", "declaration": "game/skipper.json", "code": "game/skipper.luau" },
     { "kind": "world_maker", "id": "fleet", "about": "Draws the game's boats as it starts.", "file": "game/fleet.luau" }
   ],
   "studio_parts": [

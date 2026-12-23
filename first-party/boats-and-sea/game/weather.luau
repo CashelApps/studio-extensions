@@ -108,12 +108,15 @@ function on_tick(self, _dt)
 	if began < 0 then
 		began = tick
 		game.set(self, "boats_weather.began", tick)
+		game.set(self, "boats_weather.moved", tick)
 	end
 	if tick % math.max(math.floor(rate / TURNS), 1) ~= 0 and game.get(self, "boats_weather.flash") == 0 then
 		return
 	end
 	local now = Sea.now(plan_of(self), (tick - began) / rate, game.setting(self, "from", KIND), game.setting(self, "ease", KIND))
 	strike(self, now, tick, rate)
+	game.set(self, "boats_weather.blown", (game.get(self, "boats_weather.blown") + now.wind * (tick - game.get(self, "boats_weather.moved")) / rate) % 1000000)
+	game.set(self, "boats_weather.moved", tick)
 	local wx, wz = Sea.vector(now.wind, now.from)
 	game.set_wind(clamp(wx, -100, 100), 0, clamp(wz, -100, 100))
 	raise(self, now, tick, rate)

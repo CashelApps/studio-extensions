@@ -140,21 +140,22 @@ end
 -- A gust: how many times the steady wind blows here and now, and how many
 -- degrees it veers. Gusts are patches of stronger air that travel with the
 -- wind, so a boat downwind meets the same one a little later and a sailor
--- can see one coming. `gusty` is 0 for a steady wind to 1 for a squally
--- one. The same place and time always answer the same, on every machine.
-function Sea.gust(x: number, z: number, seconds: number, wind: number, from: number, gusty: number): (number, number)
-	if gusty <= 0 or wind <= 0 then
+-- can see one coming. `blown` is how many metres the air has travelled
+-- since the weather began, and `gusty` is 0 for a steady wind to 1 for a
+-- squally one. The same place and moment answer the same on every machine.
+function Sea.gust(x: number, z: number, blown: number, from: number, gusty: number): (number, number)
+	if gusty <= 0 then
 		return 1, 0
 	end
 	local a = math.rad(from)
-	local along = x * -math.sin(a) + z * math.cos(a) - wind * seconds
+	local along = x * -math.sin(a) + z * math.cos(a) - blown
 	local across = x * math.cos(a) + z * math.sin(a)
 	-- Patches about 90 m long and 55 m wide, with small ones in them.
-	local big = math.noise(along / 90, across / 55, seconds / 45)
-	local small = math.noise(along / 26 + 31.7, across / 19 - 8.3, seconds / 11)
+	local big = math.noise(along / 90, across / 55, blown / 500)
+	local small = math.noise(along / 26 + 31.7, across / 19 - 8.3, blown / 120)
 	local n = clamp(big * 1.5 + small * 0.55, -1, 1)
 	local strength = 1 + gusty * (if n > 0 then n * 0.65 else n * 0.4)
-	local veer = gusty * 16 * clamp(math.noise(along / 120 - 77.1, across / 80 + 4.4, seconds / 60) * 1.8, -1, 1)
+	local veer = gusty * 16 * clamp(math.noise(along / 120 - 77.1, across / 80 + 4.4, blown / 600) * 1.8, -1, 1)
 	return strength, veer
 end
 

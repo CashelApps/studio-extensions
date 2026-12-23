@@ -239,7 +239,7 @@ function on_tick(self, dt)
 	local left = not rider and not Aboard.has(self, "boats_skipper") and game.setting(self, "moors", KIND)
 	local aboard = Aboard.flooded(self)
 	local boom, fill, set = game.get(self, "boats_ship.boom"), game.get(self, "boats_ship.fill"), game.get(self, "boats_ship.set")
-	local wind_x, _, wind_z = game.wind()
+	local wind_x, wind_z = Aboard.wind(px, pz)
 	local list, trim = sail(self, k, rider, left, dt, wind_x, wind_z, vx, vy, vz, heading, heel, k.mass + aboard)
 	moor(self, k, left, dt, px, pz, vx, vy, vz)
 

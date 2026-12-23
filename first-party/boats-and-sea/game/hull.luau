@@ -5,7 +5,6 @@
 -- rules are damage.luau's; this reads where the boat and the sea are and
 -- gives back the weight and the lean.
 
-local Hulls = require(game.ReplicatedStorage["cashel-boats_and_sea-hulls"])
 local Damage = require(game.ReplicatedStorage["cashel-boats_and_sea-damage"])
 local Aboard = require(game.ReplicatedStorage["cashel-boats_and_sea-aboard"])
 
@@ -16,24 +15,6 @@ local FLOOD_EVERY = 4
 
 local function clamp(x, low, high)
 	return math.max(low, math.min(high, x))
-end
-
--- What hull this is: its own words, or the Boat behaviour's on the same
--- object, or for a boat of the game's own a working boat of its size.
-local function known(self)
-	local design = game.setting(self, "design", KIND)
-	if design == "" and Aboard.has(self, "boats_ship") then
-		design = game.setting(self, "design", Aboard.BOAT)
-	end
-	if design == "" then
-		local size = script.Parent.Size
-		design = Hulls.write(Hulls.make("trawler", {
-			length = math.max(size.X, size.Z),
-			beam = math.min(size.X, size.Z),
-			depth = size.Y,
-		}))
-	end
-	return Aboard.known(design)
 end
 
 local function read(self, k)
@@ -167,7 +148,7 @@ function on_tick(self, dt)
 	if not mine and not wet then
 		return
 	end
-	local k = known(self)
+	local k = Aboard.of(self, script.Parent.Size)
 	local holds = read(self, k)
 	local qx, qy, qz, qw = game.rotation(self)
 	local bow_x, bow_y, bow_z = turned(0, 0, -1, qx, qy, qz, qw)
@@ -192,7 +173,7 @@ function on_touch(self, other)
 	if not speed or tough <= 0 or speed <= tough or not game.setting(self, "flooding", KIND) then
 		return
 	end
-	local k = known(self)
+	local k = Aboard.of(self, script.Parent.Size)
 	-- A light thing makes a smaller hole than a pier does.
 	local heavy = game.mass(other)
 	local weight = if heavy > 0 then clamp(math.sqrt(heavy / (k.mass * 0.05)), 0.1, 1.5) else 1
@@ -202,7 +183,7 @@ end
 function on_event(self, name, source)
 	if name == "vehicle_put_back" or name == "boats_mend" then
 		-- Afloat again: her holes are mended and her holds are dry.
-		write(self, Damage.dry(known(self).ship))
+		write(self, Damage.dry(Aboard.of(self, script.Parent.Size).ship))
 		game.set(self, "boats_hull.water", 0)
 		game.set(self, "boats_hull.entering", 0)
 		game.set(self, "boats_hull.sinks", -1)
@@ -213,13 +194,13 @@ function on_event(self, name, source)
 	elseif name == "hit" then
 		local _, x, y, z = game.event_hit()
 		if x then
-			hole(self, known(self), x, y, z, game.setting(self, "shot_hole", KIND) / 10000)
+			hole(self, Aboard.of(self, script.Parent.Size), x, y, z, game.setting(self, "shot_hole", KIND) / 10000)
 		end
 	elseif name == "boats_hole" then
 		-- Any rule of the game's own holes her: { x, y, z, square_centimetres }.
 		local at = game.event_data()
 		if type(at) == "table" and tonumber(at.x) and tonumber(at.y) and tonumber(at.z) then
-			hole(self, known(self), at.x, at.y, at.z, (tonumber(at.square_centimetres) or 200) / 10000)
+			hole(self, Aboard.of(self, script.Parent.Size), at.x, at.y, at.z, (tonumber(at.square_centimetres) or 200) / 10000)
 		end
 	end
 end
