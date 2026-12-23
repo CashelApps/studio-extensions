@@ -1277,6 +1277,11 @@ function Core.points(move, rules, charge)
 	return move.damage * rules.power * (1 + min(1, max(0, charge or 0)))
 end
 
+-- Whether nothing can touch it now, in the first part of a dodge.
+function Core.dodging(me, rules, now)
+	return me.doing == "dodge" and now >= me.began and now < me.began + ticks(rules, rules.dodge_safe)
+end
+
 -- What a blow does to a fighter, whose own move set is `set`. `hit` holds
 -- the `move`, its `charge`, the `points` it is worth, `from` (the angle
 -- between the way this fighter faces and the way to whoever hit it, 0 to
@@ -1290,7 +1295,7 @@ end
 function Core.take(him, set, rules, hit, now)
 	local move = hit.move
 	local doing = him.doing
-	if doing == "dodge" and now >= him.began and now < him.began + ticks(rules, rules.dodge_safe) then
+	if Core.dodging(him, rules, now) then
 		-- Dodged at the last moment: a chance to hit back hard.
 		if now - him.began <= ticks(rules, 0.16) and him.open ~= PERFECT then
 			him.open, him.open_until = PERFECT, now + ticks(rules, 1.1)
@@ -1332,6 +1337,7 @@ function Core.take(him, set, rules, hit, now)
 			-- Behind its guard it can't act for a moment, so a quick string
 			-- is safe to throw at a block and a slow blow is not.
 			him.chain = now + freeze + ticks(rules, move.stun * BLOCK_STUN)
+			him.guard_at = now
 			local kept = max(0, 1 - rules.guards)
 			return { how = "blocked", points = points * kept, push = push * 0.45 * rules.tough, lift = 0 }
 		end
@@ -1340,6 +1346,8 @@ function Core.take(him, set, rules, hit, now)
 		him.move, him.chain, him.want = "", 0, 0
 		him.angle, him.speed = hit.way, push * rules.tough
 		him.stamina = 0
+		him.hurt_at = now
+		him.taken += 1
 		hold(freeze)
 		return { how = "broken", points = points * max(0.5, 1 - rules.guards), push = push * rules.tough, lift = 0, heavy = true }
 	end

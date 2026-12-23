@@ -8,12 +8,14 @@
     "fight_heavy",
     "fight_special",
     "fight_dodge",
+    "fight_parry",
     "fight_guard",
     "fight_stop",
     "bt_light",
     "bt_heavy",
     "bt_special",
     "bt_dodge",
+    "bt_parry",
     "bt_guard"
   ],
   "settings": {

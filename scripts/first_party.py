@@ -22,7 +22,7 @@ NOTICES = {
     "camera-kit": "5b613e4b352e821abf375e29eb3cfd831926c7bb7ae20884e74c853a4dad9a3c",
     "dialogue-quests": "8417e0959722cbe1badb1e5d22372139ff3dbb6c6d4674a48307513ef38c41ff",
     "houdini-bridge": "79a9b4f46b55262c401763384cd32f968de293e133e3bc1e51f47ee0c78e38b3",
-    "melee-combat": "e59033db2c1606866ae66a0332de14e9bab682ccc005293475309e443229c1a3",
+    "melee-combat": "18a734c56d040bf134d975a4cc64044078c6caa0641e23a52365ee1c675e031c",
     "zbrush-bridge": "a109567b4f2d2d97fcaccd56c60fa37a76762df6467877efa25395cab9805aba",
 }
 

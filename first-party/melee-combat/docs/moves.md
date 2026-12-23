@@ -16,8 +16,9 @@ spin: spin
 - `start:` lists the first moves: a button, then the move it throws.
 - Every other line is a move. After its name come the kind of blow, the
   numbers and marks that differ, and `>` with its follow-ups.
-- Follow-ups are read from left to right and the first that fits is taken.
-- `;` ends a move. A new line reads the same as a space.
+- Of the follow-ups that fit, the one that waits for the most is taken:
+  `hit+heavy` before a plain `heavy`. Between equals it is the first written.
+- `;` or a new line ends a move.
 
 ## Numbers
 

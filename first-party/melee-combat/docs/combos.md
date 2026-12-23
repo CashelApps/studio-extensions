@@ -8,8 +8,8 @@ is pressed to go from one move to the next. **Start** holds the first moves.
    blow's own, so change only what you want different.
 3. Under **Follow-ups**, say what is pressed: `light`, `heavy` or `special`.
    A word before it says when: `hit heavy` only after the last blow landed,
-   `parry light` after a parry, `back special` with back held. The first
-   that fits is taken, so put the choosy ones first.
+   `parry light` after a parry, `back special` with back held. Of those
+   that fit, the one that waits for the most is taken.
 4. Join each follow-up to the move it leads to.
 5. Press **Check and play**. Mistakes are marked on their cards, and the
    practice stage below plays your moves against a partner.

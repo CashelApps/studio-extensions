@@ -160,6 +160,26 @@
               "about": "Whoever was struck at."
             }
           ]
+        },
+        "took": {
+          "about": "A fighter changed what it fights with.",
+          "data": [
+            {
+              "name": "who",
+              "kind": "object",
+              "about": "The fighter."
+            },
+            {
+              "name": "style",
+              "kind": "text",
+              "about": "The style it fights with now."
+            },
+            {
+              "name": "power",
+              "kind": "number",
+              "about": "How hard it hits with it."
+            }
+          ]
         }
       },
       "functions": {
@@ -179,7 +199,7 @@
             {
               "name": "seconds",
               "kind": "number",
-              "about": "How long to hold a guard, 1 when left out."
+              "about": "How long to hold a guard, 1 when left out and 60 at most."
             }
           ],
           "gives": "bool"
@@ -221,10 +241,42 @@
             {
               "name": "seconds",
               "kind": "number",
-              "about": "For how long."
+              "about": "For how long, 60 at most."
             }
           ],
           "gives": "bool"
+        },
+        "take_up": {
+          "about": "Puts another fighting style in a fighter's hands from now on, as when it picks up a spear. Answers whether it is a fighter and there is such a style.",
+          "takes": [
+            {
+              "name": "fighter",
+              "kind": "object",
+              "about": "The fighter."
+            },
+            {
+              "name": "style",
+              "kind": "text",
+              "about": "The style's name, such as spear. Empty gives back the one it was made with."
+            },
+            {
+              "name": "power",
+              "kind": "number",
+              "about": "How hard it hits with it. Its own when left out."
+            }
+          ],
+          "gives": "bool"
+        },
+        "style": {
+          "about": "The style a fighter fights with now, or nothing for anything else.",
+          "takes": [
+            {
+              "name": "fighter",
+              "kind": "object",
+              "about": "The fighter."
+            }
+          ],
+          "gives": "text"
         },
         "doing": {
           "about": "What a fighter is doing: ready, wind_up, strike, recover, guard, dodge, hurt, broken or down.",

@@ -65,6 +65,18 @@ local function wrap(a)
 end
 Layer.wrap = wrap
 
+-- A number another script or an event gave, from 0 to `most`: `usual` when
+-- it is missing or no number at all.
+local function given(value, usual, most)
+	local n = tonumber(value)
+	if n == nil or n ~= n then
+		return usual
+	end
+	return max(0, min(most, n))
+end
+-- The longest an order, a guard or a stagger lasts, in seconds.
+local LONGEST = 60
+
 -- The unit vector an angle points along. In 3D 0 is -z, the way a model
 -- faces, and grows to the left; in a flat game 0 is right and grows up.
 local function way_of(world, a)
@@ -215,8 +227,48 @@ local function at_rest(me, rules, now)
 		and (rules.balance <= 0 or me.balance >= rules.balance)
 end
 
+local function is_fighter(o)
+	return game.has(o, "melee")
+end
+
+local function near(world, x, y, z, far, part)
+	local ok, found
+	if world == DEEP then
+		ok, found = pcall(game.nearby_xyz, x, y, z, far, part)
+	else
+		ok, found = pcall(game.nearby, x, y, far, part)
+	end
+	return if ok then found else {}
+end
+
+-- Seen from above there is no ground to rub on, so what its blow threw
+-- would slide for ever: it is slowed until the blow is over, then stopped.
+-- Another fighter slows itself.
+local function settle(f, marks, share)
+	local x, y = game.position(f.o)
+	for _, t in ipairs(near(TOP, x, y, 0, 6 * PERSON * f.scale)) do
+		if table.find(marks, mark_of(t)) and t ~= f.o and not is_fighter(t) then
+			local vx, vy = game.velocity(t)
+			local keep = if vx * vx + vy * vy < 0.1 then 0 else share
+			pcall(game.set_velocity, t, vx * keep, vy * keep)
+		end
+	end
+end
+
 local function save(f)
 	local o, me, was = f.o, f.me, f.was
+	if me.world == TOP and me.struck ~= was.struck and #was.struck > 0 then
+		-- What its blow threw stops once the blow lets go of it.
+		local gone = {}
+		for _, mark in ipairs(was.struck) do
+			if not table.find(me.struck, mark) then
+				gone[#gone + 1] = mark
+			end
+		end
+		if #gone > 0 then
+			settle(f, gone, 0)
+		end
+	end
 	local function pair(field, a, b)
 		if me[a] ~= was[a] or me[b] ~= was[b] then
 			game.set(o, field, me[a], me[b])
@@ -269,10 +321,6 @@ local function fighter(o, now, rate)
 	return f
 end
 
-local function is_fighter(o)
-	return game.has(o, "melee")
-end
-
 -- What a fighter is doing, by name, without reading all of it.
 local function does(o)
 	return Core.DOING[game.get(o, "melee.doing") + 1]
@@ -314,7 +362,7 @@ end
 local BUSY = { wind_up = true, strike = true, recover = true }
 local function take_up(f, held, power)
 	local me = f.me
-	local might = max(0, min(100000, floor((power or 0) * 100 + 0.5)))
+	local might = floor(given(power, 0, 1000) * 100 + 0.5)
 	if me.held == held and me.might == might then
 		return
 	end
@@ -480,16 +528,6 @@ local function rival(f, t)
 		return true
 	end
 	return (game.player(o) == nil) ~= (game.player(t) == nil)
-end
-
-local function near(world, x, y, z, far, part)
-	local ok, found
-	if world == DEEP then
-		ok, found = pcall(game.nearby_xyz, x, y, z, far, part)
-	else
-		ok, found = pcall(game.nearby, x, y, far, part)
-	end
-	return if ok then found else {}
 end
 
 -- Everything standing it may fight within `far`, other fighters first and
@@ -966,14 +1004,6 @@ end
 
 -- A BLOW LANDING -------------------------------------------------------
 
--- Past what the list holds, whatever was just hurt by anything counts.
-local function struck(me, t)
-	if #me.struck >= MOST_STRUCK and (get(t, PART.safe) or 0) > 0 then
-		return true
-	end
-	return table.find(me.struck, mark_of(t)) ~= nil
-end
-
 local function strike_off(me, t)
 	if #me.struck < MOST_STRUCK then
 		me.struck = table.clone(me.struck)
@@ -985,6 +1015,9 @@ end
 local function hurt(t, points, by)
 	if points <= 0 then
 		return 0
+	end
+	if (get(t, PART.safe) or 0) > 0 then
+		put(t, PART.safe, 0) -- what is left of the last blow's own moment
 	end
 	local ok, lost = pcall(game.damage, t, points, by)
 	if not ok then
@@ -1010,7 +1043,9 @@ local function meet(world, by, t, hit, now, rate)
 	local safe = get(t, PART.safe) or 0
 	local fights = is_fighter(t)
 	local g = if fights then fighter(t, now, rate) else nil
-	if safe > TOUCHED and not (g and g.me.doing == "dodge") then
+	-- A dodge is safe from everything, and yet a blow that meets it counts.
+	-- Any other safety, such as a power-up's, keeps the blow off.
+	if safe > TOUCHED and not (g and Core.dodging(g.me, g.rules, now)) then
 		return nil
 	end
 	local answer
@@ -1125,20 +1160,6 @@ local function shove(f, t, move, way, x, y, z)
 	pcall(game.damage, t, max(1, move.damage * f.rules.power), f.o)
 end
 
--- Seen from above there is no ground to rub on, so what its blow threw
--- would slide for ever: it is slowed until the blow is over, then let go.
--- Another fighter slows itself.
-local function settle(f, marks, share)
-	stand(f)
-	for _, t in ipairs(near(TOP, f.x, f.y, 0, 6 * PERSON * f.scale)) do
-		if table.find(marks, mark_of(t)) and t ~= f.o and not is_fighter(t) then
-			local vx, vy = game.velocity(t)
-			local keep = if vx * vx + vy * vy < 0.1 then 0 else share
-			pcall(game.set_velocity, t, vx * keep, vy * keep)
-		end
-	end
-end
-
 -- Everything the blow it is making meets this tick.
 local function blows(f, move)
 	stand(f)
@@ -1155,8 +1176,11 @@ local function blows(f, move)
 	local round = move.arc >= 360 or (move.path == "over" and in_air(f))
 	local dx, dy, dz = way_of(world, me.angle)
 	local loose = 0
-	for _, t in ipairs(found) do
-		if t ~= o and not struck(me, t) then
+	-- One tick may meet more than its list holds. After that its blow is
+	-- spent, or whoever isn't on the list would be hit again every tick.
+	local spent = #me.struck >= MOST_STRUCK
+	for _, t in ipairs(if spent then {} else found) do
+		if t ~= o and not table.find(me.struck, mark_of(t)) then
 			local living = is_fighter(t) or get(t, PART.points) ~= nil
 			local meant
 			if living then
@@ -1476,6 +1500,9 @@ function Layer.tick(o, dt)
 		measure(f)
 		me.stamina, me.balance = rules.stamina, rules.balance
 	end
+	if me.world == DEEP and me.taken > 0 and now == me.hurt_at + 5 then
+		pcall(game.set_glow, o, nil)
+	end
 	local plays = if (rules.plays or "") ~= "" then Core.routine(rules.plays) else nil
 	if points ~= nil and points <= 0 then
 		lie(f)
@@ -1514,7 +1541,7 @@ function Layer.tick(o, dt)
 		look_round(f, input)
 	end
 
-	local was, marks = me.doing, me.struck
+	local was = me.doing
 	for _, news in ipairs(Core.step(me, input, moves_of(f), rules, now)) do
 		if news.what == "swing" then
 			stand(f)
@@ -1550,8 +1577,8 @@ function Layer.tick(o, dt)
 		drive(f, 0) -- with no mover of its own, nothing else stops it
 	end
 
-	if me.world == TOP and #marks > 0 then
-		settle(f, marks, if #me.struck == 0 then 0 else 1 - 9 / rate)
+	if me.world == TOP and #me.struck > 0 then
+		settle(f, me.struck, 1 - 9 / rate)
 	end
 
 	aim(f)
@@ -1568,9 +1595,6 @@ function Layer.tick(o, dt)
 			me.target = 0
 		end
 	end
-	if me.world == DEEP and me.taken > 0 and now == me.hurt_at + 5 then
-		pcall(game.set_glow, o, nil)
-	end
 	save(f)
 end
 
@@ -1579,7 +1603,8 @@ end
 local ORDERS = { light = 1, heavy = 2, special = 3, dodge = 4 }
 
 -- Has a fighter do something, as its buttons would: "light", "heavy",
--- "special", "dodge", "guard" for so many seconds, or "stop".
+-- "special", "dodge", "guard" for so many seconds, "parry" (a guard for
+-- just as long as one parries) or "stop".
 function Layer.order(o, what, seconds)
 	if not game.exists(o) or not is_fighter(o) then
 		return false
@@ -1590,7 +1615,9 @@ function Layer.order(o, what, seconds)
 	if code then
 		f.me.want, f.me.want_at = code, now
 	elseif what == "guard" then
-		f.me.at, f.me.since = -1, now + Core.ticks(f.rules, tonumber(seconds) or 1)
+		f.me.at, f.me.since = -1, now + Core.ticks(f.rules, given(seconds, 1, LONGEST))
+	elseif what == "parry" then
+		f.me.at, f.me.since = -1, now + Core.ticks(f.rules, f.rules.parry)
 	elseif what == "stop" then
 		f.me.at, f.me.since, f.me.want = 0, 0, 0
 	else
@@ -1608,17 +1635,19 @@ function Layer.hurt(t, by, points, shape)
 	if not game.exists(t) then
 		return "missed"
 	end
+	points = given(points, 0, 1000000)
 	local now, rate = game.tick(), game.tick_rate()
 	local move = Core.fill("blow", if Core.SHAPES[shape] then shape else "cross", { damage = points })
 	local deep = pcall(game.underside, t)
 	local world = if deep then DEEP else TOP
+	local turned = 0
 	if is_fighter(t) then
 		local g = fighter(t, now, rate)
 		if g.me.world == 0 then
 			measure(g)
 			save(g)
 		end
-		world = g.me.world
+		world, turned = g.me.world, g.me.angle
 	end
 	local way = 0
 	if by ~= nil and by ~= t and game.exists(by) then
@@ -1626,8 +1655,9 @@ function Layer.hurt(t, by, points, shape)
 		local bx, by_, bz = place(world, by)
 		way = angle_of(world, x - bx, y - by_, z - bz)
 	else
+		-- From nobody, it comes from in front.
 		by = nil
-		way = (facing(world, t) or 0) + PI
+		way = wrap((facing(world, t) or turned) + PI)
 	end
 	local answer = meet(world, by, t, { move = move, charge = 0, points = points, way = way, knock = 1 }, now, rate)
 	if answer == nil then
@@ -1648,7 +1678,7 @@ function Layer.stagger(o, seconds)
 	local now, rate = game.tick(), game.tick_rate()
 	local f = fighter(o, now, rate)
 	local me = f.me
-	me.doing, me.began, me.ends = "broken", now, now + Core.ticks(f.rules, tonumber(seconds) or 1)
+	me.doing, me.began, me.ends = "broken", now, now + Core.ticks(f.rules, given(seconds, 1, LONGEST))
 	me.move, me.struck, me.want, me.chain, me.charge, me.speed = "", {}, 0, 0, 0, 0
 	save(f)
 	return true
@@ -1660,12 +1690,12 @@ local function guarded(o, by, lost)
 	if by == nil or lost <= 0 or does(o) ~= "guard" then
 		return
 	end
-	if game.exists(by) and is_fighter(by) and table.find(unpack_struck(game.get(by, "melee.struck")), mark_of(o)) then
-		return -- one of this plugin's own blows, blocked already
-	end
 	local now, rate = game.tick(), game.tick_rate()
 	local f = fighter(o, now, rate)
 	local me, rules = f.me, f.rules
+	if now - max(me.guard_at, me.hurt_at) <= 1 then
+		return -- one of this plugin's own blows, which its guard has met
+	end
 	local left = get(o, PART.points)
 	if left == nil or left <= 0 or not game.exists(by) then
 		return

@@ -12,7 +12,7 @@
           "kind": "list",
           "key": "links",
           "label": "Openings",
-          "about": "What is pressed next, and any words for when before it, such as hit heavy, parry light or back special. The first that fits is taken.",
+          "about": "What is pressed next, and any words for when before it, such as hit heavy, parry light or back special. Of those that fit, the one with the most words before it is taken.",
           "item": [
             {
               "kind": "text",
@@ -52,7 +52,7 @@
           "kind": "list",
           "key": "links",
           "label": "Follow-ups",
-          "about": "What is pressed next, and any words for when before it, such as hit heavy, parry light or back special. The first that fits is taken.",
+          "about": "What is pressed next, and any words for when before it, such as hit heavy, parry light or back special. Of those that fit, the one with the most words before it is taken.",
           "item": [
             {
               "kind": "text",
@@ -325,7 +325,7 @@
           "kind": "list",
           "key": "links",
           "label": "Follow-ups",
-          "about": "What is pressed next, and any words for when before it, such as hit heavy, parry light or back special. The first that fits is taken.",
+          "about": "What is pressed next, and any words for when before it, such as hit heavy, parry light or back special. Of those that fit, the one with the most words before it is taken.",
           "item": [
             {
               "kind": "text",
@@ -598,7 +598,7 @@
           "kind": "list",
           "key": "links",
           "label": "Follow-ups",
-          "about": "What is pressed next, and any words for when before it, such as hit heavy, parry light or back special. The first that fits is taken.",
+          "about": "What is pressed next, and any words for when before it, such as hit heavy, parry light or back special. Of those that fit, the one with the most words before it is taken.",
           "item": [
             {
               "kind": "text",
@@ -871,7 +871,7 @@
           "kind": "list",
           "key": "links",
           "label": "Follow-ups",
-          "about": "What is pressed next, and any words for when before it, such as hit heavy, parry light or back special. The first that fits is taken.",
+          "about": "What is pressed next, and any words for when before it, such as hit heavy, parry light or back special. Of those that fit, the one with the most words before it is taken.",
           "item": [
             {
               "kind": "text",

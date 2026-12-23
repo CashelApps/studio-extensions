@@ -7,8 +7,8 @@ local Layer = require(game.ReplicatedStorage["cashel-melee_combat-layer"])
 local Contract = {}
 
 -- Has a fighter nobody plays do something: "light", "heavy", "special",
--- "dodge", "parry", "guard" for so many seconds, or "stop". Answers whether
--- it is a fighter that can.
+-- "dodge", "parry", "guard" for so many seconds (60 at most), or "stop".
+-- Answers whether it is a fighter that can.
 function Contract.order(fighter, what, seconds)
 	return Layer.order(fighter, what, seconds)
 end
@@ -20,7 +20,7 @@ function Contract.strike(target, by, points, shape)
 	return Layer.hurt(target, by, points, shape)
 end
 
--- Leaves a fighter open to blows for so many seconds.
+-- Leaves a fighter open to blows for so many seconds, 60 at most.
 function Contract.stagger(fighter, seconds)
 	return Layer.stagger(fighter, seconds)
 end
@@ -60,8 +60,8 @@ function Contract.target(fighter)
 end
 
 -- The numbers of one of a fighter's moves by name: `wind`, `hit` and `rest`
--- in sixtieths of a second, `damage`, `reach` in metres and the rest that
--- `docs/moves.md` lists. nil when it has no such move.
+-- in seconds, `damage`, `reach` in metres and the rest that `docs/moves.md`
+-- lists. nil when it has no such move.
 function Contract.move(fighter, name)
 	local f = Layer.see(fighter)
 	return f and f.set.moves[name]

@@ -67,8 +67,9 @@ Check first, then give it:
 4. `save_moves` gives them to `fighter`. The person can open the same moves
    in the combo editor with `load_moves`.
 
-The first follow-up that fits is taken, so put `hit heavy` or `back light`
-before a plain `heavy` or `light`. Numbers left out are the blow's own.
+Of the follow-ups that fit, the one that waits for the most is taken, so
+`hit heavy` or `back light` goes before a plain `heavy` or `light` wherever
+it is written. Numbers left out are the blow's own.
 
 ## Looks, bars and other scripts
 
