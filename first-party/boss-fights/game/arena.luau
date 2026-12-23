@@ -3,7 +3,7 @@
 -- if the players fall, and opens once the fight is won.
 local Stage = require(game.ReplicatedStorage["cashel-boss_fights-stage"])
 local Rules = Stage.Rules
-local bf = Stage.bf
+local bf, bf_fight = Stage.bf, Stage.bf_fight
 
 local floor, sqrt, max, min, abs, pi = math.floor, math.sqrt, math.max, math.min, math.abs, math.pi
 local atan2, cos, sin = math.atan2, math.cos, math.sin
@@ -241,12 +241,12 @@ end
 -- Sets it up: whose fight it is, where its gates stand, and which fighters
 -- placed in the scene belong to it.
 local function set_up(me, now, rate, world)
-	local stage = game.get(me, "bf_fight.born")
+	local stage = game.get(me, bf_fight.born)
 	local fight = Stage.fight(game.setting(me, "fight"))
 	local kept = game.kept(key(me)) or { gates = {}, placed = {} }
 	if stage == 0 then
-		game.set(me, "bf_fight.fight", fight.number or 0)
-		game.set(me, "bf_fight.waves", #fight.waves)
+		game.set(me, bf_fight.fight, fight.number or 0)
+		game.set(me, bf_fight.waves, #fight.waves)
 		for _, gate in ipairs(words(game.setting(me, "gates"))) do
 			local o = game.find(gate)
 			if o and not kept.gates[gate] then
@@ -258,7 +258,7 @@ local function set_up(me, now, rate, world)
 		end
 		game.keep(key(me), kept)
 		move_gates(me, kept, false, now, rate, world)
-		game.set(me, "bf_fight.born", 1)
+		game.set(me, bf_fight.born, 1)
 		return
 	end
 	-- A moment later its fighters know which fight they are of.
@@ -277,16 +277,16 @@ local function set_up(me, now, rate, world)
 		kept.placed = placed
 	end
 	game.keep(key(me), kept)
-	game.set(me, "bf_fight.born", 2)
+	game.set(me, bf_fight.born, 2)
 end
 
 local function begin(me, fight, now, rate, world)
-	game.set(me, "bf_fight.on", FOUGHT)
-	game.set(me, "bf_fight.since", now)
-	game.set(me, "bf_fight.wave", 0)
-	game.set(me, "bf_fight.next", now)
-	game.set(me, "bf_fight.empty", 0)
-	game.set(me, "bf_fight.led", false)
+	game.set(me, bf_fight.on, FOUGHT)
+	game.set(me, bf_fight.since, now)
+	game.set(me, bf_fight.wave, 0)
+	game.set(me, bf_fight.next, now)
+	game.set(me, bf_fight.empty, 0)
+	game.set(me, bf_fight.led, false)
 	move_gates(me, game.kept(key(me)) or { gates = {} }, true, now, rate, world)
 	tell(me, "start", { fight = fight.number and Stage.book.fight_ids[fight.number] or "", name = fight.name })
 end
@@ -309,22 +309,22 @@ local function reset(me, now, rate, world)
 		pcall(game.put_back, kind)
 	end
 	move_gates(me, kept, false, now, rate, world)
-	game.set(me, "bf_fight.on", WAITING)
-	game.set(me, "bf_fight.since", now)
-	game.set(me, "bf_fight.wave", 0)
-	game.set(me, "bf_fight.left", 0)
-	game.set(me, "bf_fight.boss", 0)
+	game.set(me, bf_fight.on, WAITING)
+	game.set(me, bf_fight.since, now)
+	game.set(me, bf_fight.wave, 0)
+	game.set(me, bf_fight.left, 0)
+	game.set(me, bf_fight.boss, 0)
 	-- Those put back come in fresh, so it takes them on again.
-	game.set(me, "bf_fight.born", 1)
+	game.set(me, bf_fight.born, 1)
 end
 
 local function win(me, fight, now, rate, world)
-	game.set(me, "bf_fight.on", WON)
-	local seconds = (now - game.get(me, "bf_fight.since")) / rate
-	game.set(me, "bf_fight.since", now)
-	game.set(me, "bf_fight.left", 0)
-	game.set(me, "bf_fight.boss", 0)
-	game.set(me, "bf_fight.empty", 0)
+	game.set(me, bf_fight.on, WON)
+	local seconds = (now - game.get(me, bf_fight.since)) / rate
+	game.set(me, bf_fight.since, now)
+	game.set(me, bf_fight.left, 0)
+	game.set(me, bf_fight.boss, 0)
+	game.set(me, bf_fight.empty, 0)
 	move_gates(me, game.kept(key(me)) or { gates = {} }, false, now, rate, world)
 	if game.setting(me, "slow_finish") then
 		pcall(game.set_time_scale, 0.3, 0.9)
@@ -336,7 +336,7 @@ function on_tick(self, dt)
 	local now, rate = game.tick(), game.tick_rate()
 	local every = max(1, floor(rate / LOOKS))
 	local world = Stage.world()
-	local born = game.get(self, "bf_fight.born")
+	local born = game.get(self, bf_fight.born)
 	if born < 2 then
 		-- It takes its fighters on once they have found their own feet.
 		if born == 0 or (now + self) % every == 0 then
@@ -347,10 +347,10 @@ function on_tick(self, dt)
 	if (now + self) % every ~= 0 then
 		return
 	end
-	local fight = Stage.fight(game.get(self, "bf_fight.fight"))
-	local on, ask = game.get(self, "bf_fight.on"), game.get(self, "bf_fight.ask")
+	local fight = Stage.fight(game.get(self, bf_fight.fight))
+	local on, ask = game.get(self, bf_fight.on), game.get(self, bf_fight.ask)
 	if ask ~= 0 then
-		game.set(self, "bf_fight.ask", 0)
+		game.set(self, bf_fight.ask, 0)
 	end
 	if on == WAITING then
 		local starts = game.setting(self, "starts")
@@ -375,10 +375,10 @@ function on_tick(self, dt)
 	if on == WON then
 		if game.setting(self, "again") then
 			if players(self, -2, world)[1] then
-				game.set(self, "bf_fight.empty", 0)
-			elseif game.get(self, "bf_fight.empty") == 0 then
-				game.set(self, "bf_fight.empty", now)
-			elseif now - game.get(self, "bf_fight.empty") > EMPTY * rate then
+				game.set(self, bf_fight.empty, 0)
+			elseif game.get(self, bf_fight.empty) == 0 then
+				game.set(self, bf_fight.empty, now)
+			elseif now - game.get(self, bf_fight.empty) > EMPTY * rate then
 				reset(self, now, rate, world)
 			end
 		end
@@ -386,17 +386,17 @@ function on_tick(self, dt)
 	end
 
 	if ask == 2 then
-		tell(self, "end", { won = false, seconds = (now - game.get(self, "bf_fight.since")) / rate })
+		tell(self, "end", { won = false, seconds = (now - game.get(self, bf_fight.since)) / rate })
 		reset(self, now, rate, world)
 		return
 	end
 	-- Lost: nobody has been left inside for a while.
 	if players(self, -2, world)[1] then
-		game.set(self, "bf_fight.empty", 0)
-	elseif game.get(self, "bf_fight.empty") == 0 then
-		game.set(self, "bf_fight.empty", now)
-	elseif now - game.get(self, "bf_fight.empty") > EMPTY * rate then
-		tell(self, "end", { won = false, seconds = (now - game.get(self, "bf_fight.since")) / rate })
+		game.set(self, bf_fight.empty, 0)
+	elseif game.get(self, bf_fight.empty) == 0 then
+		game.set(self, bf_fight.empty, now)
+	elseif now - game.get(self, bf_fight.empty) > EMPTY * rate then
+		tell(self, "end", { won = false, seconds = (now - game.get(self, bf_fight.since)) / rate })
 		reset(self, now, rate, world)
 		return
 	end
@@ -414,13 +414,13 @@ function on_tick(self, dt)
 		end
 	end
 	if leads then
-		game.set(self, "bf_fight.led", true)
+		game.set(self, bf_fight.led, true)
 	end
-	game.set(self, "bf_fight.left", left)
-	game.set(self, "bf_fight.boss", boss)
+	game.set(self, bf_fight.left, left)
+	game.set(self, bf_fight.boss, boss)
 
-	local wave, waves = game.get(self, "bf_fight.wave"), #fight.waves
-	if fight.win == "boss" and game.get(self, "bf_fight.led") and not leads then
+	local wave, waves = game.get(self, bf_fight.wave), #fight.waves
+	if fight.win == "boss" and game.get(self, bf_fight.led) and not leads then
 		-- With their leader down, the rest are beaten too.
 		for _, o in ipairs(fighters) do
 			game.damage(o, 1000000)
@@ -429,30 +429,30 @@ function on_tick(self, dt)
 		return
 	end
 	if wave < waves then
-		local next_ = game.get(self, "bf_fight.next")
+		local next_ = game.get(self, bf_fight.next)
 		if left == 0 or wave == 0 then
 			if next_ == 0 then
-				game.set(self, "bf_fight.next", now + max(1, Rules.ticks(fight.between, rate)))
+				game.set(self, bf_fight.next, now + max(1, Rules.ticks(fight.between, rate)))
 			elseif now >= next_ then
 				wave = wave + 1
-				game.set(self, "bf_fight.wave", wave)
-				game.set(self, "bf_fight.next", 0)
+				game.set(self, bf_fight.wave, wave)
+				game.set(self, bf_fight.next, 0)
 				-- They are in play from the next look on.
-				game.set(self, "bf_fight.left", bring_wave(self, fight, wave, world))
+				game.set(self, bf_fight.left, bring_wave(self, fight, wave, world))
 				tell(self, "wave", { wave = wave, waves = waves })
 			end
 		end
-	elseif left == 0 and now - game.get(self, "bf_fight.since") > every and game.get(self, "bf_fight.next") == 0 then
+	elseif left == 0 and now - game.get(self, bf_fight.since) > every and game.get(self, bf_fight.next) == 0 then
 		win(self, fight, now, rate, world)
-	elseif game.get(self, "bf_fight.next") ~= 0 then
-		game.set(self, "bf_fight.next", 0)
+	elseif game.get(self, bf_fight.next) ~= 0 then
+		game.set(self, bf_fight.next, 0)
 	end
 end
 
 function on_event(self, name, source)
-	if name == "boss_arena_go" and game.get(self, "bf_fight.on") == WAITING then
-		game.set(self, "bf_fight.ask", 1)
-	elseif name == "boss_arena_stop" and game.get(self, "bf_fight.on") == FOUGHT then
-		game.set(self, "bf_fight.ask", 2)
+	if name == "boss_arena_go" and game.get(self, bf_fight.on) == WAITING then
+		game.set(self, bf_fight.ask, 1)
+	elseif name == "boss_arena_stop" and game.get(self, bf_fight.on) == FOUGHT then
+		game.set(self, bf_fight.ask, 2)
 	end
 end

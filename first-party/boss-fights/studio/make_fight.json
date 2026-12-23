@@ -1,0 +1,122 @@
+{
+  "type": "object",
+  "properties": {
+    "recipe": {
+      "type": "string",
+      "enum": [
+        "guardian",
+        "beast",
+        "caster",
+        "engine",
+        "duelist",
+        "summoner",
+        "twins",
+        "patrol",
+        "swarm"
+      ],
+      "description": "The fight to start from: guardian (slow, heavy), beast (fast, wild), caster (fights from afar), engine (never moves, bullet patterns), duelist (one against one), summoner (calls her brood), twins (two bosses taking turns), patrol (soldiers and an archer taking turns, two waves) or swarm (many small ones in waves). Guardian if absent."
+    },
+    "name": {
+      "type": "string",
+      "maxLength": 40,
+      "description": "What the boss, or a group's fight, is called. Absent, the ready-made name."
+    },
+    "difficulty": {
+      "type": "string",
+      "enum": [
+        "gentle",
+        "fair",
+        "hard"
+      ],
+      "description": "How hard it is for this game's player. Fair if absent."
+    },
+    "size": {
+      "type": "number",
+      "minimum": 0.4,
+      "maximum": 2.5,
+      "description": "How big its fighters, attacks and arena are next to the usual. 1 is a boss of about 3 metres."
+    },
+    "arena": {
+      "type": "boolean",
+      "description": "Whether it gets an arena that shuts while the fight is on. True if absent."
+    },
+    "round": {
+      "type": "boolean",
+      "description": "A round arena, or a square one. True if absent."
+    },
+    "walls": {
+      "type": "boolean",
+      "description": "Whether walls shut the arena while the fight is on. True if absent."
+    },
+    "colour": {
+      "type": "string",
+      "maxLength": 9,
+      "description": "The colour of the arena's walls and lamps, as #rrggbb."
+    },
+    "bar": {
+      "type": "boolean",
+      "description": "Whether the HUD gets a boss bar. True if absent."
+    },
+    "bar_look": {
+      "type": "string",
+      "enum": [
+        "plain",
+        "carved",
+        "pixel",
+        "sci_fi",
+        "cartoon"
+      ],
+      "description": "The boss bar's look. Absent, the one the game has, or plain."
+    },
+    "bar_place": {
+      "type": "string",
+      "enum": [
+        "top",
+        "bottom"
+      ],
+      "description": "Where the boss bar stands. Absent, where it is, or the top."
+    },
+    "look": {
+      "type": "string",
+      "enum": [
+        "clean",
+        "runes",
+        "stripes",
+        "pixels"
+      ],
+      "description": "How the warnings on the ground look. Absent, as the game's are, or clean."
+    },
+    "object": {
+      "type": "string",
+      "maxLength": 64,
+      "description": "The id of an object to put it on. Absent or empty, the object chosen in the Studio, or a place before the first player."
+    },
+    "x": {
+      "type": "number",
+      "minimum": -100000,
+      "maximum": 100000,
+      "description": "Where, in the game's own metres. Give x and z in a 3D game, x and y in a 2D one."
+    },
+    "y": {
+      "type": "number",
+      "minimum": -100000,
+      "maximum": 100000,
+      "description": "See x. In a 3D game it finds the ground by itself."
+    },
+    "z": {
+      "type": "number",
+      "minimum": -100000,
+      "maximum": 100000,
+      "description": "See x."
+    },
+    "pointer": {
+      "type": "object",
+      "description": "Where the person clicked in the window's preview. The Studio fills it in."
+    },
+    "trial": {
+      "type": "boolean",
+      "description": "True while the window tries it on a copy. The Studio fills it in."
+    }
+  },
+  "additionalProperties": false
+}

@@ -342,7 +342,7 @@ local FIGHTS = {
 		end,
 	},
 	swarm = {
-		label = "Swarm", wide = 24, icon = "bug", strikes = 2.4, name = "The Nest", group = true,
+		label = "Swarm", wide = 24, icon = "particles", strikes = 2.4, name = "The Nest", group = true,
 		about = "Many small, quick fighters in four waves, three attacking at a time, and a big one at the end.",
 		make = function()
 			local small, small_body = critter("Nestling")

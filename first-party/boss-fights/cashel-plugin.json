@@ -6,6 +6,10 @@
   "licence": "Proprietary",
   "description": "Boss fights and smart enemies for any 2D or 3D game: phases, attacks warned on the ground, enemies that take turns, arenas with gates and waves, traps and a boss bar, each designed in a window with a live preview, a fairness check and practice fights.",
   "needs": { "studio_tools": 4, "sockets": 12, "script_api": 204 },
+  "reaches": {
+    "reads_game": "Reads the game's players, scenes, ground and HUD, and which objects fight, to set a fight up for this game and check it.",
+    "changes_game": "Writes the encounter book, puts fighters, arenas, traps and warnings in the scene, and draws the boss bar on the HUD."
+  },
   "game_parts": [
     {
       "kind": "behaviour",
@@ -65,5 +69,76 @@
       "file": "game/barrier.glsl",
       "about": "The wall of light that shuts a 3D arena while its fight is on."
     }
+  ],
+  "studio_parts": [
+    {
+      "kind": "tool",
+      "id": "make_fight",
+      "code": "studio/make_fight.luau",
+      "input": "studio/make_fight.json",
+      "description": "Makes a whole fight in one change from a ready-made one, set for this game's player: a boss or a group with attacks and phases, bodies in the scene, an arena that shuts round them and a boss bar on the HUD. Everything can be changed after.",
+      "faces": [
+        { "socket": "tab.objects", "label": "New boss fight" },
+        { "socket": "palette", "label": "Make a boss fight" },
+        { "socket": "assistant.commands", "label": "Boss fight" }
+      ]
+    },
+    {
+      "kind": "tool",
+      "id": "set_fight",
+      "code": "studio/set_fight.luau",
+      "input": "studio/set_fight.json",
+      "description": "Changes a fight in the encounter book: how many may attack at once, what wins it, how far they chase. `new` makes an empty one, `remove` takes one out with its arena and the fighters only it uses. Only the fields given change.",
+      "faces": []
+    },
+    {
+      "kind": "tool",
+      "id": "set_wave",
+      "code": "studio/set_wave.luau",
+      "input": "studio/set_wave.json",
+      "description": "Changes who comes in one wave of a fight. A fighter's count of 0 leaves the wave; a wave with nobody goes.",
+      "faces": []
+    },
+    {
+      "kind": "tool",
+      "id": "set_fighter",
+      "code": "studio/set_fighter.luau",
+      "input": "studio/set_fighter.json",
+      "description": "Changes a fighter in the encounter book: health, role, sight, how far it keeps, its speed and stance. `new` makes one from a ready-made sheet, `copy` copies one, `remove` takes it out. Only the fields given change.",
+      "faces": []
+    },
+    {
+      "kind": "tool",
+      "id": "set_attack",
+      "code": "studio/set_attack.luau",
+      "input": "studio/set_attack.json",
+      "description": "Changes one attack of a fighter: its shape, reach, warning, damage, combo and looks. `new` adds one from a ready-made attack, `copy` copies one, `remove` takes it out. Only the fields given change, and it says when the attack can't be dodged.",
+      "faces": []
+    },
+    {
+      "kind": "tool",
+      "id": "set_phase",
+      "code": "studio/set_phase.luau",
+      "input": "studio/set_phase.json",
+      "description": "Changes one phase of a fighter: from what health it starts, how much faster and stronger it makes it, and whom it calls. `new` adds one after the last, `remove` takes it out. Only the fields given change.",
+      "faces": []
+    },
+    {
+      "kind": "tool",
+      "id": "place_fighter",
+      "code": "studio/place_fighter.luau",
+      "input": "studio/place_fighter.json",
+      "description": "Puts a fighter of the encounter book into the scene with a plain body to swap for a model, or makes an object that is already there fight as it.",
+      "faces": [{"socket": "tab.objects.item", "label": "Make it a fighter"}]
+    },
+    {
+      "kind": "tool",
+      "id": "make_arena",
+      "code": "studio/make_arena.luau",
+      "input": "studio/make_arena.json",
+      "description": "Makes the arena a fight is fought in, or makes the one it has anew: a space that shuts as a player walks in, starts over if the players fall and opens once the fight is won.",
+      "faces": []
+    },
+    { "kind": "panel", "id": "fights", "socket": "popup", "label": "Boss Fights", "ui": "studio/fights.json" }
   ]
 }

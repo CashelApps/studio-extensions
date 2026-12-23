@@ -3,7 +3,7 @@
 -- it is a trap that warns, strikes and rests by its settings.
 local Stage = require(game.ReplicatedStorage["cashel-boss_fights-stage"])
 local Rules = Stage.Rules
-local bf = Stage.bf
+local bf, bf_mark = Stage.bf, Stage.bf_mark
 
 local floor, ceil, sqrt, max, min, pi = math.floor, math.ceil, math.sqrt, math.max, math.min, math.pi
 local sin, cos, tan, abs = math.sin, math.cos, math.tan, math.abs
@@ -27,7 +27,7 @@ local function look_of(me)
 end
 
 local function colours(me)
-	local r, g, b = Stage.unhue(game.get(me, "bf_mark.hue"))
+	local r, g, b = Stage.unhue(game.get(me, bf_mark.hue))
 	if not r then
 		r, g, b = Stage.colour(game.setting(me, "colour"))
 	end
@@ -47,10 +47,10 @@ local function middle(m, x, y)
 end
 
 local function read(me)
-	local m = { form = game.get(me, "bf_mark.form"), turn = game.get(me, "bf_mark.turn") }
-	m.outer, m.inner = game.get(me, "bf_mark.size")
-	m.angle, m.length = game.get(me, "bf_mark.reach")
-	m.width, m.tall = game.get(me, "bf_mark.width")
+	local m = { form = game.get(me, bf_mark.form), turn = game.get(me, bf_mark.turn) }
+	m.outer, m.inner = game.get(me, bf_mark.size)
+	m.angle, m.length = game.get(me, bf_mark.reach)
+	m.width, m.tall = game.get(me, bf_mark.width)
 	return m
 end
 
@@ -112,7 +112,7 @@ end
 local function land(me, m, x, y, ground, by, how, world)
 	local cx, cy, reach = middle(m, x, y)
 	local shape = Stage.SHAPE[m.form]
-	local damage, push = game.get(me, "bf_mark.hit")
+	local damage, push = game.get(me, bf_mark.hit)
 	local who = WHO[how % 4]
 	local from = by ~= 0 and by or me
 	local struck = game.kept(struck_key(me)) or {}
@@ -149,8 +149,8 @@ local function launch(me, m, x, y, ground, by, aims, how, now, rate, world)
 	if kind == nil or kind == "" then
 		kind = Stage.BALL
 	end
-	local speed = max(0.2, (game.get(me, "bf_mark.pace")))
-	local damage, push = game.get(me, "bf_mark.hit")
+	local speed = max(0.2, (game.get(me, bf_mark.pace)))
+	local damage, push = game.get(me, bf_mark.hit)
 	local height, climb = ground + 1.1, 0
 	if world == Stage.GROUND and aims ~= 0 and game.exists(aims) then
 		local tx, ty, theight = Stage.place(aims, world)
@@ -164,7 +164,7 @@ local function launch(me, m, x, y, ground, by, aims, how, now, rate, world)
 		x = x + cos(m.turn) * 0.6, y = y + sin(m.turn) * 0.6, height = world == Stage.GROUND and height or 0,
 		turn = m.turn, show = now, strike = now, lock = now, over = now + ceil(m.length / speed * rate),
 		by = by, aims = 0, side = how % 4, began = 0, attack = floor(how / 16), follow = 0, ox = climb, oy = 0,
-		damage = damage, push = push, speed = speed, hue = game.get(me, "bf_mark.hue"),
+		damage = damage, push = push, speed = speed, hue = game.get(me, bf_mark.hue),
 	}, world)
 end
 
@@ -192,31 +192,31 @@ end
 
 local function fly(me, dt)
 	local now = game.tick()
-	local _, over = game.get(me, "bf_mark.ends")
+	local _, over = game.get(me, bf_mark.ends)
 	if now >= over then
 		gone(me)
 		return
 	end
 	local world = Stage.world()
-	local radius = game.get(me, "bf_mark.size")
-	local turn = game.get(me, "bf_mark.turn")
-	local speed = game.get(me, "bf_mark.pace")
-	local climb = game.get(me, "bf_mark.keep")
-	local how, by = game.get(me, "bf_mark.how"), game.get(me, "bf_mark.by")
+	local radius = game.get(me, bf_mark.size)
+	local turn = game.get(me, bf_mark.turn)
+	local speed = game.get(me, bf_mark.pace)
+	local climb = game.get(me, bf_mark.keep)
+	local how, by = game.get(me, bf_mark.how), game.get(me, bf_mark.by)
 	local x, y, height = Stage.place(me, world)
 	local nx, ny, nheight = x + cos(turn) * speed * dt, y + sin(turn) * speed * dt, height + climb * dt
-	local _, stage = game.get(me, "bf_mark.place")
+	local _, stage = game.get(me, bf_mark.place)
 	if stage == 0 then
 		if world == Stage.GROUND then
 			local r, g, b = colours(me)
 			pcall(game.set_colour, me, r, g, b)
 			pcall(game.set_glow, me, 2.5, r, g, b)
 		end
-		game.set(me, "bf_mark.place", 0, 1)
+		game.set(me, bf_mark.place, 0, 1)
 	end
 	-- It flies through its own side, and bursts on a wall or whom it hits.
 	local from = by ~= 0 and by or me
-	local damage, push = game.get(me, "bf_mark.hit")
+	local damage, push = game.get(me, bf_mark.hit)
 	for _, o in ipairs(Stage.foes(from, WHO[how % 4], nx, ny, nheight, radius + 3, world)) do
 		local ox, oy, oheight = Stage.place(o, world)
 		local under, above = Stage.body(o, world)
@@ -252,26 +252,31 @@ local function arm(me, now, rate, first, world)
 		return game.setting(me, name)
 	end
 	local form = FORM[n("shape")]
-	game.set(me, "bf_mark.form", form)
-	game.set(me, "bf_mark.size", n("radius"), form == FORM.ring and min(n("inner"), n("radius") - 0.05) or 0)
-	game.set(me, "bf_mark.reach", n("angle"), n("length"))
-	game.set(me, "bf_mark.width", n("width"), n("tall"))
-	game.set(me, "bf_mark.hit", n("damage"), n("push"))
-	game.set(me, "bf_mark.how", Stage.WHOM[n("hurts")] or 0)
-	game.set(me, "bf_mark.hue", 0)
+	game.set(me, bf_mark.form, form)
+	game.set(me, bf_mark.size, n("radius"), form == FORM.ring and min(n("inner"), n("radius") - 0.05) or 0)
+	game.set(me, bf_mark.reach, n("angle"), n("length"))
+	game.set(me, bf_mark.width, n("width"), n("tall"))
+	game.set(me, bf_mark.hit, n("damage"), n("push"))
+	game.set(me, bf_mark.how, Stage.WHOM[n("hurts")] or 0)
+	game.set(me, bf_mark.hue, 0)
 	if first then
-		-- It lies where its object stands and points where that faces.
+		-- It lies where its object stands and points along that object's red
+		-- arrow, turned by its setting.
 		local x, y, height = Stage.place(me, world)
-		local turn = 0
+		local turn = n("turn") * pi / 180
 		if world == Stage.GROUND then
 			local qx, qy, qz, qw = game.rotation(me)
-			turn = math.atan2(-(1 - 2 * (qx * qx + qy * qy)), -(2 * (qx * qz + qw * qy)))
+			turn = turn + math.atan2(2 * (qx * qz - qw * qy), 1 - 2 * (qy * qy + qz * qz))
 		end
-		game.set(me, "bf_mark.turn", turn)
-		game.set(me, "bf_mark.keep", x, y)
-		game.set(me, "bf_mark.place", height, 0)
+		if form == FORM.line then
+			-- A line lies across it: its near end is half of it back.
+			x, y = x - cos(turn) * n("length") / 2, y - sin(turn) * n("length") / 2
+		end
+		game.set(me, bf_mark.turn, turn)
+		game.set(me, bf_mark.keep, x, y)
+		game.set(me, bf_mark.place, height, 0)
 	else
-		game.set(me, "bf_mark.place", (game.get(me, "bf_mark.place")), 0)
+		game.set(me, bf_mark.place, (game.get(me, bf_mark.place)), 0)
 	end
 	local wait = Rules.ticks(first and n("wait") or n("rest"), rate)
 	local warn = max(1, Rules.ticks(n("warn"), rate))
@@ -282,18 +287,18 @@ local function arm(me, now, rate, first, world)
 	end
 	local show = now + wait
 	local strike = show + warn
-	game.set(me, "bf_mark.when", show, strike)
-	game.set(me, "bf_mark.ends", show, strike + max(1, Rules.ticks(n("strike"), rate)))
+	game.set(me, bf_mark.when, show, strike)
+	game.set(me, bf_mark.ends, show, strike + max(1, Rules.ticks(n("strike"), rate)))
 end
 
 local function set_off(me, now, rate)
-	local show = game.get(me, "bf_mark.when")
+	local show = game.get(me, bf_mark.when)
 	if show <= now then
 		return
 	end
 	local strike = now + max(1, Rules.ticks(game.setting(me, "warn"), rate))
-	game.set(me, "bf_mark.when", now, strike)
-	game.set(me, "bf_mark.ends", now, strike + max(1, Rules.ticks(game.setting(me, "strike"), rate)))
+	game.set(me, bf_mark.when, now, strike)
+	game.set(me, bf_mark.ends, now, strike + max(1, Rules.ticks(game.setting(me, "strike"), rate)))
 end
 
 ---------------------------------------------------------------------------
@@ -301,7 +306,7 @@ end
 ---------------------------------------------------------------------------
 
 function on_tick(self, dt)
-	local form = game.get(self, "bf_mark.form")
+	local form = game.get(self, bf_mark.form)
 	if form == FORM.ball then
 		fly(self, dt)
 		return
@@ -310,21 +315,24 @@ function on_tick(self, dt)
 	local world = Stage.world()
 	if form == 0 then
 		arm(self, now, rate, true, world)
+		-- What it looks like in the editor isn't what it looks like in play.
 		if world == Stage.GROUND then
 			game.set_size(self, 0.001, 0.001, 0.001)
+		else
+			game.set_size(self, 0.001, 0.001)
 		end
 		return
 	end
-	local by, how = game.get(self, "bf_mark.by"), game.get(self, "bf_mark.how")
-	local _, began = game.get(self, "bf_mark.pace")
+	local by, how = game.get(self, bf_mark.by), game.get(self, bf_mark.how)
+	local _, began = game.get(self, bf_mark.pace)
 	-- One a fighter laid has the tick its attack began; a trap has none.
 	local trap = by == 0 and began == 0
-	local show, strike = game.get(self, "bf_mark.when")
-	local ground, stage = game.get(self, "bf_mark.place")
+	local show, strike = game.get(self, bf_mark.when)
+	local ground, stage = game.get(self, bf_mark.place)
 	if now < show then
 		if trap and (now + self) % 6 == 0 and game.setting(self, "starts") == "near" then
 			local m = read(self)
-			local x, y = game.get(self, "bf_mark.keep")
+			local x, y = game.get(self, bf_mark.keep)
 			local cx, cy, reach = middle(m, x, y)
 			if show - now > 100000000 and Stage.foes(self, WHO[how % 4], cx, cy, ground, reach, world)[1] then
 				set_off(self, now, rate)
@@ -332,7 +340,7 @@ function on_tick(self, dt)
 		end
 		return
 	end
-	local lock, over = game.get(self, "bf_mark.ends")
+	local lock, over = game.get(self, bf_mark.ends)
 	if not trap and stage < 2 and now <= strike and by ~= 0 and not still_on(by, began) then
 		-- Its fighter fell, or was stopped: the attack is off.
 		gone(self)
@@ -341,7 +349,7 @@ function on_tick(self, dt)
 	local m = read(self)
 	local x, y
 	if trap then
-		x, y = game.get(self, "bf_mark.keep")
+		x, y = game.get(self, bf_mark.keep)
 	else
 		x, y = Stage.place(self, world)
 		if world == Stage.GROUND and stage > 0 and (form == FORM.line or form == FORM.shot) then
@@ -353,9 +361,9 @@ function on_tick(self, dt)
 	local follow = floor(how / 4) % 4
 	local moved = false
 	if not trap and follow ~= 0 and now <= lock then
-		local ox, oy = game.get(self, "bf_mark.keep")
+		local ox, oy = game.get(self, bf_mark.keep)
 		if follow == 1 then
-			local aims = game.get(self, "bf_mark.aims")
+			local aims = game.get(self, bf_mark.aims)
 			if aims ~= 0 and game.exists(aims) then
 				local tx, ty, height = Stage.place(aims, world)
 				x, y, moved = tx + ox, ty + oy, true
@@ -371,7 +379,7 @@ function on_tick(self, dt)
 				ground = height - Stage.body(by, world)
 			end
 			m.turn = Stage.turned(aim)
-			game.set(self, "bf_mark.turn", m.turn)
+			game.set(self, bf_mark.turn, m.turn)
 		end
 	end
 
@@ -398,9 +406,9 @@ function on_tick(self, dt)
 			end
 			local cx, cy, reach = middle(m, x, y)
 			if form == FORM.shot then
-				launch(self, m, x, y, ground, by, game.get(self, "bf_mark.aims"), how, now, rate, world)
+				launch(self, m, x, y, ground, by, game.get(self, bf_mark.aims), how, now, rate, world)
 			else
-				local damage = game.get(self, "bf_mark.hit")
+				local damage = game.get(self, bf_mark.hit)
 				if damage > 0 then
 					Stage.shake(cx, cy, ground, reach + 8, min(0.6, 0.08 + reach * 0.04), 0.25, world)
 				end
@@ -422,11 +430,11 @@ function on_tick(self, dt)
 			return
 		end
 	end
-	game.set(self, "bf_mark.place", ground, stage)
+	game.set(self, bf_mark.place, ground, stage)
 end
 
 function on_event(self, name, source)
-	if name == "boss_mark_go" and game.get(self, "bf_mark.by") == 0 and game.get(self, "bf_mark.form") ~= FORM.ball then
+	if name == "boss_mark_go" and game.get(self, bf_mark.by) == 0 and game.get(self, bf_mark.form) ~= FORM.ball then
 		set_off(self, game.tick(), game.tick_rate())
 	end
 end
@@ -543,9 +551,9 @@ function on_show(objects, dt)
 	local now, rate = game.tick(), game.tick_rate()
 	local shown = {}
 	for _, o in ipairs(objects) do
-		local form = game.get(o, "bf_mark.form")
+		local form = game.get(o, bf_mark.form)
 		if form ~= 0 then
-			local show = game.get(o, "bf_mark.when")
+			local show = game.get(o, bf_mark.when)
 			if now >= show then
 				shown[#shown + 1] = o
 			end
@@ -565,11 +573,11 @@ function on_show(objects, dt)
 			piece("sphere", x, y, 0, d, d, r, g, b)
 			piece("sphere", x, y, 0, d * 0.55, d * 0.55, 1, 0.97, 0.88)
 		else
-			if game.get(o, "bf_mark.by") == 0 and select(2, game.get(o, "bf_mark.pace")) == 0 then
-				x, y = game.get(o, "bf_mark.keep")
+			if game.get(o, bf_mark.by) == 0 and select(2, game.get(o, bf_mark.pace)) == 0 then
+				x, y = game.get(o, bf_mark.keep)
 			end
 			local kind = game.kind(o) or "box"
-			local show, strike = game.get(o, "bf_mark.when")
+			local show, strike = game.get(o, bf_mark.when)
 			if now < strike then
 				local grown = max(0, min(1, (now - show) / max(1, strike - show)))
 				strips(kind, m, x, y, rows, 1, 1, r, g, b)

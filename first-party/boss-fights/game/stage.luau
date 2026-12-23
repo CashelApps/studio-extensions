@@ -23,9 +23,8 @@ local atan2 = math.atan2
 Stage.FIGHTER = "cashel.boss_fights.fighter"
 local OTHERS = { points = "health.points", team = "team.number", facing_x = "facing.x", facing_y = "facing.y" }
 
--- The shared values of this plugin's own parts, for the others to read. A
--- game may use one part and not another, so nobody but the part itself
--- writes its fields out.
+-- The shared values of this plugin's own parts. A game may have a part it
+-- doesn't use, so even that part looks its fields up here.
 local bf = {
 	mode = "bf.mode", phase = "bf.phase", attack = "bf.attack", target = "bf.target", sheet = "bf.sheet",
 	fight = "bf.fight", side = "bf.side", when = "bf.when", turns = "bf.turns", stance = "bf.stance",

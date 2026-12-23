@@ -32,7 +32,10 @@ end
 -- Puts a part of the book, read by the rules, into the window's keys.
 function Window.fill(out, letter, record)
 	for _, field in ipairs(FIELDS[letter]) do
-		out[letter .. "_" .. field.key] = record[field.key]
+		-- An attack's id is the window's `attack`.
+		if field.key ~= "id" then
+			out[letter .. "_" .. field.key] = record[field.key]
+		end
 	end
 	if letter == "p" then
 		-- A share of health reads better as a percentage.

@@ -6,6 +6,14 @@ local Rules = Stage.Rules
 local bf = Stage.bf
 local bf_fight = Stage.bf_fight
 
+-- Its own values, looked up here for the same reason as the others'.
+local boss_bar = {}
+for _, field in ipairs({
+	"on", "state", "who", "health", "stance", "phase", "phases", "who_b", "health_b", "stance_b", "fight", "wave", "waves", "left", "since",
+}) do
+	boss_bar[field] = "boss_bar." .. field
+end
+
 local floor, max, min, sqrt = math.floor, math.max, math.min, math.sqrt
 
 -- How many times a second it looks, and how long "won" stays up.
@@ -90,10 +98,10 @@ function on_tick(self, dt)
 	local state, first, second = 0, nil, nil
 	if arena then
 		local on = game.get(arena, bf_fight.on)
-		put(self, "boss_bar.fight", game.get(arena, bf_fight.fight))
-		put(self, "boss_bar.wave", game.get(arena, bf_fight.wave))
-		put(self, "boss_bar.waves", game.get(arena, bf_fight.waves))
-		put(self, "boss_bar.left", game.get(arena, bf_fight.left))
+		put(self, boss_bar.fight, game.get(arena, bf_fight.fight))
+		put(self, boss_bar.wave, game.get(arena, bf_fight.wave))
+		put(self, boss_bar.waves, game.get(arena, bf_fight.waves))
+		put(self, boss_bar.left, game.get(arena, bf_fight.left))
 		if on == 1 then
 			state = 1
 			local all = Stage.all("bf")
@@ -109,9 +117,9 @@ function on_tick(self, dt)
 			state = 2
 		end
 	else
-		put(self, "boss_bar.fight", 0)
-		put(self, "boss_bar.wave", 0)
-		put(self, "boss_bar.waves", 0)
+		put(self, boss_bar.fight, 0)
+		put(self, boss_bar.wave, 0)
+		put(self, boss_bar.waves, 0)
 		local reach = game.setting(self, "reach")
 		local shows = game.setting(self, "shows")
 		local least = shows == "everyone" and 1 or shows == "bosses_and_elites" and 2 or 3
@@ -127,38 +135,38 @@ function on_tick(self, dt)
 		first, second = leaders(awake, least)
 		if first then
 			state = 1
-		elseif game.get(self, "boss_bar.state") == 1 and game.get(self, "boss_bar.who") ~= 0
-			and game.get(self, "boss_bar.health") < 25 and Stage.alive(self)
+		elseif game.get(self, boss_bar.state) == 1 and game.get(self, boss_bar.who) ~= 0
+			and game.get(self, boss_bar.health) < 25 and Stage.alive(self)
 		then
 			-- The one it showed fell: it says so for a moment.
 			state = 2
-		elseif game.get(self, "boss_bar.state") == 2
-			and now - game.get(self, "boss_bar.since") < WON_FOR * rate
+		elseif game.get(self, boss_bar.state) == 2
+			and now - game.get(self, boss_bar.since) < WON_FOR * rate
 		then
 			state = 2
 		end
 	end
 	if state == 1 and first then
-		put(self, "boss_bar.who", game.get(first, bf.sheet))
-		put(self, "boss_bar.health", health(first))
-		put(self, "boss_bar.stance", stance(first))
-		put(self, "boss_bar.phase", game.get(first, bf.phase))
-		put(self, "boss_bar.phases", #Stage.sheet(game.get(first, bf.sheet)).phases)
+		put(self, boss_bar.who, game.get(first, bf.sheet))
+		put(self, boss_bar.health, health(first))
+		put(self, boss_bar.stance, stance(first))
+		put(self, boss_bar.phase, game.get(first, bf.phase))
+		put(self, boss_bar.phases, #Stage.sheet(game.get(first, bf.sheet)).phases)
 	elseif state == 1 then
-		put(self, "boss_bar.who", 0)
+		put(self, boss_bar.who, 0)
 	elseif state == 2 then
-		put(self, "boss_bar.health", 0)
+		put(self, boss_bar.health, 0)
 	end
 	if second then
-		put(self, "boss_bar.who_b", game.get(second, bf.sheet))
-		put(self, "boss_bar.health_b", health(second))
-		put(self, "boss_bar.stance_b", stance(second))
+		put(self, boss_bar.who_b, game.get(second, bf.sheet))
+		put(self, boss_bar.health_b, health(second))
+		put(self, boss_bar.stance_b, stance(second))
 	else
-		put(self, "boss_bar.who_b", 0)
+		put(self, boss_bar.who_b, 0)
 	end
-	if game.get(self, "boss_bar.state") ~= state then
-		game.set(self, "boss_bar.state", state)
-		game.set(self, "boss_bar.since", now)
+	if game.get(self, boss_bar.state) ~= state then
+		game.set(self, boss_bar.state, state)
+		game.set(self, boss_bar.since, now)
 	end
-	put(self, "boss_bar.on", state ~= 0)
+	put(self, boss_bar.on, state ~= 0)
 end
