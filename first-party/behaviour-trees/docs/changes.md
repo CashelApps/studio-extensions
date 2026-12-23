@@ -1,5 +1,10 @@
 # Changes
 
+## 1.1.2
+
+- Reads a character's tree brain with the Studio's own JSON reader. A character whose object takes more than 2,000 lines in its scene file can now have its tree changed.
+- Needs a Studio with version 10 of its plugin calls.
+
 ## 1.1.1
 
 - Keep the editor and diagram on the same tree. Report empty trees and unexpected symbols safely.

@@ -1,5 +1,10 @@
 # Changes
 
+## 1.1.3
+
+- Reads the game's files with the Studio's own JSON reader. A scene with a very long line in it can now be styled.
+- Needs a Studio with version 10 of its plugin calls.
+
 ## 1.1.2
 
 - A material with a pearl colour shift or its own clear coat pictures leaves those settings off while it is toon, and gets them back when the look comes off.
