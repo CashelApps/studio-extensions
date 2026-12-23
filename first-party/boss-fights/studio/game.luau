@@ -273,10 +273,11 @@ function Game.book()
 	return kept.book
 end
 
--- The edit that writes a book, or nil when it says what it said before.
+-- The edit that writes a book, or nil when it says what it said before: a
+-- book somebody laid out by hand stays as they wrote it until a value changes.
 function Game.book_edit(raw)
-	local text = Book.text(raw)
-	if kept.book and kept.book.source == text then
+	local text, was = Book.text(raw), kept.book
+	if was and was.there and (was.source == text or Book.text(was.raw) == text) then
 		return nil
 	end
 	return { edit = "replace_module", module = Book.MODULE, source = text, language = "luau" }
@@ -396,8 +397,13 @@ function Game.new_id(word, taken)
 end
 
 -- The two objects warnings and shots are copies of, where the game hasn't
--- got them yet. They stay out of play until a fighter needs one.
+-- got them yet. They stay out of play until a fighter needs one. Asked again
+-- in the same change, it has already made them.
 function Game.templates(edits, look, looks)
+	if look.templates then
+		return
+	end
+	look.templates = true
 	if not Game.exists(Game.WARNING) then
 		local id = Game.WARNING
 		edits[#edits + 1] = Game.create(id, "Warning on the ground", { scene = look.scene })

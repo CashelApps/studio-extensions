@@ -167,7 +167,7 @@ function Encounter.warn(what)
 		over = strike + math.max(1, Rules.ticks(number(what.strike, 0.15, 0, 30), rate)),
 		by = what.by or 0, aims = 0, side = Stage.WHOM[what.hurts or "everyone"] or 2, began = now, attack = 0,
 		follow = 0, ox = 0, oy = 0,
-		damage = math.floor(number(what.damage, 1, 0, 999) + 0.5), push = number(what.push, 0, 0, 60), speed = 0,
+		damage = math.floor(number(what.damage, 1, 0, 9999) + 0.5), push = number(what.push, 0, 0, 60), speed = 0,
 		hue = Stage.hue(Stage.colour(what.colour)),
 	}, world)
 end

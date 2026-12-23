@@ -470,6 +470,9 @@ function Stage.bring(kind, x, y, ground, sheet, fight, arena, world)
 		game.set_copy(copy, bf.sheet, sheet.number or 0)
 		game.set_copy(copy, bf.fight, fight)
 		game.set_copy(copy, bf.arena, arena)
+		-- Its health is right from the start, so a hit on its very first tick
+		-- counts.
+		pcall(game.set_copy, copy, OTHERS.points, sheet.health)
 	end
 	return copy
 end

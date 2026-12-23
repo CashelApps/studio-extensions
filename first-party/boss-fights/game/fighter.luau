@@ -55,7 +55,8 @@ end
 -- by its settings.
 local function born(me, world, now)
 	local sheet = Stage.sheet(game.get(me, bf.sheet))
-	if not sheet.number then
+	local brought = sheet.number ~= nil
+	if not brought then
 		sheet = Stage.sheet(game.setting(me, "sheet"))
 	end
 	local fight = Stage.fight(game.get(me, bf.fight))
@@ -82,8 +83,8 @@ local function born(me, world, now)
 		aim = atan2(-(1 - 2 * (qx * qx + qy * qy)), -(2 * (qx * qz + qw * qy)))
 	end
 	game.set(me, bf.aim, aim)
-	-- The book says how much health it has.
-	if Stage.has(me, "health") then
+	-- The book says how much health it has; one brought in was given it.
+	if not brought and Stage.has(me, "health") then
 		game.set(me, POINTS, sheet.health)
 	end
 	s.health = sheet.health
@@ -120,7 +121,8 @@ local function shut_out(me)
 end
 
 -- Who it fights now: the one it already has while that still holds, else
--- the nearest it can see. An arena that has begun shows it everybody inside.
+-- the nearest it can see. An arena that has begun shows it everybody inside,
+-- and a hit from beyond its sight tells it where that came from.
 local function find(me, s, sheet, fight, x, y, height, now, rate, world)
 	local arena = game.get(me, bf.arena)
 	local fighting = false
@@ -136,10 +138,14 @@ local function find(me, s, sheet, fight, x, y, height, now, rate, world)
 	end
 	local who = game.setting(me, "fights")
 	local reach = fighting and fight.leash + sheet.sight or sheet.sight * (s.mode == IDLE and 1 or 1.6)
+	local struck = s.struck and now - s.struck <= REMEMBERS * rate
 	local target = game.get(me, bf.target)
+	if target == 0 and struck and s.by ~= 0 and game.exists(s.by) and Stage.foe(me, who, s.by) then
+		target = s.by
+	end
 	if target ~= 0 and Stage.alive(target) then
 		local tx, ty = Stage.place(target, world)
-		if sqrt((tx - x) ^ 2 + (ty - y) ^ 2) <= reach then
+		if struck or sqrt((tx - x) ^ 2 + (ty - y) ^ 2) <= reach then
 			if fighting or Stage.sees(me, target, world) then
 				s.seen = now
 			end
@@ -148,8 +154,11 @@ local function find(me, s, sheet, fight, x, y, height, now, rate, world)
 			end
 		end
 	end
+	if struck then
+		reach = max(reach, sheet.sight * 3)
+	end
 	for i, o in ipairs(Stage.foes(me, who, x, y, height, reach, world)) do
-		if fighting or Stage.sees(me, o, world) then
+		if fighting or struck or Stage.sees(me, o, world) then
 			s.seen = now
 			return o, true
 		elseif i >= 4 then
@@ -212,8 +221,12 @@ local function warn(me, s, sheet, attack, number, x, y, height, target, now, rat
 		if mark.follows then
 			follow, ox, oy = 1, mark.ox, mark.oy
 		elseif attack.at == "ahead" or (reaches and attack.at ~= "self" and not far_line) then
-			-- It keeps in front of its fighter as that turns.
-			follow, ox, oy = 2, sqrt((mark.x - x) ^ 2 + (mark.y - y) ^ 2), Stage.turned(mark.turn - aim)
+			-- It keeps in front of its fighter as that turns to its target, which
+			-- the rules laid it towards.
+			local straight = (abs(tx - x) + abs(ty - y) > 1e-6) and atan2(ty - y, tx - x) or aim
+			follow, ox, oy = 2, sqrt((mark.x - x) ^ 2 + (mark.y - y) ^ 2), Stage.turned(mark.turn - straight)
+			mark.turn = Stage.turned(aim + oy)
+			mark.x, mark.y = x + cos(mark.turn) * ox, y + sin(mark.turn) * ox
 		end
 		Stage.mark(kind, {
 			form = Stage.FORM[attack.shape],
@@ -422,8 +435,9 @@ local function think(me, now, rate, world)
 			if Rules.hurt(sheet, s, now, rate, s.health - points) then
 				broken(me, s, sheet, world)
 			end
+			-- A hit from out of sight wakes it.
+			s.struck, s.by = now, s.by or 0
 			if s.mode == IDLE then
-				-- A hit from out of sight wakes it.
 				s.seen = now
 			end
 		end
@@ -436,6 +450,11 @@ local function think(me, now, rate, world)
 		tx, ty = Stage.place(target, world)
 		gap = world == Stage.SIDE and abs(tx - x) or sqrt((tx - x) ^ 2 + (ty - y) ^ 2)
 	end
+	local off = 0
+	if gap > 0.1 then
+		local way = world == Stage.SIDE and (tx < x and pi or 0) or atan2(ty - y, tx - x)
+		off = abs(Stage.turned(way - game.get(me, bf.aim)))
+	end
 	local others = target ~= 0 and group(me, target) or {}
 	local me_too = { id = me, side = Rules.side(sheet.role), mode = s.mode, asked = s.asked, began = s.began }
 	local busy, before, began = Rules.queue(me_too, others)
@@ -443,7 +462,7 @@ local function think(me, now, rate, world)
 	local out = Rules.think(sheet, fight, s, now, rate, {
 		seen = seen, gap = gap, share = share,
 		away = sqrt((x - s.home[1]) ^ 2 + (world == Stage.SIDE and 0 or (y - s.home[2]) ^ 2)),
-		busy = busy, before = before, began = began, roll = game.random(),
+		busy = busy, before = before, began = began, off = off, roll = game.random(),
 	})
 	for i = 1, #sheet.attacks do
 		s.ready[i] = s.ready[i] or 0
@@ -569,6 +588,13 @@ function on_event(self, name, source)
 		if game.get(self, bf.born) then
 			local sheet = Stage.sheet(game.get(self, bf.sheet))
 			game.emit_with("encounter_down", { who = self, fighter = sheet.id, role = sheet.role })
+		end
+	elseif name == "damaged" then
+		-- It remembers who struck it last, in case it can't see them.
+		local s = game.kept(key(self))
+		if s and source and source ~= self and s.by ~= source and game.get(self, bf.born) then
+			s.by = source
+			game.keep(key(self), s)
 		end
 	elseif name == "boss_fighter_break" or name == "boss_fighter_wake" then
 		-- Another script asks: a parry that opens it up, or an alarm.

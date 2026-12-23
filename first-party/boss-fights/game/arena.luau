@@ -239,6 +239,10 @@ local function tell(me, what, data)
 	game.emit_with("encounter_" .. what, data, me)
 end
 
+local function over(me, fight, won, seconds)
+	tell(me, "end", { won = won, seconds = seconds, fight = fight.number and Stage.book.fight_ids[fight.number] or "" })
+end
+
 -- Sets it up: whose fight it is, where its gates stand, and which fighters
 -- placed in the scene belong to it.
 local function set_up(me, now, rate, world)
@@ -330,7 +334,7 @@ local function win(me, fight, now, rate, world)
 	if game.setting(me, "slow_finish") then
 		pcall(game.set_time_scale, 0.3, 0.9)
 	end
-	tell(me, "end", { won = true, seconds = seconds, fight = fight.number and Stage.book.fight_ids[fight.number] or "" })
+	over(me, fight, true, seconds)
 end
 
 function on_tick(self, dt)
@@ -387,7 +391,7 @@ function on_tick(self, dt)
 	end
 
 	if ask == 2 then
-		tell(self, "end", { won = false, seconds = (now - game.get(self, bf_fight.since)) / rate })
+		over(self, fight, false, (now - game.get(self, bf_fight.since)) / rate)
 		reset(self, now, rate, world)
 		return
 	end
@@ -397,7 +401,7 @@ function on_tick(self, dt)
 	elseif game.get(self, bf_fight.empty) == 0 then
 		game.set(self, bf_fight.empty, now)
 	elseif now - game.get(self, bf_fight.empty) > EMPTY * rate then
-		tell(self, "end", { won = false, seconds = (now - game.get(self, bf_fight.since)) / rate })
+		over(self, fight, false, (now - game.get(self, bf_fight.since)) / rate)
 		reset(self, now, rate, world)
 		return
 	end

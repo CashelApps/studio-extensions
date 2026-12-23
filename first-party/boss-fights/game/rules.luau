@@ -792,12 +792,33 @@ function Rules.strike_ticks(attack, rate)
 	return ticks(attack.strike, rate) + (attack.count - 1) * ticks(attack.every, rate)
 end
 
+-- Whether an attack goes the way its fighter faces, so it has to be turned
+-- to its target to hit it.
+function Rules.faces(attack)
+	if attack.at == "ahead" then
+		return true
+	end
+	return attack.at ~= "self" and (attack.shape == "cone" or attack.shape == "shot")
+end
+
+-- How long a fighter with its turn waits to face its target, seconds. Past
+-- it, it strikes anyway, so running round a slow one works but never stops
+-- it for good.
+local TURNS = 0.8
+
+-- Whether it would face its target by the time the attack locks. `off` is
+-- how far it still has to turn, radians.
+function Rules.turned_in_time(fighter, attack, off)
+	return off <= fighter.turn * pi / 180 * (attack.warn - attack.lock) + 0.35
+end
+
 -- One thought. `s` is the fighter's own record, which it changes, and `see`
 -- what it can tell of the world now:
 --   seen   it has a target it knows the place of
 --   gap    how far that target is
 --   share  its own health left, 1 to 0
 --   away   how far it stands from its home
+--   off    how far it has to turn to face that target, radians, if it tells
 --   busy, before, began   from `Rules.queue`
 --   roll   a random number from 0 up to 1
 -- It answers what to do until the next thought: `go` (still, target, round
@@ -897,7 +918,13 @@ function Rules.think(fighter, fight, s, now, rate, see)
 	end
 	local rested = side == 0 or see.began < 0 or now - see.began >= ticks(fight.rest, rate)
 	local pick = rested and Rules.choose(fighter, s.phase, see.gap, s.ready, now, s.last, see.roll)
-	if pick then
+	if pick and see.off and Rules.faces(fighter.attacks[pick]) and now - s.turn <= ticks(TURNS, rate)
+		and not Rules.turned_in_time(fighter, fighter.attacks[pick], see.off)
+	then
+		-- It turns to them first, where it stands.
+		out.gap = see.gap
+		return out
+	elseif pick then
 		begin(fighter, s, now, rate, pick)
 		out.event, out.attack = "warn", pick
 		return out
