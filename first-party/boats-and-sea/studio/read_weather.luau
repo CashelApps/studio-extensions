@@ -17,7 +17,13 @@ function run(input)
 			else `The game plays: {settings.plan or "its first plan"}.`,
 	}
 	local words, wrong = args.plan, nil
-	if not words then
+	if not words and not args.weather_steps and id then
+		-- Asked with no plan at all: the one the game plays.
+		words = settings.plan
+		args = {
+			weather_from = settings.from, weather_waves = settings.waves, weather_ease = settings.ease, weather_gusty = settings.gusty,
+		}
+	elseif not words then
 		words, wrong = Forecast.words(args.weather_steps, args.weather_again)
 	end
 	local plan = nil

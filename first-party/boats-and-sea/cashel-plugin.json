@@ -4,7 +4,7 @@
   "version": "1.0.0",
   "maker": "Cashel",
   "licence": "Proprietary",
-  "description": "Boats that sail, motor, flood and sink on any water in a 3D game, and a Dockyard to design them in.",
+  "description": "Design boats and sail them on any water in a 3D game. Sixteen kinds, from a raft to a brig, each float, heel, flood and sink by their own size and weight. Add storms, races with rivals and on-screen gauges, all from one Dockyard screen or by asking the assistant.",
   "category": "plugin",
   "needs": {
     "studio_tools": 5,
@@ -14,8 +14,8 @@
   "docs": "docs",
   "skill": "skills/boats-and-sea",
   "reaches": {
-    "reads_game": "Finds the game's water, boats and players.",
-    "changes_game": "Builds and tunes boats."
+    "reads_game": "Finds the game's water, land, boats, players and controls, to put boats where they float and say what to fix.",
+    "changes_game": "Builds and refits boats, and adds the water, weather, races, gauges and controls you ask for."
   },
   "game_parts": [
     {

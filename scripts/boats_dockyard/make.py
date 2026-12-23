@@ -464,13 +464,17 @@ def flat(root):
     return banner("warning", "This is a 2D game", "Boats float, sail and sink in 3D games. You can still design one here.", when=on(f"{root}.flat"))
 
 
+def an(noun):
+    return ("an " if noun[0] in "aeiou" else "a ") + noun
+
+
 def boats_page():
     cards = []
     for kind in FACTS["kinds"]:
         cards.append(
             part(
                 "ClickableCard",
-                {"label": f"Start from a {kind['label'].lower()}", "padding": 3},
+                {"label": f"Start from {an(kind['label'].lower())}", "padding": 3},
                 [
                     column(
                         draw(outline(kind), 118, f"{kind['label']} from the side"),
@@ -1066,6 +1070,42 @@ LOOKS = [
 ]
 
 
+# How each look is drawn on its card, in the page's own colours: the panel,
+# its edge and how thick that is, its corners, and its bright parts.
+LOOK_DRAWN = {
+    "brass": {"fill": "yellow-soft", "edge": "yellow", "line": 2, "corner": 9, "bright": "yellow"},
+    "glass": {"fill": "blue-soft", "edge": "border", "line": 1, "corner": 14, "bright": "blue"},
+    "chart": {"fill": "surface", "edge": "muted", "line": 2, "corner": 3, "bright": "red"},
+    "pixel": {"fill": "purple-soft", "edge": "purple", "line": 4, "corner": 0, "bright": "purple"},
+    "cartoon": {"fill": "green-soft", "edge": "text", "line": 4, "corner": 18, "bright": "green"},
+}
+
+
+def gauges_drawn(name):
+    look = LOOK_DRAWN[name]
+    edge = {"stroke": look["edge"], "width": look["line"]}
+    blocky = name == "pixel"
+    dial = {"step": "rect", "x": 14, "y": 12, "w": 72, "h": 72, "r": 0} if blocky else {"step": "circle", "x": 50, "y": 48, "r": 37}
+    ticks = [{"step": "line", "x1": 50, "y1": 15, "x2": 50, "y2": 21}, {"step": "line", "x1": 50, "y1": 75, "x2": 50, "y2": 81}, {"step": "line", "x1": 17, "y1": 48, "x2": 23, "y2": 48}, {"step": "line", "x1": 77, "y1": 48, "x2": 83, "y2": 48}]
+    hull = [[50, 30], [58, 38], [58, 66], [42, 66], [42, 38]] if blocky else [[50, 27], [56, 37], [58, 50], [55, 66], [45, 66], [42, 50], [44, 37]]
+    return {
+        "w": 240,
+        "h": 96,
+        "steps": [
+            {"step": "rect", "x": 3, "y": 3, "w": 234, "h": 90, "r": look["corner"], "fill": look["fill"], **edge},
+            {**dial, "fill": "surface", **edge},
+            *[{**tick, "stroke": "muted", "width": 2} for tick in ticks],
+            {"step": "polyline", "points": hull, "closed": True, "stroke": "text", "width": 2},
+            {"step": "line", "x1": 50, "y1": 42, "x2": 60, "y2": 64, "stroke": look["bright"], "width": 4},
+            {"step": "polyline", "points": [[66, 30], [81, 21], [73, 37]], "closed": True, "fill": look["bright"]},
+            {"step": "text", "x": 104, "y": 40, "text": "6.4 knots", "size": "heading"},
+            {"step": "text", "x": 104, "y": 59, "text": "Wind 14 kn", "size": "label", "fill": "muted"},
+            {"step": "rect", "x": 104, "y": 69, "w": 116, "h": 8, "r": 0 if blocky else 4, "fill": "surface", "stroke": "border", "width": 1},
+            {"step": "rect", "x": 104, "y": 69, "w": 74, "h": 8, "r": 0 if blocky else 4, "fill": look["bright"]},
+        ],
+    }
+
+
 def gauges_page():
     takes("gauges_look", {"type": "string", "enum": [name for name, _, _ in LOOKS]}, "The look to start from. The variables at the top of its block restyle it after.")
     cards = [
@@ -1074,7 +1114,7 @@ def gauges_page():
             {"label": f"Add the {label.lower()} gauges", "padding": 3},
             [
                 column(
-                    *([draw({"w": 480, "h": 270, "steps": [{"step": "image", "x": 0, "y": 0, "w": 480, "h": 270, "picture": f"pictures/gauges-{name}.jpg"}]}, 170, f"The {label.lower()} gauges in a game")] if (PLUGIN / f"pictures/gauges-{name}.jpg").exists() else []),
+                    draw(gauges_drawn(name), 96, f"The {label.lower()} gauges: a dial with the wind, and the speed beside it"),
                     heading(label, level=4),
                     words(about, kind="supporting"),
                     gap=1,

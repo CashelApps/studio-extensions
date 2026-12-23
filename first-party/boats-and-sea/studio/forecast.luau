@@ -26,7 +26,7 @@ Forecast.READY = {
 	{ id = "calm", name = "Calm bay", about = "Glassy water and a light air, for a gentle game.", waves = 0.4, plan = "light 240 from west, light air 120, repeat" },
 	{ id = "trade", name = "Trade winds", about = "A steady warm breeze from the east that never drops.", waves = 0.6, plan = "fresh 300 from east dry, breeze 180 dry, repeat" },
 	{ id = "changeable", name = "Changeable", about = "Sun, showers and squalls that swing the wind about.", waves = 0.6, plan = "breeze 150 from west, strong 60 from north-west with rain, fresh 120 from west, near gale 45 from north-west with rain, repeat" },
-	{ id = "squall", name = "Squall line", about = "A fair day broken by a wall of wind and rain.", waves = 0.6, plan = "gentle 120 from south, gale 75 from north-west with lightning with rain, breeze 180 from west, repeat" },
+	{ id = "squall", name = "Squall line", about = "A fair day broken by a wall of wind and rain.", waves = 0.6, plan = "gentle 120 from south, gale 75 from north-west with lightning and rain, breeze 180 from west, repeat" },
 	{ id = "building", name = "Building storm", about = "Every few minutes worse, until it breaks over you.", waves = 0.7, plan = "breeze 90 from south-west, strong 90, gale 120 from west, storm 240 from north-west with lightning, gale 90, breeze 120" },
 	{ id = "fog", name = "Fog bank", about = "Hardly a wind and hardly a view.", waves = 0.4, plan = "light 180 from south-east with fog, gentle 120, repeat" },
 	{ id = "hurricane", name = "Hurricane", about = "The worst sea there is, with the eye in the middle.", waves = 0.8, plan = "gale 60 from south-east with rain, hurricane 180 from east with lightning, light air 60 dry, hurricane 180 from west with lightning, gale 90" },
@@ -57,6 +57,19 @@ local function step(row)
 	}
 end
 
+-- A plan in words short enough for the game to keep: in words where they
+-- fit, else with its forces and directions as numbers.
+function Forecast.write(plan)
+	local words = Sea.write_plan(plan)
+	if #words > Forecast.MOST then
+		words = Sea.write_plan(plan, true)
+	end
+	if #words > Forecast.MOST then
+		return nil, "That plan is too long for the game to keep: take a weather or two out."
+	end
+	return words, nil
+end
+
 -- The rows of the page as a plan's words; nil and why when there are none
 -- or too many.
 function Forecast.words(rows, again)
@@ -72,11 +85,7 @@ function Forecast.words(rows, again)
 		seconds += one.seconds
 		table.insert(steps, one)
 	end
-	local words = Sea.write_plan({ steps = steps, again = again ~= false, seconds = seconds })
-	if #words > Forecast.MOST then
-		return nil, "That plan is too long for the game to keep: take a weather or two out."
-	end
-	return words, nil
+	return Forecast.write({ steps = steps, again = again ~= false, seconds = seconds })
 end
 
 local function way(from)

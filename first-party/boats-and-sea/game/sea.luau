@@ -193,7 +193,7 @@ end
 --
 -- Each has a force (a word or 0 to 12), how many seconds it lasts, and may
 -- say where the wind comes `from` and add `with lightning`, `with rain`,
--- `dry` or `with fog`. A direction not given stays as it was. `repeat` at
+-- `with fog` (joined by `and`) or `dry`. A direction not given stays as it was. `repeat` at
 -- the end goes round again; without it the last weather stays.
 
 export type Weather = { force: number, seconds: number, from: number?, lightning: boolean, rain: number?, fog: boolean }
@@ -281,22 +281,39 @@ function Sea.read_plan(text: string): (Plan?, string?)
 	return { steps = steps, again = again, seconds = seconds }, nil
 end
 
+-- The word a plan is written with for each whole force, one that reads back
+-- as the same force.
+local PLAIN = {
+	[0] = "calm", "light air", "light", "gentle", "breeze", "fresh", "strong", "near gale", "gale", "severe", "storm", "violent", "hurricane",
+}
+
 -- A plan written back in its own words, the same however it was typed.
-function Sea.write_plan(plan: Plan): string
+-- `numbers` writes forces and directions as numbers, which is shorter.
+function Sea.write_plan(plan: Plan, numbers: boolean?): string
 	local parts = {}
 	for _, step in plan.steps do
-		local text = `{string.format("%g", step.force)} {string.format("%g", step.seconds)}`
+		local force = if numbers then nil else PLAIN[step.force]
+		local text = `{force or string.format("%g", step.force)} {string.format("%g", step.seconds)}`
 		if step.from then
-			text ..= ` from {string.format("%g", step.from)}`
+			local point = step.from / 22.5
+			local named = not numbers and point % 1 == 0
+			text ..= ` from {if named then COMPASS[point % 16 + 1] else string.format("%g", step.from)}`
 		end
+		local brings = {}
 		if step.lightning then
-			text ..= " with lightning"
+			table.insert(brings, "lightning")
 		end
-		if step.rain then
-			text ..= if step.rain > 0 then " with rain" else " dry"
+		if step.rain and step.rain > 0 then
+			table.insert(brings, "rain")
 		end
 		if step.fog then
-			text ..= " with fog"
+			table.insert(brings, "fog")
+		end
+		if #brings > 0 then
+			text ..= " with " .. table.concat(brings, " and ")
+		end
+		if step.rain and step.rain <= 0 then
+			text ..= " dry"
 		end
 		table.insert(parts, text)
 	end

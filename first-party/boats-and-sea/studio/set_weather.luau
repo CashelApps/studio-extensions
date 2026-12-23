@@ -28,9 +28,9 @@ function run(input)
 	if not plan then
 		error(wrong, 0)
 	end
-	words = Sea.write_plan(plan)
-	if #words > Forecast.MOST then
-		error("That plan is too long for the game to keep: take a weather or two out.", 0)
+	words, wrong = Forecast.write(plan)
+	if not words then
+		error(wrong, 0)
 	end
 	harbour.parts(args.trial)
 	local waters = kit.waters()

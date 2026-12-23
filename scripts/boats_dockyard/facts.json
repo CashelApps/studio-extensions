@@ -1541,7 +1541,7 @@
    "about": "A fair day broken by a wall of wind and rain.",
    "id": "squall",
    "name": "Squall line",
-   "plan": "gentle 120 from south, gale 75 from north-west with lightning with rain, breeze 180 from west, repeat",
+   "plan": "gentle 120 from south, gale 75 from north-west with lightning and rain, breeze 180 from west, repeat",
    "waves": 0.6
   },
   {

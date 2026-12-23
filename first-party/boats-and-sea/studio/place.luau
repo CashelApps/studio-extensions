@@ -148,7 +148,7 @@ function place.from(x, z, from_x, from_z, whom)
 	local dx, dz = x - from_x, z - from_z
 	local far = math.sqrt(dx * dx + dz * dz)
 	if far < 1 then
-		return `right where {whom} is`
+		return if whom == "the middle of the game" then `right in {whom}` else `right where {whom} is`
 	end
 	local side = SIDES[math.floor(math.deg(math.atan2(dx, -dz)) % 360 / 45 + 0.5) % 8 + 1]
 	return `{math.floor(far + 0.5)} m {side} of {whom}`
