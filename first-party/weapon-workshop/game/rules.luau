@@ -1,0 +1,1353 @@
+-- The weapon workshop's rules: what a kit may hold, which parts go on
+-- which weapon, what a build shoots like, and the codes players share.
+--
+-- This file knows no engine. It takes plain tables and gives plain tables
+-- back, uses only + - * /, floor, min, max and sqrt, and calls nothing of
+-- any game or editor, so the same rules can be written again for another
+-- engine and held to `format/vectors.json`. Everything that touches a game
+-- is in the parts beside it. `format/FORMAT.md` says what a kit holds.
+
+local Rules = {
+	--- The kit format this file reads.
+	FORMAT = 1,
+	--- The most slots one weapon has, counting those its parts add.
+	MOST_SLOTS = 8,
+	--- The largest number a weapon, part or finish may have.
+	MOST_NUMBER = 1023,
+	--- The most of each list a kit holds.
+	MOST = { weapons = 64, slots = 32, parts = 512, finishes = 64, builds = 128 },
+}
+
+local floor, min, max, sqrt = math.floor, math.min, math.max, math.sqrt
+
+--------------------------------------------------------------------------------
+-- What a weapon is made of: its stats
+--------------------------------------------------------------------------------
+
+-- `better` is 1 when more is better, -1 when less is, 0 when it is taste.
+-- `group` sorts them for a person to read. `short` is the name on a chip.
+local STATS = {
+	{ id = "damage", name = "Damage", unit = "", min = 0, max = 9999, step = 1, default = 20, better = 1, group = "Power",
+		about = "Health each shot or pellet takes." },
+	{ id = "pellets", name = "Pellets", unit = "", min = 1, max = 32, step = 1, default = 1, better = 1, group = "Power",
+		about = "How many pellets one shot fires." },
+	{ id = "blast", name = "Blast", unit = "m", min = 0, max = 50, step = 0.1, default = 0, better = 1, group = "Power",
+		about = "How far round where it lands is hurt; 0 is no blast." },
+	{ id = "pierce", name = "Pierce", unit = "", min = 0, max = 8, step = 1, default = 0, better = 1, group = "Power",
+		about = "How many bodies a shot goes through." },
+	{ id = "knockback", name = "Knockback", unit = "m/s", min = 0, max = 100, step = 0.1, default = 0, better = 1, group = "Power",
+		about = "How hard a hit pushes." },
+
+	{ id = "fire_rate", name = "Fire rate", unit = "/min", min = 1, max = 3000, step = 1, default = 600, better = 1, group = "Firing",
+		about = "Shots a minute with the trigger held." },
+	{ id = "fires", name = "Fires", kind = "choice", options = { "trigger", "burst", "charge" }, default = "trigger", better = 0,
+		group = "Firing", about = "What one pull does: a shot, a burst, or a charge let go." },
+	{ id = "automatic", name = "Automatic", kind = "bool", default = true, better = 0, group = "Firing",
+		about = "Keeps firing while the trigger is held." },
+	{ id = "burst_shots", name = "Burst", unit = "shots", min = 2, max = 32, step = 1, default = 3, better = 1, group = "Firing",
+		about = "Shots in one burst." },
+	{ id = "charge_time", name = "Charge time", unit = "s", min = 0.05, max = 60, step = 0.05, default = 1, better = -1, group = "Firing",
+		about = "How long a full charge takes." },
+
+	{ id = "range", name = "Range", unit = "m", min = 1, max = 5000, step = 1, default = 150, better = 1, group = "Reach",
+		about = "How far a shot goes at all." },
+	{ id = "full_damage_to", name = "Full damage to", unit = "m", min = 0, max = 5000, step = 1, default = 40, better = 1, group = "Reach",
+		about = "How far a shot keeps all of its damage." },
+	{ id = "fades_by", name = "Fades by", unit = "m", min = 0, max = 5000, step = 1, default = 120, better = 1, group = "Reach",
+		about = "Where its damage has fallen to its least." },
+	{ id = "least_damage", name = "Far damage", unit = "%", min = 0, max = 100, step = 1, default = 60, better = 1, group = "Reach",
+		about = "The share of its damage it keeps far away." },
+	{ id = "shot_speed", name = "Shot speed", unit = "m/s", min = 1, max = 1000, step = 1, default = 60, better = 1, group = "Reach",
+		about = "How fast a flying shot travels: a dart, a rocket, a bolt." },
+
+	{ id = "spread_hip", name = "Hip spread", unit = "°", min = 0, max = 45, step = 0.05, default = 2.5, better = -1, group = "Accuracy",
+		about = "How far shots stray from the hip." },
+	{ id = "spread_aim", name = "Aimed spread", unit = "°", min = 0, max = 45, step = 0.05, default = 0.4, better = -1, group = "Accuracy",
+		about = "How far shots stray when aiming." },
+	{ id = "spread_move", name = "Moving spread", unit = "°", min = 0, max = 10, step = 0.05, default = 0.3, better = -1, group = "Accuracy",
+		about = "Spread added for each metre a second of walking." },
+	{ id = "spread_grow", name = "Spread growth", unit = "°", min = 0, max = 45, step = 0.05, default = 0.15, better = -1, group = "Accuracy",
+		about = "Spread each shot of a spray adds." },
+	{ id = "spread_most", name = "Most growth", unit = "°", min = 0, max = 45, step = 0.1, default = 3, better = -1, group = "Accuracy",
+		about = "The most a spray adds." },
+	{ id = "spread_settle", name = "Spread settling", unit = "°/s", min = 0, max = 720, step = 0.5, default = 10, better = 1, group = "Accuracy",
+		about = "How fast that settles again." },
+
+	{ id = "kick_up", name = "Kick", unit = "°", min = 0, max = 30, step = 0.05, default = 0.6, better = -1, group = "Recoil",
+		about = "How far each shot throws the aim up." },
+	{ id = "kick_side", name = "Side kick", unit = "°", min = 0, max = 30, step = 0.05, default = 0.2, better = -1, group = "Recoil",
+		about = "How far each shot throws the aim sideways." },
+	{ id = "kick_run", name = "Side run", unit = "shots", min = 1, max = 32, step = 1, default = 4, better = 0, group = "Recoil",
+		about = "Shots that kick one way before it swings to the other." },
+	{ id = "kick_settle", name = "Kick settling", unit = "°/s", min = 0, max = 720, step = 0.5, default = 5, better = 1, group = "Recoil",
+		about = "How fast the aim comes back down." },
+
+	{ id = "aim_time", name = "Aim time", unit = "s", min = 0, max = 5, step = 0.01, default = 0.25, better = -1, group = "Handling",
+		about = "How long bringing the sights up takes." },
+	{ id = "zoom", name = "Zoom", unit = "x", min = 1, max = 20, step = 0.05, default = 1.25, better = 0, group = "Handling",
+		about = "How much closer aiming brings the view." },
+	{ id = "sway", name = "Sway", unit = "°", min = 0, max = 10, step = 0.05, default = 0.3, better = -1, group = "Handling",
+		about = "How far the aim drifts while aiming." },
+	{ id = "move_speed", name = "Walking speed", unit = "%", min = 10, max = 200, step = 1, default = 100, better = 1, group = "Handling",
+		about = "Walking speed with it in hand, as a share of the usual." },
+	{ id = "aim_move_speed", name = "Aimed walking", unit = "%", min = 10, max = 200, step = 1, default = 60, better = 1, group = "Handling",
+		about = "Walking speed while aiming." },
+
+	{ id = "magazine", name = "Magazine", unit = "", min = 0, max = 9999, step = 1, default = 30, better = 1, group = "Ammunition",
+		about = "Rounds it holds; 0 needs none." },
+	{ id = "spare", name = "Spare rounds", unit = "", min = 0, max = 99999, step = 1, default = 120, better = 1, group = "Ammunition",
+		about = "Rounds carried to reload from." },
+	{ id = "reload_time", name = "Reload", unit = "s", min = 0, max = 60, step = 0.05, default = 1.8, better = -1, group = "Ammunition",
+		about = "How long a reload takes." },
+
+	{ id = "loudness", name = "Loudness", unit = "m", min = 0, max = 2000, step = 1, default = 200, better = -1, group = "Stealth",
+		about = "How far a shot is heard." },
+}
+
+local STAT = {}
+for _, stat in STATS do
+	stat.kind = stat.kind or "number"
+	STAT[stat.id] = stat
+end
+Rules.STATS = STATS
+Rules.STAT = STAT
+
+-- The bars a player reads at a glance, 0 to 100. Each is a mix of stats or
+-- of the numbers `Rules.figures` works out. `worst` and `best` are the ends
+-- of the bar, and `root` bends it so small numbers can be told apart too. A
+-- kit may give its own list in `ratings`.
+local RATINGS = {
+	{ id = "damage", name = "Damage", of = { { of = "hit_share", worst = 0, best = 1, root = true } } },
+	{ id = "fire_rate", name = "Fire rate", of = { { of = "fire_rate", worst = 0, best = 1200, root = true } } },
+	{ id = "range", name = "Range", of = { { of = "reach", worst = 0, best = 400, root = true } } },
+	{ id = "accuracy", name = "Accuracy", of = {
+		{ of = "spread_aim", worst = 5, best = 0, weight = 3 },
+		{ of = "spread_hip", worst = 9, best = 0, weight = 2 },
+		{ of = "spread_move", worst = 2, best = 0, weight = 1 },
+	} },
+	{ id = "control", name = "Control", of = {
+		{ of = "climb", worst = 8, best = 0, weight = 3 },
+		{ of = "kick_side", worst = 2, best = 0, weight = 1 },
+		{ of = "sway", worst = 2, best = 0, weight = 1 },
+	} },
+	{ id = "handling", name = "Handling", of = {
+		{ of = "aim_time", worst = 0.8, best = 0.05, weight = 3 },
+		{ of = "reload_time", worst = 5, best = 0.3, weight = 2 },
+	} },
+	{ id = "mobility", name = "Mobility", of = {
+		{ of = "move_speed", worst = 60, best = 110, weight = 2 },
+		{ of = "aim_move_speed", worst = 20, best = 100, weight = 1 },
+	} },
+	{ id = "capacity", name = "Capacity", of = { { of = "capacity", worst = 0, best = 100, root = true } } },
+	{ id = "stealth", name = "Stealth", of = { { of = "loudness", worst = 400, best = 0 } } },
+}
+Rules.RATINGS = RATINGS
+
+--------------------------------------------------------------------------------
+-- Small helpers
+--------------------------------------------------------------------------------
+
+local function has(list, value)
+	if type(list) == "table" then
+		for _, entry in list do
+			if entry == value then
+				return true
+			end
+		end
+	end
+	return false
+end
+
+local function clamp(value, low, high)
+	return max(low, min(high, value))
+end
+
+-- Rounded to the nearest step, so 0.1 + 0.2 reads as 0.3 everywhere.
+local function stepped(value, step)
+	local whole = floor(value / step + 0.5)
+	-- Steps under one are kept as a whole number divided, which is exact
+	-- where multiplying by 0.05 is not.
+	if step < 1 then
+		return whole / floor(1 / step + 0.5)
+	end
+	return whole * step
+end
+
+-- A number as people write it: no trailing zeros, at most two decimals.
+local function plain(value)
+	local sign = if value < 0 then "-" else ""
+	local hundredths = floor(math.abs(value) * 100 + 0.5)
+	local whole = floor(hundredths / 100)
+	local rest = hundredths - whole * 100
+	if hundredths == 0 then
+		sign = ""
+	end
+	local text = string.format("%d", whole)
+	if rest > 0 then
+		text ..= string.gsub(string.format(".%02d", rest), "0$", "")
+	end
+	return sign .. text
+end
+Rules.plain = plain
+
+--- `value` of the stat `id` in words, such as `0.25 s` or `4x`.
+function Rules.say(id, value)
+	local stat = STAT[id]
+	if type(value) == "boolean" then
+		return if value then "yes" else "no"
+	elseif type(value) ~= "number" then
+		return tostring(value)
+	end
+	local unit = stat and stat.unit or ""
+	if unit == "" then
+		return plain(value)
+	elseif unit == "x" or unit == "°" or unit == "%" or unit == "°/s" then
+		return plain(value) .. unit
+	end
+	return plain(value) .. " " .. unit
+end
+
+-- How many single letters apart two words are, for "did you mean".
+local function apart(a, b)
+	local row = {}
+	for j = 0, #b do
+		row[j] = j
+	end
+	for i = 1, #a do
+		local before = row[0]
+		row[0] = i
+		for j = 1, #b do
+			local was = row[j]
+			local cost = if string.byte(a, i) == string.byte(b, j) then 0 else 1
+			row[j] = min(row[j] + 1, row[j - 1] + 1, before + cost)
+			before = was
+		end
+	end
+	return row[#b]
+end
+
+--- The name in `names` nearest to `word`, or nil when none is near.
+function Rules.nearest(word, names)
+	local best, least = nil, 4
+	for _, name in names do
+		local d = apart(string.lower(tostring(word)), string.lower(name))
+		if string.find(name, tostring(word), 1, true) then
+			d = min(d, 2)
+		end
+		if d < least then
+			best, least = name, d
+		end
+	end
+	return best
+end
+
+local function stat_ids()
+	local out = {}
+	for _, stat in STATS do
+		table.insert(out, stat.id)
+	end
+	return out
+end
+
+--------------------------------------------------------------------------------
+-- What a part changes
+--------------------------------------------------------------------------------
+
+--- Reads one change, as a part's `changes` writes it, for the stat `id`.
+--- `"+5"` and `"-0.5"` add, `"+20%"` and `"-10%"` take a share, `"x2"`
+--- multiplies and `"=4"` sets. A stat that isn't a number is set, as
+--- `true`, `false` or a word. Gives `{ how, by }`, or nil and what is wrong.
+function Rules.read_change(id, change)
+	local stat = STAT[id]
+	if not stat then
+		local near = Rules.nearest(id, stat_ids())
+		return nil, `there is no stat called {tostring(id)}` .. (if near then `; did you mean {near}?` else "")
+	end
+	if stat.kind == "bool" then
+		if type(change) == "boolean" then
+			return { how = "set", by = change }
+		elseif change == "=true" or change == "true" then
+			return { how = "set", by = true }
+		elseif change == "=false" or change == "false" then
+			return { how = "set", by = false }
+		end
+		return nil, `{id} is yes or no: write true or false`
+	elseif stat.kind == "choice" then
+		local word = if type(change) == "string" then string.gsub(change, "^=", "") else nil
+		if word and has(stat.options, word) then
+			return { how = "set", by = word }
+		end
+		return nil, `{id} is one of {table.concat(stat.options, ", ")}`
+	end
+	if type(change) ~= "string" then
+		return nil, `write {id}'s change as text: "+5" adds, "-10%" takes a share off, "x2" doubles and "=4" sets`
+	end
+	local text = string.gsub(change, "%s+", "")
+	local sign, digits, share = string.match(text, "^([%+%-])(%d*%.?%d+)(%%?)$")
+	if sign then
+		local by = tonumber(digits)
+		if by then
+			by = if sign == "-" then -by else by
+			if share == "%" then
+				if by < -100 then
+					return nil, `{id} can't lose more than all of itself: -100% is the most`
+				end
+				return { how = "times", by = 1 + by / 100 }
+			end
+			return { how = "add", by = by }
+		end
+	end
+	local times = string.match(text, "^[x%*](%d*%.?%d+)$")
+	if times and tonumber(times) then
+		return { how = "times", by = tonumber(times) }
+	end
+	local set = string.match(text, "^=(%-?%d*%.?%d+)$")
+	if set and tonumber(set) then
+		return { how = "set", by = tonumber(set) }
+	end
+	return nil, `"{change}" isn't a change: "+5" adds, "-10%" takes a share off, "x2" doubles and "=4" sets`
+end
+
+--- Whether a change to the stat `id` helps (1), costs (-1) or is a matter
+--- of taste (0).
+function Rules.helps(id, read)
+	local stat = STAT[id]
+	if not stat or not read or stat.better == 0 or type(read.by) ~= "number" then
+		return 0
+	end
+	local way
+	if read.how == "add" then
+		way = read.by
+	elseif read.how == "times" then
+		way = read.by - 1
+	else
+		return 0
+	end
+	if way == 0 then
+		return 0
+	end
+	return if (way > 0) == (stat.better > 0) then 1 else -1
+end
+
+--- A part's changes as short chips to read, the good first:
+--- `{ stat, text, helps }` each, such as `-20% Kick`. With `base`, a
+--- weapon's own stats, a change that sets a stat says whether it helps too.
+function Rules.chips(part, base)
+	local good, taste, bad = {}, {}, {}
+	for _, stat in STATS do
+		local change = part.changes and part.changes[stat.id]
+		if change ~= nil then
+			local read = Rules.read_change(stat.id, change)
+			if read then
+				local text
+				if stat.kind == "bool" then
+					text = if read.by then stat.name else `Not {string.lower(stat.name)}`
+				elseif stat.kind == "choice" then
+					text = `{stat.name}: {read.by}`
+				elseif read.how == "set" then
+					text = `{Rules.say(stat.id, read.by)} {stat.name}`
+				elseif read.how == "add" then
+					text = `{if read.by >= 0 then "+" else ""}{Rules.say(stat.id, read.by)} {stat.name}`
+				else
+					local share = (read.by - 1) * 100
+					text = `{if share >= 0 then "+" else ""}{plain(share)}% {stat.name}`
+				end
+				local helps = Rules.helps(stat.id, read)
+				local was = base and base[stat.id]
+				if read.how == "set" and stat.kind == "number" and was and was ~= read.by and stat.better ~= 0 then
+					helps = if (read.by > was) == (stat.better > 0) then 1 else -1
+				end
+				table.insert(if helps > 0 then good elseif helps < 0 then bad else taste,
+					{ stat = stat.id, text = text, helps = helps })
+			end
+		end
+	end
+	for _, chip in taste do
+		table.insert(good, chip)
+	end
+	for _, chip in bad do
+		table.insert(good, chip)
+	end
+	return good
+end
+
+--------------------------------------------------------------------------------
+-- Opening a kit
+--------------------------------------------------------------------------------
+
+local function by_id(list)
+	local ids, numbers = {}, {}
+	for _, entry in list or {} do
+		if type(entry) == "table" then
+			if entry.id ~= nil and ids[entry.id] == nil then
+				ids[entry.id] = entry
+			end
+			if entry.number ~= nil and numbers[entry.number] == nil then
+				numbers[entry.number] = entry
+			end
+		end
+	end
+	return ids, numbers
+end
+
+--- Opens a kit for the calls below: the kit with its lists indexed. It
+--- never changes the kit, and a kit with mistakes still opens, so a tool
+--- can show what is wrong with `Rules.check`.
+function Rules.open(kit)
+	local book = {
+		kit = kit,
+		weapons = kit.weapons or {},
+		slots = kit.slots or {},
+		parts = kit.parts or {},
+		finishes = kit.finishes or {},
+		builds = kit.builds or {},
+		ratings = kit.ratings or RATINGS,
+		health = kit.health or 100,
+	}
+	book.weapon, book.weapon_numbered = by_id(book.weapons)
+	book.slot = by_id(book.slots)
+	book.part, book.part_numbered = by_id(book.parts)
+	book.finish, book.finish_numbered = by_id(book.finishes)
+	book.build = by_id(book.builds)
+	return book
+end
+
+-- What a `fits`, `needs` or `blocks` word means for a weapon: its id, its
+-- class or one of its tags.
+local function weapon_is(weapon, word)
+	return weapon.id == word or weapon.class == word or has(weapon.tags, word)
+end
+
+local function part_is(part, word)
+	return part.id == word or has(part.tags, word)
+end
+
+--- Whether a part is made for a weapon at all, whatever else is on it.
+function Rules.made_for(weapon, part)
+	if part.fits == nil or #part.fits == 0 then
+		return true
+	end
+	for _, word in part.fits do
+		if weapon_is(weapon, word) then
+			return true
+		end
+	end
+	return false
+end
+
+--- Every slot a weapon can ever have, in the order its state keeps them:
+--- its own, then those its parts add, then those those parts add.
+function Rules.every_slot(book, weapon)
+	local out, seen = {}, {}
+	local function add(id)
+		if not seen[id] and #out < Rules.MOST_SLOTS then
+			seen[id] = true
+			table.insert(out, id)
+		end
+	end
+	for _, id in weapon.slots or {} do
+		add(id)
+	end
+	local at = 1
+	while at <= #out do
+		for _, part in book.parts do
+			if part.slot == out[at] and part.adds and Rules.made_for(weapon, part) then
+				for _, id in part.adds do
+					add(id)
+				end
+			end
+		end
+		at += 1
+	end
+	return out
+end
+
+--- The slots a build has now, in order, each `{ id, slot, index, from }`:
+--- `index` is its place in `Rules.every_slot` and `from` the part that adds
+--- it, or nil for the weapon's own.
+function Rules.open_slots(book, build)
+	local weapon = book.weapon[build.weapon]
+	if not weapon then
+		return {}
+	end
+	local from = {}
+	local open = {}
+	for _, id in weapon.slots or {} do
+		open[id] = true
+	end
+	-- A part's slots are open only while the slot it sits in is.
+	local every = Rules.every_slot(book, weapon)
+	for _ = 1, #every do
+		for _, id in every do
+			local part = open[id] and build.parts and book.part[build.parts[id]]
+			if part and part.adds then
+				for _, added in part.adds do
+					if not open[added] and has(every, added) then
+						open[added] = true
+						from[added] = part.id
+					end
+				end
+			end
+		end
+	end
+	local out = {}
+	for index, id in every do
+		if open[id] then
+			table.insert(out, { id = id, slot = book.slot[id], index = index, from = from[id] })
+		end
+	end
+	return out
+end
+
+--- The parts that can ever go in a slot of a weapon, in the kit's order.
+function Rules.parts_for(book, weapon, slot)
+	local out = {}
+	for _, part in book.parts do
+		if part.slot == slot and Rules.made_for(weapon, part) then
+			table.insert(out, part)
+		end
+	end
+	return out
+end
+
+local function name_of(book, id)
+	local thing = book.part[id] or book.slot[id] or book.weapon[id]
+	return thing and thing.name or tostring(id)
+end
+
+-- The fitted parts of a build, by slot order, as `{ slot, part }`.
+local function fitted(book, build)
+	local out = {}
+	for _, open in Rules.open_slots(book, build) do
+		local part = build.parts and book.part[build.parts[open.id]]
+		if part then
+			table.insert(out, { slot = open.id, part = part })
+		end
+	end
+	return out
+end
+Rules.fitted = fitted
+
+-- Why two parts can't be on together, or nil.
+local function clash(one, other)
+	for _, word in one.blocks or {} do
+		if part_is(other, word) or other.slot == word then
+			return true
+		end
+	end
+	for _, word in other.blocks or {} do
+		if part_is(one, word) or one.slot == word then
+			return true
+		end
+	end
+	return false
+end
+
+-- The first word of `needs` nothing on the build answers, or nil.
+local function missing(book, build, part, without)
+	local weapon = book.weapon[build.weapon]
+	for _, word in part.needs or {} do
+		local met = weapon_is(weapon, word)
+		for _, on in fitted(book, build) do
+			if on.part ~= part and on.slot ~= without and part_is(on.part, word) then
+				met = true
+			end
+		end
+		if not met then
+			return word
+		end
+	end
+	return nil
+end
+
+--- A new, empty build of a weapon: its own parts (`starts`) and finish.
+function Rules.start(book, weapon_id)
+	local weapon = book.weapon[weapon_id]
+	local build = { weapon = weapon_id, parts = {} }
+	if weapon then
+		for slot, part in weapon.starts or {} do
+			build.parts[slot] = part
+		end
+		build.finish = weapon.finish
+	end
+	return (Rules.settle(book, build))
+end
+
+--- Takes off a build whatever can't be on it: parts the kit no longer has,
+--- parts whose slot has gone, parts that miss what they need. Gives a new
+--- build and what came off, each `{ slot, part, why }`.
+function Rules.settle(book, build)
+	local weapon = book.weapon[build.weapon]
+	local out = { weapon = build.weapon, parts = {}, finish = build.finish }
+	local off = {}
+	if not weapon then
+		return out, off
+	end
+	if out.finish and not book.finish[out.finish] then
+		out.finish = nil
+	end
+	local every = Rules.every_slot(book, weapon)
+	for slot, id in build.parts or {} do
+		local part = book.part[id]
+		if not part then
+			table.insert(off, { slot = slot, part = id, why = "it is no longer in the kit" })
+		elseif part.slot ~= slot or not has(every, slot) or not Rules.made_for(weapon, part) then
+			table.insert(off, { slot = slot, part = id, why = `it isn't made for the {weapon.name or weapon.id}` })
+		else
+			out.parts[slot] = id
+		end
+	end
+	-- Each round may free or close more, so go on until nothing comes off.
+	local again = true
+	while again do
+		again = false
+		local open = {}
+		for _, entry in Rules.open_slots(book, out) do
+			open[entry.id] = true
+		end
+		for _, slot in every do
+			local id = out.parts[slot]
+			local part = id and book.part[id]
+			if part and not open[slot] then
+				out.parts[slot] = nil
+				table.insert(off, { slot = slot, part = id, why = "nothing holds it now" })
+				again = true
+			end
+		end
+		if not again then
+			for _, on in fitted(book, out) do
+				local word = missing(book, out, on.part)
+				if word then
+					out.parts[on.slot] = nil
+					table.insert(off, { slot = on.slot, part = on.part.id, why = `it needs {name_of(book, word)}` })
+					again = true
+					break
+				end
+			end
+		end
+		if not again then
+			-- Of two that clash, the one in the later slot comes off.
+			local on = fitted(book, out)
+			for i = 1, #on do
+				for j = i + 1, #on do
+					if not again and clash(on[i].part, on[j].part) then
+						out.parts[on[j].slot] = nil
+						table.insert(off, { slot = on[j].slot, part = on[j].part.id,
+							why = `it can't go with {on[i].part.name}` })
+						again = true
+					end
+				end
+			end
+		end
+	end
+	return out, off
+end
+
+--- Whether a part can go on a build, and why not. A part that would push
+--- others off can go on: `Rules.fit` says which came off.
+function Rules.can_fit(book, build, part_id)
+	local part, weapon = book.part[part_id], book.weapon[build.weapon]
+	if not weapon then
+		return false, "that weapon isn't in the kit"
+	elseif not part then
+		return false, "that part isn't in the kit"
+	elseif not Rules.made_for(weapon, part) then
+		return false, `it isn't made for the {weapon.name or weapon.id}`
+	end
+	local open = false
+	for _, entry in Rules.open_slots(book, build) do
+		open = open or entry.id == part.slot
+	end
+	if not open then
+		return false, `there is no {name_of(book, part.slot)} to put it on`
+	end
+	local word = missing(book, build, part, part.slot)
+	if word then
+		return false, `it needs {name_of(book, word)} first`
+	end
+	return true, nil
+end
+
+--- Puts a part on a build, in place of what its slot held, and takes off
+--- whatever can't stay with it. Gives a new build and what came off, or the
+--- same build, nil and why when it can't go on.
+function Rules.fit(book, build, part_id)
+	local fine, why = Rules.can_fit(book, build, part_id)
+	if not fine then
+		return build, nil, why
+	end
+	local part = book.part[part_id]
+	local out = { weapon = build.weapon, parts = {}, finish = build.finish }
+	for slot, id in build.parts or {} do
+		out.parts[slot] = id
+	end
+	out.parts[part.slot] = part_id
+	local off = {}
+	for _, on in fitted(book, out) do
+		if on.part ~= part and clash(part, on.part) then
+			out.parts[on.slot] = nil
+			table.insert(off, { slot = on.slot, part = on.part.id, why = `it can't go with {part.name}` })
+		end
+	end
+	local settled, more = Rules.settle(book, out)
+	for _, entry in more do
+		table.insert(off, entry)
+	end
+	if settled.parts[part.slot] ~= part_id then
+		return build, nil, "it can't stay on with what it takes off"
+	end
+	return settled, off
+end
+
+--- Takes the part in a slot off, and whatever can't stay without it.
+function Rules.clear(book, build, slot)
+	local out = { weapon = build.weapon, parts = {}, finish = build.finish }
+	for at, id in build.parts or {} do
+		if at ~= slot then
+			out.parts[at] = id
+		end
+	end
+	return Rules.settle(book, out)
+end
+
+--------------------------------------------------------------------------------
+-- What a build shoots like
+--------------------------------------------------------------------------------
+
+--- A weapon's own stats, with the usual value where it gives none.
+function Rules.base(weapon)
+	local out = {}
+	for _, stat in STATS do
+		local own = weapon and weapon.stats and weapon.stats[stat.id]
+		if stat.kind == "number" then
+			out[stat.id] = stepped(clamp(if type(own) == "number" then own else stat.default, stat.min, stat.max), stat.step)
+		elseif stat.kind == "bool" then
+			out[stat.id] = if type(own) == "boolean" then own else stat.default
+		else
+			out[stat.id] = if has(stat.options, own) then own else stat.default
+		end
+	end
+	return out
+end
+
+--- A build's stats. For each stat every `=` goes first (of several, the one
+--- in the last slot counts), then every `+` and `-` is added, then every
+--- share and `x` multiplies, and the end is held to the stat's range and
+--- rounded to its step. So the order parts were put on never matters.
+function Rules.stats(book, build)
+	local out = Rules.base(book.weapon[build.weapon])
+	local add, times = {}, {}
+	for _, on in fitted(book, build) do
+		for id, change in on.part.changes or {} do
+			local read = Rules.read_change(id, change)
+			if read then
+				if read.how == "set" then
+					out[id] = read.by
+				elseif read.how == "add" then
+					add[id] = (add[id] or 0) + read.by
+				else
+					times[id] = (times[id] or 1) * read.by
+				end
+			end
+		end
+	end
+	for _, stat in STATS do
+		if stat.kind == "number" then
+			local value = (out[stat.id] + (add[stat.id] or 0)) * (times[stat.id] or 1)
+			out[stat.id] = stepped(clamp(value, stat.min, stat.max), stat.step)
+		end
+	end
+	return out
+end
+
+--- The damage one hit does to a body `metres` away, before armour. Every
+--- pellet is taken to land.
+function Rules.damage_at(stats, metres)
+	if metres > stats.range then
+		return 0
+	end
+	local share = 1
+	if stats.fades_by > stats.full_damage_to and metres > stats.full_damage_to then
+		local along = min(1, (metres - stats.full_damage_to) / (stats.fades_by - stats.full_damage_to))
+		share = 1 - along * (1 - stats.least_damage / 100)
+	end
+	return stats.damage * share * stats.pellets
+end
+
+--- The seconds from the first shot to the last of `shots`, by how it fires.
+--- A burst weapon waits `burst_wait` seconds (0.3 when left out) between
+--- bursts, and a charge weapon charges before each shot.
+function Rules.firing_time(stats, shots, burst_wait)
+	local every = 60 / stats.fire_rate
+	if shots <= 0 then
+		return 0
+	elseif stats.fires == "charge" then
+		return shots * stats.charge_time + (shots - 1) * every
+	elseif stats.fires == "burst" then
+		local bursts = floor((shots - 1) / stats.burst_shots)
+		return (shots - 1) * every + bursts * (burst_wait or 0.3)
+	end
+	return (shots - 1) * every
+end
+
+--- Seconds to bring down a body with `health` left, `metres` away, with
+--- every shot landing, counting reloads. Nil when it never does.
+function Rules.kill_time(stats, health, metres)
+	local hit = floor(Rules.damage_at(stats, metres or 0) + 0.5)
+	if hit <= 0 then
+		return nil, nil
+	end
+	local shots = math.ceil(health / hit)
+	local time = Rules.firing_time(stats, shots)
+	if stats.magazine > 0 then
+		time += floor((shots - 1) / stats.magazine) * stats.reload_time
+	end
+	return time, shots
+end
+
+--- Where the aim goes over `shots` shots of a held trigger nobody steadies:
+--- a list of `{ x, y }` in degrees, right and up from where it began.
+function Rules.spray(stats, shots)
+	local out = {}
+	local x, y = 0, 0
+	local every = 60 / stats.fire_rate
+	local back = stats.kick_settle * every
+	for shot = 0, shots - 1 do
+		table.insert(out, { x = x, y = y })
+		y += stats.kick_up
+		x += if floor(shot / stats.kick_run) % 2 == 0 then stats.kick_side else -stats.kick_side
+		y = max(0, y - back)
+		x = if x > 0 then max(0, x - back) else min(0, x + back)
+	end
+	return out
+end
+
+--- Numbers worked out from a build's stats, for ratings, charts and words.
+function Rules.figures(stats, health)
+	health = health or 100
+	local hit = stats.damage * stats.pellets
+	local spray = Rules.spray(stats, 10)
+	local climb = 0
+	for _, at in spray do
+		climb = max(climb, at.y)
+	end
+	-- Where its damage has fallen to three quarters: how far it is any good.
+	local reach = stats.range
+	if stats.fades_by > stats.full_damage_to and stats.least_damage < 75 then
+		local along = 0.25 / (1 - stats.least_damage / 100)
+		reach = min(reach, stats.full_damage_to + along * (stats.fades_by - stats.full_damage_to))
+	end
+	local time, shots = Rules.kill_time(stats, health, 0)
+	local cycle = Rules.firing_time(stats, max(1, stats.magazine)) + 60 / stats.fire_rate
+	local second = if stats.magazine > 0
+		then hit * stats.magazine / (cycle + stats.reload_time)
+		else hit / (60 / stats.fire_rate)
+	return {
+		hit = hit,
+		hit_share = hit / health,
+		reach = reach,
+		climb = climb,
+		capacity = if stats.magazine == 0 then 100 else stats.magazine,
+		kill_time = time,
+		kill_shots = shots,
+		damage_a_second = hit * stats.fire_rate / 60,
+		kept_up = second,
+	}
+end
+
+--- A build's bars, 0 to 100, in the kit's order: `{ id, name, value }`.
+function Rules.ratings(book, stats)
+	local figures = Rules.figures(stats, book.health)
+	local out = {}
+	for _, rating in book.ratings do
+		local total, weights = 0, 0
+		for _, row in rating.of do
+			local value = figures[row.of]
+			if value == nil then
+				value = stats[row.of]
+			end
+			if type(value) == "number" and row.best ~= row.worst then
+				local share = clamp((value - row.worst) / (row.best - row.worst), 0, 1)
+				if row.root then
+					share = sqrt(share)
+				end
+				total += share * (row.weight or 1)
+				weights += row.weight or 1
+			end
+		end
+		table.insert(out, {
+			id = rating.id,
+			name = rating.name,
+			value = if weights > 0 then floor(total / weights * 100 + 0.5) else 0,
+		})
+	end
+	return out
+end
+
+--- What changed between two builds' stats, in the stats' order: each
+--- `{ stat, name, from, to, text, helps }`, with `helps` 1 for better.
+function Rules.compare(before, after)
+	local out = {}
+	for _, stat in STATS do
+		local from, to = before[stat.id], after[stat.id]
+		if from ~= to and from ~= nil and to ~= nil then
+			local helps = 0
+			if stat.kind == "number" and stat.better ~= 0 then
+				helps = if (to > from) == (stat.better > 0) then 1 else -1
+			end
+			table.insert(out, {
+				stat = stat.id,
+				name = stat.name,
+				from = from,
+				to = to,
+				text = `{Rules.say(stat.id, from)} to {Rules.say(stat.id, to)}`,
+				helps = helps,
+			})
+		end
+	end
+	return out
+end
+
+--------------------------------------------------------------------------------
+-- What a player may use
+--------------------------------------------------------------------------------
+
+--- What keeps a player from a part or a finish, or nil when it is theirs.
+--- `holder` is `{ level, money, owned }`, with `owned` a table of the ids
+--- they have. Gives `{ why, text, price }`: `level` when their level is too
+--- low, `price` when they must buy it, `find` when it must be found.
+function Rules.lock(thing, holder)
+	local unlock = thing and thing.unlock
+	if not unlock or (holder.owned and holder.owned[thing.id]) then
+		return nil
+	end
+	if unlock.level and (holder.level or 0) < unlock.level then
+		return { why = "level", text = `Reach level {plain(unlock.level)}` }
+	elseif unlock.price and unlock.price > 0 then
+		return { why = "price", text = `Buy for {plain(unlock.price)}`, price = unlock.price }
+	elseif unlock.find then
+		return { why = "find", text = if type(unlock.find) == "string" then unlock.find else "Find it in the world" }
+	end
+	return nil
+end
+
+--- Takes off a build the parts and finish its player has no right to.
+function Rules.only_owned(book, build, holder)
+	local out = { weapon = build.weapon, parts = {}, finish = build.finish }
+	local off = {}
+	local weapon = book.weapon[build.weapon]
+	for slot, id in build.parts or {} do
+		local part = book.part[id]
+		local lock = part and Rules.lock(part, holder)
+		if lock and not (weapon and weapon.starts and weapon.starts[slot] == id) then
+			table.insert(off, { slot = slot, part = id, why = lock.text })
+		else
+			out.parts[slot] = id
+		end
+	end
+	if out.finish and Rules.lock(book.finish[out.finish], holder) and not (weapon and weapon.finish == out.finish) then
+		out.finish = weapon and weapon.finish
+	end
+	local settled, more = Rules.settle(book, out)
+	for _, entry in more do
+		table.insert(off, entry)
+	end
+	return settled, off
+end
+
+--------------------------------------------------------------------------------
+-- A build as numbers, and as a code to share
+--------------------------------------------------------------------------------
+
+--- A build as whole numbers, for saves, state and codes:
+--- `{ weapon, finish, slots = { ... } }`, each a thing's own number or 0,
+--- with the slots in `Rules.every_slot`'s order.
+function Rules.numbers(book, build)
+	local weapon = book.weapon[build.weapon]
+	local out = { weapon = weapon and weapon.number or 0, finish = 0, slots = {} }
+	local finish = build.finish and book.finish[build.finish]
+	out.finish = finish and finish.number or 0
+	if weapon then
+		for index, slot in Rules.every_slot(book, weapon) do
+			local part = build.parts and book.part[build.parts[slot]]
+			out.slots[index] = part and part.number or 0
+		end
+	end
+	return out
+end
+
+--- The build those numbers say, settled, and what came off. Nil when the
+--- kit has no such weapon.
+function Rules.from_numbers(book, numbers)
+	local weapon = book.weapon_numbered[numbers.weapon]
+	if not weapon then
+		return nil, nil
+	end
+	local build = { weapon = weapon.id, parts = {} }
+	local finish = book.finish_numbered[numbers.finish]
+	build.finish = finish and finish.id or nil
+	for index, slot in Rules.every_slot(book, weapon) do
+		local part = book.part_numbered[numbers.slots[index] or 0]
+		if part and part.slot == slot then
+			build.parts[slot] = part.id
+		end
+	end
+	return Rules.settle(book, build)
+end
+
+-- No I, L, O or U, so a code read aloud or off a picture comes out right.
+local LETTERS = "0123456789ABCDEFGHJKMNPQRSTVWXYZ"
+
+local function two(value)
+	local high, low = floor(value / 32) % 32, value % 32
+	return string.sub(LETTERS, high + 1, high + 1) .. string.sub(LETTERS, low + 1, low + 1)
+end
+
+-- Two letters worked out from the rest, so a slip is noticed.
+local function check_letters(body)
+	local sum = 7
+	for i = 1, #body do
+		local value = string.find(LETTERS, string.sub(body, i, i), 1, true)
+		sum = (sum * 33 + (value or 0) + i) % 1021
+	end
+	return two(sum)
+end
+
+--- A build as a short code to share, such as `0104-0302-0K7Q`.
+function Rules.code(book, build)
+	local numbers = Rules.numbers(book, build)
+	local body = two(numbers.weapon) .. two(numbers.finish)
+	local last = 0
+	for index, number in numbers.slots do
+		if number > 0 then
+			last = index
+		end
+	end
+	for index = 1, last do
+		body ..= two(numbers.slots[index])
+	end
+	body ..= check_letters(body)
+	local out = {}
+	for at = 1, #body, 4 do
+		table.insert(out, string.sub(body, at, at + 3))
+	end
+	return table.concat(out, "-")
+end
+
+--- The build a code says, or nil and why it can't be read. Spaces, dashes
+--- and lower case don't matter, and I, L and O are read as 1, 1 and 0.
+function Rules.read_code(book, code)
+	if type(code) ~= "string" or #code > 64 then
+		return nil, "that isn't a build code"
+	end
+	local text = string.upper(code)
+	text = string.gsub(text, "[%s%-]", "")
+	text = string.gsub(text, "[IL]", "1")
+	text = string.gsub(text, "O", "0")
+	if #text < 6 or #text % 2 ~= 0 or #text > 6 + Rules.MOST_SLOTS * 2 or string.match(text, "[^0-9A-HJKMNP-TV-Z]") then
+		return nil, "that isn't a build code"
+	end
+	local body = string.sub(text, 1, -3)
+	if check_letters(body) ~= string.sub(text, -2) then
+		return nil, "a letter of that code is wrong: check it and try again"
+	end
+	local values = {}
+	for at = 1, #body, 2 do
+		local high = string.find(LETTERS, string.sub(body, at, at), 1, true)
+		local low = string.find(LETTERS, string.sub(body, at + 1, at + 1), 1, true)
+		table.insert(values, (high - 1) * 32 + (low - 1))
+	end
+	local slots = {}
+	for index = 3, #values do
+		slots[index - 2] = values[index]
+	end
+	local build, off = Rules.from_numbers(book, { weapon = values[1], finish = values[2], slots = slots })
+	if not build then
+		return nil, "that code is for a weapon this game doesn't have"
+	end
+	return build, nil, off
+end
+
+--------------------------------------------------------------------------------
+-- What is wrong with a kit
+--------------------------------------------------------------------------------
+
+local function is_id(id)
+	return type(id) == "string" and #id <= 40 and string.match(id, "^[a-z][a-z0-9_]*$") ~= nil
+end
+
+local function is_colour(hex)
+	return type(hex) == "string" and string.match(hex, "^#%x%x%x%x%x%x$") ~= nil
+end
+Rules.is_id = is_id
+Rules.is_colour = is_colour
+
+--- Everything wrong with a kit, worst first: each `{ level, rule, where,
+--- what, fix }`, where `level` is `stops` for a kit that won't work as
+--- written and `look` for something worth a look. At most `most` (100).
+function Rules.check(kit, most)
+	local stops, looks = {}, {}
+	local function say(level, rule, where, what, fix)
+		table.insert(if level == "stops" then stops else looks,
+			{ level = level, rule = rule, where = where, what = what, fix = fix })
+	end
+	if type(kit) ~= "table" then
+		say("stops", "not_a_kit", "kit", "This isn't a weapon kit.", "Give a table with weapons, slots and parts.")
+		return stops
+	end
+	if kit.format ~= Rules.FORMAT then
+		say("stops", "format", "kit", `This kit says format {tostring(kit.format)}, and these rules read format {Rules.FORMAT}.`,
+			`Set format to {Rules.FORMAT}.`)
+	end
+	if kit.health ~= nil and not (type(kit.health) == "number" and kit.health > 0) then
+		say("stops", "health", "kit", "health must be a number above 0.", "Give the health a usual enemy has, such as 100.")
+	end
+
+	-- Every list: tables with an id of their own and, where numbers are
+	-- kept in saves and codes, a number of their own.
+	for _, list in { "weapons", "slots", "parts", "finishes", "builds" } do
+		local entries = kit[list]
+		if entries ~= nil and type(entries) ~= "table" then
+			say("stops", "list", list, `{list} must be a list.`, `Write {list} as a list of tables.`)
+		elseif entries then
+			if #entries > Rules.MOST[list] then
+				say("stops", "too_many", list, `The kit has {#entries} {list}, and {Rules.MOST[list]} is the most.`,
+					`Take some {list} out, or split the kit in two.`)
+			end
+			local ids, numbers = {}, {}
+			for at, entry in entries do
+				local where = `{list} {tostring(at)}`
+				if type(entry) ~= "table" then
+					say("stops", "entry", where, `{where} isn't a table.`, "Give it an id and a name.")
+				else
+					if not is_id(entry.id) then
+						say("stops", "id", where, `{where} has no usable id.`,
+							"Give it an id of lower-case letters, digits and _, starting with a letter, at most 40.")
+					elseif ids[entry.id] then
+						say("stops", "same_id", entry.id, `Two {list} are called {entry.id}.`, "Give each an id of its own.")
+					else
+						ids[entry.id] = true
+						where = entry.id
+					end
+					if type(entry.name) ~= "string" or entry.name == "" then
+						say("look", "name", where, `{where} has no name for players to read.`, "Give it a short name.")
+					end
+					if list ~= "slots" and list ~= "builds" then
+						local number = entry.number
+						if type(number) ~= "number" or number % 1 ~= 0 or number < 1 or number > Rules.MOST_NUMBER then
+							say("stops", "number", where, `{where} has no number of its own.`,
+								`Give it a whole number from 1 to {Rules.MOST_NUMBER} no other of the {list} has or had: saves and codes keep it.`)
+						elseif numbers[number] then
+							say("stops", "same_number", where, `{where} has the same number as {numbers[number]}: {number}.`,
+								"Give the newer one a number never used before, so old saves and codes still read right.")
+						else
+							numbers[number] = where
+						end
+					end
+				end
+			end
+		end
+	end
+	if type(kit.weapons) ~= "table" or #kit.weapons == 0 then
+		say("stops", "no_weapons", "kit", "The kit has no weapons.", "Add a weapon with its slots and stats.")
+	end
+	if #stops > 0 then
+		-- The rest reads the lists by id, which only helps once they are right.
+		for _, entry in looks do
+			table.insert(stops, entry)
+		end
+		return stops
+	end
+
+	local book = Rules.open(kit)
+	local words = {}
+	for _, weapon in book.weapons do
+		words[weapon.id] = true
+		if weapon.class then
+			words[weapon.class] = true
+		end
+		for _, tag in weapon.tags or {} do
+			words[tag] = true
+		end
+	end
+	local part_words = {}
+	for _, part in book.parts do
+		part_words[part.id] = true
+		for _, tag in part.tags or {} do
+			part_words[tag] = true
+		end
+	end
+	local function near(word, from)
+		local names = {}
+		for name in from do
+			table.insert(names, name)
+		end
+		table.sort(names)
+		local found = Rules.nearest(word, names)
+		return if found then ` Did you mean {found}?` else ""
+	end
+
+	for _, weapon in book.weapons do
+		for _, slot in weapon.slots or {} do
+			if not book.slot[slot] then
+				say("stops", "no_slot", weapon.id, `{weapon.id} has a slot called {tostring(slot)} the kit doesn't list.`,
+					`Add {tostring(slot)} to slots, or take it off {weapon.id}.{near(slot, book.slot)}`)
+			end
+		end
+		if #(weapon.slots or {}) == 0 then
+			say("look", "no_slots", weapon.id, `{weapon.id} has no slots, so nothing can go on it.`, "Give it a barrel, a sight or a grip.")
+		end
+		for id, value in weapon.stats or {} do
+			local stat = STAT[id]
+			if not stat then
+				say("stops", "no_stat", weapon.id, `{weapon.id} has a stat called {tostring(id)}, which there isn't.`,
+					`Use one of the workshop's stats.{near(id, STAT)}`)
+			elseif stat.kind == "number" and (type(value) ~= "number" or value < stat.min or value > stat.max) then
+				say("stops", "stat_range", weapon.id, `{weapon.id}'s {id} is {tostring(value)}.`,
+					`Give a number from {plain(stat.min)} to {plain(stat.max)}.`)
+			elseif stat.kind == "bool" and type(value) ~= "boolean" then
+				say("stops", "stat_range", weapon.id, `{weapon.id}'s {id} is {tostring(value)}.`, "Give true or false.")
+			elseif stat.kind == "choice" and not has(stat.options, value) then
+				say("stops", "stat_range", weapon.id, `{weapon.id}'s {id} is {tostring(value)}.`,
+					`Give one of {table.concat(stat.options, ", ")}.`)
+			end
+		end
+		-- Count the slots as the rules add them, without the cap.
+		local seen, count, queue = {}, 0, {}
+		for _, slot in weapon.slots or {} do
+			table.insert(queue, slot)
+		end
+		while #queue > 0 do
+			local slot = table.remove(queue)
+			if not seen[slot] then
+				seen[slot] = true
+				count += 1
+				for _, part in book.parts do
+					if part.slot == slot and Rules.made_for(weapon, part) then
+						for _, added in part.adds or {} do
+							table.insert(queue, added)
+						end
+					end
+				end
+			end
+		end
+		if count > Rules.MOST_SLOTS then
+			say("stops", "too_many_slots", weapon.id,
+				`{weapon.id} can have {count} slots with every part's own, and {Rules.MOST_SLOTS} is the most.`,
+				"Take a slot off it, or have a part add fewer.")
+		end
+		for slot in seen do
+			if book.slot[slot] and #Rules.parts_for(book, weapon, slot) == 0 then
+				say("look", "empty_slot", weapon.id, `Nothing goes in {weapon.id}'s {slot}.`,
+					`Add a part for it, or take the slot off {weapon.id}.`)
+			end
+		end
+		if weapon.finish and not book.finish[weapon.finish] then
+			say("stops", "no_finish", weapon.id, `{weapon.id} starts in a finish called {weapon.finish} the kit doesn't have.`,
+				`Add it to finishes.{near(weapon.finish, book.finish)}`)
+		end
+		local own = { weapon = weapon.id, parts = weapon.starts or {} }
+		local _, off = Rules.settle(book, own)
+		for _, entry in off do
+			say("stops", "starts", weapon.id, `{weapon.id} starts with {tostring(entry.part)}, but {entry.why}.`,
+				"Start it with a part that goes on it.")
+		end
+	end
+
+	for _, part in book.parts do
+		if not book.slot[part.slot] then
+			say("stops", "part_slot", part.id, `{part.id} goes in a slot called {tostring(part.slot)} the kit doesn't list.`,
+				`Name one of the kit's slots.{near(part.slot, book.slot)}`)
+		end
+		for id, change in part.changes or {} do
+			local read, why = Rules.read_change(id, change)
+			if not read then
+				say("stops", "change", part.id, `{part.id}: {why}.`, "Write it as the format says.")
+			elseif read.how == "set" and type(read.by) == "number" and (read.by < STAT[id].min or read.by > STAT[id].max) then
+				say("stops", "change", part.id, `{part.id} sets {id} to {plain(read.by)}.`,
+					`Set it from {plain(STAT[id].min)} to {plain(STAT[id].max)}.`)
+			end
+		end
+		for _, word in part.fits or {} do
+			if not words[word] then
+				say("stops", "fits", part.id, `{part.id} fits {tostring(word)}, which is no weapon, class or tag here.`,
+					`Name a weapon's id, class or tag.{near(word, words)}`)
+			end
+		end
+		for _, word in part.needs or {} do
+			if not part_words[word] and not words[word] then
+				say("stops", "needs", part.id, `{part.id} needs {tostring(word)}, which nothing here is.`,
+					`Name a part's id or tag.{near(word, part_words)}`)
+			end
+		end
+		for _, word in part.blocks or {} do
+			if not part_words[word] and not book.slot[word] then
+				say("stops", "blocks", part.id, `{part.id} blocks {tostring(word)}, which is no part, tag or slot here.`,
+					`Name a part's id, a tag or a slot.{near(word, part_words)}`)
+			elseif part_is(part, word) or part.slot == word then
+				say("stops", "blocks_itself", part.id, `{part.id} blocks {word}, which it is itself.`, "Take that word off.")
+			end
+		end
+		for _, slot in part.adds or {} do
+			if not book.slot[slot] then
+				say("stops", "adds", part.id, `{part.id} adds a slot called {tostring(slot)} the kit doesn't list.`,
+					`Add it to slots.{near(slot, book.slot)}`)
+			elseif slot == part.slot then
+				say("stops", "adds", part.id, `{part.id} adds the slot it sits in.`, "Have it add another slot.")
+			end
+		end
+		local on_any = false
+		for _, weapon in book.weapons do
+			if Rules.made_for(weapon, part) and has(Rules.every_slot(book, weapon), part.slot) then
+				on_any = true
+			end
+		end
+		if not on_any and book.slot[part.slot] then
+			say("look", "goes_nowhere", part.id, `{part.id} goes on no weapon: none it fits has a {part.slot}.`,
+				`Give one of its weapons a {part.slot}, or change what it fits.`)
+		end
+		if next(part.changes or {}) == nil and #(part.adds or {}) == 0 then
+			say("look", "does_nothing", part.id, `{part.id} changes nothing about how a weapon plays.`,
+				"Give it a change, or make it a finish if it is only for looks.")
+		end
+		local unlock = part.unlock
+		if unlock ~= nil and type(unlock) ~= "table" then
+			say("stops", "unlock", part.id, `{part.id}'s unlock must be a table.`, "Write { level = 5 }, { price = 200 } or { find = true }.")
+		end
+	end
+
+	for _, finish in book.finishes do
+		for name, hex in finish.colours or {} do
+			if not is_colour(hex) then
+				say("stops", "colour", finish.id, `{finish.id}'s {tostring(name)} colour is {tostring(hex)}.`, "Write it as #RRGGBB.")
+			end
+		end
+	end
+
+	for _, build in book.builds do
+		if not book.weapon[build.weapon] then
+			say("stops", "build", build.id, `{build.id} is for a weapon called {tostring(build.weapon)} the kit doesn't have.`,
+				`Name one of its weapons.{near(build.weapon, book.weapon)}`)
+		else
+			local _, off = Rules.settle(book, build)
+			for _, entry in off do
+				say("stops", "build", build.id, `{build.id} has {tostring(entry.part)} on it, but {entry.why}.`, "Take it off the build.")
+			end
+			if build.finish and not book.finish[build.finish] then
+				say("stops", "build", build.id, `{build.id} wears a finish called {build.finish} the kit doesn't have.`,
+					`Name one of its finishes.{near(build.finish, book.finish)}`)
+			end
+		end
+	end
+
+	for _, entry in looks do
+		table.insert(stops, entry)
+	end
+	local cut = {}
+	for at = 1, min(#stops, most or 100) do
+		cut[at] = stops[at]
+	end
+	return cut
+end
+
+return Rules

@@ -1,0 +1,185 @@
+{
+  "label": "Workshop weapon",
+  "version": 1,
+  "description": "Makes a weapon one of the workshop's: it wears the parts and the finish of its build, and takes that build's damage, rate of fire, recoil, spread, magazine and handling. Put it on the weapon object beside `weapon`, or on the character of a flat game beside `blaster`.",
+  "settings": {
+    "weapon": {
+      "label": "Weapon",
+      "description": "The id of the weapon in the kit. Empty for the one whose look is this object.",
+      "kind": {
+        "kind": "text",
+        "max_chars": 48
+      },
+      "default": {
+        "text": ""
+      }
+    },
+    "build": {
+      "label": "Starts as",
+      "description": "What it starts play as: a ready-made build's id, a share code, or `random` for a surprise. Empty for as the kit has it.",
+      "kind": {
+        "kind": "text",
+        "max_chars": 120
+      },
+      "default": {
+        "text": ""
+      }
+    },
+    "luck": {
+      "label": "Parts on a random one",
+      "description": "How many of its open slots a `random` one fills, from none (0) to all (1).",
+      "kind": {
+        "kind": "number",
+        "min": 0,
+        "max": 1,
+        "step": 0.05
+      },
+      "default": {
+        "number": 0.6
+      }
+    }
+  },
+  "state": {
+    "workshop_gun": {
+      "label": "Workshop weapon",
+      "fields": {
+        "code": {
+          "label": "Its build, as a code. Give it another and it changes",
+          "kind": {
+            "kind": "text",
+            "max_chars": 120
+          },
+          "default": {
+            "text": ""
+          }
+        },
+        "done": {
+          "label": "The build it wears now",
+          "kind": {
+            "kind": "text",
+            "max_chars": 120
+          },
+          "default": {
+            "text": "-"
+          }
+        },
+        "shown": {
+          "label": "The parts to be seen on it",
+          "kind": {
+            "kind": "text",
+            "max_chars": 120
+          },
+          "default": {
+            "text": ""
+          }
+        },
+        "id": {
+          "label": "Its number",
+          "kind": {
+            "kind": "int",
+            "min": 0,
+            "max": 1000000000
+          },
+          "default": {
+            "int": 0
+          }
+        },
+        "aimed": {
+          "label": "How far its sights are up, in quarters",
+          "kind": {
+            "kind": "int",
+            "min": 0,
+            "max": 4
+          },
+          "default": {
+            "int": 0
+          }
+        },
+        "hip": {
+          "label": "Spread from the hip",
+          "kind": {
+            "kind": "number",
+            "min": 0,
+            "max": 45,
+            "step": 0.001
+          },
+          "default": {
+            "number": 0
+          }
+        },
+        "steady": {
+          "label": "Spread down the sights",
+          "kind": {
+            "kind": "number",
+            "min": 0,
+            "max": 45,
+            "step": 0.001
+          },
+          "default": {
+            "number": 0
+          }
+        },
+        "aim_time": {
+          "label": "Seconds to bring its sights up",
+          "kind": {
+            "kind": "number",
+            "min": 0,
+            "max": 10,
+            "step": 0.001
+          },
+          "default": {
+            "number": 0
+          }
+        },
+        "zoom": {
+          "label": "How much closer its sights bring things",
+          "kind": {
+            "kind": "number",
+            "min": 1,
+            "max": 40,
+            "step": 0.01
+          },
+          "default": {
+            "number": 1
+          }
+        },
+        "sway": {
+          "label": "Sway down the sights",
+          "kind": {
+            "kind": "number",
+            "min": 0,
+            "max": 45,
+            "step": 0.001
+          },
+          "default": {
+            "number": 0
+          }
+        },
+        "walk": {
+          "label": "Walking speed with it, in percent",
+          "kind": {
+            "kind": "number",
+            "min": 0,
+            "max": 500,
+            "step": 0.1
+          },
+          "default": {
+            "number": 100
+          }
+        },
+        "aim_walk": {
+          "label": "Walking speed down its sights, in percent",
+          "kind": {
+            "kind": "number",
+            "min": 0,
+            "max": 500,
+            "step": 0.1
+          },
+          "default": {
+            "number": 100
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,67 @@
+{
+  "label": "Workshop part",
+  "version": 1,
+  "description": "Lets an object be shown as a part on a workshop weapon: the weapon makes a copy of it, which hangs where the part goes and leaves when it comes off. Put it on each object the kit names as a part's look.",
+  "settings": {},
+  "state": {
+    "workshop_part": {
+      "label": "Workshop part",
+      "fields": {
+        "gun": {
+          "label": "The weapon it is on, 0 when it is on none",
+          "kind": {
+            "kind": "int",
+            "min": 0,
+            "max": 1000000000
+          },
+          "default": {
+            "int": 0
+          }
+        },
+        "slot": {
+          "label": "Its slot's place in the kit",
+          "kind": {
+            "kind": "int",
+            "min": 0,
+            "max": 64
+          },
+          "default": {
+            "int": 0
+          }
+        },
+        "number": {
+          "label": "Its number in the kit",
+          "kind": {
+            "kind": "int",
+            "min": 0,
+            "max": 1023
+          },
+          "default": {
+            "int": 0
+          }
+        },
+        "step": {
+          "label": "How far it is put on",
+          "kind": {
+            "kind": "int",
+            "min": 0,
+            "max": 9
+          },
+          "default": {
+            "int": 0
+          }
+        },
+        "seen": {
+          "label": "What the weapon showed when it was put on",
+          "kind": {
+            "kind": "text",
+            "max_chars": 120
+          },
+          "default": {
+            "text": ""
+          }
+        }
+      }
+    }
+  }
+}
