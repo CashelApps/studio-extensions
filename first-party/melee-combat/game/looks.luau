@@ -752,23 +752,31 @@ local function draw_guard(pen, a, much, r, g, b, fx, fy, fz)
 	pen.shape, pen.thick = pen.glow, 0.02 * s
 end
 
--- Four marks turning slowly round whoever it has locked on to.
+-- Four short arcs turning slowly round whoever it has locked on to, each
+-- palest and widest in its middle with a point that aims in.
 local function draw_marker(pen, t, under, seconds)
 	local x, y, z = pen.where(t)
 	local s = pen.scale
-	local size = 0.62 + 0.04 * sin(seconds * 5)
+	local far = (0.62 + 0.03 * sin(seconds * 5)) * s
 	if pen.world == DEEP then
 		y = y - under + 1.05 * s
 	end
 	local ux, uy, uz, vx, vy, vz = pen.ux, pen.uy, pen.uz, pen.vx, pen.vy, pen.vz
+	local bend = 0.21
 	for i = 0, 3 do
-		local a = i * PI / 2 + seconds * 0.8
-		local c, d = cos(a), sin(a)
-		local px, py, pz = ux * c + vx * d, uy * c + vy * d, uz * c + vz * d
-		local tx, ty, tz = vx * c - ux * d, vy * c - uy * d, vz * c - uz * d
-		local far = size * s
-		piece(pen, x + px * far, y + py * far, z + pz * far, tx, ty, tz, px, py, pz, 0.3 * s, 0.05 * s, 1, 0.42, 0.3)
-		piece(pen, x + px * (far - 0.09 * s), y + py * (far - 0.09 * s), z + pz * (far - 0.09 * s), px, py, pz, tx, ty, tz, 0.14 * s, 0.05 * s, 1, 0.85, 0.75)
+		local middle = (i + 0.5) * PI / 2 + seconds * 0.6
+		for k = -1, 1 do
+			local c, d = cos(middle + k * bend), sin(middle + k * bend)
+			local px, py, pz = ux * c + vx * d, uy * c + vy * d, uz * c + vz * d
+			local tx, ty, tz = vx * c - ux * d, vy * c - uy * d, vz * c - uz * d
+			local ends = abs(k)
+			local wide = (0.042 - 0.015 * ends) * s
+			piece(pen, x + px * far, y + py * far, z + pz * far, tx, ty, tz, px, py, pz, far * bend * 1.04, wide, 1, 0.62 - 0.2 * ends, 0.5 - 0.2 * ends)
+			if k == 0 then
+				local near = far - 0.075 * s
+				sliver(pen, x + px * near, y + py * near, z + pz * near, px, py, pz, 0.09 * s, 0.024 * s, 1, 0.9, 0.8)
+			end
+		end
 	end
 end
 
