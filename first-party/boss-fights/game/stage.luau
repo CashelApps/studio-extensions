@@ -539,7 +539,12 @@ function Stage.bring(x, y, ground, sheet, fight, arena, world)
 	end
 	local ok, copy = pcall(game.spawn_xyz, kind, px, py, pz)
 	if not ok or not copy then
-		game.log("Boss Fights: the scene has no " .. sheet.name .. " to copy, so nobody came. The Check page of the plugin's window makes one.")
+		-- Said once a game, however many of them were wanted.
+		local said = "bf.lost." .. kind
+		if not game.kept(said) then
+			game.keep(said, true)
+			game.log("Boss Fights: the scene has no " .. sheet.name .. " to copy, so nobody came. The Check page of the plugin's window makes one.")
+		end
 		return nil
 	end
 	if game.kind_carries(kind, bf.sheet) then
