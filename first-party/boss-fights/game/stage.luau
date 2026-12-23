@@ -323,6 +323,23 @@ function Stage.floor(x, y, height, world, leave)
 	return height, 0, 1, 0, false
 end
 
+-- Puts a body's feet on the ground under it, `most` metres down at the
+-- furthest, and answers its height there. One placed higher than that, or
+-- over nothing, stays where it is.
+function Stage.stand(o, x, y, height, most, world)
+	if world ~= GROUND then
+		return height
+	end
+	local under = Stage.body(o, world)
+	local floor, _, _, _, held = Stage.floor(x, y, height - under, world, { o })
+	local rest = floor + under + 0.01
+	if not held or height - rest > most or abs(height - rest) < 0.03 then
+		return height
+	end
+	game.set_position_xyz(o, x, rest, y)
+	return rest
+end
+
 -- The ground a mark that reaches `reach` lies on: its height at the middle
 -- and the way it faces, fitted to the slope under it. With no reach it is
 -- the one spot under its middle.

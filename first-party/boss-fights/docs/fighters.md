@@ -19,9 +19,10 @@ body fighting as it shares, so a change here changes them all.
   make a plain one for you.
 
 A fighter the tools make has a plain body until you give it a model or a
-picture. The Check page then takes the plain body away for you. What a
-fighter holds, such as its sword, leaves with it once it is beaten and
-comes back with it when the fight starts over.
+picture. The Check page then takes the plain body away for you, and stands
+the model on its own feet. What a fighter holds, such as its sword, leaves
+with it once it is beaten and comes back with it when the fight starts
+over.
 
 **Place one** stands another one in the scene. With an object chosen,
 place_fighter makes that object fight instead: your own model, with its

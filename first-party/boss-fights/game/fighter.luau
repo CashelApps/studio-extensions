@@ -49,6 +49,11 @@ local function born(me, world, now)
 		fight = Stage.fight(game.setting(me, "fight"))
 	end
 	local x, y, height = Stage.place(me, world)
+	-- A plain body's place is its middle and a model's is mostly its feet, so
+	-- one given a model since would hang in the air until it first moved.
+	if brought or Stage.walks(me, world) then
+		height = Stage.stand(me, x, y, height, 3, world)
+	end
 	local s = Rules.fresh(sheet, now)
 	for i = 1, #sheet.attacks do
 		s.ready[i] = 0

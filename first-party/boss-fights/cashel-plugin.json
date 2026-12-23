@@ -9,7 +9,7 @@
   "docs": "docs",
   "skill": "skills/boss-fights",
   "reaches": {
-    "reads_game": "Reads the game's players, scenes, ground and HUD, and which objects fight, to set a fight up for this game and check it.",
+    "reads_game": "Reads the game's players, scenes, ground, HUD and fonts, and which objects fight, to set a fight up for this game and check it.",
     "changes_game": "Writes the encounter book, puts fighters, arenas, traps and warnings in the scene, and draws the boss bar on the HUD."
   },
   "provides": {

@@ -8,7 +8,8 @@ or so anybody needs to see a warning.
   once.
 - **Look at this**: something doesn't work as meant, such as a fight with
   nobody in it, a phase that never starts, a wave with no body to copy,
-  or a crown that would hang in the air once its owner is beaten.
+  a crown that would hang in the air once its owner is beaten, or a boss
+  bar in a game that has no font to write names with.
 - **Tip**: it would be a better fight with a small change.
 
 **Show** opens the page where it is, and **Fix it** changes the number for

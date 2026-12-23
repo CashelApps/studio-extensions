@@ -86,6 +86,27 @@ function Game.node(one)
 	return nil
 end
 
+-- How far above its place a model's lowest point is, in metres: 0 for one
+-- that stands on its place, and for one the game doesn't say it of.
+function Game.lowest(model)
+	local found = studio.query_game({ ask = "text", text = '"' .. model .. '": {', limit = 20 }).lines
+	for _, line in ipairs(found or {}) do
+		local path, at = string.match(line, "^(%S-):(%d+) ")
+		for _, lines in ipairs(path and { 160, 2000 } or {}) do
+			local text = studio.read_game_file({ path = path, offset = tonumber(at), limit = lines }).content or ""
+			local open = string.find(text, "{", 1, true)
+			local asset = open and Json.read(text, open)
+			if type(asset) == "table" then
+				if asset.kind == "model" then
+					return type(asset.model) == "table" and tonumber(asset.model.lowest) or 0
+				end
+				break
+			end
+		end
+	end
+	return 0
+end
+
 -- The first behaviour of a kind on a node: the id it goes by there, and its
 -- settings.
 function Game.carries(node, kind)
@@ -138,6 +159,19 @@ end
 function Game.hud()
 	return Game.file("screens/hud.html") or ""
 end
+
+-- Whether the game has a font. Without one its screens draw no words at all.
+function Game.lettered()
+	if kept.lettered == nil then
+		local counts = studio.query_game({ ask = "overview" }).counts
+		local assets = type(counts) == "table" and type(counts.assets) == "table" and counts.assets or {}
+		kept.lettered = (tonumber(assets.font) or 0) > 0
+	end
+	return kept.lettered
+end
+
+-- What a tool adds to its answer when the bar it made can't show its words.
+Game.NO_FONT = "The game has no font yet, so the bar can't show any names: add one that suits it, in Screens or with add_game_font."
 
 ---------------------------------------------------------------------------
 -- The game

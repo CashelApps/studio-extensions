@@ -79,7 +79,8 @@ The tools make a plain body for it. To use a character already in the
 game, call `place_fighter` with `{"fighter":"tide_queen","object":"queen"}`.
 What a placed fighter holds, such as a sword, leaves with it when it is beaten.
 After you add a part, or give a plain body a model or a picture, call
-`fix_fights`: it lists the new part and takes the plain body away.
+`fix_fights`: it lists the new part, takes the plain body away and stands
+the model on its feet.
 
 ## Shape an attack
 
@@ -130,6 +131,10 @@ or add an attack with a different way out. More health only makes it longer.
 - `boss_bar`: `plain`, `carved`, `pixel`, `sci_fi` or `cartoon`, at the
   `top` or `bottom`. `style_warnings`: `clean`, `runes`, `stripes` or
   `pixels`, and one colour for all. Pick both to suit the game's art.
+  A game with no font shows no words, so the bar would name nobody: when a
+  tool's answer says so, find a font that suits the bar's look with
+  `find_game_fonts` (an old serif for `carved`, a pixel font for `pixel`)
+  and bring it in with `add_game_font`.
 - `open_part`: shows a fight, fighter or attack in the person's window.
 - `get_ready`: brings the plugin's parts into the game. The others do it by
   themselves.

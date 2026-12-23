@@ -94,6 +94,42 @@ function Figures.stands(look, body, size)
 	return 0
 end
 
+-- The same of an object as its scene writes it. A plain body's place is its
+-- middle; a model's is wherever the model has it, mostly between its feet.
+local function rests(look, node)
+	local body = look.three_d and node.scale or node.size
+	local tall = type(body) == "table" and tonumber(body[2]) or 1
+	if not look.three_d then
+		return tall / 2
+	end
+	local model = type(node.bind) == "table" and node.bind.model
+	return type(model) == "string" and -Game.lowest(model) * tall or tall
+end
+
+-- Stands a 3D fighter that got a model on the model's own feet, where it
+-- still stood as its plain body did. One the person moved since stays put.
+function Figures.on_its_feet(edits, look, id)
+	local one = Game.object(id)
+	local node = Game.node(one)
+	if not node or not look.three_d or not one.y or type(node.bind) ~= "table" or not node.bind.model then
+		return
+	end
+	local was = type(node.scale) == "table" and tonumber(node.scale[2]) or 1
+	local under = Game.ground(look, one.x, one.y, one.z, id) or one.y - was
+	if math.abs(one.y - under - was) < 0.1 + was * 0.2 then
+		edits[#edits + 1] = Game.at(look, id, one.x, math.floor((under + rests(look, node)) * 1000 + 0.5) / 1000, one.z)
+	end
+end
+
+-- Turns a new 3D fighter at `x, z` to the first player.
+local function faces(edits, look, id, x, z)
+	local player = look.three_d and look.players[1]
+	if player and player.x and player.z and (player.x ~= x or player.z ~= z) then
+		local yaw = math.deg(math.atan2(x - player.x, z - player.z))
+		edits[#edits + 1] = Game.set(id, "rotation", { vector3 = { 0, math.floor(yaw * 10 + 0.5) / 10, 0 } })
+	end
+end
+
 local function part(edits, look, id, parent, name, shape, x, y, z, wide, tall, deep, colour, glows)
 	edits[#edits + 1] = Game.create(id, name, { object = parent })
 	edits[#edits + 1] = Game.at(look, id, x, y, z)
@@ -173,6 +209,7 @@ function Figures.make(edits, look, one)
 		end
 		if not one.template then
 			one.parts = Figures.parts_text(id, parts)
+			faces(edits, look, id, one.x, one.z)
 		end
 	else
 		local wide, tall = shape.flat[1] * size, shape.flat[2] * size
@@ -274,11 +311,12 @@ function Figures.place(edits, look, sheet, raw, one, taken)
 		local under = Game.ground(look, source.x or 0, source.y or 0, source.z or 0, source.id)
 		lift = under and math.max(0, math.min(20, (source.y or 0) - under)) or 0
 	elseif look.world ~= "top" then
-		local body = look.three_d and source.node and source.node.scale or source.node and source.node.size
-		local tall = type(body) == "table" and tonumber(body[2]) or 1
-		lift = look.three_d and tall or tall / 2
+		lift = rests(look, source.node or {})
 	end
 	edits[#edits + 1] = Game.at(look, id, one.x, one.y + lift, one.z)
+	if source.template and not one.template then
+		faces(edits, look, id, one.x, one.z)
+	end
 	local behaviour = source.behaviour or "fighter"
 	edits[#edits + 1] = {
 		edit = "configure_behaviour", object = id, behaviour = behaviour,

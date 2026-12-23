@@ -39,7 +39,7 @@ local function left_over(say, one)
 	local body = one.settings.body or "none"
 	if bind.sprite and body ~= "none" or bind.model and #plain > 0 then
 		say("warn", "plain_body", at, one.name .. " has " .. (bind.model and "a model" or "a picture") .. " of its own, and its plain body shows with it.",
-			"Take the plain body away.", {
+			bind.model and "Take the plain body away and stand it on its feet." or "Take the plain body away.", {
 				kind = "plain", object = one.id, behaviour = one.behaviour, drop = bind.model and plain or {},
 				parts = one.template and "" or Figures.parts_text(one.id, bind.model and rest or held),
 			})
@@ -191,6 +191,9 @@ function Findings.list(look, found, state, levels)
 	end
 	if leads and not Bar.of(Game.hud()) then
 		say("tip", "no_bar", { title = "The boss bar" }, "There is a boss but no boss bar on the screen.", "Add one.", { kind = "bar" })
+	elseif leads and not Game.lettered() then
+		say("warn", "no_font", { title = "The boss bar" }, "The game has no font yet, so the bar can't show the boss's name.",
+			"Add a font in Screens, or ask the assistant for one that suits the bar.")
 	end
 
 	table.sort(out, function(a, b)
@@ -254,6 +257,7 @@ function Findings.mend(edits, look, raw, book, one, done)
 			edit = "configure_behaviour", object = mend.object, behaviour = mend.behaviour,
 			settings = { body = { text = "none" }, parts = { text = mend.parts } },
 		}
+		Figures.on_its_feet(edits, look, mend.object)
 	elseif mend.kind == "arena" and not done[one.fight] then
 		done[one.fight] = true
 		Places.remake(edits, look, book.fights[one.fight], one.fight, {}, {})

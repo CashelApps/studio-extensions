@@ -1,5 +1,5 @@
 {
-  "about": "Every ready-made fight is made in a 3D game and leaves nothing for the check to find",
+  "about": "Every ready-made fight is made in a 3D game and leaves nothing for the check to find but the font a new game needs",
   "space": "3d",
   "start": [
     {
@@ -131,7 +131,8 @@
       "tool": "fix_fights",
       "arguments": {},
       "expect": {
-        "changes": false
+        "changes": false,
+        "says": "One thing is left for you: The game has no font yet"
       }
     },
     {
@@ -139,7 +140,7 @@
       "arguments": {},
       "expect": {
         "changes": false,
-        "says": "nothing"
+        "says": "found 1 thing, the worst first: The game has no font yet"
       }
     }
   ]
