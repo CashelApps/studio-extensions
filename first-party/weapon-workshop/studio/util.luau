@@ -1,0 +1,104 @@
+-- Small helpers every tool of the workshop shares.
+
+local util = {}
+
+--- The popup's panel, whose values the tools fill in.
+util.PANEL = "workshop"
+
+--- `text` without spaces at either end.
+function util.trim(text: string): string
+	return (string.gsub(text, "^%s*(.-)%s*$", "%1"))
+end
+
+--- `words` made into an id of lower-case letters, digits and _, starting
+--- with a letter, at most `most` long: "Mara's Lamp!" is `maras_lamp`.
+function util.snake(words: string, most: number?): string
+	local id = string.lower(words)
+	id = string.gsub(id, "'", "")
+	id = string.gsub(id, "[^a-z0-9]+", "_")
+	id = string.gsub(id, "^_+", "")
+	id = string.sub(id, 1, most or 32)
+	id = string.gsub(id, "_+$", "")
+	if not string.match(id, "^[a-z]") then
+		id = string.gsub("n_" .. id, "_+$", "")
+	end
+	return id
+end
+
+--- The argument `name` given as words: trimmed, or nil when empty.
+function util.given(arguments, name: string): string?
+	local value = arguments[name]
+	if type(value) ~= "string" then
+		return nil
+	end
+	value = util.trim(value)
+	return if value == "" then nil else value
+end
+
+--- The words of a list given as text ("long, short") or as a list, or nil
+--- when there are none.
+function util.words(value: any): { string }?
+	local out = {}
+	if type(value) == "string" then
+		for word in string.gmatch(value, "[^,;\n]+") do
+			local plain = util.trim(word)
+			if plain ~= "" then
+				table.insert(out, plain)
+			end
+		end
+	elseif type(value) == "table" then
+		for _, word in value do
+			if type(word) == "string" and util.trim(word) ~= "" then
+				table.insert(out, util.trim(word))
+			end
+		end
+	end
+	return if #out > 0 then out else nil
+end
+
+--- Writes `shown` into the popup's values, keeping the rest as they are.
+--- A run from the assistant has a popup too, so the person sees it there.
+function util.show(shown: { [string]: any })
+	local ok, state = pcall(studio.read_panel, { part = util.PANEL })
+	if not ok or type(state) ~= "table" then
+		state = studio.object()
+	end
+	for key, value in shown do
+		state[key] = value
+	end
+	pcall(studio.write_panel, { part = util.PANEL, state = state })
+end
+
+--- `list` joined as words: "a", "a and b", "a, b and c".
+function util.join(list: { string }): string
+	if #list == 0 then
+		return ""
+	elseif #list == 1 then
+		return list[1]
+	end
+	return table.concat(list, ", ", 1, #list - 1) .. " and " .. list[#list]
+end
+
+--- Whether `list` holds `value`.
+function util.has(list: { any }?, value: any): boolean
+	return list ~= nil and table.find(list, value) ~= nil
+end
+
+--- A copy of `value` and everything in it.
+function util.copy(value: any): any
+	if type(value) ~= "table" then
+		return value
+	end
+	local out = {}
+	for key, item in value do
+		out[key] = util.copy(item)
+	end
+	return out
+end
+
+--- "1 part" or "3 parts".
+function util.count(number: number, one: string, many: string?): string
+	return `{number} {if number == 1 then one else many or one .. "s"}`
+end
+
+return util

@@ -1,4 +1,4 @@
--- A small JSON reader for the game's own files (scenes, missions), which
+-- A small JSON reader for the game's own files (its scenes) and for a kit
 -- the Studio hands over as text. It reads what JSON allows and nothing
 -- more, and raises a plain error on anything else. Objects become tables
 -- keyed by name, arrays tables from 1, and null `json.null`.
@@ -185,6 +185,59 @@ function json.decode(text: string): any
 		fail(text, at, "more after the value")
 	end
 	return value
+end
+
+local quoted = {
+	['"'] = '\\"',
+	["\\"] = "\\\\",
+	["\b"] = "\\b",
+	["\f"] = "\\f",
+	["\n"] = "\\n",
+	["\r"] = "\\r",
+	["\t"] = "\\t",
+}
+
+local function quote(text)
+	return '"' .. string.gsub(text, '[%z\1-\31"\\]', function(letter)
+		return quoted[letter] or string.format("\\u%04x", string.byte(letter))
+	end) .. '"'
+end
+
+--- `value` as JSON over several lines. `order` puts an object's names in
+--- order: it is handed two of them and says whether the first goes first.
+--- A table with a first item is a list, and an empty one an object.
+function json.encode(value: any, order: (string, string) -> boolean, deep: string?): string
+	local kind, deep = type(value), deep or ""
+	if value == nil or value == json.null then
+		return "null"
+	elseif kind == "string" then
+		return quote(value)
+	elseif kind == "number" then
+		return if value == math.floor(value) and math.abs(value) < 1e15
+			then string.format("%d", value)
+			else string.format("%.10g", value)
+	elseif kind ~= "table" then
+		return tostring(value)
+	end
+	local inner, out = deep .. "  ", {}
+	if value[1] ~= nil then
+		for _, item in value do
+			table.insert(out, inner .. json.encode(item, order, inner))
+		end
+		return "[\n" .. table.concat(out, ",\n") .. "\n" .. deep .. "]"
+	end
+	local names = {}
+	for name in value do
+		table.insert(names, name)
+	end
+	if #names == 0 then
+		return "{}"
+	end
+	table.sort(names, order)
+	for _, name in names do
+		table.insert(out, inner .. quote(name) .. ": " .. json.encode(value[name], order, inner))
+	end
+	return "{\n" .. table.concat(out, ",\n") .. "\n" .. deep .. "}"
 end
 
 return json
