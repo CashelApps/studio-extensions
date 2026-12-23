@@ -1,8 +1,8 @@
 -- How big the game's objects are drawn, so the bench stands far enough back
 -- from a weapon to show it with its longest parts on.
 
-local common = require("./common")
 local game = require("./game")
+local util = require("./util")
 
 local sizes = {}
 
@@ -15,37 +15,52 @@ local function wider(box, other, at, scale)
 	return out
 end
 
---- Measures the game's objects as they will be once `edits` are in: gives a
---- function from an object's id to the box it is drawn in, `{ low, high }` in
---- metres from where it is held, or nil for one that draws nothing. A model
---- says how big it is but not where its middle is, so it is taken to reach as
---- far each way.
+--- Measures the game's objects as they will be once `edits` are in, after what
+--- this run has already changed: gives a function from an object's id to the box
+--- it is drawn in, `{ low, high }` in metres from where it is held, or nil for
+--- one that draws nothing. A model says how big it is but not where its middle
+--- is, so it is taken to reach as far each way.
 function sizes.after(edits)
-	local models, worn = {}, {}
+	local models = {}
 	for id, asset in game.main().assets or {} do
 		models[id] = type(asset) == "table" and asset.model or nil
 	end
-	for _, edit in edits do
-		if edit.edit == "set_asset" and type(edit.record) == "table" then
-			models[edit.asset] = edit.record.model
-		elseif edit.edit == "bind_asset" and edit.slot == "model" then
-			worn[edit.object] = edit.asset
+	local objects, under = {}, {}
+	local function add(id: string, parent: string?, settings, model: string?)
+		objects[id] = { settings = settings, model = model }
+		if parent then
+			under[parent] = under[parent] or {}
+			table.insert(under[parent], id)
 		end
 	end
-	local under = {}
 	for _, object in game.objects() do
-		if object.parent then
-			under[object.parent] = under[object.parent] or {}
-			table.insert(under[object.parent], object)
+		add(object.id, object.parent, object.settings, object.bind.model)
+	end
+	for _, list in { game.changes, edits } do
+		for _, edit in list do
+			local object = objects[edit.object]
+			if edit.edit == "set_asset" and type(edit.record) == "table" then
+				models[edit.asset] = edit.record.model
+			elseif edit.edit == "create_object" then
+				add(edit.object, edit.parent and edit.parent.object, {})
+			elseif edit.edit == "bind_asset" and edit.slot == "model" and object then
+				object.model = edit.asset
+			elseif edit.edit == "set_setting" and edit.target and objects[edit.target.object] then
+				object = objects[edit.target.object]
+				object.settings = table.clone(object.settings)
+				object.settings[edit.target.key] = edit.value
+			end
 		end
 	end
 
 	local function box(id: string, depth: number)
-		local object = game.object(id)
-		local settings = if object then object.settings else {}
-		local own
-		local model = models[worn[id] or (object and object.bind.model)]
-		local size = model and common.three(model.size)
+		local object = objects[id]
+		if not object then
+			return nil
+		end
+		local settings, own = object.settings, nil
+		local model = models[object.model]
+		local size = model and util.three(model.size)
 		if size then
 			local low = model.lowest or -size[2] / 2
 			own = { low = { -size[1] / 2, low, -size[3] / 2 }, high = { size[1] / 2, low + size[2], size[3] / 2 } }
@@ -54,13 +69,13 @@ function sizes.after(edits)
 		end
 		if depth < 4 then
 			for _, child in under[id] or {} do
-				local inside = box(child.id, depth + 1)
+				local inside = box(child, depth + 1)
 				if inside then
-					own = wider(own, inside, common.three(child.settings.position) or { 0, 0, 0 }, { 1, 1, 1 })
+					own = wider(own, inside, util.three(objects[child].settings.position) or { 0, 0, 0 }, { 1, 1, 1 })
 				end
 			end
 		end
-		return own and wider(nil, own, { 0, 0, 0 }, common.three(settings.scale) or { 1, 1, 1 })
+		return own and wider(nil, own, { 0, 0, 0 }, util.three(settings.scale) or { 1, 1, 1 })
 	end
 
 	return function(id: string)

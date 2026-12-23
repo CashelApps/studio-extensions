@@ -197,7 +197,7 @@ function holding.from_object(kit, object)
 
 	-- Where its parts go is a guess from its muzzle and its hand, to be put
 	-- right on the stage.
-	local muzzle = common.three(weapon and weapon.settings.muzzle)
+	local muzzle = util.three(weapon and weapon.settings.muzzle)
 	local ahead = if muzzle and muzzle[3] < -0.05 then -muzzle[3] else 0.45
 	local high = if muzzle and muzzle[3] < -0.05 then muzzle[2] else 0.07
 	local kind = if ahead < 0.28 then "pistol" else "rifle"

@@ -64,6 +64,14 @@
       }
     },
     {
+      "tool": "add_screen",
+      "arguments": {},
+      "expect": {
+        "changes": false,
+        "game_has": "camera-target"
+      }
+    },
+    {
       "tool": "shape_part",
       "arguments": {
         "kinds": [
@@ -85,7 +93,8 @@
       },
       "expect": {
         "changes": true,
-        "says": "Scope 2"
+        "says": "Scope 2",
+        "game_has": "ww-part-scope_2"
       }
     },
     {

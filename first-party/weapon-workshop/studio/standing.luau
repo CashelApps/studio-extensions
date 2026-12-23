@@ -10,6 +10,7 @@ local common = require("./common")
 local game = require("./game")
 local placing = require("./placing")
 local standing_flat = require("./standing_flat")
+local util = require("./util")
 
 local standing = {
 	--- The stand's group, and what every object on it starts with.
@@ -106,7 +107,7 @@ local function copy(edits, from, id: string, name: string, parent: string, place
 		common.join(edits, settle(id, place))
 	else
 		for _, key in { "position", "rotation", "scale" } do
-			local value = common.three(from.settings[key])
+			local value = util.three(from.settings[key])
 			if value then
 				table.insert(edits, common.set(id, key, value))
 			end
@@ -164,7 +165,7 @@ end
 
 -- Where a flat game's stand has its middle: where it was put, or a new place.
 local function flat_middle(group)
-	local at = group and common.three(group.settings.position)
+	local at = group and util.three(group.settings.position)
 	return if at then { at[1], at[2] } else standing_flat.spot()
 end
 
@@ -246,7 +247,7 @@ function standing.moved(kit, book, build, moved): { string }
 		if slot and build.parts[slot] then
 			local now = Mounts.part(book, build, slot)
 			if now and not now.point then
-				local position, rotation, scale = common.three(move.position), common.three(move.rotation), common.three(move.scale)
+				local position, rotation, scale = util.three(move.position), util.three(move.rotation), util.three(move.scale)
 				if is_flat then
 					-- Only its place: a flat game's pictures neither turn nor grow here.
 					rotation, scale = nil, nil

@@ -7,6 +7,7 @@ local bench_screen = require("./bench_screen")
 local game = require("./game")
 local kit_file = require("./kit_file")
 local shapes = require("./shapes")
+local sizes = require("./sizes")
 local states = require("./states")
 local util = require("./util")
 
@@ -181,7 +182,11 @@ local function follow_screen(edits, before, after, says)
 	if not new then
 		return
 	end
-	local ok, made = pcall(bench_screen.make, new, found.options)
+	local options = table.clone(found.options)
+	if not options.flat then
+		options.measure = sizes.after(edits)
+	end
+	local ok, made = pcall(bench_screen.make, new, options)
 	if not ok then
 		error(tostring(made) .. "", 0)
 	end
@@ -247,6 +252,7 @@ function common.apply(edits, reason: string)
 	if type(answer) == "table" and (answer.applied == false or answer.accepted == false) then
 		error(`The Studio turned the change down: {answer.text or "it gave no reason"}`, 0)
 	end
+	game.change(edits)
 	return answer
 end
 
@@ -456,20 +462,6 @@ function common.models(edits, taken): string
 		common.join(edits, common.create({ id = id, name = "Weapon models" }))
 	end
 	return id
-end
-
---- The three numbers of a vector as a game's file writes one, or nil.
-function common.three(value): { number }?
-	if type(value) ~= "table" then
-		return nil
-	end
-	if type(value.x) == "number" then
-		return { value.x, value.y or 0, value.z or 0 }
-	end
-	if type(value[1]) == "number" then
-		return { value[1], value[2] or 0, value[3] or 0 }
-	end
-	return nil
 end
 
 --------------------------------------------------------------------------------

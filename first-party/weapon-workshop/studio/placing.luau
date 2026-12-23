@@ -3,6 +3,7 @@
 
 local common = require("./common")
 local game = require("./game")
+local util = require("./util")
 
 local placing = {}
 
@@ -22,7 +23,7 @@ end
 --- Where the player starts: its place, or the middle of the world.
 function placing.start(): { number }
 	local player = game.players()[1]
-	return player and common.three(player.settings.position) or { 0, 0, 0 }
+	return player and util.three(player.settings.position) or { 0, 0, 0 }
 end
 
 --- The places near the start, in the order to try them, `{ at, turn }`: `turn`
@@ -41,7 +42,7 @@ function placing.near(count: number?)
 		local place = { at = { from[1] + x, from[2], from[3] + z }, turn = turn }
 		local ground = ray({ place.at[1], from[2] + 1.5, place.at[3] }, { 0, -1, 0 }, 8, skip)
 		if ground then
-			local point = common.three(ground.point)
+			local point = util.three(ground.point)
 			if point then
 				place.at = point
 				place.ground = true

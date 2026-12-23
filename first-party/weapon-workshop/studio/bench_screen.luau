@@ -256,8 +256,11 @@ local STYLE = [[
   .ww-buy::after { content: ""; position: absolute; left: 0; bottom: 0; height: 0.2em; width: calc(var(--c-hold, 0) * 100%); background: var(--ww-ink); }
 
   .ww-swatches { display: flex; flex-wrap: wrap; gap: 0.5em; }
-  .ww-swatch { flex: 0 1 8.2em; }
-  .ww-dye { width: 2.6em; height: 2.6em; flex: none; border-radius: var(--ww-round); border: var(--ww-line) solid var(--ww-edge); }
+  .ww-swatch { flex: 0 1 calc((100% - 1em) / 3); }
+  .ww-swatch .ww-go { flex-direction: column; align-items: stretch; gap: 0.3em; }
+  .ww-swatch .ww-of { display: flex; flex-wrap: wrap; justify-content: space-between; column-gap: 0.5em; }
+  .ww-swatch .ww-called { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .ww-dye { height: 1.6em; flex: none; border-radius: var(--ww-round); border: var(--ww-line) solid var(--ww-edge); }
 
   .ww-facts { width: 17em; display: flex; flex-direction: column; gap: 0.5em; padding: 0.7em 0.8em; overflow-y: auto; }
   .ww-bar { display: flex; align-items: center; gap: 0.6em; height: 1.38em; }
@@ -423,14 +426,21 @@ local function tint_of(book, which)
 end
 
 -- A weapon in 3D, turned by hand, wearing what the player is trying.
-local function scene(book, weapon, at, index_of, place_of, look, limits, measure)
+local function scene(book, weapon, at, index_of, place_of, look, limits, options)
 	local out = {}
 	local groups = { main = {}, second = {}, own = {} }
 	local list = pieces(book, weapon, index_of, place_of)
-	local target, metres
-	if measure and weapon.look and weapon.look.object then
-		target, metres = stood_back(weapon, list, measure)
+	-- Where its camera stands is worked out where its models can be measured,
+	-- and is otherwise where it stood when they last were.
+	local stands
+	if options.measure and weapon.look and weapon.look.object then
+		local target, metres = stood_back(weapon, list, options.measure)
+		stands = target and `{number(metres)}m {three(target)}`
+	elseif not options.measure then
+		stands = options.stood[weapon.id]
 	end
+	options.stands[weapon.id] = stands
+	local metres, target = string.match(tostring(stands), "^([%d%.]+m) ([%d%.%- ]+)$")
 	for _, piece in list do
 		if piece.thing.object then
 			local words = { `object="{safe(piece.thing.object)}"` }
@@ -474,7 +484,7 @@ local function scene(book, weapon, at, index_of, place_of, look, limits, measure
 				`<c-mesh geometry="sphere" silhouette="{look.accent}" scale="0.014" position="{three(mount.at)}" v-if="me.workshop.slot == {index} && {letter("view", index)} == '0'"></c-mesh>`)
 		end
 	end
-	table.insert(out, `      <c-scene class="ww-scene" v-if="me.workshop.weapon == {at}" :camera-orbit="(local.turn ?? 112) + 'deg 77deg {if metres then `{number(metres)}m` else "72%"}'"{if target then ` camera-target="{three(target)}"` else ""} field-of-view="24deg"{if look.hard then ' style="image-rendering: pixelated"' else ""}>`)
+	table.insert(out, `      <c-scene class="ww-scene" v-if="me.workshop.weapon == {at}" :camera-orbit="(local.turn ?? 112) + 'deg 77deg {metres or "72%"}'"{if target then ` camera-target="{target}"` else ""} field-of-view="24deg"{if look.hard then ' style="image-rendering: pixelated"' else ""}>`)
 	table.insert(out, `        <c-hemisphere-light sky-colour="#e8f0f7" ground-colour="#4a443c" intensity="0.6"></c-hemisphere-light>`)
 	table.insert(out, `        <c-directional-light position="3 4 2" intensity="1"></c-directional-light>`)
 	table.insert(out, `        <c-directional-light position="-3 1.5 -3" colour="{look.accent}" intensity="0.45"></c-directional-light>`)
@@ -694,7 +704,7 @@ end
 
 -- The options a screen was made with, kept in its first line so the screen
 -- can be made again when the kit changes.
-local KEPT = { "look", "colours", "font", "level", "money", "money_name", "flat" }
+local KEPT = { "look", "colours", "font", "level", "money", "money_name", "flat", "stands" }
 local OPTIONS = "<!-- weapon-workshop made with "
 
 local function options_line(options)
@@ -761,7 +771,8 @@ end
 --- `font` (a family to set it in, `screen.GAME_FONT` for the game's own, or
 --- none for the look's), `level` and `money` (what the player's object keeps them in, as
 --- `component.field`), `money_name`, `flat` for a 2D game, and `measure`,
---- which gives the box an object is drawn in (`studio/sizes.luau`). Gives
+--- which gives the box an object is drawn in (`studio/sizes.luau`). Without
+--- it each weapon's camera stands where `stands` says it stood before. Gives
 --- `{ html, script, says }`.
 function screen.make(book, options)
 	local look = table.clone(LOOKS[options.look or "field"] or LOOKS.field)
@@ -793,7 +804,8 @@ function screen.make(book, options)
 	local function add(line)
 		table.insert(out, line)
 	end
-	add(options_line(options))
+	options.stood, options.stands = if type(options.stands) == "table" then options.stands else {}, {}
+	add("")
 	options.money_name = options.money_name or ""
 	add("<!-- Written by the Weapon workshop. Making it again writes over it: restyle it with the")
 	add("     --ww- colours here, or change it freely and leave the plugin's button alone. -->")
@@ -850,7 +862,7 @@ function screen.make(book, options)
 	add('    <div class="ww-middle">')
 	add('      <div class="ww-stage">')
 	for at, weapon in book.weapons do
-		add(if options.flat then flat(book, weapon, at, index_of, place_of, look) else scene(book, weapon, at, index_of, place_of, look, limits, options.measure))
+		add(if options.flat then flat(book, weapon, at, index_of, place_of, look) else scene(book, weapon, at, index_of, place_of, look, limits, options))
 	end
 	if not options.flat then
 		add('        <input class="ww-turn" type="range" min="-68" max="292" step="6" :value="local.turn ?? 112" @change="turn()" aria-label="Turn the weapon">')
@@ -965,6 +977,7 @@ function screen.make(book, options)
 	add("  </div>")
 	add("</section>")
 
+	out[1] = options_line(options)
 	local html = table.concat(out, "\n") .. "\n"
 	local says = {}
 	if #html > screen.MOST then

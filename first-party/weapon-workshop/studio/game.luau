@@ -1,13 +1,25 @@
 -- Reading the open game for the workshop's tools: its objects from the
 -- scene files, its declared state and controls from game.json, its modules
 -- and its HUD. Each is read once a run and kept here, so a tool that asks
--- twice pays once. Reads see the game as the run started.
+-- twice pays once. Reads see the game as the run started, and `changes` holds
+-- what the run has changed since.
 
 local json = require("./json")
 
 local game = {}
 
 local cache = {}
+
+--- The edits this run has made, in order, for what has to know the game as it
+--- is now rather than as the run found it.
+game.changes = {}
+
+--- Remembers `edits` as made.
+function game.change(edits)
+	for _, edit in edits do
+		table.insert(game.changes, edit)
+	end
+end
 
 -- The whole of the file at `path`. Each page ends with its last line's
 -- line ending, so the pages join as they are. A line too long for a page

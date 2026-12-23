@@ -135,4 +135,18 @@ function util.count(number: number, one: string, many: string?): string
 	return `{number} {if number == 1 then one else many or one .. "s"}`
 end
 
+--- The three numbers of a vector as a game's file writes one, or nil.
+function util.three(value): { number }?
+	if type(value) ~= "table" then
+		return nil
+	end
+	if type(value.x) == "number" then
+		return { value.x, value.y or 0, value.z or 0 }
+	end
+	if type(value[1]) == "number" then
+		return { value[1], value[2] or 0, value[3] or 0 }
+	end
+	return nil
+end
+
 return util
