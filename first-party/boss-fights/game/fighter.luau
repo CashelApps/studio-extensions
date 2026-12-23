@@ -29,6 +29,12 @@ local function tell(me, what, data)
 	game.emit_with("encounter_" .. what, data, me)
 end
 
+-- Where the game notes that a fighter is the scene's own, with parts that
+-- have to leave with it.
+local function holds_key(me)
+	return "bf.holds." .. me
+end
+
 -- What it starts a fight with. A copy brought in by an arena or by another
 -- fighter was told which sheet and fight it is; one placed in the scene goes
 -- by its settings.
@@ -72,6 +78,7 @@ local function born(me, world, now)
 	-- goes with that, for the signs over its head: 0 says the game is flat.
 	local _, above = Stage.body(me, world)
 	game.set(me, bf.born, (Stage.enrol(me)), world == Stage.GROUND and max(0.01, above) or 0)
+	game.keep(holds_key(me), Stage.parts(me)[1] ~= nil or nil)
 	Stage.remember(me, s)
 end
 
@@ -615,6 +622,16 @@ function on_event(self, name, source)
 			local sheet = Stage.sheet(game.get(self, bf.sheet))
 			game.emit_with("encounter_down", { who = self, fighter = sheet.id, role = sheet.role })
 		end
+		-- What it holds would stay behind in the air.
+		if game.kept(holds_key(self)) and game.setting(self, "when_out", "health") ~= "stay" then
+			game.keep(holds_key(self), nil)
+			for _, id in ipairs(Stage.parts(self, true)) do
+				local part = game.find(id)
+				if part then
+					game.despawn(part)
+				end
+			end
+		end
 	elseif name == "damaged" then
 		-- It remembers who struck it last, in case it can't see them.
 		local s = Stage.recall(self)
@@ -652,6 +669,90 @@ function on_event(self, name, source)
 end
 
 ---------------------------------------------------------------------------
+-- Its plain body in a flat game
+---------------------------------------------------------------------------
+
+-- The object itself is one plain box, so what makes it somebody is drawn over
+-- it: each piece a shape, how far across and up from its middle, how wide and
+-- tall, all in parts of the box's own size, and its colour. `front` goes round
+-- to the side it looks to, and is written for one that looks left.
+local BODIES = {
+	giant = {
+		{ "box", 0, 0.14, 0.86, 0.4, 0.35, 0.38, 0.44 }, { "box", -0.5, 0.2, 0.26, 0.28, 0.43, 0.46, 0.53 },
+		{ "box", 0.5, 0.2, 0.26, 0.28, 0.43, 0.46, 0.53 }, { "box", 0, 0.5, 0.36, 0.24, 0.43, 0.46, 0.53 },
+		{ "box", 0, -0.1, 1, 0.07, 0.2, 0.22, 0.27 }, { "box", 0, -0.37, 0.1, 0.26, 0.14, 0.16, 0.2 },
+		front = { { "box", -0.04, 0.5, 0.27, 0.045, 1, 0.69, 0.29 } },
+	},
+	beast = {
+		{ "box", 0, 0.5, 0.62, 0.12, 0.79, 0.71, 0.54 }, { "box", 0, -0.38, 0.4, 0.24, 0.16, 0.1, 0.08 },
+		front = {
+			{ "box", 0.56, 0.14, 0.22, 0.1, 0.29, 0.18, 0.15 }, { "sphere", -0.44, 0.14, 0.44, 0.62, 0.48, 0.32, 0.25 },
+			{ "box", -0.64, 0, 0.22, 0.24, 0.29, 0.18, 0.15 }, { "sphere", -0.5, 0.24, 0.08, 0.12, 1, 0.83, 0.3 },
+		},
+	},
+	robed = {
+		{ "box", 0, -0.46, 1.2, 0.09, 0.36, 0.27, 0.5 }, { "box", 0, -0.04, 1, 0.05, 0.72, 0.6, 0.39 },
+		{ "sphere", 0, 0.38, 0.86, 0.46, 0.16, 0.12, 0.24 },
+		front = {
+			{ "sphere", -0.18, 0.38, 0.13, 0.07, 1, 0.54, 0.24 }, { "sphere", 0.1, 0.38, 0.13, 0.07, 1, 0.54, 0.24 },
+			{ "box", -0.68, 0.02, 0.07, 1.06, 0.72, 0.6, 0.39 }, { "sphere", -0.68, 0.58, 0.28, 0.155, 1, 0.54, 0.24 },
+		},
+	},
+	engine = {
+		{ "box", 0, -0.43, 1.14, 0.17, 0.18, 0.21, 0.23 }, { "box", -0.48, 0, 0.12, 0.66, 0.69, 0.47, 0.18 },
+		{ "box", 0.48, 0, 0.12, 0.66, 0.69, 0.47, 0.18 }, { "sphere", 0, 0.26, 0.84, 0.84, 0.37, 0.44, 0.47 },
+		front = { { "sphere", -0.06, 0.26, 0.44, 0.44, 0.15, 0.2, 0.23 }, { "sphere", -0.08, 0.26, 0.3, 0.3, 0.44, 0.89, 1 } },
+	},
+	knight = {
+		{ "box", 0, 0.1, 0.96, 0.32, 0.55, 0.58, 0.65 }, { "box", 0, -0.24, 0.46, 0.4, 0.7, 0.16, 0.23 },
+		{ "box", 0, 0.6, 0.5, 0.09, 0.7, 0.16, 0.23 }, { "box", 0, 0.42, 0.56, 0.28, 0.64, 0.68, 0.74 },
+		front = {
+			{ "box", -0.05, 0.43, 0.42, 0.04, 0.56, 0.89, 1 }, { "box", -0.72, 0.16, 0.1, 0.86, 0.87, 0.91, 0.95 },
+			{ "box", -0.72, -0.24, 0.42, 0.05, 0.69, 0.47, 0.18 },
+		},
+	},
+	soldier = {
+		{ "box", 0, 0.08, 0.94, 0.32, 0.48, 0.43, 0.37 }, { "sphere", 0, 0.42, 0.6, 0.32, 0.63, 0.56, 0.49 },
+		front = {
+			{ "box", -0.06, 0.42, 0.4, 0.045, 1, 0.48, 0.29 }, { "sphere", 0.44, 0, 0.56, 0.3, 0.42, 0.29, 0.21 },
+			{ "box", -0.68, 0.1, 0.09, 1.1, 0.78, 0.8, 0.82 },
+		},
+	},
+	archer = {
+		{ "box", 0, 0.06, 0.92, 0.32, 0.37, 0.45, 0.31 }, { "sphere", 0, 0.42, 0.7, 0.36, 0.27, 0.33, 0.24 },
+		front = {
+			{ "box", 0.42, 0.16, 0.2, 0.46, 0.54, 0.42, 0.25 }, { "box", -0.06, 0.41, 0.36, 0.045, 0.85, 1, 0.42 },
+			{ "box", -0.7, 0.05, 0.09, 0.84, 0.54, 0.42, 0.25 }, { "box", -0.52, 0.05, 0.4, 0.035, 0.87, 0.87, 0.8 },
+		},
+	},
+	critter = {
+		{ "sphere", 0, 0.05, 1.1, 1.1, 0.48, 0.25, 0.36 },
+		front = {
+			{ "sphere", -0.3, 0.16, 0.22, 0.27, 1, 0.88, 0.3 }, { "sphere", 0.1, 0.16, 0.22, 0.27, 1, 0.88, 0.3 },
+			{ "sphere", -0.33, 0.14, 0.09, 0.13, 0.14, 0.08, 0.1 }, { "sphere", 0.07, 0.14, 0.09, 0.13, 0.14, 0.08, 0.1 },
+		},
+	},
+}
+
+local function draw_body(o)
+	local body = BODIES[game.setting(o, "body")]
+	if not body then
+		return false
+	end
+	local x, y = game.position(o)
+	local wide, tall = game.size(o)
+	local function draw(pieces, side)
+		for _, p in ipairs(pieces) do
+			game.show_piece(p[1], x + p[2] * wide * side, y + p[3] * tall, 0, 0, 0, 0, 1, p[4] * wide, p[5] * tall, 1, p[6], p[7], p[8])
+		end
+	end
+	draw(body, 1)
+	-- Seen from above it looks every way, so its front comes round smoothly.
+	draw(body.front, max(-1, min(1, -4 * cos(game.get(o, bf.aim)))))
+	return true
+end
+
+---------------------------------------------------------------------------
 -- Signs over its head
 ---------------------------------------------------------------------------
 
@@ -659,7 +760,12 @@ end
 -- keeps, so each one says itself whether the game is flat.
 function on_show(objects, dt)
 	local now, rate = game.tick(), game.tick_rate()
-	local room = 10
+	local room, bodies = 10, 24
+	for _, o in ipairs(objects) do
+		if bodies > 0 and draw_body(o) then
+			bodies = bodies - 1
+		end
+	end
 	for _, o in ipairs(objects) do
 		local mode = game.get(o, bf.mode)
 		if (mode == WARN or mode == DOWN) and room > 0 then

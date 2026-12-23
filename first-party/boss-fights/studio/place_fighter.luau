@@ -57,6 +57,7 @@ function run(input)
 		end
 		Figures.fights(edits, on, node, {
 			sheet = id, fight = fight or "", health = sheet.health, stands = args.stands == true and true or nil,
+			parts = args.template ~= true and Figures.parts_text(on, Figures.holds(on)) or nil,
 		})
 		says = `{one.name} fights as {sheet.name} now.`
 	else

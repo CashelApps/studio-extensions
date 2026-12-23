@@ -18,11 +18,23 @@ end
 
 local WORDS = { [0] = "waiting", "fighting", "won" }
 
--- Starts the fight of an arena, as if a player had walked in.
+-- Starts the fight of an arena, as if a player had walked in. One that was
+-- won stays won: `Encounter.rematch` is for that.
 function Encounter.start(arena)
 	local o = thing(arena)
 	if o and Stage.has(o, "bf_fight") then
 		game.emit("boss_arena_go", o)
+		return true
+	end
+	return false
+end
+
+-- Sets an arena's fight up again, whether it was won or is still going on, and
+-- starts it from the beginning.
+function Encounter.rematch(arena)
+	local o = thing(arena)
+	if o and Stage.has(o, "bf_fight") then
+		game.emit("boss_arena_again", o)
 		return true
 	end
 	return false

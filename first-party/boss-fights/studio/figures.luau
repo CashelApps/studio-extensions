@@ -1,7 +1,8 @@
 -- Bodies for new fighters: a few plain shapes each stands in until the game
 -- gives it a model or a sprite. In 3D the first is the capsule it walks as,
 -- 1 wide and 2 tall before `size`, facing -z, and the rest are held by it.
--- A flat game draws `flat`, wide and tall in metres, and two eyes.
+-- In a flat game it is a box, `flat` wide and tall in metres, and the fighter
+-- itself draws the rest over it, as nothing there moves with what holds it.
 local Game = require("./game")
 local Places = require("./places")
 
@@ -99,14 +100,50 @@ local function part(edits, look, id, parent, name, shape, x, y, z, wide, tall, d
 	edits[#edits + 1] = Game.sized(look, id, wide, tall, deep)
 	edits[#edits + 1] = Game.set(id, "colour", { colour = colour .. "ff" })
 	edits[#edits + 1] = Game.set(id, "body", { text = "none" })
-	if look.three_d then
-		edits[#edits + 1] = Game.set(id, "shape", { text = shape })
-		if glows then
-			edits[#edits + 1] = Game.set(id, "glow_strength", { number = 0.7 })
-		end
-	else
-		edits[#edits + 1] = Game.set(id, "layer", { int = 1 })
+	edits[#edits + 1] = Game.set(id, "shape", { text = shape })
+	if glows then
+		edits[#edits + 1] = Game.set(id, "glow_strength", { number = 0.7 })
 	end
+end
+
+-- Everything an object holds, by id.
+function Figures.holds(id)
+	local out = {}
+	for i, one in ipairs(Game.ask({ under = id, fields = {} })) do
+		out[i] = one.id
+	end
+	return out
+end
+
+-- The parts of a fighter as its behaviour lists them, so that they leave with
+-- it: whose they are, then each, short where its id goes on from the
+-- fighter's own.
+function Figures.parts_text(id, parts)
+	if #parts == 0 then
+		return ""
+	end
+	local words, long = { id .. ":" }, #id + 1
+	for _, part in ipairs(parts) do
+		local word = string.sub(part, 1, #id + 1) == id .. "-" and string.sub(part, #id + 1) or part
+		long += #word + 1
+		if long > 2000 then
+			break
+		end
+		words[#words + 1] = word
+	end
+	return table.concat(words, " ")
+end
+
+-- The ids that text lists, when it is that fighter's own.
+function Figures.parts_listed(id, text)
+	local out = {}
+	local whose, rest = string.match(text or "", "^([^%s:]+):(.*)$")
+	if whose == id then
+		for word in string.gmatch(rest, "%S+") do
+			out[string.sub(word, 1, 1) == "-" and id .. word or word] = true
+		end
+	end
+	return out
 end
 
 -- Makes a fighter's object. `one` has its `id`, `name`, `body`, `size`,
@@ -129,24 +166,20 @@ function Figures.make(edits, look, one)
 		edits[#edits + 1] = Game.set(id, "body", { text = "kinematic" })
 		edits[#edits + 1] = Game.sized(look, id, s, s, s)
 		Game.behave(edits, id, "move", "character.move")
+		local parts = {}
 		for i, p in ipairs(shape.parts) do
-			part(edits, look, id .. "-part-" .. i, id, "Part " .. i, p[1], p[2], p[3], p[4], p[5], p[6], p[7], p[8], p[9])
+			parts[i] = id .. "-part-" .. i
+			part(edits, look, parts[i], id, "Part " .. i, p[1], p[2], p[3], p[4], p[5], p[6], p[7], p[8], p[9])
+		end
+		if not one.template then
+			one.parts = Figures.parts_text(id, parts)
 		end
 	else
 		local wide, tall = shape.flat[1] * size, shape.flat[2] * size
 		edits[#edits + 1] = Game.set(id, "body", { text = "dynamic" })
 		edits[#edits + 1] = Game.set(id, "fixed_rotation", { bool = true })
 		edits[#edits + 1] = Game.sized(look, id, wide, tall)
-		local eyes = "#ffffff"
-		for _, p in ipairs(shape.parts) do
-			if p[9] then
-				eyes = p[8]
-				break
-			end
-		end
-		part(edits, look, id .. "-band", id, "Band", nil, 0, -tall * 0.12, 0, wide, tall * 0.18, 0, shape.parts[1][8])
-		part(edits, look, id .. "-eye-1", id, "Eye 1", nil, -wide * 0.2, tall * 0.24, 0, wide * 0.16, wide * 0.16, 0, eyes)
-		part(edits, look, id .. "-eye-2", id, "Eye 2", nil, wide * 0.2, tall * 0.24, 0, wide * 0.16, wide * 0.16, 0, eyes)
+		one.drawn = BODIES[one.body] and one.body or "soldier"
 	end
 	Figures.fights(edits, id, nil, one)
 end
@@ -161,6 +194,12 @@ function Figures.fights(edits, id, node, one)
 	local settings = { sheet = { text = one.sheet }, fight = { text = one.fight or "" } }
 	if one.stands ~= nil then
 		settings.moves = { text = one.stands and "stands" or "walks" }
+	end
+	if one.drawn then
+		settings.body = { text = one.drawn }
+	end
+	if one.parts then
+		settings.parts = { text = one.parts }
 	end
 	Game.behave(edits, id, "fighter", Game.FIGHTER, settings, node and Game.carries(node, Game.FIGHTER))
 end
@@ -187,10 +226,9 @@ function Figures.source(sheet)
 	return found
 end
 
--- Copies an object with everything it holds. The copy goes by the first free
--- number after the object's own id, which is the id the edit gives it.
-function Figures.copy(edits, source, taken)
-	local word = string.sub(source.id, 1, 52)
+-- The first free number after an object's id, which is what its copy goes by.
+local function next_id(id, taken)
+	local word = string.sub(id, 1, 52)
 	local used = {}
 	for _, one in ipairs(Game.ask({ name = word .. "*", fields = {} })) do
 		used[one.id] = true
@@ -199,10 +237,19 @@ function Figures.copy(edits, source, taken)
 	while used[word .. "-" .. n] or taken[word .. "-" .. n] do
 		n += 1
 	end
-	local id = word .. "-" .. n
-	taken[id] = true
+	taken[word .. "-" .. n] = true
+	return word .. "-" .. n
+end
+
+-- Copies an object with everything it holds. It answers the ids the edit
+-- gives the copy and what that holds.
+function Figures.copy(edits, source, taken)
+	local id, parts = next_id(source.id, taken), {}
+	for i, part in ipairs(Figures.holds(source.id)) do
+		parts[i] = next_id(part, taken)
+	end
 	edits[#edits + 1] = { edit = "duplicate_objects", objects = { source.id } }
-	return id
+	return id, parts
 end
 
 -- Puts one more of a fighter in the scene: a copy of one that is there, so
@@ -219,7 +266,7 @@ function Figures.place(edits, look, sheet, raw, one, taken)
 		Figures.make(edits, look, one)
 		return one.id
 	end
-	local id = Figures.copy(edits, source, taken)
+	local id, parts = Figures.copy(edits, source, taken)
 	edits[#edits + 1] = Game.set(id, "template", { bool = one.template == true })
 	-- As high over the ground as the one it is a copy of.
 	local lift = 0
@@ -235,7 +282,10 @@ function Figures.place(edits, look, sheet, raw, one, taken)
 	local behaviour = source.behaviour or "fighter"
 	edits[#edits + 1] = {
 		edit = "configure_behaviour", object = id, behaviour = behaviour,
-		settings = { sheet = { text = sheet }, fight = { text = one.fight or "" } },
+		settings = {
+			sheet = { text = sheet }, fight = { text = one.fight or "" },
+			parts = { text = one.template and "" or Figures.parts_text(id, parts) },
+		},
 	}
 	return id
 end

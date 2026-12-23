@@ -44,6 +44,18 @@
       "kind": { "kind": "text", "max_chars": 64 },
       "default": { "text": "" },
       "description": "The object its shots are copies of, by its id. Left empty it is boss-shot, which the Boss Fights tools make."
+    },
+    "body": {
+      "label": "Plain body",
+      "kind": { "kind": "choice", "options": ["none", "giant", "beast", "robed", "engine", "knight", "soldier", "archer", "critter"] },
+      "default": { "text": "none" },
+      "description": "What a fighter of a flat game is drawn as while it is played, until it has a picture of its own. Set it to none once it has one."
+    },
+    "parts": {
+      "label": "Its parts",
+      "kind": { "kind": "text", "max_chars": 2000 },
+      "default": { "text": "" },
+      "description": "What it holds that leaves with it when it is beaten, such as its sword: its own id and a colon, then the ids, with a space between. An id that starts with a dash goes on from its own. The Boss Fights tools fill it in, and the Check page brings it up to date."
     }
   },
   "state": {

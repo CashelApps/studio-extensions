@@ -77,6 +77,9 @@ mends attacks nobody could dodge.
 A fighter's `object` is a hidden copy that waves and calls are made from.
 The tools make a plain body for it. To use a character already in the
 game, call `place_fighter` with `{"fighter":"tide_queen","object":"queen"}`.
+What a placed fighter holds, such as a sword, leaves with it when it is beaten.
+After you add a part, or give a plain body a model or a picture, call
+`fix_fights`: it lists the new part and takes the plain body away.
 
 ## Shape an attack
 
@@ -140,7 +143,7 @@ or add an attack with a different way out. More health only makes it longer.
 local Encounter = require(game.ReplicatedStorage["contract-encounter-1"])
 ```
 
-`Encounter.start(arena)`, `stop`, `state`, `foes(target)`, `doing(fighter)`,
+`Encounter.start(arena)`, `stop`, `rematch`, `state`, `foes(target)`, `doing(fighter)`,
 `hit(target, amount, by, push)`, `stagger(fighter, seconds)`, `wake`,
 `bring(sheet, x, y, z, fight)`, `warn(what)` and `spring(trap)`. Rules hear
 `encounter_start`, `encounter_wave`, `encounter_phase`, `encounter_down` and

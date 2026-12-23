@@ -436,8 +436,10 @@ function Game.templates(edits, look, looks)
 			edits[#edits + 1] = Game.set(id, "colour", { colour = "#ffd9a0ff" })
 			edits[#edits + 1] = Game.sized(look, id, 0.1, 0.1, 0.1)
 		else
-			edits[#edits + 1] = Game.sized(look, id, 0.1, 0.1)
-			edits[#edits + 1] = Game.set(id, "colour", { colour = "#ffffff00" })
+			-- A flat game draws round warnings from it too.
+			edits[#edits + 1] = Game.sized(look, id, 1, 1)
+			edits[#edits + 1] = Game.set(id, "shape", { text = "ball" })
+			edits[#edits + 1] = Game.set(id, "colour", { colour = "#ffffff48" })
 		end
 		Game.behave(edits, id, "mark", Game.MARK)
 	end

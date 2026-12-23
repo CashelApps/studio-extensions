@@ -141,6 +141,10 @@ function run(input)
 	local cycle = Traps.cycle(trap)
 	local taken, ids = {}, {}
 	local name = Game.given(args.name) or kind.name
+	if not look.three_d then
+		-- A flat game draws every warning from the plugin's own.
+		Game.templates(edits, look)
+	end
 	for i = 1, count do
 		local off = (i - (count + 1) / 2) * apart
 		local dx, dy = math.cos(along) * off, math.sin(along) * off

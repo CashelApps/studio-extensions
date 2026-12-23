@@ -63,7 +63,7 @@
         "left": { "label": "Fighters left", "kind": { "kind": "int", "min": 0, "max": 1000 }, "default": { "int": 0 } },
         "boss": { "label": "Leader", "kind": { "kind": "int", "min": 0, "max": 2147483647 }, "default": { "int": 0 } },
         "since": { "label": "Changed on tick", "kind": { "kind": "int", "min": 0, "max": 1000000000000000 }, "default": { "int": 0 } },
-        "ask": { "label": "Asked to start or stop", "kind": { "kind": "int", "min": 0, "max": 2 }, "default": { "int": 0 } },
+        "ask": { "label": "Asked to start, stop or start again", "kind": { "kind": "int", "min": 0, "max": 3 }, "default": { "int": 0 } },
         "next": { "label": "Next wave on tick", "kind": { "kind": "int", "min": 0, "max": 1000000000000000 }, "default": { "int": 0 } },
         "empty": { "label": "Empty since tick, or called off", "kind": { "kind": "int", "min": -1, "max": 1000000000000000 }, "default": { "int": 0 } },
         "led": { "label": "Had a leader", "kind": { "kind": "bool" }, "default": { "bool": false } },
@@ -71,5 +71,5 @@
       }
     }
   },
-  "hears": ["boss_arena_go", "boss_arena_stop"]
+  "hears": ["boss_arena_go", "boss_arena_stop", "boss_arena_again"]
 }

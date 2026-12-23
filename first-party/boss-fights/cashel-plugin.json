@@ -102,6 +102,11 @@
           "takes": [{"name": "arena", "kind": "object", "about": "The arena, or its object's id."}],
           "gives": "bool"
         },
+        "rematch": {
+          "about": "Sets an arena's fight up again, won or not, and starts it from the beginning.",
+          "takes": [{"name": "arena", "kind": "object", "about": "The arena."}],
+          "gives": "bool"
+        },
         "stop": {
           "about": "Calls a fight off and sets it up again.",
           "takes": [{"name": "arena", "kind": "object", "about": "The arena."}],

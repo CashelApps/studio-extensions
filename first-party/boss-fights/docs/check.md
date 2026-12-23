@@ -4,11 +4,11 @@ The check plays every attack on paper against the player your game has:
 how fast they walk, how much health they have, and the quarter of a second
 or so anybody needs to see a warning.
 
-- **Unfair**: nobody could get out of it, or it takes all their health at
+- **Fix this**: nobody could get out of it, or it takes all their health at
   once.
-- **Worth a look**: something doesn't work as meant, such as a fight with
-  nobody in it, a phase that never starts, or a wave with no body to
-  copy.
+- **Look at this**: something doesn't work as meant, such as a fight with
+  nobody in it, a phase that never starts, a wave with no body to copy,
+  or a crown that would hang in the air once its owner is beaten.
 - **Tip**: it would be a better fight with a small change.
 
 **Show** opens the page where it is, and **Fix it** changes the number for

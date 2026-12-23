@@ -269,7 +269,8 @@ local function set_up(me, now, rate, world)
 		game.set(me, bf_fight.born, 1)
 		return
 	end
-	-- A moment later its fighters know which fight they are of.
+	-- A moment later its fighters know which fight they are of. What they hold
+	-- left with those who fell, so one set up again gets it back.
 	local number = fight.number or 0
 	local placed = {}
 	for _, o in ipairs(Stage.all("bf")) do
@@ -278,6 +279,11 @@ local function set_up(me, now, rate, world)
 			local kind = game.kind(o)
 			if kind then
 				placed[#placed + 1] = kind
+				for _, part in ipairs(Stage.parts(o)) do
+					if not game.find(part) then
+						pcall(game.put_back, part)
+					end
+				end
 			end
 		end
 	end
@@ -390,7 +396,11 @@ function on_tick(self, dt)
 		return
 	end
 	if on == WON then
-		if game.setting(self, "again") then
+		if ask == 3 then
+			-- A rematch: it is set up again, then starts.
+			reset(self, now, rate, world)
+			game.set(self, bf_fight.ask, 1)
+		elseif game.setting(self, "again") then
 			if players(self, -2, world)[1] then
 				game.set(self, bf_fight.empty, 0)
 			elseif game.get(self, bf_fight.empty) == 0 then
@@ -402,10 +412,11 @@ function on_tick(self, dt)
 		return
 	end
 
-	if ask == 2 then
+	if ask >= 2 then
 		over(self, fight, false, (now - game.get(self, bf_fight.since)) / rate)
 		reset(self, now, rate, world)
 		game.set(self, bf_fight.empty, -1)
+		game.set(self, bf_fight.ask, ask == 3 and 1 or 0)
 		return
 	end
 	-- Lost: nobody has been left inside for a while.
@@ -468,9 +479,12 @@ function on_tick(self, dt)
 end
 
 function on_event(self, name, source)
-	if name == "boss_arena_go" and game.get(self, bf_fight.on) == WAITING then
+	local on = game.get(self, bf_fight.on)
+	if name == "boss_arena_go" and on == WAITING then
 		game.set(self, bf_fight.ask, 1)
-	elseif name == "boss_arena_stop" and game.get(self, bf_fight.on) == FOUGHT then
+	elseif name == "boss_arena_stop" and on == FOUGHT then
 		game.set(self, bf_fight.ask, 2)
+	elseif name == "boss_arena_again" then
+		game.set(self, bf_fight.ask, on == WAITING and 1 or 3)
 	end
 end

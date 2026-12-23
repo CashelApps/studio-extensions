@@ -24,9 +24,52 @@ local function sorted(map)
 	return ids
 end
 
+-- What is left of a placed fighter that wasn't there with it: things it holds
+-- that would stay behind once it is beaten, and the plain body the tools gave
+-- it under a model or a picture of its own.
+local function left_over(say, one)
+	local held = Figures.holds(one.id)
+	local bind = type(one.node) == "table" and type(one.node.bind) == "table" and one.node.bind or {}
+	local at = { title = one.name, object = one.id, fighter = one.settings.sheet or "" }
+	local plain, rest = {}, {}
+	for _, id in ipairs(held) do
+		local list = string.find(string.sub(id, #one.id + 1), "^%-part%-%d+$") and plain or rest
+		list[#list + 1] = id
+	end
+	local body = one.settings.body or "none"
+	if bind.sprite and body ~= "none" or bind.model and #plain > 0 then
+		say("warn", "plain_body", at, one.name .. " has " .. (bind.model and "a model" or "a picture") .. " of its own, and its plain body shows with it.",
+			"Take the plain body away.", {
+				kind = "plain", object = one.id, behaviour = one.behaviour, drop = bind.model and plain or {},
+				parts = one.template and "" or Figures.parts_text(one.id, bind.model and rest or held),
+			})
+		return
+	end
+	local _, health = Game.carries(one.node, "health")
+	if one.template or #held == 0 or health and health.when_out == "stay" then
+		return
+	end
+	local listed = Figures.parts_listed(one.id, one.settings.parts)
+	local missed = 0
+	for _, id in ipairs(held) do
+		missed += listed[id] and 0 or 1
+	end
+	-- The list has room for some two hundred, so what it already says is as good
+	-- as it gets.
+	local parts = Figures.parts_text(one.id, held)
+	if missed > 0 and parts ~= one.settings.parts then
+		say("warn", "left_behind", at,
+			one.name .. " holds " .. (missed == 1 and "a thing that would hang" or missed .. " things that would hang") .. " in the air once it is beaten.",
+			"Let " .. (missed == 1 and "it" or "them") .. " leave with it.",
+			{ kind = "parts", object = one.id, behaviour = one.behaviour, parts = parts })
+	end
+end
+
 -- Every finding of the open game. `state` is what the window holds, for the
--- player's own numbers; {} reads them from the game.
-function Findings.list(look, found, state)
+-- player's own numbers; {} reads them from the game. `levels` are those
+-- asked for, or nil for all, so a check that runs after every edit looks no
+-- further than it has to.
+function Findings.list(look, found, state, levels)
 	local book = found.book
 	local out = {}
 	local function say(level, rule, at, what, fix, mend)
@@ -75,6 +118,13 @@ function Findings.list(look, found, state)
 					"Let it fight whoever it sees.", { kind = "loose", object = one.id, behaviour = one.behaviour })
 			elseif fight ~= "" then
 				stands["fight:" .. fight] = true
+			end
+		end
+	end
+	if not levels or levels.warn then
+		for i, one in ipairs(placed) do
+			if i <= 24 and one.node and one.behaviour then
+				left_over(say, one)
 			end
 		end
 	end
@@ -162,7 +212,7 @@ function Findings.brief(levels)
 	if not found.there then
 		return out
 	end
-	for _, one in ipairs(Findings.list(Game.look(), found, {})) do
+	for _, one in ipairs(Findings.list(Game.look(), found, {}, levels)) do
 		if levels[one.level] and #out < 8 then
 			out[#out + 1] = { rule = one.rule, cause = string.sub(one.title .. ": " .. one.what, 1, 300), suggestion = string.sub(one.fix ~= "" and one.fix or "Open Boss Fights and look at its Check page.", 1, 300) }
 		end
@@ -194,6 +244,16 @@ function Findings.mend(edits, look, raw, book, one, done)
 		Game.players_ready(edits, look, false)
 	elseif mend.kind == "loose" then
 		edits[#edits + 1] = { edit = "configure_behaviour", object = mend.object, behaviour = mend.behaviour, settings = { fight = { text = "" } } }
+	elseif mend.kind == "parts" then
+		edits[#edits + 1] = { edit = "configure_behaviour", object = mend.object, behaviour = mend.behaviour, settings = { parts = { text = mend.parts } } }
+	elseif mend.kind == "plain" then
+		if #mend.drop > 0 then
+			edits[#edits + 1] = { edit = "delete_objects", objects = mend.drop }
+		end
+		edits[#edits + 1] = {
+			edit = "configure_behaviour", object = mend.object, behaviour = mend.behaviour,
+			settings = { body = { text = "none" }, parts = { text = mend.parts } },
+		}
 	elseif mend.kind == "arena" and not done[one.fight] then
 		done[one.fight] = true
 		Places.remake(edits, look, book.fights[one.fight], one.fight, {}, {})

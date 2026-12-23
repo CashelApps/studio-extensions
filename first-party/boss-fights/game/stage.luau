@@ -233,6 +233,22 @@ function Stage.team(o)
 	return Stage.has(o, "team") and game.get(o, OTHERS.team) or 0
 end
 
+-- What a fighter of the scene holds that leaves with it, by id. A copy
+-- brought in takes what it holds along by itself, and one copied by hand in
+-- the scene still names the parts of the one it was copied from, so the list
+-- says whose it is. `left` is for one that has just left play, which nothing
+-- finds by its id any more.
+function Stage.parts(o, left)
+	local kind, list = game.kind(o), {}
+	local whose, rest = string.match(game.setting(o, "parts", "cashel.boss_fights.fighter") or "", "^([^%s:]+):(.*)$")
+	if kind and whose == kind and (left or game.find(kind) == o) then
+		for word in string.gmatch(rest, "%S+") do
+			list[#list + 1] = string.sub(word, 1, 1) == "-" and kind .. word or word
+		end
+	end
+	return list
+end
+
 -- Whom a fighter or a trap fights, by number and by name.
 Stage.WHO = { [0] = "players", "other_teams", "everyone" }
 Stage.WHOM = { players = 0, other_teams = 1, everyone = 2 }

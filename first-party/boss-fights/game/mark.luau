@@ -457,31 +457,46 @@ end
 ---------------------------------------------------------------------------
 
 -- A flat game has no ground for a plane to lie on, so each frame draws the
--- shapes from thin strips and a dashed edge. A frame has room for 256
--- pieces, which the marks in play share.
+-- shapes from a see-through fill and a dashed edge: a circle is one disc, a
+-- line one strip, and a cone or a ring is cut into strips. A frame has room
+-- for 256 pieces, which the marks in play share.
 
 local function piece(kind, x, y, turn, w, h, r, g, b)
-	if w > 0.004 and h > 0.004 then
+	if kind and w > 0.004 and h > 0.004 then
 		game.show_piece(kind, x, y, 0, 0, 0, sin(turn / 2), cos(turn / 2), w, h, 1, r, g, b)
 	end
 end
 
--- The shape in strips, `grown` from 0 to 1 of its full size, each strip
--- `thick` of its height.
-local function strips(kind, m, x, y, rows, grown, thick, r, g, b)
+-- Whether its fill is a plain disc, and whether it takes strips.
+local function is_round(m)
+	return m.form == FORM.circle or m.form == FORM.cone and m.angle >= 359
+end
+
+local function is_cut(m)
+	return m.form == FORM.ring or m.form == FORM.cone and m.angle < 359
+end
+
+-- Its fill, `grown` from 0 to 1 of its full size and `left` of it still
+-- there as a strike fades, in at most `rows` strips.
+local function fill(kinds, m, x, y, rows, grown, left, r, g, b)
+	if is_round(m) then
+		local across = m.outer * 2 * grown * sqrt(left)
+		piece(kinds.disc, x, y, 0, across, across, r, g, b)
+		return
+	end
 	local c, s = cos(m.turn), sin(m.turn)
 	local function strip(along, across, w, h)
-		piece(kind, x + along * c - across * s, y + along * s + across * c, m.turn, w, h, r, g, b)
+		piece(kinds.strip, x + along * c - across * s, y + along * s + across * c, m.turn, w, h, r, g, b)
 	end
 	if m.form == FORM.line or m.form == FORM.shot then
 		local far = m.length * grown
-		strip(far / 2, 0, far, m.width * thick)
+		strip(far / 2, 0, far, m.width * left)
 		return
 	elseif m.form == FORM.cross then
 		local far, half = m.length * grown, min(m.width / 2, m.length * grown)
-		strip(0, 0, far * 2, half * 2 * thick)
-		strip(0, (far + half) / 2, half * 2 * thick, far - half)
-		strip(0, -(far + half) / 2, half * 2 * thick, far - half)
+		strip(0, 0, far * 2, half * 2 * left)
+		strip(0, (far + half) / 2, half * 2 * left, far - half)
+		strip(0, -(far + half) / 2, half * 2 * left, far - half)
 		return
 	end
 	local outer, inner = m.outer * grown, 0
@@ -490,19 +505,25 @@ local function strips(kind, m, x, y, rows, grown, thick, r, g, b)
 	end
 	local half = m.form == FORM.cone and m.angle * pi / 360 or pi
 	local side = half < pi / 2 and outer * sin(half) or outer
+	-- No thinner than anybody can see.
+	rows = max(3, min(rows, ceil(side * 2 / 0.12)))
 	local h = side * 2 / rows
 	for i = 1, rows do
 		local across = -side + (i - 0.5) * h
-		local wide = sqrt(max(0, outer * outer - across * across))
-		if m.form == FORM.cone and half < pi - 0.01 then
-			local near = max(-wide, abs(across) / tan(half))
-			strip((near + wide) / 2, across, wide - near, h * thick)
-		elseif inner > 0 and abs(across) < inner then
-			local hole = sqrt(inner * inner - across * across)
-			strip((hole + wide) / 2, across, wide - hole, h * thick)
-			strip(-(hole + wide) / 2, across, wide - hole, h * thick)
+		-- As wide as the shape is near the strip's far side, so its corners
+		-- keep inside the edge.
+		local far, close = abs(across) + h * 0.35, max(0, abs(across) - h * 0.35)
+		local wide = sqrt(max(0, outer * outer - far * far))
+		if m.form == FORM.cone then
+			local slope = tan(half)
+			local near = max(-wide, (slope > 0 and far or close) / slope)
+			strip((near + wide) / 2, across, wide - near, h * left)
+		elseif close < inner then
+			local hole = sqrt(inner * inner - close * close)
+			strip((hole + wide) / 2, across, wide - hole, h * left)
+			strip(-(hole + wide) / 2, across, wide - hole, h * left)
 		else
-			strip(0, across, wide * 2, h * thick)
+			strip(0, across, wide * 2, h * left)
 		end
 	end
 end
@@ -548,6 +569,9 @@ local function edge(m, x, y, room, now, r, g, b)
 		round_edge(m, x, y, m.outer, m.turn - half, m.turn + half, dashes, thin, 0, r, g, b)
 	else
 		local spin = now * 0.006
+		if m.form == FORM.ring then
+			room = floor(room / 1.6)
+		end
 		local dashes = max(8, min(room, ceil(m.outer * 2 * pi / 0.45)))
 		round_edge(m, x, y, m.outer, 0, 2 * pi, dashes, thin, spin, r, g, b)
 		if m.form == FORM.ring then
@@ -572,10 +596,36 @@ function on_show(objects, dt)
 	if #shown == 0 then
 		return
 	end
-	local room = floor(224 / #shown)
-	local rows = max(3, min(12, floor((room - 10) / 3)))
-	for _, o in ipairs(shown) do
-		local m = read(o)
+	-- The fill is see-through, as the plugin's own two objects are; a piece
+	-- of any other object comes at that object's size. A game without them
+	-- shows the edges alone.
+	local function has(kind)
+		return pcall(game.show_piece, kind, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0) and kind
+	end
+	local kinds = { strip = has(Stage.MARK), disc = has(Stage.BALL) }
+	-- What the edges and the plain fills leave of a frame's pieces is for the
+	-- strips of the cones and the rings, laid twice: a ring's rows are in two
+	-- where its hole is.
+	local marks, curved = {}, 0
+	for i, o in ipairs(shown) do
+		marks[i] = read(o)
+		curved += (is_round(marks[i]) or is_cut(marks[i])) and 1 or 0
+	end
+	local dashes = min(40, floor(120 / max(1, curved)))
+	local left, share = 248, 0
+	for _, m in ipairs(marks) do
+		if is_round(m) then
+			left -= dashes + 2
+		elseif is_cut(m) then
+			left -= dashes + 2
+			share += m.form == FORM.ring and 2 + 2 * m.inner / max(m.outer, 0.1) or 2
+		else
+			left -= m.form == FORM.cross and 18 or 6
+		end
+	end
+	local rows = max(3, min(56, floor(left / max(1, share))))
+	for i, o in ipairs(shown) do
+		local m = marks[i]
 		local x, y = Stage.place(o, world)
 		local r, g, b = colours(o)
 		if m.form == FORM.ball then
@@ -586,22 +636,21 @@ function on_show(objects, dt)
 			if game.get(o, bf_mark.by) == 0 and select(2, game.get(o, bf_mark.pace)) == 0 then
 				x, y = game.get(o, bf_mark.keep)
 			end
-			local kind = game.kind(o) or "box"
 			local show, strike = game.get(o, bf_mark.when)
 			if now < strike then
 				local grown = max(0, min(1, (now - show) / max(1, strike - show)))
-				strips(kind, m, x, y, rows, 1, 1, r, g, b)
+				fill(kinds, m, x, y, rows, 1, 1, r, g, b)
 				if grown > 0.03 then
-					strips(kind, m, x, y, rows, grown, 1, r, g, b)
+					fill(kinds, m, x, y, ceil(rows * grown), grown, 1, r, g, b)
 				end
 				-- The edge beats in the last moments.
 				local hot = grown > 0.75 and floor(now / 4) % 2 == 0 and 0.45 or 0
-				edge(m, x, y, room - rows * 2, now, r + (1 - r) * hot, g + (1 - g) * hot, b + (1 - b) * hot)
+				edge(m, x, y, dashes, now, r + (1 - r) * hot, g + (1 - g) * hot, b + (1 - b) * hot)
 			else
 				local fade = min(1, (now - strike) / (FADE * rate))
 				local hot = max(0, 1 - fade * 2)
-				strips(kind, m, x, y, rows, 1, 1 - fade, 1, 0.5 + 0.5 * hot, 0.35 + 0.65 * hot)
-				strips(kind, m, x, y, rows, 1, 1 - fade, r + (1 - r) * hot, g + (1 - g) * hot, b + (1 - b) * hot)
+				fill(kinds, m, x, y, rows, 1, 1 - fade, 1, 0.5 + 0.5 * hot, 0.35 + 0.65 * hot)
+				fill(kinds, m, x, y, rows, 1, 1 - fade, r + (1 - r) * hot, g + (1 - g) * hot, b + (1 - b) * hot)
 			end
 		end
 	end
