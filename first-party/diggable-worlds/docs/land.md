@@ -385,8 +385,10 @@ what digs it.
 
 **Set up digging** reads the blocks' size and colours and works out which
 ground each one is. Only a block whose colour the game chose, and close to an
-ore's own, becomes ore. Put any right with `set_rules`, by a ground's name or
-by what players call it:
+ore's own, becomes ore. The popup's **Layers and ore** page then shows a list
+of your blocks beside a picture of them: pick another ground for any that's
+wrong. The assistant does the same with `set_rules`, by a ground's name or by
+what players call it:
 
 ```text
 blocks: "1 Grass, 2 Ground, 3 Rock, 4 Gold ore"

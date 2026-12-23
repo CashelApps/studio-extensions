@@ -55,6 +55,7 @@ function Show.world(read, figures, extra)
 		tools = read.tools,
 		bags = read.bags,
 		surface = read.surface,
+		blocks = figures.blocks,
 	})
 	for key, value in Show.cut(Kit.shown(), figures) do
 		values[key] = value

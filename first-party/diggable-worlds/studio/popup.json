@@ -988,145 +988,108 @@
       "group": "Make",
       "ui": [
         {
-          "astryx": "EmptyState",
-          "when": {"key": "rule_list", "is": []},
-          "props": {
-            "title": "See what lies under your land",
-            "icon": "layers",
-            "description": "Reads the layers and ore your game has, and draws them cut open. It changes nothing."
-          },
-          "slots": {
-            "actions": [
-              {
-                "astryx": "Button",
-                "run": "draw_ground",
-                "args": {"from": "game"},
-                "props": {"label": "Read the game", "variant": "primary", "icon": "search"}
-              }
-            ]
-          }
-        },
-        {
           "astryx": "VStack",
-          "when": {"key": "rule_list", "not": []},
+          "when": {"key": "read.check_digging.blocks", "not": true},
           "props": {"gap": 4},
           "children": [
             {
-              "astryx": "HStack",
-              "props": {"gap": 3, "hAlign": "between", "vAlign": "center"},
+              "astryx": "EmptyState",
+              "when": {"key": "rule_list", "is": []},
+              "props": {
+                "title": "See what lies under your land",
+                "icon": "layers",
+                "description": "Reads the layers and ore your game has, and draws them cut open. It changes nothing."
+              },
+              "slots": {
+                "actions": [
+                  {
+                    "astryx": "Button",
+                    "run": "draw_ground",
+                    "args": {"from": "game"},
+                    "props": {"label": "Read the game", "variant": "primary", "icon": "search"}
+                  }
+                ]
+              }
+            },
+            {
+              "astryx": "VStack",
+              "when": {"key": "rule_list", "not": []},
+              "props": {"gap": 4},
               "children": [
                 {
-                  "astryx": "StackItem",
-                  "props": {"size": "fill"},
+                  "astryx": "HStack",
+                  "props": {"gap": 3, "hAlign": "between", "vAlign": "center"},
                   "children": [
                     {
-                      "astryx": "Text",
-                      "props": {"type": "supporting"},
-                      "children": "Holes, caves and cliffs show them."
-                    }
-                  ]
-                },
-                {
-                  "astryx": "StackItem",
-                  "props": {"size": "hug"},
-                  "children": [
-                    {
-                      "astryx": "HStack",
-                      "props": {"gap": 2, "hAlign": "end", "vAlign": "center"},
+                      "astryx": "StackItem",
+                      "props": {"size": "fill"},
                       "children": [
                         {
-                          "astryx": "Button",
-                          "run": "draw_ground",
-                          "args": {"from": "game"},
-                          "props": {"label": "Read the game", "variant": "secondary", "icon": "restart"}
-                        },
+                          "astryx": "Text",
+                          "props": {"type": "supporting"},
+                          "children": "Holes, caves and cliffs show them."
+                        }
+                      ]
+                    },
+                    {
+                      "astryx": "StackItem",
+                      "props": {"size": "hug"},
+                      "children": [
                         {
-                          "astryx": "Button",
-                          "run": "draw_ground",
-                          "args": {"from": "page"},
-                          "props": {"label": "Draw it", "variant": "secondary", "icon": "eye"}
-                        },
-                        {
-                          "astryx": "Button",
-                          "run": "set_ground",
-                          "props": {"label": "Put it in the land", "variant": "primary", "icon": "check"}
+                          "astryx": "HStack",
+                          "props": {"gap": 2, "hAlign": "end", "vAlign": "center"},
+                          "children": [
+                            {
+                              "astryx": "Button",
+                              "run": "draw_ground",
+                              "args": {"from": "game"},
+                              "props": {"label": "Read the game", "variant": "secondary", "icon": "restart"}
+                            },
+                            {
+                              "astryx": "Button",
+                              "run": "draw_ground",
+                              "args": {"from": "page"},
+                              "props": {"label": "Draw it", "variant": "secondary", "icon": "eye"}
+                            },
+                            {
+                              "astryx": "Button",
+                              "run": "set_ground",
+                              "props": {"label": "Put it in the land", "variant": "primary", "icon": "check"}
+                            }
+                          ]
                         }
                       ]
                     }
                   ]
-                }
-              ]
-            },
-            {
-              "split": "ground_split",
-              "direction": "across",
-              "panels": [
+                },
                 {
-                  "label": "Layers",
-                  "min": 330,
-                  "start": 430,
-                  "ui": [
+                  "split": "ground_split",
+                  "direction": "across",
+                  "panels": [
                     {
-                      "astryx": "Section",
-                      "props": {
-                        "title": "Layers, from the top down",
-                        "kind": "Controls",
-                        "padding": 4,
-                        "note": "The last one goes all the way"
-                      },
-                      "children": [
+                      "label": "Layers",
+                      "min": 330,
+                      "start": 430,
+                      "ui": [
                         {
-                          "astryx": "VStack",
-                          "props": {"gap": 3},
+                          "astryx": "Section",
+                          "props": {
+                            "title": "Layers, from the top down",
+                            "kind": "Controls",
+                            "padding": 4,
+                            "note": "The last one goes all the way"
+                          },
                           "children": [
                             {
-                              "field": {
-                                "kind": "choice",
-                                "key": "surface_name",
-                                "label": "Ground on top",
-                                "about": "What players walk on.",
-                                "options": [
-                                  "Grass",
-                                  "Leafy grass",
-                                  "Ground",
-                                  "Mud",
-                                  "Sand",
-                                  "Sandstone",
-                                  "Limestone",
-                                  "Rock",
-                                  "Slate",
-                                  "Basalt",
-                                  "Snow",
-                                  "Ice",
-                                  "Glacier",
-                                  "Salt",
-                                  "Cracked lava",
-                                  "Brick",
-                                  "Cobblestone",
-                                  "Pavement",
-                                  "Concrete",
-                                  "Asphalt",
-                                  "Wood planks",
-                                  "Water"
-                                ]
-                              }
-                            },
-                            {
-                              "field": {"kind": "number", "key": "top_thick", "label": "How thick it is", "min": 0, "max": 1000, "step": 0.1, "unit": "m"}
-                            },
-                            {
-                              "field": {"kind": "slider", "key": "layers_wander", "label": "Layers wander up and down", "about": "How far from level they run.", "min": 0, "max": 10, "step": 0.1, "unit": "m"}
-                            },
-                            {
-                              "field": {
-                                "kind": "list",
-                                "key": "layer_list",
-                                "label": "Under it",
-                                "item": [
-                                  {
+                              "astryx": "VStack",
+                              "props": {"gap": 3},
+                              "children": [
+                                {
+                                  "field": {
                                     "kind": "choice",
-                                    "key": "ground",
-                                    "label": "Ground",
+                                    "key": "surface_name",
+                                    "label": "Ground on top",
+                                    "about": "What players walk on.",
                                     "options": [
                                       "Grass",
                                       "Leafy grass",
@@ -1151,17 +1114,282 @@
                                       "Wood planks",
                                       "Water"
                                     ]
-                                  },
-                                  {
-                                    "kind": "choice",
-                                    "key": "ends",
-                                    "label": "Ends",
-                                    "options": ["Metres thick", "Down to a height", "All the way down"],
-                                    "default": "Metres thick"
-                                  },
-                                  {"kind": "number", "key": "amount", "label": "Metres", "step": 0.1, "default": 5}
-                                ]
-                              }
+                                  }
+                                },
+                                {
+                                  "field": {
+                                    "kind": "number",
+                                    "key": "top_thick",
+                                    "label": "How thick it is",
+                                    "min": 0,
+                                    "max": 1000,
+                                    "step": 0.1,
+                                    "unit": "m"
+                                  }
+                                },
+                                {
+                                  "field": {
+                                    "kind": "slider",
+                                    "key": "layers_wander",
+                                    "label": "Layers wander up and down",
+                                    "about": "How far from level they run.",
+                                    "min": 0,
+                                    "max": 10,
+                                    "step": 0.1,
+                                    "unit": "m"
+                                  }
+                                },
+                                {
+                                  "field": {
+                                    "kind": "list",
+                                    "key": "layer_list",
+                                    "label": "Under it",
+                                    "item": [
+                                      {
+                                        "kind": "choice",
+                                        "key": "ground",
+                                        "label": "Ground",
+                                        "options": [
+                                          "Grass",
+                                          "Leafy grass",
+                                          "Ground",
+                                          "Mud",
+                                          "Sand",
+                                          "Sandstone",
+                                          "Limestone",
+                                          "Rock",
+                                          "Slate",
+                                          "Basalt",
+                                          "Snow",
+                                          "Ice",
+                                          "Glacier",
+                                          "Salt",
+                                          "Cracked lava",
+                                          "Brick",
+                                          "Cobblestone",
+                                          "Pavement",
+                                          "Concrete",
+                                          "Asphalt",
+                                          "Wood planks",
+                                          "Water"
+                                        ]
+                                      },
+                                      {
+                                        "kind": "choice",
+                                        "key": "ends",
+                                        "label": "Ends",
+                                        "options": ["Metres thick", "Down to a height", "All the way down"],
+                                        "default": "Metres thick"
+                                      },
+                                      {
+                                        "kind": "number",
+                                        "key": "amount",
+                                        "label": "Metres",
+                                        "step": 0.1,
+                                        "default": 5
+                                      }
+                                    ]
+                                  }
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "label": "Cut open",
+                      "min": 320,
+                      "start": 520,
+                      "ui": [
+                        {
+                          "board": "cut",
+                          "label": "The ground, cut open",
+                          "height": 520,
+                          "rules": {"title": "What is what"},
+                          "bind": {"items": "cut_items", "rules": "cut_key", "view": "cut_view"}
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "astryx": "Section",
+                  "props": {
+                    "title": "Ore",
+                    "kind": "Table",
+                    "padding": 4,
+                    "note": "Its price and name are under Grounds and prices"
+                  },
+                  "children": [
+                    {
+                      "field": {
+                        "kind": "list",
+                        "key": "ore_list",
+                        "label": "What hides in the layers",
+                        "item": [
+                          {
+                            "kind": "choice",
+                            "key": "ground",
+                            "label": "Made of",
+                            "options": [
+                              "Grass",
+                              "Leafy grass",
+                              "Ground",
+                              "Mud",
+                              "Sand",
+                              "Sandstone",
+                              "Limestone",
+                              "Rock",
+                              "Slate",
+                              "Basalt",
+                              "Snow",
+                              "Ice",
+                              "Glacier",
+                              "Salt",
+                              "Cracked lava",
+                              "Brick",
+                              "Cobblestone",
+                              "Pavement",
+                              "Concrete",
+                              "Asphalt",
+                              "Wood planks",
+                              "Water"
+                            ]
+                          },
+                          {
+                            "kind": "text",
+                            "key": "inside",
+                            "label": "Runs through",
+                            "about": "The layers it is found in, with commas between them. Empty is any of them."
+                          },
+                          {
+                            "kind": "choice",
+                            "key": "shape",
+                            "label": "Shape",
+                            "options": ["Pockets", "Seams", "Threads"],
+                            "default": "Pockets"
+                          },
+                          {
+                            "kind": "number",
+                            "key": "share",
+                            "label": "Share at the top, %",
+                            "about": "How much of the ground is this ore where it starts.",
+                            "min": 0,
+                            "max": 12,
+                            "step": 0.1,
+                            "default": 3
+                          },
+                          {
+                            "kind": "number",
+                            "key": "deep_share",
+                            "label": "Share at the bottom, %",
+                            "about": "How much of the ground is this ore where it ends.",
+                            "min": 0,
+                            "max": 12,
+                            "step": 0.1,
+                            "default": 3
+                          },
+                          {
+                            "kind": "number",
+                            "key": "size",
+                            "label": "Size, m",
+                            "about": "About how big one pocket is, or how thick a seam or thread.",
+                            "min": 0.1,
+                            "max": 500,
+                            "step": 0.1,
+                            "default": 2.5
+                          },
+                          {
+                            "kind": "number",
+                            "key": "from",
+                            "label": "Starts, m down",
+                            "min": 0,
+                            "max": 10000,
+                            "step": 0.5,
+                            "default": 5
+                          },
+                          {
+                            "kind": "number",
+                            "key": "to",
+                            "label": "Ends, m down",
+                            "about": "0 never ends.",
+                            "min": 0,
+                            "max": 10000,
+                            "step": 0.5,
+                            "default": 0
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "astryx": "VStack",
+          "when": {"key": "read.check_digging.blocks", "is": true},
+          "props": {"gap": 4},
+          "children": [
+            {
+              "astryx": "EmptyState",
+              "when": {"key": "rule_list", "is": []},
+              "props": {
+                "title": "See what your blocks are",
+                "icon": "layers",
+                "description": "Reads the blocks your world is made of, and which ground each one is to dig. It changes nothing."
+              },
+              "slots": {
+                "actions": [
+                  {
+                    "astryx": "Button",
+                    "run": "draw_ground",
+                    "args": {"from": "game"},
+                    "props": {"label": "Read the game", "variant": "primary", "icon": "search"}
+                  }
+                ]
+              }
+            },
+            {
+              "astryx": "VStack",
+              "when": {"key": "rule_list", "not": []},
+              "props": {"gap": 4},
+              "children": [
+                {
+                  "astryx": "HStack",
+                  "props": {"gap": 3, "hAlign": "between", "vAlign": "center"},
+                  "children": [
+                    {
+                      "astryx": "StackItem",
+                      "props": {"size": "fill"},
+                      "children": [
+                        {
+                          "astryx": "Text",
+                          "props": {"type": "supporting"},
+                          "children": "The game's own scripts lay its blocks. Say what each one is to dig."
+                        }
+                      ]
+                    },
+                    {
+                      "astryx": "StackItem",
+                      "props": {"size": "hug"},
+                      "children": [
+                        {
+                          "astryx": "HStack",
+                          "props": {"gap": 2, "hAlign": "end", "vAlign": "center"},
+                          "children": [
+                            {
+                              "astryx": "Button",
+                              "run": "draw_ground",
+                              "args": {"from": "game"},
+                              "props": {"label": "Read the game", "variant": "secondary", "icon": "restart"}
+                            },
+                            {
+                              "astryx": "Button",
+                              "run": "set_rules",
+                              "props": {"label": "Put it in the game", "variant": "primary", "icon": "check"}
                             }
                           ]
                         }
@@ -1170,85 +1398,91 @@
                   ]
                 },
                 {
-                  "label": "Cut open",
-                  "min": 320,
-                  "start": 520,
-                  "ui": [
+                  "split": "blocks_split",
+                  "direction": "across",
+                  "panels": [
                     {
-                      "board": "cut",
-                      "label": "The ground, cut open",
-                      "height": 520,
-                      "rules": {"title": "What is what"},
-                      "bind": {"items": "cut_items", "rules": "cut_key", "view": "cut_view"}
+                      "label": "What each block is",
+                      "min": 330,
+                      "start": 430,
+                      "ui": [
+                        {
+                          "astryx": "Section",
+                          "props": {
+                            "title": "What each block is",
+                            "kind": "Controls",
+                            "padding": 4,
+                            "note": "One left out digs as Ground"
+                          },
+                          "children": [
+                            {
+                              "field": {
+                                "kind": "list",
+                                "key": "block_list",
+                                "label": "Blocks",
+                                "item": [
+                                  {
+                                    "kind": "number",
+                                    "key": "block",
+                                    "label": "Block",
+                                    "about": "Its number, as your scripts lay it.",
+                                    "min": 1,
+                                    "max": 255,
+                                    "step": 1,
+                                    "default": 1
+                                  },
+                                  {
+                                    "kind": "choice",
+                                    "key": "ground",
+                                    "label": "Digs as",
+                                    "about": "What it gives and sells for is under Grounds and prices.",
+                                    "options": [
+                                      "Grass",
+                                      "Leafy grass",
+                                      "Ground",
+                                      "Mud",
+                                      "Sand",
+                                      "Sandstone",
+                                      "Limestone",
+                                      "Rock",
+                                      "Slate",
+                                      "Basalt",
+                                      "Snow",
+                                      "Ice",
+                                      "Glacier",
+                                      "Salt",
+                                      "Cracked lava",
+                                      "Brick",
+                                      "Cobblestone",
+                                      "Pavement",
+                                      "Concrete",
+                                      "Asphalt",
+                                      "Wood planks",
+                                      "Water"
+                                    ]
+                                  }
+                                ]
+                              }
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "label": "The blocks",
+                      "min": 320,
+                      "start": 520,
+                      "ui": [
+                        {
+                          "board": "blocks",
+                          "label": "The blocks of the world",
+                          "height": 520,
+                          "rules": {"title": "What is what"},
+                          "bind": {"items": "cut_items", "rules": "cut_key", "view": "cut_view"}
+                        }
+                      ]
                     }
                   ]
-                }
-              ]
-            },
-            {
-              "astryx": "Section",
-              "props": {
-                "title": "Ore",
-                "kind": "Table",
-                "padding": 4,
-                "note": "Its price and name are under Grounds and prices"
-              },
-              "children": [
-                {
-                  "field": {
-                    "kind": "list",
-                    "key": "ore_list",
-                    "label": "What hides in the layers",
-                    "item": [
-                      {
-                        "kind": "choice",
-                        "key": "ground",
-                        "label": "Made of",
-                        "options": [
-                          "Grass",
-                          "Leafy grass",
-                          "Ground",
-                          "Mud",
-                          "Sand",
-                          "Sandstone",
-                          "Limestone",
-                          "Rock",
-                          "Slate",
-                          "Basalt",
-                          "Snow",
-                          "Ice",
-                          "Glacier",
-                          "Salt",
-                          "Cracked lava",
-                          "Brick",
-                          "Cobblestone",
-                          "Pavement",
-                          "Concrete",
-                          "Asphalt",
-                          "Wood planks",
-                          "Water"
-                        ]
-                      },
-                      {
-                        "kind": "text",
-                        "key": "inside",
-                        "label": "Runs through",
-                        "about": "The layers it is found in, with commas between them. Empty is any of them."
-                      },
-                      {
-                        "kind": "choice",
-                        "key": "shape",
-                        "label": "Shape",
-                        "options": ["Pockets", "Seams", "Threads"],
-                        "default": "Pockets"
-                      },
-                      {"kind": "number", "key": "share", "label": "Share at the top, %", "about": "How much of the ground is this ore where it starts.", "min": 0, "max": 12, "step": 0.1, "default": 3},
-                      {"kind": "number", "key": "deep_share", "label": "Share at the bottom, %", "about": "How much of the ground is this ore where it ends.", "min": 0, "max": 12, "step": 0.1, "default": 3},
-                      {"kind": "number", "key": "size", "label": "Size, m", "about": "About how big one pocket is, or how thick a seam or thread.", "min": 0.1, "max": 500, "step": 0.1, "default": 2.5},
-                      {"kind": "number", "key": "from", "label": "Starts, m down", "min": 0, "max": 10000, "step": 0.5, "default": 5},
-                      {"kind": "number", "key": "to", "label": "Ends, m down", "about": "0 never ends.", "min": 0, "max": 10000, "step": 0.5, "default": 0}
-                    ]
-                  }
                 }
               ]
             }
@@ -1333,7 +1567,16 @@
                           }
                         },
                         {
-                          "field": {"kind": "slider", "key": "mine_caves", "label": "Open caves", "min": 0, "max": 30, "step": 1, "default": 4, "unit": "%"}
+                          "field": {
+                            "kind": "slider",
+                            "key": "mine_caves",
+                            "label": "Open caves",
+                            "min": 0,
+                            "max": 30,
+                            "step": 1,
+                            "default": 4,
+                            "unit": "%"
+                          }
                         },
                         {
                           "field": {
@@ -1368,7 +1611,7 @@
         },
         {
           "astryx": "VStack",
-          "when": {"key": "read.check_digging.flat", "is": false},
+          "when": {"key": "read.check_digging.land", "is": true},
           "props": {"gap": 4},
           "children": [
             {
@@ -1420,10 +1663,28 @@
                                   }
                                 },
                                 {
-                                  "field": {"kind": "slider", "key": "shape_height", "label": "How high", "min": 0, "max": 120, "step": 1, "default": 8, "unit": "m"}
+                                  "field": {
+                                    "kind": "slider",
+                                    "key": "shape_height",
+                                    "label": "How high",
+                                    "min": 0,
+                                    "max": 120,
+                                    "step": 1,
+                                    "default": 8,
+                                    "unit": "m"
+                                  }
                                 },
                                 {
-                                  "field": {"kind": "slider", "key": "shape_size", "label": "How wide is one hill", "min": 4, "max": 400, "step": 2, "default": 60, "unit": "m"}
+                                  "field": {
+                                    "kind": "slider",
+                                    "key": "shape_size",
+                                    "label": "How wide is one hill",
+                                    "min": 4,
+                                    "max": 400,
+                                    "step": 2,
+                                    "default": 60,
+                                    "unit": "m"
+                                  }
                                 },
                                 {
                                   "field": {
@@ -1530,19 +1791,64 @@
                                   }
                                 },
                                 {
-                                  "field": {"kind": "slider", "key": "caves_across", "label": "How far across", "min": 10, "max": 400, "step": 5, "default": 100, "unit": "m"}
+                                  "field": {
+                                    "kind": "slider",
+                                    "key": "caves_across",
+                                    "label": "How far across",
+                                    "min": 10,
+                                    "max": 400,
+                                    "step": 5,
+                                    "default": 100,
+                                    "unit": "m"
+                                  }
                                 },
                                 {
-                                  "field": {"kind": "slider", "key": "caves_deep", "label": "How far down", "min": 6, "max": 200, "step": 1, "default": 30, "unit": "m"}
+                                  "field": {
+                                    "kind": "slider",
+                                    "key": "caves_deep",
+                                    "label": "How far down",
+                                    "min": 6,
+                                    "max": 200,
+                                    "step": 1,
+                                    "default": 30,
+                                    "unit": "m"
+                                  }
                                 },
                                 {
-                                  "field": {"kind": "slider", "key": "caves_open", "label": "Hollow", "min": 2, "max": 80, "step": 1, "default": 30, "unit": "%"}
+                                  "field": {
+                                    "kind": "slider",
+                                    "key": "caves_open",
+                                    "label": "Hollow",
+                                    "min": 2,
+                                    "max": 80,
+                                    "step": 1,
+                                    "default": 30,
+                                    "unit": "%"
+                                  }
                                 },
                                 {
-                                  "field": {"kind": "slider", "key": "caves_room", "label": "Size of a room", "min": 3, "max": 40, "step": 0.5, "default": 8, "unit": "m"}
+                                  "field": {
+                                    "kind": "slider",
+                                    "key": "caves_room",
+                                    "label": "Size of a room",
+                                    "min": 3,
+                                    "max": 40,
+                                    "step": 0.5,
+                                    "default": 8,
+                                    "unit": "m"
+                                  }
                                 },
                                 {
-                                  "field": {"kind": "slider", "key": "caves_roof", "label": "Ground left above", "min": 1, "max": 50, "step": 0.5, "default": 4, "unit": "m"}
+                                  "field": {
+                                    "kind": "slider",
+                                    "key": "caves_roof",
+                                    "label": "Ground left above",
+                                    "min": 1,
+                                    "max": 50,
+                                    "step": 0.5,
+                                    "default": 4,
+                                    "unit": "m"
+                                  }
                                 },
                                 {
                                   "field": {
@@ -1621,10 +1927,28 @@
                                   }
                                 },
                                 {
-                                  "field": {"kind": "slider", "key": "cut_at", "label": "Where on the land", "about": "0 is the middle, 100 and -100 its edges.", "min": -100, "max": 100, "step": 1, "default": 0}
+                                  "field": {
+                                    "kind": "slider",
+                                    "key": "cut_at",
+                                    "label": "Where on the land",
+                                    "about": "0 is the middle, 100 and -100 its edges.",
+                                    "min": -100,
+                                    "max": 100,
+                                    "step": 1,
+                                    "default": 0
+                                  }
                                 },
                                 {
-                                  "field": {"kind": "slider", "key": "cut_wide", "label": "How wide", "min": 10, "max": 300, "step": 5, "default": 80, "unit": "m"}
+                                  "field": {
+                                    "kind": "slider",
+                                    "key": "cut_wide",
+                                    "label": "How wide",
+                                    "min": 10,
+                                    "max": 300,
+                                    "step": 5,
+                                    "default": 80,
+                                    "unit": "m"
+                                  }
                                 },
                                 {
                                   "field": {
@@ -1677,6 +2001,24 @@
               ]
             }
           ]
+        },
+        {
+          "astryx": "EmptyState",
+          "when": {"key": "read.check_digging.blocks", "is": true},
+          "props": {
+            "title": "This world is made of blocks",
+            "icon": "layers",
+            "description": "Its hills, caves and ore are what the game's own scripts lay, so there is no land to shape here. Say what each block is instead."
+          },
+          "slots": {
+            "actions": [
+              {
+                "astryx": "Button",
+                "open": {"page": "ground", "chosen": "block_list"},
+                "props": {"label": "Say what each block is", "variant": "primary", "icon": "layers"}
+              }
+            ]
+          }
         }
       ]
     },
@@ -2212,6 +2554,7 @@
                 },
                 {
                   "astryx": "Section",
+                  "when": {"key": "read.balance.has_depths", "is": true},
                   "props": {
                     "title": "How deep it pays to dig",
                     "kind": "Curve",

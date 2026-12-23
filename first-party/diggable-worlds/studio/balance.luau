@@ -43,6 +43,7 @@ function run(input)
 		climb = climb.rows,
 		waits = climb.waits,
 		depths = climb.depths,
+		has_depths = #climb.depths > 0,
 		whole = if climb.whole > 0 then Kit.minutes(climb.whole) else "no money to earn",
 		ores = ores,
 		has_ores = #ores > 0,

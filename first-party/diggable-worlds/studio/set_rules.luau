@@ -39,22 +39,26 @@ function run(input)
 		end
 		after[part.key] = texts[part.key] or read[part.key]
 	end
-	local which = Kit.given(arguments, "blocks")
+	local which, block_list = Kit.given(arguments, "blocks"), Kit.rows(arguments, "block_list")
+	if which and World.blocks() == nil then
+		Kit.stop("This game's world isn't made of blocks: say what its layers and ore are with set_ground instead.")
+	end
 	if which then
-		if World.blocks() == nil then
-			Kit.stop("This game's world isn't made of blocks: say what its layers and ore are with set_ground instead.")
-		end
 		texts.blocks = Page.blocks_of(which, (Core.read_ground(after.ground, Grounds.KNOWN)))
-		if after.blocks then
-			after.blocks = table.clone(after.blocks)
-			after.blocks.which = texts.blocks
-		end
+	elseif block_list and read.blocks then
+		local said
+		texts.blocks, said = Page.blocks_from(block_list, Figures.of(read).blocks)
+		Kit.add(problems, said)
 	end
 	if next(texts) == nil then
 		Kit.stop("Give the ground's rules, the tools or the bags to change.")
 	end
 	local edits = {}
-	Build.rules(edits, texts, if read.flat then read.mine and read.mine.object else read.land and not read.land.endless and read.land.id or nil)
+	local written = Build.rules(edits, texts, if read.flat then read.mine and read.mine.object else read.land and not read.land.endless and read.land.id or nil)
+	if after.blocks then
+		after.blocks = table.clone(after.blocks)
+		after.blocks.which = written.blocks or after.blocks.which
+	end
 	-- What nothing digs is left standing by blasts and by other scripts too.
 	if texts.ground and read.land and not read.land.endless then
 		local never = Build.never(texts.ground)

@@ -26,6 +26,14 @@
       "maxLength": 400,
       "description": "In a world made of blocks, which ground each block's number is, each a number from 1 to 255 and a ground or what the rules call it, such as \"1 Grass, 2 Ground, 3 Rock, 4 Gold ore\". Worked out from the blocks' colours the first time. A block left out digs as Ground."
     },
+    "block_list": {
+      "type": "array",
+      "maxItems": 255,
+      "items": {
+        "type": "object"
+      },
+      "description": "The popup's list of a world's blocks. Use blocks instead."
+    },
     "rule_list": {
       "type": "array",
       "maxItems": 32,

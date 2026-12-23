@@ -379,12 +379,49 @@ function Page.blocks_of(text: string, rules): string
 	return table.concat(out, ", ")
 end
 
+--- The list of a world's own blocks: `blocks` is what `Figures.of` found.
+function Page.block_rows(blocks: { any }?)
+	local rows = {}
+	for _, block in blocks or {} do
+		if block.own then
+			table.insert(rows, { block = block.number, ground = Core.said(block.ground) })
+		end
+	end
+	return rows
+end
+
+--- The words for the list's blocks, and what a row should say when it can't
+--- be read. `blocks` is what the game has now: a block with no colour of
+--- its own isn't on the list, so it stays what it is.
+function Page.blocks_from(list: { any }, blocks: { any }?): (string, { string })
+	local out, problems, seen = {}, {}, {}
+	for i, row in list do
+		local number, ground = math.floor(held(row.block, 0, 256, 0) + 0.5), Grounds.named(row.ground)
+		if number < 1 or number > 255 then
+			table.insert(problems, `Block row {i} needs a block's number, from 1 to 255.`)
+		elseif ground == nil then
+			table.insert(problems, `Block {number} has no ground: pick one.`)
+		elseif seen[number] then
+			table.insert(problems, `Block {number} is there twice, so the second is left out.`)
+		else
+			seen[number] = true
+			table.insert(out, `{number} {ground}`)
+		end
+	end
+	for _, block in blocks or {} do
+		if not block.own and not seen[block.number] then
+			table.insert(out, `{block.number} {block.ground}`)
+		end
+	end
+	return table.concat(out, ", "), problems
+end
+
 ---------------------------------------------------------------------------
 -- The whole page
 ---------------------------------------------------------------------------
 
 --- The popup's values for a world of `texts`: {layers, veins, ground,
---- tools, bags, surface}.
+--- tools, bags, surface, blocks}.
 function Page.fill(texts)
 	local layers = Page.layer_rows(texts.layers, texts.surface)
 	local rules, names = Page.rule_rows(texts.ground)
@@ -398,6 +435,7 @@ function Page.fill(texts)
 		name_list = names,
 		tool_list = Page.tool_rows(texts.tools),
 		bag_list = Page.bag_rows(texts.bags),
+		block_list = Page.block_rows(texts.blocks),
 	}
 end
 

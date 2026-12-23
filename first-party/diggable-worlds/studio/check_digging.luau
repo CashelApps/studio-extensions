@@ -119,6 +119,8 @@ function run(input)
 		next = if next_step then next_step.id else "play",
 		ready = ready,
 		flat = read.flat,
+		blocks = read.blocks ~= nil,
+		land = not read.flat and read.blocks == nil,
 		begun = begun,
 		place = place,
 		layers = if begun then Figures.layers(figures) else "",
