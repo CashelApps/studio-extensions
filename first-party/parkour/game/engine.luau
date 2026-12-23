@@ -1003,8 +1003,9 @@ function Parkour.tick(o, dt)
     due = due,
   }, World)
 
-  if want.missed and quiet then
-    -- Finding that out took as long as a look round, so it looks next step.
+  if want.missed and quiet and not (grounded and s.air > 0) then
+    -- Finding that out took as long as a look round, so it looks next step,
+    -- unless it has just landed: a slide or a roll starts then or never.
     want.looks = false
   end
   local go, told = Moves.step(s, b, want, world, tuned, now, dt)

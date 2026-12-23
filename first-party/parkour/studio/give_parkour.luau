@@ -115,8 +115,7 @@ function run(input)
 		end
 		without[move] = true
 	end
-	local game = kit.game()
-	if (game.space or "2d") ~= "3d" then
+	if kit.flat() then
 		error("Parkour moves are for 3D games: this one is flat.", 0)
 	end
 	local object, walker = kit.character(input)
@@ -125,7 +124,7 @@ function run(input)
 		error(if asked then `The game has no object {asked}.`
 			else "The game has no character yet: add one, or choose the object to move, then ask again.", 0)
 	end
-	local id, inputs = object.id, game.inputs or {}
+	local id, inputs = object.id, kit.inputs()
 	local scene = kit.scene_of(object)
 
 	studio.take_own_parts({})

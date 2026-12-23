@@ -167,23 +167,22 @@ function kit.decode(text, at)
 	return value(at or 1)
 end
 
--- One of the game's files, decoded, or nil when it isn't there.
-function kit.file(path)
-	local parts, from = {}, 1
-	for _ = 1, 40 do
-		local ok, read = pcall(studio.read_game_file, { path = path, offset = from, limit = 2000 })
+-- One block of one of the game's files, decoded: a key of it, such as
+-- `inputs` in game.json, or in a scene an object by its id. Nil when it
+-- isn't there. A big game's files are far longer than what a tool needs of
+-- them, so none is read whole.
+function kit.part(path, part)
+	local texts, ask = {}, { path = path, part = part }
+	while ask do
+		local ok, read = pcall(studio.read_game_file, ask)
 		if not ok then
 			return nil
 		end
-		local text = read.content or ""
-		local _, lines = string.gsub(text, "\n", "")
-		table.insert(parts, text)
-		if lines < 1999 then
-			break
-		end
-		from += lines
+		table.insert(texts, read.content or "")
+		ask = read.next_offset and { path = path, offset = read.next_offset, limit = read.next_limit }
 	end
-	local ok, value = pcall(kit.decode, table.concat(parts))
+	local text = table.concat(texts)
+	local ok, value = pcall(kit.decode, text, string.match(text, '^%s*"[^"]*"%s*:()'))
 	return if ok then value else nil
 end
 
@@ -230,9 +229,9 @@ function kit.carriers(kind, most)
 			end
 			local id = string.match(line, "^(%S+)")
 			local name = string.match(line, '^%S+ %("(.-)"%)') or id
-			local path, at = string.match(line, "(scenes/%S+%.json):(%d+)")
+			local path = string.match(line, "(scenes/%S+%.json):%d+")
 			if path then
-				local node = kit.node(path, tonumber(at), id)
+				local node = kit.part(path, id)
 				local behaviour, settings
 				for key, one in node and node.behaviours or {} do
 					if type(one) == "table" and one.type == kind then
@@ -257,23 +256,6 @@ function kit.carriers(kind, most)
 		ask.cursor = answer.next
 	end
 	return out
-end
-
--- The object written at line `at` of a scene file, without what it holds.
-function kit.node(path, at, id)
-	for _, limit in { 200, 2000 } do
-		local ok, read = pcall(studio.read_game_file, { path = path, offset = math.max(1, at - 1), limit = limit })
-		if not ok then
-			return nil
-		end
-		local text = read.content or ""
-		local open = string.find(text, "{", 1, true)
-		local good, node = pcall(kit.decode, text, open or 1)
-		if good and type(node) == "table" and node.id == id then
-			return node
-		end
-	end
-	return nil
 end
 
 -- What the runner is on, by the object's id, or nil.
@@ -516,10 +498,20 @@ function kit.new_id(word)
 	return `{word}-{n}`
 end
 
--- The game's own file: its space, its first scene and its controls.
-function kit.game()
-	local game = kit.file("game.json") or {}
-	return game
+-- Whether the game is flat.
+function kit.flat()
+	local top = studio.read_game_file({ path = "game.json", limit = 8 }).content or ""
+	return string.match(top, '\n%s*"space"%s*:%s*"(%w+)"') ~= "3d"
+end
+
+-- The game's first scene.
+function kit.first_scene()
+	return (kit.part("game.json", "scenes") or {})[1]
+end
+
+-- The game's controls, by the action.
+function kit.inputs()
+	return kit.part("game.json", "inputs") or {}
 end
 
 -- "F" from "key:f", "the gamepad's right trigger" from "pad:right_trigger".

@@ -122,7 +122,7 @@ end
 -- numbers.
 function world.map(input, with)
 	local args = input.arguments or {}
-	if (kit.game().space or "2d") ~= "3d" then
+	if kit.flat() then
 		error("The map is for 3D games: this one is flat.", 0)
 	end
 	local object, walker = kit.character(input)

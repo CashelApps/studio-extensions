@@ -11,7 +11,7 @@ function run(input)
 	if not WORDS[kind] then
 		error(`A line is a zipline or a rail, not a {kind}.`, 0)
 	end
-	if (kit.game().space or "2d") ~= "3d" then
+	if kit.flat() then
 		error("Ziplines and rails are for 3D games: this one is flat.", 0)
 	end
 	local speed = if type(args.speed) == "number" and args.speed > 0 then args.speed else nil
@@ -97,7 +97,7 @@ function run(input)
 	end
 
 	studio.take_own_parts({})
-	local scene = kit.given(args.scene) or (object and kit.scene_of(object)) or (kit.game().scenes or {})[1]
+	local scene = kit.given(args.scene) or (object and kit.scene_of(object)) or kit.first_scene()
 	local edits, ids, whole, posts = {}, {}, 0, 0
 	local word = kit.given(args.name) or kind
 	local stem = kit.new_id(string.gsub(string.lower(word), "[^%w]+", "-"))

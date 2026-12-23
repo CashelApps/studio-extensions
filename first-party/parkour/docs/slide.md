@@ -2,7 +2,8 @@
 
 Crouching while it runs drops the character into a slide, low enough for a
 gap it can crouch under. A slide speeds up downhill and slows on the level.
-Jumping out of one goes further than a jump from a run.
+Jumping out of one goes further than a jump from a run. Crouch pressed in
+the air slides on landing, so nobody has to time it.
 
 The drawing shows how far one slide goes for this character. The blue line
 over it is its speed.

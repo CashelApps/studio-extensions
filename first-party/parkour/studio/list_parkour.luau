@@ -66,7 +66,7 @@ function run(input)
 		kit.show({ who = one.id, who_name = one.name })
 		return { ready = true, says = `The window shows {one.name} now.` }
 	end
-	local out = { ready = false, flat = (kit.game().space or "2d") ~= "3d", people = {}, lines = {}, points = {} }
+	local out = { ready = false, flat = kit.flat(), people = {}, lines = {}, points = {} }
 	if out.flat then
 		out.says = "Parkour moves are for 3D games: this one is flat."
 		return out
@@ -143,7 +143,7 @@ function run(input)
 	for _, move in kit.MOVES do
 		out.on[move] = read(move) == true
 	end
-	out.keys = kit.keys(shown.settings, walker, kit.game().inputs or {})
+	out.keys = kit.keys(shown.settings, walker, kit.inputs())
 	out.keyless = (out.on.grapple and not out.keys.grapple) or (out.on.dash and not out.keys.dash) or false
 	out.tall, out.run = metres(me.tall), `{kit.figure(me.run, 1)} m/s`
 	out.reaches = reaches(function(move)

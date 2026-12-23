@@ -290,6 +290,9 @@ function STARTS.slide(s, b, w, world, t, now, dt)
     return false
   end
   local dx, dz, v = flat(b.vx, b.vz)
+  if s.landed and s.doing == "none" and v > 0.3 * t.slide_from then
+    v = max(v, s.speed)
+  end
   if v < t.slide_from then
     return false
   end
@@ -605,7 +608,12 @@ function MOVES.vault(s, b, w, world, t, now, dt)
       return leave(s, t, now, dx * v, if s.bx >= 0 then min(0.5, up) else 0, dz * v)
     end
   end
-  if age > s.bz + 1.1 then
+  if age > s.bz + 0.12 and up < 0.5 and b.vx * dx + b.vz * dz < 0.15 * v then
+    -- A higher step stands behind its top: it goes up that next.
+    begin(s, t, now, "none")
+    s.seen, s.seen_at, s.left_at = NOTHING, -10, now
+    return go(s, 0, 0, 0, dx, dz)
+  elseif age > s.bz + 1.1 then
     return leave(s, t, now, dx * v * 0.5, min(0.5, up), dz * v * 0.5)
   end
   return go(s, dx * v, up, dz * v, dx, dz, true)
@@ -736,19 +744,23 @@ end
 function MOVES.wall_climb(s, b, w, world, t, now, dt)
   local age = now - s.since
   local nx, nz = -s.wx, -s.wz
+  local pushed = -(w.x * nx + w.z * nz)
+  local high = s.speed
+  local time = 0.28 + 0.16 * high / t.size
   if w.jump and age > 0.08 then
-    -- A kick off it, back the way it came.
-    s.ran = false
-    tell(s, "wall_jump", t.wall_push)
-    return leave(s, t, now, nx * t.wall_push, t.wall_jump, nz * t.wall_push)
+    local left = high * max(0, 1 - age / time) ^ 2
+    if pushed < 0.7 or world:ray(b.x, b.y + left + 0.9 * t.vault_height, b.z, -nx, 0, -nz, b.wide + 0.5 * t.size, "wall_climb") then
+      -- A kick off it, back the way it came. One that pushes on up a wall
+      -- whose top this climb reaches means to get up there, and does.
+      s.ran = false
+      tell(s, "wall_jump", t.wall_push)
+      return leave(s, t, now, nx * t.wall_push, t.wall_jump, nz * t.wall_push)
+    end
   end
   if STARTS.vault(s, b, w, world, t, now, dt) then
     -- Its hands are over the top.
     return true
   end
-  local pushed = -(w.x * nx + w.z * nz)
-  local high = s.speed
-  local time = 0.28 + 0.16 * high / t.size
   local hit, _, _, _, _, _, _, far =
     world:ray(b.x, b.y + b.tall * 0.5, b.z, -nx, 0, -nz, b.wide + 0.5 * t.size, "wall_climb")
   if hit and s.seen ~= LEDGE and now - s.seen_at >= GLANCE then
@@ -1138,6 +1150,11 @@ function Moves.step(s, b, w, world, t, now, dt)
   else
     s.air += dt
     s.fall = max(if b.vy > 0 then 0 else s.fall, -b.vy)
+    if s.doing == "none" and (not w.slide_held or s.air <= dt) then
+      -- Held in the air, crouch slows a walk before it lands: this is how
+      -- fast it lands sliding.
+      s.speed = sqrt(b.vx * b.vx + b.vz * b.vz)
+    end
   end
   if s.chain > 0 and (s.doing == "none" or s.doing == "carry") and now - s.flowed_at > t.flow_time then
     -- The chain is over: its flow drains away.

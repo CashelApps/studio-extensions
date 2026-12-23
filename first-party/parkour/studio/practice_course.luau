@@ -63,7 +63,7 @@ end
 
 function run(input)
 	local args = input.arguments or {}
-	if (kit.game().space or "2d") ~= "3d" then
+	if kit.flat() then
 		error("A practice course is for 3D games: this one is flat.", 0)
 	end
 	local object, walker = kit.character(input)

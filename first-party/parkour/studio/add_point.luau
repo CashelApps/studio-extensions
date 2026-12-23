@@ -5,7 +5,7 @@ local build = require("./build")
 
 function run(input)
 	local args, handed = input.arguments or {}, input.handed or {}
-	if (kit.game().space or "2d") ~= "3d" then
+	if kit.flat() then
 		error("Grapple points are for 3D games: this one is flat.", 0)
 	end
 	local places = {}
@@ -38,7 +38,7 @@ function run(input)
 	end
 	if #places > 0 then
 		local object = kit.character(input)
-		local scene = kit.given(args.scene) or (object and kit.scene_of(object)) or (kit.game().scenes or {})[1]
+		local scene = kit.given(args.scene) or (object and kit.scene_of(object)) or kit.first_scene()
 		local first = kit.new_id("grapple-point")
 		for i, at in places do
 			local id = if i == 1 then first else `{first}-{string.char(96 + i)}`
