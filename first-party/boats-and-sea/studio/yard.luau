@@ -199,7 +199,7 @@ local function parts(w, d, plan, id, name)
 	})
 	for _, seat in plan.seats do
 		local settings = {
-			seat = if seat.helm then "driver" else "passenger", position = { seat.x, seat.y, seat.z },
+			seat = if seat.helm then "driver" else "passenger", position = { seat.x, seat.y, seat.z }, seat_exit = seat.out,
 			seat_reach = math.clamp(d.beam * 0.5 + 1.6, 2.5, 8), seat_camera_distance = Plan.view(d),
 		}
 		if seat.inside then

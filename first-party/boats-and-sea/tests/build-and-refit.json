@@ -46,7 +46,7 @@
     {
       "tool": "build_boat",
       "arguments": {"kind": "dinghy", "size": 150, "name": "Puffin", "moors": false},
-      "expect": {"says": "Puffin, a 6.3 m sailing dinghy", "changes": true}
+      "expect": {"says": "Puffin, a 6.3 m sailing dinghy", "changes": true, "game_has": "seat_exit"}
     },
     {
       "tool": "read_fleet",

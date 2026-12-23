@@ -31,7 +31,11 @@ export type Seat = {
 	helm: boolean,
 	x: number, y: number, z: number, -- the middle of the person sitting there
 	inside: boolean, -- behind glass or a door
+	out: { number }, -- where they stand once they get up: on her deck
 }
+
+-- How high a standing person's middle is over the floor.
+local STANDS = 0.95
 
 -- The helm first, then a place for each passenger the deck has room for.
 function Plan.seats(d: any, boxes: { any }): { Seat }
@@ -56,7 +60,14 @@ function Plan.seats(d: any, boxes: { any }): { Seat }
 	else
 		helm_z = d.length * 0.33
 	end
-	table.insert(seats, { name = "helm", helm = true, x = 0, y = floor + 0.78, z = helm_z, inside = walled })
+	-- Out of a wheelhouse is by its back door, or its front one when the
+	-- house stands right at her stern.
+	local out_z = helm_z
+	if house and walled then
+		local aft = house.z + house.d / 2 + 0.7
+		out_z = if aft < d.length * 0.46 then aft else house.z - house.d / 2 - 0.7
+	end
+	table.insert(seats, { name = "helm", helm = true, x = 0, y = floor + 0.78, z = helm_z, inside = walled, out = { 0, floor + STANDS, out_z } })
 	-- Two abreast from the helm forward, clear of the cabin and the mast.
 	local width = if d.shape == "tri" then d.beam * 0.12 else d.beam
 	local side = if width < 1.4 then 0 else clamp(width * 0.27, 0.3, 3)
@@ -76,7 +87,7 @@ function Plan.seats(d: any, boxes: { any }): { Seat }
 		if clear and z > -d.length * 0.36 then
 			for _, at in (if side > 0 then { -side, side } else { 0 }) do
 				if #seats - 1 < most then
-					table.insert(seats, { name = "seat" .. #seats, helm = false, x = at, y = floor + 0.78, z = z, inside = false })
+					table.insert(seats, { name = "seat" .. #seats, helm = false, x = at, y = floor + 0.78, z = z, inside = false, out = { at, floor + STANDS, z } })
 				end
 			end
 		end

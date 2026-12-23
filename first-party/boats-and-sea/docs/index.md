@@ -21,7 +21,9 @@ repainted boat needs no model.
 3. Press **Put it in the game**. The boat goes to the nearest open water
    to the player. If the game has no water, **Add a sea** makes some.
 4. Play. Walk up to the helm and press E. The same keys that walk steer
-   the boat, and F mends a hole or bails.
+   the boat, and F mends a hole or bails. Press E again to stand up on
+   her deck. From a jetty or a quay, moor the boat within a step of it and
+   a player goes straight over the gap to the helm.
 5. Add [weather](weather.md), a [race](race.md) and the
    [gauges](gauges.md) when you want them, then look at
    [Checks](checks.md) before you share the game.

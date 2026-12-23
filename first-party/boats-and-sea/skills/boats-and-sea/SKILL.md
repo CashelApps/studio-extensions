@@ -29,7 +29,9 @@ at sea, such as a hull that sits too deep or rolls over in a breeze:
 Then `build_boat` with the same `design` and a `name`. It finds open
 water near the player, gives players a Crew, and adds any control the
 helm needs on keys nothing else uses. Its answer says which keys. Use
-`at` and `facing` only for a place the person named.
+`at` and `facing` only for a place the person named. To berth a boat at a
+jetty, lay it along the side with about 0.7 m of water between them: a
+player steps up to 1 m over the gap to board, and no further.
 
 - `length` is in metres, `sail` square metres, `power` kilowatts, `weight`
   kilograms, `holds` 1 to 6, `paint`, `stripe`, `deck` and `cloth`
