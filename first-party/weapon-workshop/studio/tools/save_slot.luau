@@ -9,7 +9,7 @@ function run(input)
 	local kit = util.copy(common.need())
 	local name = util.given(arguments, "name")
 	if not name then
-		error("Give the slot a name. Nothing changed.", 0)
+		error("Give the slot a name.", 0)
 	end
 	local id = util.given(arguments, "id")
 	local slot
@@ -18,7 +18,7 @@ function run(input)
 		slot.name = name
 	else
 		if common.find(kit, "slots", name) then
-			error(`The kit has a slot called {name} already. Nothing changed.`, 0)
+			error(`The kit has a slot called {name} already.`, 0)
 		end
 		slot = { id = common.new_id(kit, "slots", name), name = name }
 		table.insert(kit.slots, slot)

@@ -66,6 +66,17 @@
           "default": {
             "int": 0
           }
+        },
+        "painted": {
+          "label": "The finish it is painted in",
+          "kind": {
+            "kind": "int",
+            "min": 0,
+            "max": 1023
+          },
+          "default": {
+            "int": 0
+          }
         }
       }
     }

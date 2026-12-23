@@ -22,10 +22,10 @@ function run(input)
 	local arguments = input.arguments or {}
 	local kit = util.copy(common.need())
 	if common.flat() then
-		error("This is a flat game, so its weapons need no models. Nothing changed.", 0)
+		error("This is a flat game, so its weapons need no models.", 0)
 	end
 	if not shaping.can() then
-		error("This Studio can't draw models. Update Cashel Studio, or pick one of the game's objects for each weapon and part. Nothing changed.", 0)
+		error("This Studio can't draw models. Update Cashel Studio, or pick one of the game's objects for each weapon and part.", 0)
 	end
 	local edits, taken, names, left, drawn, more = {}, {}, {}, 0, 0, {}
 	for _, pair in { { "weapons", 2 }, { "parts", 1 } } do
@@ -36,27 +36,34 @@ function run(input)
 					left += 1
 				else
 					local shape = entry.look.shape
-					local options = table.clone(shape)
+					local options, _, done = table.clone(shape), nil, false
+					options.later = true
 					options.kind = shape.kind or if list == "weapons" then "rifle" else "dot"
 					if list == "weapons" then
 						-- Its stats, its slots and its places for parts are its own
 						-- where it has them, and the shape's where it has none.
-						shaping.weapon(kit, options, edits, taken, entry)
-						if arguments.give ~= false and #names == 0 then
+						_, done = shaping.weapon(kit, options, edits, taken, entry)
+						if done and arguments.give ~= false and #names == 0 then
 							for _, line in holding.give(edits, entry, false, taken) do
 								table.insert(more, (string.gsub(line, "carries it$", `carries {entry.name}`)))
 							end
 						end
 					else
-						shaping.part(kit, options, edits, taken, entry)
+						_, done = shaping.part(kit, options, edits, taken, entry)
 					end
-					drawn += cost
-					table.insert(names, entry.name)
+					if done then
+						drawn += cost
+						table.insert(names, entry.name)
+					else
+						left += 1
+					end
 				end
 			end
 		end
 	end
-	if #names == 0 then
+	if #names == 0 and left > 0 then
+		error("The Studio had no time to draw a whole one. Try again when the computer is less busy.", 0)
+	elseif #names == 0 then
 		return common.tell(arguments, "overview", "Every weapon and part that says how it is drawn has its model.")
 	end
 	common.take(arguments, common.CORE)

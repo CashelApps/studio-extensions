@@ -35,7 +35,7 @@ local function wanted(kit, arguments)
 		book, wrong = common.book(kit)
 	end
 	if not book then
-		error(`{wrong.what} {wrong.fix} Nothing changed.`, 0)
+		error(`{wrong.what} {wrong.fix}`, 0)
 	end
 	if shows == "build" then
 		return book, (forms.read_build(book, arguments))
@@ -53,7 +53,7 @@ local function wanted(kit, arguments)
 				end
 			end
 			if not weapon then
-				error(`{part.name} goes on no weapon yet. Nothing changed.`, 0)
+				error(`{part.name} goes on no weapon yet.`, 0)
 			end
 			local start = Rules.start(book, weapon.id)
 			local with = Rules.fit(book, start, part.id)
@@ -67,11 +67,11 @@ end
 function run(input)
 	local arguments = input.arguments or {}
 	if common.flat() then
-		error("This is a flat game, so its weapons are drawn by its own pictures and there is nothing to stand up. Nothing changed.", 0)
+		error("This is a flat game, so its weapons are drawn by its own pictures and there is nothing to stand up.", 0)
 	end
 	local kit = common.need()
 	if #kit.weapons == 0 then
-		error("The kit has no weapon to show yet. Nothing changed.", 0)
+		error("The kit has no weapon to show yet.", 0)
 	end
 	local book, build = wanted(kit, arguments)
 	local pointer = arguments.pointer
@@ -93,7 +93,7 @@ function run(input)
 	end
 	local edits, why, says = standing.show(book, build)
 	if not edits then
-		error(`{why}. Nothing changed.`, 0)
+		error(`{why}.`, 0)
 	end
 	common.join(more, says or {})
 	local name = book.weapon[build.weapon].name

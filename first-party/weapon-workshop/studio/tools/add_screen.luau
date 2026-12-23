@@ -49,10 +49,10 @@ local function kept(arguments, name: string, what: string)
 	end
 	local component = string.match(value, "^([%w_]+)%.[%w_]+$")
 	if not component then
-		error(`Say where the game keeps {what} as its shared state and the field in it, such as hero.level. Nothing changed.`, 0)
+		error(`Say where the game keeps {what} as its shared state and the field in it, such as hero.level.`, 0)
 	end
 	if not game.declares(component) then
-		error(`The game has no shared state called {component} to keep {what} in. Nothing changed.`, 0)
+		error(`The game has no shared state called {component} to keep {what} in.`, 0)
 	end
 	return value
 end
@@ -66,14 +66,14 @@ function run(input)
 	local look = util.given(arguments, "o_look")
 	if look and look ~= options.look then
 		if not bench_screen.LOOKS[look] then
-			error(`There is no look called {look}. Looks: {table.concat(bench_screen.LOOK_IDS, ", ")}. Nothing changed.`, 0)
+			error(`There is no look called {look}. Looks: {table.concat(bench_screen.LOOK_IDS, ", ")}.`, 0)
 		end
 		options.look, options.colours = look, nil
 	end
 	local accent = util.given(arguments, "o_accent")
 	if accent then
 		if not string.match(accent, "^#%x%x%x%x%x%x$") then
-			error("Give the bright colour as #RRGGBB. Nothing changed.", 0)
+			error("Give the bright colour as #RRGGBB.", 0)
 		end
 		accent = string.lower(accent)
 		options.colours = options.colours or {}

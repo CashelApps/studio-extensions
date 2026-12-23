@@ -371,7 +371,7 @@ function forms.read_part(kit, part, arguments)
 			local typed = arguments["p_change" .. row]
 			if id and type(typed) == "string" and util.trim(typed) ~= "" then
 				if changes[id] ~= nil then
-					error(`{Rules.STAT[id] and Rules.STAT[id].name or id} is listed twice. Keep one of its rows. Nothing changed.`, 0)
+					error(`{Rules.STAT[id] and Rules.STAT[id].name or id} is listed twice. Keep one of its rows.`, 0)
 				end
 				changes[id] = read_change(id, typed)
 			end

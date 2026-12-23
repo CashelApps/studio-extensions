@@ -13,7 +13,7 @@ local LISTS = { weapon = "weapons", part = "parts", finish = "finishes", build =
 local function fitting(arguments, kit)
 	local book, wrong = common.book(kit)
 	if not book then
-		error(`{wrong.what} {wrong.fix} Nothing changed.`, 0)
+		error(`{wrong.what} {wrong.fix}`, 0)
 	end
 	local code = util.given(arguments, "code")
 	local build, says
@@ -21,7 +21,7 @@ local function fitting(arguments, kit)
 		local why, off
 		build, why, off = Rules.read_code(book, code)
 		if not build then
-			error(`That share code can't be read: {why}. Nothing changed.`, 0)
+			error(`That share code can't be read: {why}.`, 0)
 		end
 		says = {}
 		for _, gone in off or {} do
@@ -45,7 +45,7 @@ function run(input)
 	local kind = arguments.kind or "weapon"
 	local list = LISTS[kind]
 	if not list then
-		error("Open a weapon, a part, a finish or a build. Nothing changed.", 0)
+		error("Open a weapon, a part, a finish or a build.", 0)
 	end
 	local id = util.given(arguments, "id")
 	if kind == "build" and not id then
@@ -62,7 +62,7 @@ function run(input)
 	else
 		local book, wrong = common.book(kit)
 		if not book then
-			error(`{wrong.what} {wrong.fix} Nothing changed.`, 0)
+			error(`{wrong.what} {wrong.fix}`, 0)
 		end
 		shown = forms.build(kit, book, entry.id)
 	end

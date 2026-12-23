@@ -30,7 +30,7 @@ function run(input)
 	local arguments = input.arguments or {}
 	local kit, why = common.read()
 	if why then
-		error(`The weapon kit can't be read: {why} Nothing changed.`, 0)
+		error(`The weapon kit can't be read: {why}`, 0)
 	end
 	kit = if kit then util.copy(kit) else common.blank(nil)
 	local added, changed, gone = {}, {}, {}
@@ -52,7 +52,7 @@ function run(input)
 	for _, list in LISTS do
 		for at, given in arguments[list] or {} do
 			if type(given) ~= "table" or type(given.id) ~= "string" then
-				error(`{list} {at} has no id. Nothing changed.`, 0)
+				error(`{list} {at} has no id.`, 0)
 			end
 			local now
 			for _, entry in kit[list] do
@@ -87,7 +87,7 @@ function run(input)
 		end
 	end
 	if #added + #changed + #gone == 0 and arguments.name == nil and arguments.health == nil then
-		error("Give at least one entry to add, change or remove. Nothing changed.", 0)
+		error("Give at least one entry to add, change or remove.", 0)
 	end
 
 	common.take(arguments, common.CORE)

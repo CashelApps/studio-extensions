@@ -382,6 +382,8 @@ function shapes.weapon(options)
 		{ "offHand", d.front },
 		{ "sight", eye },
 		{ "eject", { -d.w / 2, d.b + 0.01, 0.06 }, { -1, 0.3, 0 } },
+		-- Where its other piece and its parts hang.
+		{ "workshop", { 0, 0, 0 } },
 	}
 	local mounts = {}
 	for slot, at in d.slots do

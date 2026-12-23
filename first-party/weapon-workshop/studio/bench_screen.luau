@@ -416,7 +416,7 @@ local function part_card(book, part, at, options, limits)
 	local out = {}
 	local mark = letter("cards", at)
 	table.insert(out, `          <div class="ww-card" v-if="{mark} != 'z'" :data-s="{mark}">`)
-	table.insert(out, `            <button class="ww-go" @click="{press("fit", part.number)}" {rests("look", part.number)}>`)
+	table.insert(out, `            <button class="ww-go" id="ww-part-{safe(part.id)}" @click="{press("fit", part.number)}" {rests("look", part.number)}>`)
 	if part.look and part.look.object and not options.flat and limits.thumbs then
 		table.insert(out, `              <c-model class="ww-thumb" object="{safe(part.look.object)}" camera-orbit="125deg 68deg 96%"></c-model>`)
 	elseif part.look and part.look.picture and options.flat then
@@ -615,7 +615,7 @@ function screen.make(book, options)
 	add('    <nav class="ww-slots" c-focus-group aria-label="Slots">')
 	for index, slot in book.slots do
 		local fit = letter("fit", index)
-		add(`      <button class="ww-slot" v-if="{fit} != '-'" :class="\{ 'ww-now': me.workshop.slot == {index} }" @click="{press("slot", index)}">`)
+		add(`      <button class="ww-slot" id="ww-slot-{safe(slot.id)}" v-if="{fit} != '-'" :class="\{ 'ww-now': me.workshop.slot == {index} }" @click="{press("slot", index)}">`)
 		add(`        <span class="ww-slot-name">{safe(slot.name)}</span>`)
 		add('        <span class="ww-slot-part">')
 		add(`          <span class="ww-none" v-if="{fit} == '0'">Empty</span>`)
@@ -658,7 +658,7 @@ function screen.make(book, options)
 	for index, slot in book.slots do
 		add(`          <div class="ww-cards" v-if="me.workshop.slot == {index}">`)
 		if empties(book, slot) then
-			add(`          <div class="ww-card" v-if="{letter("fit", index)} != '0'"><button class="ww-go" @click="{press("clear", index)}" {rests("look_off", index)}><span class="ww-of"><span class="ww-called">Leave empty</span><span class="ww-chips">Nothing on the {safe(string.lower(slot.name))}</span></span></button></div>`)
+			add(`          <div class="ww-card" v-if="{letter("fit", index)} != '0'"><button class="ww-go" id="ww-empty-{safe(slot.id)}" @click="{press("clear", index)}" {rests("look_off", index)}><span class="ww-of"><span class="ww-called">Leave empty</span><span class="ww-chips">Nothing on the {safe(string.lower(slot.name))}</span></span></button></div>`)
 		end
 		local at = 0
 		for _, part in book.parts do
@@ -677,7 +677,7 @@ function screen.make(book, options)
 			local mark = letter("marks", at - 1)
 			local main = finish.colours and finish.colours.main or "#888888"
 			local second = finish.colours and finish.colours.second or main
-			add(`          <div class="ww-card ww-swatch" :data-s="{mark}"><button class="ww-go" @click="{press("finish", finish.number)}" {rests("look_finish", finish.number)}>`)
+			add(`          <div class="ww-card ww-swatch" :data-s="{mark}"><button class="ww-go" id="ww-finish-{safe(finish.id)}" @click="{press("finish", finish.number)}" {rests("look_finish", finish.number)}>`)
 			add(`            <span class="ww-dye" style="background: linear-gradient(135deg, {main} 58%, {second} 58%)"></span>`)
 			add(`            <span class="ww-of"><span class="ww-called">{safe(finish.name)}</span> {marks("marks", at - 1, finish.unlock, { on = "On" })}</span></button>`)
 			local sold = buy("marks", at - 1, "buy_finish", finish, options.money_name)
@@ -701,7 +701,7 @@ function screen.make(book, options)
 					table.insert(names, part.name)
 				end
 			end
-			add(`          <div class="ww-card" v-if="{mark} != 'z'" :data-s="{mark}"><button class="ww-go" @click="{press("build", at)}" {rests("look_build", at)}>`)
+			add(`          <div class="ww-card" v-if="{mark} != 'z'" :data-s="{mark}"><button class="ww-go" id="ww-build-{safe(build.id)}" @click="{press("build", at)}" {rests("look_build", at)}>`)
 			add(`            <span class="ww-of"><span class="ww-called">{safe(build.name)}</span><span class="ww-chips">{safe(build.about or table.concat(names, ", "))}</span>`)
 			add(`            <span class="ww-mark" v-if="{mark} == 'o'">On</span><span class="ww-mark" v-if="{mark} == 'l' || {mark} == 'p' || {mark} == 'k'">Has a part you don't own yet</span></span></button></div>`)
 		end

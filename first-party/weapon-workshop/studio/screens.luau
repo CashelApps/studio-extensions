@@ -22,7 +22,7 @@ end
 function screens.add(kit, options, more): { string }
 	local book, wrong = common.book(kit)
 	if not book then
-		error(`{wrong.what} {wrong.fix} Nothing changed.`, 0)
+		error(`{wrong.what} {wrong.fix}`, 0)
 	end
 	options = table.clone(options)
 	options.flat = common.flat()
@@ -31,7 +31,7 @@ function screens.add(kit, options, more): { string }
 	end
 	local ok, made = pcall(bench_screen.make, book, options)
 	if not ok then
-		error(tostring(made) .. " Nothing changed.", 0)
+		error(tostring(made) .. "", 0)
 	end
 	local edits = common.join({}, more or {})
 	table.insert(edits, { edit = "replace_screen", screen = bench_screen.ID, source = made.html })

@@ -86,7 +86,8 @@ can write a whole kit at once.
 ```
 
 Pieces the kit only describes have no model yet. **Draw them** draws up to
-eight at a time.
+eight at a time. On a slow computer some of the first parts may wait for it
+too: they work in play and show nothing until then.
 
 ```cashel-call
 {

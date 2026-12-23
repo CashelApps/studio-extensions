@@ -60,7 +60,7 @@ function common.need()
 		return kit
 	end
 	if why then
-		error(`The weapon kit can't be read: {why} Nothing changed.`, 0)
+		error(`The weapon kit can't be read: {why}`, 0)
 	end
 	error("This game has no weapon kit yet. Press Set up on the Weapon workshop's Overview (set_up), then try again.", 0)
 end
@@ -114,14 +114,14 @@ function common.need_entry(kit, list: string, id: string?)
 		one = "finish"
 	end
 	if not id then
-		error(`Choose a {one} first. Nothing changed.`, 0)
+		error(`Choose a {one} first.`, 0)
 	end
 	local names = {}
 	for _, other in kit[list] or {} do
 		table.insert(names, other.id)
 	end
 	local near = Rules.nearest(id, names)
-	error(`The kit has no {one} called {id}.{if near then ` Did you mean {near}?` else ""} Nothing changed.`, 0)
+	error(`The kit has no {one} called {id}.{if near then ` Did you mean {near}?` else ""}`, 0)
 end
 
 --- A number no entry of `list` has or had: one past the largest, as a save
@@ -134,7 +134,7 @@ function common.next_number(kit, list: string): number
 		end
 	end
 	if most >= Rules.MOST_NUMBER then
-		error(`The kit has used up its {Rules.MOST_NUMBER} numbers for {list}. Bring what it still needs into a new kit. Nothing changed.`, 0)
+		error(`The kit has used up its {Rules.MOST_NUMBER} numbers for {list}. Bring what it still needs into a new kit.`, 0)
 	end
 	return most + 1
 end
@@ -168,7 +168,7 @@ local function follow_screen(edits, before, after, says)
 	end
 	local ok, made = pcall(bench_screen.make, new, found.options)
 	if not ok then
-		error(tostring(made) .. " Nothing changed.", 0)
+		error(tostring(made) .. "", 0)
 	end
 	local now = bench_screen.body(found.html)
 	if bench_screen.body(made.html) == now then
@@ -205,7 +205,7 @@ function common.save(kit, options)
 	local allow_empty = #(kit.weapons or {}) == 0
 	for _, entry in Rules.check(kit, 100) do
 		if entry.level == "stops" and not (allow_empty and entry.rule == "no_weapons") then
-			error(`{entry.what} {entry.fix} Nothing changed.`, 0)
+			error(`{entry.what} {entry.fix}`, 0)
 		end
 	end
 	local edits, says = {}, {}

@@ -34,6 +34,10 @@ touch.
 It is an ordinary screen of the game, so change its page by hand as you like.
 Its marked settings stay readable to this page. **Take it out** leaves the kit.
 
+Its buttons have ids to style them by, and for a playtest to press: with the
+kit's own ids, `ww-slot-sight`, `ww-part-bead`, `ww-empty-sight`,
+`ww-finish-mint` and `ww-build-garden_party`.
+
 ```cashel-call
 {
   "space": "3d",

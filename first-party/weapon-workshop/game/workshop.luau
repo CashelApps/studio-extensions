@@ -32,6 +32,31 @@ local kit = if found then require(found) else nil
 Workshop.book = if type(kit) == "table" then Rules.open(kit) else nil
 local book = Workshop.book
 
+-- State a game may not have: a flat one has no `weapon`, and one with no
+-- bench in it yet has no bench's. A name written out in a call has to be the
+-- game's, or its scripts don't load, so these are read from here.
+local THEIRS = {
+	weapon = "weapon",
+	ammo = "weapon.ammo",
+	reserve = "weapon.reserve",
+	reloading = "weapon.reloading",
+	look = "look",
+	yaw = "look.yaw",
+	pitch = "look.pitch",
+	facing = "facing",
+	facing_x = "facing.x",
+	facing_y = "facing.y",
+	bench = "workshop_bench",
+	reach = "workshop_bench.reach",
+	near = "workshop_bench.near",
+}
+
+-- Whether an object carries `component`, in a game that may not have it.
+local function carries(object, component)
+	local ok, has = pcall(game.has, object, component)
+	return ok and has
+end
+
 --------------------------------------------------------------------------------
 -- A weapon's stats as the engine's own settings
 --------------------------------------------------------------------------------
@@ -105,7 +130,7 @@ local function set(object, key, value, behaviour)
 end
 
 local function has_weapon(gun)
-	return game.has(gun, "weapon")
+	return carries(gun, THEIRS.weapon)
 end
 
 --- Gives a weapon object the stats of its build. `aimed` is how far its
@@ -125,16 +150,16 @@ function Workshop.give_stats(gun, weapon_id, stats, aimed, fresh)
 	end
 	Workshop.give_spread(gun, weapon_id, stats.spread_hip, stats.spread_aim, aimed)
 	if Workshop.decides(weapon_id, "magazine") then
-		local loaded = game.get(gun, "weapon.ammo")
+		local loaded = game.get(gun, THEIRS.ammo)
 		if fresh then
-			game.set(gun, "weapon.ammo", stats.magazine)
+			game.set(gun, THEIRS.ammo, stats.magazine)
 			if Workshop.decides(weapon_id, "spare") then
-				game.set(gun, "weapon.reserve", stats.spare)
+				game.set(gun, THEIRS.reserve, stats.spare)
 			end
 		elseif stats.magazine > 0 and loaded > stats.magazine then
 			-- What no longer fits goes back in the pouch.
-			game.set(gun, "weapon.ammo", stats.magazine)
-			game.set(gun, "weapon.reserve", math.min(99999, game.get(gun, "weapon.reserve") + loaded - stats.magazine))
+			game.set(gun, THEIRS.ammo, stats.magazine)
+			game.set(gun, THEIRS.reserve, math.min(99999, game.get(gun, THEIRS.reserve) + loaded - stats.magazine))
 		end
 	end
 end
@@ -159,8 +184,10 @@ local function rgb(hex)
 end
 
 --- Paints an object in a finish: `which` of its colours, `main` or
---- `second`. Nil gives the object its own look back.
-function Workshop.paint(object, finish, which)
+--- `second`. Nil gives the object its own look back. `made` is the object as
+--- its own script holds it (`script.Parent`), which is how a material is
+--- changed while a game plays, so each object paints itself.
+function Workshop.paint(object, finish, which, made)
 	local colours = finish and finish.colours or {}
 	local colour = colours[which or "main"] or colours.main
 	local tinted = pcall(function()
@@ -179,8 +206,17 @@ function Workshop.paint(object, finish, which)
 	if not tinted then
 		return
 	end
-	game.set_setting(object, "material", finish and finish.material or nil, "object")
-	game.set_setting(object, "material_slots", finish and finish.slots or nil, "object")
+	-- A material the game no longer has leaves the colours, and says so once.
+	local wears = finish and finish.material or ""
+	local worn, why = pcall(function()
+		if made and made.MaterialVariant ~= wears then
+			made.MaterialVariant = wears
+		end
+		game.set_setting(object, "material_slots", finish and finish.slots or nil, "object")
+	end)
+	if not worn then
+		game.log(`Weapon workshop: the finish {finish and finish.name or "it had"} can't be worn here: {why}`)
+	end
 	if colours.glow then
 		local r, g, b = rgb(colours.glow)
 		game.set_glow(object, finish.glow or 1, r, g, b)
@@ -256,7 +292,7 @@ local function starts_as(gun, weapon, asked, share)
 	elseif asked and asked ~= "" then
 		local ready = book.build[asked]
 		if ready and ready.weapon == weapon.id then
-			return (Rules.settle(book, { weapon = weapon.id, parts = table.clone(ready.parts or {}), finish = ready.finish or weapon.finish }))
+			return Rules.ready(book, ready)
 		end
 		local build = read(asked, weapon)
 		if build then
@@ -328,37 +364,6 @@ local function place_of(object)
 	return x, y, 0
 end
 
--- The pieces of a weapon that take a colour of their own: the objects inside
--- it with the part behaviour and a colour chosen. A script can't ask what is
--- inside an object, so on its first tick a weapon looks for the ones at its
--- own place and gives them its number to be known by.
-local function pieces_of(gun, fresh)
-	local id, out = game.get(gun, "workshop_gun.id"), {}
-	local x, y, z
-	for _, piece in game.objects("workshop_part") do
-		local whose = game.get(piece, "workshop_part.gun")
-		if game.get(piece, "workshop_part.slot") == 0 and (whose == id or (fresh and whose == 0)) then
-			local paints = game.setting(piece, "paints")
-			if paints == "main" or paints == "second" then
-				if whose ~= id then
-					if not x then
-						x, y, z = place_of(gun)
-					end
-					local px, py, pz = place_of(piece)
-					if math.abs(px - x) + math.abs(py - y) + math.abs(pz - z) < 0.02 then
-						game.set(piece, "workshop_part.gun", id)
-						whose = id
-					end
-				end
-				if whose == id then
-					table.insert(out, { object = piece, paints = paints })
-				end
-			end
-		end
-	end
-	return out
-end
-
 -- Stops with what to do when a behaviour was put on an object by hand in a
 -- game that was never given the text it remembers.
 local function remembers(object, field)
@@ -367,11 +372,34 @@ local function remembers(object, field)
 	end
 end
 
+-- A new build takes a weapon two ticks, so neither is long: its stats on
+-- the first and its looks on the next. Between them `done` has one of these
+-- before the code, the first for a weapon that has just come into play.
+local FRESH, CHANGED = "*", "+"
+
 --- One tick of a weapon object. Between changes it reads two texts.
-function Workshop.gun_tick(gun)
+function Workshop.gun_tick(gun, made)
 	remembers(gun, "workshop_gun.code")
 	local code, done = game.get(gun, "workshop_gun.code"), game.get(gun, "workshop_gun.done")
 	if code == done then
+		return
+	end
+	local half = string.sub(done, 1, 1)
+	if half == FRESH or half == CHANGED then
+		-- The build its stats are of, even when it was given another since.
+		done = string.sub(done, 2)
+		local build = Rules.read_code(book, done)
+		if build then
+			local finish = book.finish[build.finish or ""]
+			if finish or (shown_by(gun)[1] or 0) ~= 0 then
+				Workshop.paint(gun, finish, "main", made)
+			end
+			dress(gun, build)
+		end
+		game.set(gun, "workshop_gun.done", done)
+		if half == CHANGED then
+			game.emit_with("workshop_changed", { code = done, weapon = build and build.weapon or "" }, gun)
+		end
 		return
 	end
 	local fresh = done == "-"
@@ -388,11 +416,10 @@ function Workshop.gun_tick(gun)
 	end
 	if fresh then
 		-- A number of its own, for its parts to find it by.
-		local id = (game.kept("workshop.guns") or 0) + 1
-		game.keep("workshop.guns", id)
+		local id = (tonumber(game.kept("workshop.guns")) or 0) + 1
+		game.keep("workshop.guns", tostring(id))
 		game.set(gun, "workshop_gun.id", id)
 	end
-	local before = if fresh then nil else read(done, weapon)
 	local build
 	if code ~= "" then
 		build = read(code, weapon)
@@ -400,7 +427,10 @@ function Workshop.gun_tick(gun)
 			game.log(`Weapon workshop: {code} is no code for the {weapon.name}.`)
 		end
 	end
-	build = build or before or starts_as(gun, weapon, game.setting(gun, "build"), game.setting(gun, "luck"))
+	if not build and not fresh then
+		build = read(done, weapon)
+	end
+	build = build or starts_as(gun, weapon, game.setting(gun, "build"), game.setting(gun, "luck"))
 	code = Rules.code(book, build)
 
 	local stats = Rules.stats(book, build)
@@ -413,21 +443,8 @@ function Workshop.gun_tick(gun)
 	game.set(gun, "workshop_gun.sway", stats.sway)
 	game.set(gun, "workshop_gun.walk", stats.move_speed)
 	game.set(gun, "workshop_gun.aim_walk", stats.aim_move_speed)
-
-	local finish = book.finish[build.finish or ""]
-	local pieces = pieces_of(gun, fresh)
-	if finish or (before and before.finish) then
-		Workshop.paint(gun, finish, "main")
-		for _, piece in pieces do
-			Workshop.paint(piece.object, finish, piece.paints)
-		end
-	end
-	dress(gun, build)
 	game.set(gun, "workshop_gun.code", code)
-	game.set(gun, "workshop_gun.done", code)
-	if not fresh then
-		game.emit_with("workshop_changed", { code = code, weapon = weapon.id }, gun)
-	end
+	game.set(gun, "workshop_gun.done", (if fresh then FRESH else CHANGED) .. code)
 end
 
 --------------------------------------------------------------------------------
@@ -441,8 +458,8 @@ local FLAT = 9
 local function beside(part, gun, place)
 	local x, y = game.position(gun)
 	local ahead, across = 1, 0
-	if game.has(gun, "facing") then
-		ahead, across = game.get(gun, "facing.x"), game.get(gun, "facing.y")
+	if carries(gun, THEIRS.facing) then
+		ahead, across = game.get(gun, THEIRS.facing_x), game.get(gun, THEIRS.facing_y)
 		if ahead ~= 0 then
 			across = 0
 		end
@@ -466,11 +483,35 @@ local function gun_of(part, step)
 	return nil
 end
 
---- One tick of a part's copy.
-function Workshop.part_tick(part)
+-- A piece of a weapon that takes a colour of its own paints itself in the
+-- finish of the weapon it hangs on, whenever that changes.
+local function piece_tick(piece, made)
+	local paints = game.setting(piece, "paints")
+	if not book or (paints ~= "main" and paints ~= "second") then
+		return
+	end
+	local hangs, gun = pcall(game.holder, piece)
+	if not hangs or not gun or not carries(gun, "workshop_gun") then
+		return
+	end
+	local shown = game.get(gun, "workshop_gun.shown")
+	if shown == game.get(piece, "workshop_part.seen") then
+		return
+	end
+	local number = shown_by(gun)[1] or 0
+	if number ~= game.get(piece, "workshop_part.painted") then
+		Workshop.paint(piece, book.finish_numbered[number], paints, made)
+		game.set(piece, "workshop_part.painted", number)
+	end
+	game.set(piece, "workshop_part.seen", shown)
+end
+
+--- One tick of a part's copy, or of a piece of a weapon.
+function Workshop.part_tick(part, made)
 	if game.get(part, "workshop_part.slot") == 0 then
 		-- The part as the game placed it, to look at or pick up, or a piece of
-		-- a weapon, which paints it.
+		-- a weapon.
+		piece_tick(part, made)
 		return
 	end
 	local step = game.get(part, "workshop_part.step")
@@ -514,7 +555,7 @@ function Workshop.part_tick(part)
 		end
 		local look = book.part_numbered[number].look
 		if look.paint then
-			Workshop.paint(part, book.finish[build.finish or ""], look.paint)
+			Workshop.paint(part, book.finish[build.finish or ""], look.paint, made)
 		end
 		if step ~= FLAT then
 			game.set(part, "workshop_part.step", 2)
@@ -527,9 +568,14 @@ end
 -- The player: what they own, what they hold, and the bench they stand at
 --------------------------------------------------------------------------------
 
-local CLOSED, NEAR, OPEN = 0, 1, 2
-Workshop.CLOSED, Workshop.NEAR, Workshop.OPEN = CLOSED, NEAR, OPEN
+-- Away from a bench, near one, at work, and the moment the bench is laid
+-- out for a player who asked for it.
+local CLOSED, NEAR, OPEN, OPENING = 0, 1, 2, 3
+Workshop.CLOSED, Workshop.NEAR, Workshop.OPEN, Workshop.OPENING = CLOSED, NEAR, OPEN, OPENING
 
+-- What the game remembers about a player for the workshop is text, which it
+-- keeps and gives back as it is; a number or a table is written out and
+-- read again each time.
 local function key(player, what)
 	return `workshop.{player}.{what}`
 end
@@ -552,6 +598,14 @@ function Workshop.owned(player)
 		out[id] = true
 	end
 	return out
+end
+
+-- Whether a player owns a thing, as the rules ask it.
+local function owns(player)
+	local list = ` {game.kept(key(player, "owned")) or ""} `
+	return function(id)
+		return string.find(list, ` {id} `, 1, true) ~= nil
+	end
 end
 
 --- Gives a player a part or a finish of the kit for good. Says whether it
@@ -577,7 +631,7 @@ local function holder_of(body, player)
 	return {
 		level = counted(body, game.setting(body, "level_from")) or math.huge,
 		money = counted(body, game.setting(body, "money_from")) or math.huge,
-		owned = Workshop.owned(player),
+		owned = owns(player),
 	}
 end
 
@@ -615,42 +669,34 @@ local function save(body, player)
 end
 
 local function load(body, player)
-	if game.kept(key(player, "loaded")) then
+	if not game.setting(body, "remembers") then
 		return
 	end
-	game.keep(key(player, "loaded"), true)
-	if game.setting(body, "remembers") then
-		pcall(function()
-			local owned = game.save_get(SAVE, `{player}.owned`)
-			local builds = game.save_get(SAVE, `{player}.builds`)
-			if owned and owned ~= "" then
-				game.keep(key(player, "owned"), owned)
+	pcall(function()
+		for _, what in { "owned", "builds" } do
+			local text = game.save_get(SAVE, `{player}.{what}`)
+			if text and text ~= "" and not game.kept(key(player, what)) then
+				game.keep(key(player, what), text)
 			end
-			if builds and builds ~= "" then
-				game.keep(key(player, "builds"), builds)
-			end
-		end)
-	end
+		end
+	end)
 end
 
--- The builds a player keeps, one code for each weapon.
+-- The builds a player keeps: for each weapon its id and a code.
 local function builds_of(player)
 	local out = {}
-	for code in string.gmatch(game.kept(key(player, "builds")) or "", "%S+") do
-		local build = Rules.read_code(book, code)
-		if build then
-			out[build.weapon] = code
-		end
+	for weapon, code in string.gmatch(game.kept(key(player, "builds")) or "", "(%S+)=(%S+)") do
+		out[weapon] = code
 	end
 	return out
 end
 
-local function keep_build(player, build)
+local function keep_build(player, weapon_id, code)
 	local builds = builds_of(player)
-	builds[build.weapon] = Rules.code(book, build)
+	builds[weapon_id] = code
 	local list = {}
-	for _, code in builds do
-		table.insert(list, code)
+	for weapon, kept in builds do
+		table.insert(list, `{weapon}={kept}`)
 	end
 	table.sort(list)
 	game.keep(key(player, "builds"), table.concat(list, " "))
@@ -688,54 +734,88 @@ local function blank(body)
 	end
 end
 
--- Puts what the bench shows on the player's object, where their screen
--- reads it.
-local function show(body, build, session, holder)
-	local view = Bench.view(book, build, session, holder)
-	local packed = Bench.pack(book, build, view)
-	packed.code = view.code
-	local room = Workshop.ROOM
-	if game.has(body, "workshop_gun") then
-		-- In a flat game the weapon's own texts are on the same object.
-		room -= 3 * #packed.code + #game.get(body, "workshop_gun.shown")
-	end
-	for _, text in packed do
-		room -= #text
-	end
-	packed.note = clipped(view.note, math.min(72, room))
-	packed.says = clipped(view.says, math.min(96, room - #packed.note))
-	-- Shorter ones first, so the object never holds too much on the way.
-	for _, name in TEXTS do
-		if #packed[name] <= #game.get(body, "workshop." .. name) then
-			put(body, "workshop." .. name, packed[name])
+-- What the bench shows is worked out a pane at a time, one each tick, so it
+-- stays inside what a script may do in a tick of an online game.
+local PANES = { b = "build", c = "cards", m = "marks", r = "ratings", f = "facts", s = "spray" }
+local ALL = "bcmrfs"
+
+-- Puts a pane of what the bench shows on the player's object, where their
+-- screen reads it. The cards and the ratings may take a few ticks: `sofar` is what the ones before gave, and what it answers is to be handed
+-- to the next, or nothing once the pane is up.
+local function show(body, build, session, holder, letter, sofar)
+	local pane = PANES[letter]
+	local view = Bench.view(book, build, session, holder, pane, #sofar + 1)
+	local packed = Bench.pack(book, build, view, pane)
+	if pane == "cards" or pane == "ratings" then
+		local field = if pane == "cards" then "cards" else "bars"
+		packed[field] = sofar .. packed[field]
+		if view.more then
+			return packed[field]
+		elseif pane == "cards" then
+			put(body, "workshop.slot", session.slot)
+		end
+	elseif pane == "build" then
+		packed.code = view.code
+		local room = Workshop.ROOM
+		if game.has(body, "workshop_gun") then
+			-- In a flat game the weapon's own texts are on the same object.
+			room -= 3 * #view.code + 1 + #game.get(body, "workshop_gun.shown")
+		end
+		for _, text in packed do
+			room -= #text
+		end
+		-- The other panes take the same room whatever they say.
+		local showing = book.slots[session.slot]
+		local cards = showing and #book.parts_in[showing.id] or 0
+		room -= math.max(cards, #game.get(body, "workshop.cards")) + #book.finishes + #book.builds
+		room -= 4 * #book.ratings + 11 * #Bench.FACTS + 2 + 4 * Bench.SPRAY
+		packed.note = clipped(view.note, math.min(72, room))
+		packed.says = clipped(view.says, math.min(96, room - #packed.note))
+		put(body, "workshop.weapon", table.find(book.weapons, view.weapon) or 0)
+		-- Shorter ones first, so the object never holds too much on the way.
+		for name, text in packed do
+			if #text <= #game.get(body, "workshop." .. name) then
+				put(body, "workshop." .. name, text)
+			end
 		end
 	end
-	for _, name in TEXTS do
-		put(body, "workshop." .. name, packed[name])
+	for name, text in packed do
+		put(body, "workshop." .. name, text)
 	end
-	local weapon = 0
-	for index, entry in book.weapons do
-		if entry.id == build.weapon then
-			weapon = index
-		end
-	end
-	put(body, "workshop.weapon", weapon)
-	put(body, "workshop.slot", session.slot)
+	return nil
 end
 
 -- Opening and closing ----------------------------------------------------------
 
+-- Of what is still to be done, the first: keeping the player's new build.
+local KEEPS = "k"
+
+-- Keeps a player's build of the weapon they changed.
+local function keeps(body, player, gun)
+	local code = game.get(gun, "workshop_gun.code")
+	local build = Rules.read_code(book, code)
+	if build then
+		keep_build(player, build.weapon, code)
+		save(body, player)
+	end
+end
+
 --- Shuts a player's bench.
 function Workshop.shut(body)
 	local player = game.player(body)
+	local gun = Workshop.gun_of(body)
+	if gun and string.sub(game.kept(key(player, "due")) or "", 1, 1) == KEEPS then
+		keeps(body, player, gun)
+	end
 	game.keep(key(player, "bench"), nil)
-	game.keep(key(player, "here"), nil)
+	game.keep(key(player, "due"), nil)
 	put(body, "workshop.bench", CLOSED)
 	blank(body)
 end
 
---- Opens the bench for a player, for the weapon in their hand. Says
---- whether it opened.
+--- Opens the bench for a player, for the weapon in their hand: it is laid
+--- out over the next few ticks, then their screen opens. Says whether it
+--- opens.
 function Workshop.open(body)
 	local player = game.player(body)
 	local gun = Workshop.gun_of(body)
@@ -744,21 +824,22 @@ function Workshop.open(body)
 		Workshop.tell(body, "Hold a weapon to work on it.")
 		return false
 	end
-	local session = Bench.open(book, build)
-	game.keep(key(player, "bench"), session)
-	put(body, "workshop.bench", OPEN)
-	show(body, build, session, holder_of(body, player))
+	blank(body)
+	game.keep(key(player, "bench"), Bench.write(Bench.open(book, build)))
+	game.keep(key(player, "due"), "")
+	put(body, "workshop.heard", 0)
+	put(body, "workshop.bench", OPENING)
 	game.emit_with("workshop_opened", { weapon = build.weapon }, body)
 	return true
 end
 
 --- Shows a player a line of text for a few seconds.
 function Workshop.tell(body, text)
-	if game.get(body, "workshop.bench") == OPEN then
+	if game.get(body, "workshop.bench") >= OPEN then
 		return
 	end
 	put(body, "workshop.says", clipped(text, 96))
-	game.keep(key(game.player(body), "until"), game.tick() + 180)
+	put(body, "workshop.quiet", game.tick() + 180)
 end
 
 -- What carries a component near an object, in a flat game or a 3D one. A
@@ -791,8 +872,8 @@ local function in_reach(body)
 	elseif where == "never" then
 		return false
 	end
-	for _, bench in around(body, FAR, "workshop_bench") do
-		if apart(body, bench) <= game.get(bench, "workshop_bench.reach") then
+	for _, bench in around(body, FAR, THEIRS.bench) do
+		if apart(body, bench) <= game.get(bench, THEIRS.reach) then
 			return true
 		end
 	end
@@ -815,8 +896,12 @@ local function pay(body, player, session, buy)
 	return Bench.bought(session, buy)
 end
 
+-- What each press changes of what the bench shows, in the order it is
+-- worked out; any other changes all of it.
+local CHANGES = { look = "brfs", look_off = "brfs", look_finish = "b", look_build = "brfs", rest = "brfs", slot = "cbrfs" }
+
 -- One tick of the bench: the key that opens it, and what its screen sends.
-local function bench_tick(body, player)
+local function bench_tick(body, player, gun, dt)
 	local state = game.get(body, "workshop.bench")
 	local ok, args = pcall(game.pressed_with, body, Workshop.ACTION)
 	if not ok then
@@ -825,7 +910,7 @@ local function bench_tick(body, player)
 	local pressed = game.pressed(body, Workshop.ACTION)
 	local act = if args and #args > 0 then args else nil
 
-	if state ~= OPEN then
+	if state < OPEN then
 		-- Looked for a few times a second, not every tick.
 		if pressed or (game.tick() + player) % 10 == 0 then
 			local near = in_reach(body)
@@ -841,51 +926,89 @@ local function bench_tick(body, player)
 		Workshop.shut(body)
 		return
 	end
+	-- An open screen says it is there each second, once it has begun.
+	local tick, last = game.tick(), game.get(body, "workshop.heard")
 	local heard, here = pcall(game.pressed, body, Workshop.HERE)
-	local last = game.kept(key(player, "here"))
 	if heard and here then
-		game.keep(key(player, "here"), game.time())
-	elseif last and game.time() - last > SILENT then
+		game.set(body, "workshop.heard", tick)
+	elseif last > 0 and (tick - last) * dt > SILENT then
 		Workshop.shut(body)
 		return
 	end
-	local session = game.kept(key(player, "bench"))
-	local gun = Workshop.gun_of(body)
-	local build = gun and Workshop.build_of(gun)
-	if not session or not build then
+	if not gun or game.get(gun, "workshop_gun.code") == "" then
 		Workshop.shut(body)
 		return
 	end
+
+	-- `due` is what is still to be worked out, then what it was worked out
+	-- for: another weapon in hand, or a player who can pay for or has reached
+	-- more than before, makes all of it due again.
 	local holder = holder_of(body, player)
-	-- What a player can pay for or has reached may change while it is open.
-	local mark = `{build.weapon} {holder.level} {holder.money} {game.get(gun, "workshop_gun.code")}`
-	if not act and session.mark == mark then
-		if game.tick() % 30 == 0 and not in_reach(body) then
+	local code = game.get(gun, "workshop_gun.code")
+	local seen = `{code} {holder.level} {holder.money}`
+	local due = string.split(game.kept(key(player, "due")) or "", "|")
+	local left, sofar = due[1], due[3] or ""
+	if due[2] ~= seen then
+		left, sofar = (if string.sub(left, 1, 1) == KEEPS then KEEPS else "") .. ALL, ""
+	end
+	if not act and left == "" then
+		if tick % 30 == 0 and not in_reach(body) then
 			Workshop.shut(body)
 		end
 		return
 	end
-	if session.weapon and session.weapon ~= build.weapon then
-		session = Bench.open(book, build)
+
+	if not act and string.sub(left, 1, 1) == KEEPS then
+		keeps(body, player, gun)
+		game.keep(key(player, "due"), `{string.sub(left, 2)}|{seen}`)
+		return
 	end
+
+	local session = Bench.read(game.kept(key(player, "bench")))
+	local build = Rules.read_code(book, code)
+	if not session or not build then
+		Workshop.shut(body)
+		return
+	end
+	session.code = code
 	if act then
+		-- A press this tick, what it shows from the next one.
 		local made, now, effect = Bench.act(book, build, session, holder, act)
-		session = now
 		if effect.buy then
-			session = pay(body, player, session, effect.buy)
-			holder = holder_of(body, player)
+			now = pay(body, player, now, effect.buy)
+			seen = ""
+		end
+		if act[1] == "slot" then
+			Bench.follow(book, build, now)
 		end
 		if effect.changed then
-			build = made
-			Workshop.wear(gun, build)
-			keep_build(player, build)
-			save(body, player)
+			local new = Rules.code(book, made)
+			game.set(gun, "workshop_gun.code", new)
+			seen = ""
 		end
+		game.keep(key(player, "bench"), Bench.write(now))
+		-- What was still due stays due.
+		for pane in string.gmatch(CHANGES[act[1]] or ALL, ".") do
+			left = (string.gsub(left, pane, "")) .. pane
+		end
+		if effect.changed and string.sub(left, 1, 1) ~= KEEPS then
+			left = KEEPS .. left
+		end
+		game.keep(key(player, "due"), `{left}|{seen}`)
+		return
 	end
-	session.weapon = build.weapon
-	session.mark = `{build.weapon} {holder.level} {holder.money} {Rules.code(book, build)}`
-	game.keep(key(player, "bench"), session)
-	show(body, build, session, holder)
+	if due[2] ~= seen and Bench.follow(book, build, session) then
+		game.keep(key(player, "bench"), Bench.write(session))
+		sofar = ""
+	end
+	local more = show(body, build, session, holder, string.sub(left, 1, 1), sofar)
+	if not more then
+		left = string.sub(left, 2)
+	end
+	game.keep(key(player, "due"), `{left}|{seen}|{more or ""}`)
+	if left == "" and state == OPENING then
+		put(body, "workshop.bench", OPEN)
+	end
 end
 
 --------------------------------------------------------------------------------
@@ -898,30 +1021,30 @@ local WALKS = {
 	{ kind = "topdown.move", keys = { "speed" } },
 }
 
--- Walks at `share` percent of the character's own speed, or gives it back.
+-- Walks at `share` percent of the character's own speeds, or gives them back
+-- at 100. Its own are kept as text from the first change to the last.
 local function walk(body, player, share)
-	local at = key(player, "walk")
-	local was = game.kept(at)
-	if (was and was.share or 100) == share then
+	if share == game.get(body, "workshop.pace") then
 		return
 	end
-	local own = was and was.own or {}
+	local at = key(player, "walks")
+	local own = {}
+	for name, value in string.gmatch(game.kept(at) or "", "(%S+)=(%S+)") do
+		own[name] = tonumber(value)
+	end
+	local list = {}
 	for _, move in WALKS do
 		for _, name in move.keys do
 			local id = `{move.kind}/{name}`
 			pcall(function()
-				if own[id] == nil then
-					own[id] = game.setting(body, name, move.kind)
-				end
-				if share == 100 then
-					game.set_setting(body, name, nil, move.kind)
-				elseif own[id] then
-					game.set_setting(body, name, own[id] * share / 100, move.kind)
-				end
+				local speed = own[id] or game.setting(body, name, move.kind)
+				table.insert(list, `{id}={speed}`)
+				game.set_setting(body, name, if share == 100 then nil else speed * share / 100, move.kind)
 			end)
 		end
 	end
-	game.keep(at, if share == 100 then nil else { share = share, own = own })
+	game.keep(at, if share == 100 then nil else table.concat(list, " "))
+	game.set(body, "workshop.pace", share)
 end
 
 -- A little drift, in hundredths of a degree, for sights held up `up` of the
@@ -957,21 +1080,25 @@ local function eye_of(gun)
 	return best or (weapon.look and weapon.look.eye)
 end
 
--- Brings a gun held in front of a first-person camera up to the eye.
+-- Brings a gun held in front of a first-person camera up to the eye. Where
+-- it was held, and where its eye goes, is kept as text while its sights are
+-- up: the gun's number, seven numbers for the hold and three for the eye.
 local function pose(body, player, gun, up)
-	local at = key(player, "pose")
-	local rest = game.kept(at)
-	if up <= 0 then
-		if rest and rest.gun == game.get(gun, "workshop_gun.id") then
-			game.set_grip(gun, table.unpack(rest.grip))
-		end
-		if rest then
-			game.keep(at, nil)
-		end
-		return
+	local at, id = key(player, "pose"), game.get(gun, "workshop_gun.id")
+	local rest
+	for number in string.gmatch(game.kept(at) or "", "%S+") do
+		rest = rest or {}
+		table.insert(rest, tonumber(number))
 	end
-	if rest and rest.gun ~= game.get(gun, "workshop_gun.id") then
+	if rest and rest[1] ~= id then
 		rest = nil
+	end
+	if up <= 0 then
+		if rest then
+			game.set_grip(gun, table.unpack(rest, 2, 8))
+		end
+		game.keep(at, nil)
+		return
 	end
 	if not rest then
 		if game.setting(body, "in_view", "pack") ~= true then
@@ -982,20 +1109,19 @@ local function pose(body, player, gun, up)
 		if not eye or not x then
 			return
 		end
-		rest = { gun = game.get(gun, "workshop_gun.id"), grip = { x, y, z, qx, qy, qz, qw }, eye = eye }
-		game.keep(at, rest)
+		rest = { id, x, y, z, qx, qy, qz, qw, eye[1], eye[2], eye[3] }
+		game.keep(at, table.concat(rest, " "))
 	end
-	local grip, eye = rest.grip, rest.eye
 	-- The camera's axes, as a point has them: x to the left, z ahead.
-	local tx, ty, tz = eye[1], -eye[2], game.setting(body, "eye_distance") + eye[3]
+	local tx, ty, tz = rest[9], -rest[10], game.setting(body, "eye_distance") + rest[11]
 	local function to(from, goal)
 		return from + (goal - from) * up
 	end
 	-- Its turn goes level with the view the short way round.
-	local s = if grip[7] < 0 then -1 else 1
-	local qx, qy, qz, qw = to(grip[4] * s, 0), to(grip[5] * s, 0), to(grip[6] * s, 0), to(grip[7] * s, 1)
+	local s = if rest[8] < 0 then -1 else 1
+	local qx, qy, qz, qw = to(rest[5] * s, 0), to(rest[6] * s, 0), to(rest[7] * s, 0), to(rest[8] * s, 1)
 	local n = math.sqrt(qx * qx + qy * qy + qz * qz + qw * qw)
-	game.set_grip(gun, to(grip[1], tx), to(grip[2], ty), to(grip[3], tz), qx / n, qy / n, qz / n, qw / n)
+	game.set_grip(gun, to(rest[2], tx), to(rest[3], ty), to(rest[4], tz), qx / n, qy / n, qz / n, qw / n)
 end
 
 -- How far up the sights are when a player looks through a scope.
@@ -1014,15 +1140,13 @@ local function scoped(gun)
 	return false
 end
 
-local function aim_tick(body, player, dt)
-	local aim = game.get(body, "workshop.aim")
-	local gun, in_hand = Workshop.gun_of(body)
-	local worn = gun and in_hand and game.get(gun, "workshop_gun.done") ~= "-"
+local function aim_tick(body, player, dt, worn)
+	local aim, gun = game.get(body, "workshop.aim"), worn
 	local wants = false
 	if worn and game.setting(body, "aims") then
 		local ok, held = pcall(game.held, body, game.setting(body, "aim_control"))
-		wants = ok and held and game.get(body, "workshop.bench") ~= OPEN
-			and not (game.has(gun, "weapon") and game.get(gun, "weapon.reloading") > 0)
+		wants = ok and held and game.get(body, "workshop.bench") < OPEN
+			and not (carries(gun, THEIRS.weapon) and game.get(gun, THEIRS.reloading) > 0)
 	end
 	if game.setting(body, "walking") then
 		if worn then
@@ -1061,10 +1185,10 @@ local function aim_tick(body, player, dt)
 	pcall(function()
 		if now ~= aim then
 			local at = key(player, "view")
-			local wide = game.kept(at)
+			local wide = tonumber(game.kept(at))
 			if not wide then
 				wide = game.camera_field_of_view(player)
-				game.keep(at, wide)
+				game.keep(at, tostring(wide))
 			end
 			local zoom = if worn then 1 + (game.get(gun, "workshop_gun.zoom") - 1) * up else 1
 			local half = math.tan(math.rad(wide) / 2) / zoom
@@ -1077,35 +1201,39 @@ local function aim_tick(body, player, dt)
 			pose(body, player, gun, up)
 		end
 	end)
-	if worn and game.has(body, "look") then
+	if worn and carries(body, THEIRS.look) then
 		local sway = game.get(gun, "workshop_gun.sway")
 		local seconds = game.time()
 		local yaw, pitch = drift(sway, up, seconds)
 		local was_yaw, was_pitch = drift(sway, was_up, seconds - dt)
 		if yaw ~= was_yaw then
-			game.set(body, "look.yaw", wrapped(game.get(body, "look.yaw") + yaw - was_yaw))
+			game.set(body, THEIRS.yaw, wrapped(game.get(body, THEIRS.yaw) + yaw - was_yaw))
 		end
 		if pitch ~= was_pitch then
-			game.set(body, "look.pitch", math.clamp(game.get(body, "look.pitch") + pitch - was_pitch, -9000, 9000))
+			game.set(body, THEIRS.pitch, math.clamp(game.get(body, THEIRS.pitch) + pitch - was_pitch, -9000, 9000))
 		end
 	end
 end
 
---- One tick of a player's character.
+--- One tick of a player's character. While nothing happens it only reads a
+--- few numbers.
 function Workshop.player_tick(body, dt)
 	local player = game.player(body)
 	if not book or player == 0 then
 		return
 	end
-	remembers(body, "workshop.fit")
-	load(body, player)
+	if not game.get(body, "workshop.ready") then
+		remembers(body, "workshop.fit")
+		load(body, player)
+		game.set(body, "workshop.ready", true)
+	end
 
-	-- A weapon newly in hand: take its sights down, and give it the
-	-- player's own build when they keep one for it.
-	local gun = Workshop.gun_of(body)
-	local id = gun and game.get(gun, "workshop_gun.id") or 0
-	if id ~= (game.kept(key(player, "gun")) or 0) then
-		game.keep(key(player, "gun"), id)
+	-- A weapon newly in hand: give it the player's own build when they keep
+	-- one for it.
+	local gun, in_hand = Workshop.gun_of(body)
+	local id = if gun then game.get(gun, "workshop_gun.id") else 0
+	if id ~= game.get(body, "workshop.gun") then
+		game.set(body, "workshop.gun", id)
 		if id ~= 0 and game.setting(body, "keeps") == "with_player" then
 			local build = Workshop.build_of(gun)
 			local own = build and builds_of(player)[build.weapon]
@@ -1115,13 +1243,13 @@ function Workshop.player_tick(body, dt)
 		end
 	end
 
-	bench_tick(body, player)
-	aim_tick(body, player, dt)
+	bench_tick(body, player, gun, dt)
+	aim_tick(body, player, dt, if in_hand and id ~= 0 then gun else nil)
 
-	local off = game.kept(key(player, "until"))
-	if off and game.tick() >= off then
-		game.keep(key(player, "until"), nil)
-		if game.get(body, "workshop.bench") ~= OPEN then
+	local quiet = game.get(body, "workshop.quiet")
+	if quiet > 0 and game.tick() >= quiet then
+		game.set(body, "workshop.quiet", 0)
+		if game.get(body, "workshop.bench") < OPEN then
 			put(body, "workshop.says", "")
 		end
 	end
@@ -1162,15 +1290,15 @@ function Workshop.bench_tick(bench)
 		return
 	end
 	local reach = game.setting(bench, "reach")
-	if game.get(bench, "workshop_bench.reach") ~= reach then
-		game.set(bench, "workshop_bench.reach", reach)
+	if game.get(bench, THEIRS.reach) ~= reach then
+		game.set(bench, THEIRS.reach, reach)
 	end
 	local near = false
 	for _, body in around(bench, reach, "workshop") do
 		near = near or game.player(body) ~= 0
 	end
-	if near ~= game.get(bench, "workshop_bench.near") then
-		game.set(bench, "workshop_bench.near", near)
+	if near ~= game.get(bench, THEIRS.near) then
+		game.set(bench, THEIRS.near, near)
 		if game.setting(bench, "lights_up") then
 			-- Its edge in the game's own colour, only where it isn't hidden.
 			pcall(function()
@@ -1206,8 +1334,8 @@ local function way(body, player, range)
 		return nil
 	end
 	local fx, fy = 1, 0
-	if game.has(body, "facing") then
-		fx, fy = game.get(body, "facing.x"), game.get(body, "facing.y")
+	if carries(body, THEIRS.facing) then
+		fx, fy = game.get(body, THEIRS.facing_x), game.get(body, THEIRS.facing_y)
 	end
 	return if fx == 0 and fy == 0 then 1 else fx, fy
 end
@@ -1248,9 +1376,12 @@ end
 --- One tick of a flat game's weapon: the same stats, firing copies of a
 --- shot the way the body faces, at the pointer, or at the nearest player.
 function Workshop.blaster_tick(body, dt)
-	local build = Workshop.build_of(body)
-	if not build then
+	local code = if book and game.has(body, "workshop_gun") then game.get(body, "workshop_gun.done") else ""
+	-- Nothing to fire until its first build is on.
+	if code == "" or code == "-" or string.sub(code, 1, 1) == FRESH then
 		return
+	elseif string.sub(code, 1, 1) == CHANGED then
+		code = string.sub(code, 2)
 	end
 	local B = "workshop_blaster."
 	local wait = math.max(0, game.get(body, B .. "wait") - dt)
@@ -1260,7 +1391,7 @@ function Workshop.blaster_tick(body, dt)
 	local itself = game.setting(body, "by_itself")
 	local control = game.setting(body, "fire_control")
 	local pressed, held = itself, itself
-	if not itself and player ~= 0 and not (game.has(body, "workshop") and game.get(body, "workshop.bench") == OPEN) then
+	if not itself and player ~= 0 and not (game.has(body, "workshop") and game.get(body, "workshop.bench") >= OPEN) then
 		local ok, down = pcall(game.pressed, body, control)
 		pressed = ok and down
 		ok, down = pcall(game.held, body, control)
@@ -1271,17 +1402,31 @@ function Workshop.blaster_tick(body, dt)
 		local ok, down = pcall(game.pressed, body, game.setting(body, "reload_control"))
 		reload = ok and down
 	end
-	local code = game.get(body, "workshop_gun.done")
 	local new = code ~= game.get(body, B .. "code")
+	local loaded, charge = game.get(body, B .. "loaded"), game.get(body, B .. "charge")
 
-	local idle = wait == 0 and reloading == 0 and burst == 0 and not (pressed or held or reload or new)
-	if idle then
-		put(body, B .. "wait", 0)
-		put(body, B .. "charge", 0)
+	-- Most ticks only count down, which takes no stats.
+	if not new then
+		if wait == 0 and reloading == 0 and burst == 0 and not (pressed or held or reload) then
+			put(body, B .. "wait", 0)
+			put(body, B .. "charge", 0)
+			return
+		elseif reloading > dt then
+			put(body, B .. "wait", wait)
+			put(body, B .. "reloading", reloading - dt)
+			return
+		elseif wait > 0 and reloading == 0 and charge == 0 and not reload
+			and (loaded > 0 or game.get(body, B .. "holds") == 0) then
+			put(body, B .. "wait", wait)
+			return
+		end
+	end
+	local build = Workshop.build_of(body)
+	if not build then
 		return
 	end
 	local stats = Rules.stats(book, build)
-	local loaded, spare = game.get(body, B .. "loaded"), game.get(body, B .. "spare")
+	local spare = game.get(body, B .. "spare")
 	if new then
 		if game.get(body, B .. "code") == "" then
 			loaded, spare = stats.magazine, stats.spare
@@ -1308,7 +1453,6 @@ function Workshop.blaster_tick(body, dt)
 		reloading, burst = math.max(dt, stats.reload_time), 0
 	end
 
-	local charge = game.get(body, B .. "charge")
 	local wants = if stats.fires == "burst" then pressed or (held and stats.automatic)
 		elseif stats.fires == "charge" then false
 		else pressed or (held and stats.automatic)

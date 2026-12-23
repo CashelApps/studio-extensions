@@ -2,5 +2,5 @@
 local Workshop = require(game.ReplicatedStorage["cashel-weapon_workshop-workshop"])
 
 function on_tick(self)
-	Workshop.part_tick(self)
+	Workshop.part_tick(self, script.Parent)
 end

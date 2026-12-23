@@ -21,16 +21,21 @@ local shaping = {}
 local PAINT = { magazine = "main", stock = "main", charm = "main" }
 
 -- Models made so far in this run, for a reason worth reading when the
--- Studio's limit on them is met.
-local made = 0
+-- Studio's limit on them is met, and whether a run has met it.
+local made, spent = 0, false
 
 --- Whether this Studio can draw a model from a recipe.
 function shaping.can(): boolean
 	return type(studio.make_game_model) == "function"
 end
 
--- Draws `layout` as the model `asset` and adds it to `edits`.
-local function draw(edits, asset: string, name: string, layout)
+-- Draws `layout` as the model `asset` and adds it to `edits`. With `later`
+-- it gives nil when the run has no time or models left for another, which
+-- happens on a slow computer.
+local function draw(edits, asset: string, name: string, layout, later: boolean?)
+	if spent and later then
+		return nil
+	end
 	local line = string.gsub(json.encode(layout, function(a, b)
 		return a < b
 	end), "\n%s*", "")
@@ -38,11 +43,17 @@ local function draw(edits, asset: string, name: string, layout)
 		return line
 	end, 1)
 	local ok, answer = pcall(studio.make_game_model, { asset = asset, name = name, recipe = source, seed = layout.seed })
-	if not ok then
-		error(`{name} couldn't be shaped: {tostring(answer)}{if made > 0 then " Shape fewer at once." else ""} Nothing changed.`, 0)
+	if not ok and later and made > 0 then
+		spent = true
+		return nil
+	elseif not ok then
+		local why = string.gsub(tostring(answer), "%.$", "")
+		error(`{name} couldn't be shaped: {why}.{if made > 0 then " Shape fewer at once." else ""}`, 0)
 	end
-	if not answer.made then
-		error(`{name} couldn't be shaped: {answer.problem or "the model maker gave no reason"} Nothing changed.`, 0)
+	if not answer.made and later and string.find(answer.problem or "", "time limit", 1, true) then
+		return nil
+	elseif not answer.made then
+		error(`{name} couldn't be shaped: {answer.problem or "the model maker gave no reason"}`, 0)
 	end
 	made += 1
 	table.insert(edits, answer.add)
@@ -108,7 +119,7 @@ local function wear(edits, taken, id: string, name: string, asset: string, optio
 			id = id,
 			name = name,
 			parent = options.parent or common.models(edits, taken),
-			settings = if options.child then nil else { template = true },
+			settings = if options.child then { parent_bone = "workshop" } else { template = true },
 		}))
 		taken[id] = true
 	end
@@ -140,7 +151,9 @@ end
 --- Shapes a weapon of `options` ({ kind, style, name, seed and the sliders })
 --- into `kit`, adding its edits to `edits`. `entry` is the weapon to draw
 --- again, which keeps its stats, its parts and its objects. With `drawn` false
---- it has stats and slots and no look, for a flat game. Gives the entry.
+--- it has stats and slots and no look, for a flat game. Gives the entry, and
+--- whether it is drawn: with `later` in the options one the kit has already is
+--- left as it was when this run can't draw another.
 function shaping.weapon(kit, options, edits, taken, entry)
 	local kind = shapes.weapon_kind(options.kind)
 	if not kind then
@@ -148,7 +161,7 @@ function shaping.weapon(kit, options, edits, taken, entry)
 		for _, other in shapes.WEAPONS do
 			table.insert(ids, other.id)
 		end
-		error(`There is no kind of weapon called {tostring(options.kind)}. Kinds: {table.concat(ids, ", ")}. Nothing changed.`, 0)
+		error(`There is no kind of weapon called {tostring(options.kind)}. Kinds: {table.concat(ids, ", ")}.`, 0)
 	end
 	options = table.clone(options)
 	options.style = shaping.style(kit, options.style)
@@ -189,8 +202,14 @@ function shaping.weapon(kit, options, edits, taken, entry)
 	local second = table.clone(layout)
 	second.piece = "second"
 	local base = string.gsub(look.object, "_", "-")
-	draw(edits, base, entry.name, body)
-	draw(edits, `{base}-second`, `{entry.name}, second colour`, second)
+	local before = #edits
+	local later = options.later and not fresh
+	if not (draw(edits, base, entry.name, body, later) and draw(edits, `{base}-second`, `{entry.name}, second colour`, second, later)) then
+		for at = #edits, before + 1, -1 do
+			table.remove(edits, at)
+		end
+		return entry, false
+	end
 	taken[look.object], taken[look.second] = nil, nil
 	wear(edits, taken, look.object, entry.name, base, {})
 	wear(edits, taken, look.second, `{entry.name}'s second colour`, `{base}-second`, { child = true, parent = look.object })
@@ -221,11 +240,13 @@ function shaping.weapon(kit, options, edits, taken, entry)
 			table.insert(edits, { edit = "configure_behaviour", object = look.object, behaviour = on, settings = { muzzle = places.muzzle } })
 		end
 	end
-	return entry
+	return entry, true
 end
 
 --- Shapes a part of `options` ({ kind, style, name, seed, length, size,
---- wear }) into `kit`. `entry` is the part to draw again.
+--- wear }) into `kit`. `entry` is the part to draw again. Gives the entry, and
+--- whether it is drawn: with `later` in the options it is left for Draw
+--- missing models when this run can't draw another.
 function shaping.part(kit, options, edits, taken, entry)
 	local kind = shapes.part_kind(options.kind)
 	if not kind then
@@ -233,7 +254,7 @@ function shaping.part(kit, options, edits, taken, entry)
 		for _, other in shapes.PARTS do
 			table.insert(ids, other.id)
 		end
-		error(`There is no kind of part called {tostring(options.kind)}. Kinds: {table.concat(ids, ", ")}. Nothing changed.`, 0)
+		error(`There is no kind of part called {tostring(options.kind)}. Kinds: {table.concat(ids, ", ")}.`, 0)
 	end
 	options = table.clone(options)
 	options.style = shaping.style(kit, options.style)
@@ -260,10 +281,15 @@ function shaping.part(kit, options, edits, taken, entry)
 	local layout, places = shapes.part(options)
 	local look = entry.look or {}
 	local fresh = look.object == nil
-	look.object = look.object or common.object_id(entry.id, taken)
-	taken[look.object] = nil
-	local asset = string.gsub(look.object, "_", "-")
-	draw(edits, asset, entry.name, layout)
+	local object = look.object or common.object_id(entry.id, taken)
+	taken[object] = nil
+	local asset = string.gsub(object, "_", "-")
+	if not draw(edits, asset, entry.name, layout, options.later) then
+		look.shape = remembered(options)
+		entry.look = look
+		return entry, false
+	end
+	look.object = object
 	wear(edits, taken, look.object, entry.name, asset, {})
 	if fresh then
 		look.paint = PAINT[entry.slot] or "second"
@@ -272,10 +298,20 @@ function shaping.part(kit, options, edits, taken, entry)
 	look.eye = places.eye
 	look.shape = remembered(options)
 	entry.look = look
-	return entry
+	return entry, true
 end
 
--- A bench of plain boxes, for a Studio that draws no models.
+--- What to say of the parts named in `left`, which this run had no time to
+--- draw, or nil when there are none.
+function shaping.left(left): string?
+	if #left == 0 then
+		return nil
+	end
+	return `{util.join(left)} {if #left == 1 then "has its" else "have their"} stats and no model yet: press Draw them on the Overview page`
+end
+
+-- A bench of plain boxes, for a Studio that draws no models or a run with no
+-- time left for one.
 local BOXES = {
 	{ "top", { 0, 0.9, 0 }, { 1.5, 0.06, 0.7 }, "#8a6a48" },
 	{ "left", { -0.68, 0.435, 0 }, { 0.07, 0.87, 0.62 }, "#4b4f55" },
@@ -303,15 +339,15 @@ function shaping.bench(kit, edits, taken, count: number, style: string?): string
 	else
 		local spot = placing.near(count)
 		local settings = { position = spot.at, rotation = { 0, spot.turn, 0 } }
+		local asset = string.gsub(id, "_", "-")
 		local drawn = shaping.can()
+			and draw(edits, asset, "Workshop bench", shapes.bench({ style = shaping.style(kit, style), seed = 1 }), true) ~= nil
 		if drawn then
 			settings.body = "static"
 			settings.collider = "hulls"
 		end
 		common.join(edits, common.create({ id = id, name = "Workshop bench", settings = settings }))
 		if drawn then
-			local asset = string.gsub(id, "_", "-")
-			draw(edits, asset, "Workshop bench", shapes.bench({ style = shaping.style(kit, style), seed = 1 }))
 			table.insert(edits, { edit = "bind_asset", object = id, slot = "model", asset = asset })
 		else
 			for _, piece in BOXES do

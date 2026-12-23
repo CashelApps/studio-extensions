@@ -30,11 +30,11 @@ function run(input)
 	local file = input.handed and input.handed.file
 	local text = if type(file) == "table" and type(file.text) == "string" then file.text else util.given(arguments, "bring_text")
 	if not text then
-		error("Paste a kit first. Nothing changed.", 0)
+		error("Paste a kit first.", 0)
 	end
 	local theirs, why = kit_file.from_text(text)
 	if not theirs then
-		error(`That isn't a weapon kit: {why} Nothing changed.`, 0)
+		error(`That isn't a weapon kit: {why}`, 0)
 	end
 	for _, list in LISTS do
 		theirs[list] = if type(theirs[list]) == "table" then theirs[list] else {}
@@ -49,13 +49,13 @@ function run(input)
 	end
 	for _, entry in Rules.check(theirs, 1) do
 		if entry.level == "stops" and entry.rule ~= "no_weapons" then
-			error(`That kit has a mistake in it: {entry.what} {entry.fix} Nothing changed.`, 0)
+			error(`That kit has a mistake in it: {entry.what} {entry.fix}`, 0)
 		end
 	end
 
 	local ours, broken = common.read()
 	if broken then
-		error(`The weapon kit can't be read: {broken} Nothing changed.`, 0)
+		error(`The weapon kit can't be read: {broken}`, 0)
 	end
 	local kit = if ours then util.copy(ours) else common.blank(theirs.name)
 	kit.health = if ours then kit.health else theirs.health or kit.health

@@ -15,7 +15,7 @@ function run(input)
 	else
 		local name = util.given(arguments, "f_name")
 		if not name then
-			error("Give the new finish a name first. Nothing changed.", 0)
+			error("Give the new finish a name first.", 0)
 		end
 		finish = { id = common.new_id(kit, "finishes", name), number = common.next_number(kit, "finishes"), name = name }
 		at = #kit.finishes + 1

@@ -51,7 +51,7 @@ local function chosen_objects(input, arguments, flat)
 		for _, id in ids do
 			local object = game.object(id)
 			if not object then
-				error(`The game has no object called {id}. Nothing changed.`, 0)
+				error(`The game has no object called {id}.`, 0)
 			end
 			table.insert(out, object)
 		end
@@ -79,7 +79,7 @@ function run(input)
 	local flat = common.flat()
 	local kit, why = common.read()
 	if why then
-		error(`The weapon kit can't be read: {why} Nothing changed.`, 0)
+		error(`The weapon kit can't be read: {why}`, 0)
 	end
 	kit = if kit then util.copy(kit) else common.blank(util.given(arguments, "name"))
 	local objects, asked = chosen_objects(input, arguments, flat)
@@ -144,7 +144,7 @@ function run(input)
 	end
 	if kind and not asked then
 		if not flat and not can then
-			error("This Studio can't draw models, so it can't shape a weapon. Update Cashel Studio, or choose one of the game's own objects and press Make it customisable. Nothing changed.", 0)
+			error("This Studio can't draw models, so it can't shape a weapon. Update Cashel Studio, or choose one of the game's own objects and press Make it customisable.", 0)
 		end
 		local weapon = shaping.weapon(kit, {
 			kind = kind, style = util.given(arguments, "style"), name = util.given(arguments, "weapon_name"),
@@ -157,7 +157,13 @@ function run(input)
 		end
 	end
 	if #kit.weapons == 0 then
-		error("No object in the game is a weapon a player holds. Choose one and press Make it customisable, or shape a new one. Nothing changed.", 0)
+		error("No object in the game is a weapon a player holds. Choose one and press Make it customisable, or shape a new one.", 0)
+	end
+
+	-- Somewhere to work, drawn before the parts: they can wait for a second
+	-- press and it can't.
+	if bench_wanted then
+		shaping.bench(kit, edits, taken, 0, util.given(arguments, "style"))
 	end
 
 	-- A few parts, so there is something to put on.
@@ -169,23 +175,27 @@ function run(input)
 			end
 		end
 		local first_shape = kit.weapons[1].look and kit.weapons[1].look.shape
-		local made = {}
+		local made, left = {}, {}
 		for _, part in FIRST do
 			local shape = shapes.part_kind(part)
 			if open[shape.slot] and #made < 5 and (flat or drawn < MOST_DRAWN) then
 				if first_shape and first_shape.kind == "ray" and part == "box_mag" then
 					shape = shapes.part_kind("cell")
 				end
-				local entry = shaping.part(kit, {
-					kind = shape.id, style = util.given(arguments, "style"), seed = studio.random(1, 9999), drawn = not flat,
+				local entry, done = shaping.part(kit, {
+					kind = shape.id, style = util.given(arguments, "style"), seed = studio.random(1, 9999), drawn = not flat, later = true,
 				}, edits, taken)
 				drawn += 1
 				table.insert(made, string.lower(entry.name))
+				if not flat and not done then
+					table.insert(left, entry.name)
+				end
 			end
 		end
 		if #made > 0 then
 			table.insert(did, `There {if #made == 1 then "is" else "are"} {util.count(#made, "part")} to try on it: {util.join(made)}.`)
 		end
+		table.insert(more, shaping.left(left))
 	end
 	if #kit.finishes == 0 then
 		shaping.first_finishes(kit, shaping.style(kit, util.given(arguments, "style")), 3)
@@ -212,9 +222,7 @@ function run(input)
 		end
 	end
 
-	-- Somewhere to work.
 	if bench_wanted then
-		shaping.bench(kit, edits, taken, 0, util.given(arguments, "style"))
 		table.insert(did, "A workshop bench stands near where they start.")
 	end
 

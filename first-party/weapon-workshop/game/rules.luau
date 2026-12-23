@@ -390,9 +390,25 @@ local function by_id(list)
 	return ids, numbers
 end
 
---- Opens a kit for the calls below: the kit with its lists indexed. It
---- never changes the kit, and a kit with mistakes still opens, so a tool
---- can show what is wrong with `Rules.check`.
+local NONE = {}
+
+-- A list a kit gives, or none for one left out or written wrong.
+local function listed(list)
+	return if type(list) == "table" then list else NONE
+end
+
+--- Whether a part adds, needs or blocks others. One that doesn't never
+--- takes another off or waits for one, so most builds take the short way.
+function Rules.tied(part)
+	return #listed(part.adds) > 0 or #listed(part.needs) > 0 or #listed(part.blocks) > 0
+end
+local tied = Rules.tied
+
+--- Opens a kit for the calls below: the kit with its lists indexed, and
+--- what never changes about it worked out once, since a game asks at every
+--- press. It never changes the kit, and a kit with mistakes still opens, so
+--- a tool can show what is wrong with `Rules.check`. Open it again after
+--- changing it.
 function Rules.open(kit)
 	local book = {
 		kit = kit,
@@ -409,6 +425,56 @@ function Rules.open(kit)
 	book.part, book.part_numbered = by_id(book.parts)
 	book.finish, book.finish_numbered = by_id(book.finishes)
 	book.build = by_id(book.builds)
+	-- By slot: the parts that go there, in the kit's order.
+	book.parts_in = {}
+	-- The parts that bring slots of their own.
+	book.adders = {}
+	for _, part in book.parts do
+		if type(part) == "table" and part.slot ~= nil then
+			local list = book.parts_in[part.slot]
+			if not list then
+				list = {}
+				book.parts_in[part.slot] = list
+			end
+			table.insert(list, part)
+			if #listed(part.adds) > 0 then
+				table.insert(book.adders, part)
+			end
+		end
+	end
+	-- By the weapon or part itself, so another of the same id is never
+	-- taken for it.
+	book.every, book.bases, book.reads = {}, {}, {}
+	for _, weapon in book.weapons do
+		if type(weapon) == "table" then
+			book.every[weapon] = Rules.every_slot(book, weapon)
+			book.bases[weapon] = Rules.base(weapon)
+		end
+	end
+	for _, part in book.parts do
+		if type(part) == "table" and type(part.changes) == "table" then
+			local list = {}
+			for id, change in part.changes do
+				local read = Rules.read_change(id, change)
+				if read then
+					table.insert(list, { id = id, how = read.how, by = read.by })
+				end
+			end
+			book.reads[part] = list
+		end
+	end
+	-- Each ready-made build as it goes on its weapon, and its parts.
+	book.ready = {}
+	for _, entry in book.builds do
+		if type(entry) == "table" and book.weapon[entry.weapon] then
+			local made = Rules.settle(book, {
+				weapon = entry.weapon,
+				parts = listed(entry.parts),
+				finish = entry.finish or book.weapon[entry.weapon].finish,
+			})
+			book.ready[entry] = { build = made, fitted = Rules.fitted(book, made) }
+		end
+	end
 	return book
 end
 
@@ -424,10 +490,11 @@ end
 
 --- Whether a part is made for a weapon at all, whatever else is on it.
 function Rules.made_for(weapon, part)
-	if part.fits == nil or #part.fits == 0 then
+	local fits = listed(part.fits)
+	if #fits == 0 then
 		return true
 	end
-	for _, word in part.fits do
+	for _, word in fits do
 		if weapon_is(weapon, word) then
 			return true
 		end
@@ -438,6 +505,10 @@ end
 --- Every slot a weapon can ever have, in the order its state keeps them:
 --- its own, then those its parts add, then those those parts add.
 function Rules.every_slot(book, weapon)
+	local known = book.every and book.every[weapon]
+	if known then
+		return known
+	end
 	local out, seen = {}, {}
 	local function add(id)
 		if not seen[id] and #out < Rules.MOST_SLOTS then
@@ -445,13 +516,13 @@ function Rules.every_slot(book, weapon)
 			table.insert(out, id)
 		end
 	end
-	for _, id in weapon.slots or {} do
+	for _, id in listed(weapon.slots) do
 		add(id)
 	end
 	local at = 1
 	while at <= #out do
-		for _, part in book.parts do
-			if part.slot == out[at] and part.adds and Rules.made_for(weapon, part) then
+		for _, part in book.adders do
+			if part.slot == out[at] and Rules.made_for(weapon, part) then
 				for _, id in part.adds do
 					add(id)
 				end
@@ -472,19 +543,22 @@ function Rules.open_slots(book, build)
 	end
 	local from = {}
 	local open = {}
-	for _, id in weapon.slots or {} do
+	for _, id in listed(weapon.slots) do
 		open[id] = true
 	end
 	-- A part's slots are open only while the slot it sits in is.
 	local every = Rules.every_slot(book, weapon)
-	for _ = 1, #every do
+	local more = true
+	while more do
+		more = false
 		for _, id in every do
 			local part = open[id] and build.parts and book.part[build.parts[id]]
-			if part and part.adds then
-				for _, added in part.adds do
+			if part then
+				for _, added in listed(part.adds) do
 					if not open[added] and has(every, added) then
 						open[added] = true
 						from[added] = part.id
+						more = true
 					end
 				end
 			end
@@ -502,8 +576,8 @@ end
 --- The parts that can ever go in a slot of a weapon, in the kit's order.
 function Rules.parts_for(book, weapon, slot)
 	local out = {}
-	for _, part in book.parts do
-		if part.slot == slot and Rules.made_for(weapon, part) then
+	for _, part in book.parts_in[slot] or {} do
+		if Rules.made_for(weapon, part) then
 			table.insert(out, part)
 		end
 	end
@@ -528,14 +602,26 @@ local function fitted(book, build)
 end
 Rules.fitted = fitted
 
+--- Whether any part on a build adds, needs or blocks others. While none
+--- does, a part no other is tied to goes on without touching the rest.
+function Rules.tied_up(book, build)
+	for _, id in build.parts or {} do
+		local part = book.part[id]
+		if part and tied(part) then
+			return true
+		end
+	end
+	return false
+end
+
 -- Why two parts can't be on together, or nil.
 local function clash(one, other)
-	for _, word in one.blocks or {} do
+	for _, word in listed(one.blocks) do
 		if part_is(other, word) or other.slot == word then
 			return true
 		end
 	end
-	for _, word in other.blocks or {} do
+	for _, word in listed(other.blocks) do
 		if part_is(one, word) or one.slot == word then
 			return true
 		end
@@ -546,7 +632,7 @@ end
 -- The first word of `needs` nothing on the build answers, or nil.
 local function missing(book, build, part, without)
 	local weapon = book.weapon[build.weapon]
-	for _, word in part.needs or {} do
+	for _, word in listed(part.needs) do
 		local met = weapon_is(weapon, word)
 		for _, on in fitted(book, build) do
 			if on.part ~= part and on.slot ~= without and part_is(on.part, word) then
@@ -573,6 +659,17 @@ function Rules.start(book, weapon_id)
 	return (Rules.settle(book, build))
 end
 
+--- A ready-made build of the kit as it goes on its weapon: a build of its
+--- own, to change as you like. Nil when the kit has no such weapon.
+function Rules.ready(book, entry)
+	local ready = book.ready[entry]
+	if not ready then
+		return nil
+	end
+	local made = ready.build
+	return { weapon = made.weapon, parts = table.clone(made.parts), finish = made.finish }
+end
+
 --- Takes off a build whatever can't be on it: parts the kit no longer has,
 --- parts whose slot has gone, parts that miss what they need. Gives a new
 --- build and what came off, each `{ slot, part, why }`.
@@ -586,19 +683,22 @@ function Rules.settle(book, build)
 	if out.finish and not book.finish[out.finish] then
 		out.finish = nil
 	end
-	local every = Rules.every_slot(book, weapon)
+	local own, every = listed(weapon.slots), Rules.every_slot(book, weapon)
+	local again = false
 	for slot, id in build.parts or {} do
 		local part = book.part[id]
 		if not part then
 			table.insert(off, { slot = slot, part = id, why = "it is no longer in the kit" })
-		elseif part.slot ~= slot or not has(every, slot) or not Rules.made_for(weapon, part) then
+		elseif part.slot ~= slot or not (has(own, slot) or has(every, slot)) or not Rules.made_for(weapon, part) then
 			table.insert(off, { slot = slot, part = id, why = `it isn't made for the {weapon.name or weapon.id}` })
 		else
 			out.parts[slot] = id
+			-- A part tied to others, or in a slot another part brings, may
+			-- have to come off.
+			again = again or tied(part) or not has(own, slot)
 		end
 	end
 	-- Each round may free or close more, so go on until nothing comes off.
-	local again = true
 	while again do
 		again = false
 		local open = {}
@@ -654,9 +754,12 @@ function Rules.can_fit(book, build, part_id)
 	elseif not Rules.made_for(weapon, part) then
 		return false, `it isn't made for the {weapon.name or weapon.id}`
 	end
-	local open = false
-	for _, entry in Rules.open_slots(book, build) do
-		open = open or entry.id == part.slot
+	-- A weapon's own slots are always open.
+	local open = has(listed(weapon.slots), part.slot)
+	if not open then
+		for _, entry in Rules.open_slots(book, build) do
+			open = open or entry.id == part.slot
+		end
 	end
 	if not open then
 		return false, `there is no {name_of(book, part.slot)} to put it on`
@@ -683,7 +786,8 @@ function Rules.fit(book, build, part_id)
 	end
 	out.parts[part.slot] = part_id
 	local off = {}
-	for _, on in fitted(book, out) do
+	-- Only a part tied to others can clash with one.
+	for _, on in if tied(part) or Rules.tied_up(book, build) then fitted(book, out) else {} do
 		if on.part ~= part and clash(part, on.part) then
 			out.parts[on.slot] = nil
 			table.insert(off, { slot = on.slot, part = on.part.id, why = `it can't go with {part.name}` })
@@ -716,9 +820,9 @@ end
 
 --- A weapon's own stats, with the usual value where it gives none.
 function Rules.base(weapon)
-	local out = {}
+	local out, stats = {}, listed(weapon and weapon.stats)
 	for _, stat in STATS do
-		local own = weapon and weapon.stats and weapon.stats[stat.id]
+		local own = stats[stat.id]
 		if stat.kind == "number" then
 			out[stat.id] = stepped(clamp(if type(own) == "number" then own else stat.default, stat.min, stat.max), stat.step)
 		elseif stat.kind == "bool" then
@@ -735,26 +839,28 @@ end
 --- share and `x` multiplies, and the end is held to the stat's range and
 --- rounded to its step. So the order parts were put on never matters.
 function Rules.stats(book, build)
-	local out = Rules.base(book.weapon[build.weapon])
-	local add, times = {}, {}
+	local weapon = book.weapon[build.weapon]
+	local known = book.bases[weapon]
+	local out = if known then table.clone(known) else Rules.base(weapon)
+	local add, times, touched = {}, {}, {}
 	for _, on in fitted(book, build) do
-		for id, change in on.part.changes or {} do
-			local read = Rules.read_change(id, change)
-			if read then
-				if read.how == "set" then
-					out[id] = read.by
-				elseif read.how == "add" then
-					add[id] = (add[id] or 0) + read.by
-				else
-					times[id] = (times[id] or 1) * read.by
-				end
+		for _, read in book.reads[on.part] or {} do
+			local id = read.id
+			touched[id] = true
+			if read.how == "set" then
+				out[id] = read.by
+			elseif read.how == "add" then
+				add[id] = (add[id] or 0) + read.by
+			else
+				times[id] = (times[id] or 1) * read.by
 			end
 		end
 	end
-	for _, stat in STATS do
+	for id in touched do
+		local stat = STAT[id]
 		if stat.kind == "number" then
-			local value = (out[stat.id] + (add[stat.id] or 0)) * (times[stat.id] or 1)
-			out[stat.id] = stepped(clamp(value, stat.min, stat.max), stat.step)
+			local value = (out[id] + (add[id] or 0)) * (times[id] or 1)
+			out[id] = stepped(clamp(value, stat.min, stat.max), stat.step)
 		end
 	end
 	return out
@@ -950,11 +1056,15 @@ end
 
 --- What keeps a player from a part or a finish, or nil when it is theirs.
 --- `holder` is `{ level, money, owned }`, with `owned` a table of the ids
---- they have. Gives `{ why, text, price }`: `level` when their level is too
+--- they have, or a function that says whether they have one. Gives `{ why, text, price }`: `level` when their level is too
 --- low, `price` when they must buy it, `find` when it must be found.
 function Rules.lock(thing, holder)
 	local unlock = thing and thing.unlock
-	if not unlock or (holder.owned and holder.owned[thing.id]) then
+	if not unlock then
+		return nil
+	end
+	local owned = holder.owned
+	if owned and (if type(owned) == "function" then owned(thing.id) else owned[thing.id]) then
 		return nil
 	end
 	if unlock.level and (holder.level or 0) < unlock.level then
@@ -1035,41 +1145,43 @@ end
 
 -- No I, L, O or U, so a code read aloud or off a picture comes out right.
 local LETTERS = "0123456789ABCDEFGHJKMNPQRSTVWXYZ"
+-- What each letter is worth, by its byte.
+local WORTH = {}
+for at = 1, #LETTERS do
+	WORTH[string.byte(LETTERS, at)] = at - 1
+end
 
-local function two(value)
-	local high, low = floor(value / 32) % 32, value % 32
-	return string.sub(LETTERS, high + 1, high + 1) .. string.sub(LETTERS, low + 1, low + 1)
+-- Every number a code holds, as its two letters.
+local TWO = {}
+for value = 0, 1023 do
+	local high, low = floor(value / 32) + 1, value % 32 + 1
+	TWO[value] = string.sub(LETTERS, high, high) .. string.sub(LETTERS, low, low)
 end
 
 -- Two letters worked out from the rest, so a slip is noticed.
 local function check_letters(body)
 	local sum = 7
-	for i = 1, #body do
-		local value = string.find(LETTERS, string.sub(body, i, i), 1, true)
-		sum = (sum * 33 + (value or 0) + i) % 1021
+	for i, letter in { string.byte(body, 1, -1) } do
+		sum = (sum * 33 + WORTH[letter] + 1 + i) % 1021
 	end
-	return two(sum)
+	return TWO[sum]
 end
 
 --- A build as a short code to share, such as `0104-0302-0K7Q`.
 function Rules.code(book, build)
 	local numbers = Rules.numbers(book, build)
-	local body = two(numbers.weapon) .. two(numbers.finish)
-	local last = 0
+	local pairs_of, last = { TWO[floor(numbers.weapon) % 1024], TWO[floor(numbers.finish) % 1024] }, 2
 	for index, number in numbers.slots do
+		pairs_of[index + 2] = TWO[floor(number) % 1024]
 		if number > 0 then
-			last = index
+			last = index + 2
 		end
 	end
-	for index = 1, last do
-		body ..= two(numbers.slots[index])
-	end
+	local body = table.concat(pairs_of, "", 1, last)
 	body ..= check_letters(body)
-	local out = {}
-	for at = 1, #body, 4 do
-		table.insert(out, string.sub(body, at, at + 3))
-	end
-	return table.concat(out, "-")
+	-- In fours, with a dash between.
+	local out = string.gsub(body, "....", "%0-")
+	return if #body % 4 == 0 then string.sub(out, 1, -2) else out
 end
 
 --- The build a code says, or nil and why it can't be read. Spaces, dashes
@@ -1080,8 +1192,10 @@ function Rules.read_code(book, code)
 	end
 	local text = string.upper(code)
 	text = string.gsub(text, "[%s%-]", "")
-	text = string.gsub(text, "[IL]", "1")
-	text = string.gsub(text, "O", "0")
+	if string.find(text, "[ILO]") then
+		text = string.gsub(text, "[IL]", "1")
+		text = string.gsub(text, "O", "0")
+	end
 	if #text < 6 or #text % 2 ~= 0 or #text > 6 + Rules.MOST_SLOTS * 2 or string.match(text, "[^0-9A-HJKMNP-TV-Z]") then
 		return nil, "that isn't a build code"
 	end
@@ -1089,17 +1203,12 @@ function Rules.read_code(book, code)
 	if check_letters(body) ~= string.sub(text, -2) then
 		return nil, "a letter of that code is wrong: check it and try again"
 	end
-	local values = {}
-	for at = 1, #body, 2 do
-		local high = string.find(LETTERS, string.sub(body, at, at), 1, true)
-		local low = string.find(LETTERS, string.sub(body, at + 1, at + 1), 1, true)
-		table.insert(values, (high - 1) * 32 + (low - 1))
+	local letters, values = { string.byte(body, 1, -1) }, {}
+	for at = 1, #letters, 2 do
+		table.insert(values, WORTH[letters[at]] * 32 + WORTH[letters[at + 1]])
 	end
-	local slots = {}
-	for index = 3, #values do
-		slots[index - 2] = values[index]
-	end
-	local build, off = Rules.from_numbers(book, { weapon = values[1], finish = values[2], slots = slots })
+	local weapon, finish = table.remove(values, 1), table.remove(values, 1)
+	local build, off = Rules.from_numbers(book, { weapon = weapon, finish = finish, slots = values })
 	if not build then
 		return nil, "that code is for a weapon this game doesn't have"
 	end

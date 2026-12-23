@@ -71,9 +71,10 @@ return function(Rules)
 	end
 
 	-- The first thing on a build its player has no right to, and its lock.
-	local function first_lock(book, build, holder)
+	-- `on_it` is its fitted parts.
+	local function first_lock(book, build, holder, on_it)
 		local weapon = book.weapon[build.weapon]
-		for _, on in Rules.fitted(book, build) do
+		for _, on in on_it do
 			local lock = lock_on(weapon, "part", on.part, holder)
 			if lock then
 				return on.part, lock
@@ -89,18 +90,10 @@ return function(Rules)
 		return nil, nil
 	end
 
-	-- A ready-made build as it goes on this weapon.
-	local function ready_made(book, entry)
-		local parts = {}
-		for slot, part in entry.parts or {} do
-			parts[slot] = part
-		end
-		local weapon = book.weapon[entry.weapon]
-		return (Rules.settle(book, { weapon = entry.weapon, parts = parts, finish = entry.finish or (weapon and weapon.finish) }))
-	end
-
 	--- A new session for a build. `slot` is the place in the kit's slots the
-	--- screen starts on: the weapon's first.
+	--- screen starts on: the weapon's first. A game that has the build's code
+	--- to hand may put it in the session as `code`, which saves `Bench.act`
+	--- and `Bench.view` writing it out again.
 	function Bench.open(book, build)
 		local first = Rules.open_slots(book, build)[1]
 		local session = { slot = 0, look = "", at = 0, undo = {}, says = "" }
@@ -110,6 +103,45 @@ return function(Rules)
 			end
 		end
 		return session
+	end
+
+	--- Moves a session to the first slot its build has when the one it is on
+	--- has gone, such as after another weapon was taken in hand. Says whether
+	--- it did.
+	function Bench.follow(book, build, session)
+		local showing = book.slots[session.slot]
+		local first
+		for _, open in Rules.open_slots(book, build) do
+			if showing and open.id == showing.id then
+				return false
+			end
+			first = first or open.slot
+		end
+		local slot = first and table.find(book.slots, first) or 0
+		if slot == session.slot then
+			return false
+		end
+		session.slot, session.look, session.at = slot, "", 0
+		return true
+	end
+
+	--- A session as a line of text, and back, for a game that keeps text.
+	--- What a player last asked for never holds a new line.
+	function Bench.write(session)
+		return table.concat({
+			session.slot, session.look, session.at, table.concat(session.undo, " "), (string.gsub(session.says, "\n", " ")),
+		}, "\n")
+	end
+
+	function Bench.read(text)
+		local parts = string.split(text or "", "\n")
+		if #parts ~= 5 then
+			return nil
+		end
+		return {
+			slot = tonumber(parts[1]) or 0, look = parts[2], at = tonumber(parts[3]) or 0,
+			undo = if parts[4] == "" then {} else string.split(parts[4], " "), says = parts[5],
+		}
 	end
 
 	-- The build a look (a pointer resting on a card) would give, or nil when
@@ -139,7 +171,7 @@ return function(Rules)
 		elseif session.look == "build" then
 			thing = book.builds[session.at]
 			if thing and thing.weapon == build.weapon then
-				return ready_made(book, thing), {}
+				return Rules.ready(book, thing), {}
 			end
 		end
 		return nil, nil
@@ -189,7 +221,7 @@ return function(Rules)
 			for _, code in session.undo do
 				table.insert(undo, code)
 			end
-			table.insert(undo, Rules.code(book, build))
+			table.insert(undo, session.code or Rules.code(book, build))
 			while #undo > Bench.MOST_UNDO do
 				table.remove(undo, 1)
 			end
@@ -262,8 +294,8 @@ return function(Rules)
 			if not entry or entry.weapon ~= build.weapon then
 				return stay("That build isn't for this weapon.")
 			end
-			local made = ready_made(book, entry)
-			local thing, lock = first_lock(book, made, holder)
+			local made = Rules.ready(book, entry)
+			local thing, lock = first_lock(book, made, holder, book.ready[entry].fitted)
 			if thing then
 				return stay(`{entry.name} needs {thing.name}: {lock.text}.`)
 			end
@@ -340,6 +372,157 @@ return function(Rules)
 		return if lock then lock.why else "free"
 	end
 
+	-- How many cards are worked out at a time when only the cards are asked
+	-- for. One that has to be tried on counts for them all.
+	local AT_A_TIME = 20
+
+	-- The cards of the slot shown, from the one at `from` to the last, or to
+	-- as many as go at a time: `more` is then where to go on from.
+	local function cards_of(out, book, build, holder, from)
+		local weapon, showing = out.weapon, book.slots[out.slot]
+		local open = false
+		for _, slot in Rules.open_slots(book, build) do
+			open = open or (showing ~= nil and slot.id == showing.id)
+		end
+		-- On most builds nothing is tied to anything else, and a part that
+		-- isn't either just goes on.
+		local plainly = open and not Rules.tied_up(book, build)
+		local parts = showing and book.parts_in[showing.id] or {}
+		local done = 0
+		for at = from or 1, #parts do
+			local part = parts[at]
+			if from and done >= AT_A_TIME then
+				out.more = at
+				break
+			end
+			done += 1
+			local card = { part = part, state = "free", why = nil }
+			if not Rules.made_for(weapon, part) then
+				card.state = "never"
+			elseif build.parts[part.slot] == part.id then
+				card.state = "on"
+			else
+				local lock = lock_on(weapon, "part", part, holder)
+				if lock then
+					card.state, card.why = lock.why, lock.text
+				elseif not plainly or Rules.tied(part) then
+					done += AT_A_TIME
+					local _, comes_off, why = Rules.fit(book, build, part.id)
+					if not comes_off then
+						card.state, card.why = "needs", why
+					elseif #comes_off > 0 then
+						card.state, card.why = "swaps", `takes off {names(comes_off, book)}`
+					end
+				end
+			end
+			table.insert(out.cards, card)
+		end
+	end
+
+	-- How each finish and each ready-made build stands.
+	local function marks_of(out, book, build, holder)
+		local weapon = out.weapon
+		for _, finish in book.finishes do
+			local lock = lock_on(weapon, "finish", finish, holder)
+			table.insert(out.finishes, {
+				finish = finish,
+				state = if build.finish == finish.id then "on" else state_of(lock),
+				why = lock and lock.text,
+			})
+		end
+		for _, entry in book.builds do
+			local card = { build = entry, state = "never" }
+			local ready = book.ready[entry]
+			if ready and entry.weapon == weapon.id then
+				local thing, lock = first_lock(book, ready.build, holder, ready.fitted)
+				card.state = if same(ready.build, build) then "on" else state_of(lock)
+				card.why = thing and `{thing.name}: {lock.text}`
+			end
+			table.insert(out.builds, card)
+		end
+	end
+
+	-- The slots open on a build.
+	local function slots_of(out, book, build)
+		local at_of = {}
+		for index, slot in book.slots do
+			at_of[slot.id] = index
+		end
+		for _, open in Rules.open_slots(book, build) do
+			table.insert(out.slots, {
+				id = open.id, name = open.slot and open.slot.name or open.id, at = at_of[open.id],
+				part = book.part[build.parts[open.id]], from = open.from,
+			})
+		end
+	end
+
+	-- What the thing the pointer rests on would do, or why it can't.
+	local function note_of(book, build, session, holder, shown, off)
+		local weapon = book.weapon[build.weapon]
+		if session.look == "part" then
+			local part = book.part_numbered[session.at]
+			if part then
+				local lock = lock_on(weapon, "part", part, holder)
+				if not shown then
+					local _, why = Rules.can_fit(book, build, part.id)
+					return why or "it can't go on now"
+				elseif lock then
+					return lock.text
+				elseif #off > 0 then
+					return `takes off {names(off, book)}`
+				end
+			end
+		elseif session.look == "off" and off and #off > 0 then
+			return `takes off {names(off, book)} too`
+		elseif session.look == "finish" then
+			local finish = book.finish_numbered[session.at]
+			local lock = finish and lock_on(weapon, "finish", finish, holder)
+			return lock and lock.text or ""
+		elseif session.look == "build" and shown then
+			local thing, lock = first_lock(book, shown, holder, Rules.fitted(book, shown))
+			return if thing then `{thing.name}: {lock.text}` else ""
+		end
+		return ""
+	end
+
+	local function tenths(value)
+		return `{Rules.plain(math.floor(value * 10 + 0.5) / 10)} s`
+	end
+
+	-- A few numbers people compare, now and as shown, in words too when
+	-- `worded`.
+	local function facts_of(out, book, worded)
+		local now, after = out.stats, out.next_stats
+		local function fact(id, from, to, better, say)
+			local helps = 0
+			if from ~= to and from and to then
+				helps = if (to > from) == (better > 0) then 1 else -1
+			end
+			local row = { id = id, name = Bench.FACTS[#out.facts + 1], now = from, next = to, helps = helps }
+			if worded then
+				row.text = if from then say(from) else "-"
+				row.next_text = if to then say(to) else "-"
+			end
+			table.insert(out.facts, row)
+		end
+		fact("hit", now.damage * now.pellets, after.damage * after.pellets, 1, Rules.plain)
+		fact("fire_rate", now.fire_rate, after.fire_rate, 1, Rules.plain)
+		fact("magazine", now.magazine, after.magazine, 1, function(value)
+			return if value == 0 then "none" else Rules.plain(value)
+		end)
+		fact("reload_time", now.reload_time, after.reload_time, -1, tenths)
+		fact("aim_time", now.aim_time, after.aim_time, -1, function(value)
+			return Rules.say("aim_time", value)
+		end)
+		local first = Rules.kill_time(now, book.health, 0)
+		local second = if after == now then first else Rules.kill_time(after, book.health, 0)
+		fact("kill_time", first, second, -1, tenths)
+	end
+
+	--- What a view is made of, in an order that suits a game that asks for
+	--- one each tick.
+	Bench.PANES = { "build", "slots", "cards", "marks", "ratings", "facts", "spray" }
+
 	--- Everything a bench's screen shows for a build:
 	---
 	--- - `weapon`, `slot` (its place in the kit's slots), `slots`: each open
@@ -354,7 +537,15 @@ return function(Rules)
 	--- - `spray`: where the shown build's aim goes, `{ x, y }` in degrees.
 	--- - `code`, `says` (what the last press did) and `note` (what the thing
 	---   the pointer rests on would do, or why it can't).
-	function Bench.view(book, build, session, holder)
+	---
+	--- A game that has only a little time each tick asks for a pane at a
+	--- time, `only` one of `Bench.PANES`: `build` (what is shown, the code
+	--- and the words), `slots`, `cards`, `marks` (the finishes and ready-made
+	--- builds), `ratings`, `facts` or `spray`. The cards of a slot with many
+	--- parts come some at a time, and the ratings of what is shown after
+	--- those of the build: `more` is then the place to ask for next, as
+	--- `from`.
+	function Bench.view(book, build, session, holder, only, from)
 		local weapon = book.weapon[build.weapon]
 		local out = {
 			weapon = weapon, slot = session.slot, slots = {}, cards = {}, finishes = {}, builds = {},
@@ -365,119 +556,55 @@ return function(Rules)
 			return out
 		end
 
-		local at_of = {}
-		for index, slot in book.slots do
-			at_of[slot.id] = index
-		end
-		for _, open in Rules.open_slots(book, build) do
-			table.insert(out.slots, {
-				id = open.id, name = open.slot and open.slot.name or open.id, at = at_of[open.id],
-				part = book.part[build.parts[open.id]], from = open.from,
-			})
+		if only == "cards" then
+			cards_of(out, book, build, holder, from or 1)
+			return out
+		elseif only == "marks" then
+			marks_of(out, book, build, holder)
+			return out
+		elseif only == "slots" then
+			slots_of(out, book, build)
+			return out
+		elseif only == "ratings" and (from or 1) == 1 then
+			out.now = Rules.ratings(book, Rules.stats(book, build))
+			if session.look == "" or session.look == "finish" then
+				out.next = out.now
+			else
+				out.more = #out.now + 1
+			end
+			return out
 		end
 
 		local shown, off = looked_at(book, build, session)
 		out.shown = shown or build
-		if session.look == "part" then
-			local part = book.part_numbered[session.at]
-			if part then
-				local lock = lock_on(weapon, "part", part, holder)
-				if not shown then
-					local _, why = Rules.can_fit(book, build, part.id)
-					out.note = why or "it can't go on now"
-				elseif lock then
-					out.note = lock.text
-				elseif #off > 0 then
-					out.note = `takes off {names(off, book)}`
-				end
-			end
-		elseif session.look == "off" and off and #off > 0 then
-			out.note = `takes off {names(off, book)} too`
-		elseif session.look == "finish" then
-			local finish = book.finish_numbered[session.at]
-			local lock = finish and lock_on(weapon, "finish", finish, holder)
-			out.note = lock and lock.text or ""
-		elseif session.look == "build" and shown then
-			local thing, lock = first_lock(book, shown, holder)
-			out.note = if thing then `{thing.name}: {lock.text}` else ""
+		if only == nil then
+			slots_of(out, book, build)
+			cards_of(out, book, build, holder)
+			marks_of(out, book, build, holder)
+		end
+		if only == nil or only == "build" then
+			out.note = note_of(book, build, session, holder, shown, off)
+			out.code = session.code or Rules.code(book, build)
+		end
+		if only == "build" then
+			return out
 		end
 
-		local showing = book.slots[session.slot]
-		for _, part in book.parts do
-			if showing and part.slot == showing.id then
-				local card = { part = part, state = "free", why = nil }
-				if not Rules.made_for(weapon, part) then
-					card.state = "never"
-				elseif build.parts[part.slot] == part.id then
-					card.state = "on"
-				else
-					local lock = lock_on(weapon, "part", part, holder)
-					if lock then
-						card.state, card.why = lock.why, lock.text
-					else
-						local _, comes_off, why = Rules.fit(book, build, part.id)
-						if not comes_off then
-							card.state, card.why = "needs", why
-						elseif #comes_off > 0 then
-							card.state, card.why = "swaps", `takes off {names(comes_off, book)}`
-						end
-					end
-				end
-				table.insert(out.cards, card)
-			end
+		out.next_stats = Rules.stats(book, out.shown)
+		if only == "ratings" then
+			out.next = Rules.ratings(book, out.next_stats)
+			return out
+		elseif only ~= "spray" then
+			out.stats = if out.shown == build then out.next_stats else Rules.stats(book, build)
+			facts_of(out, book, only == nil)
 		end
-		for _, finish in book.finishes do
-			local lock = lock_on(weapon, "finish", finish, holder)
-			table.insert(out.finishes, {
-				finish = finish,
-				state = if build.finish == finish.id then "on" else state_of(lock),
-				why = lock and lock.text,
-			})
+		if only == nil then
+			out.now = Rules.ratings(book, out.stats)
+			out.next = if out.shown == build then out.now else Rules.ratings(book, out.next_stats)
 		end
-		for _, entry in book.builds do
-			local card = { build = entry, state = "never" }
-			if entry.weapon == weapon.id then
-				local made = ready_made(book, entry)
-				local thing, lock = first_lock(book, made, holder)
-				card.state = if same(made, build) then "on" else state_of(lock)
-				card.why = thing and `{thing.name}: {lock.text}`
-			end
-			table.insert(out.builds, card)
+		if only ~= "facts" then
+			out.spray = Rules.spray(out.next_stats, Bench.SPRAY)
 		end
-
-		local now = Rules.stats(book, build)
-		local next_stats = if shown then Rules.stats(book, shown) else now
-		out.stats, out.next_stats = now, next_stats
-		out.now = Rules.ratings(book, now)
-		out.next = if shown then Rules.ratings(book, next_stats) else out.now
-
-		local function fact(id, from, to, better, say)
-			local helps = 0
-			if from ~= to and from and to then
-				helps = if (to > from) == (better > 0) then 1 else -1
-			end
-			table.insert(out.facts, {
-				id = id, name = Bench.FACTS[#out.facts + 1], now = from, next = to, helps = helps,
-				text = if from then say(from) else "-", next_text = if to then say(to) else "-",
-			})
-		end
-		local function tenths(value)
-			return `{Rules.plain(math.floor(value * 10 + 0.5) / 10)} s`
-		end
-		local before, after = Rules.figures(now, book.health), Rules.figures(next_stats, book.health)
-		fact("hit", before.hit, after.hit, 1, Rules.plain)
-		fact("fire_rate", now.fire_rate, next_stats.fire_rate, 1, Rules.plain)
-		fact("magazine", now.magazine, next_stats.magazine, 1, function(value)
-			return if value == 0 then "none" else Rules.plain(value)
-		end)
-		fact("reload_time", now.reload_time, next_stats.reload_time, -1, tenths)
-		fact("aim_time", now.aim_time, next_stats.aim_time, -1, function(value)
-			return Rules.say("aim_time", value)
-		end)
-		fact("kill_time", before.kill_time, after.kill_time, -1, tenths)
-
-		out.spray = Rules.spray(next_stats, Bench.SPRAY)
-		out.code = Rules.code(book, build)
 		return out
 	end
 
@@ -502,40 +629,57 @@ return function(Rules)
 		return string.sub(LETTERS, place + 1, place + 1)
 	end
 
+	-- Two digits for a number, looked up rather than written out each time,
+	-- which is most of what packing a view would cost.
+	local TWO = table.create(100)
+	for number = 0, 99 do
+		TWO[number + 1] = string.format("%02d", number)
+	end
 	local function two(value)
-		return string.format("%02d", math.max(0, math.min(99, math.floor(value + 0.5))))
+		return TWO[math.max(0, math.min(99, math.floor(value + 0.5))) + 1]
 	end
 
-	local function wide(text, letters)
-		text = string.sub(text, 1, letters)
-		return text .. string.rep(" ", letters - #text)
+	local SPACES = { "    ", "   ", "  ", " " }
+	local function wide(text)
+		local long = #text
+		return if long == 5 then text elseif long > 5 then string.sub(text, 1, 5)
+			elseif long == 0 then "     " else text .. SPACES[long]
+	end
+
+	-- A fact's number in five letters or fewer.
+	local function short(value)
+		if not value then
+			return "-"
+		elseif value >= 1000 then
+			return string.format("%d", math.floor(value + 0.5))
+		end
+		return Rules.plain(value)
+	end
+
+	-- How each card stands, a letter each.
+	local function states(cards)
+		local letters = {}
+		for _, card in cards do
+			table.insert(letters, STATE[card.state])
+		end
+		return table.concat(letters)
 	end
 
 	-- A build as letters: its finish's place in the kit, then for each of
 	-- the kit's slots the place of its part among that slot's parts, or
 	-- `-` for a slot the build hasn't got.
 	local function lettered(book, build)
-		local places, finish = {}, 0
-		local count, open = {}, {}
+		local letters = {}
 		for _, slot in Rules.open_slots(book, build) do
-			open[slot.id] = true
+			local part = book.part[build.parts[slot.id]]
+			letters[slot.id] = Bench.letter(part and table.find(book.parts_in[slot.id] or {}, part))
 		end
-		for _, part in book.parts do
-			count[part.slot] = (count[part.slot] or 0) + 1
-			if build.parts[part.slot] == part.id then
-				places[part.slot] = count[part.slot]
-			end
-		end
-		for at, entry in book.finishes do
-			if entry.id == build.finish then
-				finish = at
-			end
-		end
-		local out = Bench.letter(finish)
+		local finish = book.finish[build.finish]
+		local out = { Bench.letter(finish and table.find(book.finishes, finish)) }
 		for _, slot in book.slots do
-			out ..= if open[slot.id] then Bench.letter(places[slot.id]) else "-"
+			table.insert(out, letters[slot.id] or "-")
 		end
-		return out
+		return table.concat(out)
 	end
 
 	--- A view as short texts of plain letters and digits, for a game that
@@ -555,54 +699,51 @@ return function(Rules)
 	---   `=`, then five for its number now and five for the one shown.
 	--- - `spray`: two digits for how many degrees across the drawing is,
 	---   then for each shot two for across and two for up, from 0 to 99.
-	function Bench.pack(book, build, view)
-		local out = { fit = lettered(book, build), view = lettered(book, view.shown), cards = "", marks = "", bars = "", facts = "", spray = "" }
-		local letters = {}
-		for _, card in view.cards do
-			table.insert(letters, STATE[card.state])
+	---
+	--- Of a view of one pane, `only` that pane is packed.
+	function Bench.pack(book, build, view, only)
+		local out = {}
+		if only == nil or only == "build" then
+			out.fit = lettered(book, build)
+			out.view = if view.shown == build then out.fit else lettered(book, view.shown)
 		end
-		out.cards = table.concat(letters)
-		letters = {}
-		for _, card in view.finishes do
-			table.insert(letters, STATE[card.state])
+		if only == nil or only == "cards" then
+			out.cards = states(view.cards)
 		end
-		for _, card in view.builds do
-			table.insert(letters, STATE[card.state])
+		if only == nil or only == "marks" then
+			out.marks = states(view.finishes) .. states(view.builds)
 		end
-		out.marks = table.concat(letters)
-		letters = {}
-		for _, rating in view.now do
-			table.insert(letters, two(rating.value))
-		end
-		for _, rating in view.next do
-			table.insert(letters, two(rating.value))
-		end
-		out.bars = table.concat(letters)
-		letters = {}
-		for _, fact in view.facts do
-			local function short(value)
-				if not value then
-					return "-"
-				elseif value >= 1000 then
-					return string.format("%d", math.floor(value + 0.5))
+		if only == nil or only == "ratings" then
+			local digits = {}
+			for _, list in { view.now, view.next } do
+				for _, rating in list do
+					table.insert(digits, two(rating.value))
 				end
-				return Rules.plain(value)
 			end
-			table.insert(letters, if fact.helps > 0 then "+" elseif fact.helps < 0 then "-" else "=")
-			table.insert(letters, wide(short(fact.now), 5))
-			table.insert(letters, wide(short(fact.next), 5))
+			out.bars = table.concat(digits)
 		end
-		out.facts = table.concat(letters)
-		local span = 1
-		for _, point in view.spray do
-			span = math.max(span, math.ceil(math.abs(point.x) * 2), math.ceil(point.y))
+		if only == nil or only == "facts" then
+			local letters = {}
+			for _, fact in view.facts do
+				table.insert(letters, if fact.helps > 0 then "+" elseif fact.helps < 0 then "-" else "=")
+				local now = wide(short(fact.now))
+				table.insert(letters, now)
+				table.insert(letters, if fact.next == fact.now then now else wide(short(fact.next)))
+			end
+			out.facts = table.concat(letters)
 		end
-		letters = { two(span) }
-		for _, point in view.spray do
-			table.insert(letters, two((point.x / span + 0.5) * 99))
-			table.insert(letters, two(point.y / span * 99))
+		if only == nil or only == "spray" then
+			local span = 1
+			for _, point in view.spray do
+				span = math.max(span, math.ceil(math.abs(point.x) * 2), math.ceil(point.y))
+			end
+			local digits = { two(span) }
+			for _, point in view.spray do
+				table.insert(digits, two((point.x / span + 0.5) * 99))
+				table.insert(digits, two(point.y / span * 99))
+			end
+			out.spray = table.concat(digits)
 		end
-		out.spray = table.concat(letters)
 		return out
 	end
 

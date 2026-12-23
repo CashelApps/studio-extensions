@@ -19,7 +19,7 @@ local function read_whole(path: string): string
 	for _ = 1, 64 do
 		local answer = studio.read_game_file({ path = path, offset = offset })
 		if type(answer) ~= "table" or type(answer.content) ~= "string" then
-			error("The workshop couldn't read " .. path .. " in full. Check the file and try again. Nothing changed.", 0)
+			error("The workshop couldn't read " .. path .. " in full. Check the file and try again.", 0)
 		end
 		local content = answer.content
 		if answer.cut and string.sub(content, -1) ~= "\n" then
@@ -43,11 +43,11 @@ function game.files()
 	if not cache.files then
 		local listing = studio.list_game_files(studio.object())
 		if type(listing) ~= "table" or type(listing.files) ~= "table" or listing.cut then
-			error("The workshop couldn't read the complete game file list. Nothing changed.", 0)
+			error("The workshop couldn't read the complete game file list.", 0)
 		end
 		for _, file in listing.files do
 			if type(file) ~= "table" or type(file.path) ~= "string" then
-				error("The game file list contains an unreadable path. Nothing changed.", 0)
+				error("The game file list contains an unreadable path.", 0)
 			end
 		end
 		cache.files = listing.files

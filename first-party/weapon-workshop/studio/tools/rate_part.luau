@@ -17,7 +17,7 @@ function run(input)
 	local saved = common.find(kit, "parts", forms.chosen(arguments.p_id)) or {}
 	local ok, part = pcall(forms.read_part, kit, saved, arguments)
 	if not ok then
-		return { ready = false, why = string.gsub(tostring(part), " Nothing changed%.$", "") }
+		return { ready = false, why = tostring(part) }
 	end
 	for id, change in part.changes or {} do
 		local read, why = Rules.read_change(id, change)

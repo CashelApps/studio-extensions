@@ -42,3 +42,8 @@ own materials under them, for wood, brushed metal or anything else you have.
   "expect": {"says": "Mint", "changes": true, "game_has": "#9ff0d0"}
 }
 ```
+
+A weapon shaped here has a piece for its second colour. To give one of your own
+the same, put the piece inside the weapon's object, set its **Hangs on bone** to
+any point of the weapon's model so it moves with it, and add **Workshop part**
+with **Paint with its weapon** set to `second`.

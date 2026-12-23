@@ -71,7 +71,7 @@ function run(input)
 	local kind = arguments.kind or "part"
 	local list = LISTS[kind]
 	if not list then
-		error("Take out a weapon, a part, a finish, a build or a slot. Nothing changed.", 0)
+		error("Take out a weapon, a part, a finish, a build or a slot.", 0)
 	end
 	local entry, at = common.need_entry(kit, list, util.given(arguments, "id"))
 	table.remove(kit[list], at)
@@ -127,7 +127,7 @@ function run(input)
 		end
 		if #kept < #kit.parts then
 			error(
-				`{util.count(#kit.parts - #kept, "part")} still {if #kit.parts - #kept == 1 then "goes" else "go"} in {entry.name or entry.id}. Move them to another slot or take them out first. Nothing changed.`,
+				`{util.count(#kit.parts - #kept, "part")} still {if #kit.parts - #kept == 1 then "goes" else "go"} in {entry.name or entry.id}. Move them to another slot or take them out first.`,
 				0
 			)
 		end

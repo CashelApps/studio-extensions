@@ -13,7 +13,7 @@ function run(input)
 	local seed = tonumber(arguments.seed) or studio.random(0, 9999)
 	local ideas = palettes.ideas(kit.finishes, count, seed)
 	if #ideas == 0 then
-		error("Every colour idea is in the kit already. Make a finish of your own. Nothing changed.", 0)
+		error("Every colour idea is in the kit already. Make a finish of your own.", 0)
 	end
 	local names, first = {}, nil
 	for _, idea in ideas do

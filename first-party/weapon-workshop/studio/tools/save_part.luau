@@ -23,7 +23,7 @@ function run(input)
 	else
 		local name = util.given(arguments, "p_name")
 		if not name then
-			error("Give the new part a name first. Nothing changed.", 0)
+			error("Give the new part a name first.", 0)
 		end
 		part = {
 			id = common.new_id(kit, "parts", name),
@@ -41,7 +41,7 @@ function run(input)
 	if object then
 		local found = game.object(object)
 		if not found then
-			error(`The game has no object called {object} for {after.name} to look like. Pick another, or leave it empty. Nothing changed.`, 0)
+			error(`The game has no object called {object} for {after.name} to look like. Pick another, or leave it empty.`, 0)
 		end
 		-- The weapon hangs copies of it, so it has to be a template that knows
 		-- it is a part.
