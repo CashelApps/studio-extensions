@@ -34,6 +34,16 @@ function Aboard.set(object, field, value)
 	pcall(game.set, object, field, value)
 end
 
+-- How far a player presses an input action, 0 to 1: 0 for an action the
+-- game doesn't have, so a game may leave any of them out.
+function Aboard.press(player, action)
+	if action == "" then
+		return 0
+	end
+	local known, how_far = pcall(game.action_value, player, action)
+	return if known then how_far else 0
+end
+
 -- Every object that keeps `component`, the first of them, and those near a
 -- place: none when the game has no such component.
 function Aboard.all(component)
@@ -145,16 +155,18 @@ function Aboard.part_of(self, id, name)
 end
 
 -- Leans the boat to starboard by `list` and its bow down by `trim`, newton
--- metres, for `dt` seconds: a boat is a vehicle, which the engine turns
--- itself, so the push goes on the weight its keel part is, which the hull
--- is fixed to. A boat with no keel part sits level whatever is aboard.
-function Aboard.lean(self, id, list, trim, dt, bow_x, bow_y, bow_z, right_x, right_y, right_z)
+-- metres, for `dt` seconds, about level lines, so a lean never turns her
+-- off her heading. `ahead_x`, `ahead_z` is the way she heads. A boat is a
+-- vehicle, which the engine turns itself, so the push goes on the weight its
+-- keel part is, which the hull is fixed to. A boat with no keel part sits
+-- level whatever is aboard.
+function Aboard.lean(self, id, list, trim, dt, ahead_x, ahead_z)
 	if list == 0 and trim == 0 then
 		return
 	end
 	local keel = Aboard.part_of(self, id, "keel")
 	if keel then
-		game.push_spin(keel, (bow_x * list - right_x * trim) * dt, (bow_y * list - right_y * trim) * dt, (bow_z * list - right_z * trim) * dt)
+		game.push_spin(keel, (ahead_x * list + ahead_z * trim) * dt, 0, (ahead_z * list - ahead_x * trim) * dt)
 	end
 end
 

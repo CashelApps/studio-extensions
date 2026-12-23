@@ -45,8 +45,9 @@ local function sail(self, k, rider, left, dt, wx, wz, vx, vy, vz, heading, heel,
 	local sheet = game.get(self, "boats_ship.sheet")
 	if rider then
 		local _, ahead = game.stick(rider)
+		ahead += Aboard.press(rider, "forward") - Aboard.press(rider, "back")
 		if math.abs(ahead) > 0.3 then
-			order = clamp(order + ahead * HOIST * dt, 0, 1)
+			order = clamp(order + clamp(ahead, -1, 1) * HOIST * dt, 0, 1)
 			put(self, "boats_ship.order", order)
 		end
 	elseif left and order > 0 then
@@ -56,7 +57,7 @@ local function sail(self, k, rider, left, dt, wx, wz, vx, vy, vz, heading, heel,
 	local best = Sails.best_sheet(k.rig, angle)
 	if mode == "hands" then
 		if rider then
-			local haul = game.action_value(rider, game.setting(self, "sheet_out", KIND)) - game.action_value(rider, game.setting(self, "sheet_in", KIND))
+			local haul = Aboard.press(rider, game.setting(self, "sheet_out", KIND)) - Aboard.press(rider, game.setting(self, "sheet_in", KIND))
 			sheet = clamp(sheet + haul * HAUL * dt, rig.close, rig.out)
 		end
 	else
@@ -72,8 +73,10 @@ local function sail(self, k, rider, left, dt, wx, wz, vx, vy, vz, heading, heel,
 	local across = clamp(-boom * side / math.max(math.min(sheet, math.abs(angle)), 1), 0, 1)
 	local set = order
 	if mode == "auto" then
-		-- The crew reefs to what the hull stands up to.
-		local reef = Sails.reef_for(math.abs(pull.side) * k.lever, k.stands)
+		-- The crew reefs to what the hull stands up to, by the pull of the
+		-- sails upright: she isn't let lean over to spill the wind.
+		local upright = Sails.pull(k.rig, k.sail * order, felt, angle, sheet, 0)
+		local reef = Sails.reef_for(Sails.strain(upright) * k.lever, k.stands)
 		set = towards(game.get(self, "boats_ship.set"), order * reef, HOIST * dt)
 	end
 	local share = if order > 0 then set / order * across else 0
@@ -100,13 +103,14 @@ end
 -- The water her hull drags round with it slows her rolling and pitching,
 -- and a hull up on top of the water rides on its own speed, which holds it
 -- level, off the back of a wave too: the turning forces of both, newton
--- metres, to starboard and bow down.
-local function steady(self, k, speed, heel, mass, bow_x, bow_y, bow_z, right_x, right_y, right_z)
-	local x, y, z = game.spin(self)
+-- metres, to starboard and bow down. `ahead_x`, `ahead_z` is the way she
+-- heads, level.
+local function steady(self, k, speed, heel, mass, bow_y, ahead_x, ahead_z)
+	local x, _, z = game.spin(self)
 	local up = if k.planing > 0 then math.min((speed / k.planing) ^ 2, 1) else 0
 	local wide, long = mass * (0.4 * k.beam) ^ 2, mass * (0.25 * k.length) ^ 2
-	local list = -wide * (0.5 + 3 * up) * (x * bow_x + y * bow_y + z * bow_z)
-	local trim = long * (0.3 + 1.7 * up) * (x * right_x + y * right_y + z * right_z)
+	local list = -wide * (0.5 + 3 * up) * (x * ahead_x + z * ahead_z)
+	local trim = long * (0.3 + 1.7 * up) * (z * ahead_x - x * ahead_z)
 	if up > 0 and math.abs(heel) < 90 then
 		list -= mass * 9.81 * 0.3 * k.beam * up * math.sin(math.rad(heel))
 		trim += mass * 9.81 * 0.12 * k.length * up * bow_y
@@ -244,9 +248,9 @@ function on_tick(self, dt)
 	local px, py, pz = game.position_xyz(self)
 	local qx, qy, qz, qw = game.rotation(self)
 	local vx, vy, vz = game.velocity_xyz(self)
-	-- Which way her bow, her right side and her deck point.
+	-- Which way her bow points, and how her right side and her deck lie.
 	local bow_x, bow_y, bow_z = turned(0, 0, -1, qx, qy, qz, qw)
-	local right_x, right_y, right_z = turned(1, 0, 0, qx, qy, qz, qw)
+	local _, right_y = turned(1, 0, 0, qx, qy, qz, qw)
 	local _, up = turned(0, 1, 0, qx, qy, qz, qw)
 	local heading = math.deg(math.atan2(bow_x, -bow_z)) % 360
 	local heel = math.deg(math.atan2(-right_y, up))
@@ -261,9 +265,8 @@ function on_tick(self, dt)
 	local wind_x, wind_z = Aboard.wind(px, pz)
 	local list, trim = sail(self, k, rider, left, dt, wind_x, wind_z, vx, vy, vz, heading, heel, k.mass + aboard)
 	moor(self, k, left, dt, px, pz, vx, vy, vz)
-	local held_list, held_trim = steady(self, k, speed, heel, k.mass + aboard, bow_x, bow_y, bow_z, right_x, right_y, right_z)
-	list, trim = list + held_list, trim + held_trim
-
-	Aboard.lean(self, id, list, trim, dt, bow_x, bow_y, bow_z, right_x, right_y, right_z)
+	local ahead_x, ahead_z = math.sin(math.rad(heading)), -math.cos(math.rad(heading))
+	local held_list, held_trim = steady(self, k, speed, heel, k.mass + aboard, bow_y, ahead_x, ahead_z)
+	Aboard.lean(self, id, list + held_list, trim + held_trim, dt, ahead_x, ahead_z)
 	trim_look(self, id, design, boom, fill, set)
 end

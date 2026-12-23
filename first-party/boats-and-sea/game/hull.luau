@@ -132,7 +132,8 @@ local function flood(self, k, holds, dt, px, py, pz, qx, qy, qz, qw, up)
 	write(self, holds)
 	put(self, "boats_hull.water", flow.full)
 	local gain = flow.entering - flow.pumped
-	put(self, "boats_hull.entering", gain)
+	-- A pump with nothing left to lift lifts nothing.
+	put(self, "boats_hull.entering", if flow.total <= 0 then math.max(gain, 0) else gain)
 	Aboard.flood(self, flow.total)
 	local left = k.spare - flow.total
 	put(self, "boats_hull.sinks", if left <= 0 then 0 elseif gain > 0.01 then math.min(left / gain, 36000) else -1)
@@ -153,7 +154,7 @@ function on_tick(self, dt)
 	local holds = read(self, k)
 	local qx, qy, qz, qw = game.rotation(self)
 	local bow_x, bow_y, bow_z = turned(0, 0, -1, qx, qy, qz, qw)
-	local right_x, right_y, right_z = turned(1, 0, 0, qx, qy, qz, qw)
+	local _, right_y = turned(1, 0, 0, qx, qy, qz, qw)
 	local _, up = turned(0, 1, 0, qx, qy, qz, qw)
 	if mine then
 		local px, py, pz = game.position_xyz(self)
@@ -164,7 +165,8 @@ function on_tick(self, dt)
 		local heel = math.deg(math.atan2(-right_y, up))
 		local pitch = math.deg(math.asin(clamp(-bow_y, -1, 1)))
 		local list, trim = Damage.moments(k.ship, holds, heel, pitch)
-		Aboard.lean(self, game.kind(self), list, trim, dt, bow_x, bow_y, bow_z, right_x, right_y, right_z)
+		local level = math.max(math.sqrt(bow_x * bow_x + bow_z * bow_z), 0.001)
+		Aboard.lean(self, game.kind(self), list, trim, dt, bow_x / level, bow_z / level)
 	end
 end
 

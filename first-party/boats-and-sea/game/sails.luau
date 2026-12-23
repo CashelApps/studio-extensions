@@ -120,6 +120,13 @@ function Sails.best_sheet(rig_name: string, angle: number): number
 	return best
 end
 
+-- What a pull puts on the mast, newtons: its push sideways, or before the
+-- wind a share of its drive, which buries the bow long before it lays the
+-- boat over.
+function Sails.strain(pull: Pull): number
+	return math.max(math.abs(pull.side), 0.45 * pull.drive)
+end
+
 -- How far a person or a rule should shorten sail, 1 for all of it down to
 -- `least`: enough that the wind's heeling moment stays within what the
 -- hull stands up to at `lean` degrees.
@@ -163,10 +170,9 @@ function Sails.settle(boat: Boat, wind: number, angle: number): Way
 		sheet = Sails.best_sheet(boat.rig, felt_angle)
 		reef = 1
 		local pull = Sails.pull(boat.rig, boat.area, felt, felt_angle, sheet, 0)
-		local moment = math.abs(pull.side) * boat.lever
 		local stands = boat.rights(boat.lean)
-		reef = Sails.reef_for(moment, stands)
-		moment *= reef
+		reef = Sails.reef_for(Sails.strain(pull) * boat.lever, stands)
+		local moment = math.abs(pull.side) * boat.lever * reef
 		-- The lean where the hull pushes back as hard as the sails push.
 		heel = if stands > 0 then boat.lean * clamp(moment / stands, 0, 1) else boat.lean
 		pull = Sails.pull(boat.rig, boat.area * reef, felt, felt_angle, sheet, heel)
