@@ -32,8 +32,14 @@ function shaping.can(): boolean
 	return type(if common.flat() then studio.draw_game_picture else studio.make_game_model) == "function"
 end
 
+--- How many drawings this run has made.
+function shaping.drawn(): number
+	return made
+end
+
 --- How many of the eight drawings the Studio makes in a run a weapon takes: a
---- model for each of its colours, or one picture in a flat game.
+--- model for each of its colours, or one picture in a flat game. The first of
+--- a style in the game takes one more, for its muzzle flash.
 function shaping.cost(): number
 	return if common.flat() then 1 else 2
 end
@@ -311,7 +317,9 @@ function shaping.weapon(kit, options, edits, taken, entry)
 		settings.muzzle = places.muzzle
 		settings.aim = "aim"
 		settings.clips = settings.clips or common.gun_moves(entry.class)
-		look.flash = shots.give(settings, kind.id, options.style, edits, taken, options.settings == nil)
+		look.flash = shots.give(settings, kind.id, options.style, edits, taken, options.settings == nil, function(into, asset, name, numbers_of)
+			return draw(into, asset, name, numbers_of, true) ~= nil
+		end)
 		common.join(edits, common.behave(object, "weapon", "weapon", settings))
 		common.join(edits, common.behave(object, "holdable", "holdable", { hand_position = { 0, 0, 0 } }))
 		common.join(edits, common.behave(object, common.KINDS.gun, "workshop", { weapon = entry.id }))

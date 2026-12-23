@@ -28,7 +28,12 @@
       "edit": "attach_behaviour",
       "object": "hero",
       "behaviour": "gun",
-      "kind": "weapon",
+      "kind": "weapon"
+    },
+    {
+      "edit": "configure_behaviour",
+      "object": "hero",
+      "behaviour": "gun",
       "settings": {
         "damage": 17
       }

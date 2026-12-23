@@ -443,6 +443,16 @@ function shapes.bench(options)
 	return layout
 end
 
+--- What a shot throws out at the muzzle in `style`: fire, or light when it
+--- shoots `energy`. Gives the numbers its recipe draws from.
+function shapes.flash(style, energy: boolean?)
+	local light = energy or style.id == "sci_fi"
+	local layout = common({ kind = "flash", name = "flash", style = style.id, seed = 7, glow = if light then nil else "#ff8a24" })
+	layout.hot = if light then "#ffffff" else "#fff0c4"
+	layout.energy = energy
+	return layout
+end
+
 --- The slots a kind of weapon has places for, in the order they are shown.
 function shapes.slots(kind)
 	local d = DRAW[kind](1, 1, 1, 17)

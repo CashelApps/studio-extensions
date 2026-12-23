@@ -98,15 +98,18 @@ worked on.
 
 ## What a shot looks like
 
-A weapon the workshop shapes shows its shots in its own style: a flash with a
-short light, a streak, a spent case and a mark on what it hits. A ray blaster
+A weapon the workshop shapes shows its shots in its own style: a flash that
+lights what is near it, a streak, a spent case and a mark on what it hits. The
+flash is tongues of fire on a realistic weapon, a comic star on a toy, stepped
+blocks in pixel style and a lance of light on a sci-fi one. A ray blaster
 throws bolts of light, a foam blaster darts, a crossbow bolts that stick, and a
 launcher rounds that fall as they go. A quiet barrel hides most of the flash
 and a loud one grows it.
 
 They are plain objects in the **Weapon models** group, one of each for a style,
-such as **Muzzle flash**: recolour one or give it a model, and every weapon of
-that style follows. A weapon that already had its own keeps them.
+such as **Muzzle flash**: recolour a streak, a case or a mark, or give any of
+them a model of your own, and every weapon of that style follows. A weapon that
+already had its own keeps them.
 
 ## The stand
 

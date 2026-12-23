@@ -454,10 +454,10 @@ function launcher() {
   const { b, r0, r1, rt, w, h1, m, br, sy } = L;
   // One wide tube, collars round it, a cone behind.
   put('paint', turned([
-    [r0 - 0.03, br * 0.78], [r0 - 0.02, br * 1.02], [r0 + 0.03, br * 1.06], [r0 + 0.04, br], [r1, br], [r1 + 0.006, br * 1.08], [r1 + 0.05, br * 1.08],
+    [r0 - 0.012, 0], [r0 - 0.012, br * 0.74], [r0 - 0.03, br * 0.8], [r0 - 0.02, br * 1.02], [r0 + 0.03, br * 1.06], [r0 + 0.04, br], [r1, br], [r1 + 0.006, br * 1.08], [r1 + 0.05, br * 1.08],
     [r1 + 0.056, br], [h1, br], [h1 + 0.008, br * 1.1], [m - 0.012, br * 1.16], [m, br * 1.1], [m, br * 0.8], [m - 0.09, br * 0.78], [m - 0.09, 0],
   ], { n: 40 }));
-  put('dark', turned([[m - 0.092, 0], [m - 0.0885, br * 0.77], [m - 0.0885, 0]], { n: 32 }), tube(r0 - 0.032, r0 - 0.0285, br * 0.7, { n: 32 }));
+  put('dark', turned([[m - 0.092, 0], [m - 0.0885, br * 0.77], [m - 0.0885, 0]], { n: 32 }), tube(r0 - 0.015, r0 - 0.011, br * 0.735, { n: 32 }));
   put('trim', turned([[r1 + 0.09, br * 0.98], [r1 + 0.092, br * 1.05], [h1 - 0.05, br * 1.05], [h1 - 0.048, br * 0.98]], { n: 40 }));
   put('steel', ...[r0 + 0.035, r1 + 0.028, h1 - 0.012].map((z) => turned([[z - 0.006, br], [z - 0.005, br * 1.1], [z + 0.005, br * 1.1], [z + 0.006, br]], { n: 40 })));
   put(future ? 'glow' : 'accent', turned([[m - 0.03, br * 1.12], [m - 0.029, br * 1.165], [m - 0.02, br * 1.17], [m - 0.019, br * 1.13]], { n: 40 }));
@@ -929,9 +929,51 @@ const parts = {
   },
 };
 
-// Things that stand in the world. Each rests on the ground at the origin with
-// its front along +Z.
+// A tongue of fire: `long` from the origin, fattest a fifth of the way along,
+// leant off the way ahead by `lean` and turned about it by `roll`.
+function tongue(role, long, r, lean = 0, roll = 0) {
+  const g = turned([[-long * 0.12, 0], [long * 0.03, r * 0.72], [long * 0.2, r], [long * 0.58, r * 0.56], [long, 0]], { y: 0, n: 12 });
+  g.rotateX(-lean);
+  g.rotateZ(roll);
+  put(role, g);
+}
+
+// Things that are nothing to hold. A bench rests on the ground at the origin
+// with its front along +Z.
 const things = {
+  // What a shot throws out at the muzzle, seen for an instant: a white-hot heart
+  // with tongues of fire round it. The muzzle is at the origin.
+  flash() {
+    const wild = (i) => { const n = sin(L.seed * 12.99 + i * 78.23) * 43758.55; return n - Math.floor(n); };
+    if (L.style === 'pixel') {
+      // Blocks in steps: a heart, arms up, down and across, and one ahead.
+      put('hot', box(0.075, 0.075, 0.09, 0, 0, 0, 0), box(0.14, 0.034, 0.05, 0, 0, -0.004, 0), box(0.034, 0.14, 0.05, 0, 0, -0.004, 0), box(0.045, 0.045, 0.12, 0, 0, 0.1, 0));
+      put('glow', box(0.115, 0.115, 0.05, 0, 0, 0.012, 0), box(0.23, 0.05, 0.04, 0, 0, 0.008, 0), box(0.05, 0.23, 0.04, 0, 0, 0.008, 0), box(0.03, 0.03, 0.1, 0, 0, 0.2, 0));
+      for (const [x, y] of [[1, 1], [-1, 1], [1, -1], [-1, -1]]) put('glow', box(0.03, 0.03, 0.03, x * 0.085, y * 0.085, 0, 0));
+    } else if (future || L.energy) {
+      // A lance of light through two rings, the second wider and fainter.
+      tongue('hot', 0.34, 0.026);
+      for (let i = 0; i < 3; i++) tongue('glow', 0.17, 0.012, 1.1, (i / 3) * PI * 2 + wild(0) * 2);
+      for (const [z, r, thick] of [[0.02, 0.06, 0.008], [0.09, 0.085, 0.004]]) {
+        const ring = new THREE.TorusGeometry(r, thick, sides(10), sides(48));
+        ring.translate(0, 0, z);
+        put('glow', ring);
+      }
+    } else if (toy || tale) {
+      // A comic star: fat points all round, long and short by turns.
+      const points = tale ? 10 : 8;
+      tongue('hot', 0.2, 0.05);
+      for (let i = 0; i < points; i++) tongue(i % 2 ? 'hot' : 'glow', i % 2 ? 0.1 : 0.17, tale ? 0.022 : 0.032, 1.32, (i / points) * PI * 2 + 0.2);
+    } else {
+      // Gas let out at the muzzle: a long tongue ahead, a few beside it, and
+      // short ragged ones to the sides.
+      tongue('hot', 0.3, 0.03);
+      const beside = 4;
+      const round = 6;
+      for (let i = 0; i < beside; i++) tongue('glow', 0.16 + wild(i) * 0.08, 0.02, 0.3 + wild(i + 9) * 0.16, ((i + wild(i + 20) * 0.6) / beside) * PI * 2);
+      for (let i = 0; i < round; i++) tongue(i % 3 ? 'glow' : 'hot', 0.075 + wild(i + 30) * 0.075, 0.0125, 0.95 + wild(i + 40) * 0.5, ((i + wild(i + 50) * 0.7) / round) * PI * 2);
+    }
+  },
   // A workbench a grown player stands at, with a board of tools behind it.
   bench() {
     const w = 1.56;
@@ -1065,7 +1107,8 @@ function materials() {
     bright: () => make('bright', 'metal', { color: tale ? 0xc79a4a : 0xa3a6ab, roughness: 0.28, ...calm }),
     soft: () => make('soft', 'leather', { color: tale ? 0x6a4428 : 0x1d1e20, finish: tale ? 'smooth' : 'pebbled', roughness: 0.85, ...calm }),
     dark: () => plain('dark', { color: 0x070708, roughness: 0.95, metalness: 0 }),
-    glow: () => plain('glow', { color: 0x050505, emissive: new THREE.Color(L.glow), emissiveIntensity: future ? 2.4 : 1.4, roughness: 0.5 }),
+    glow: () => plain('glow', { color: 0x050505, emissive: new THREE.Color(L.glow), emissiveIntensity: L.kind === 'flash' ? (toy || tale || L.style === 'pixel' ? 3.5 : 9) : future ? 2.4 : 1.4, roughness: 0.5 }),
+    hot: () => plain('hot', { color: 0x050505, emissive: new THREE.Color(L.hot ?? '#ffffff'), emissiveIntensity: 24, roughness: 0.5 }),
     glass: () => plain('glass', { color: 0x9fc4d8, roughness: 0.06, metalness: 0, transparent: true, opacity: 0.28 }),
   };
   return (role) => table[role]();

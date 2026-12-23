@@ -95,7 +95,7 @@ function run(input)
 	end
 	common.take(arguments, parts)
 
-	local can, drawn = shaping.can(), 0
+	local can = shaping.can()
 	-- A gun built into a player's body becomes a thing in their hand.
 	local built_in, whose = nil, nil
 	if not flat and can then
@@ -141,13 +141,12 @@ function run(input)
 		table.insert(kit.weapons, entry)
 		if flat then
 			holding.flat(edits, taken, object, entry)
-			if can and drawn < 2 then
+			if can and shaping.drawn() < 2 then
 				-- A picture of it for the bench, of a kind that fires as it does.
 				shaping.weapon(kit, {
 					kind = holding.kind_for(entry.stats),
 					style = util.given(arguments, "style"), seed = studio.random(1, 9999), later = true,
 				}, edits, taken, entry)
-				drawn += shaping.cost()
 			end
 		else
 			if not game.behaviour_of(object, "weapon") then
@@ -167,9 +166,6 @@ function run(input)
 	-- Or a first one shaped for it.
 	local kind = forms.chosen(arguments.shape) or (built_in and holding.kind_for(common.stats_of(built_in.settings)))
 	local bench_wanted = arguments.opens ~= "anywhere" and arguments.opens ~= "never" and whole and game.count_of(common.KINDS.table) == 0
-	if bench_wanted and can then
-		drawn += 1
-	end
 	if #kit.weapons == 0 and not kind and not asked and (can or flat) then
 		kind = "rifle"
 	end
@@ -181,7 +177,6 @@ function run(input)
 			kind = kind, style = util.given(arguments, "style"), name = util.given(arguments, "weapon_name"),
 			seed = tonumber(arguments.seed) or studio.random(1, 9999), settings = built_in and built_in.settings,
 		}, edits, taken)
-		drawn += shaping.cost()
 		table.insert(did, if built_in then `The gun built into {whose} is {weapon.name} now, a thing in its hand with the numbers it had.`
 			elseif can then `{weapon.name} is shaped.`
 			else `{weapon.name} is in the kit.`)
@@ -222,14 +217,13 @@ function run(input)
 		local made, left = {}, {}
 		for _, part in FIRST do
 			local shape = shapes.part_kind(part)
-			if open[shape.slot] and #made < 5 and (not can or drawn < MOST_DRAWN) then
+			if open[shape.slot] and #made < 5 and (not can or shaping.drawn() < MOST_DRAWN) then
 				if first_shape and first_shape.kind == "ray" and part == "box_mag" then
 					shape = shapes.part_kind("cell")
 				end
 				local entry, done = shaping.part(kit, {
 					kind = shape.id, style = util.given(arguments, "style"), seed = studio.random(1, 9999), later = true,
 				}, edits, taken)
-				drawn += 1
 				table.insert(made, string.lower(entry.name))
 				if can and not done then
 					table.insert(left, entry.name)
