@@ -57,6 +57,6 @@ function run()
 		marks = flags,
 		whens = whens,
 		steps = steps,
-		says = "A move set is \"start: <follow-ups>\" and then each move, split by \";\". A move is \"name: blow number value mark > follow-ups\", and a follow-up is \"button move\" with light, heavy or special and any whens before it, such as \"parry+light riposte\".",
+		says = #blows .. " kinds of blow. A move set is \"start: <follow-ups>\" and then each move, split by \";\". A move is \"name: blow number value mark > follow-ups\", and a follow-up is \"button move\" with light, heavy or special and any whens before it, such as \"parry+light riposte\".",
 	}
 end

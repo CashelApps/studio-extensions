@@ -1,0 +1,70 @@
+{
+  "about": "Styles fight by the rules alone, and their words and numbers read",
+  "steps": [
+    {
+      "tool": "try_bout",
+      "arguments": {
+        "one": "greatsword",
+        "two": "daggers"
+      },
+      "expect": {
+        "says": "of 10",
+        "changes": false
+      }
+    },
+    {
+      "tool": "try_bout",
+      "arguments": {
+        "one": "broom",
+        "two": "daggers"
+      },
+      "expect": {
+        "stops": "should be one of"
+      }
+    },
+    {
+      "tool": "list_styles",
+      "expect": {
+        "says": "Ten styles",
+        "changes": false
+      }
+    },
+    {
+      "tool": "list_styles",
+      "arguments": {
+        "style": "claws"
+      },
+      "expect": {
+        "says": "Claws",
+        "changes": false
+      }
+    },
+    {
+      "tool": "frame_data",
+      "arguments": {
+        "style": "staff"
+      },
+      "expect": {
+        "says": "best string",
+        "changes": false
+      }
+    },
+    {
+      "tool": "frame_data",
+      "arguments": {
+        "moves": "start: light jab; jab: jab 200dmg"
+      },
+      "expect": {
+        "says": "jab",
+        "changes": false
+      }
+    },
+    {
+      "tool": "list_blows",
+      "expect": {
+        "says": "24 kinds of blow",
+        "changes": false
+      }
+    }
+  ]
+}

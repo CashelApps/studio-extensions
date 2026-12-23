@@ -460,5 +460,6 @@
       "label": "Moves",
       "ui": "studio/moves_bar.json"
     }
-  ]
+  ],
+  "skill": "skills/melee-combat"
 }

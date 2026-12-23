@@ -28,8 +28,8 @@ function run(input)
 	end
 	local plays = Common.given(args.plays) or Frames.show_off(set, f.rules)
 
-	local one, edits = Common.double(node, "Practice fighter", Common.beside(node, 1, 2.5))
-	local two, more = Common.double(node, "Practice partner", Common.beside(node, 3, 2.5), "#9fc6ffff", one)
+	local one, edits = Common.double(node, "Practice fighter", Common.beside(outline, node, 1, 2.5))
+	local two, more = Common.double(node, "Practice partner", Common.beside(outline, node, 3, 2.5), "#9fc6ffff", one)
 	table.move(more, 1, #more, #edits + 1, edits)
 	for _, side in ipairs({
 		{ id = one, plays = string.sub(plays, 1, 400), style = f.style, moves = if f.own then f.text else "" },

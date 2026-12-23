@@ -132,7 +132,7 @@ local function names_for(doing, move, shows)
 	elseif doing == "guard" then
 		return if shows == "parry" then { "parry" } elseif shows == "blocked" then { "blocked" } else { "guard" }
 	elseif doing == "ready" then
-		return {}
+		return if shows == "stance" then { "stance" } else {}
 	end
 	return { doing }
 end
@@ -189,7 +189,10 @@ local MOVING = { wind_up = true, strike = true, recover = true }
 -- What `melee_fx.was` holds: what it was doing, its move, how it showed it
 -- (a pose, a clip or neither) and whether it was blocking or parrying.
 local POSED, PLAYED = 1, 2
-local SHOWS = { "blocked", "parry" }
+local SHOWS = { "blocked", "parry", "stance" }
+-- How long it keeps its hands up after a fight, in seconds, and how fast it
+-- can go with them up, in its own heights a second.
+local STANCE, STROLL = 1.6, 2.6
 
 local function looks_of(o)
 	return setmetatable({}, {
@@ -221,6 +224,8 @@ local function pose_for(f, move, shows, since, turned)
 		return Poses.blow(move, doing, u, turned)
 	elseif shows == "parry" then
 		return Poses.parry(since / 0.4)
+	elseif shows == "stance" then
+		return Poses.stance(now / f.rate)
 	elseif doing == "guard" then
 		return Poses.guard(if shows == "blocked" then 1 - since / 0.22 else 0)
 	end
@@ -271,6 +276,21 @@ local function tell_feet(o)
 	end
 end
 
+-- Whether it keeps its hands up: it has somebody to fight or has only just
+-- stopped, stands on the ground and isn't running.
+local function ready_for_more(f)
+	local me = f.me
+	if me.target == 0 and (me.began == 0 or f.now - me.began > STANCE * f.rate) then
+		return false
+	end
+	if me.world ~= DEEP then
+		return true
+	end
+	local vx, vy, vz = game.velocity_xyz(f.o)
+	local most = STROLL * f.scale
+	return vx * vx + vz * vz < most * most and abs(vy) < 1.5
+end
+
 function on_tick(self, dt)
 	local ok, doing = pcall(game.get, self, "melee.doing")
 	if not ok or doing == nil then
@@ -283,7 +303,7 @@ function on_tick(self, dt)
 	local was = game.get(self, "melee_fx.was")
 	local now = game.tick()
 	local at = game.get(self, "melee_fx.when")
-	if doing == 0 and was == 0 and now - at > 30 then
+	if doing == 0 and was == 0 and now - at > 30 and game.get(self, "melee.target") == 0 then
 		if played then
 			tell_feet(self)
 		end
@@ -310,6 +330,9 @@ function on_tick(self, dt)
 		elseif kind == EFFECT.parried and since < 0.4 then
 			shows = "parry"
 		end
+	end
+	if shows == nil and me.doing == "ready" and ready_for_more(f) then
+		shows = "stance"
 	end
 	local moving = MOVING[me.doing] == true
 	local move = if moving then f.set.moves[me.move] else nil
@@ -463,6 +486,12 @@ local function draw_swing(pen, looks, f, move, u, left, fx, fy, fz)
 	end
 end
 
+-- A way across the picture, `a` round from the camera's right.
+local function across(pen, a)
+	local c, s = cos(a), sin(a)
+	return pen.ux * c + pen.vx * s, pen.uy * c + pen.vy * s, pen.uz * c + pen.vz * s
+end
+
 local KINDS = {
 	{ 1, 0.7, 0.28 },
 	{ 1, 0.5, 0.16 },
@@ -493,10 +522,19 @@ local function draw_burst(pen, looks, kind, t, tick, x, y, z)
 		local pale = if i % 3 == 0 then 0.75 else 0.15
 		piece(pen, x + sx * at, y + sy * at, z + sz * at, sx, sy, sz, rx, ry, rz, spike.long * s, spike.wide * s, r + (1 - r) * pale, g + (1 - g) * pale, b + (1 - b) * pale)
 	end
-	-- The flash at the middle, gone at once.
-	if t < 0.45 then
-		local size = Poses.BURSTS[kind].far * 0.55 * (1 - t / 0.45) * s
-		game.show_piece(if flat then "sphere" else pen.ball, x, y, z, 0, 0, 0, 1, size, size, if flat then 1 else size, 1, 0.97, 0.88)
+	-- The flash at the middle: a star facing the camera, gone at once.
+	if t < 0.5 then
+		local left = 1 - t * 2
+		local far = Poses.BURSTS[kind].flash * (0.55 + 0.45 * left) * s
+		for i = 0, 3 do
+			local a = (tick % 97) * 0.7 + i * PI / 4
+			local tx, ty, tz = across(pen, a)
+			local rx, ry, rz = across(pen, a + PI / 2)
+			local long = far * (if i % 2 == 0 then 1 else 0.6)
+			-- Wide and short, then thin and long, so each arm comes to a point.
+			piece(pen, x, y, z, tx, ty, tz, rx, ry, rz, long * 0.45, 0.13 * far * left, 1, 0.97, 0.88)
+			piece(pen, x, y, z, tx, ty, tz, rx, ry, rz, long, 0.05 * far * left, 1, 0.97, 0.88)
+		end
 	end
 	if ring then
 		local n = 14
@@ -567,42 +605,223 @@ local function draw_marker(pen, t, under, seconds)
 	end
 end
 
--- Turns a whole body over from its hips: a roll, a fall or a spin. The
--- turn is about a line in the world; a bone keeps it in its own space.
-local function turn_body(o, bone, lx, ly, lz, angle, drop)
-	local place = game.bone(o, bone)
-	local _, _, _, qx, qy, qz, qw = game.bone_world(o, bone)
-	if place == nil or qx == nil then
+-- A round shield on the back of a hand, facing the way `t`.
+local function draw_shield(pen, x, y, z, tx, ty, tz, ex, ey, ez, s, r, g, b)
+	local thick = pen.thick
+	-- Its flat side runs along what is neither the way it faces nor up.
+	local rx, ry, rz = ey * tz - ez * ty, ez * tx - ex * tz, ex * ty - ey * tx
+	local far = sqrt(rx * rx + ry * ry + rz * rz)
+	if far < 0.01 or pen.world ~= DEEP then
 		return
 	end
-	local s = sin(angle / 2)
-	local ax, ay, az, aw = times(lx * s, ly * s, lz * s, cos(angle / 2), qx, qy, qz, qw)
+	rx, ry, rz = rx / far, ry / far, rz / far
+	x, y, z = x + tx * 0.07 * s, y + ty * 0.07 * s, z + tz * 0.07 * s
+	-- Planks across, each as long as the circle is wide there.
+	local up = sqrt(ex * ex + ey * ey + ez * ez)
+	ex, ey, ez = ex / up, ey / up, ez / up
+	for i = -3, 3 do
+		local at = i * 0.095
+		local long = 2 * sqrt(0.34 * 0.34 - at * at)
+		local pale = if i % 2 == 0 then 1 else 0.82
+		pen.thick = 0.03 * s
+		piece(pen, x + ex * at * s, y + ey * at * s, z + ez * at * s, rx, ry, rz, ex, ey, ez, long * s, 0.094 * s, 0.44 * pale, 0.2 * pale, 0.16 * pale)
+	end
+	for i = 0, 11 do
+		local a = i * PI / 6
+		local c, d = cos(a), sin(a)
+		local px, py, pz = rx * c + ex * d, ry * c + ey * d, rz * c + ez * d
+		local qx, qy, qz = ex * c - rx * d, ey * c - ry * d, ez * c - rz * d
+		pen.thick = 0.045 * s
+		piece(pen, x + px * 0.335 * s, y + py * 0.335 * s, z + pz * 0.335 * s, qx, qy, qz, px, py, pz, 0.185 * s, 0.04 * s, r, g, b)
+	end
+	game.show_piece("sphere", x + tx * 0.02 * s, y + ty * 0.02 * s, z + tz * 0.02 * s, 0, 0, 0, 1, 0.15 * s, 0.15 * s, 0.15 * s, r, g, b)
+	pen.thick = thick
+end
+
+local STUFF = {
+	grip = { 0.2, 0.13, 0.1 },
+	gold = { 0.78, 0.58, 0.24 },
+	wood = { 0.42, 0.27, 0.16 },
+	shine = { 0.95, 0.97, 1 },
+}
+
+-- How far past the wrist, away from the shoulder, a palm is.
+local PALM = 0.08
+local function past(x, y, z, sx, sy, sz, s)
+	local dx, dy, dz = x - sx, y - sy, z - sz
+	local far = sqrt(dx * dx + dy * dy + dz * dz)
+	if far < 0.01 then
+		return x, y, z
+	end
+	local on = PALM * s / far
+	return x + dx * on, y + dy * on, z + dz * on
+end
+
+-- The middle of a palm in the world as the model's own animation has it.
+local function palm_of(o, rig, name, s)
+	local ok, x, y, z = pcall(game.bone_world, o, rig[name .. "_hand"])
+	if not ok or x == nil then
+		return nil
+	end
+	local also, ax, ay, az = pcall(game.bone_world, o, rig[name .. "_arm"])
+	if not also or ax == nil then
+		return x, y, z
+	end
+	return past(x, y, z, ax, ay, az, s)
+end
+
+-- A plain weapon in its hands, for a fighter whose game gives it nothing to
+-- hold. `turned` is how draw_body turned the body over, if it did: the hands
+-- it reads are from before that.
+local function draw_weapon(pen, looks, f, move, now, turned, fx, fy, fz)
+	local me = f.me
+	local kind = looks.weapon
+	if kind == "auto" then
+		kind = f.rules.style
+	end
+	local weapon = Poses.WEAPONS[kind]
+	local fights = MOVING[me.doing] and move ~= nil
+	if weapon == nil or (pen.world ~= DEEP and not fights) then
+		return
+	end
+	local shown = game.get(f.o, "melee_fx.was")
+	local how, shows = floor(shown / 4096), SHOWS[floor(shown / 1024) % 4]
+	if looks.weapon == "auto" then
+		-- Its own weapon, or clips that show one, come first.
+		local ok, thing = pcall(game.in_hand, f.o)
+		if (ok and thing) or (pen.world ~= DEEP and how == PLAYED) then
+			return
+		end
+	end
+	local part = me.doing
+	if part == "ready" then
+		part = if shows == "parry" then "parry" elseif shows == "stance" then "ready" else "hangs"
+	elseif part == "guard" and shows == "parry" then
+		part = "parry"
+	end
+	local u = through(me, now)
+	if part == "parry" then
+		u = min(1, (now - game.get(f.o, "melee_fx.when")) / f.rate / 0.4)
+	end
+	local a = if fights or part == "dodge" then me.angle else Layer.facing(me.world, f.o) or me.angle
+	if part == "hurt" or part == "broken" or part == "down" or part == "dodge" then
+		a = Layer.facing(me.world, f.o) or me.angle
+	end
+	local rig = rig_of(game.get(f.o, "melee_fx.rig"))
+	-- `game.bone_world` leaves out what a pose asks of the arms, so while one
+	-- is on the hands are where the pose puts them.
+	local pose = nil
+	if how == POSED or fights then
+		pose = pose_for(f, move, shows, (now - game.get(f.o, "melee_fx.when")) / f.rate, turned ~= nil)
+	end
+	local face = if how == POSED then Layer.facing(me.world, f.o) or a else a
+	local sr, sg, sb = read_colour(looks.weapon_colour, 0.74, 0.79, 0.86)
+	local ox, oy, oz = step_of(pen, a, 0, 0, 0)
+	-- Steel and wood take the light; only swings and sparks glow.
+	pen.shape = "box"
+	for hand = 1, -1, -2 do
+		local name = if hand > 0 then "right" else "left"
+		local parts = weapon[name]
+		local shield = weapon.shield and hand < 0
+		if parts or shield then
+			local place = pose and pose[name] or { hand * 0.27, 0.86, 0.1 }
+			local px, py, pf = past(place[1], place[2], place[3], hand * 0.18, 1.42, 0, 1)
+			local hx, hy, hz = step_of(pen, face, px, py, pf)
+			hx, hy, hz = fx + hx, fy + hy, fz + hz
+			if rig and pen.world == DEEP and how ~= POSED then
+				local x, y, z = palm_of(f.o, rig, name, pen.scale)
+				if x then
+					hx, hy, hz = x, y, z
+				end
+			end
+			local tx, ty, tz, ex, ey, ez
+			if shield then
+				local out = if part == "guard" or part == "parry" then 0.15 elseif part == "hangs" then -0.9 else -0.45
+				tx, ty, tz = step_of(pen, a, out, 0, 1)
+				ex, ey, ez = step_of(pen, a, 0, 1, 0)
+			else
+				local px, py, pf, qx, qy, qf = Poses.weapon(weapon, if fights then move else nil, part, u, hand, place[1], place[2], place[3])
+				tx, ty, tz = step_of(pen, a, px, py, pf)
+				ex, ey, ez = step_of(pen, a, qx, qy, qf)
+			end
+			tx, ty, tz, ex, ey, ez = tx - ox, ty - oy, tz - oz, ex - ox, ey - oy, ez - oz
+			if turned then
+				hx, hy, hz = turned.place(hx, hy, hz)
+				tx, ty, tz = turned.way(tx, ty, tz)
+				ex, ey, ez = turned.way(ex, ey, ez)
+			end
+			local far = sqrt(tx * tx + ty * ty + tz * tz)
+			if far > 0.05 * pen.scale then
+				tx, ty, tz = tx / far, ty / far, tz / far
+				local s = if pen.world == DEEP then pen.scale else far
+				if shield then
+					draw_shield(pen, hx, hy, hz, tx, ty, tz, ex, ey, ez, s, sr, sg, sb)
+				else
+					for _, bit in ipairs(parts) do
+						local c = STUFF[bit.of]
+						local r, g, b = sr, sg, sb
+						if c then
+							r, g, b = c[1], c[2], c[3]
+						end
+						local mid, long = (bit.from + bit.to) / 2 * s, (bit.to - bit.from) * s
+						pen.thick = bit.thick * s
+						piece(pen, hx + tx * mid, hy + ty * mid, hz + tz * mid, tx, ty, tz, ex, ey, ez, long, (bit.across or bit.wide) * s, r, g, b)
+					end
+				end
+			end
+		end
+	end
+	pen.thick, pen.shape = 0.02 * f.scale, looks.glow or "box"
+end
+
+-- Turns a whole body over from its hips: a roll, a fall or a spin. The
+-- turn is about a line in the world; a bone keeps it in its own space. It
+-- answers the same turn for a place and for a way in the world.
+local function turn_body(o, bone, lx, ly, lz, angle, drop)
+	local place = game.bone(o, bone)
+	local hx, hy, hz, qx, qy, qz, qw = game.bone_world(o, bone)
+	if place == nil or qx == nil then
+		return nil
+	end
+	local s, c = sin(angle / 2), cos(angle / 2)
+	local ax, ay, az, aw = times(lx * s, ly * s, lz * s, c, qx, qy, qz, qw)
 	local bx, by, bz, bw = times(-qx, -qy, -qz, qw, ax, ay, az, aw)
 	local mx, my, mz = turned_by(-qx, -qy, -qz, qw, 0, -drop, 0)
 	game.set_bone(o, place, mx, my, mz, bx, by, bz, bw)
+	-- The same turn for what is drawn beside the body.
+	local function way(x, y, z)
+		return turned_by(lx * s, ly * s, lz * s, c, x, y, z)
+	end
+	return {
+		way = way,
+		place = function(x, y, z)
+			x, y, z = way(x - hx, y - hy, z - hz)
+			return x + hx, y + hy - drop, z + hz
+		end,
+	}
 end
 
 local function draw_body(pen, f, move, now)
 	local me = f.me
 	local rig = rig_of(game.get(f.o, "melee_fx.rig"))
 	if rig == nil or floor(game.get(f.o, "melee_fx.was") / 4096) ~= POSED then
-		return
+		return nil
 	end
 	local s = pen.scale
 	local u = through(me, now)
 	if me.doing == "strike" and move and move.path == "spin" then
 		local side = if move.limb == "left" then -1 else 1
-		turn_body(f.o, rig.hips, 0, 1, 0, side * 2 * PI * u, 0)
-		return
+		return turn_body(f.o, rig.hips, 0, 1, 0, side * 2 * PI * u, 0)
 	end
 	local dx, _, dz = Layer.way_of(me.world, me.angle)
 	if me.doing == "dodge" and f.rules.dodges == "roll" then
 		local over, drop = Poses.over_in_roll(u)
-		turn_body(f.o, rig.hips, dz, 0, -dx, over, drop * s)
+		return turn_body(f.o, rig.hips, dz, 0, -dx, over, drop * s)
 	elseif me.doing == "down" then
 		local over, drop = Poses.over_in_fall((now - me.began) / f.rate, (me.ends - now) / f.rate)
-		turn_body(f.o, rig.hips, dz, 0, -dx, over, drop * s)
+		return turn_body(f.o, rig.hips, dz, 0, -dx, over, drop * s)
 	end
+	return nil
 end
 
 local function show(o, now, seconds, pen, glows)
@@ -615,13 +834,17 @@ local function show(o, now, seconds, pen, glows)
 	end
 	local me = f.me
 	local since = (now - at) / f.rate
-	if me.world == 0 or (me.doing == "ready" and me.target == 0 and since > 0.6) then
+	local armed = looks.weapon ~= "none"
+	if me.world == 0 and armed then
+		-- Before its first blow nothing has measured it yet.
+		me.world = if pcall(game.world_position_xyz, o) then DEEP else 0
+	end
+	if me.world == 0 or (me.doing == "ready" and me.target == 0 and since > 0.6 and not (armed and me.world == DEEP)) then
 		return
 	end
 	pen.world, pen.scale = me.world, f.scale
 	pen.thick = 0.02 * f.scale
 	pen.shape = looks.glow or "box"
-	pen.ball = "sphere"
 	local own, theirs = game.get(o, "melee_fx.under")
 	local fx, fy, fz
 	if me.world == DEEP then
@@ -635,7 +858,10 @@ local function show(o, now, seconds, pen, glows)
 	end
 
 	local move = f.set.moves[me.move]
-	draw_body(pen, f, move, now)
+	local turned = draw_body(pen, f, move, now)
+	if armed then
+		draw_weapon(pen, looks, f, move, now, turned, fx, fy, fz)
+	end
 	if move and looks.swings then
 		if me.doing == "strike" then
 			draw_swing(pen, looks, f, move, through(me, now), 1, fx, fy, fz)

@@ -1264,11 +1264,22 @@ local function play(f, steps, input)
 	end
 end
 
+-- How long it keeps its target after a fight, in seconds.
+local MINDED = 3
+
 -- Aims what it does: at its target while it winds up, so a late sidestep
 -- still gets it past.
 local function aim(f)
 	local me, rules, world = f.me, f.rules, f.me.world
 	local doing, now = me.doing, f.now
+	if world == DEEP and (doing == "hurt" or doing == "broken" or doing == "down") then
+		-- It is thrown without turning to look where it goes: it keeps its
+		-- face, or its back, to what struck it.
+		stand(f)
+		local back = wrap(me.angle + PI)
+		turn_to(f, if abs(wrap(back - f.face)) < PI / 2 then back else me.angle, 24)
+		return
+	end
 	if now < me.freeze then
 		return
 	end
@@ -1452,8 +1463,12 @@ function Layer.tick(o, dt)
 		blows(f, move)
 	end
 
-	if me.doing == "ready" and me.move == "" and me.locked == 0 and not f.partner then
-		me.target = 0
+	if me.doing == "ready" and me.move == "" and me.locked == 0 and me.target ~= 0 and not f.partner then
+		-- It stays minded of whom it fought for a moment, so their health
+		-- doesn't blink off a screen between two blows.
+		if now - me.began > MINDED * rate or not there(f, me.target) then
+			me.target = 0
+		end
 	end
 	if me.world == DEEP and me.taken > 0 and now == me.hurt_at + 5 then
 		pcall(game.set_glow, o, nil)

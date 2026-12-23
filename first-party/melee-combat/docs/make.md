@@ -39,8 +39,13 @@ sprite has clips, name them in **Clips** on Fight looks, such as
 worked-out poses use rig controls 3 to 7, so keep those free on a fighter.
 A thing with no skeleton still draws its swings, sparks and guard.
 
-The same press, as the assistant makes it. A game that hasn't taken the
-plugin's parts yet is told to take them first, and nothing changes:
+A fighter with nothing in its hands is drawn holding what its style fights
+with: a sword, a spear, a shield and so on. **Weapon** on Fight looks picks
+another or none, and **Weapon colour** is its metal. A weapon the game
+gives it to hold, or a sprite's own clip, takes its place.
+
+The same press, as the assistant makes it. The first one in a game also
+brings the plugin's game parts into it:
 
 ```cashel-call
 {
@@ -75,7 +80,23 @@ plugin's parts yet is told to take them first, and nothing changes:
     "feel": "balanced"
   },
   "expect": {
-    "stops": "Take the Melee combat plugin's parts"
+    "changes": true,
+    "says": "Hero can fight now, with the sword style"
+  }
+}
+```
+
+Showing a style in the popup, as pressing its card does:
+
+```cashel-call
+{
+  "tool": "pick",
+  "arguments": {
+    "style": "greatsword"
+  },
+  "expect": {
+    "changes": false,
+    "says": "Showing Greatsword"
   }
 }
 ```

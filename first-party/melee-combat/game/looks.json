@@ -53,6 +53,37 @@
         "bool": true
       }
     },
+    "weapon": {
+      "label": "Weapon",
+      "kind": {
+        "kind": "choice",
+        "options": [
+          "auto",
+          "none",
+          "sword",
+          "greatsword",
+          "daggers",
+          "spear",
+          "sword_and_shield",
+          "hammer",
+          "staff"
+        ]
+      },
+      "description": "A plain weapon drawn in its hands and swung with its blows. auto draws what its fighting style uses until the game puts something of its own in its hand. A flat game shows it only as it strikes. none for a model or a sprite that has its weapon drawn on it.",
+      "default": {
+        "text": "auto"
+      }
+    },
+    "weapon_colour": {
+      "label": "Weapon colour",
+      "kind": {
+        "kind": "colour"
+      },
+      "description": "The colour of its blade or its head.",
+      "default": {
+        "colour": "#bdcadbff"
+      }
+    },
     "marker": {
       "label": "Draw the lock-on mark",
       "kind": {

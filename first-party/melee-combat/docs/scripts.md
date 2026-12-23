@@ -51,6 +51,6 @@ the same online, in replays and when rolled back.
 {
   "tool": "list_styles",
   "arguments": {},
-  "expect": { "changes": false, "says": "ten" }
+  "expect": { "changes": false, "says": "Ten styles" }
 }
 ```

@@ -444,11 +444,11 @@ end
 -- A place beside `node` to put somebody, `far` metres or tiles away: in
 -- front of it in 3D, where its camera looks, and to its right otherwise.
 -- `aside` moves it across, to the right in 3D and up in a flat game.
-function Common.beside(node, far, aside)
+function Common.beside(outline, node, far, aside)
 	local at = if type(node.position) == "table" then node.position else {}
-	local x, y, z = tonumber(at[1]) or 0, tonumber(at[2]) or 0, tonumber(at[3])
+	local x, y, z = tonumber(at[1]) or 0, tonumber(at[2]) or 0, tonumber(at[3]) or 0
 	aside = aside or 0
-	if z == nil then
+	if not outline.deep then
 		return { vector = { x + far, y + aside } }
 	end
 	return { vector3 = { x + aside, y, z - far } }
@@ -538,14 +538,14 @@ function Common.give_looks(edits, outline, node, id, shake)
 				{
 					edit = "set_material",
 					material = glow,
-					definition = { name = "Fight glow", type = "basic", colour = "#ffffffff", emissive = "#ffffffff", emissive_nits = 40 },
+					definition = { name = "Fight glow", type = "basic", colour = "#ffffffff", emissive = "#ffffffff", emissive_nits = 220 },
 				},
 				{ edit = "create_object", object = glow, name = "Fight glow", parent = { scene = outline.scene } },
 				Common.set(glow, "template", { bool = true }),
 				Common.set(glow, "body", { text = "none" }),
 				Common.set(glow, "shape", { text = "box" }),
 				Common.set(glow, "material", { material = glow }),
-				Common.set(glow, "position", Common.beside(node, 0)),
+				Common.set(glow, "position", Common.beside(outline, node, 0)),
 			}) do
 				edits[#edits + 1] = edit
 			end
@@ -556,11 +556,26 @@ function Common.give_looks(edits, outline, node, id, shake)
 	give(edits, node, id, Common.LOOKS_ID, Common.LOOKS, settings)
 end
 
--- A flat game's fighter keeps which way it faces.
+-- A flat game's fighter keeps which way it faces, in the state the engine's
+-- own flat walkers use. A game that has none of those yet is given it.
+local FACING = {
+	label = "Facing",
+	fields = {
+		x = { label = "Facing across", kind = { kind = "int", min = -1, max = 1 }, default = { int = 1 } },
+		y = { label = "Facing up or down", kind = { kind = "int", min = -1, max = 1 }, default = { int = 0 } },
+	},
+}
+
 function Common.give_facing(edits, outline, node, id)
-	if not outline.deep and not (type(node.state) == "table" and node.state.facing) then
-		edits[#edits + 1] = { edit = "attach_state", object = id, component = "facing" }
+	if outline.deep or type(node.state) == "table" and node.state.facing then
+		return
 	end
+	local declared = outline.head.state
+	if not outline.faces and not (type(declared) == "table" and declared.facing) then
+		edits[#edits + 1] = { edit = "declare_state", component = "facing", declaration = FACING }
+	end
+	outline.faces = true
+	edits[#edits + 1] = { edit = "attach_state", object = id, component = "facing" }
 end
 
 -- POPUP ----------------------------------------------------------------

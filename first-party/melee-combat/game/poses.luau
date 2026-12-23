@@ -8,7 +8,7 @@
 
 local Poses = {}
 
-local cos, floor, max, min = math.cos, math.floor, math.max, math.min
+local abs, cos, floor, max, min = math.abs, math.cos, math.floor, math.max, math.min
 local rad, sin, sqrt = math.rad, math.sin, math.sqrt
 local PI = math.pi
 
@@ -45,11 +45,11 @@ local EDGE = {
 	end,
 	swing = function(side, u, reach, half)
 		local a = side * half * (1 - 2 * u)
-		return sin(a) * reach, mix(1.42, 1, u), cos(a) * reach
+		return sin(a) * reach, mix(1.85, 0.72, u), cos(a) * reach
 	end,
 	back = function(side, u, reach, half)
 		local a = -side * half * (1 - 2 * u)
-		return sin(a) * reach, mix(1.02, 1.42, u), cos(a) * reach
+		return sin(a) * reach, mix(0.72, 1.82, u), cos(a) * reach
 	end,
 	rise = function(side, u, reach)
 		local a = mix(-0.95, 1.35, u)
@@ -133,16 +133,16 @@ end
 
 -- BURSTS ---------------------------------------------------------------
 
--- What each kind of burst is: its spikes, how far they fly in metres, how
--- long it lasts in seconds, how much of a circle or a ball they fill, and
--- whether a ring runs out from it. The numbers are a fighter's: hit 1,
+-- What each kind of burst is: its spikes, how far they fly and how long and
+-- wide they are in metres, how long it lasts in seconds, how far the flash
+-- at its middle reaches, and whether a ring runs out from it. The numbers are a fighter's: hit 1,
 -- heavy 2, blocked 3, parried 4, broken 5.
 local BURSTS = {
-	{ spikes = 9, far = 0.5, long = 0.2, wide = 0.045, life = 0.2, spread = 1, ring = false },
-	{ spikes = 13, far = 0.95, long = 0.4, wide = 0.075, life = 0.3, spread = 1, ring = true },
-	{ spikes = 9, far = 0.55, long = 0.16, wide = 0.03, life = 0.22, spread = 0.6, ring = false },
-	{ spikes = 12, far = 1.1, long = 0.45, wide = 0.05, life = 0.36, spread = 1, ring = true },
-	{ spikes = 15, far = 1.1, long = 0.22, wide = 0.11, life = 0.42, spread = 0.9, ring = true },
+	{ spikes = 10, far = 0.55, long = 0.32, wide = 0.026, life = 0.2, flash = 0.5, ring = false },
+	{ spikes = 15, far = 0.95, long = 0.58, wide = 0.036, life = 0.3, flash = 0.95, ring = true },
+	{ spikes = 10, far = 0.6, long = 0.24, wide = 0.02, life = 0.22, flash = 0.4, ring = false },
+	{ spikes = 14, far = 1.1, long = 0.62, wide = 0.026, life = 0.36, flash = 1.1, ring = true },
+	{ spikes = 17, far = 1.1, long = 0.34, wide = 0.055, life = 0.42, flash = 0.9, ring = true },
 }
 Poses.BURSTS = BURSTS
 
@@ -354,6 +354,17 @@ function Poses.guard(hit)
 	}
 end
 
+-- Ready for a fight and not yet doing anything: hands up, chest a little
+-- side on, breathing.
+function Poses.stance(seconds)
+	local breath = 0.012 * sin(seconds * 2.2)
+	return {
+		chest = looking(-10, 4),
+		right = { 0.2, 1.24 + breath, 0.3 },
+		left = { -0.18, 1.28 + breath, 0.36 },
+	}
+end
+
 -- Turning a blow aside: both hands sweep across and out.
 function Poses.parry(t)
 	local go = out(t * 1.4) * (1 - ease(t * 1.2 - 0.2))
@@ -427,6 +438,139 @@ function Poses.lying(since)
 		right = { mix(0.3, 0.55, go), 1.2, 0.02 },
 		left = { mix(-0.3, -0.55, go), 1.15, 0.02 },
 	}
+end
+
+-- WEAPONS --------------------------------------------------------------
+
+-- What each style fights with, for a fighter whose game gives it nothing
+-- to hold. A weapon is a few pieces along one line out of the hand: where
+-- a piece starts and ends in metres from the grip, how wide and how thick
+-- it is, and what it is made of. A piece with `across` lies over the line,
+-- as a sword's guard does. `points` is where it points while the hands are
+-- up (right, up, ahead) and `hangs` where it does with the arms down.
+local UP, HANGING = { -0.32, 0.78, 0.55 }, { 0.12, -0.5, 0.85 }
+local function sword(long, wide, grip, guard)
+	return {
+		{ from = -grip, to = 0.05, wide = 0.035, thick = 0.035, of = "grip" },
+		{ from = -grip - 0.045, to = -grip, wide = 0.055, thick = 0.055, of = "gold" },
+		{ from = 0.05, to = 0.085, across = guard, thick = 0.045, of = "gold" },
+		{ from = 0.085, to = long * 0.86, wide = wide, thick = 0.014, of = "steel" },
+		{ from = long * 0.86, to = long * 0.95, wide = wide * 0.66, thick = 0.012, of = "steel" },
+		{ from = long * 0.95, to = long, wide = wide * 0.3, thick = 0.01, of = "steel" },
+		{ from = 0.085, to = long * 0.84, wide = wide * 0.22, thick = 0.02, of = "shine" },
+	}
+end
+local DAGGER = sword(0.42, 0.045, 0.07, 0.12)
+local WEAPONS = {
+	sword = { right = sword(0.98, 0.058, 0.1, 0.22), points = UP, hangs = HANGING },
+	greatsword = { right = sword(1.45, 0.095, 0.28, 0.34), points = { -0.3, 0.85, 0.42 }, hangs = { 0.14, -0.42, -0.9 } },
+	daggers = { right = DAGGER, left = DAGGER, points = { -0.4, 0.5, 0.75 }, hangs = HANGING },
+	sword_and_shield = { right = sword(0.84, 0.062, 0.09, 0.2), shield = true, points = UP, hangs = HANGING },
+	spear = {
+		right = {
+			{ from = -0.75, to = 1.2, wide = 0.034, thick = 0.034, of = "wood" },
+			{ from = 1.14, to = 1.24, wide = 0.05, thick = 0.05, of = "gold" },
+			{ from = 1.24, to = 1.44, wide = 0.085, thick = 0.018, of = "steel" },
+			{ from = 1.44, to = 1.56, wide = 0.045, thick = 0.014, of = "steel" },
+		},
+		points = { -0.16, 0.2, 1 }, hangs = { 0.02, 1, 0.12 },
+	},
+	hammer = {
+		right = {
+			{ from = -0.3, to = 0.86, wide = 0.042, thick = 0.042, of = "wood" },
+			{ from = -0.26, to = 0.1, wide = 0.05, thick = 0.05, of = "grip" },
+			{ from = 0.72, to = 0.92, across = 0.42, thick = 0.19, of = "steel" },
+			{ from = 0.7, to = 0.94, across = 0.1, thick = 0.215, of = "gold" },
+		},
+		points = { -0.3, 0.85, 0.42 }, hangs = { 0.12, -0.6, 0.78 },
+	},
+	staff = {
+		right = {
+			{ from = -0.85, to = 0.95, wide = 0.038, thick = 0.038, of = "wood" },
+			{ from = -0.12, to = 0.12, wide = 0.046, thick = 0.046, of = "grip" },
+			{ from = -0.87, to = -0.73, wide = 0.05, thick = 0.05, of = "gold" },
+			{ from = 0.83, to = 0.97, wide = 0.05, thick = 0.05, of = "gold" },
+		},
+		points = { -0.55, 0.62, 0.55 }, hangs = { 0.02, 1, 0.12 },
+	},
+}
+Poses.WEAPONS = WEAPONS
+
+local function straightened(x, y, f)
+	local long = max(0.001, sqrt(x * x + y * y + f * f))
+	return x / long, y / long, f / long
+end
+
+-- Between two ways, through the near side.
+local function swung(a, b, t)
+	return straightened(mix(a[1], b[1], t), mix(a[2], b[2], t), mix(a[3], b[3], t))
+end
+
+-- Where a weapon is drawn back to before each kind of blow, for the side
+-- of the hand that holds it.
+local COCKED = {
+	straight = { 0.05, 0.02, 1 },
+	swing = { 0.55, 0.5, -0.65 },
+	back = { -0.75, 0.25, -0.35 },
+	rise = { 0.35, -0.75, -0.4 },
+	over = { 0.1, 0.65, -0.75 },
+	low = { 0.85, -0.25, -0.3 },
+	spin = { -0.8, 0.1, -0.2 },
+	flurry = { 0, 0.05, 1 },
+}
+
+-- The way a weapon points (right, up, ahead) at one moment, from the hand
+-- `hand` (1 right, -1 left) at `hx, hy, hf`, and the way its edge leads.
+-- `part` and `u` are as `Poses.blow` takes them.
+function Poses.weapon(weapon, move, part, u, hand, hx, hy, hf)
+	local up = { weapon.points[1] * hand, weapon.points[2], weapon.points[3] }
+	if move and move.limb ~= "foot" and move.limb ~= "body" then
+		local side = if move.limb == "left" then -1 else 1
+		local path = move.path
+		local cocked = COCKED[path] or COCKED.straight
+		local back = { cocked[1] * side, cocked[2], cocked[3] }
+		local swings = move.limb == "both" or side == hand or path == "flurry" or path == "spin"
+		if swings then
+			local at = if part == "wind_up" then 0 elseif part == "strike" then u else 1
+			local x, y, f = Poses.edge(path, side, at, move.reach, move.arc)
+			if path == "flurry" then
+				x, f = hand * 0.1, max(f, 1)
+			end
+			local tx, ty, tf = straightened(x - hx, y - hy, f - hf)
+			local x1, y1, f1 = Poses.edge(path, side, min(1, at + 0.04), move.reach, move.arc)
+			local x0, y0, f0 = Poses.edge(path, side, max(0, at - 0.04), move.reach, move.arc)
+			local ex, ey, ef = straightened(x1 - x0, y1 - y0, f1 - f0)
+			if part == "wind_up" then
+				tx, ty, tf = swung(up, back, ease(u * 1.2))
+			elseif part == "strike" then
+				tx, ty, tf = swung(back, { tx, ty, tf }, out(u * 5))
+			else
+				tx, ty, tf = swung({ tx, ty, tf }, up, ease(u * 1.2))
+			end
+			return tx, ty, tf, ex, ey, ef
+		end
+	end
+	local way = up
+	if part == "guard" then
+		-- Held across, ahead of the face.
+		way = { -0.88 * hand, 0.42, 0.22 }
+	elseif part == "parry" then
+		way = { mix(-0.88, 0.62, out(u * 2)) * hand, 0.6, mix(0.22, 0.5, out(u * 2)) }
+	elseif part == "hurt" then
+		way = { swung(up, { 0.35 * hand, -0.2, 0.9 }, out(u * 5) * (1 - ease(u))) }
+	elseif part == "broken" or part == "down" then
+		way = { swung(up, { 0.15 * hand, -0.75, 0.6 }, min(1, u * 8)) }
+	elseif part == "dodge" then
+		way = { 0.3 * hand, 0.1, 0.95 }
+	elseif part == "hangs" then
+		way = { weapon.hangs[1] * hand, weapon.hangs[2], weapon.hangs[3] }
+	end
+	local x, y, f = straightened(way[1], way[2], way[3])
+	-- Its edge leads ahead, or up when it points ahead.
+	if abs(f) > 0.8 then
+		return x, y, f, 0, 1, 0
+	end
+	return x, y, f, 0, 0, 1
 end
 
 return table.freeze(Poses)

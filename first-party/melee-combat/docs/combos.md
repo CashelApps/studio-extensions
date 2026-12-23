@@ -28,3 +28,74 @@ Start, something from a run, from the air, after a dodge and after a parry.
   "expect": { "changes": false, "says": "3 moves" }
 }
 ```
+
+Opening a style in the editor, for the assistant to start from:
+
+```cashel-call
+{
+  "tool": "load_moves",
+  "arguments": {
+    "style": "staff"
+  },
+  "expect": {
+    "changes": false,
+    "says": "Opened Staff: 11 moves"
+  }
+}
+```
+
+Moves are given to a fighter that is in the game already. Before that the
+Studio says what to do first:
+
+```cashel-call
+{
+  "start": [
+    {
+      "edit": "create_scene",
+      "scene": "main",
+      "name": "Main"
+    },
+    {
+      "edit": "create_object",
+      "object": "hero",
+      "name": "Hero",
+      "parent": {
+        "scene": "main"
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "hero",
+        "key": "player"
+      },
+      "value": 1
+    }
+  ],
+  "tool": "save_moves",
+  "arguments": {
+    "fighter": "hero",
+    "style": "hammer"
+  },
+  "expect": {
+    "stops": "Make it one first with make_fighter"
+  }
+}
+```
+
+The practice below the drawing uses the player, so a game with nobody to
+play has nothing to show yet:
+
+```cashel-call
+{
+  "tool": "practice",
+  "arguments": {
+    "style": "sword",
+    "drill": "blocks"
+  },
+  "expect": {
+    "stops": "no player yet"
+  }
+}
+```

@@ -26,7 +26,7 @@ hurt, whether it fights or not. A crate without health is only pushed.
 {
   "tool": "list_fighters",
   "arguments": {},
-  "expect": { "changes": false, "says": "no fighter" }
+  "expect": { "changes": false, "says": "no melee fighter yet" }
 }
 ```
 
