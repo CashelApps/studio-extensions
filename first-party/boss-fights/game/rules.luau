@@ -672,6 +672,25 @@ function Rules.choose(fighter, phase, distance, ready, now, last, roll)
 	return picks[#picks]
 end
 
+-- Whom it goes for next, out of several in reach: how far off each is, and
+-- which it had last (0 for nobody). The near ones are likelier, and the one
+-- it had is half as likely, so nobody in a group is left out of a fight.
+function Rules.aim(gaps, last, roll)
+	local total, weights = 0, {}
+	for i, gap in ipairs(gaps) do
+		weights[i] = (i == last and 0.5 or 1) / (2 + max(0, gap))
+		total = total + weights[i]
+	end
+	local at = roll * total
+	for i = 1, #gaps do
+		at = at - weights[i]
+		if at < 0 then
+			return i
+		end
+	end
+	return #gaps
+end
+
 -- How far from its target it should stand to use what has rested: where it
 -- is when something reaches from there, else the nearest distance that does.
 function Rules.stand(fighter, phase, distance, ready, now)

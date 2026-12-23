@@ -15,6 +15,10 @@ A fight is who comes, in which order, and how they share the player.
   and go home, healed.
 - **Won when**: everybody is down, or the boss is.
 
+With several players, each fighter looks round again after an attack and
+may go for somebody else, so nobody is left out and nobody is chased
+alone.
+
 The drawing shows the player in the middle, who attacks now in red and
 who waits.
 

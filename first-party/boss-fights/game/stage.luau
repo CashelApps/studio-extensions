@@ -90,6 +90,75 @@ function Stage.fight(id)
 end
 
 ---------------------------------------------------------------------------
+-- What a fighter remembers
+---------------------------------------------------------------------------
+
+-- The numbers a fighter keeps from one thought to the next, in the order they
+-- are written. They are kept as one line of text, with `-` for one it doesn't
+-- have, since a line is far quicker to read back than a table: a crowd thinks
+-- hundreds of times a second.
+local KEEPS = {
+	"mode", "from", "till", "attack", "last", "phase", "asked", "began", "turn", "stance", "hurt",
+	"seen", "seed", "locks", "came", "health", "struck", "by", "rested",
+}
+
+local function record(o)
+	return "bf." .. o
+end
+
+function Stage.remember(o, s)
+	local line = {}
+	for i, name in ipairs(KEEPS) do
+		line[i] = s[name] or "-"
+	end
+	local at = #KEEPS
+	line[at + 1], line[at + 2], line[at + 3] = s.home[1], s.home[2], s.home[3]
+	for i, tick in ipairs(s.ready) do
+		line[at + 3 + i] = tick
+	end
+	game.keep(record(o), table.concat(line, " "))
+end
+
+function Stage.recall(o)
+	local text = game.kept(record(o))
+	if not text then
+		return nil
+	end
+	local line, s, at = string.split(text, " "), { ready = {} }, #KEEPS
+	for i, name in ipairs(KEEPS) do
+		s[name] = tonumber(line[i])
+	end
+	s.home = { tonumber(line[at + 1]), tonumber(line[at + 2]), tonumber(line[at + 3]) }
+	for i = at + 4, #line do
+		s.ready[i - at - 3] = tonumber(line[i])
+	end
+	return s
+end
+
+function Stage.forget(o)
+	game.keep(record(o), nil)
+end
+
+-- Adds a fighter to those in play and forgets what those that left it
+-- remembered. It answers how many are in play now.
+function Stage.enrol(me)
+	local still = {}
+	for o in string.gmatch(game.kept("bf.all") or "", "%d+") do
+		o = tonumber(o)
+		if o ~= me then
+			if game.exists(o) then
+				still[#still + 1] = o
+			else
+				Stage.forget(o)
+			end
+		end
+	end
+	still[#still + 1] = me
+	game.keep("bf.all", table.concat(still, " "))
+	return #still
+end
+
+---------------------------------------------------------------------------
 -- The world
 ---------------------------------------------------------------------------
 
@@ -459,13 +528,20 @@ function Stage.clear(me, x, y, ground, angle, far, world)
 	return held and floor > ground - 1.4
 end
 
--- Brings a copy of a fighter's object into play, standing on the ground.
-function Stage.bring(kind, x, y, ground, sheet, fight, arena, world)
+-- Brings a copy of a fighter's object into play, standing on the ground, or
+-- answers nil where the scene has no such object: a fight goes on without a
+-- helper that was taken out of the scene.
+function Stage.bring(x, y, ground, sheet, fight, arena, world)
+	local kind = sheet.object
 	local px, py, pz = Stage.point(x, y, ground + 1, world)
 	if world ~= GROUND then
 		px, py, pz = x, y, 0
 	end
-	local copy = game.spawn_xyz(kind, px, py, pz)
+	local ok, copy = pcall(game.spawn_xyz, kind, px, py, pz)
+	if not ok or not copy then
+		game.log("Boss Fights: the scene has no " .. sheet.name .. " to copy, so nobody came. The Check page of the plugin's window makes one.")
+		return nil
+	end
 	if game.kind_carries(kind, bf.sheet) then
 		game.set_copy(copy, bf.sheet, sheet.number or 0)
 		game.set_copy(copy, bf.fight, fight)

@@ -124,14 +124,14 @@ end
 function Encounter.bring(sheet, x, y, z, fight)
 	local world = Stage.world()
 	local found = Stage.sheet(sheet)
-	if not found.number or found.object == "" then
+	if not found.number then
 		return nil
 	end
 	local fx, fy, height = x, y, 0
 	if world == Stage.GROUND then
 		fx, fy, height = x, z or 0, y
 	end
-	return Stage.bring(found.object, fx, fy, height, found, Stage.fight(fight).number or 0, 0, world)
+	return Stage.bring(fx, fy, height, found, Stage.fight(fight).number or 0, 0, world)
 end
 
 local function number(value, default, least, most)

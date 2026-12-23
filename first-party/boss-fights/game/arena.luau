@@ -213,21 +213,19 @@ local function bring_wave(me, fight, number, world)
 		count = count + part.count
 	end
 	local places = spots(me, count, world)
-	local i = 0
+	local i, came = 0, 0
 	for _, part in ipairs(wave) do
 		local sheet = Stage.sheet(part.fighter)
-		if sheet.object == "" then
-			game.log("Boss Fights: " .. sheet.name .. " has no object to copy, so nobody came.")
-		else
-			for _ = 1, part.count do
-				i = i + 1
-				local x, y, height = places[i][1], places[i][2], places[i][3]
-				local ground = Stage.floor(x, y, height, world, { me })
-				Stage.bring(sheet.object, x, y, ground, sheet, fight.number or 0, me, world)
+		for _ = 1, part.count do
+			i = i + 1
+			local x, y, height = places[i][1], places[i][2], places[i][3]
+			local ground = Stage.floor(x, y, height, world, { me })
+			if Stage.bring(x, y, ground, sheet, fight.number or 0, me, world) then
+				came = came + 1
 			end
 		end
 	end
-	return i
+	return came
 end
 
 ---------------------------------------------------------------------------
@@ -305,7 +303,7 @@ local function reset(me, now, rate, world)
 	end
 	for _, o in ipairs(members(me)) do
 		local kind = game.kind(o)
-		game.keep("bf." .. o, nil)
+		Stage.forget(o)
 		if not (kind and mine[kind]) then
 			game.despawn(o)
 		end

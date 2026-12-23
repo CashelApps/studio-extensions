@@ -9,7 +9,7 @@ local floor, sqrt, max, min, abs, pi = math.floor, math.sqrt, math.max, math.min
 local atan2, cos, sin = math.atan2, math.cos, math.sin
 
 local IDLE, READY, WARN, STRIKE = Rules.IDLE, Rules.READY, Rules.WARN, Rules.STRIKE
-local DOWN, ROAR, HOME = Rules.DOWN, Rules.ROAR, Rules.HOME
+local REST, DOWN, ROAR, HOME = Rules.REST, Rules.DOWN, Rules.ROAR, Rules.HOME
 
 -- How many times a second it thinks. It moves on every tick between.
 local THINKS = 8
@@ -21,33 +21,9 @@ local FLASH = 0.28
 local FALLS = 40
 local POINTS = "health.points"
 
-local function key(me)
-	return "bf." .. me
-end
-
 local function tell(me, what, data)
 	data.who = me
 	game.emit_with("encounter_" .. what, data, me)
-end
-
----------------------------------------------------------------------------
--- Its own record
----------------------------------------------------------------------------
-
--- Forgets the records of fighters that have left play, and adds this one.
-local function enrol(me)
-	local still = {}
-	for _, o in ipairs(game.kept("bf.all") or {}) do
-		if o ~= me then
-			if game.exists(o) then
-				still[#still + 1] = o
-			else
-				game.keep(key(o), nil)
-			end
-		end
-	end
-	still[#still + 1] = me
-	game.keep("bf.all", still)
 end
 
 -- What it starts a fight with. A copy brought in by an arena or by another
@@ -88,9 +64,10 @@ local function born(me, world, now)
 		game.set(me, POINTS, sheet.health)
 	end
 	s.health = sheet.health
-	game.set(me, bf.born, true)
-	enrol(me)
-	return s
+	-- Those that come in together take turns to think, so a crowd's thinking
+	-- is spread over the ticks between.
+	game.set(me, bf.born, Stage.enrol(me))
+	Stage.remember(me, s)
 end
 
 ---------------------------------------------------------------------------
@@ -120,6 +97,21 @@ local function shut_out(me)
 		and game.setting(arena, "gates") ~= ""
 end
 
+-- Out of several it could fight, whom it goes for now that it has rested:
+-- the one it has, or somebody else of them, so a group shares a boss.
+local function turn_to(me, target, who, reach, fighting, x, y, height, world)
+	local list, gaps, last = {}, {}, 0
+	for _, o in ipairs(Stage.foes(me, who, x, y, height, reach, world)) do
+		if #list < 4 and (o == target or fighting or Stage.sees(me, o, world)) then
+			local ox, oy = Stage.place(o, world)
+			list[#list + 1] = o
+			gaps[#list] = sqrt((ox - x) ^ 2 + (world == Stage.SIDE and 0 or (oy - y) ^ 2))
+			last = o == target and #list or last
+		end
+	end
+	return #list > 1 and list[Rules.aim(gaps, last, game.random())] or target
+end
+
 -- Who it fights now: the one it already has while that still holds, else
 -- the nearest it can see. An arena that has begun shows it everybody inside,
 -- and a hit from beyond its sight tells it where that came from.
@@ -142,6 +134,10 @@ local function find(me, s, sheet, fight, x, y, height, now, rate, world)
 	local target = game.get(me, bf.target)
 	if target == 0 and struck and s.by ~= 0 and game.exists(s.by) and Stage.foe(me, who, s.by) then
 		target = s.by
+	end
+	if s.rested and (s.mode == READY or (s.mode == REST and now >= s.till)) then
+		s.rested = nil
+		target = target ~= 0 and turn_to(me, target, who, reach, fighting, x, y, height, world) or target
 	end
 	if target ~= 0 and Stage.alive(target) then
 		local tx, ty = Stage.place(target, world)
@@ -248,10 +244,6 @@ end
 -- Calls helpers in: copies of a fighter's own object, round the caller.
 local function call_in(me, who, count, x, y, height, world)
 	local sheet = Stage.sheet(who)
-	if sheet.object == "" then
-		game.log("Boss Fights: " .. sheet.name .. " has no object to copy, so nobody came.")
-		return
-	end
 	local arena, fight = game.get(me, bf.arena), game.get(me, bf.fight)
 	local ground = height - Stage.body(me, world)
 	local base = game.get(me, bf.aim)
@@ -264,7 +256,7 @@ local function call_in(me, who, count, x, y, height, world)
 			px, py = x + cos(turn) * 1.2, y + sin(turn) * 1.2
 		end
 		local floor_ = Stage.floor(px, py, ground, world, { me })
-		Stage.bring(sheet.object, px, py, floor_, sheet, fight, arena, world)
+		Stage.bring(px, py, floor_, sheet, fight, arena, world)
 	end
 end
 
@@ -401,7 +393,10 @@ end
 
 -- One thought.
 local function think(me, now, rate, world)
-	local s = game.get(me, bf.born) and game.kept(key(me)) or born(me, world, now)
+	local s = Stage.recall(me)
+	if not s then
+		return
+	end
 	local sheet = Stage.sheet(game.get(me, bf.sheet))
 	local fight = Stage.fight(game.get(me, bf.fight))
 	local x, y, height = Stage.place(me, world)
@@ -422,7 +417,7 @@ local function think(me, now, rate, world)
 			game.set(me, bf.target, 0)
 			game.set(me, bf.attack, 0, 0)
 			game.set(me, bf.pace, 0)
-			game.keep(key(me), s)
+			Stage.remember(me, s)
 		end
 		return
 	elseif points then
@@ -468,6 +463,9 @@ local function think(me, now, rate, world)
 		s.ready[i] = s.ready[i] or 0
 	end
 	happened(me, s, sheet, out, x, y, height, target, gap, now, rate, world)
+	if out.event == "rest" then
+		s.rested = 1
+	end
 	if was == HOME and s.mode == IDLE then
 		-- Home again, it is as fresh as when the fight began.
 		s.seen = -1
@@ -499,7 +497,7 @@ local function think(me, now, rate, world)
 	if sheet.stance > 0 then
 		game.set(me, bf.stance, s.mode == DOWN and 0 or Rules.stance(sheet, s, now, rate) / sheet.stance)
 	end
-	game.keep(key(me), s)
+	Stage.remember(me, s)
 end
 
 ---------------------------------------------------------------------------
@@ -509,17 +507,22 @@ end
 function on_tick(self, dt)
 	local now, rate = game.tick(), game.tick_rate()
 	local world = Stage.world()
+	local turn = game.get(self, bf.born)
+	if turn == 0 then
+		born(self, world, now)
+		return
+	end
 	local mode = game.get(self, bf.mode)
 	local from, till = game.get(self, bf.when)
-	-- It thinks on its own ticks, so a crowd's thinking is spread out, and
-	-- exactly as what it is doing ends, so a strike lands on its tick.
+	-- It thinks on its own ticks, and exactly as what it is doing ends, so a
+	-- strike lands on its tick.
 	local timed = mode ~= IDLE and mode ~= READY and mode ~= HOME
-	local due = (now + self) % max(1, floor(rate / THINKS)) == 0
+	local due = (now + turn) % max(1, floor(rate / THINKS)) == 0
 	if timed then
 		-- While it warns it still counts its hits, which can stop it.
 		due = now >= till or due
 	end
-	if due or not game.get(self, bf.born) then
+	if due then
 		think(self, now, rate, world)
 		mode = game.get(self, bf.mode)
 		from, till = game.get(self, bf.when)
@@ -585,21 +588,21 @@ end
 function on_event(self, name, source)
 	if name == "eliminated" then
 		-- It is leaving play, so nobody can aim at it any more.
-		if game.get(self, bf.born) then
+		if game.get(self, bf.born) > 0 then
 			local sheet = Stage.sheet(game.get(self, bf.sheet))
 			game.emit_with("encounter_down", { who = self, fighter = sheet.id, role = sheet.role })
 		end
 	elseif name == "damaged" then
 		-- It remembers who struck it last, in case it can't see them.
-		local s = game.kept(key(self))
-		if s and source and source ~= self and s.by ~= source and game.get(self, bf.born) then
+		local s = Stage.recall(self)
+		if s and source and source ~= self and s.by ~= source then
 			s.by = source
-			game.keep(key(self), s)
+			Stage.remember(self, s)
 		end
 	elseif name == "boss_fighter_break" or name == "boss_fighter_wake" then
 		-- Another script asks: a parry that opens it up, or an alarm.
-		local s = game.kept(key(self))
-		if not s or not game.get(self, bf.born) then
+		local s = Stage.recall(self)
+		if not s then
 			return
 		end
 		local now, rate = game.tick(), game.tick_rate()
@@ -618,7 +621,7 @@ function on_event(self, name, source)
 			game.set(self, bf.pace, 0)
 			game.set(self, bf.locks, 0)
 		end
-		game.keep(key(self), s)
+		Stage.remember(self, s)
 	end
 end
 

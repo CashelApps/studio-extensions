@@ -59,7 +59,7 @@ function Findings.list(look, found, state)
 	end
 
 	-- The scene.
-	local placed, stands = Game.placed(Game.FIGHTER), {}
+	local placed, stands, standing = Game.placed(Game.FIGHTER), {}, {}
 	for _, one in ipairs(placed) do
 		local sheet, fight = one.settings.sheet or "", one.settings.fight or ""
 		if not book.fighters[sheet] then
@@ -68,6 +68,7 @@ function Findings.list(look, found, state)
 				"Pick its fighter again with Place a fighter, or take the object out.")
 		elseif not one.template then
 			stands[sheet] = true
+			standing[#standing + 1] = { fighter = sheet, fight = book.fights[fight] and fight or "" }
 			if fight ~= "" and not book.fights[fight] then
 				say("warn", "no_fight", { title = one.name, object = one.id, fighter = sheet },
 					one.name .. " waits for a fight the book doesn't have, so it never wakes.",
@@ -89,13 +90,14 @@ function Findings.list(look, found, state)
 				fight.name .. " has no arena, so " .. (#fight.waves > 0 and "its waves never come." or "nothing starts it."),
 				"Make it one.", { kind = "arena" })
 		end
-		for _, who in ipairs(sorted(Book.who(book, fight.waves))) do
-			local sheet = book.fighters[who]
-			if sheet.object == "" or not Game.exists(sheet.object) then
-				say("unfair", "no_copy", { title = sheet.name, fight = id, fighter = who },
-					"There is no " .. sheet.name .. " in the scene to copy, so none come in.", "Make one, kept out of play.",
-					{ kind = "copies" })
-			end
+	end
+	local copied = Book.copied(book, standing)
+	for _, id in ipairs(sorted(copied)) do
+		local sheet = book.fighters[id]
+		if sheet.object == "" or not Game.exists(sheet.object) then
+			say("unfair", "no_copy", { title = sheet.name, fight = copied[id], fighter = id },
+				"There is no " .. sheet.name .. " in the scene to copy, so none come in.", "Make one, kept out of play.",
+				{ kind = "copies", who = copied })
 		end
 	end
 	for _, one in ipairs(Game.placed(Game.ARENA)) do
@@ -190,13 +192,7 @@ function Findings.mend(edits, look, raw, book, one, done)
 		Places.remake(edits, look, book.fights[one.fight], one.fight, {}, {})
 	elseif mend.kind == "copies" and not done.copies then
 		done.copies = true
-		local who = {}
-		for _, id in ipairs(book.fight_ids) do
-			for sheet in pairs(Book.who(book, book.fights[id].waves)) do
-				who[sheet] = true
-			end
-		end
-		Figures.needed(edits, look, raw, who, one.fight)
+		Figures.needed(edits, look, raw, mend.who, one.fight)
 	elseif mend.kind == "drop_arena" and not done[mend.object] then
 		done[mend.object] = true
 		edits[#edits + 1] = { edit = "delete_objects", objects = Game.pieces({ id = mend.object }) }

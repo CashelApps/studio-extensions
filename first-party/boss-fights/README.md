@@ -27,8 +27,8 @@ the fight without touching the scene.
 
 A fighter keeps what it is doing in its own state: a few numbers that the
 engine saves, sends and rolls back with everything else. A script keeps
-nothing between calls. Every pick is made from the tick, the fighter and the
-fight, never from chance, so all players see the same fight.
+nothing between calls. Every pick is made from what it sees and the
+game's own shared chance, so all players see the same fight.
 
 Rays meet nothing in a flat game, so there a fighter sees and shoots through
 walls.

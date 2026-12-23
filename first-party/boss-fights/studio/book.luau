@@ -312,6 +312,30 @@ function Book.copy(v)
 	return out
 end
 
+-- Everybody who comes into play as a copy, by id, each with the fight it is
+-- for ("" for none): who the waves of the book's fights bring in, and whoever
+-- those call to help, or one of `standing`, the fighters the scene holds as
+-- { fighter, fight }.
+function Book.copied(book, standing)
+	local out = {}
+	local function calls(sheet, fight)
+		for _, phase in ipairs(sheet and sheet.phases or {}) do
+			for id in pairs(Book.who(book, {}, { phase.call })) do
+				out[id] = out[id] or fight
+			end
+		end
+	end
+	for _, fight in ipairs(book.fight_ids) do
+		for id in pairs(Book.who(book, book.fights[fight].waves)) do
+			out[id] = out[id] or fight
+		end
+	end
+	for _, one in ipairs(standing) do
+		calls(book.fighters[one.fighter], one.fight)
+	end
+	return out
+end
+
 -- Everybody the waves of `cast` bring in, and whoever those call to help, by
 -- id. More fighters can be given in `more`.
 function Book.who(book, cast, more)
