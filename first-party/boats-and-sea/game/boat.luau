@@ -269,12 +269,13 @@ local function stepped(x, step)
 	return math.floor(x / step + 0.5) * step
 end
 
--- Turns her spars and fills her sails to match, only when they moved.
+-- Turns her spars and fills her sails to match, only when they moved, or
+-- when `was_boom` is nil: as she is first dressed, her sails still full.
 local function trim_look(self, id, design, was_boom, was_fill, was_set)
 	local boom, fill, set = game.get(self, "boats_ship.boom"), game.get(self, "boats_ship.fill"), game.get(self, "boats_ship.set")
 	local wind = game.get(self, "boats_ship.wind")
-	local swung = stepped(boom, 0.5) ~= stepped(was_boom, 0.5)
-	local filled = stepped(fill, 0.04) ~= stepped(was_fill, 0.04) or stepped(set, 0.02) ~= stepped(was_set, 0.02)
+	local swung = not was_boom or stepped(boom, 0.5) ~= stepped(was_boom, 0.5)
+	local filled = swung or stepped(fill, 0.04) ~= stepped(was_fill, 0.04) or stepped(set, 0.02) ~= stepped(was_set, 0.02)
 	if not swung and not filled and (game.tick() + self) % 60 ~= 1 then
 		return
 	end
@@ -323,8 +324,9 @@ function on_tick(self, dt)
 	end
 	local planing, rig = game.get(self, "boats_ship.goes")
 	if rig == 0 then
-		-- So is this.
+		-- So is this. Nobody has set her sails yet, so they come down.
 		rate(self, design)
+		trim_look(self, id, design)
 		return
 	end
 	local k = figures(self, planing, rig)
