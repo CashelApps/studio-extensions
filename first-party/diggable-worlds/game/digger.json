@@ -237,6 +237,18 @@
       },
       "description": "The object it throws copies of as a charge. It carries the Charge behaviour."
     },
+    "throw_speed": {
+      "label": "Throw speed",
+      "kind": {
+        "kind": "number",
+        "min": 0,
+        "max": 100
+      },
+      "default": {
+        "number": 11
+      },
+      "description": "How fast a charge flies when nothing is in reach to put it on, in metres a second. At 0 it drops in front of the player."
+    },
     "marker": {
       "label": "Marks the bite",
       "kind": {

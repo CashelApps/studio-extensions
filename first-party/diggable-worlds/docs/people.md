@@ -221,8 +221,9 @@ is more of it.
 ## Blasting
 
 Charges players throw, or barrels that go off when another blast reaches them.
-A thrown charge lands where the player aims, or at their feet when nothing is
-in reach.
+A charge lands where the player aims when that is in reach. Further off, or
+aimed at the sky, it flies that way and falls: the digger's `throw_speed` says
+how fast.
 A blast digs a round hole, leaves ore that is too hard for it, pushes and
 hurts what is near, and puts part of what it dug in the thrower's bag. Barrels
 give theirs to whoever threw the charge that set them off.

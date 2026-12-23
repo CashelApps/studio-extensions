@@ -105,12 +105,16 @@ local function blast(self, site, sheet, x, y, z)
 	if step == 0 then
 		blast_out(self, flat, metre, radius, x, y, z)
 		game.set(self, "dig_charge.step", 1)
-		game.keep(name, nil)
+		-- Its own bang throws it about, so where it went off is kept.
+		game.keep(name, `{x} {y} {z}|`)
 		return false
 	end
 
 	local dug, volume = {}, 0
-	for ground, amount in string.gmatch(game.kept(name) or "", "(%a+) ([%d%.e-]+);") do
+	local so_far = string.split(game.kept(name) or "", "|")
+	local went_off = string.split(so_far[1], " ")
+	x, y, z = tonumber(went_off[1]) or x, tonumber(went_off[2]) or y, tonumber(went_off[3]) or z
+	for ground, amount in string.gmatch(so_far[2] or "", "(%a+) ([%d%.e-]+);") do
 		dug[ground] = tonumber(amount)
 		volume += dug[ground]
 	end
@@ -148,7 +152,7 @@ local function blast(self, site, sheet, x, y, z)
 			table.insert(lines, `{ground} {amount};`)
 		end
 		table.sort(lines)
-		game.keep(name, table.concat(lines))
+		game.keep(name, `{x} {y} {z}|{table.concat(lines)}`)
 		game.set(self, "dig_charge.step", if again then step else step + 1)
 		game.set(self, "dig_charge.box", if again then on else 0)
 		return false
@@ -157,16 +161,20 @@ local function blast(self, site, sheet, x, y, z)
 	-- A share of what it dug goes to whoever threw it, or to the nearest bag
 	-- when that is out of reach or nobody did; the rest is lost.
 	local share, away = setting(self, "charge", "share") or 0, setting(self, "charge", "bag_reach") or 0
+	local to
 	if share > 0 and away > 0 and volume > 0 then
 		local near = Digs.near(flat, x, y, z, away * metre, "dig_bag")
-		local by, to = game.get(self, "dig_charge.by") or 0, near[1]
+		local by = game.get(self, "dig_charge.by") or 0
+		to = near[1]
 		local bag = if by ~= 0 and game.has(by, "digger") then Digs.bag_of(by) else nil
 		if bag and table.find(near, bag) then
 			to = by
 		end
-		if to then
-			Digs.collect(to, site, sheet, dug, volume, 0, share)
-		end
+	end
+	if to then
+		Digs.collect(to, site, sheet, dug, volume, 0, share)
+	else
+		Digs.count(site, volume)
 	end
 	game.emit_with("digging_blast", { volume = volume, radius = radius }, self)
 	game.keep(name, nil)

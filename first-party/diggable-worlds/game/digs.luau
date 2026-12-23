@@ -452,7 +452,7 @@ local function flat_hit(x, y, dx, dy, reach)
 end
 
 -- What `self` points its tool at: `{x, y, z, nx, ny, nz, gap, object}`,
--- or nil when there is nothing there.
+-- or nil when there is nothing there, then the way it points.
 function Digs.aim(self, hands, tool)
 	local how = setting(self, "digger", "aim")
 	local flat = Digs.flat(self, "digger")
@@ -482,9 +482,9 @@ function Digs.aim(self, hands, tool)
 		end
 		local object, px, py = flat_hit(x, y, dx, dy, reach)
 		if object == nil then
-			return nil
+			return nil, dx, dy, 0
 		end
-		return { x = px, y = py, z = z, nx = -dx, ny = -dy, nz = 0, gap = 0, object = object }
+		return { x = px, y = py, z = z, nx = -dx, ny = -dy, nz = 0, gap = 0, object = object }, dx, dy, 0
 	end
 
 	y += setting(self, "digger", "eye_height") or 0
@@ -520,10 +520,11 @@ function Digs.aim(self, hands, tool)
 	end
 	local object, hx, hy, hz, nx, ny, nz = game.cast_ray(ox, oy, oz, dx * far, dy * far, dz * far, skip)
 	if hx == nil then
-		return nil
+		return nil, dx, dy, dz
 	end
 	local gap = length(hx - x, hy - y, hz - z)
-	return { x = hx, y = hy, z = hz, nx = nx, ny = ny, nz = nz, gap = gap, object = object, far = gap > reach + 0.5 }
+	local aim = { x = hx, y = hy, z = hz, nx = nx, ny = ny, nz = nz, gap = gap, object = object, far = gap > reach + 0.5 }
+	return aim, dx, dy, dz
 end
 
 local function block_cells(site)
@@ -739,6 +740,13 @@ function Digs.bite(site, sheet, aim, kind, tool, throws)
 	return took, volume
 end
 
+-- Adds to what has been dug in the game in all.
+function Digs.count(site, volume)
+	if site and volume > 0 then
+		game.set(site, "dig_site.dug", (game.get(site, "dig_site.dug") or 0) + volume)
+	end
+end
+
 -- What `self` dug goes into its bag, the game's count of it goes up, and
 -- everything that listens hears of it. Gives how many it took and lost.
 function Digs.collect(self, site, sheet, dug, volume, depth, share)
@@ -754,9 +762,7 @@ function Digs.collect(self, site, sheet, dug, volume, depth, share)
 	if bag and took > 0 then
 		Digs.put(bag, items)
 	end
-	if site then
-		game.set(site, "dig_site.dug", (game.get(site, "dig_site.dug") or 0) + volume)
-	end
+	Digs.count(site, volume)
 	-- The dearest that found room.
 	local best = items[1]
 	if best and best.count <= 0 then
@@ -1012,20 +1018,52 @@ local function put_back(self, site, sheet, aim, kind, tool)
 	Digs.play(self, "digger", "sound_place")
 end
 
--- Throws a charge at what the digger points at, or drops one where it is
--- when nothing is in reach.
-local function throw_charge(self, aim)
+-- Puts a charge on what the digger points at, or throws one the way it
+-- points, `dx, dy, dz`, when nothing is in reach.
+local function throw_charge(self, hands, aim, dx, dy, dz)
 	local kind = setting(self, "digger", "charge")
 	local left = game.get(self, "digger.charges") or 0
 	if kind == nil or left < 1 then
 		return
 	end
+	local flat = Digs.flat(self, "digger")
+	local metre = Digs.metre(flat)
 	local x, y, z = game.position_xyz(self)
+	local speed = 0
 	if aim and not aim.far then
-		local out = 0.2 * Digs.metre(Digs.flat(self, "digger"))
+		local out = 0.2 * metre
 		x, y, z = aim.x + aim.nx * out, aim.y + aim.ny * out, aim.z + aim.nz * out
+	else
+		speed = (setting(self, "digger", "throw_speed") or 11) * metre
+		if not flat then
+			local eye = setting(self, "digger", "eye_height") or 0
+			y += eye
+			if aim then
+				dx, dy, dz = aim.x - x, aim.y - y, aim.z - z
+			elseif dx == nil or (dx == 0 and dy == 0 and dz == 0) then
+				dx, dy, dz = ahead(game.rotation(self))
+			end
+			local far = math.max(length(dx, dy, dz), 0.001)
+			dx, dy, dz = dx / far, dy / far, dz / far
+			-- It leaves the hand clear of whoever throws it, whose body would
+			-- knock it away: past their feet when they look down.
+			local out = 1.4 + math.max(eye, 0) * math.max(-dy, 0)
+			local skip = { self }
+			if hands and hands ~= self then
+				table.insert(skip, hands)
+			end
+			local _, hx, hy, hz, nx, ny, nz = game.cast_ray(x, y, z, dx * out, dy * out, dz * out, skip)
+			if hx then
+				x, y, z, speed = hx + nx * 0.2, hy + ny * 0.2, hz + nz * 0.2, 0
+			else
+				x, y, z = x + dx * out, y + dy * out, z + dz * out
+			end
+		end
 	end
 	local thrown = game.spawn_xyz(kind, x, y, z)
+	if speed > 0 and dx then
+		game.set_velocity_xyz(thrown, dx * speed, dy * speed, dz * speed)
+	end
 	-- What it blasts out goes in the bag of whoever threw it.
 	pcall(game.set, thrown, "dig_charge.by", self)
 	game.set(self, "digger.charges", left - 1)
@@ -1157,13 +1195,13 @@ function Digs.digger_tick(self, dt)
 		return
 	end
 
-	local aim = Digs.aim(self, hands, tool)
+	local aim, dx, dy, dz = Digs.aim(self, hands, tool)
 	local ground, depth, kind
 	if aim and not aim.far then
 		ground, depth, kind = Digs.made_of(site, aim)
 	end
 	if blasts then
-		throw_charge(self, aim)
+		throw_charge(self, hands, aim, dx, dy, dz)
 	end
 	if ground == nil then
 		point_at_nothing(self, if aim and aim.far then "far" else "nothing")
