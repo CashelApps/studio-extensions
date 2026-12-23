@@ -456,10 +456,11 @@ local function hud_block(parts, three_d: boolean): string
 			'  <div class="dq-line" v-if="!story.choosing" :key="story.text" :class="{ \'dq-told\': !story.speaker }">{{ story.text }}</div>'
 		)
 		-- An answer is picked with the pointer, its number's key, or the
-		-- arrow keys or a gamepad, whose focus the first one takes.
+		-- arrow keys or a gamepad, whose first press only lights the first
+		-- answer: a press meant for the line before never picks one.
 		h('  <div class="dq-choices" v-if="story.choosing" c-focus-group c-trap c-wrap="y">')
 		h(
-			'    <button class="dq-choice" v-for="option in story.options" :class="{ \'dq-off\': !option.available }" :disabled="!option.available" :accesskey="option.number" autofocus @click="'
+			'    <button class="dq-choice" v-for="option in story.options" :class="{ \'dq-off\': !option.available }" :disabled="!option.available" :accesskey="option.number" @click="'
 				.. parts.talk
 				.. '(option.number)"><span class="dq-number">{{ option.number }}</span><span>{{ option.text }}</span></button>'
 		)
