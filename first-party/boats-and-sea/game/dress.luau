@@ -167,38 +167,47 @@ function Dress.made(mesh: any): any
 	return AssetService:CreateMeshPartAsync(Content.fromObject(e), { RenderOnly = true })
 end
 
--- The parts of `boat` (an object of the plugin's yard, `id` its kind) that
--- wear something, by the end of their ids.
-function Dress.parts(boat: any, id: string): { [string]: any }
-	local out = {}
-	for _, part in boat:GetChildren() do
-		local kind = game.kind(part)
-		if string.sub(kind, 1, #id + 1) == id .. "-" then
-			out[string.sub(kind, #id + 2)] = part
+-- The part `part` (a number, one of a boat's own, `kind` its id) as the
+-- object a mesh can be put on, nil when it wears one already: found among
+-- what stands right where it does, as a look through every object of a big
+-- game takes longer than a moment of play has room for.
+local function plain(part: any, kind: string): any
+	local x, y, z = game.position_xyz(part)
+	for _, object in workspace:GetPartBoundsInRadius(Vector3.new(x, y, z), 0.01) do
+		if game.kind(object) == kind and object.ClassName ~= "MeshPart" then
+			return object
 		end
 	end
-	return out
+	return nil
 end
 
--- Puts the mesh `from` shows on `part`, hung as `piece` says.
-function Dress.wear(part: any, from: any, piece: Piece)
-	part.Size = Vector3.one
-	part.CFrame = CFrame.new(piece.at[1], piece.at[2], piece.at[3]) * CFrame.Angles(math.rad(piece.lean), 0, 0)
-	part.Color = Color3.new(1, 1, 1)
-	part:ApplyMesh(from)
+-- Puts the mesh `from` shows on the part of `boat` (of kind `id`) that
+-- `piece` is for, hung as it says. A part a person has taken off her is
+-- left off.
+function Dress.wear(boat: any, id: string, from: any, piece: Piece)
+	local part = Aboard.part_of(boat, id, piece.name)
+	local object = part and plain(part, id .. "-" .. piece.name)
+	if not object then
+		return
+	end
+	object.Size = Vector3.one
+	object.CFrame = CFrame.new(piece.at[1], piece.at[2], piece.at[3]) * CFrame.Angles(math.rad(piece.lean), 0, 0)
+	object.Color = Color3.new(1, 1, 1)
+	object:ApplyMesh(from)
 	if piece.sail then
-		part:SetShaderParameter("edge", piece.edge)
-		part:SetShaderParameter("cut", piece.cut)
-		part:SetShaderParameter("middle", { piece.mid[1], piece.mid[2], piece.mid[3], 0 })
+		object:SetShaderParameter("edge", piece.edge)
+		object:SetShaderParameter("cut", piece.cut)
+		object:SetShaderParameter("middle", { piece.mid[1], piece.mid[2], piece.mid[3], 0 })
 	end
 end
 
--- Hides the plain blocks that stood in for the cabin and a twin's hulls:
--- the hull's mesh draws them.
-function Dress.bare(parts: { [string]: any })
-	for _, name in { "top", "port", "starboard" } do
-		if parts[name] then
-			parts[name].Transparency = 1
+-- Hides the plain blocks that stood in for the deck, the cabin and a twin's
+-- hulls: the hull's mesh draws them.
+function Dress.bare(boat: any, id: string)
+	for _, name in { "deck", "top", "port", "starboard" } do
+		local part = Aboard.part_of(boat, id, name)
+		if part then
+			game.set_colour(part, 1, 1, 1, 1)
 		end
 	end
 end

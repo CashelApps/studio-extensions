@@ -31,19 +31,17 @@ local function draw(design, drawn)
 end
 
 local function dress(boat, look)
-	local parts = Dress.parts(boat, game.kind(boat))
+	local id = game.kind(boat)
 	for i, piece in look.pieces do
-		if parts[piece.name] then
-			Dress.wear(parts[piece.name], look.patterns[i], piece)
-		end
+		Dress.wear(boat, id, look.patterns[i], piece)
 	end
-	Dress.bare(parts)
+	Dress.bare(boat, id)
 	Aboard.set(boat, "boats_ship.hung", Dress.done(boat))
 end
 
 function on_start()
 	local drawn = {}
-	for _, object in workspace:GetChildren() do
+	for _, object in game.objects() do
 		if Aboard.has(object, "boats_ship") then
 			dress(object, draw(game.setting(object, "design", Aboard.BOAT), drawn))
 		end

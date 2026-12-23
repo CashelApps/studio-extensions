@@ -22,7 +22,7 @@ local SWING, HOIST, HAUL = 100, 0.45, 32
 -- A boat on the bottom, by its place in damage.luau's states.
 local SUNK = 4
 -- How many pieces of her look a boat hangs in a tick.
-local HANGS = 3
+local HANGS = 2
 
 local function clamp(x, low, high)
 	return math.max(low, math.min(high, x))
@@ -252,15 +252,14 @@ local function fit_out(self, id, design, hung)
 		put(self, "boats_ship.hung", Dress.done(self))
 		return
 	end
-	local parts = Dress.parts(script.Parent, id)
 	if hung == 0 then
-		Dress.bare(parts)
+		Dress.bare(self, id)
 	end
 	local last = math.min(hung + HANGS, #look)
 	for i = hung + 1, last do
-		local piece, pattern = Dress.piece(look[i]), workspace:FindFirstChild(Dress.pattern(design, i))
-		if parts[piece.name] and pattern then
-			Dress.wear(parts[piece.name], pattern, piece)
+		local pattern = workspace:FindFirstChild(Dress.pattern(design, i))
+		if pattern then
+			Dress.wear(self, id, pattern, Dress.piece(look[i]))
 		end
 	end
 	put(self, "boats_ship.hung", if last == #look then Dress.done(self) else last)
