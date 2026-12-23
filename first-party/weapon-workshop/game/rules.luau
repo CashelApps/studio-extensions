@@ -1306,9 +1306,9 @@ function Rules.check(kit, most)
 			say("look", "goes_nowhere", part.id, `{part.id} goes on no weapon: none it fits has a {part.slot}.`,
 				`Give one of its weapons a {part.slot}, or change what it fits.`)
 		end
-		if next(part.changes or {}) == nil and #(part.adds or {}) == 0 then
+		if next(part.changes or {}) == nil and #(part.adds or {}) == 0 and not part.for_looks then
 			say("look", "does_nothing", part.id, `{part.id} changes nothing about how a weapon plays.`,
-				"Give it a change, or make it a finish if it is only for looks.")
+				"Give it a change, or set for_looks when that is all it is for.")
 		end
 		local unlock = part.unlock
 		if unlock ~= nil and type(unlock) ~= "table" then

@@ -22,7 +22,7 @@ for place, name in
 	{
 		"format", "id", "number", "name", "class", "about", "health", "tags", "slot", "slots", "fits", "needs", "blocks",
 		"adds", "weapon", "parts", "starts", "finish", "stats", "changes", "colours", "main", "second", "glow", "material",
-		"unlock", "level", "price", "find", "mounts", "point", "at", "turn", "size", "look", "object", "eye", "picture",
+		"for_looks", "unlock", "level", "price", "find", "mounts", "point", "at", "turn", "size", "look", "object", "eye", "picture",
 		"wide", "paint", "overlay", "weapons", "finishes", "builds", "ratings",
 	}
 do

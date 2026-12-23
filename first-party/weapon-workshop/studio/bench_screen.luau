@@ -304,6 +304,12 @@ local function scene(book, weapon, at, index_of, place_of, look, limits)
 			local words = { `object="{safe(piece.thing.object)}"` }
 			if piece.weapon then
 				table.insert(words, "frame")
+				if piece.thing.second then
+					-- The object inside it that takes the second colour is drawn
+					-- on its own, in that colour.
+					table.insert(words, 'children="none"')
+					table.insert(groups.second, `<c-mesh object="{safe(piece.thing.second)}" frame></c-mesh>`)
+				end
 			end
 			if #piece.when > 0 then
 				table.insert(words, `v-if="{table.concat(piece.when, " && ")}"`)

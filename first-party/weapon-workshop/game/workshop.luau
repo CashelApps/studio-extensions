@@ -318,6 +318,47 @@ local function dress(gun, build)
 	game.set(gun, "workshop_gun.shown", table.concat(now, " "))
 end
 
+-- Where an object is, in either kind of game.
+local function place_of(object)
+	local ok, x, y, z = pcall(game.world_position_xyz, object)
+	if ok and x then
+		return x, y, z or 0
+	end
+	x, y = game.position(object)
+	return x, y, 0
+end
+
+-- The pieces of a weapon that take a colour of their own: the objects inside
+-- it with the part behaviour and a colour chosen. A script can't ask what is
+-- inside an object, so on its first tick a weapon looks for the ones at its
+-- own place and gives them its number to be known by.
+local function pieces_of(gun, fresh)
+	local id, out = game.get(gun, "workshop_gun.id"), {}
+	local x, y, z
+	for _, piece in game.objects("workshop_part") do
+		local whose = game.get(piece, "workshop_part.gun")
+		if game.get(piece, "workshop_part.slot") == 0 and (whose == id or (fresh and whose == 0)) then
+			local paints = game.setting(piece, "paints")
+			if paints == "main" or paints == "second" then
+				if whose ~= id then
+					if not x then
+						x, y, z = place_of(gun)
+					end
+					local px, py, pz = place_of(piece)
+					if math.abs(px - x) + math.abs(py - y) + math.abs(pz - z) < 0.02 then
+						game.set(piece, "workshop_part.gun", id)
+						whose = id
+					end
+				end
+				if whose == id then
+					table.insert(out, { object = piece, paints = paints })
+				end
+			end
+		end
+	end
+	return out
+end
+
 --- One tick of a weapon object. Between changes it reads two texts.
 function Workshop.gun_tick(gun)
 	local code, done = game.get(gun, "workshop_gun.code"), game.get(gun, "workshop_gun.done")
@@ -365,8 +406,12 @@ function Workshop.gun_tick(gun)
 	game.set(gun, "workshop_gun.aim_walk", stats.aim_move_speed)
 
 	local finish = book.finish[build.finish or ""]
+	local pieces = pieces_of(gun, fresh)
 	if finish or (before and before.finish) then
 		Workshop.paint(gun, finish, "main")
+		for _, piece in pieces do
+			Workshop.paint(piece.object, finish, piece.paints)
+		end
 	end
 	dress(gun, build)
 	game.set(gun, "workshop_gun.code", code)
@@ -414,8 +459,9 @@ end
 
 --- One tick of a part's copy.
 function Workshop.part_tick(part)
-	if game.get(part, "workshop_part.gun") == 0 then
-		-- The part as the game placed it: something to look at or pick up.
+	if game.get(part, "workshop_part.slot") == 0 then
+		-- The part as the game placed it, to look at or pick up, or a piece of
+		-- a weapon, which paints it.
 		return
 	end
 	local step = game.get(part, "workshop_part.step")
