@@ -11,7 +11,6 @@ local given = Common.given
 
 local WHO = { auto = true, player = true, partner = true, rival = true }
 local COLOURS = { partner = "#9fc6ffff", rival = "#ff9a86ff" }
-local GLOW = "fight-glow"
 
 -- What makes up its own mind already, so a routine would only get in its way.
 local MINDS = { "enem", "%f[%a]ai%f[%A]", "chase", "patrol", "brain", "bot", "hunt", "guard", "flock", "herd" }
@@ -62,22 +61,6 @@ local function power_for(most)
 	return math.floor(most + 0.5) / 100
 end
 
--- A bright box kept out of sight, which streaks and bursts are drawn with.
-local function glow_edits(outline)
-	return {
-		{
-			edit = "set_material",
-			material = GLOW,
-			definition = { name = "Fight glow", type = "basic", colour = "#ffffffff", emissive = "#ffffffff", emissive_nits = 40 },
-		},
-		{ edit = "create_object", object = GLOW, name = "Fight glow", parent = { scene = outline.scene } },
-		Common.set(GLOW, "template", { bool = true }),
-		Common.set(GLOW, "body", { text = "none" }),
-		Common.set(GLOW, "shape", { text = "box" }),
-		Common.set(GLOW, "material", { material = GLOW }),
-	}
-end
-
 function run(input)
 	local args, handed = input.arguments or {}, input.handed or {}
 	local who = given(args.who) or "auto"
@@ -126,7 +109,7 @@ function run(input)
 		end
 		node = Common.object(outline.player)
 		local name = given(args.name) or if who == "partner" then "Sparring partner" else "Rival"
-		id, edits = Common.double(node, name, if who == "partner" then 3 else 5, COLOURS[who])
+		id, edits = Common.double(node, name, Common.beside(node, if who == "partner" then 3 else 5), COLOURS[who])
 		made = name
 	end
 	local played = not made and (tonumber(node.player) or 0) > 0
@@ -174,11 +157,8 @@ function run(input)
 		settings.moves = { text = moves or "" }
 	end
 	if fresh or feel then
-		local values = Common.FEELS[feel or "balanced"]
-		for key, value in pairs(values) do
-			if key ~= "label" and key ~= "about" and key ~= "shake" then
-				settings[key] = if type(value) == "string" then { text = value } else { number = value }
-			end
+		for key, value in pairs(Common.feel_settings(feel or "balanced")) do
+			settings[key] = value
 		end
 	end
 	local power = tonumber(args.power)
@@ -228,37 +208,13 @@ function run(input)
 			says[#says + 1] = "It already thinks for itself, so nothing makes it swing yet: have its brain order light, heavy, dodge or guard."
 		end
 	end
-	if fresh then
-		at = Common.FIGHT_ID
-		add(Common.attach(id, at, Common.FIGHTER))
-	end
-	add(Common.configure(id, at, settings))
+	Common.give(edits, node, id, Common.FIGHT_ID, Common.FIGHTER, settings)
 
 	-- HOW IT LOOKS.
-	if not outline.deep and not (node.state and node.state.facing) then
-		add({ edit = "attach_state", object = id, component = "facing" })
-	end
+	Common.give_facing(edits, outline, node, id)
 	local looks = Common.behaviour(node, Common.LOOKS)
-	if args.looks ~= false or looks then
-		local shown = {}
-		if looks == nil then
-			looks = Common.LOOKS_ID
-			add(Common.attach(id, looks, Common.LOOKS))
-			if outline.deep then
-				if not Common.exists(GLOW) then
-					for _, edit in ipairs(glow_edits(outline)) do
-						add(edit)
-					end
-				end
-				shown.glow = { object = GLOW }
-			end
-			shown.shake = { number = Common.FEELS[feel or "balanced"].shake }
-		elseif feel then
-			shown.shake = { number = Common.FEELS[feel].shake }
-		end
-		if next(shown) then
-			add(Common.configure(id, looks, shown))
-		end
+	if args.looks ~= false and (looks == nil or feel) then
+		Common.give_looks(edits, outline, node, id, Common.FEELS[feel or "balanced"].shake)
 	end
 
 	studio.apply_game_edits({ edits = edits, reason = if made then "Make " .. made else "Make " .. id .. " a melee fighter" })
@@ -267,6 +223,8 @@ function run(input)
 	local called = Core.STYLES[style or (had and had.style) or Core.STYLE_ORDER[1]].label
 	local title = if made then "Made " .. made else name .. (if fresh then " can fight now" else " is set up again")
 	local first = title .. ", with " .. (if moves then "its own moves" else "the " .. string.lower(called) .. " style") .. "."
+	-- The popup shows the buttons as a table of their own.
+	local more = table.concat(says, " ")
 	table.insert(says, 1, first)
 	local rows = {}
 	if pressed then
@@ -278,10 +236,6 @@ function run(input)
 		end
 		says[#says + 1] = table.concat(words, ". ") .. "."
 	end
-	local line = table.concat(says, " ")
-	Common.show("make", {
-		made = Common.said("success", title, line),
-		made_buttons = rows,
-	})
-	return { object = id, made = made ~= nil, buttons = rows, says = line }
+	Common.show(Common.PANEL, Common.said({ made_buttons = rows, fighter = id }, "made", "success", first, more))
+	return { object = id, made = made ~= nil, buttons = rows, says = table.concat(says, " ") }
 end

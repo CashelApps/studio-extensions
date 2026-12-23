@@ -1,0 +1,37 @@
+{
+  "type": "object",
+  "properties": {
+    "bars_look": {
+      "type": "string",
+      "enum": [
+        "plain",
+        "pixel",
+        "storybook",
+        "sci_fi",
+        "cartoon"
+      ],
+      "description": "The look to start from. plain when left out."
+    },
+    "bars_place": {
+      "type": "string",
+      "enum": [
+        "corner",
+        "versus"
+      ],
+      "description": "corner: your bars low on the left, the rival's in the middle at the top. versus: both along the top, as in a fighting game."
+    },
+    "bars_stamina": {
+      "type": "boolean",
+      "description": "Show stamina. true when left out."
+    },
+    "bars_rival": {
+      "type": "boolean",
+      "description": "Show the health of whoever you fight. true when left out."
+    },
+    "bars_combo": {
+      "type": "boolean",
+      "description": "Count hits in a row. true when left out."
+    }
+  },
+  "additionalProperties": false
+}

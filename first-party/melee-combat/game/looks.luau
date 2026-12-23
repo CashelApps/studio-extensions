@@ -12,6 +12,7 @@ local sin, sqrt = math.sin, math.sqrt
 local PI = math.pi
 local SIDE, TOP, DEEP = Layer.SIDE, Layer.TOP, Layer.DEEP
 local EFFECT = Layer.EFFECT
+local FIGHTER = "cashel.melee_combat.fighter"
 
 -- SKELETONS ------------------------------------------------------------
 
@@ -236,10 +237,31 @@ local function pose_for(f, move, shows, since, turned)
 	return nil
 end
 
+-- What the bars on a player's screen show, each from 0 to 1 and below 0
+-- when there is nothing to show: its own health and stamina, and the health
+-- of whoever it fights. Written only when a bar would move.
+local function bar(o, field, value)
+	value = floor(value * 100 + 0.5) / 100
+	if game.get(o, field) ~= value then
+		game.set(o, field, value)
+	end
+end
+
+local function tell_bars(o)
+	local most, left = game.setting(o, "stamina", FIGHTER), game.get(o, "melee.stamina")
+	local target = game.get(o, "melee.target")
+	bar(o, "melee_fx.health", Layer.health_share(o))
+	bar(o, "melee_fx.stamina", if most <= 0 then -1 elseif left < 0 then 1 else min(1, left / most))
+	bar(o, "melee_fx.rival", if target ~= 0 then Layer.health_share(target) else -1)
+end
+
 function on_tick(self, dt)
 	local ok, doing = pcall(game.get, self, "melee.doing")
 	if not ok or doing == nil then
 		return
+	end
+	if game.player(self) ~= nil then
+		tell_bars(self)
 	end
 	local was = game.get(self, "melee_fx.was")
 	local now = game.tick()

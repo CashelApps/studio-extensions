@@ -13,6 +13,9 @@ Common.LOOKS = "cashel.melee_combat.looks"
 -- What the tools call the two behaviours on an object.
 Common.FIGHT_ID, Common.LOOKS_ID = "fight", "fight-looks"
 Common.TITLE = "Melee combat"
+-- The popup, whose values every page but the combo editor keeps; the bar
+-- above the combo editor; and the editor's own drawing.
+Common.PANEL, Common.BAR, Common.EDITOR = "fight", "moves_bar", "combos"
 
 -- WORDS ----------------------------------------------------------------
 
@@ -29,8 +32,11 @@ function Common.list_of(words, last)
 	return table.concat(words, ", ", 1, #words - 1) .. " " .. (last or "and") .. " " .. words[#words]
 end
 
-function Common.said(status, title, more)
-	return { status = status, title = title, more = more or "" }
+-- A banner's three values, which the popup shows under `name`, added to
+-- `values`.
+function Common.said(values, name, status, title, more)
+	values[name .. "_status"], values[name .. "_title"], values[name .. "_more"] = status, title, more or ""
+	return values
 end
 
 -- READY-MADE FEELS AND ROUTINES ----------------------------------------
@@ -183,9 +189,10 @@ local function lines(ask)
 	return found
 end
 
--- One object's index line, or nil when the game has no such object.
-local function line_of(id, fields)
-	for _, line in ipairs(lines({ name = id .. "*", fields = fields })) do
+-- One object's index line, or nil when the game has no such object. A line
+-- says where the object is written only when a field is asked for too.
+local function line_of(id)
+	for _, line in ipairs(lines({ name = id .. "*", fields = { "player" } })) do
 		if string.match(line, "^(%S+)") == id then
 			return line
 		end
@@ -194,14 +201,14 @@ local function line_of(id, fields)
 end
 
 function Common.exists(id)
-	return line_of(id, {}) ~= nil
+	return line_of(id) ~= nil
 end
 
 -- What an object's scene file says of it, as a table: its settings under
 -- their own names, and `behaviours`, each `{ type, settings }`. Errors in
 -- words when the game has no such object.
 function Common.object(id)
-	local line = line_of(id, {})
+	local line = line_of(id)
 	if line == nil then
 		error("The game has no object called " .. id .. ".", 0)
 	end
@@ -266,14 +273,20 @@ function Common.fighters()
 	return Common.carrying(Common.FIGHTER)
 end
 
+-- Whether the plugin's parts are in the game yet.
+function Common.taken()
+	for _, file in ipairs(studio.list_game_files({}).files or {}) do
+		if file.path == "behaviours/" .. Common.FIGHTER .. ".json" then
+			return true
+		end
+	end
+	return false
+end
+
 -- What the tools need to know of the whole game.
 function Common.outline()
 	local read = studio.read_game({})
 	local head = Common.head()
-	local taken = false
-	for _, file in ipairs(studio.list_game_files({}).files or {}) do
-		taken = taken or file.path == "behaviours/" .. Common.FIGHTER .. ".json"
-	end
 	local player, seat, scene
 	for _, line in ipairs(lines({ settings = { "player > 0" }, fields = { "player" } })) do
 		local n = tonumber(string.match(line, "player (%d+)"))
@@ -288,7 +301,7 @@ function Common.outline()
 		head = head,
 		deep = head.space == "3d",
 		player = player,
-		taken = taken,
+		taken = Common.taken(),
 	}
 end
 
@@ -363,6 +376,44 @@ function Common.fighter(id)
 	return f
 end
 
+-- The move set a press means: words of its own, a style's, or a fighter's.
+-- `args.from` picks one when several are filled in, as a popup's are.
+function Common.meant(args, handed)
+	local from = Common.given(args.from)
+	local moves, style = Common.given(args.moves), Common.given(args.style)
+	local id = Common.given(args.fighter) or Common.given(args.object) or Common.given((handed or {}).object)
+	if from == "fighter" or from == nil and moves == nil and style == nil then
+		id = id or Common.pick({ arguments = {}, handed = {} })
+		if id == nil then
+			error("The game has no fighter yet. Make one first, or name a style.", 0)
+		end
+		return Common.fighter(id)
+	end
+	if from ~= "style" and moves then
+		local f = Common.set_up({ style = style, moves = moves })
+		f.name = "These moves"
+		return f
+	end
+	style = style or Core.STYLE_ORDER[1]
+	if Core.STYLES[style] == nil then
+		error("There is no style called " .. style .. ". Pick " .. Common.list_of(Core.STYLE_ORDER, "or") .. ".", 0)
+	end
+	local f = Common.set_up({ style = style })
+	f.name = Core.STYLES[style].label
+	return f
+end
+
+-- The rules of a ready-made feel laid over a fighter's own.
+function Common.felt(settings, feel)
+	local over = table.clone(settings or {})
+	for key, value in pairs(Common.FEELS[feel] or {}) do
+		if Core.RULES[key] ~= nil then
+			over[key] = value
+		end
+	end
+	return over
+end
+
 -- EDITS ----------------------------------------------------------------
 
 function Common.set(object, key, value)
@@ -392,20 +443,23 @@ end
 
 -- A place beside `node` to put somebody, `far` metres or tiles away: in
 -- front of it in 3D, where its camera looks, and to its right otherwise.
-function Common.beside(node, far)
+-- `aside` moves it across, to the right in 3D and up in a flat game.
+function Common.beside(node, far, aside)
 	local at = if type(node.position) == "table" then node.position else {}
 	local x, y, z = tonumber(at[1]) or 0, tonumber(at[2]) or 0, tonumber(at[3])
+	aside = aside or 0
 	if z == nil then
-		return { vector = { x + far, y } }
+		return { vector = { x + far, y + aside } }
 	end
-	return { vector3 = { x, y, z - far } }
+	return { vector3 = { x + aside, y, z - far } }
 end
 
--- The edits that put a copy of `node` beside it for nobody to play, with
--- only what it needs to be fought: how it looks, walks and stands. Answers
--- the copy's id and the edits.
-function Common.double(node, name, far, colour)
-	local n = 2
+-- The edits that put a copy of `node` at a place for nobody to play, with
+-- only what it needs to be fought: how it looks, walks and stands. `after`
+-- is a copy's id made in the same change. Answers the copy's id and the
+-- edits.
+function Common.double(node, name, place, colour, after)
+	local n = if after then tonumber(string.match(after, "%-(%d+)$")) + 1 else 2
 	while Common.exists(node.id .. "-" .. n) do
 		n += 1
 	end
@@ -414,10 +468,14 @@ function Common.double(node, name, far, colour)
 		{ edit = "duplicate_objects", objects = { node.id } },
 		{ edit = "rename_object", object = id, name = name },
 		Common.set(id, "player", { int = 0 }),
-		Common.set(id, "position", Common.beside(node, far)),
+		Common.set(id, "position", place),
 	}
 	if colour then
 		edits[#edits + 1] = Common.set(id, "colour", { colour = colour })
+	end
+	-- On the player's own side, nobody could hit it.
+	if type(node.state) == "table" and node.state.team then
+		edits[#edits + 1] = { edit = "detach_state", object = id, component = "team" }
 	end
 	local kept = { [Common.mover(node) or ""] = true }
 	for _, kind in ipairs({ Common.FIGHTER, Common.LOOKS, "health" }) do
@@ -436,6 +494,73 @@ function Common.double(node, name, far, colour)
 		end
 	end
 	return id, edits
+end
+
+-- A ready-made feel as the fighter's settings.
+function Common.feel_settings(feel)
+	local settings = {}
+	for key, value in pairs(Common.FEELS[feel]) do
+		if key ~= "label" and key ~= "about" and key ~= "shake" then
+			settings[key] = if type(value) == "string" then { text = value } else { number = value }
+		end
+	end
+	return settings
+end
+
+-- Adds a behaviour of a kind to `id`, a copy of `node` or `node` itself,
+-- unless it has one, and sets it. Answers whether it is new.
+local function give(edits, node, id, behaviour, kind, settings)
+	local at = Common.behaviour(node, kind)
+	if at == nil then
+		edits[#edits + 1] = Common.attach(id, behaviour, kind)
+	end
+	if next(settings) then
+		edits[#edits + 1] = Common.configure(id, at or behaviour, settings)
+	end
+	return at == nil
+end
+Common.give = give
+
+Common.GLOW = "fight-glow"
+
+-- Adds the looks: the drawn swings and bursts, and in 3D the bright box
+-- kept out of sight that they are drawn with.
+function Common.give_looks(edits, outline, node, id, shake)
+	local settings = {}
+	local fresh = Common.behaviour(node, Common.LOOKS) == nil
+	if shake then
+		settings.shake = { number = shake }
+	end
+	if fresh and outline.deep then
+		local glow = Common.GLOW
+		if not outline.glow and not Common.exists(glow) then
+			for _, edit in ipairs({
+				{
+					edit = "set_material",
+					material = glow,
+					definition = { name = "Fight glow", type = "basic", colour = "#ffffffff", emissive = "#ffffffff", emissive_nits = 40 },
+				},
+				{ edit = "create_object", object = glow, name = "Fight glow", parent = { scene = outline.scene } },
+				Common.set(glow, "template", { bool = true }),
+				Common.set(glow, "body", { text = "none" }),
+				Common.set(glow, "shape", { text = "box" }),
+				Common.set(glow, "material", { material = glow }),
+				Common.set(glow, "position", Common.beside(node, 0)),
+			}) do
+				edits[#edits + 1] = edit
+			end
+		end
+		outline.glow = true
+		settings.glow = { object = glow }
+	end
+	give(edits, node, id, Common.LOOKS_ID, Common.LOOKS, settings)
+end
+
+-- A flat game's fighter keeps which way it faces.
+function Common.give_facing(edits, outline, node, id)
+	if not outline.deep and not (type(node.state) == "table" and node.state.facing) then
+		edits[#edits + 1] = { edit = "attach_state", object = id, component = "facing" }
+	end
 end
 
 -- POPUP ----------------------------------------------------------------

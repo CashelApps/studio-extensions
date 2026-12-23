@@ -1,0 +1,13 @@
+{
+  "type": "object",
+  "properties": {
+    "style": {
+      "type": "string",
+      "enum": ["", "fists", "kickboxer", "sword", "greatsword", "daggers", "spear", "sword_and_shield", "hammer", "claws", "staff"],
+      "description": "The style to show on the popup's first page."
+    },
+    "fighter": { "type": "string", "maxLength": 128, "description": "The fighter to show, by its object id." },
+    "page": { "type": "string", "enum": ["", "make", "fighters", "frames"], "description": "The page of the popup to open." }
+  },
+  "additionalProperties": false
+}

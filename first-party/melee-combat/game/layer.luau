@@ -265,6 +265,17 @@ function Layer.peek(o)
 	return f and f.me
 end
 
+-- How much of its health something has left, from 0 to 1, or -1 when it
+-- has none to lose or is gone.
+function Layer.health_share(o)
+	local points = get(o, PART.points)
+	if points == nil then
+		return -1
+	end
+	local ok, most = pcall(game.setting, o, "most", "health")
+	return if ok and type(most) == "number" and most > 0 then max(0, min(1, points / most)) else -1
+end
+
 -- WHERE THINGS ARE -----------------------------------------------------
 
 -- What kind of world it fights in and how tall it stands, worked out the
@@ -464,8 +475,8 @@ local function sees(f, t)
 		seen.stunned = world == DEEP and game.reacting(t) == "stagger"
 	end
 	seen.behind = look ~= nil and abs(wrap(a - look)) < PI * 0.36
-	local points, most = get(t, PART.points), game.setting(t, "most", "health")
-	seen.low = points ~= nil and type(most) == "number" and points <= most * 0.25
+	local share = Layer.health_share(t)
+	seen.low = share >= 0 and share <= 0.25
 	return seen
 end
 

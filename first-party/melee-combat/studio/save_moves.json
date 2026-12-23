@@ -1,0 +1,43 @@
+{
+  "type": "object",
+  "properties": {
+    "fighter": {
+      "type": "string",
+      "maxLength": 128,
+      "description": "A fighter in the game, by its object id. Left out with no style or moves, it is the first player's."
+    },
+    "object": {
+      "type": "string",
+      "maxLength": 128,
+      "description": "The same as fighter."
+    },
+    "moves": {
+      "type": "string",
+      "maxLength": 8000,
+      "description": "A move set in words, such as \"start: light jab, heavy hook; jab: jab > light cross; cross: cross damage 10; hook: hook\". list_blows has every word."
+    },
+    "style": {
+      "type": "string",
+      "enum": [
+        "",
+        "fists",
+        "kickboxer",
+        "sword",
+        "greatsword",
+        "daggers",
+        "spear",
+        "sword_and_shield",
+        "hammer",
+        "claws",
+        "staff"
+      ],
+      "description": "A ready-made style's moves."
+    },
+    "graph": {
+      "type": "string",
+      "maxLength": 64,
+      "description": "Which of the combo editor's drawings to give it. The first when left out."
+    }
+  },
+  "additionalProperties": false
+}

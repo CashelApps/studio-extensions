@@ -67,8 +67,9 @@ function Frames.rows(set, rules)
 end
 
 -- The string of moves worth the most that nobody caught by its first blow
--- can get out of, on the ground with nothing else going on.
-function Frames.best(set, rules)
+-- can get out of, on the ground with nothing else going on. `pressed`
+-- leaves out what takes more than pressing buttons, for a routine to throw.
+function Frames.best(set, rules, pressed)
 	local best, spent = { damage = 0, moves = {}, presses = {} }, 0
 	local function t(seconds)
 		return Core.ticks(rules, seconds)
@@ -90,7 +91,7 @@ function Frames.best(set, rules)
 			for _, link in ipairs(move.links) do
 				local simple = true
 				for _, when in ipairs(link.when) do
-					simple = simple and (when == "hit" or when == "stunned" or when == "forward")
+					simple = simple and (when == "hit" or when == "stunned" or when == "forward" and not pressed)
 				end
 				local next_move = set.moves[link.to]
 				if simple and t(move.hit / rules.pace) + t(next_move.wind / rules.pace) < t(stun * Core.less(landed)) then
@@ -106,6 +107,49 @@ function Frames.best(set, rules)
 		end
 	end
 	return best
+end
+
+-- A routine that shows a move set off: walk up, its best string, what heavy
+-- and special start with, a dodge and a guard, over and over.
+function Frames.show_off(set, rules)
+	local function near(name)
+		local move = set.moves[name]
+		return "come " .. Core.plain(floor(max(0.8, (if move then move.reach else 1.4) * 0.75) * 10 + 0.5) / 10)
+	end
+	local words = {}
+	local best = Frames.best(set, rules, true)
+	if best.moves[1] then
+		words[1] = near(best.moves[1])
+		for _, press in ipairs(best.presses) do
+			words[#words + 1] = string.match(press, "(%a+)$")
+		end
+		words[#words + 1] = "wait 0.9"
+	end
+	for _, button in ipairs({ "light", "heavy", "special" }) do
+		for _, link in ipairs(set.start) do
+			if link.button == button and #link.when == 0 then
+				-- Three of a button in a row, as far as its follow-ups go.
+				local name, n = link.to, 0
+				words[#words + 1] = near(name)
+				while name and n < 3 do
+					words[#words + 1] = button
+					n += 1
+					local after
+					for _, more in ipairs(set.moves[name].links) do
+						if more.button == button and #more.when == 0 then
+							after = more.to
+							break
+						end
+					end
+					name = after
+				end
+				words[#words + 1] = "wait 0.8"
+				break
+			end
+		end
+	end
+	words[#words + 1] = "dodge back, wait 0.4, guard 0.6, rise 2"
+	return table.concat(words, ", ")
 end
 
 -- What is worth fixing in a move set that reads cleanly: moves nothing

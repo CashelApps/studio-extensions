@@ -7,8 +7,8 @@
   "description": "Hand-to-hand fights for any 2D or 3D game: combos, blocks, parries, dodges, hit reactions, lock-on and stamina, with ten fighting styles and a combo editor to draw your own.",
   "needs": {
     "script_api": 204,
-    "sockets": 7,
-    "studio_tools": 3
+    "sockets": 12,
+    "studio_tools": 5
   },
   "reaches": {
     "reads_game": "Finds the fighters, their health and how the game is seen, and reads their moves.",
@@ -316,6 +316,149 @@
       "about": "Shows a fight on any model or sprite: streaks, bursts, a guard, a lock-on mark, poses for any skeleton, clips, sounds and camera shake.",
       "declaration": "game/looks.json",
       "code": "game/looks.luau"
+    }
+  ],
+  "studio_parts": [
+    {
+      "kind": "panel",
+      "id": "fight",
+      "socket": "popup",
+      "label": "Melee combat",
+      "ui": "studio/popup.json"
+    },
+    {
+      "kind": "tool",
+      "id": "make_fighter",
+      "code": "studio/make_fighter.luau",
+      "input": "studio/make_fighter.json",
+      "description": "Turns an object into a melee fighter in one press, or makes a sparring partner or a rival beside the player: a fighting style, how the fight feels, buttons, health when it has none, and drawn blows. Press again to change its style or feel.",
+      "faces": [
+        {
+          "socket": "tab.objects.item",
+          "label": "Make it a fighter"
+        },
+        {
+          "socket": "assistant.commands",
+          "label": "Make the player a melee fighter"
+        }
+      ]
+    },
+    {
+      "kind": "tool",
+      "id": "list_fighters",
+      "code": "studio/list_fighters.luau",
+      "input": "studio/list_fighters.json",
+      "description": "Lists the game's melee fighters: who plays each, its style, feel, health and how hard it hits."
+    },
+    {
+      "kind": "tool",
+      "id": "frame_data",
+      "code": "studio/frame_data.luau",
+      "input": "studio/frame_data.json",
+      "description": "How long each move of a fighter, a style or a move set takes, who can act first after it lands or is blocked, which follow-ups can't be blocked, the best string, and what is worth fixing."
+    },
+    {
+      "kind": "tool",
+      "id": "list_styles",
+      "code": "studio/list_styles.luau",
+      "input": "studio/list_styles.json",
+      "description": "The ten ready-made fighting styles side by side: speed, reach and power against each other, and the best string of each."
+    },
+    {
+      "kind": "tool",
+      "id": "pick",
+      "code": "studio/pick.luau",
+      "input": "studio/pick.json",
+      "description": "Puts a style or a fighter on show in the plugin's popup. It changes nothing in the game."
+    },
+    {
+      "kind": "tool",
+      "id": "list_blows",
+      "code": "studio/list_blows.luau",
+      "input": "studio/list_blows.json",
+      "description": "Every word a move set can use: the kinds of blow with what each starts from, the numbers and marks a move can change, and when a follow-up may come."
+    },
+    {
+      "kind": "tool",
+      "id": "load_moves",
+      "code": "studio/load_moves.luau",
+      "input": "studio/load_moves.json",
+      "description": "Opens a fighter's moves, a style or a move set in the combo editor.",
+      "faces": [
+        {
+          "socket": "tab.objects.item",
+          "label": "Edit its combos"
+        }
+      ]
+    },
+    {
+      "kind": "tool",
+      "id": "check_moves",
+      "code": "studio/check_moves.luau",
+      "input": "studio/check_moves.json",
+      "description": "Reads a move set, from words or from the combo editor, and says what is wrong or worth fixing. The editor shows each note on its move."
+    },
+    {
+      "kind": "tool",
+      "id": "save_moves",
+      "code": "studio/save_moves.luau",
+      "input": "studio/save_moves.json",
+      "description": "Gives a fighter a move set: from words, from a style, or from what the combo editor holds."
+    },
+    {
+      "kind": "tool",
+      "id": "practice",
+      "code": "studio/practice.luau",
+      "input": "studio/practice.json",
+      "description": "Plays a move set on the game's own player against a partner, on a copy of the game."
+    },
+    {
+      "kind": "tool",
+      "id": "try_bout",
+      "code": "studio/try_bout.luau",
+      "input": "studio/try_bout.json",
+      "description": "Lets two styles or fighters fight a bout by the plugin's own rules, with no game, and shows how it went."
+    },
+    {
+      "kind": "tool",
+      "id": "add_bars",
+      "code": "studio/add_bars.luau",
+      "input": "studio/add_bars.json",
+      "description": "Adds health and stamina bars, a combo counter and the rival's health to the game's HUD, in a look that fits the game.",
+      "faces": [
+        {
+          "socket": "tab.screens",
+          "label": "Fight bars"
+        }
+      ]
+    },
+    {
+      "kind": "panel",
+      "id": "combos",
+      "socket": "popup",
+      "label": "Combo editor",
+      "graph": "studio/combos.json"
+    },
+    {
+      "kind": "panel",
+      "id": "practice_stage",
+      "socket": "popup",
+      "label": "Practice",
+      "stage": "studio/practice_stage.json"
+    },
+    {
+      "kind": "panel",
+      "id": "fight_stage",
+      "socket": "popup",
+      "label": "Watch it fight",
+      "stage": "studio/fight_stage.json"
+    },
+    {
+      "kind": "panel",
+      "id": "moves_bar",
+      "socket": "popup",
+      "label": "Moves",
+      "ui": "studio/moves_bar.json"
     }
   ]
 }
