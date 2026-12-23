@@ -28,7 +28,9 @@ script beside it, and turn off an older one on the same object.
   more, with one button to change. Where weapons are found, crafted or
   bought instead, the game's script calls
   `require(game.ReplicatedStorage["contract-melee-1"]).take_up(hero, "spear", 1.4)`,
-  the number being how hard it hits.
+  the number being how hard it hits. Run `make_fighter` before you write
+  that script: until the game has a fighter it is refused, with
+  "'melee.stamina' is not a field this game declares".
 - Feels: `balanced`, `arcade` (fast, forgiving), `weighty` (slow, stamina
   matters), `duel` (guards and parries) and `brawl` (one against many).
 - `{"who":"partner","drill":"stands"}` adds somebody to practise on. Drills

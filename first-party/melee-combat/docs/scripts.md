@@ -39,6 +39,11 @@ if how == "dodged" then
 end
 ```
 
+Make the game's first fighter before a script asks for this. That is when
+the game starts to keep a fight's numbers, and a script that names them
+sooner is turned down with "'melee.stamina' is not a field this game
+declares".
+
 - `order(fighter, what, seconds)` does what the events above do.
 - `strike(target, by, points, shape)` hits anything with health and answers
   `hit`, `blocked`, `parried`, `dodged`, `broken` or `missed`.
