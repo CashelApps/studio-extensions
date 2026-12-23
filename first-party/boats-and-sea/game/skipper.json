@@ -24,7 +24,8 @@
         "tack": {"label": "Wind over: -1 port side, 1 starboard, 0 not yet", "kind": {"kind": "int", "min": -1, "max": 1}, "default": {"int": 0}},
         "swerve": {"label": "Degrees it steers off to miss something", "kind": {"kind": "number", "min": -180, "max": 180, "step": 0.1}, "default": {"number": 0}},
         "stuck": {"label": "Seconds it has lain stopped", "kind": {"kind": "number", "min": -10, "max": 60, "step": 0.01}, "default": {"number": 0}},
-        "home": {"label": "Where it began, x and z", "kind": {"kind": "vector", "min": -1000000, "max": 1000000, "step": 0.01}, "default": {"vector": [0, 0]}}
+        "home": {"label": "Where it began, x and z", "kind": {"kind": "vector", "min": -1000000, "max": 1000000, "step": 0.01}, "default": {"vector": [0, 0]}},
+        "held": {"label": "Waiting for a race to start", "kind": {"kind": "bool"}, "default": {"bool": false}}
       }
     }
   }

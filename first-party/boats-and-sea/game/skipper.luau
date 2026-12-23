@@ -175,7 +175,7 @@ function on_tick(self, dt)
 	local sails = Aboard.has(self, "boats_ship") and k.rig ~= "none"
 	local x, z, pace = wants(self, mode, k, px, py, pz)
 	local down = Aboard.has(self, "boats_hull") and game.get(self, "boats_hull.state") >= 4
-	if not x or down then
+	if not x or down or game.get(self, "boats_skipper.held") then
 		game.set(self, "boats_skipper.under_way", false)
 		game.drive(self, 0, 0, 0)
 		if sails then

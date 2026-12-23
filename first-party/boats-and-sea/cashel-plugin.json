@@ -20,6 +20,7 @@
     { "kind": "module", "id": "damage", "about": "Holes and holds.", "code": "game/damage.luau" },
     { "kind": "module", "id": "shapes", "about": "What boats look like.", "code": "game/shapes.luau" },
     { "kind": "module", "id": "plan", "about": "Where a boat's parts and weights go.", "code": "game/plan.luau" },
+    { "kind": "module", "id": "course", "about": "Races: laying a course and who is ahead.", "code": "game/course.luau" },
     { "kind": "module", "id": "aboard", "about": "What a boat's behaviours share.", "code": "game/aboard.luau" },
     { "kind": "module", "id": "dress", "about": "Draws a boat in the game.", "code": "game/dress.luau" },
     { "kind": "shader", "id": "sail", "about": "Sailcloth in the wind.", "file": "game/shaders/sail.glsl" },
@@ -28,6 +29,7 @@
     { "kind": "behaviour", "id": "crew", "about": "Who is aboard, mending and bailing.", "declaration": "game/crew.json", "code": "game/crew.luau" },
     { "kind": "behaviour", "id": "weather", "about": "Plays a weather plan.", "declaration": "game/weather.json", "code": "game/weather.luau" },
     { "kind": "behaviour", "id": "skipper", "about": "The game sails a boat itself.", "declaration": "game/skipper.json", "code": "game/skipper.luau" },
+    { "kind": "behaviour", "id": "race", "about": "Starts and follows a race.", "declaration": "game/race.json", "code": "game/race.luau" },
     { "kind": "world_maker", "id": "fleet", "about": "Draws the game's boats as it starts.", "file": "game/fleet.luau" }
   ],
   "studio_parts": [

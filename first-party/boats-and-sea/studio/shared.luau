@@ -3,6 +3,8 @@
 -- for the object blocks of the game's scene files. Each tool requires it
 -- with require("./shared").
 
+local Hulls = require("game/hulls")
+
 local kit = {}
 
 kit.BOAT = "cashel.boats_and_sea.boat"
@@ -149,6 +151,67 @@ local function block(text, from)
 		end
 	end
 	return nil
+end
+
+-- The whole of a game file, page by page.
+function kit.file(path)
+	local parts = {}
+	local offset = nil
+	for _ = 1, 64 do
+		local answer = studio.read_game_file({ path = path, offset = offset })
+		table.insert(parts, answer.content or "")
+		if not answer.cut then
+			return table.concat(parts)
+		end
+		offset = answer.next_offset
+		if not offset then
+			break
+		end
+	end
+	error(`{path} is too long to read whole, so nothing changed.`, 0)
+end
+
+local main = nil
+-- The game's own file, read: its controls (`inputs`) and shared state.
+function kit.main()
+	main = main or kit.decode(kit.file("game.json"))
+	return main
+end
+
+-- Every object that has all of `settings` ('water', 'vehicle = "boat"'), as
+-- the Studio gives them: id, name, parent, position and turn in the world
+-- and the `fields` asked for.
+function kit.query(settings, fields, name)
+	local out = {}
+	local cursor = nil
+	for _ = 1, 40 do
+		local page = studio.query_objects({ settings = settings, fields = fields, name = name, limit = 100, cursor = cursor })
+		for _, object in page.objects do
+			table.insert(out, object)
+		end
+		cursor = page.next
+		if not cursor then
+			break
+		end
+	end
+	return out
+end
+
+-- The game's water: what kind it is, its level and how far it reaches from
+-- its middle.
+function kit.waters()
+	local out = {}
+	for _, object in kit.query({ "water" }, { "water", "shape", "water_wave_size" }) do
+		local water = object.fields.water
+		if water and water.text ~= "none" and water.text ~= "" then
+			table.insert(out, {
+				id = object.id, name = object.name, kind = water.text or "water", x = object.position[1], level = object.position[2], z = object.position[3],
+				half_x = math.abs(object.scale[1]) / 2, half_z = math.abs(object.scale[3]) / 2, turn = object.rotation[2],
+				scene = object.parent.kind == "scene" and object.parent.id or nil,
+			})
+		end
+	end
+	return out
 end
 
 -- Every object `ask` matches, one line each, following the answer's
@@ -323,16 +386,40 @@ function kit.value(v)
 	return { number = v }
 end
 
--- Keeps `values` in the Dockyard's panel, beside what the person set.
-function kit.show(values)
+-- What the Dockyard's panel holds now, every control the person set.
+function kit.panel()
 	local ok, state = pcall(studio.read_panel, { part = kit.PANEL })
-	if not ok or type(state) ~= "table" then
-		state = {}
-	end
+	return if ok and type(state) == "table" then state else {}
+end
+
+-- Sets `values` in the Dockyard's panel and leaves the rest as it was; a
+-- control the panel isn't told of would go back to where it starts. A
+-- try-out may not write a panel, so a refusal there is let go.
+function kit.show(values)
+	local state = kit.panel()
 	for k, v in values do
 		state[k] = v
 	end
 	pcall(studio.write_panel, { part = kit.PANEL, state = state })
+end
+
+-- What a hull of each kind is made of, as the hardest knock it takes
+-- without a hole, in metres a second.
+local TOUGH = { raft = 0, rowboat = 3, dinghy = 3, skiff = 5, speedboat = 4.5, sloop = 5, cutter = 3.5, catamaran = 4.5, outrigger = 3, longship = 3.5, brig = 4, trawler = 7, tug = 9, lifeboat = 9, patrol = 8, barge = 8 }
+function kit.tough(d)
+	return TOUGH[d.kind] or 4
+end
+
+-- The design a press is about: its words, or else the panel's sliders.
+function kit.design(args, Dock)
+	if type(args.design) == "string" and string.match(args.design, "%S") then
+		local d, wrong = Hulls.read(args.design)
+		if not d then
+			error(wrong, 0)
+		end
+		return d
+	end
+	return Dock.design(args)
 end
 
 return kit
