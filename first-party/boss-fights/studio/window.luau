@@ -5,6 +5,7 @@ local Rules = require("../game/rules")
 local Bar = require("./bar")
 local Book = require("./book")
 local Game = require("./game")
+local Json = require("./json")
 
 local Window = {}
 
@@ -190,11 +191,56 @@ function Window.values(book, sel)
 	return out
 end
 
+-- What the window was last filled from, in a few letters: the picks and
+-- what the book said of them. It tells a change made in the window from one
+-- made to the book behind it, by an undo or by hand.
+function Window.print(book, at)
+	local fighter = book.fighters[at.fighter]
+	local text = Json.write({
+		at.fight, at.fighter, at.attack, at.phase, book.fights[at.fight] or 0, fighter or 0,
+	})
+	local sum = 5381
+	for i = 1, #text do
+		sum = (sum * 33 + string.byte(text, i)) % 4294967296
+	end
+	return string.format("%08x", sum)
+end
+
+-- Whether the window's fields still stand for what the book says of the
+-- parts picked, apart from what the person changed in them.
+function Window.fits(book, state)
+	local at = Window.picked(book, state)
+	if at.fight ~= (state.fight or "") or at.fighter ~= (state.fighter or "") or at.attack ~= (state.attack or "") or at.phase ~= (state.phase or "") then
+		return false, at
+	end
+	return studio.read_store({ key = "filled" }) == Window.print(book, at), at
+end
+
+-- Which of the drafts say something the book doesn't, by their letters.
+function Window.unsaved(book, state)
+	local fits, at = Window.fits(book, state)
+	local out = { any = false, a = false, f = false, g = false, p = false, fits = fits }
+	if not fits then
+		return out, at
+	end
+	local fighter = book.fighters[at.fighter]
+	local records = { g = book.fights[at.fight], f = fighter, a = fighter and fighter.attacks[at.attack_at], p = fighter and fighter.phases[at.phase_at] }
+	for letter, record in pairs(records) do
+		out[letter] = Window.changed(letter, Window.draft(letter, state), record)
+		out.any = out.any or out[letter]
+	end
+	return out, at
+end
+
 -- Writes the drafts that differ from the book into `raw`, so moving on to
 -- another part never loses what the person changed. It answers their names.
 function Window.keep(raw, book, state)
-	local at = Window.picked(book, state)
+	local fits, at = Window.fits(book, state)
 	local kept = {}
+	if not fits then
+		-- The book was changed behind the window: its fields say what was.
+		return kept
+	end
 	local function put(letter, record, onto, name)
 		local draft = Window.draft(letter, state)
 		if Window.changed(letter, draft, record) then
@@ -223,6 +269,16 @@ function Window.keep(raw, book, state)
 		raw.fighters[at.fighter] = put("f", sheet, there, sheet.name)
 	end
 	return kept
+end
+
+-- The game's book with what the person changed in the window and hasn't
+-- saved, for a tool pressed there: the book as written, as the rules read
+-- it, and the names of what was kept.
+function Window.drafted(input)
+	local found = Game.book()
+	local raw = Book.copy(found.raw)
+	local kept = input.caller == "person" and Window.keep(raw, found.book, Game.window()) or {}
+	return raw, #kept > 0 and Game.sound(raw) or found.book, kept
 end
 
 ---------------------------------------------------------------------------
@@ -272,15 +328,52 @@ local function follow_health(edits, raw, before)
 	end
 end
 
+local function alike(a, b)
+	if type(a) == "table" and type(b) == "table" then
+		return table.concat(a, ",") == table.concat(b, ",")
+	end
+	return near(a, b)
+end
+
+-- What the person has changed in the window and not saved yet stays there,
+-- field by field, where this change left that field alone.
+local function hold(values, state, before, after, saved)
+	for letter in pairs(FIELDS) do
+		local was, now
+		if letter == "g" and state.fight == values.fight then
+			was, now = before.fights[values.fight], after.fights[values.fight]
+		elseif letter ~= "g" and letter ~= "y" and state.fighter == values.fighter then
+			was, now = before.fighters[values.fighter], after.fighters[values.fighter]
+			if was and now and letter == "a" then
+				local same = state.attack == values.attack and values.attack
+				was, now = same and was.attacks[Window.index(was, same) or 0], same and now.attacks[Window.index(now, same) or 0]
+			elseif was and now and letter == "p" then
+				local same = state.phase == values.phase and tonumber(values.phase) or 0
+				was, now = was.phases[same], now.phases[same]
+			end
+		end
+		if was and now and letter ~= saved then
+			local old, new = Window.fill({}, letter, was), Window.fill({}, letter, now)
+			for key, value in pairs(old) do
+				local own = state[key]
+				if type(own) == type(value) and not alike(own, value) and alike(new[key], value) then
+					values[key] = own
+				end
+			end
+		end
+	end
+end
+
 -- Makes one change of the changed book `raw` and the scene `edits`, keeps
 -- the boss bar in step with it and shows it in the window. `reason` names
 -- the change, `sel` picks what the window shows next, `show` holds other
--- values for it, and `bar_look` and `bar_place` style the bar. It answers
--- whether anything changed, and the book as the rules read it.
+-- values for it, and `bar_look` and `bar_place` style the bar. `saved` is
+-- the letter of the draft this change saves, and `fresh` drops every draft.
+-- It answers whether anything changed, and the book as the rules read it.
 function Window.apply(change)
 	local raw, edits = change.raw, change.edits or {}
-	local book = Game.sound(raw)
-	follow_health(edits, raw, Game.book().book)
+	local book, before = Game.sound(raw), Game.book().book
+	follow_health(edits, raw, before)
 	local write = Game.book_edit(raw)
 	if write then
 		table.insert(edits, 1, write)
@@ -297,10 +390,14 @@ function Window.apply(change)
 		fight = sel.fight or state.fight, fighter = sel.fighter or state.fighter,
 		attack = sel.attack or state.attack, phase = sel.phase or state.phase,
 	})
+	if not change.fresh and Window.fits(before, state) then
+		hold(values, state, before, book, change.saved)
+	end
 	for key, value in pairs(change.show or {}) do
 		values[key] = value
 	end
 	Game.show(values)
+	studio.write_store({ key = "filled", value = Window.print(book, Window.picked(book, values)) })
 	return #edits > 0, book
 end
 

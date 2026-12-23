@@ -14,6 +14,8 @@ local WHO = Stage.WHO
 
 -- Seconds the flash of a strike takes to fade.
 local FADE = 0.35
+-- As good as never, in ticks: how long a trap waits for somebody.
+local NEVER = 1000000000
 -- How far a body reaches past its middle, for a ball in flight.
 local BODY = 0.35
 
@@ -281,9 +283,10 @@ local function arm(me, now, rate, first, world)
 	local wait = Rules.ticks(first and n("wait") or n("rest"), rate)
 	local warn = max(1, Rules.ticks(n("warn"), rate))
 	local starts = n("starts")
-	if starts ~= "always" and (first or starts == "asked") then
-		-- Nobody has set it off yet.
-		wait = 1000000000
+	if starts ~= "always" then
+		-- Nobody has set it off yet: it waits past any fight, on top of its
+		-- rest.
+		wait = NEVER + (first and 0 or wait)
 	end
 	local show = now + wait
 	local strike = show + warn
@@ -334,7 +337,8 @@ function on_tick(self, dt)
 			local m = read(self)
 			local x, y = game.get(self, bf_mark.keep)
 			local cx, cy, reach = middle(m, x, y)
-			if show - now > 100000000 and Stage.foes(self, WHO[how % 4], cx, cy, ground, reach, world)[1] then
+			local left = show - now
+			if left > NEVER / 2 and left <= NEVER and Stage.foes(self, WHO[how % 4], cx, cy, ground, reach, world)[1] then
 				set_off(self, now, rate)
 			end
 		end

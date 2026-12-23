@@ -1,0 +1,44 @@
+{
+  "type": "object",
+  "properties": {
+    "page": {
+      "type": "string",
+      "enum": [
+        "fights",
+        "fighters",
+        "attacks",
+        "phases",
+        "arena",
+        "bar",
+        "check",
+        "guide"
+      ],
+      "description": "The page to open. Absent, the one that is open."
+    },
+    "fight": {
+      "type": "string",
+      "maxLength": 24,
+      "description": "The fight's id. Absent or empty, as it is."
+    },
+    "fighter": {
+      "type": "string",
+      "maxLength": 24,
+      "description": "The fighter's id. Absent or empty, as it is."
+    },
+    "attack": {
+      "type": "string",
+      "maxLength": 24,
+      "description": "The attack's id. Absent or empty, as it is, or the fighter's first."
+    },
+    "phase": {
+      "type": "string",
+      "maxLength": 2,
+      "description": "Which phase, 1 first. Absent or empty, as it is."
+    },
+    "fresh": {
+      "type": "boolean",
+      "description": "Drops what was changed and not saved instead of saving it."
+    }
+  },
+  "additionalProperties": false
+}

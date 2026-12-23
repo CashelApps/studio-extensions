@@ -84,7 +84,7 @@ function run(input)
 	end
 
 	raw.fighters[id] = Window.merge("f", args, raw.fighters[id])
-	local changed, book = Window.apply({ raw = raw, reason = "Boss Fights: change " .. name, sel = { fighter = id } })
+	local changed, book = Window.apply({ raw = raw, reason = "Boss Fights: change " .. name, sel = { fighter = id }, saved = input.caller == "person" and "f" or nil })
 	local sheet = book.fighters[id]
 	return {
 		says = changed and `Saved {sheet.name}: {sheet.health} health, walks {Rules.tidy(sheet.speed)} metres a second.`

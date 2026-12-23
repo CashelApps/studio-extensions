@@ -182,6 +182,15 @@ function Bar.put(source, block)
 	return string.sub(source, 1, from - 1) .. block .. string.sub(source, end_ + 1)
 end
 
+-- A HUD without the block, or nil when it has none.
+function Bar.out(source)
+	if not Bar.of(source) then
+		return nil
+	end
+	local text = Bar.put(source, "")
+	return (string.gsub(string.gsub(text, "\n\n\n+", "\n\n"), "^%s+$", ""))
+end
+
 -- The edit that puts the bar in the HUD or brings it up to date with a book,
 -- or nil when it says the same already. With no look it only updates a bar
 -- the game already has.

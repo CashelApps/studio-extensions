@@ -1033,13 +1033,14 @@ function Rules.describe(attack)
 end
 
 -- What a player would call unfair or dull in a fighter, worst first. Each
--- is `{ level, attack, phase, what, fix, set }`: `unfair`, `warn` or `tip`,
--- where it is, what is wrong, what to do, and the fields that would do it.
+-- is `{ level, rule, attack, phase, what, fix, set }`: `unfair`, `warn` or
+-- `tip`, a word for what was looked at, where it is, what is wrong, what to
+-- do, and the fields that would do it.
 function Rules.check(fighter, player)
 	local found = {}
-	local function say(level, attack, phase, what, fix, set)
+	local function say(level, rule, attack, phase, what, fix, set)
 		found[#found + 1] = {
-			level = level, attack = attack or 0, phase = phase or 0, what = what, fix = fix or "", set = set or {},
+			level = level, rule = rule, attack = attack or 0, phase = phase or 0, what = what, fix = fix or "", set = set or {},
 		}
 	end
 	local hardest = 1
@@ -1047,7 +1048,7 @@ function Rules.check(fighter, player)
 		hardest = max(hardest, phase.damage)
 	end
 	if #fighter.attacks == 0 then
-		say("unfair", nil, nil, fighter.name .. " has no attacks.", "Add one, such as a circle on the player.")
+		say("unfair", "no_attacks", nil, nil, fighter.name .. " has no attacks.", "Add one, such as a circle on the player.")
 		return found
 	end
 	for i, attack in ipairs(fighter.attacks) do
@@ -1068,39 +1069,39 @@ function Rules.check(fighter, player)
 			end
 			local how = (not still and attack.lock <= 0) and "It follows the player right up to the strike."
 				or "A player has " .. tidy(given) .. " s to get out and needs " .. tidy(need) .. " s."
-			say("unfair", i, nil, name .. " can't be dodged. " .. how,
+			say("unfair", "dodge", i, nil, name .. " can't be dodged. " .. how,
 				still and "Warn for " .. tidy(lock) .. " s."
 					or (set[2] and "Warn for " .. tidy(set[2].value) .. " s, and let" or "Let") .. " it stop following "
 						.. tidy(lock) .. " s before it strikes.", set)
 		elseif hurts and attack.damage * hardest >= player.health then
 			if given < need * 1.5 + 0.2 then
-				say("warn", i, nil, name .. " takes all of a player's health in one hit, with little time to see it.",
+				say("warn", "one_hit", i, nil, name .. " takes all of a player's health in one hit, with little time to see it.",
 					"Take its damage to " .. floor(player.health * 0.4 / hardest) .. " or warn for longer.",
 					{ { key = "damage", value = max(1, floor(player.health * 0.4 / hardest)) } })
 			else
-				say("tip", i, nil, name .. " takes all of a player's health in one hit.",
+				say("tip", "one_hit", i, nil, name .. " takes all of a player's health in one hit.",
 					"That suits one slow attack a player learns to fear, not a common one.")
 			end
 		elseif hurts and given > need + 2.5 then
-			say("tip", i, nil, name .. " gives " .. tidy(given) .. " s to walk away, so it rarely lands.",
+			say("tip", "easy_dodge", i, nil, name .. " gives " .. tidy(given) .. " s to walk away, so it rarely lands.",
 				"Warn for about " .. tidy(up_to(need + 0.6, 0.1)) .. " s.",
 				{ { key = "warn", value = up_to(need + 0.6, 0.1) } })
 		end
 		local reach = Rules.reaches(attack)
 		if attack.far > reach + 0.6 then
-			say("warn", i, nil, name .. " is used from up to " .. tidy(attack.far) .. " m but only reaches "
+			say("warn", "reach", i, nil, name .. " is used from up to " .. tidy(attack.far) .. " m but only reaches "
 				.. tidy(reach) .. " m, so it often hits nothing.",
 				"Use it up to " .. tidy(rounded(reach, 0.1)) .. " m.", { { key = "far", value = rounded(reach, 0.1) } })
 		end
 		if attack.shape == "ring" and attack.at == "self" and attack.near + 0.3 < attack.inner and attack.count == 1 then
-			say("tip", i, nil, name .. " leaves a safe hole, and it is used on players already in it.",
+			say("tip", "hole", i, nil, name .. " leaves a safe hole, and it is used on players already in it.",
 				"Use it from " .. tidy(attack.inner) .. " m, or keep it as a reward for standing close.",
 				{ { key = "near", value = attack.inner } })
 		end
 		if attack.at == "around" and attack.count > 2 and attack.shape == "circle" and attack.every < 0.2 then
 			local cover = attack.count * attack.radius * attack.radius
 			if cover > 0.75 * attack.spread * attack.spread then
-				say("warn", i, nil, name .. " covers nearly all of the ground at once.",
+				say("warn", "cover", i, nil, name .. " covers nearly all of the ground at once.",
 					"Spread it over " .. tidy(up_to(sqrt(cover / 0.5), 0.5)) .. " m.",
 					{ { key = "spread", value = up_to(sqrt(cover / 0.5), 0.5) } })
 			end
@@ -1121,23 +1122,23 @@ function Rules.check(fighter, player)
 			end
 		end
 		if many == 0 then
-			say("unfair", nil, p, called .. " has no attack to use, so it just stands there.",
+			say("unfair", "idle_phase", nil, p, called .. " has no attack to use, so it just stands there.",
 				"Give one of the attacks this phase.")
 		else
 			if open < player.every then
-				say("warn", nil, p, called .. " never rests long enough to be hit back.",
+				say("warn", "no_rest", nil, p, called .. " never rests long enough to be hit back.",
 					"Rest " .. tidy(up_to(player.every * 1.3, 0.1)) .. " s after its biggest attack.")
 			end
 			if near > 1 and player.reach < near + 1 and fighter.role ~= "shooter" then
-				say("warn", nil, p, called .. " can't touch a player closer than " .. tidy(near) .. " m.",
+				say("warn", "close_gap", nil, p, called .. " can't touch a player closer than " .. tidy(near) .. " m.",
 					"Give it an attack used from 0 m, such as a circle round itself.")
 			end
 			if fighter.role ~= "shooter" and far <= 4.5 and not lunges and fighter.speed * phase.speed < player.speed then
-				say("tip", nil, p, called .. " is slower than the player and reaches " .. tidy(far)
+				say("tip", "outrun", nil, p, called .. " is slower than the player and reaches " .. tidy(far)
 					.. " m, so a player can walk away for ever.", "Give it one attack that lunges or reaches 8 m.")
 			end
 			if fighter.role == "boss" and many == 1 then
-				say("tip", only, p, called .. " has one attack, so the fight soon feels the same.",
+				say("tip", "one_attack", only, p, called .. " has one attack, so the fight soon feels the same.",
 					"Two to four attacks a phase keep a player reading it.")
 			end
 		end

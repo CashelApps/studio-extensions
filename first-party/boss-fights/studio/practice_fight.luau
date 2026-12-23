@@ -6,7 +6,14 @@ local Window = require("./window")
 
 function run(input)
 	local args = input.arguments or {}
-	local found = Game.book()
-	local id = Window.fight(found.book, args.fight)
-	return Practice.report(Game.look(), found.book, id, args)
+	-- What the person changed in the window counts before it is saved.
+	local _, book, kept = Window.drafted(input)
+	local id = Window.fight(book, args.fight)
+	local cast, none = Practice.cast(book, id)
+	if not cast then
+		error(none, 0)
+	end
+	local out = Practice.report(book, id, cast, Window.player(Game.look()), args.runs, Practice.MOST)
+	out.unsaved = #kept > 0
+	return out
 end

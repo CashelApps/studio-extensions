@@ -144,7 +144,7 @@ end
 -- fight wants: practice fights on paper set it.
 local FIGHTS = {
 	guardian = {
-		label = "Guardian", wide = 24, icon = "shield", strikes = 0.85, name = "The Gatekeeper",
+		label = "Guardian", wide = 24, icon = "shield", strikes = 0.76, name = "The Gatekeeper",
 		about = "Slow and heavy. Wide swings, a shockwave that is safe up close, a charge, and guards at half health.",
 		make = function()
 			local guard, guard_body = soldier("Gate guard")
@@ -387,9 +387,9 @@ end
 ---------------------------------------------------------------------------
 
 Recipes.DIFFICULTIES = {
-	gentle = { damage = 0.75, health = 0.75, warn = 1.2 },
+	gentle = { damage = 0.86, health = 0.9, warn = 1.08 },
 	fair = { damage = 1, health = 1, warn = 1 },
-	hard = { damage = 1.15, health = 1.1, warn = 0.95 },
+	hard = { damage = 1.1, health = 1.04, warn = 0.98 },
 }
 
 local function whole(v, least)

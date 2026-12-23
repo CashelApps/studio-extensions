@@ -55,7 +55,7 @@ function run(input)
 		one.id = sheet.attacks[i] and sheet.attacks[i].id or one.id
 	end
 	local function done(what, attack, reason)
-		local _, book = Window.apply({ raw = raw, reason = "Boss Fights: " .. reason, sel = { fighter = id, attack = attack } })
+		local _, book = Window.apply({ raw = raw, reason = "Boss Fights: " .. reason, sel = { fighter = id, attack = attack }, saved = input.caller == "person" and "a" or nil })
 		local now = book.fighters[id].attacks[Window.index(book.fighters[id], attack) or 0]
 		local says = what
 		if now then

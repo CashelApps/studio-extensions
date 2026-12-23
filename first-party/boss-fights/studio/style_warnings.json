@@ -1,0 +1,25 @@
+{
+  "type": "object",
+  "properties": {
+    "look": {
+      "type": "string",
+      "enum": [
+        "clean",
+        "runes",
+        "stripes",
+        "pixels"
+      ],
+      "description": "How they are drawn. Absent, as they are."
+    },
+    "colour": {
+      "type": "string",
+      "maxLength": 9,
+      "description": "Their colour. Absent, as it is, as #rrggbb."
+    },
+    "traps": {
+      "type": "boolean",
+      "description": "Whether the traps in the scenes follow. True if absent."
+    }
+  },
+  "additionalProperties": false
+}

@@ -147,6 +147,54 @@
       "description": "Plays a fight on paper dozens of times against a player who is new to it, one who knows it and one who has mastered it. It says how often each wins, how long it takes, how both healths go and which attacks land. Changes nothing.",
       "faces": []
     },
+    {
+      "kind": "tool",
+      "id": "make_trap",
+      "code": "studio/make_trap.luau",
+      "input": "studio/make_trap.json",
+      "description": "Puts a trap in the scene that warns, strikes and rests over and over, or a row of them taking turns: spikes, flames, a beam, a pulse, a cross or a mine that waits for somebody. With a trap's object it changes that one, and `remove` takes it out.",
+      "faces": [{"socket": "tab.objects", "label": "New trap"}]
+    },
+    {
+      "kind": "tool",
+      "id": "fix_fights",
+      "code": "studio/fix_fights.luau",
+      "input": "studio/fix_fights.json",
+      "description": "Puts right what the Check page found: attacks with too short a warning or no way out, a fight with no arena, fighters with nobody to copy, a player without health. One finding by its id, one fighter's, or everything that has a fix.",
+      "faces": []
+    },
+    {
+      "kind": "tool",
+      "id": "balance_fight",
+      "code": "studio/balance_fight.luau",
+      "input": "studio/balance_fight.json",
+      "description": "Makes a fight gentle, fair or hard for this game's player: it plays the fight on paper with its strikes and healths turned up and down, and keeps the numbers that a player who knows the fight wins as often as they should with.",
+      "faces": []
+    },
+    {
+      "kind": "tool",
+      "id": "boss_bar",
+      "code": "studio/boss_bar.luau",
+      "input": "studio/boss_bar.json",
+      "description": "Puts the boss bar on the HUD, restyles it, moves it or takes it off. It shows by itself while a boss or an elite fights, with its name, health, phases and stagger. Every player of the game gets what it needs.",
+      "faces": [{"socket": "tab.screens", "label": "Add a boss bar"}]
+    },
+    {
+      "kind": "tool",
+      "id": "style_warnings",
+      "code": "studio/style_warnings.luau",
+      "input": "studio/style_warnings.json",
+      "description": "Gives every warning on the ground one look and colour: the ones fighters lay, their shots and the traps in the scenes. An attack with a colour of its own keeps it.",
+      "faces": []
+    },
+    {
+      "kind": "tool",
+      "id": "open_part",
+      "code": "studio/open_part.luau",
+      "input": "studio/open_part.json",
+      "description": "Shows another fight, fighter, attack or phase in the Boss Fights window. What was changed there and not saved is saved first.",
+      "faces": []
+    },
     { "kind": "panel", "id": "fights", "socket": "popup", "label": "Boss Fights", "ui": "studio/fights.json" }
   ]
 }

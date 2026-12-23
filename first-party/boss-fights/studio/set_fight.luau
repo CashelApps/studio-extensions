@@ -96,7 +96,7 @@ function run(input)
 		return { says = `Removed {name}` .. (#objects > 0 and " with its arena and its fighters." or "."), page = "fights" }
 	end
 	raw.fights[id] = Window.merge("g", args, raw.fights[id])
-	local changed, book = Window.apply({ raw = raw, reason = "Boss Fights: change " .. name, sel = { fight = id } })
+	local changed, book = Window.apply({ raw = raw, reason = "Boss Fights: change " .. name, sel = { fight = id }, saved = input.caller == "person" and "g" or nil })
 	local fight = book.fights[id]
 	if not changed then
 		return { says = `{fight.name} says that already.`, fight = id }

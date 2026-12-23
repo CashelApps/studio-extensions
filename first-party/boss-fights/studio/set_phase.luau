@@ -109,7 +109,7 @@ function run(input)
 		phases[at].count = nil
 	end
 	local _, book = Window.apply({
-		raw = raw, edits = edits, reason = "Boss Fights: phases of " .. sheet.name, sel = { fighter = id, phase = tostring(at) },
+		raw = raw, edits = edits, reason = "Boss Fights: phases of " .. sheet.name, sel = { fighter = id, phase = tostring(at) }, saved = input.caller == "person" and "p" or nil,
 	})
 	return { says = what, fighter = id, phase = at, phases = #book.fighters[id].phases, page = "phases" }
 end

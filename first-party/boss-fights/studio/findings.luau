@@ -1,0 +1,211 @@
+-- What is wrong with a game's fights, worst first, and the change that puts
+-- each right: what a player would call unfair, and what the scene lacks for a
+-- fight to work at all.
+local Bar = require("./bar")
+local Figures = require("./figures")
+local Game = require("./game")
+local Places = require("./places")
+local Rules = require("../game/rules")
+local Window = require("./window")
+
+local Findings = {}
+
+local ORDER = { unfair = 1, warn = 2, tip = 3 }
+-- What each level is called where a person reads it.
+Findings.WORDS = { unfair = "Fix this", warn = "Look at this", tip = "Tip" }
+
+-- Everybody a fight brings or calls in, by id.
+local function comes(book, fight)
+	local who = {}
+	local function add(id)
+		local sheet = book.fighters[id]
+		if sheet and not who[id] then
+			who[id] = true
+			for _, phase in ipairs(sheet.phases) do
+				add(phase.call)
+			end
+		end
+	end
+	for _, wave in ipairs(fight.waves) do
+		for _, call in ipairs(wave) do
+			add(call.fighter)
+		end
+	end
+	return who
+end
+
+local function sorted(map)
+	local ids = {}
+	for id in pairs(map) do
+		ids[#ids + 1] = id
+	end
+	table.sort(ids)
+	return ids
+end
+
+-- Every finding of the open game. `state` is what the window holds, for the
+-- player's own numbers; {} reads them from the game.
+function Findings.list(look, found, state)
+	local book = found.book
+	local out = {}
+	local function say(level, rule, at, what, fix, mend)
+		local one = {
+			level = level, word = Findings.WORDS[level], rule = rule, what = what, fix = fix or "", mend = mend,
+			fixable = mend ~= nil, fight = at.fight or "", fighter = at.fighter or "", attack = at.attack or "",
+			phase = at.phase or "", object = at.object or "", title = at.title or "", place = #out + 1,
+		}
+		-- The same finding keeps its id while anything else changes.
+		one.id = table.concat({ rule, one.fight, one.fighter, one.attack, one.phase, one.object }, "/")
+		out[#out + 1] = one
+	end
+
+	for i, one in ipairs(found.problems) do
+		if i <= 6 then
+			say("unfair", "book", { title = "The encounter book" }, one.where .. " " .. one.what .. ".", "Put it right in modules/encounters.")
+		end
+	end
+	if #book.fight_ids == 0 and #book.fighter_ids == 0 then
+		return out
+	end
+
+	-- The players.
+	local player, theirs = Window.player(look, state)
+	if #look.players == 0 then
+		say("unfair", "no_player", { title = "The player" }, "The game has no player, so a fight has nobody to fight.", "Give the game a player first.")
+	elseif theirs.has_health == false then
+		say("unfair", "no_health", { title = "The player" }, "The player has no health, so no strike means anything.",
+			"Give every player 100 health.", { kind = "health" })
+	end
+
+	-- The scene.
+	local placed, stands = Game.placed(Game.FIGHTER), {}
+	for _, one in ipairs(placed) do
+		local sheet, fight = one.settings.sheet or "", one.settings.fight or ""
+		if not book.fighters[sheet] then
+			say("unfair", "no_sheet", { title = one.name, object = one.id },
+				one.name .. " fights as " .. (sheet ~= "" and sheet or "nobody") .. ", which the book doesn't have.",
+				"Pick its fighter again with Place a fighter, or take the object out.")
+		elseif not one.template then
+			stands[sheet] = true
+			if fight ~= "" and not book.fights[fight] then
+				say("warn", "no_fight", { title = one.name, object = one.id, fighter = sheet },
+					one.name .. " waits for a fight the book doesn't have, so it never wakes.",
+					"Let it fight whoever it sees.", { kind = "loose", object = one.id, behaviour = one.behaviour })
+			elseif fight ~= "" then
+				stands["fight:" .. fight] = true
+			end
+		end
+	end
+	local leads = false
+	for _, id in ipairs(book.fight_ids) do
+		local fight = book.fights[id]
+		local arena = Game.arena(id)
+		local at = { title = fight.name, fight = id }
+		if #fight.waves == 0 and not stands["fight:" .. id] then
+			say("unfair", "nobody", at, "Nobody fights in " .. fight.name .. ".", "Give it a wave, or place a fighter for it.")
+		elseif not arena then
+			say(#fight.waves > 0 and "unfair" or "warn", "no_arena", at,
+				fight.name .. " has no arena, so " .. (#fight.waves > 0 and "its waves never come." or "nothing starts it."),
+				"Make it one.", { kind = "arena" })
+		end
+		for _, who in ipairs(sorted(comes(book, fight))) do
+			local sheet = book.fighters[who]
+			if sheet.object == "" or not Game.exists(sheet.object) then
+				say("unfair", "no_copy", { title = sheet.name, fight = id, fighter = who },
+					"There is no " .. sheet.name .. " in the scene to copy, so none come in.", "Make one, kept out of play.",
+					{ kind = "copies" })
+			end
+		end
+	end
+	for _, one in ipairs(Game.placed(Game.ARENA)) do
+		local fight = one.settings.fight or ""
+		if not book.fights[fight] then
+			say("warn", "lost_arena", { title = one.name, object = one.id },
+				one.name .. " is for a fight the book doesn't have.", "Take it out, or give it a fight in its settings.",
+				{ kind = "drop_arena", object = one.id })
+		end
+		local lost = {}
+		for gate in string.gmatch(one.settings.gates or "", "[^%s,]+") do
+			if #lost < 3 and not Game.exists(gate) then
+				lost[#lost + 1] = gate
+			end
+		end
+		if #lost > 0 then
+			say("warn", "lost_gate", { title = one.name, object = one.id, fight = fight },
+				"The gate " .. Game.list(lost) .. " of " .. one.name .. " is gone, so the arena doesn't shut there.",
+				"Make the arena anew.", book.fights[fight] and { kind = "arena" } or nil)
+		end
+	end
+
+	-- What each fighter does to a player.
+	for _, id in ipairs(book.fighter_ids) do
+		local sheet = book.fighters[id]
+		leads = leads or sheet.role == "boss" or sheet.role == "elite"
+		for _, one in ipairs(Rules.check(sheet, player)) do
+			local attack = sheet.attacks[one.attack]
+			say(one.level, one.rule, {
+				title = attack and sheet.name .. ": " .. attack.name or sheet.name, fighter = id, attack = attack and attack.id or "",
+				phase = one.phase > 0 and tostring(one.phase) or "",
+			}, one.what, one.fix, attack and #one.set > 0 and { kind = "attack", set = one.set } or nil)
+		end
+	end
+	if leads and not Bar.of(Game.hud()) then
+		say("tip", "no_bar", { title = "The boss bar" }, "There is a boss but no boss bar on the screen.", "Add one.", { kind = "bar" })
+	end
+
+	table.sort(out, function(a, b)
+		if ORDER[a.level] ~= ORDER[b.level] then
+			return ORDER[a.level] < ORDER[b.level]
+		end
+		return a.place < b.place
+	end)
+	return out
+end
+
+-- How many there are of each level.
+function Findings.count(list)
+	local n = { unfair = 0, warn = 0, tip = 0 }
+	for _, one in ipairs(list) do
+		n[one.level] += 1
+	end
+	return n
+end
+
+-- Puts one finding right in `raw` and `edits`. `done` holds what this change
+-- has made already. It answers the look a missing boss bar gets.
+function Findings.mend(edits, look, raw, book, one, done)
+	local mend = one.mend
+	if mend.kind == "attack" then
+		local sheet = raw.fighters[one.fighter]
+		local at = Window.index(book.fighters[one.fighter], one.attack)
+		for _, set in ipairs(mend.set) do
+			sheet.attacks[at][set.key] = set.value
+		end
+		sheet.attacks[at] = Window.lean("a", sheet.attacks[at])
+	elseif mend.kind == "health" then
+		Game.players_ready(edits, look, false)
+	elseif mend.kind == "loose" then
+		edits[#edits + 1] = { edit = "configure_behaviour", object = mend.object, behaviour = mend.behaviour, settings = { fight = { text = "" } } }
+	elseif mend.kind == "arena" and not done[one.fight] then
+		done[one.fight] = true
+		Places.remake(edits, look, book.fights[one.fight], one.fight, {}, {})
+	elseif mend.kind == "copies" and not done.copies then
+		done.copies = true
+		local who = {}
+		for _, id in ipairs(book.fight_ids) do
+			for sheet in pairs(comes(book, book.fights[id])) do
+				who[sheet] = true
+			end
+		end
+		Figures.needed(edits, look, raw, who, one.fight)
+	elseif mend.kind == "drop_arena" and not done[mend.object] then
+		done[mend.object] = true
+		edits[#edits + 1] = { edit = "delete_objects", objects = Game.pieces({ id = mend.object }) }
+	elseif mend.kind == "bar" then
+		Game.players_ready(edits, look, true)
+		return "plain"
+	end
+	return nil
+end
+
+return Findings

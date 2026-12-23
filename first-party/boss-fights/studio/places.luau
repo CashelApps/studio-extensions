@@ -214,4 +214,73 @@ function Places.aside(look, fight, n)
 	return x, look.world == "top" and y or Game.ground(look, x, y, z) or y, z
 end
 
+-- Makes a fight's arena, or the one it has anew: where it stood, round who
+-- waits there for the fight, or before the first player, unless `args` say
+-- where. It answers how wide it is, whether there was one, and its middle on
+-- the ground.
+function Places.remake(edits, look, fight, id, args, handed)
+	local old = Game.arena(id)
+
+	-- Where the old one stood, unless a new place is given.
+	local wide = math.max(4, math.min(200, tonumber(args.wide) or (old and (Places.size(look, old))) or 24))
+	local deep = tonumber(args.deep)
+	if not deep then
+		local _, was = Places.size(look, old or {})
+		deep = old and was or look.world == "side" and 10 or wide
+	end
+	deep = math.max(3, math.min(200, deep))
+	local picked = type(args.pointer) == "table" and type(args.pointer.picked) == "table" and args.pointer.picked or {}
+	local point = type(picked[#picked]) == "table" and picked[#picked].point
+	local on = Game.given(args.object) or Game.given(handed.object)
+	local x, y, z
+	if type(point) == "table" then
+		x, y, z = Places.find(look, { x = point[1] or point.x, y = point[2] or point.y, z = point[3] or point.z }, 0)
+	elseif old and not on and args.x == nil and args.y == nil and args.z == nil then
+		x, y, z = old.x or 0, old.y or 0, old.z or 0
+		if look.three_d then
+			y -= 4.5
+		elseif look.world == "side" then
+			local _, was = Places.size(look, old)
+			y -= was / 2
+		end
+	else
+		local leads
+		for _, one in ipairs(Game.placed(Game.FIGHTER)) do
+			if not leads and not one.template and one.settings.fight == id then
+				leads = one
+			end
+		end
+		if leads and not on and args.x == nil and args.y == nil and args.z == nil then
+			-- Round whoever waits there for the fight.
+			x, z = leads.x or 0, leads.z or 0
+			y = look.world == "top" and (leads.y or 0) or Game.ground(look, x, leads.y or 0, z, leads.id) or leads.y or 0
+		else
+			x, y, z = Places.find(look, { object = on, x = args.x, y = args.y, z = args.z }, wide / 2 + 5)
+		end
+	end
+
+	local settings = old and old.settings or {}
+	local taken = {}
+	local colour = Game.given(args.colour) and string.sub(args.colour, 1, 7)
+	if old and not colour then
+		-- The colour it was made with is its lamps', or its walls' in 2D.
+		local lit = Game.node(Game.object(old.id .. (look.three_d and "-post-1-lamp" or "-wall-1"), {}))
+		colour = lit and type(lit.colour) == "string" and string.find(lit.colour, "^#%x%x%x%x%x%x") and string.sub(lit.colour, 1, 7)
+	end
+	if old then
+		edits[#edits + 1] = { edit = "delete_objects", objects = Game.pieces(old) }
+	end
+	local arena_id = old and old.id or Game.new_id(string.gsub(id, "_", "-") .. "-arena", taken)
+	local round = args.round
+	if round == nil then
+		round = old == nil or settings.round == true
+	end
+	Places.arena(edits, look, {
+		id = arena_id, name = fight.name .. ": arena", fight = id, x = x, y = y, z = z, wide = wide, deep = deep, round = round,
+		walls = args.walls ~= false, colour = colour or nil,
+		starts = Game.given(args.starts) or settings.starts, again = args.again == true or args.again == nil and settings.again == true,
+	})
+	return wide, old ~= nil, x, y, z
+end
+
 return Places
