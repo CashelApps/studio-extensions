@@ -205,7 +205,7 @@
             {
               "name": "shape",
               "kind": "text",
-              "about": "The kind of blow it lands as, such as kick or over."
+              "about": "The kind of blow it lands as, such as kick or slam."
             }
           ],
           "gives": "text"

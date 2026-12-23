@@ -1,0 +1,30 @@
+# Combo editor
+
+A fighter's moves as a drawing. Each card is a move, and each wire is what
+is pressed to go from one move to the next. **Start** holds the first moves.
+
+1. Open a style, or a fighter's own moves.
+2. Add a card and pick its kind of blow. Numbers left empty are the
+   blow's own, so change only what you want different.
+3. Under **Follow-ups**, say what is pressed: `light`, `heavy` or `special`.
+   A word before it says when: `hit heavy` only after the last blow landed,
+   `parry light` after a parry, `back special` with back held. The first
+   that fits is taken, so put the choosy ones first.
+4. Join each follow-up to the move it leads to.
+5. Press **Check and play**. Mistakes are marked on their cards, and the
+   practice stage below plays your moves against a partner.
+6. Press **Give to the fighter**.
+
+Every button of a fighter's pad is worth filling: a light and a heavy from
+Start, something from a run, from the air, after a dodge and after a parry.
+
+**In words** holds the same moves as text, to copy into another game. See
+[Moves in words](moves.md).
+
+```cashel-call
+{
+  "tool": "check_moves",
+  "arguments": { "moves": "start: light jab, heavy hook; jab: jab > light cross; cross: cross; hook: hook" },
+  "expect": { "changes": false, "says": "3 moves" }
+}
+```

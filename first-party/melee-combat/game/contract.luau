@@ -14,7 +14,7 @@ function Contract.order(fighter, what, seconds)
 end
 
 -- Strikes anything with health for `points`, from `by`, the way a named
--- blow such as "kick" or "over" would. A fighter can block, parry or dodge
+-- blow such as "kick" or "slam" would. A fighter can block, parry or dodge
 -- it. Answers "hit", "blocked", "parried", "dodged", "broken" or "missed".
 function Contract.strike(target, by, points, shape)
 	return Layer.hurt(target, by, points, shape)

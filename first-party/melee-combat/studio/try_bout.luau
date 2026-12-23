@@ -1,13 +1,20 @@
 -- The try-bout tool: two sides fight by the plugin's own rules, with no
--- game, so a style can be weighed against another in a moment. The same
--- sides always fight the same bout.
+-- game, so a style can be weighed against another in a moment. They fight
+-- ten times, each time starting elsewhere in what they know and taking
+-- turns to move first, and the popup shows one of the winner's bouts. The same sides always fight the
+-- same ten.
 local Common = require("./common")
 local Frames = require("./frames")
 local Core = Common.Core
 
 -- How often the chart has a point, in seconds, and the most of the story
 -- the popup tells.
-local EVERY, TOLD = 0.5, 14
+local EVERY, TOLD, BOUTS = 0.5, 14, 10
+
+-- What a side does, in turn: walks up, throws one of these, then looks
+-- after itself with one of those. Each bout starts both lists elsewhere.
+local THROWS = { "light, light, heavy", "heavy, light", "special", "light, heavy, light", "light, light, light, heavy" }
+local KEEPS = { "wait 0.2, parry 0.7", "dodge back, wait 0.2", "guard 0.6", "wait 0.5" }
 
 local WORDS = {
 	hit = "lands",
@@ -22,7 +29,6 @@ local function side(style, feel, moves)
 	if Common.FEELS[feel] == nil then
 		error("There is no feel called " .. feel .. ". Pick " .. Common.list_of(Common.FEEL_ORDER, "or") .. ".", 0)
 	end
-	local rules = Core.rules(Common.felt({}, feel))
 	local reach = 9
 	for _, link in ipairs(f.set.start) do
 		if #link.when == 0 then
@@ -32,12 +38,37 @@ local function side(style, feel, moves)
 	return {
 		name = f.name,
 		set = f.set,
-		rules = rules,
-		health = 100,
-		-- Close enough for its shortest opening, then a string, a guard and
-		-- a step back.
-		routine = "come " .. Core.plain(math.floor(reach * 8) / 10) .. ", light, light, heavy, wait 0.3, parry 0.7, heavy, light, wait 0.2, dodge back, wait 0.3, special, guard 0.5",
+		rules = Core.rules(Common.felt({}, feel)),
+		-- Close enough for its shortest opening.
+		near = Core.plain(math.floor(reach * 8) / 10),
 	}
+end
+
+local function routine(who, nth, step)
+	local steps = {}
+	for i = 1, 10 do
+		steps[#steps + 1] = "come " .. who.near
+		steps[#steps + 1] = THROWS[(i + nth * step) % #THROWS + 1]
+		steps[#steps + 1] = KEEPS[(i + nth * (step + 1)) % #KEEPS + 1]
+	end
+	return table.concat(steps, ", ")
+end
+
+-- One bout: who is left, and what happened with `who` 1 for the first side
+-- whichever of them moved first.
+local function fight(one, two, seconds, nth)
+	local a, b = table.clone(one), table.clone(two)
+	a.health, b.health, a.x, b.x = 100, 100, 0, 4
+	-- Every other bout they trade places and what they do.
+	local swapped = nth % 2 == 0
+	a.routine, b.routine = routine(a, nth, if swapped then 3 else 1), routine(b, nth, if swapped then 1 else 3)
+	local told = if swapped then Frames.bout(b, a, seconds) else Frames.bout(a, b, seconds)
+	if swapped then
+		for _, news in ipairs(told) do
+			news.who = 3 - news.who
+		end
+	end
+	return { a, b, told = told, won = if a.health == b.health then 0 elseif a.health > b.health then 1 else 2 }
 end
 
 function run(input)
@@ -47,9 +78,22 @@ function run(input)
 	if one.name == two.name then
 		one.name, two.name = one.name .. " (first)", two.name .. " (second)"
 	end
-	one.x, two.x = 0, 4
 	local seconds = math.clamp(tonumber(args.seconds) or 40, 5, 60)
-	local told = Frames.bout(one, two, seconds)
+	local bouts, wins = {}, { [0] = 0, 0, 0 }
+	for nth = 1, BOUTS do
+		bouts[nth] = fight(one, two, seconds, nth)
+		wins[bouts[nth].won] += 1
+	end
+	local winner = if wins[1] == wins[2] then 0 elseif wins[1] > wins[2] then 1 else 2
+	local shown = bouts[1]
+	for _, bout in ipairs(bouts) do
+		if bout.won == winner then
+			shown = bout
+			break
+		end
+	end
+	local told = shown.told
+	one, two = shown[1], shown[2]
 
 	local sides = { one, two }
 	local rate = one.rules.rate
@@ -102,9 +146,9 @@ function run(input)
 			combo = mine.most or 0,
 		}
 	end
-	local winner = if one.health == two.health then nil elseif one.health > two.health then one else two
-	local title = if winner == nil then "A draw" else winner.name .. " wins"
-	local more = (if over then "After " else "Ahead after ") .. string.format("%.1f", long) .. " seconds, with "
+	local title = if winner == 0 then "Evenly matched" else sides[winner].name .. " wins " .. wins[winner] .. " of " .. BOUTS
+	local more = (if winner == 0 then "Each wins " .. wins[1] .. " of " .. BOUTS .. ". " else "")
+		.. "This bout " .. (if over then "ended after " else "was stopped after ") .. string.format("%.1f", long) .. " seconds, with "
 		.. math.floor(math.max(one.health, two.health) + 0.5) .. " health left."
 	Common.show(Common.PANEL, Common.said({
 		bout_health = rows,
@@ -114,9 +158,10 @@ function run(input)
 		},
 		bout_scores = scores,
 		bout_story = story,
-	}, "bout", if winner == nil then "info" else "success", title, more))
+	}, "bout", if winner == 0 then "info" else "success", title, more))
 	return {
-		winner = if winner == nil then "" else winner.name,
+		winner = if winner == 0 then "" else sides[winner].name,
+		wins = { one = wins[1], two = wins[2], bouts = BOUTS },
 		seconds = long,
 		health = rows,
 		scores = scores,

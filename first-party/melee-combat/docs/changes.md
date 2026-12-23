@@ -1,0 +1,13 @@
+# Changes
+
+## 1.0.0
+
+- The first version: ten fighting styles made from 24 kinds of blow, with
+  combos, charged moves, blocks, parries, dodges, stamina, balance,
+  knockdowns, hit stop and lock-on, in 3D, side-on and top-down games.
+- Poses for any skeleton with no animations needed, and drawn swings,
+  bursts, guards and a lock-on mark for anything else.
+- A popup with Make a fighter, Fighters, the Combo editor with its practice
+  stage, Frame data, Try a bout, Every blow and Bars on screen.
+- Health, stamina, rival and combo bars in five looks.
+- The `melee` contract, for scripts and other plugins.

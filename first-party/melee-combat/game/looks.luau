@@ -255,20 +255,41 @@ local function tell_bars(o)
 	bar(o, "melee_fx.rival", if target ~= 0 then Layer.health_share(target) else -1)
 end
 
+-- How far below their places a fighter's feet are, and those of whoever it
+-- is locked on to. Drawing can't ask, so it is kept here for it.
+local function feet_of(o)
+	local ok, under = pcall(game.underside, o)
+	return if ok and under then floor(under * 100 + 0.5) / 100 else 0
+end
+
+local function tell_feet(o)
+	local target = game.get(o, "melee.target")
+	local own, theirs = feet_of(o), if target ~= 0 then feet_of(target) else 0
+	local was_own, was_theirs = game.get(o, "melee_fx.under")
+	if abs(own - was_own) > 0.005 or abs(theirs - was_theirs) > 0.005 then
+		game.set(o, "melee_fx.under", own, theirs)
+	end
+end
+
 function on_tick(self, dt)
 	local ok, doing = pcall(game.get, self, "melee.doing")
 	if not ok or doing == nil then
 		return
 	end
-	if game.player(self) ~= nil then
+	local played = game.player(self) ~= nil
+	if played then
 		tell_bars(self)
 	end
 	local was = game.get(self, "melee_fx.was")
 	local now = game.tick()
 	local at = game.get(self, "melee_fx.when")
 	if doing == 0 and was == 0 and now - at > 30 then
+		if played then
+			tell_feet(self)
+		end
 		return
 	end
+	tell_feet(self)
 	local f = Layer.see(self)
 	local me = f.me
 	if me.world == 0 then
@@ -321,8 +342,7 @@ function on_tick(self, dt)
 			local turned = pcall(game.bone_world, self, rig.hips)
 			local pose = pose_for(f, move, shows, since, turned)
 			if pose or how == POSED then
-				local under = game.underside(self)
-				strike_pose(f, rig, pose or {}, under)
+				strike_pose(f, rig, pose or {}, (game.get(self, "melee_fx.under")))
 			end
 			how = if pose then POSED else 0
 		end
@@ -528,13 +548,12 @@ local function draw_guard(pen, a, much, r, g, b, fx, fy, fz)
 end
 
 -- Four marks turning slowly round whoever it has locked on to.
-local function draw_marker(pen, me, t, seconds)
+local function draw_marker(pen, t, under, seconds)
 	local x, y, z = pen.where(t)
 	local s = pen.scale
 	local size = 0.62 + 0.04 * sin(seconds * 5)
 	if pen.world == DEEP then
-		local ok, under = pcall(game.underside, t)
-		y = y - (if ok and under then under else 0) + 1.05 * s
+		y = y - under + 1.05 * s
 	end
 	local ux, uy, uz, vx, vy, vz = pen.ux, pen.uy, pen.uz, pen.vx, pen.vy, pen.vz
 	for i = 0, 3 do
@@ -603,11 +622,12 @@ local function show(o, now, seconds, pen, glows)
 	pen.thick = 0.02 * f.scale
 	pen.shape = looks.glow or "box"
 	pen.ball = "sphere"
+	local own, theirs = game.get(o, "melee_fx.under")
 	local fx, fy, fz
 	if me.world == DEEP then
 		fx, fy, fz = game.world_position_xyz(o)
 		pen.where = game.world_position_xyz
-		fy -= game.underside(o)
+		fy -= own
 	else
 		fx, fy = game.position(o)
 		fz = 0
@@ -652,7 +672,7 @@ local function show(o, now, seconds, pen, glows)
 		end
 	end
 	if looks.marker and me.locked == 1 and pen.player and game.exists(me.target) then
-		draw_marker(pen, me, me.target, seconds)
+		draw_marker(pen, me.target, theirs, seconds)
 	end
 end
 

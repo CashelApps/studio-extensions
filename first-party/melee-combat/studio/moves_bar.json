@@ -137,6 +137,15 @@
                       "children": "The same set, to copy between games or write by hand."
                     }
                   ]
+                },
+                {
+                  "astryx": "VStack",
+                  "when": {"key": "moves", "not": ""},
+                  "props": {"gap": 0},
+                  "children": [
+                    {"astryx": "Text", "props": {"type": "supporting"}, "children": "The practice below plays:"},
+                    {"astryx": "Text", "bind": {"children": "moves"}, "props": {"type": "code", "maxLines": 3}}
+                  ]
                 }
               ]
             }

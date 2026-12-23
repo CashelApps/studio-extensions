@@ -18,7 +18,8 @@ function run(input)
 			error("The combo editor is empty. Open a fighter's moves or a style in it first, or give the moves in words.", 0)
 		end
 		local notes
-		text, _, notes = Moves.text(graph)
+		local written, _, marks = Moves.text(graph)
+		text, notes = written, marks
 		for _, note in ipairs(notes) do
 			if note.tone ~= "yellow" then
 				error("The drawing isn't finished. " .. note.words, 0)

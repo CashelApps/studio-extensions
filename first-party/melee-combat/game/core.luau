@@ -422,57 +422,95 @@ function Core.read(text)
 	return set, problems
 end
 
--- The same set read a move at a time, as each is asked for: what a game
--- uses, since a fighter needs its first moves and the one it is on, not all
--- of a long text sixty times a second. It says nothing about mistakes and
--- leaves them out, as `Core.read` does.
+-- The same set read as it is asked for: what a game uses, since most ticks
+-- a fighter needs none of a long text, and otherwise its first moves and the
+-- one it is on. It says nothing about mistakes and leaves them out, as
+-- `Core.read` does. A text with nothing to start with answers `instead`.
 local function unsaid() end
-function Core.open(text)
+local function opened_text(text)
 	local quoted = {}
-	text = string.gsub(text, "[\1\r]", " ")
+	for _, odd in ipairs({ "\1", "\r" }) do
+		if string.find(text, odd, 1, true) then
+			text = string.gsub(text, odd, " ")
+		end
+	end
 	if string.find(text, '"', 1, true) then
 		text = string.gsub(text, '"([^"\n]*)"', function(words)
 			quoted[#quoted + 1] = string.sub(words, 1, 32)
 			return "\1" .. #quoted
 		end)
 	end
-	local bodies, order, at, first = {}, {}, {}, nil
-	for _, entry in ipairs(string.split(string.gsub(text, "\n", ";"), ";")) do
-		local name, body = string.match(entry, "^%s*([^:]-)%s*:(.*)$")
-		if name then
-			name = string.lower(name)
-			if name == "start" then
-				first = body
-			elseif bodies[name] == nil and #order < MOST_MOVES and is_name(name) then
-				bodies[name] = body
-				order[#order + 1] = name
-				at[name] = #order
+	local bodies, order, at, first = {}, {}, {}, ""
+	for _, line in ipairs(string.split(text, "\n")) do
+		for _, entry in ipairs(string.split(line, ";")) do
+			local colon = string.find(entry, ":", 1, true)
+			if colon then
+				local name = string.lower(trim(string.sub(entry, 1, colon - 1)))
+				if name == "start" then
+					first = string.sub(entry, colon + 1)
+				elseif bodies[name] == nil and #order < MOST_MOVES and is_name(name) then
+					bodies[name] = string.sub(entry, colon + 1)
+					order[#order + 1] = name
+					at[name] = #order
+				end
 			end
 		end
 	end
+	return { quoted = quoted, bodies = bodies, order = order, at = at, first = first }
+end
+
+function Core.open(text, instead)
+	local read = nil
 	local function links(body, owner)
 		local out = {}
 		for _, link in ipairs(read_links(body, owner, unsaid)) do
-			if bodies[link.to] then
+			if read.bodies[link.to] then
 				out[#out + 1] = link
 			end
 		end
 		return out
 	end
-	local moves = setmetatable({}, {
-		__index = function(moves, name)
-			local body = bodies[name]
-			if body == nil then
-				return nil
+	local function move_of(moves, name)
+		local body = read.bodies[name]
+		if body == nil then
+			return nil
+		end
+		local more = string.find(body, ">", 1, true)
+		local move = read_move(name, if more then string.sub(body, 1, more - 1) else body, read.quoted, unsaid)
+		move.links = if more then links(string.sub(body, more + 1), name) else {}
+		rawset(moves, name, move)
+		return move
+	end
+	-- Whether anything it starts with is a move it has.
+	local function starts()
+		for _, part in ipairs(string.split(read.first, ",")) do
+			local to = string.match(part, "(%S+)%s*$")
+			if to and read.bodies[string.lower(to)] and #links(part, "start") > 0 then
+				return true
 			end
-			local what, after = string.match(body, "^([^>]*)>(.*)$")
-			local move = read_move(name, what or body, quoted, unsaid)
-			move.links = if after then links(after, name) else {}
-			rawset(moves, name, move)
-			return move
+		end
+		return false
+	end
+	return setmetatable({}, {
+		__index = function(set, key)
+			if read == nil then
+				read = opened_text(text)
+				if instead == nil or starts() then
+					set.order, set.at, set.moves = read.order, read.at, setmetatable({}, { __index = move_of })
+				else
+					set.order, set.at, set.moves, set.start = instead.order, instead.at, instead.moves, instead.start
+				end
+				if rawget(set, key) ~= nil then
+					return rawget(set, key)
+				end
+			end
+			if key == "start" then
+				set.start = links(read.first, "start")
+				return set.start
+			end
+			return nil
 		end,
 	})
-	return { start = links(first or "", "start"), moves = moves, order = order, at = at }
 end
 
 local function plain(value)
@@ -571,13 +609,13 @@ stomp: stomp]],
 start: light jab, heavy kick, special spinning, side+heavy roundhouse, back+heavy sweep, run+light flying, run+heavy flying, air+light drop, air+heavy drop, dodge+light low, perfect+heavy roundhouse, parry+light knee, parry+heavy spinning, block+light push, down+heavy stomp;
 jab: jab > light cross, heavy low;
 cross: cross > light low, heavy roundhouse, forward+heavy knee;
-low: kick wind 0.12 rest 0.26 damage 8 reach 1.5 push 0.6 > light knee, heavy roundhouse;
+low: kick wind 0.12 rest 0.24 damage 10 reach 1.6 push 0.6 > light knee, heavy roundhouse;
 knee: knee > light cross, heavy spinning;
-kick: kick > light low, heavy roundhouse;
-roundhouse: roundhouse charge 0.5 > light low, heavy spinning;
+kick: kick wind 0.15 damage 15 reach 1.8 > light low, heavy roundhouse;
+roundhouse: roundhouse damage 18 reach 1.8 charge 0.5 > light low, heavy spinning;
 spinning: roundhouse wind 0.3 damage 20 balance 42 arc 220 step 0.9 push 5 down;
 sweep: sweep > light low, heavy stomp;
-push: kick wind 0.1 damage 5 balance 30 push 6 cancel;
+push: kick wind 0.1 damage 6 balance 30 push 6 cancel;
 flying: tackle damage 15 step 3.4 lift 1.5;
 drop: dive;
 stomp: stomp]],
@@ -608,11 +646,11 @@ finish: overhead wind 0.3 damage 30 reach 1.8]],
 		"Slow and unstoppable: wide swings that shrug off hits once they start, and a slam that cracks a guard.",
 		[[
 start: light sweep_cut, heavy crush, special storm, forward+heavy lunge, run+light charge_cut, run+heavy charge_cut, air+light plunge, air+heavy plunge, dodge+light rise, parry+light lunge, parry+heavy crush, block+light shoulder, down+heavy crush;
-sweep_cut: slash wind 0.3 hit 0.14 rest 0.42 damage 22 balance 38 stamina 14 reach 2.7 arc 150 step 0.9 push 3 stun 0.42 stop 0.1 armour > light return_cut, heavy crush;
-return_cut: backslash wind 0.26 hit 0.14 rest 0.44 damage 22 balance 38 stamina 14 reach 2.7 arc 150 step 0.9 push 3 stun 0.42 stop 0.1 armour > light sweep_cut, heavy storm;
+sweep_cut: slash wind 0.32 hit 0.14 rest 0.46 damage 19 balance 38 stamina 14 reach 2.7 arc 150 step 0.9 push 3 stun 0.42 stop 0.1 armour > light return_cut, heavy crush;
+return_cut: backslash wind 0.28 hit 0.14 rest 0.48 damage 19 balance 38 stamina 14 reach 2.7 arc 150 step 0.9 push 3 stun 0.42 stop 0.1 armour > light sweep_cut, heavy storm;
 crush: slam wind 0.46 damage 34 reach 2.8 charge 1 armour breaks;
 rise: rising wind 0.24 damage 22 balance 36 reach 2.6 lift 6 stop 0.1 armour > heavy crush;
-storm: spin wind 0.34 hit 0.6 rest 0.6 damage 14 stamina 26 reach 2.8 hits 3 armour;
+storm: spin wind 0.36 hit 0.6 rest 0.6 damage 11 stamina 26 reach 2.8 hits 3 armour;
 lunge: thrust wind 0.28 damage 24 balance 34 reach 3.2 step 1.4 stop 0.1 armour;
 charge_cut: slash wind 0.24 damage 26 balance 48 reach 2.8 step 3 push 5 stop 0.12 armour;
 shoulder: bash damage 9;
@@ -661,9 +699,9 @@ pin: overhead wind 0.26 damage 26 reach 2.6 arc 40]],
 		"Defence first: a shield that hits back, and a thrust from behind it.",
 		[[
 start: light cut, heavy chop, special charge, block+light bash, block+heavy cover, run+light dash, run+heavy charge, air+light plunge, air+heavy plunge, dodge+light cut, parry+light riposte, parry+heavy riposte, down+heavy finish;
-cut: slash reach 1.8 > light back_cut, heavy bash;
-back_cut: backslash reach 1.8 > light chop, heavy bash;
-chop: overhead wind 0.24 damage 17 reach 1.8 > heavy charge;
+cut: slash damage 13 reach 1.95 rest 0.24 > light back_cut, heavy bash;
+back_cut: backslash damage 13 reach 1.95 rest 0.24 > light chop, heavy bash;
+chop: overhead wind 0.24 damage 20 reach 2 > heavy charge;
 bash: bash > light cut, heavy chop;
 cover: thrust wind 0.18 damage 13 reach 2 armour;
 charge: tackle damage 14 step 3.2 armour;
@@ -693,10 +731,10 @@ drop: dive reach 2.1 damage 26 balance 60 down]],
 		"For beasts and monsters: swipes, a bite, and a leap from a long way off.",
 		[[
 start: light swipe, heavy maul, special pounce, run+light pounce, run+heavy pounce, air+light rake, air+heavy rake, dodge+light bite, parry+light bite, stunned+heavy bite, down+heavy maul_down;
-swipe: swipe > light swipe_two, heavy bite;
-swipe_two: swipe wind 0.14 damage 10 > light bite, heavy maul;
-bite: bite > light swipe;
-maul: swipe wind 0.3 hit 0.14 rest 0.44 damage 18 balance 36 step 1 push 3.4 stun 0.48 stop 0.1;
+swipe: swipe wind 0.13 damage 11 reach 1.9 > light swipe_two, heavy bite;
+swipe_two: swipe wind 0.12 damage 12 reach 1.9 > light bite, heavy maul;
+bite: bite wind 0.14 damage 15 > light swipe;
+maul: swipe wind 0.26 hit 0.14 rest 0.4 damage 22 reach 2.1 balance 36 step 1 push 3.4 stun 0.48 stop 0.1;
 pounce: pounce;
 rake: dive damage 12;
 maul_down: stomp wind 0.2 damage 20 reach 1.5]],
@@ -732,13 +770,11 @@ end
 -- The move set a fighter uses: its own text when that can be played, else
 -- its style's.
 function Core.set_for(style, text)
+	local set = (Core.STYLES[style] or Core.STYLES.fists).set
 	if type(text) == "string" and string.find(text, "%S") then
-		local set = Core.open(text)
-		if #set.start > 0 then
-			return set
-		end
+		return Core.open(text, set)
 	end
-	return (Core.STYLES[style] or Core.STYLES.fists).set
+	return set
 end
 
 -- THE FIGHT ------------------------------------------------------------

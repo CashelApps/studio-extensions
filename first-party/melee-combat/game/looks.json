@@ -198,6 +198,21 @@
             ]
           }
         },
+        "under": {
+          "label": "How far its feet, and its rival's, are below their places",
+          "kind": {
+            "kind": "vector",
+            "min": -1000,
+            "max": 1000,
+            "step": 0.0009765625
+          },
+          "default": {
+            "vector": [
+              0,
+              0
+            ]
+          }
+        },
         "rig": {
           "label": "Skeleton, by its place in the list",
           "kind": {

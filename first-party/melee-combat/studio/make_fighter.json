@@ -17,7 +17,7 @@
       "enum": ["", "fists", "kickboxer", "sword", "greatsword", "daggers", "spear", "sword_and_shield", "hammer", "claws", "staff"],
       "description": "The fighting style: a whole set of moves. fists when left out. claws suits animals and monsters."
     },
-    "moves": { "type": "string", "maxLength": 8000, "description": "Its own moves in words instead of a style's, as set_moves takes them. Check them with check_moves first." },
+    "moves": { "type": "string", "maxLength": 8000, "description": "Its own moves in words instead of a style's, as save_moves takes them. Check them with check_moves first." },
     "feel": {
       "type": "string",
       "enum": ["", "balanced", "arcade", "weighty", "duel", "brawl"],

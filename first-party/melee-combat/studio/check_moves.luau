@@ -68,7 +68,7 @@ function run(input)
 				lines[i] = { words = note.words, tone = if note.tone == "yellow" then "warning" else "error" }
 			end
 		end
-		local shown = { open = graph.id, title = graph.title, words = text, notes = lines }
+		local shown = { title = graph.title, words = text, notes = lines }
 		Common.said(shown, "checked", status, title, more)
 		-- The practice keeps the last moves that read until these do.
 		if wrong == 0 then

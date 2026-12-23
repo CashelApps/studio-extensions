@@ -26,9 +26,7 @@ function run(input)
 	local says = "Opened " .. f.name .. ": " .. #f.set.order .. " moves. Change them, then press Check and play."
 	local shown = {
 		fighter = f.id,
-		open = id,
 		title = f.name,
-		style = if f.own then "" else f.style,
 		moves = f.text,
 		words = f.text,
 		notes = {},

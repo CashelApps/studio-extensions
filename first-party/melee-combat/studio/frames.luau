@@ -212,6 +212,9 @@ function Frames.look_over(set)
 	return notes
 end
 
+-- How fast a fighter walks up to the other, in metres a second.
+local WALK = 3
+
 -- Plays two fighters against each other on a line, with no game. Each is
 -- `{ set, rules, routine, health, x }`; answers what happened, as `{ at,
 -- who, what, move, points }`, and each one's health at the end.
@@ -242,7 +245,9 @@ function Frames.bout(a, b, seconds)
 				told[#told + 1] = { at = now, who = i, what = news.what, move = news.move }
 			end
 			local speed = Core.speed(me, side.set, side.rules, now)
-			if speed and speed ~= 0 then
+			if input.come and me.doing == "ready" and far > input.come then
+				side.x += toward * min(WALK / rate, far - input.come)
+			elseif speed and speed ~= 0 then
 				local way = toward
 				if me.doing == "dodge" then
 					way = toward * math.cos(me.angle)
@@ -255,8 +260,8 @@ function Frames.bout(a, b, seconds)
 				end
 			end
 			local move = Core.striking(me, side.set, now)
-			if move and me.struck == "" and Core.touches(move, 1, far, 0, 0.35) then
-				me.struck = "1"
+			if move and #me.struck == 0 and Core.touches(move, 1, far, 0, 0.35) then
+				me.struck = { 1 }
 				local hit = { move = move, charge = me.charge, points = Core.points(move, side.rules, me.charge), from = 0, way = 0 }
 				local got = Core.take(other.me, other.set, other.rules, hit, now)
 				Core.landed(me, side.set, side.rules, got.how, now)
