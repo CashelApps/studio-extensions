@@ -84,7 +84,7 @@ function run(input)
 	end
 
 	local first = `Tried {util.count(builds, "build")} of {util.count(#rows, "weapon")}{if sampled then ", an even spread of all there are" else ""}. `
-		.. (if #findings == 0 then "Nothing stands out: every part is worth picking for something."
+		.. (if #findings == 0 then "Nothing stands out."
 			else `{util.count(#findings, "thing")} to look at.`)
 	local more = {}
 	if mistakes > 0 then

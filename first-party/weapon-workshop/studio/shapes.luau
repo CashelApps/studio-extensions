@@ -22,11 +22,11 @@ shapes.STYLES = {
 --- The kinds of weapon, with the stats each starts from.
 shapes.WEAPONS = {
 	{ id = "pistol", name = "Pistol", about = "A sidearm for one or two hands", class = "sidearm",
-		stats = { damage = 26, fire_rate = 360, magazine = 15, spare = 60, range = 120, full_damage_to = 15, fades_by = 60, least_damage = 50, spread_hip = 1.6, spread_aim = 0.3, kick_up = 1.1, kick_side = 0.2, aim_time = 0.18, zoom = 1.2, reload_time = 1.3, loudness = 160 } },
+		stats = { damage = 26, fire_rate = 360, magazine = 15, spare = 60, range = 120, full_damage_to = 15, fades_by = 60, least_damage = 50, spread_hip = 1.6, spread_aim = 0.3, kick_up = 1, kick_side = 0.8, kick_run = 3, kick_settle = 4, aim_time = 0.18, zoom = 1.2, reload_time = 1.3, loudness = 160 } },
 	{ id = "compact", name = "Compact", about = "Small, quick and loud", class = "compact",
-		stats = { damage = 17, fire_rate = 860, automatic = true, magazine = 30, spare = 150, range = 140, full_damage_to = 14, fades_by = 55, least_damage = 45, spread_hip = 1.8, spread_aim = 0.55, kick_up = 0.55, kick_side = 0.25, aim_time = 0.2, zoom = 1.25, reload_time = 1.6, loudness = 180 } },
+		stats = { damage = 17, fire_rate = 860, automatic = true, magazine = 30, spare = 150, range = 140, full_damage_to = 14, fades_by = 55, least_damage = 45, spread_hip = 1.8, spread_aim = 0.55, kick_up = 0.55, kick_side = 0.48, kick_run = 5, kick_settle = 4.5, aim_time = 0.2, zoom = 1.25, reload_time = 1.6, loudness = 180 } },
 	{ id = "rifle", name = "Rifle", about = "Steady at most distances", class = "long",
-		stats = { damage = 24, fire_rate = 690, automatic = true, magazine = 30, spare = 120, range = 320, full_damage_to = 40, fades_by = 150, least_damage = 60, spread_hip = 2.2, spread_aim = 0.22, kick_up = 0.75, kick_side = 0.2, aim_time = 0.26, zoom = 1.4, reload_time = 2, loudness = 250 } },
+		stats = { damage = 24, fire_rate = 690, automatic = true, magazine = 30, spare = 120, range = 320, full_damage_to = 40, fades_by = 150, least_damage = 60, spread_hip = 2.2, spread_aim = 0.22, kick_up = 0.65, kick_side = 0.48, kick_settle = 4, aim_time = 0.26, zoom = 1.4, reload_time = 2, loudness = 250 } },
 	{ id = "marksman", name = "Marksman", about = "One careful shot at a time", class = "long",
 		stats = { damage = 84, fire_rate = 48, magazine = 5, spare = 30, range = 900, full_damage_to = 250, fades_by = 600, least_damage = 80, spread_hip = 5, spread_aim = 0.03, kick_up = 3.4, kick_side = 0.4, aim_time = 0.42, zoom = 2, sway = 0.5, move_speed = 92, reload_time = 2.8, loudness = 400 } },
 	{ id = "shotgun", name = "Shotgun", about = "Many pellets, close up", class = "long",
@@ -36,7 +36,7 @@ shapes.WEAPONS = {
 	{ id = "ray", name = "Ray blaster", about = "Rings, glass and a glowing heart", class = "energy",
 		stats = { damage = 20, fire_rate = 420, magazine = 40, spare = 160, range = 220, shot_speed = 140, spread_hip = 1, spread_aim = 0.2, kick_up = 0.2, kick_side = 0.1, aim_time = 0.2, zoom = 1.3, reload_time = 1.5, loudness = 120 } },
 	{ id = "foam", name = "Foam blaster", about = "Chunky, bright and harmless", class = "toy",
-		stats = { damage = 10, fire_rate = 240, magazine = 12, spare = 72, range = 45, shot_speed = 28, spread_hip = 2, spread_aim = 0.8, kick_up = 0.2, kick_side = 0.1, aim_time = 0.18, zoom = 1.15, reload_time = 1.4, loudness = 25 } },
+		stats = { damage = 10, fire_rate = 240, magazine = 12, spare = 72, range = 45, shot_speed = 28, spread_hip = 2, spread_aim = 0.8, kick_up = 0.5, kick_side = 0.42, kick_run = 2, kick_settle = 1.2, aim_time = 0.18, zoom = 1.15, reload_time = 1.4, loudness = 25 } },
 	{ id = "crossbow", name = "Crossbow", about = "Quiet, with a bolt that drops", class = "bow",
 		stats = { damage = 75, fire_rate = 45, magazine = 1, spare = 24, range = 160, shot_speed = 70, spread_hip = 1.8, spread_aim = 0.1, kick_up = 0.8, aim_time = 0.32, zoom = 1.4, reload_time = 1.9, loudness = 15 } },
 }

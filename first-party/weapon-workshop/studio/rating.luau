@@ -15,6 +15,11 @@ local function short(value: number): string
 	return Rules.plain(math.floor(value * 100 + 0.5) / 100)
 end
 
+-- A number as a person says it: whole once it is past ten.
+local function about(value: number): string
+	return if value >= 10 then Rules.plain(math.floor(value + 0.5)) else Rules.plain(math.floor(value * 10 + 0.5) / 10)
+end
+
 local function seconds(value: number?): string
 	return if value then short(value) .. " s" else "Never"
 end
@@ -89,14 +94,14 @@ function rating.of(book, stats, before)
 		changed = #changes > 0,
 		spray = drawn(spray, most),
 		spray_was = drawn(spray_was, most),
-		spray_words = `{short(widest(spray))}° over {rating.SHOTS} shots`,
+		spray_words = `{about(widest(spray))}° over {rating.SHOTS} shots`,
 		damage = rows,
 		kill = seconds(figures.kill_time),
 		kill_was = seconds(old.kill_time),
 		hits = if figures.kill_shots then `{figures.kill_shots} {if figures.kill_shots == 1 then "hit" else "hits"}` else "Never",
-		a_second = short(figures.damage_a_second),
-		kept_up = short(figures.kept_up),
-		reach = short(figures.reach) .. " m",
+		a_second = about(figures.damage_a_second),
+		kept_up = about(figures.kept_up),
+		reach = about(figures.reach) .. " m",
 		aim = seconds(stats.aim_time),
 		reload = seconds(stats.reload_time),
 		rounds = if stats.magazine == 0 then "Never reloads" else short(stats.magazine),
