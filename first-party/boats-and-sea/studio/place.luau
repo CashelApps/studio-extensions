@@ -41,7 +41,10 @@ function place.water(waters, x, z)
 	return best
 end
 
-local function clear_below(scene, x, z, level, needs, skip)
+-- Whether a place on `water` is deep enough for `needs` with nothing in the
+-- way over it.
+function place.deep(water, x, z, needs, skip)
+	local scene, level = water.scene, water.level
 	local top = needs.high + 1
 	local hit = studio.cast_ray({
 		from = { x = x, y = level + top, z = z }, toward = { x = 0, y = -1, z = 0 }, reach = top + needs.draws + 0.4, scene = scene, skip = skip,
@@ -65,7 +68,7 @@ function place.fits(water, x, z, heading, needs, others, skip)
 		end
 	end
 	for _, at in { { 0, 0 }, { long, 0 }, { -long, 0 }, { 0, wide }, { 0, -wide } } do
-		if not clear_below(water.scene, x + dx * at[1] - dz * at[2], z + dz * at[1] + dx * at[2], water.level, needs, skip) then
+		if not place.deep(water, x + dx * at[1] - dz * at[2], z + dz * at[1] + dx * at[2], needs, skip) then
 			return false, "is over land or too shallow for her"
 		end
 	end
@@ -110,7 +113,7 @@ end
 -- Where the game's player starts, or nil.
 function place.start()
 	local found = kit.query({ "player" }, {})[1]
-	return found and { x = found.position[1], y = found.position[2], z = found.position[3], id = found.id, name = found.name } or nil
+	return found and { x = found.position[1], y = found.position[2], z = found.position[3], high = math.abs(found.scale[2]), id = found.id, name = found.name } or nil
 end
 
 -- The nearest berth to (x, z) on any of `waters` for a boat of `needs`:

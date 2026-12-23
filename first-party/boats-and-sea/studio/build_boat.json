@@ -1,1 +1,1 @@
-{ "type": "object", "properties": { "design": { "type": "string" }, "name": { "type": "string" }, "at": { "type": "array", "items": { "type": "number" } }, "facing": { "type": "number" } } }
+{ "type": "object", "properties": { "design": { "type": "string" }, "name": { "type": "string" }, "at": { "type": "object", "properties": { "x": {"type":"number"}, "z": {"type":"number"} } }, "facing": { "type": "number" }, "another": {"type":"boolean"}, "boat": {"type":"string"}, "sailing": {"type":"string"}, "moors": {"type":"boolean"} , "trial": {"type":"boolean"} } }

@@ -12,6 +12,9 @@ kit.HULL = "cashel.boats_and_sea.hull"
 kit.CREW = "cashel.boats_and_sea.crew"
 kit.WEATHER = "cashel.boats_and_sea.weather"
 kit.SKIPPER = "cashel.boats_and_sea.skipper"
+kit.RACE = "cashel.boats_and_sea.race"
+kit.RACER = "cashel.boats_and_sea.racer"
+kit.BUOY = "cashel.boats_and_sea.buoy"
 kit.PANEL = "dockyard"
 
 kit.NO_PARTS = "This game hasn't taken the boats' game parts yet: take them from the game's Plugins list (or the assistant's take_plugin_parts with plugin cashel.boats-and-sea), then press again."
@@ -347,6 +350,18 @@ function kit.boats()
 		table.insert(out, found)
 	end
 	return out
+end
+
+-- The game's weather plan: the object that holds it, its behaviour's id
+-- and its settings, or nil.
+function kit.weather()
+	for _, found in kit.find({ behaviour = kit.WEATHER }) do
+		local behaviour, settings = kit.behaviour(kit.object(found), kit.WEATHER)
+		if behaviour then
+			return found.id, behaviour, settings
+		end
+	end
+	return nil, nil, nil
 end
 
 -- A free object id that starts with `stem`; `taken` holds those in use.

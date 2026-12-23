@@ -27,7 +27,7 @@ end
 
 -- The parts the yard makes under a boat, by the end of their ids. Anything
 -- else a person hangs on the boat is theirs, and a refit leaves it be.
-local MADE = { "look", "top", "port", "starboard", "prop", "prop%d", "rudder", "helm", "seat%d+", "keel", "jib", "sail%d+", "boom%d+", "gaff%d+", "yard%d+" }
+local MADE = { "look", "deck", "top", "port", "starboard", "prop", "prop%d", "rudder", "helm", "seat%d+", "keel", "jib", "sail%d+", "boom%d+", "gaff%d+", "yard%d+" }
 function yard.made(boat, id)
 	local stem = boat .. "-"
 	if string.sub(id, 1, #stem) ~= stem then
@@ -42,8 +42,27 @@ function yard.made(boat, id)
 	return false
 end
 
+-- The parts of boat `id` the yard made, for a refit to take away.
+function yard.parts_of(id)
+	local out = {}
+	local cursor = nil
+	for _ = 1, 10 do
+		local page = studio.query_objects({ under = id, limit = 100, cursor = cursor })
+		for _, object in page.objects do
+			if yard.made(id, object.id) then
+				table.insert(out, object.id)
+			end
+		end
+		cursor = page.next
+		if not cursor then
+			break
+		end
+	end
+	return out
+end
+
 -- What people read a part's name as.
-local PART_NAMES = { look = "hull", top = "cabin", port = "port hull", starboard = "starboard hull", prop = "propeller", prop1 = "port propeller", prop2 = "starboard propeller", rudder = "rudder", helm = "helm", keel = "list weight", jib = "jib" }
+local PART_NAMES = { look = "hull", top = "deckhouse", port = "port hull", starboard = "starboard hull", prop = "propeller", prop1 = "port propeller", prop2 = "starboard propeller", rudder = "rudder", helm = "helm", keel = "list weight", jib = "jib" }
 local function part_name(name, part)
 	local word, number = string.match(part, "^(%a+)(%d*)$")
 	return name .. " " .. (PART_NAMES[part] or (word .. (if number ~= "" then " " .. number else "")))
@@ -89,12 +108,16 @@ function Writer:give(id, behaviour, settings)
 end
 
 function yard.writer()
-	return setmetatable({ edits = {} }, Writer)
+	return setmetatable({ edits = {}, added = {} }, Writer)
 end
 
--- The two materials every boat wears, once for the game. The colours are
--- each design's own, painted on its corners.
-function yard.materials(w)
+-- The two materials every boat wears, once for the game: a look the person
+-- has changed since stays theirs. The colours are each design's own,
+-- painted on its corners.
+function yard.materials(w, written)
+	if written[HULL_LOOK] and written[SAIL_LOOK] then
+		return
+	end
 	table.insert(w.edits, { edit = "set_material", material = HULL_LOOK, definition = {
 		name = "Boat hull", colour = "#ffffffff", vertex_colours = true, roughness = 0.42, metalness = 0,
 	} })
@@ -230,11 +253,25 @@ function yard.refit(w, d, id, name, behaviour, old, settings)
 	return plan
 end
 
+-- A shared state as the game's own file writes it, as an edit declares it.
+local TAGS = { choice = "text" }
+local function declaration(written)
+	local out = { label = written.label, fields = {} }
+	for name, field in written.fields or {} do
+		out.fields[name] = {
+			label = field.label,
+			kind = { kind = field.type, min = field.min, max = field.max, step = field.step, max_chars = field.max_chars, options = field.options },
+			default = { [TAGS[field.type] or field.type] = field.default },
+		}
+	end
+	return out
+end
+
 -- The `car` state a boat floods by, declared once for the game, or with
--- what it lacks added.
-function yard.car(w, declared)
-	local component = declared or { label = "Boat afloat", fields = {} }
-	local short = declared == nil
+-- what it lacks added. `written` is the game's own, when it has one.
+function yard.car(w, written)
+	local component = if written then declaration(written) else { label = "Boat afloat", fields = {} }
+	local short = written == nil
 	for field, label in CAR_FIELDS do
 		if not component.fields[field] then
 			component.fields[field] = { label = label, kind = { kind = "number", min = 0, max = 100000000, step = 0.01 }, default = { number = 0 } }
@@ -242,7 +279,7 @@ function yard.car(w, declared)
 		end
 	end
 	if short then
-		table.insert(w.edits, { edit = if declared then "alter_state" else "declare_state", component = "car", declaration = component })
+		table.insert(w.edits, { edit = if written then "alter_state" else "declare_state", component = "car", declaration = component })
 	end
 end
 

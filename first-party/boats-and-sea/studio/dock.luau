@@ -148,6 +148,14 @@ function Dock.title(d)
 	return `{Hulls.KINDS[d.kind].label}, {Hulls.tidy(round(d.length, 1))} m`
 end
 
+-- The same in the middle of a sentence, with its "a": "a 9.4 m sloop".
+function Dock.called(d)
+	local long = Hulls.tidy(round(d.length, 1))
+	local whole = math.floor(d.length)
+	local an = string.sub(long, 1, 1) == "8" or whole == 11 or whole == 18
+	return `{if an then "an" else "a"} {long} m {string.lower(Hulls.KINDS[d.kind].label)}`
+end
+
 -- What each slider's number comes to for this boat.
 function Dock.sizes(d)
 	local base = Hulls.KINDS[d.kind]

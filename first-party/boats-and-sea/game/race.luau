@@ -54,6 +54,30 @@ local function hold(boats, held)
 	end
 end
 
+-- Whether the start still waits for a player: until one has the helm of a
+-- boat in the race that the game doesn't sail itself.
+local function waits(self, boats)
+	if not game.setting(self, "waits", KIND) then
+		return false
+	end
+	local open = {}
+	for _, boat in boats do
+		if not Aboard.has(boat, "boats_skipper") then
+			open[boat] = true
+		end
+	end
+	local people = Aboard.all("boats_crew")
+	if next(open) == nil or #people == 0 then
+		return false
+	end
+	for _, one in people do
+		if Aboard.get(one, "boats_crew.helm") and open[Aboard.get(one, "boats_crew.boat")] then
+			return false
+		end
+	end
+	return true
+end
+
 local function begin(self)
 	local racers = {}
 	local boats = boats_of(self)
@@ -82,6 +106,15 @@ function on_tick(self, _dt)
 		return
 	end
 	if game.get(self, "boats_course.began") < 0 then
+		local boats = boats_of(self)
+		if waits(self, boats) then
+			if not game.get(self, "boats_course.waiting") then
+				put(self, "boats_course.waiting", true)
+				hold(boats, true)
+			end
+			return
+		end
+		put(self, "boats_course.waiting", false)
 		begin(self)
 	end
 	local racers = game.kept(key(self))
