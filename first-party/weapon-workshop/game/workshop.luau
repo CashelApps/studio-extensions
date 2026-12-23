@@ -812,7 +812,8 @@ local function show(body, build, session, holder, letter, sofar)
 			put(body, ME.slot, session.slot)
 		end
 	elseif pane == "build" then
-		packed.code = view.code
+		-- Spaces read the same as dashes, and a long code can go on to a second line at one.
+		packed.code = string.gsub(view.code, "%-", " ")
 		local room = Workshop.ROOM
 		if carries(body, GUN.gun) then
 			-- In a flat game the weapon's own texts are on the same object.

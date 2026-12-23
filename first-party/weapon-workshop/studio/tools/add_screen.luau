@@ -129,15 +129,21 @@ function run(input)
 			common.join(edits, common.behave(object, common.KINDS.player, "workshop", settings))
 		end
 	end
-	local more = screens.add(kit, options, edits)
+	local more, changed = screens.add(kit, options, edits)
 	if players == 0 then
 		table.insert(more, "No player can open it yet, so press Set up on the Overview")
 	end
 	local name = bench_screen.LOOKS[options.look].name
+	local did = `The workshop's screen is in the game, in the {name} look.`
+	if not changed then
+		did = `The workshop's screen is as it was, in the {name} look.`
+	elseif found then
+		did = `The workshop's screen is made again in the {name} look.`
+	end
 	return common.tell(
 		arguments,
 		"screen",
-		common.say(if found then `The workshop's screen is made again in the {name} look.` else `The workshop's screen is in the game, in the {name} look.`, more),
+		common.say(did, more),
 		{ x_level = "", x_money = "", x_money_name = "", x_font = "" }
 	)
 end

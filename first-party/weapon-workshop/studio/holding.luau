@@ -18,6 +18,39 @@ function holding.player(player, settings)
 	return common.behave(player, common.KINDS.player, "workshop", settings)
 end
 
+--- The gun built into `player`'s body: its behaviour's id and itself. It
+--- fires for the same press as one in their hand, so both would go off at
+--- once. A swing, a throw and one that is the workshop's already don't count.
+function holding.built_in(player)
+	local on, weapon = game.behaviour_of(player, "weapon")
+	if not on or game.behaviour_of(player, common.KINDS.gun) then
+		return nil, nil
+	end
+	local settings = weapon.settings
+	local kind = settings.kind or "hitscan"
+	if (kind ~= "hitscan" and kind ~= "projectile") or settings.by_itself or (settings.fire or "fire") ~= "fire" then
+		return nil, nil
+	end
+	return on, weapon
+end
+
+--- Takes the gun `on` off `player`'s body.
+function holding.put_away(edits, player, on)
+	table.insert(edits, { edit = "detach_behaviour", object = player.id, behaviour = on })
+	player.behaviours[on] = nil
+end
+
+--- The kind of weapon that suits one with these stats.
+function holding.kind_for(stats): string
+	local rate = stats.fire_rate or Rules.STAT.fire_rate.default
+	if (stats.pellets or 1) > 1 then
+		return "shotgun"
+	elseif stats.automatic == false and (stats.magazine or Rules.STAT.magazine.default) <= 20 then
+		return if rate <= 75 then "marksman" else "pistol"
+	end
+	return if rate >= 420 then "compact" elseif rate >= 150 then "rifle" else "pistol"
+end
+
 -- A small round shot for a flat weapon, kept out of play until it is fired.
 local function shot(edits, taken)
 	local id = "workshop_shot"
@@ -92,8 +125,13 @@ function holding.give(edits, weapon, flat: boolean, taken): { string }
 		end
 		return { "The player fires it" }
 	end
-	local full = {}
+	local full, away = {}, {}
 	for _, player in players do
+		local gun = holding.built_in(player)
+		if gun then
+			holding.put_away(edits, player, gun)
+			table.insert(away, player.name)
+		end
 		local on, pack = game.behaviour_of(player, "pack")
 		local free
 		for _, name in HOLDS do
@@ -114,10 +152,13 @@ function holding.give(edits, weapon, flat: boolean, taken): { string }
 		common.join(edits, holding.player(player, nil))
 	end
 	common.join(edits, common.controls({ "workshop", "workshop_here", "aim", "fire", "reload" }))
-	if #full > 0 then
-		return { `{util.join(full)} already carries three things, so put it in their pack yourself` }
+	local said = { if #full > 0
+		then `{util.join(full)} already carries three things, so put it in their pack yourself`
+		else "The player carries it" }
+	if #away > 0 then
+		table.insert(said, `The gun built into {util.join(away)} is gone, as both would fire at once`)
 	end
-	return { "The player carries it" }
+	return said
 end
 
 --- A weapon of the kit made from `object`, which the game has: its own stats

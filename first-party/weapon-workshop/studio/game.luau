@@ -255,10 +255,9 @@ function game.behaviour_of(object, kind: string)
 	return nil, nil
 end
 
---- The source of the game's module `id`, or nil when it has none.
-function game.module(id: string): string?
-	local path = "modules/" .. id .. ".luau"
-	for _, found in game.paths("modules/") do
+--- What the game's file at `path` says, or nil when it has none.
+function game.text(path: string): string?
+	for _, found in game.paths(path) do
 		if found == path then
 			return read_whole(path)
 		end
@@ -266,14 +265,14 @@ function game.module(id: string): string?
 	return nil
 end
 
+--- The source of the game's module `id`, or nil when it has none.
+function game.module(id: string): string?
+	return game.text(`modules/{id}.luau`)
+end
+
 --- The game's screens/hud.html, or nil when it has none.
 function game.hud(): string?
-	for _, path in game.paths("screens/hud.html") do
-		if path == "screens/hud.html" then
-			return read_whole(path)
-		end
-	end
-	return nil
+	return game.text("screens/hud.html")
 end
 
 return game

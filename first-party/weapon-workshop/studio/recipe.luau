@@ -201,8 +201,12 @@ function grip({ y = 0.036, z = 0, long = 0.1, deep = 0.044, width = 0.032, role 
   return at;
 }
 
+// Where a finger's pad rests on the trigger's front.
+let squeeze;
+
 function trigger(z = 0.047, y = 0.034, { guard = true, low = 0.036, role = 'steel', long = 0.062 } = {}) {
   const s = toy ? 1.25 : 1;
+  squeeze = [0, y - 0.014 * s, z + 0.0085];
   put(toy ? 'accent' : role === 'steel' ? 'bright' : role, side([
     [z - 0.004, y + 0.004], [z + 0.007, y + 0.004], [z + 0.006, y - 0.008 * s, 0.006], [z + 0.012, y - 0.024 * s, 0.002], [z + 0.007, y - 0.025 * s, 0.002],
     [z - 0.001, y - 0.011 * s, 0.006],
@@ -1079,7 +1083,7 @@ export default function build() {
     mesh.name = role;
     scene.add(mesh);
   }
-  for (const [name, at, facing = [0, 0, 1]] of L.points ?? []) {
+  for (const [name, at, facing = [0, 0, 1]] of [...(L.points ?? []), ...(squeeze ? [['trigger', squeeze]] : [])]) {
     const p = new THREE.Group();
     p.name = name;
     p.position.set(...at);

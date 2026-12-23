@@ -84,6 +84,14 @@ A row in the list opens the weapon and fills in its fields.
 }
 ```
 
+## Seen from outside
+
+In third person a player's body holds a weapon with moves its own model has,
+such as `rifle_idle`, `rifle_aim` and `rifle_reload`. **Set up** gives them to
+every weapon when the model has them, and says so when it doesn't: without
+them the arm hangs at its side, however well the player aims. Ask your
+assistant to add them to the character, then press **Finish setting up**.
+
 ## The stand
 
 Drag, turn or size a part on the stand and press **Make it**: every weapon

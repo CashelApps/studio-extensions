@@ -19,7 +19,8 @@ One call sets a game up: `set_up`. It writes the kit, puts a bench near the
 player, gets the player ready, adds the screen and shapes a few parts.
 
 - For weapons the game has: `{"objects": ["rifle"]}`. Left out, it takes
-  every weapon the player holds.
+  every weapon the player holds. Once a player can open the workshop, naming
+  another object changes only that one.
 - For a first weapon: `{"shape": "ray", "style": "toy", "weapon_name":
   "Bubble ray"}`. Kinds are pistol, compact, rifle, marksman, shotgun,
   launcher, ray, foam and crossbow. Styles are field (realistic), sci_fi,
@@ -30,6 +31,24 @@ player, gets the player ready, adds the screen and shapes a few parts.
 
 Set `opens` to `anywhere` in a fast game with no quiet place for a bench, or
 to `never` when your own script or menu opens it.
+
+## Seen from outside
+
+In third person, or when others watch, a player's body holds a weapon with
+moves its own model has: a set such as `rifle_idle`, `rifle_aim`,
+`rifle_fire` and `rifle_reload`. `set_up` says when a model has none, and
+then its arm hangs at its side however well the player aims. To add them:
+
+1. Read where the weapon's `offHand`, `muzzle` and `sight` are with
+   `read_game_model`.
+2. Put one line in the character's recipe: `makeHold(skeleton, 'rifle', {
+   offHand, muzzle, sight })` in three.js, whose `clips` join its
+   animations, or `moves.hold(rig, 'rifle', off_hand=…, muzzle=…, sight=…)`
+   in Python. The `held things` guide has both, with hands and fingers.
+3. Run `set_up` again. Every weapon takes the moves up, and new ones do from
+   then on.
+
+A `pistol` set as well suits a game with sidearms.
 
 ## Write a kit from a description
 

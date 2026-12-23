@@ -2,7 +2,8 @@
 -- its weapons become the kit's (or a first one is shaped), the player can
 -- carry, aim and open the workshop, there is a bench to work at and the
 -- workshop's screen is in the game. Pressed on a chosen object, it makes that
--- one a workshop weapon.
+-- one a workshop weapon, and gets the rest ready too when no player can open
+-- the workshop yet.
 
 local Rules = require("game/rules")
 local bench_screen = require("../bench_screen")
@@ -84,6 +85,9 @@ function run(input)
 	end
 	kit = if kit then util.copy(kit) else common.blank(util.given(arguments, "name"))
 	local objects, asked = chosen_objects(input, arguments, flat)
+	-- Whether to get the rest of the game ready: the player, a bench and the
+	-- screen.
+	local whole = not asked or (arguments.player ~= false and game.count_of(common.KINDS.player) == 0)
 	local edits, taken, did, more = {}, {}, {}, {}
 	local parts = table.clone(common.CORE)
 	if flat then
@@ -91,8 +95,27 @@ function run(input)
 	end
 	common.take(arguments, parts)
 
-	-- The game's own weapons.
 	local can, drawn = shaping.can(), 0
+	-- A gun built into a player's body becomes a thing in their hand.
+	local built_in, whose = nil, nil
+	if not flat and can then
+		local rest = {}
+		for _, object in objects do
+			local on, weapon = nil, nil
+			if object.player then
+				on, weapon = holding.built_in(object)
+			end
+			if on then
+				built_in, whose = built_in or weapon, whose or object.name
+				holding.put_away(edits, object, on)
+			else
+				table.insert(rest, object)
+			end
+		end
+		objects = rest
+	end
+
+	-- The game's own weapons.
 	local names = {}
 	for _, object in objects do
 		if game.behaviour_of(object, common.KINDS.gun) then
@@ -120,9 +143,8 @@ function run(input)
 			holding.flat(edits, taken, object, entry)
 			if can and drawn < 2 then
 				-- A picture of it for the bench, of a kind that fires as it does.
-				local rate = entry.stats.fire_rate or 0
 				shaping.weapon(kit, {
-					kind = if rate >= 420 then "compact" elseif rate >= 150 then "rifle" else "pistol",
+					kind = holding.kind_for(entry.stats),
 					style = util.given(arguments, "style"), seed = studio.random(1, 9999), later = true,
 				}, edits, taken, entry)
 				drawn += shaping.cost()
@@ -143,24 +165,26 @@ function run(input)
 	end
 
 	-- Or a first one shaped for it.
-	local kind = forms.chosen(arguments.shape)
-	local bench_wanted = arguments.opens ~= "anywhere" and arguments.opens ~= "never" and not asked and game.count_of(common.KINDS.table) == 0
+	local kind = forms.chosen(arguments.shape) or (built_in and holding.kind_for(common.stats_of(built_in.settings)))
+	local bench_wanted = arguments.opens ~= "anywhere" and arguments.opens ~= "never" and whole and game.count_of(common.KINDS.table) == 0
 	if bench_wanted and can then
 		drawn += 1
 	end
 	if #kit.weapons == 0 and not kind and not asked and (can or flat) then
 		kind = "rifle"
 	end
-	if kind and not asked then
+	if kind then
 		if not flat and not can then
 			error("This Studio can't draw models, so it can't shape a weapon. Update Cashel Studio, or choose one of the game's own objects and press Make it customisable.", 0)
 		end
 		local weapon = shaping.weapon(kit, {
 			kind = kind, style = util.given(arguments, "style"), name = util.given(arguments, "weapon_name"),
-			seed = tonumber(arguments.seed) or studio.random(1, 9999),
+			seed = tonumber(arguments.seed) or studio.random(1, 9999), settings = built_in and built_in.settings,
 		}, edits, taken)
 		drawn += shaping.cost()
-		table.insert(did, if can then `{weapon.name} is shaped.` else `{weapon.name} is in the kit.`)
+		table.insert(did, if built_in then `The gun built into {whose} is {weapon.name} now, a thing in its hand with the numbers it had.`
+			elseif can then `{weapon.name} is shaped.`
+			else `{weapon.name} is in the kit.`)
 		for _, line in holding.give(edits, weapon, flat, taken) do
 			table.insert(did, line .. ".")
 		end
@@ -177,7 +201,7 @@ function run(input)
 
 	-- Its letters too: a game with no font shows no words on its screens.
 	local screen, letters = nil, nil
-	if not asked and not bench_screen.find(game) then
+	if whole and not bench_screen.find(game) then
 		screen = {
 			look = util.given(arguments, "look") or screens.look_for(shaping.style(kit, util.given(arguments, "style"))),
 			font = if #lettering.held() > 0 then lettering.GAME else nil,
@@ -222,7 +246,7 @@ function run(input)
 	end
 
 	-- The player.
-	if not asked or arguments.player == true then
+	if whole or arguments.player == true then
 		local players = game.players()
 		local settings = {}
 		if arguments.opens then
@@ -239,6 +263,30 @@ function run(input)
 			end
 		else
 			table.insert(more, "The game has no player yet, so set up again once it has one")
+		end
+	end
+
+	-- How their body holds a weapon, where their model has moves for it.
+	if not flat then
+		local moved = 0
+		for _, weapon in kit.weapons do
+			local object = weapon.look and weapon.look.object and game.object(weapon.look.object)
+			local on, now = nil, nil
+			if object then
+				on, now = game.behaviour_of(object, "weapon")
+			end
+			local moves = common.gun_moves(weapon.class)
+			if on and moves and (now.settings.clips or "") == "" then
+				common.join(edits, common.behave(object, "weapon", on, { clips = moves }))
+				moved += 1
+			end
+		end
+		if moved > 0 then
+			table.insert(did, `The player's body holds, aims and reloads {if moved == 1 then "it" else "them"} with its own moves.`)
+		end
+		local _, without = common.gun_moves()
+		if without then
+			table.insert(more, `{without}'s model has no moves for holding a gun, so seen from outside its arm hangs at its side: ask your assistant to add them, then set up again`)
 		end
 	end
 

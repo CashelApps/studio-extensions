@@ -29,8 +29,9 @@ end
 --- Writes the screen of `kit` with `options` (as `bench_screen.make` takes
 --- them) into the game with the letters it is set in, and its block into the
 --- HUD. `more` are edits made with it, and `letters` what `screens.letters`
---- gave for the same options, when it was asked before. Gives what else to say.
-function screens.add(kit, options, more, letters): { string }
+--- gave for the same options, when it was asked before. Gives what else to say
+--- and whether anything in the game changed.
+function screens.add(kit, options, more, letters): ({ string }, boolean)
 	local book, wrong = common.book(kit)
 	if not book then
 		error(`{wrong.what} {wrong.fix}`, 0)
@@ -50,15 +51,24 @@ function screens.add(kit, options, more, letters): { string }
 	if not ok then
 		error(tostring(made) .. "", 0)
 	end
-	table.insert(edits, { edit = "replace_screen", screen = bench_screen.ID, source = made.html })
-	table.insert(edits, { edit = "replace_screen_script", screen = bench_screen.ID, source = made.script })
-	local hud = bench_screen.with_block(game.hud(), bench_screen.hud(options))
-	table.insert(edits, { edit = "replace_screen", screen = "hud", source = hud })
-	common.apply(edits, "Add the weapon workshop's screen")
+	if made.html ~= game.text(`screens/{bench_screen.ID}.html`) then
+		table.insert(edits, { edit = "replace_screen", screen = bench_screen.ID, source = made.html })
+	end
+	if made.script ~= game.text(`screens/{bench_screen.ID}.js`) then
+		table.insert(edits, { edit = "replace_screen_script", screen = bench_screen.ID, source = made.script })
+	end
+	local before = game.hud()
+	local hud = bench_screen.with_block(before, bench_screen.hud(options))
+	if hud ~= before then
+		table.insert(edits, { edit = "replace_screen", screen = "hud", source = hud })
+	end
+	if #edits > 0 then
+		common.apply(edits, "Add the weapon workshop's screen")
+	end
 	if letters.says then
 		table.insert(made.says, 1, letters.says)
 	end
-	return made.says
+	return made.says, #edits > 0
 end
 
 --- The HUD without the workshop's block and the bench's screen gone, as edits.

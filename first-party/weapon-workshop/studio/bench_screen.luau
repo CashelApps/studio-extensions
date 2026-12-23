@@ -28,7 +28,8 @@ local screen = {
 -- What a look's words are set in: `family`, a free font of the library, and
 -- `font`, the plain kind that stands in for it. Each colour a look has: `ink` and `soft` are read on `panel` over `back`,
 -- `on` is read on `accent`, and `good` and `bad` on `panel`. `pool` is the light
--- behind a flat game's pictures, so a dark weapon shows on a dark look.
+-- behind a flat game's pictures, so a dark weapon shows on a dark look, and
+-- `floor` the pad a weapon turns over, its `edge` when it names none.
 local LOOKS = {
 	field = {
 		name = "Field", family = "Barlow Condensed", font = "sans-serif", round = "0.35em", line = "1px", caps = true,
@@ -47,7 +48,7 @@ local LOOKS = {
 	},
 	pixel = {
 		name = "Pixel", family = "Jersey 15", font = "monospace", round = "0", line = "4px", caps = true, hard = true,
-		back = "#14142b", glow = "#25254d", pool = "#5b5b96", panel = "#1e1e3cff", raise = "#2e2e58", edge = "#f4f4e8",
+		back = "#14142b", glow = "#25254d", pool = "#5b5b96", panel = "#1e1e3cff", raise = "#2e2e58", edge = "#f4f4e8", floor = "#8a8ac8a0",
 		ink = "#f4f4e8", soft = "#b9b9d6", accent = "#ffd166", on = "#14142b", good = "#7bdc7b", bad = "#ff8c8c",
 	},
 	storybook = {
@@ -167,7 +168,7 @@ local function variables(look, font: string?)
 	local set = if font == screen.GAME_FONT then nil else `    font-family: '{font or look.family}', {look.font};`
 	return table.concat({
 		`--ww-back: {look.back}; --ww-glow: {look.glow}; --ww-panel: {look.panel}; --ww-raise: {look.raise};`,
-		`    --ww-edge: {look.edge}; --ww-pool: {look.pool}; --ww-ink: {look.ink}; --ww-soft: {look.soft}; --ww-accent: {look.accent};`,
+		`    --ww-edge: {look.edge}; --ww-floor: {look.floor or look.edge}; --ww-pool: {look.pool}; --ww-ink: {look.ink}; --ww-soft: {look.soft}; --ww-accent: {look.accent};`,
 		`    --ww-on: {look.on}; --ww-good: {look.good}; --ww-bad: {look.bad}; --ww-round: {look.round};`,
 		`    --ww-line: {look.line}; --ww-bold: {family.bold or 700}; --ww-caps: {if look.caps then "uppercase" else "none"};`,
 		`    --ww-space: {if look.caps then "0.06em" else "0"};`,
@@ -180,7 +181,7 @@ local STYLE = [[
   .ww * { box-sizing: border-box; margin: 0; }
   .ww {
     position: absolute; inset: 0; padding: 5vh 5vw; display: flex; flex-direction: column; gap: 0.8em;
-    font-size: 2.45vh; line-height: 1.2; color: var(--ww-ink);
+    font-size: min(2.45vh, 1.85vw); line-height: 1.2; color: var(--ww-ink);
     background: radial-gradient(ellipse 60% 70% at 46% 38%, var(--ww-glow), var(--ww-back));
     animation: ww-in 0.22s ease-out;
   }
@@ -221,19 +222,18 @@ local STYLE = [[
   .ww-piece i { position: absolute; inset: 0; }
   .ww-piece img { position: absolute; }
   .ww-dots img { image-rendering: pixelated; }
-  .ww-turn { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 1; background:
-    linear-gradient(var(--ww-edge), var(--ww-edge)) 50% 100% / 40% 0.18em no-repeat; border: none; }
-  .ww-turn:focus { outline: none; background: linear-gradient(var(--ww-accent), var(--ww-accent)) 50% 100% / 40% 0.18em no-repeat; }
+  .ww-turn { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 1; border: none;
+    background: radial-gradient(closest-side, var(--ww-floor), transparent) 50% 100% / 52% 1.9em no-repeat; }
+  .ww-turn:focus { outline: none; background: radial-gradient(closest-side, var(--ww-accent), transparent) 50% 100% / 52% 1.9em no-repeat; }
   .ww-steps { position: absolute; left: 0; top: 0; display: flex; gap: 0.4em; white-space: nowrap; }
   .ww-word { min-height: 1.3em; text-align: center; font-weight: var(--ww-bold); }
   .ww-note { color: var(--ww-accent); }
 
   .ww-tray { height: 14.6em; display: flex; flex-direction: column; padding: 0.6em; gap: 0.5em; }
   .ww-tabs { display: flex; gap: 0.35em; }
-  .ww-tab { padding: 0.25em 0.9em; font-weight: var(--ww-bold); color: var(--ww-soft); background: transparent; border: none;
-    border-bottom: 0.18em solid transparent; }
-  .ww-tab:hover, .ww-tab:focus { color: var(--ww-ink); outline: none; background: var(--ww-raise); }
-  .ww-tab[selected] { color: var(--ww-ink); border-bottom-color: var(--ww-accent); }
+  .ww .ww-tab { padding: 0.25em 0.9em 0.4em; font-weight: var(--ww-bold); color: var(--ww-soft); background: transparent; border: none; }
+  .ww .ww-tab:hover, .ww .ww-tab:focus { color: var(--ww-ink); outline: none; background: var(--ww-raise); }
+  .ww .ww-tab[selected] { color: var(--ww-ink); background: linear-gradient(var(--ww-accent), var(--ww-accent)) 0 100% / 100% 0.2em no-repeat; }
   .ww-shelf { flex: 1; min-height: 0; overflow-y: auto; }
   .ww-cards { display: flex; flex-wrap: wrap; gap: 0.5em; align-content: flex-start; }
   .ww-card { flex: 1 1 13em; min-width: 0; display: flex; flex-direction: column; background: var(--ww-raise);
@@ -276,16 +276,20 @@ local STYLE = [[
   .ww-kick svg { height: 100%; width: 7em; flex: none; background: var(--ww-raise); border-radius: var(--ww-round); }
   .ww-share { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 0.3em; }
   .ww-share span { color: var(--ww-soft); }
-  .ww-share b { overflow-wrap: anywhere; }
   .ww-share input { width: 100%; height: 2.1em; flex: none; padding: 0.3em 0.5em; background: var(--ww-raise); border: var(--ww-line) solid var(--ww-edge); border-radius: var(--ww-round); }
   .ww-share input:focus { border-color: var(--ww-accent); outline: none; }
 
   @media (orientation: portrait) {
-    .ww { font-size: 2.9vw; }
+    .ww { font-size: min(2.9vw, 1.42vh); }
     .ww-main { flex-direction: column; }
     .ww-slots { width: 100%; flex-direction: row; flex-wrap: wrap; overflow: visible; }
-    .ww-slot { flex: 1 1 9em; }
+    .ww-slot { flex: 0 0 calc(25% - 0.35em); min-width: 0; padding: 0.35em 0.6em 0.4em; overflow: hidden; }
+    .ww-slot:hover, .ww-slot:focus { transform: none; }
+    .ww-tray { height: 13em; }
     .ww-facts { width: 100%; }
+    .ww-bars { display: flex; flex-wrap: wrap; column-gap: 1.6em; }
+    .ww-bar { flex: 0 0 calc(50% - 0.85em); }
+    .ww-kick { flex: none; height: 6.4em; }
   }
 ]]
 
@@ -722,15 +726,10 @@ end
 --- `game` is `studio/game.luau`. Colours somebody changed in the screen's own
 --- `--ww-` list are among the options, so making it again keeps them.
 function screen.find(game)
-	local path = `screens/{screen.ID}.html`
-	local has = false
-	for _, found in game.paths(path) do
-		has = has or found == path
-	end
-	if not has then
+	local html = game.text(`screens/{screen.ID}.html`)
+	if not html then
 		return nil
 	end
-	local html = game.read_whole(path)
 	local options = {}
 	local _, starts = string.find(html, OPTIONS, 1, true)
 	if starts then
@@ -931,7 +930,7 @@ function screen.make(book, options)
 
 	-- Right: how it shoots, now and with what the player is looking at.
 	add('    <aside class="ww-facts ww-panel" aria-label="How it handles">')
-	add("      <div>")
+	add('      <div class="ww-bars">')
 	local rated = #book.ratings
 	for k, rating in book.ratings do
 		local now, next_one = two("bars", (k - 1) * 2), two("bars", (rated + k - 1) * 2)

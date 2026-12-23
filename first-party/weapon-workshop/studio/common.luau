@@ -339,6 +339,46 @@ function common.has_asset(id: string): boolean
 	return assets()[id] ~= nil
 end
 
+--- The set of moves the players' models have for a gun in hand, such as
+--- `rifle` for one with `rifle_aim` and `rifle_idle`: the one named like
+--- `class` where there is one. Or nil, with the name of a player whose model
+--- moves and has none, so its arm hangs at its side.
+function common.gun_moves(class: string?)
+	local sets, without = {}, nil
+	for _, player in game.players() do
+		local any, some = false, false
+		for _, object in game.objects() do
+			if object.id == player.id or object.parent == player.id then
+				local record = assets()[object.bind.model or ""]
+				local moves = if type(record) == "table" and type(record.model) == "table" then record.model.animations else nil
+				for _, move in if type(moves) == "table" then moves else {} do
+					any = true
+					local set = string.match(move, "^([%w_]+)_aim$")
+					if set then
+						some = true
+						sets[set] = true
+					end
+				end
+			end
+		end
+		if any and not some then
+			without = without or player.name
+		end
+	end
+	local small = class == "sidearm"
+	for _, likely in { class or "rifle", if small then "pistol" else "rifle", if small then "rifle" else "gun", "pistol" } do
+		if sets[likely] then
+			return likely, without
+		end
+	end
+	local rest = {}
+	for set in sets do
+		table.insert(rest, set)
+	end
+	table.sort(rest)
+	return rest[1], without
+end
+
 --- An id for a new object that nothing in the game and nothing in `taken`
 --- has. One that is `shaped` also names its models, so no asset has it either.
 function common.object_id(words: string, taken, shaped: boolean?): string
@@ -483,6 +523,28 @@ function common.stats_of(settings)
 	give("spread_hip", spread)
 	give("spread_aim", math.min(spread, 0.35 * spread + 0.02))
 	return stats
+end
+
+--- The stats a weapon's settings give in so many words, for another to take
+--- over. No spread at all isn't one of them: parts could never narrow it.
+function common.said_stats(settings)
+	local all, out = common.stats_of(settings), {}
+	local function say(id)
+		out[id] = if all[id] == nil then Rules.STAT[id].default else all[id]
+	end
+	for id, pair in WEAPON do
+		if settings[pair[1]] ~= nil then
+			say(id)
+		end
+	end
+	if settings.every then
+		say("fire_rate")
+	end
+	if (tonumber(settings.spread) or 0) > 0 then
+		say("spread_hip")
+		say("spread_aim")
+	end
+	return out
 end
 
 --- The `weapon` settings a build with `stats` starts with. Those the engine

@@ -209,8 +209,9 @@ function shaping.first_finishes(kit, style: string, seed: number)
 	end
 end
 
---- Shapes a weapon of `options` ({ kind, style, name, seed and the sliders })
---- into `kit`, adding its edits to `edits`. `entry` is the weapon to draw
+--- Shapes a weapon of `options` ({ kind, style, name, seed and the sliders,
+--- and `settings`, those of a `weapon` it takes over from, whose numbers it
+--- keeps }) into `kit`, adding its edits to `edits`. `entry` is the weapon to draw
 --- again, which keeps its stats, its parts and its objects. Gives the entry,
 --- and whether it is drawn: with `later` in the options one the kit has already
 --- is left as it was when this run can't draw another. In a flat game whose
@@ -241,6 +242,9 @@ function shaping.weapon(kit, options, edits, taken, entry)
 			slots = shapes.slots(kind.id),
 			starts = {},
 		}
+		for stat, value in if options.settings then common.said_stats(options.settings) else {} do
+			entry.stats[stat] = value
+		end
 		table.insert(kit.weapons, entry)
 	end
 	with_slots(kit, shapes.slots(kind.id))
@@ -297,9 +301,15 @@ function shaping.weapon(kit, options, edits, taken, entry)
 		return entry, look.views ~= nil
 	elseif fresh then
 		local object = { id = look.object, behaviours = {} }
-		local settings = common.settings_of(Rules.base(entry))
+		local settings = common.settings_of(Rules.base(entry), options.settings)
+		for name, value in options.settings or {} do
+			if settings[name] == nil then
+				settings[name] = value
+			end
+		end
 		settings.muzzle = places.muzzle
 		settings.aim = "aim"
+		settings.clips = settings.clips or common.gun_moves(entry.class)
 		common.join(edits, common.behave(object, "weapon", "weapon", settings))
 		common.join(edits, common.behave(object, "holdable", "holdable", { hand_position = { 0, 0, 0 } }))
 		common.join(edits, common.behave(object, common.KINDS.gun, "workshop", { weapon = entry.id }))

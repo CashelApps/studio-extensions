@@ -15,7 +15,8 @@ only what is missing.
 
 Choose an object in the scene and **Make it customisable** gives that weapon
 slots, a finish and a place in the kit. Its model stays its own. If it has a
-`weapon` behaviour, its numbers stay too.
+`weapon` behaviour, its numbers stay too. The first one also gets the player,
+a bench and the screen ready, so it can be tried straight away.
 
 ```cashel-call
 {
