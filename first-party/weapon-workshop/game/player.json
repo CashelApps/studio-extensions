@@ -220,6 +220,17 @@
           "default": {
             "number": 100
           }
+        },
+        "can": {
+          "label": "What the game lets it do: 1 to aim, 2 to look round, 3 both",
+          "kind": {
+            "kind": "int",
+            "min": 0,
+            "max": 3
+          },
+          "default": {
+            "int": 0
+          }
         }
       }
     }
