@@ -72,8 +72,19 @@ function Looks.ground(x, y, z)
 	if FLAT then
 		return y
 	end
-	local met, _, hit_y = tries(game.cast_ray, x, y + 0.4, z, 0, -8, 0)
-	return if met and hit_y then hit_y + 0.05 else y - 0.9
+	-- What the ray starts inside is somebody standing there, so it looks on
+	-- past them.
+	local past = {}
+	for _ = 1, 8 do
+		local met, _, hit_y, _, _, _, _, far = tries(game.cast_ray, x, y + 0.4, z, 0, -8, 0, past)
+		if not met then
+			break
+		elseif far > 0 then
+			return hit_y + 0.05
+		end
+		table.insert(past, met)
+	end
+	return y - 0.9
 end
 
 -- A ring on the ground `radius` wide. One that `fills` shows what is

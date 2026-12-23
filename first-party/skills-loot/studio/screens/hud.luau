@@ -23,6 +23,10 @@ Hud.PARTS = {
 	{ "news", "What was just picked up, and each new level." },
 }
 
+-- The corners the buttons and the purse may sit in, the first unless a game
+-- has something of its own there.
+Hud.CORNERS = { "bottom_right", "bottom_left", "top_right", "top_left" }
+
 local NUMBERS = [==[
 <template v-for="o in [objects['rpg-hits'].rpg_hits]">
   <template v-for="(h, i) in [$(hits)]">
@@ -69,7 +73,7 @@ local NEWS = [==[
 <div class="rpg-rose" v-if="me.rpg.rose[0] > 0 && (game.tick - me.rpg.rose[0]) * $(tick) < 3.2" :key="me.rpg.rose[0]"><div class="rpg-rose-word">Level {{ me.rpg.level }}</div><div class="rpg-rose-rule"></div><div class="rpg-rose-more" v-if="me.rpg.points > 0">{{ me.rpg.points }} skill {{ me.rpg.points == 1 ? 'point' : 'points' }} to spend</div></div>]==]
 
 local BUTTONS = [==[
-<div class="rpg-calls" v-if="me.rpg.level > 0">$(purse)<button class="rpg-call"$(hero_key) :class="{new: me.rpg.raises > 0}" title="Hero" @click="open('rpg_hero')">$(hero)$(hero_cap)<span class="rpg-badge" v-if="me.rpg.raises > 0">{{ me.rpg.raises }}</span></button>$(skills)</div>]==]
+<div class="rpg-calls$(corner)" v-if="me.rpg.level > 0">$(purse)<button class="rpg-call"$(hero_key) :class="{new: me.rpg.raises > 0}" title="Hero" @click="open('rpg_hero')">$(hero)$(hero_cap)<span class="rpg-badge" v-if="me.rpg.raises > 0">{{ me.rpg.raises }}</span></button>$(skills)</div>]==]
 
 local PURSE = [==[<div class="rpg-coin i-$(id)" v-if="me.pack.count['$(id)'] > 0">$(icon)<b>{{ number(me.pack.count['$(id)']) }}</b></div>]==]
 
@@ -244,6 +248,7 @@ function Hud.markup(S): string
 	if parts.buttons then
 		local coin = S.coin
 		add(BUTTONS, {
+			corner = if S.corner ~= Hud.CORNERS[1] then ` {S.corner}` else "",
 			purse = if coin then fill(PURSE, { id = coin.id, icon = Icons.svg(Icons.of_item(coin)) }) else "",
 			hero_key = key(S.controls.hero),
 			hero = Icons.svg("bag"),
@@ -251,7 +256,8 @@ function Hud.markup(S): string
 			skills = if #B.skills > 0 then fill(SKILLS, { skills_key = key(S.controls.skills), skills_cap = cap(S.controls.skills_key), icon = Icons.svg("star") }) else "",
 		})
 	end
-	return `<div class="rpg rpg-hud">\n{table.concat(out, "\n")}\n</div>`
+	local lift = if S.lift > 0 then ` style="--rpg-lift: {S.lift}vh"` else ""
+	return `<div class="rpg rpg-hud"{lift}>\n{table.concat(out, "\n")}\n</div>`
 end
 
 return Hud

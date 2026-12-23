@@ -61,6 +61,8 @@ function run(input)
 	if args.leave_out then
 		how.leave = args.leave_out
 	end
+	how.corner = util.given(args.buttons_at) or how.corner
+	how.lift = args.lift or how.lift
 	how.redo = args.redo == true
 
 	local B = Rules.read(book:given())

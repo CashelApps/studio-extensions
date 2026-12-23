@@ -129,7 +129,7 @@ end
 
 -- What the screens need to know of the game: its hero, their pack, bars and
 -- slots.
-function Write.facts(B, hero, look, leave: { string }?)
+function Write.facts(B, hero, look, how)
 	local function settings(kind: string)
 		local _, one = game.behaviour_of(hero, kind)
 		return if one then one.settings else {}
@@ -137,7 +137,7 @@ function Write.facts(B, hero, look, leave: { string }?)
 	local pack, abilities, levels, health = settings("pack"), settings(Things.ABILITIES), settings(Things.LEVELS), settings("health")
 	local parts = {}
 	for _, part in Hud.PARTS do
-		parts[part[1]] = not util.holds(leave, part[1])
+		parts[part[1]] = not util.holds(how.leave, part[1])
 	end
 	local bars, casts = {}, false
 	for _, bar in Rules.bars(B) do
@@ -177,6 +177,8 @@ function Write.facts(B, hero, look, leave: { string }?)
 		flat = game.flat(),
 		look = look,
 		parts = parts,
+		corner = how.corner or Hud.CORNERS[1],
+		lift = how.lift or 0,
 		over = "2.2",
 		hero = hero.id,
 		worn = worn,
@@ -222,13 +224,14 @@ function Write.fonts(how): ({ string }, string?)
 end
 
 --- Adds the edits that write every screen. `how` holds `look`, `own` (the
---- look's own values), `leave` (HUD parts left out) and `redo` (whether a
+--- look's own values), `leave` (HUD parts left out), `corner` (where the
+--- buttons sit), `lift` (how far up the gauges do) and `redo` (whether a
 --- screen changed by hand is written again). Answers the screens written
 --- and those left as somebody made them.
 function Write.edits(edits, B, hero, how): ({ string }, { string })
 	local look = Looks.made(how.look or Looks.IDS[1], how.own)
 	Icons.use(look.pixels)
-	local S = Write.facts(B, hero, look, how.leave)
+	local S = Write.facts(B, hero, look, how)
 	local wrote, left = {}, {}
 	-- The HUD and the style sheet may be there before the plugin's screens
 	-- are. Once they have been written, one without the plugin's block is
@@ -262,6 +265,12 @@ function Write.edits(edits, B, hero, how): ({ string }, { string })
 	end
 	if how.leave and #how.leave > 0 then
 		kept.leave = json.list(how.leave)
+	end
+	if how.corner and how.corner ~= Hud.CORNERS[1] then
+		kept.corner = how.corner
+	end
+	if how.lift and how.lift > 0 then
+		kept.lift = how.lift
 	end
 	put("theme", "css", Looks.sheet(look) .. "\n" .. Bits.colours(B, look), json.encode(kept))
 	put("hud", "html", Hud.markup(S))

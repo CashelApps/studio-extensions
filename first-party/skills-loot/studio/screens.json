@@ -483,7 +483,7 @@
     {
      "astryx": "Section",
      "props": {
-      "title": "What the HUD leaves out",
+      "title": "The HUD",
       "padding": 4
      },
      "children": [
@@ -494,11 +494,61 @@
        },
        "children": [
         {
+         "astryx": "Grid",
+         "props": {
+          "columns": {
+           "minWidth": 180,
+           "max": 2
+          },
+          "gap": 3
+         },
+         "children": [
+          {
+           "astryx": "Selector",
+           "key": "buttons_at",
+           "props": {
+            "label": "Its buttons sit",
+            "size": "sm",
+            "placeholder": "Where they are now",
+            "options": [
+             {
+              "value": "bottom_right",
+              "label": "Bottom right"
+             },
+             {
+              "value": "bottom_left",
+              "label": "Bottom left"
+             },
+             {
+              "value": "top_right",
+              "label": "Top right"
+             },
+             {
+              "value": "top_left",
+              "label": "Top left"
+             }
+            ]
+           }
+          },
+          {
+           "astryx": "NumberInput",
+           "key": "lift",
+           "props": {
+            "label": "Raise the gauges and slots",
+            "description": "Clear of a map or words the game has along the bottom.",
+            "size": "sm",
+            "min": 0,
+            "max": 40,
+            "units": "% of the screen"
+           }
+          }
+         ]
+        },
+        {
          "astryx": "CheckboxList",
          "key": "leave_out",
          "props": {
           "label": "Leave out",
-          "isLabelHidden": true,
           "density": "compact"
          },
          "children": [

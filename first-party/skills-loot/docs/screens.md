@@ -32,6 +32,10 @@ The screens are your game's own. Change them by hand, or ask the assistant
 for a look of your own: it can set the colours, the corners and the fonts, and
 leave out parts of the HUD you don't want.
 
+A game with a minimap in the corner, or words along the bottom, needs its HUD
+out of their way. Under **The HUD**, pick the corner its buttons sit in, and
+raise the gauges and slots.
+
 A screen changed by hand is left alone when the others are written again.
 Turn on **Write screens I changed by hand anew too** to replace it.
 

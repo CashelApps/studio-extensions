@@ -439,12 +439,13 @@ function Things.looks(flat: boolean)
 		}
 	end
 	return {
-		{ id = "rpg-ring", name = "Ring", set = { template = true, shape = "plane", material = "rpg-ring", body = "none" }, does = { { "look", Things.LOOK } } },
-		{ id = "rpg-area", name = "Struck ground", set = { template = true, shape = "plane", material = "rpg-ring", body = "none" }, does = { { "strike", Things.STRIKE } } },
-		{ id = "rpg-flash", name = "Flash", set = { template = true, shape = "sphere", material = "rpg-glow", body = "none", particle_emitter = "rpg-sparks" }, does = { { "look", Things.LOOK } } },
-		{ id = "rpg-line", name = "Bolt", set = { template = true, shape = "box", material = "rpg-glow", scale = { 1, 0.08, 0.08 }, body = "none" }, does = { { "look", Things.LOOK } } },
-		{ id = "rpg-beam", name = "Beam over a rare drop", set = { template = true, shape = "capsule", material = "rpg-beam", scale = { 0.5, 2.4, 0.5 }, body = "none", particle_emitter = "rpg-motes" }, does = { { "look", Things.LOOK } } },
-		{ id = "rpg-shot", name = "Shot", set = { template = true, shape = "sphere", material = "rpg-glow", scale = { 0.4, 0.4, 0.4 }, body = "none", particle_emitter = "rpg-trail" }, does = { { "strike", Things.STRIKE } } },
+		-- They are light, so nothing is in their shadow.
+		{ id = "rpg-ring", name = "Ring", set = { template = true, shape = "plane", material = "rpg-ring", body = "none", cast_shadow = false }, does = { { "look", Things.LOOK } } },
+		{ id = "rpg-area", name = "Struck ground", set = { template = true, shape = "plane", material = "rpg-ring", body = "none", cast_shadow = false }, does = { { "strike", Things.STRIKE } } },
+		{ id = "rpg-flash", name = "Flash", set = { template = true, shape = "sphere", material = "rpg-glow", body = "none", cast_shadow = false, particle_emitter = "rpg-sparks" }, does = { { "look", Things.LOOK } } },
+		{ id = "rpg-line", name = "Bolt", set = { template = true, shape = "box", material = "rpg-glow", scale = { 1, 0.08, 0.08 }, body = "none", cast_shadow = false }, does = { { "look", Things.LOOK } } },
+		{ id = "rpg-beam", name = "Beam over a rare drop", set = { template = true, shape = "capsule", material = "rpg-beam", scale = { 0.5, 2.4, 0.5 }, body = "none", cast_shadow = false, particle_emitter = "rpg-motes" }, does = { { "look", Things.LOOK } } },
+		{ id = "rpg-shot", name = "Shot", set = { template = true, shape = "sphere", material = "rpg-glow", scale = { 0.4, 0.4, 0.4 }, body = "none", cast_shadow = false, particle_emitter = "rpg-trail" }, does = { { "strike", Things.STRIKE } } },
 	}
 end
 

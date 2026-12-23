@@ -93,9 +93,12 @@ Rules worth keeping:
 `add_screens` with a `look` writes the HUD and the hero, skills, chest and
 class screens. Match them to the game with `own` colours, corners and fonts
 rather than leaving a look as it comes. `leave_out` drops parts of the HUD the
-game shows in another way. Call it again after the book gains a stat bar, a
-tree or a class. It leaves alone any screen somebody changed, and writes over
-one only with `redo`, so ask the person before using that.
+game shows in another way, `buttons_at` moves its buttons to an empty corner,
+and `lift` raises the gauges off words or a map along the bottom: look at a
+picture of the game with its HUD before you call the screens done. Call it
+again after the book gains a stat bar, a tree or a class. It leaves alone any
+screen somebody changed, and writes over one only with `redo`, so ask the
+person before using that.
 
 ## Balance and check
 

@@ -112,6 +112,27 @@
     },
     {
       "tool": "add_screens",
+      "arguments": {
+        "buttons_at": "top_right",
+        "lift": 5
+      },
+      "expect": {
+        "changes": true,
+        "game_has": "--rpg-lift: 5vh"
+      }
+    },
+    {
+      "tool": "add_screens",
+      "arguments": {
+        "look": "clean"
+      },
+      "expect": {
+        "changes": false,
+        "says": "up to date"
+      }
+    },
+    {
+      "tool": "add_screens",
       "arguments": {},
       "expect": {
         "changes": false,

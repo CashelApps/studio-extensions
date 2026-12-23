@@ -403,7 +403,7 @@ end
 function GOES.own(_, used, _, _, _, tx, ty, tz)
 	if used.radius > 0 then
 		Looks.ring(tx, ty, tz, used.radius, used.entry.colour, 0.6, false)
-		Looks.flash(tx, ty, tz, used.radius, used.entry.colour, 0.4, used.entry.burst)
+		Looks.flash(tx, ty, tz, math.min(used.radius, 1.8), used.entry.colour, 0.4, used.entry.burst)
 	end
 end
 

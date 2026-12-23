@@ -75,6 +75,22 @@
       },
       "description": "Parts of the HUD to leave out. gauges: Health and the bars, such as mana. hotbar: The abilities in their slots, with keys and waits. level: The level and the experience towards the next. effects: The lasting effects on the hero, with the seconds left. buttons: Buttons that open the hero and skills screens, and the purse. numbers: Numbers over every hit and heal. foes: The level and health of foes just hit. drops: The name of gear on the ground, in its rarity's colour. news: What was just picked up, and each new level."
     },
+    "buttons_at": {
+      "type": "string",
+      "enum": [
+        "bottom_right",
+        "bottom_left",
+        "top_right",
+        "top_left"
+      ],
+      "description": "The corner of the HUD that holds the purse and the buttons for the hero and skills screens. Pick one the game keeps empty: a minimap often has one already. Left out, they stay where they are, bottom_right at first."
+    },
+    "lift": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 40,
+      "description": "How far up to raise the gauges, the slots and the news of finds, in hundredths of the screen's height, clear of words or a map the game has along the bottom. Left out, they stay where they are, 0 at first."
+    },
     "hero": {
       "type": "string",
       "description": "The player whose slots and pack the screens are for, by its id. Left out, the first one."

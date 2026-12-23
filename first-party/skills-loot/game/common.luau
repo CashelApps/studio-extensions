@@ -8,14 +8,17 @@ local Common = {}
 Common.FLAT = Book.given.flat == true
 local FLAT = Common.FLAT
 
--- The first answers of a call, or nil when it stops with an error: for
--- what a game may not have, such as a bar, an input or an object.
-function Common.tries(call, ...)
-	local ok, a, b, c, d = pcall(call, ...)
+local function answered(ok, ...)
 	if ok then
-		return a, b, c, d
+		return ...
 	end
 	return nil
+end
+
+-- What a call answers, or nil when it stops with an error: for what a game
+-- may not have, such as a bar, an input or an object.
+function Common.tries(call, ...)
+	return answered(pcall(call, ...))
 end
 local tries = Common.tries
 
