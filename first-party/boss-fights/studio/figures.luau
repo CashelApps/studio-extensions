@@ -1,0 +1,167 @@
+-- Bodies for new fighters: a few plain shapes each stands in until the game
+-- gives it a model or a sprite. In 3D the first is the capsule it walks as,
+-- 1 wide and 2 tall before `size`, facing -z, and the rest are held by it.
+-- A flat game draws `flat`, wide and tall in metres, and two eyes.
+local Game = require("./game")
+
+local Figures = {}
+
+local BODIES = {
+	giant = {
+		size = 1.5, colour = "#4b5260", flat = { 1.7, 2.3 },
+		parts = {
+			{ "box", 0, 0.42, 0, 1.25, 0.8, 0.8, "#59616f" }, { "box", 0, 0.94, -0.08, 0.5, 0.42, 0.5, "#6d7686" },
+			{ "box", 0, 0.94, -0.35, 0.34, 0.07, 0.04, "#ffb14a", true },
+			{ "box", -0.82, 0.55, 0, 0.42, 0.5, 0.62, "#6d7686" }, { "box", 0.82, 0.55, 0, 0.42, 0.5, 0.62, "#6d7686" },
+			{ "box", -0.84, -0.1, -0.1, 0.3, 0.95, 0.34, "#4b5260" }, { "box", 0.84, -0.1, -0.1, 0.3, 0.95, 0.34, "#4b5260" },
+			{ "box", 0.86, -0.42, -0.85, 0.26, 0.26, 1.5, "#8a93a3" },
+		},
+	},
+	beast = {
+		size = 1.25, colour = "#5a3b2e", flat = { 2.2, 1.5 },
+		parts = {
+			{ "box", 0, -0.12, 0.25, 0.95, 0.78, 1.7, "#6b4637" }, { "box", 0, 0.18, -0.85, 0.66, 0.6, 0.66, "#7a5141" },
+			{ "box", 0, 0.06, -1.25, 0.42, 0.3, 0.3, "#4a2f25" },
+			{ "sphere", -0.2, 0.32, -1.16, 0.12, 0.12, 0.12, "#ffd34d", true }, { "sphere", 0.2, 0.32, -1.16, 0.12, 0.12, 0.12, "#ffd34d", true },
+			{ "box", 0, 0.42, 0.2, 0.16, 0.5, 1.2, "#c9b48a" },
+			{ "box", -0.34, -0.72, -0.35, 0.24, 0.56, 0.24, "#4a2f25" }, { "box", 0.34, -0.72, -0.35, 0.24, 0.56, 0.24, "#4a2f25" },
+			{ "box", -0.34, -0.72, 0.85, 0.24, 0.56, 0.24, "#4a2f25" }, { "box", 0.34, -0.72, 0.85, 0.24, 0.56, 0.24, "#4a2f25" },
+		},
+	},
+	robed = {
+		size = 1.15, colour = "#3a2b52", flat = { 1.1, 2 },
+		parts = {
+			{ "box", 0, -0.55, 0, 0.95, 0.9, 0.95, "#4a3768" }, { "box", 0, 0.2, 0, 0.8, 0.7, 0.55, "#5b4580" },
+			{ "sphere", 0, 0.82, 0, 0.62, 0.66, 0.62, "#2a1f3d" },
+			{ "sphere", -0.12, 0.84, -0.27, 0.1, 0.1, 0.1, "#ff8a3d", true }, { "sphere", 0.12, 0.84, -0.27, 0.1, 0.1, 0.1, "#ff8a3d", true },
+			{ "box", 0.62, 0.05, -0.35, 0.07, 1.9, 0.07, "#b89a63" }, { "sphere", 0.62, 1.08, -0.35, 0.3, 0.3, 0.3, "#ff8a3d", true },
+		},
+	},
+	engine = {
+		size = 1.6, colour = "#39444a", flat = { 2.4, 2.4 },
+		parts = {
+			{ "cylinder", 0, -0.72, 0, 1.7, 0.56, 1.7, "#2d363b" }, { "cylinder", 0, -0.12, 0, 1.2, 0.7, 1.2, "#4b5a61" },
+			{ "sphere", 0, 0.62, 0, 0.95, 0.95, 0.95, "#5f7079" }, { "sphere", 0, 0.62, -0.32, 0.42, 0.42, 0.42, "#6fe3ff", true },
+			{ "box", -0.72, -0.1, 0, 0.22, 0.9, 0.3, "#b0792f" }, { "box", 0.72, -0.1, 0, 0.22, 0.9, 0.3, "#b0792f" },
+		},
+	},
+	knight = {
+		size = 1.05, colour = "#5b6270", flat = { 0.95, 1.8 },
+		parts = {
+			{ "box", 0, 0.22, 0, 0.82, 0.78, 0.46, "#8b94a6" }, { "box", 0, 0.86, 0, 0.4, 0.44, 0.44, "#a4adbd" },
+			{ "box", 0, 0.88, -0.22, 0.3, 0.06, 0.04, "#8fe3ff", true }, { "box", 0, 1.16, 0.06, 0.08, 0.26, 0.5, "#b3283a" },
+			{ "box", 0, 0.05, 0.28, 0.76, 1.3, 0.05, "#b3283a" },
+			{ "box", 0.52, 0, -0.75, 0.07, 0.12, 1.5, "#dfe7f2" }, { "box", 0.52, 0, 0.02, 0.1, 0.12, 0.36, "#b0792f" },
+		},
+	},
+	soldier = {
+		size = 0.92, colour = "#5a5148", flat = { 0.8, 1.5 },
+		parts = {
+			{ "box", 0, 0.18, 0, 0.74, 0.7, 0.44, "#7a6d5f" }, { "box", 0, 0.8, 0, 0.4, 0.38, 0.4, "#a08f7c" },
+			{ "box", 0, 0.82, -0.2, 0.26, 0.05, 0.04, "#ff7a4a", true },
+			{ "box", 0.48, 0, -0.5, 0.07, 0.1, 1, "#c8ccd2" }, { "box", -0.5, 0.05, -0.28, 0.1, 0.72, 0.56, "#6a4a36" },
+		},
+	},
+	archer = {
+		size = 0.88, colour = "#46543c", flat = { 0.75, 1.5 },
+		parts = {
+			{ "box", 0, 0.16, 0, 0.66, 0.7, 0.4, "#5f7350" }, { "sphere", 0, 0.82, 0, 0.46, 0.46, 0.46, "#46543c" },
+			{ "box", 0, 0.82, -0.21, 0.24, 0.05, 0.04, "#d8ff6a", true },
+			{ "box", 0.42, 0.1, -0.45, 0.06, 1.2, 0.06, "#8a6a3f" }, { "box", -0.12, 0.2, 0.3, 0.2, 0.7, 0.18, "#8a6a3f" },
+		},
+	},
+	critter = {
+		size = 0.62, colour = "#5b2f45", flat = { 0.85, 0.7 },
+		parts = {
+			{ "sphere", 0, -0.35, 0, 1.15, 0.95, 1.3, "#7a3f5d" },
+			{ "sphere", -0.22, -0.18, -0.52, 0.2, 0.2, 0.2, "#ffe14d", true }, { "sphere", 0.22, -0.18, -0.52, 0.2, 0.2, 0.2, "#ffe14d", true },
+			{ "box", -0.52, -0.75, 0, 0.14, 0.5, 0.14, "#3f1f30" }, { "box", 0.52, -0.75, 0, 0.14, 0.5, 0.14, "#3f1f30" },
+		},
+	},
+}
+Figures.BODIES = BODIES
+
+-- How far its middle stands above the ground.
+function Figures.stands(look, body, size)
+	local shape = BODIES[body] or BODIES.soldier
+	if look.three_d then
+		return shape.size * size
+	elseif look.world == "side" then
+		return shape.flat[2] * size / 2
+	end
+	return 0
+end
+
+local function part(edits, look, id, parent, name, shape, x, y, z, wide, tall, deep, colour, glows)
+	edits[#edits + 1] = Game.create(id, name, { object = parent })
+	edits[#edits + 1] = Game.at(look, id, x, y, z)
+	edits[#edits + 1] = Game.sized(look, id, wide, tall, deep)
+	edits[#edits + 1] = Game.set(id, "colour", { colour = colour .. "ff" })
+	edits[#edits + 1] = Game.set(id, "body", { text = "none" })
+	if look.three_d then
+		edits[#edits + 1] = Game.set(id, "shape", { text = shape })
+		if glows then
+			edits[#edits + 1] = Game.set(id, "glow_strength", { number = 0.7 })
+		end
+	else
+		edits[#edits + 1] = Game.set(id, "order", { int = 1 })
+	end
+end
+
+-- Makes a fighter's object. `one` has its `id`, `name`, `body`, `size`,
+-- `x, y, z` (the ground it stands on), `template`, and what its behaviour is
+-- set to: `sheet`, `fight`, `stands` and `health`.
+function Figures.make(edits, look, one)
+	local id = one.id
+	local shape = BODIES[one.body] or BODIES.soldier
+	local size = one.size or 1
+	local lift = Figures.stands(look, one.body, size)
+	edits[#edits + 1] = Game.create(id, one.name, { scene = look.scene })
+	if one.template then
+		edits[#edits + 1] = Game.set(id, "template", { bool = true })
+	end
+	edits[#edits + 1] = Game.at(look, id, one.x, one.y + lift, one.z)
+	edits[#edits + 1] = Game.set(id, "colour", { colour = shape.colour .. "ff" })
+	if look.three_d then
+		local s = shape.size * size
+		edits[#edits + 1] = Game.set(id, "shape", { text = "capsule" })
+		edits[#edits + 1] = Game.set(id, "body", { text = "kinematic" })
+		edits[#edits + 1] = Game.sized(look, id, s, s, s)
+		Game.behave(edits, id, "move", "character.move")
+		for i, p in ipairs(shape.parts) do
+			part(edits, look, id .. "-part-" .. i, id, "Part " .. i, p[1], p[2], p[3], p[4], p[5], p[6], p[7], p[8], p[9])
+		end
+	else
+		local wide, tall = shape.flat[1] * size, shape.flat[2] * size
+		edits[#edits + 1] = Game.set(id, "body", { text = "dynamic" })
+		edits[#edits + 1] = Game.set(id, "fixed_rotation", { bool = true })
+		edits[#edits + 1] = Game.sized(look, id, wide, tall)
+		local eyes = "#ffffff"
+		for _, p in ipairs(shape.parts) do
+			if p[9] then
+				eyes = p[8]
+				break
+			end
+		end
+		part(edits, look, id .. "-band", id, "Band", nil, 0, -tall * 0.12, 0, wide, tall * 0.18, 0, shape.parts[1][8])
+		part(edits, look, id .. "-eye-1", id, "Eye 1", nil, -wide * 0.2, tall * 0.24, 0, wide * 0.16, wide * 0.16, 0, eyes)
+		part(edits, look, id .. "-eye-2", id, "Eye 2", nil, wide * 0.2, tall * 0.24, 0, wide * 0.16, wide * 0.16, 0, eyes)
+	end
+	Figures.fights(edits, id, nil, one)
+end
+
+-- Gives an object the behaviours that make it fight. `node` is the object as
+-- it is, or nil for a new one.
+function Figures.fights(edits, id, node, one)
+	local had = node and Game.carries(node, "health")
+	Game.behave(edits, id, "health", "health", {
+		most = { int = math.max(1, math.min(999, math.floor((one.health or 50) + 0.5))) }, safe_time = { number = 0 },
+	}, had)
+	local settings = { sheet = { text = one.sheet }, fight = { text = one.fight or "" } }
+	if one.stands ~= nil then
+		settings.moves = { text = one.stands and "stands" or "walks" }
+	end
+	Game.behave(edits, id, "fighter", Game.FIGHTER, settings, node and Game.carries(node, Game.FIGHTER))
+end
+
+return Figures

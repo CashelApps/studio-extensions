@@ -19,9 +19,10 @@ local function utf8_of(code)
 end
 
 -- What a JSON text says, or nil and what is wrong with it. A `null` in a
--- list or an object is left out.
-function Json.read(source)
-	local at = 1
+-- list or an object is left out. Given `from`, it reads the one value that
+-- starts there and leaves the rest be.
+function Json.read(source, from)
+	local at = from or 1
 	local value
 	local function wrong(what)
 		error({ json = what .. " at letter " .. at }, 0)
@@ -146,7 +147,7 @@ function Json.read(source)
 	local ok, answer = pcall(function()
 		local out = value(1)
 		space()
-		if at <= #source then
+		if not from and at <= #source then
 			wrong("more after the end")
 		end
 		return out

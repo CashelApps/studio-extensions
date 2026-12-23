@@ -21,6 +21,12 @@
       "default": { "text": "" },
       "description": "The objects that shut the way out while it is fought, by their ids with a space between. Place each where it stands when shut; it waits out of the way until then."
     },
+    "gate_way": {
+      "label": "Gates open by",
+      "kind": { "kind": "choice", "options": ["auto", "slide", "fade"] },
+      "default": { "text": "auto" },
+      "description": "How a gate gets out of the way: it slides into the ground, or fades out where it stands, as a wall of light does. auto slides, and fades in a game seen from above."
+    },
     "spots": {
       "label": "Ways in",
       "kind": { "kind": "text", "max_chars": 400 },

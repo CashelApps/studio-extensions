@@ -58,6 +58,12 @@
       "id": "warning",
       "file": "game/warning.glsl",
       "about": "The glowing shape a warning draws on the ground of a 3D game."
+    },
+    {
+      "kind": "shader",
+      "id": "barrier",
+      "file": "game/barrier.glsl",
+      "about": "The wall of light that shuts a 3D arena while its fight is on."
     }
   ]
 }

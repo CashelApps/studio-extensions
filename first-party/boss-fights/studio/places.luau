@@ -1,0 +1,187 @@
+-- Where a fight is fought: the arena's space, the walls that shut it and the
+-- posts that mark it out.
+local Game = require("./game")
+
+local Places = {}
+
+local pi = math.pi
+
+-- One solid piece of an arena.
+local function piece(edits, look, id, name, x, y, z, wide, tall, deep, turn, colour)
+	edits[#edits + 1] = Game.create(id, name, { scene = look.scene })
+	edits[#edits + 1] = Game.at(look, id, x, y, z)
+	edits[#edits + 1] = Game.sized(look, id, wide, tall, deep)
+	if look.three_d then
+		edits[#edits + 1] = Game.set(id, "shape", { text = "box" })
+		if turn ~= 0 then
+			edits[#edits + 1] = Game.set(id, "rotation", { vector3 = { 0, turn, 0 } })
+		end
+	elseif turn ~= 0 then
+		edits[#edits + 1] = Game.set(id, "rotation", { number = turn })
+	end
+	if colour then
+		edits[#edits + 1] = Game.set(id, "colour", { colour = colour })
+	end
+end
+
+-- Red, green and blue of `#rrggbb` as light, 0 to 1 each.
+local function light(colour)
+	local out = {}
+	for i = 1, 3 do
+		local v = (tonumber(string.sub(colour, i * 2, i * 2 + 1), 16) or 128) / 255
+		v = v <= 0.04045 and v / 12.92 or ((v + 0.055) / 1.055) ^ 2.4
+		out[i] = math.floor(v * 10000 + 0.5) / 10000
+	end
+	return out
+end
+
+-- Makes an arena round a place on the ground. `one` has its `id`, `name`,
+-- `fight`, `x, y, z`, `wide`, `deep`, `round`, `walls`, `colour`
+-- (`#rrggbb`), `starts` and `again`. It answers the ids of its walls.
+function Places.arena(edits, look, one)
+	local id = one.id
+	local x, y, z = one.x, one.y, one.z
+	local wide, deep = one.wide, one.deep
+	local hx, hz = wide / 2, deep / 2
+	local walls, colour = {}, one.colour or "#ff7a3d"
+	local stone = "#4a4a55ff"
+	local tall = look.world == "side" and math.max(8, deep) or 9
+
+	edits[#edits + 1] = Game.create(id, one.name, { scene = look.scene })
+	if look.three_d then
+		edits[#edits + 1] = Game.at(look, id, x, y + tall / 2, z)
+		edits[#edits + 1] = Game.sized(look, id, wide, tall, deep)
+		edits[#edits + 1] = Game.set(id, "shape", { text = "box" })
+	elseif look.world == "side" then
+		edits[#edits + 1] = Game.at(look, id, x, y + tall / 2)
+		edits[#edits + 1] = Game.sized(look, id, wide, tall)
+	else
+		edits[#edits + 1] = Game.at(look, id, x, y)
+		edits[#edits + 1] = Game.sized(look, id, wide, deep)
+	end
+	edits[#edits + 1] = Game.set(id, "body", { text = "none" })
+	edits[#edits + 1] = Game.set(id, "visible", { bool = false })
+
+	if one.walls and look.three_d then
+		local rgb = light(colour)
+		edits[#edits + 1] = {
+			edit = "set_material", material = "arena-wall",
+			definition = {
+				name = "Arena wall", type = "basic", colour = "#ffffffe6", shader = Game.BARRIER, double_sided = true,
+				uniforms = { tint = { rgb[1], rgb[2], rgb[3], 1 } },
+			},
+		}
+	end
+	local function wall(n, wx, wz, long, turn)
+		local wall_id = id .. "-wall-" .. n
+		walls[#walls + 1] = wall_id
+		if look.three_d then
+			piece(edits, look, wall_id, "Arena wall " .. n, wx, y + 2.3, wz, long, 5, 0.3, turn)
+			edits[#edits + 1] = Game.set(wall_id, "body", { text = "static" })
+			edits[#edits + 1] = Game.set(wall_id, "material", { material = "arena-wall" })
+			edits[#edits + 1] = Game.set(wall_id, "cast_shadow", { bool = false })
+		elseif look.world == "side" then
+			piece(edits, look, wall_id, "Arena wall " .. n, wx, y + tall / 2, 0, 0.4, tall, 0, 0, colour .. "a6")
+			edits[#edits + 1] = Game.set(wall_id, "body", { text = "fixed" })
+		else
+			piece(edits, look, wall_id, "Arena wall " .. n, wx, wz, 0, long, 0.35, 0, turn, colour .. "d0")
+			edits[#edits + 1] = Game.set(wall_id, "body", { text = "fixed" })
+		end
+	end
+	local function post(n, px, pz)
+		local post_id = id .. "-post-" .. n
+		if look.three_d then
+			piece(edits, look, post_id, "Arena post " .. n, px, y + 1.4, pz, 0.8, 3.4, 0.8, 0, stone)
+			edits[#edits + 1] = Game.set(post_id, "body", { text = "static" })
+			piece(edits, look, post_id .. "-lamp", "Arena lamp " .. n, px, y + 3.3, pz, 0.5, 0.4, 0.5, 45, colour .. "ff")
+			edits[#edits + 1] = Game.set(post_id .. "-lamp", "body", { text = "none" })
+			edits[#edits + 1] = Game.set(post_id .. "-lamp", "glow_strength", { number = 1 })
+		elseif look.world == "side" then
+			piece(edits, look, post_id, "Arena post " .. n, px, y + 1.5, 0, 0.5, 3, 0, 0, stone)
+			edits[#edits + 1] = Game.set(post_id, "body", { text = "none" })
+		else
+			piece(edits, look, post_id, "Arena post " .. n, px, pz, 0, 0.8, 0.8, 0, 0, stone)
+			edits[#edits + 1] = Game.set(post_id, "body", { text = "fixed" })
+		end
+	end
+
+	-- What a flat game seen from above calls y, a 3D one calls z.
+	local cz = look.three_d and z or y
+	if look.world == "side" then
+		for n, side in ipairs({ -1, 1 }) do
+			post(n, x + side * hx, 0)
+			if one.walls then
+				wall(n, x + side * hx, 0, 0, 0)
+			end
+		end
+	elseif one.round then
+		local sides = math.max(8, math.min(14, math.floor((hx + hz) * pi / 6 + 0.5)))
+		for n = 1, sides do
+			local a, b = (n - 1) * 2 * pi / sides, n * 2 * pi / sides
+			local ax, az = x + math.cos(a) * hx, cz + math.sin(a) * hz
+			local bx, bz = x + math.cos(b) * hx, cz + math.sin(b) * hz
+			local dx, dz = bx - ax, bz - az
+			local turn = math.deg(math.atan2(dz, dx))
+			post(n, ax, az)
+			if one.walls then
+				-- A turn about y goes the other way from one on the flat.
+				wall(n, (ax + bx) / 2, (az + bz) / 2, math.sqrt(dx * dx + dz * dz), look.three_d and -turn or turn)
+			end
+		end
+	else
+		for n, at in ipairs({ { -1, -1 }, { 1, -1 }, { 1, 1 }, { -1, 1 } }) do
+			post(n, x + at[1] * hx, cz + at[2] * hz)
+		end
+		if one.walls then
+			wall(1, x, cz - hz, wide, 0)
+			wall(2, x, cz + hz, wide, 0)
+			wall(3, x - hx, cz, deep, 90)
+			wall(4, x + hx, cz, deep, 90)
+		end
+	end
+
+	Game.behave(edits, id, "arena", Game.ARENA, {
+		fight = { text = one.fight },
+		gates = { text = table.concat(walls, " ") },
+		gate_way = { text = one.walls and "fade" or "auto" },
+		round = { bool = one.round == true },
+		starts = { text = one.starts or "enter" },
+		again = { bool = one.again == true },
+	})
+	return walls
+end
+
+-- Where to put something new: at `given.x, y, z`, on the object named, or
+-- `ahead` metres before the first player. It answers a place on the ground.
+function Places.find(look, given, ahead)
+	local x, y, z
+	local on = given.object and Game.object(given.object)
+	if given.object and not on then
+		error("This game has no object called " .. given.object .. ".", 0)
+	end
+	if type(given.x) == "number" or type(given.y) == "number" or type(given.z) == "number" then
+		local player = look.players[1]
+		x, y, z = given.x or 0, given.y or (player and player.y) or 0, given.z or 0
+	elseif on then
+		x, y, z = on.x or 0, on.y or 0, on.z or 0
+	else
+		local player = look.players[1]
+		x, y, z = player and player.x or 0, player and player.y or 0, player and player.z or 0
+		if look.world == "ground" then
+			z = z - ahead
+		elseif look.world == "top" then
+			y = y + ahead
+		else
+			x = x + ahead
+		end
+	end
+	local ground = Game.ground(look, x, y, z)
+	if not ground then
+		-- Nothing under it: as high as the player's feet.
+		local player = look.players[1]
+		ground = player and Game.ground(look, player.x or 0, player.y or 0, player.z or 0) or y
+	end
+	return x, ground, z
+end
+
+return Places

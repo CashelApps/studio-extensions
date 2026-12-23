@@ -88,14 +88,43 @@ end
 -- Gates
 ---------------------------------------------------------------------------
 
--- Slides a gate into its place, or out of the way: down into the ground of a
--- 3D or side-on game, along its own length in one seen from above.
-local function move_gate(gate, place, shut, now, rate, world)
+-- How far a gate that fades is put aside in a flat game, where nothing can
+-- be made to stop colliding.
+local ASIDE = 4000
+
+-- Shuts a gate or opens it. One that slides goes down into the ground of a
+-- 3D or side-on game and along its own length in one seen from above. One
+-- that fades comes up out of the air where it stands.
+local function move_gate(me, gate, place, shut, now, rate, world)
 	local o = game.find(gate)
 	if not o or not place then
 		return
 	end
 	local x, y, z = place[1], place[2], place[3]
+	local way = game.setting(me, "gate_way")
+	local ticks = max(1, Rules.ticks(shut and 0.3 or 0.8, rate))
+	local first = now <= 2
+	if way == "fade" or (way == "auto" and world == Stage.TOP) then
+		local flat = world ~= Stage.GROUND
+		if flat and (shut or first) then
+			game.set_position_xyz(o, x, shut and y or y - ASIDE, z)
+		end
+		if not flat then
+			game.set_collides(o, shut)
+		end
+		if first and not shut then
+			game.tween(o, "transparency", 1, "Linear", "Out", 0, 0, false, 1)
+			pcall(game.tween, o, "shader_parameter/shut", 1, "Linear", "Out", 0, 0, false, 0)
+		else
+			game.tween(o, "transparency", ticks, "Quad", "Out", 0, 0, false, shut and place[6] or 1)
+			pcall(game.tween, o, "shader_parameter/shut", ticks, "Quad", "Out", 0, 0, false, shut and 1 or 0)
+			if flat and not shut then
+				-- Once nobody can see it any more, it is put aside.
+				game.tween(o, "position", 1, "Linear", "Out", ticks, 0, false, x, y - ASIDE, z)
+			end
+		end
+		return
+	end
 	if not shut then
 		if world == Stage.TOP then
 			if place[4] >= place[5] then
@@ -107,8 +136,7 @@ local function move_gate(gate, place, shut, now, rate, world)
 			y = y - place[5] - 0.1
 		end
 	end
-	local ticks = max(1, Rules.ticks(shut and 0.3 or 0.8, rate))
-	if now <= 2 then
+	if first then
 		game.set_position_xyz(o, x, y, z)
 	else
 		game.tween(o, "position", ticks, shut and "Quad" or "Sine", shut and "In" or "InOut", 0, 0, false, x, y, z)
@@ -117,7 +145,7 @@ end
 
 local function move_gates(me, kept, shut, now, rate, world)
 	for _, gate in ipairs(words(game.setting(me, "gates"))) do
-		move_gate(gate, kept.gates[gate], shut, now, rate, world)
+		move_gate(me, gate, kept.gates[gate], shut, now, rate, world)
 	end
 end
 
@@ -224,7 +252,8 @@ local function set_up(me, now, rate, world)
 			if o and not kept.gates[gate] then
 				local x, y, z = game.position_xyz(o)
 				local wide, tall = game.size(o)
-				kept.gates[gate] = { x, y, z, wide, tall }
+				local _, _, _, clear = game.colour(o)
+				kept.gates[gate] = { x, y, z, wide, tall, clear or 0 }
 			end
 		end
 		game.keep(key(me), kept)
