@@ -28,7 +28,7 @@ shapes.WEAPONS = {
 	{ id = "rifle", name = "Rifle", about = "Steady at most distances", class = "long",
 		stats = { damage = 24, fire_rate = 690, automatic = true, magazine = 30, spare = 120, range = 320, full_damage_to = 40, fades_by = 150, least_damage = 60, spread_hip = 2.2, spread_aim = 0.22, kick_up = 0.75, kick_side = 0.2, aim_time = 0.26, zoom = 1.4, reload_time = 2, loudness = 250 } },
 	{ id = "marksman", name = "Marksman", about = "One careful shot at a time", class = "long",
-		stats = { damage = 88, fire_rate = 48, magazine = 5, spare = 30, range = 900, full_damage_to = 250, fades_by = 600, least_damage = 80, spread_hip = 5, spread_aim = 0.03, kick_up = 3.4, kick_side = 0.4, aim_time = 0.42, zoom = 2, sway = 0.5, move_speed = 92, reload_time = 2.8, loudness = 400 } },
+		stats = { damage = 84, fire_rate = 48, magazine = 5, spare = 30, range = 900, full_damage_to = 250, fades_by = 600, least_damage = 80, spread_hip = 5, spread_aim = 0.03, kick_up = 3.4, kick_side = 0.4, aim_time = 0.42, zoom = 2, sway = 0.5, move_speed = 92, reload_time = 2.8, loudness = 400 } },
 	{ id = "shotgun", name = "Shotgun", about = "Many pellets, close up", class = "long",
 		stats = { damage = 12, pellets = 9, fire_rate = 75, magazine = 6, spare = 30, range = 60, full_damage_to = 8, fades_by = 30, least_damage = 20, spread_hip = 5, spread_aim = 3.4, kick_up = 3.8, kick_side = 0.6, aim_time = 0.28, zoom = 1.15, reload_time = 3, loudness = 300 } },
 	{ id = "launcher", name = "Launcher", about = "Slow shots that burst", class = "heavy",
@@ -70,11 +70,11 @@ shapes.PARTS = {
 	{ id = "drum", name = "Drum", slot = "magazine", about = "A great deal more, and heavy",
 		changes = { magazine = "x2.5", reload_time = "+60%", move_speed = "-6%", aim_time = "+14%" } },
 	{ id = "cell", name = "Power cell", slot = "magazine", about = "Charges the next shots faster",
-		changes = { magazine = "+30%", reload_time = "-12%", damage = "+5%" } },
+		changes = { magazine = "+30%", reload_time = "-12%", damage = "+5%", fire_rate = "-8%" } },
 	{ id = "stock", name = "Full stock", slot = "stock", about = "Sits firm in the shoulder",
 		changes = { kick_up = "-15%", kick_side = "-20%", sway = "-20%", aim_time = "+6%" } },
 	{ id = "frame_stock", name = "Frame stock", slot = "stock", about = "Light and quick to turn",
-		changes = { move_speed = "+3%", aim_time = "-8%", kick_up = "-5%" } },
+		changes = { move_speed = "+3%", aim_time = "-10%", kick_up = "+6%", sway = "+10%" } },
 	{ id = "charm", name = "Charm", slot = "charm", about = "A lucky star on a chain", for_looks = true, changes = {} },
 }
 
@@ -423,6 +423,18 @@ function shapes.part(options)
 	return layout, {
 		eye = if kind.eye then { 0, round(kind.eye * layout.size), 0 } else nil,
 	}
+end
+
+--- A workbench in a style of `options` ({ style, seed, wear, glow }): the
+--- numbers its recipe draws from.
+function shapes.bench(options)
+	options = table.clone(options)
+	options.kind = "bench"
+	options.wear = options.wear or if options.style == "toy" then 0.05 else nil
+	local layout, _, style = common(options)
+	-- It is one model that nothing tints, so its paint is in it.
+	layout.main = options.main or style.main
+	return layout
 end
 
 --- The slots a kind of weapon has places for, in the order they are shown.

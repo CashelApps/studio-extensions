@@ -1,0 +1,331 @@
+-- Making a weapon, a part or a workbench that the game didn't have: its model
+-- drawn by the workshop's own recipe, the object that wears it, and its entry
+-- in the kit with stats, places for parts and the eye it is aimed by. What it
+-- was drawn from stays in the entry, so it can be drawn again with a slider
+-- moved.
+
+local Rules = require("game/rules")
+local common = require("./common")
+local game = require("./game")
+local json = require("./json")
+local palettes = require("./palettes")
+local placing = require("./placing")
+local recipe = require("./recipe")
+local shapes = require("./shapes")
+local util = require("./util")
+
+local shaping = {}
+
+-- Which colour of a finish a drawn part takes, by its slot. The rest take
+-- the second.
+local PAINT = { magazine = "main", stock = "main", charm = "main" }
+
+-- Models made so far in this run, for a reason worth reading when the
+-- Studio's limit on them is met.
+local made = 0
+
+--- Whether this Studio can draw a model from a recipe.
+function shaping.can(): boolean
+	return type(studio.make_game_model) == "function"
+end
+
+-- Draws `layout` as the model `asset` and adds it to `edits`.
+local function draw(edits, asset: string, name: string, layout)
+	local line = string.gsub(json.encode(layout, function(a, b)
+		return a < b
+	end), "\n%s*", "")
+	local source = string.gsub(recipe, "__L__", function()
+		return line
+	end, 1)
+	local ok, answer = pcall(studio.make_game_model, { asset = asset, name = name, recipe = source, seed = layout.seed })
+	if not ok then
+		error(`{name} couldn't be shaped: {tostring(answer)}{if made > 0 then " Shape fewer at once." else ""} Nothing changed.`, 0)
+	end
+	if not answer.made then
+		error(`{name} couldn't be shaped: {answer.problem or "the model maker gave no reason"} Nothing changed.`, 0)
+	end
+	made += 1
+	table.insert(edits, answer.add)
+	return answer
+end
+
+-- What the kit remembers of a shape: only what isn't as it starts.
+local function remembered(options)
+	local out = { kind = options.kind, style = options.style, seed = options.seed }
+	for name, slider in shapes.SLIDERS do
+		local value = tonumber(options[name])
+		if value and math.abs(value - slider.value) > 1e-6 then
+			out[name] = shapes.slider(name, value)
+		end
+	end
+	if options.size and options.size ~= 1 then
+		out.size = shapes.slider("bulk", options.size)
+	end
+	if options.wood then
+		out.wood = true
+	end
+	return out
+end
+
+--- The style new shapes are drawn in: the one asked for, else the one the
+--- kit's newest shape has, else realistic.
+function shaping.style(kit, wanted: string?): string
+	if wanted then
+		return shapes.style(wanted).id
+	end
+	for _, list in { "weapons", "parts" } do
+		local entries = kit[list]
+		for at = #entries, 1, -1 do
+			local shape = entries[at].look and entries[at].look.shape
+			if shape and shape.style then
+				return shape.style
+			end
+		end
+	end
+	return shapes.STYLES[1].id
+end
+
+local function with_slots(kit, ids)
+	for _, id in ids do
+		local has = false
+		for _, slot in kit.slots do
+			has = has or slot.id == id
+		end
+		if not has then
+			for _, slot in shapes.SLOTS do
+				if slot.id == id then
+					table.insert(kit.slots, { id = slot.id, name = slot.name })
+				end
+			end
+		end
+	end
+end
+
+-- The object `id` with the model `asset` on it, made when the game has none.
+local function wear(edits, taken, id: string, name: string, asset: string, options)
+	if not game.object(id) then
+		common.join(edits, common.create({
+			id = id,
+			name = name,
+			parent = options.parent or common.models(edits, taken),
+			settings = if options.child then nil else { template = true },
+		}))
+		taken[id] = true
+	end
+	table.insert(edits, { edit = "bind_asset", object = id, slot = "model", asset = asset })
+end
+
+--- Finishes for a kit that has none: the style's own colours and two more.
+function shaping.first_finishes(kit, style: string, seed: number)
+	if #kit.finishes > 0 then
+		return
+	end
+	local look = shapes.style(style)
+	table.insert(kit.finishes, {
+		id = "factory",
+		number = common.next_number(kit, "finishes"),
+		name = "Factory",
+		colours = { main = look.main, second = look.second },
+	})
+	for _, idea in palettes.ideas(kit.finishes, 2, seed) do
+		table.insert(kit.finishes, {
+			id = common.new_id(kit, "finishes", idea.name),
+			number = common.next_number(kit, "finishes"),
+			name = idea.name,
+			colours = { main = idea.main, second = idea.second },
+		})
+	end
+end
+
+--- Shapes a weapon of `options` ({ kind, style, name, seed and the sliders })
+--- into `kit`, adding its edits to `edits`. `entry` is the weapon to draw
+--- again, which keeps its stats, its parts and its objects. With `drawn` false
+--- it has stats and slots and no look, for a flat game. Gives the entry.
+function shaping.weapon(kit, options, edits, taken, entry)
+	local kind = shapes.weapon_kind(options.kind)
+	if not kind then
+		local ids = {}
+		for _, other in shapes.WEAPONS do
+			table.insert(ids, other.id)
+		end
+		error(`There is no kind of weapon called {tostring(options.kind)}. Kinds: {table.concat(ids, ", ")}. Nothing changed.`, 0)
+	end
+	options = table.clone(options)
+	options.style = shaping.style(kit, options.style)
+	options.seed = math.floor(tonumber(options.seed) or 1)
+	local fresh = entry == nil
+	if not entry then
+		local name = options.name or kind.name
+		local id = common.new_id(kit, "weapons", name)
+		entry = {
+			id = id,
+			number = common.next_number(kit, "weapons"),
+			name = name,
+			class = kind.class,
+			about = kind.about,
+			stats = util.copy(kind.stats),
+			slots = shapes.slots(kind.id),
+			starts = {},
+		}
+		table.insert(kit.weapons, entry)
+	end
+	with_slots(kit, shapes.slots(kind.id))
+	if options.drawn == false then
+		if fresh then
+			shaping.first_finishes(kit, options.style, options.seed)
+			entry.finish = kit.finishes[1].id
+		end
+		return entry
+	end
+	options.name = entry.name
+	local layout, places = shapes.weapon(options)
+
+	local look = entry.look or {}
+	-- A new weapon's objects take ids of their own; one drawn again keeps them.
+	look.object = look.object or common.object_id(entry.id, taken)
+	look.second = look.second or common.object_id(`{look.object}_second`, taken)
+	local body = table.clone(layout)
+	body.piece = "body"
+	local second = table.clone(layout)
+	second.piece = "second"
+	local base = string.gsub(look.object, "_", "-")
+	draw(edits, base, entry.name, body)
+	draw(edits, `{base}-second`, `{entry.name}, second colour`, second)
+	taken[look.object], taken[look.second] = nil, nil
+	wear(edits, taken, look.object, entry.name, base, {})
+	wear(edits, taken, look.second, `{entry.name}'s second colour`, `{base}-second`, { child = true, parent = look.object })
+	look.eye = places.eye
+	look.shape = remembered(options)
+	entry.look = look
+
+	-- Places the shape knows are put right; any others stay as they are.
+	entry.mounts = entry.mounts or {}
+	for slot, place in places.mounts do
+		entry.mounts[slot] = place
+	end
+	if fresh then
+		shaping.first_finishes(kit, options.style, options.seed)
+		entry.finish = kit.finishes[1].id
+		local object = { id = look.object, behaviours = {} }
+		local settings = common.settings_of(Rules.base(entry))
+		settings.muzzle = places.muzzle
+		settings.aim = "aim"
+		common.join(edits, common.behave(object, "weapon", "weapon", settings))
+		common.join(edits, common.behave(object, "holdable", "holdable", { hand_position = { 0, 0, 0 } }))
+		common.join(edits, common.behave(object, common.KINDS.gun, "workshop", { weapon = entry.id }))
+		common.join(edits, common.behave({ id = look.second, behaviours = {} }, common.KINDS.part, "workshop", { paints = "second" }))
+	else
+		local object = game.object(look.object)
+		local on = object and game.behaviour_of(object, "weapon")
+		if on then
+			table.insert(edits, { edit = "configure_behaviour", object = look.object, behaviour = on, settings = { muzzle = places.muzzle } })
+		end
+	end
+	return entry
+end
+
+--- Shapes a part of `options` ({ kind, style, name, seed, length, size,
+--- wear }) into `kit`. `entry` is the part to draw again.
+function shaping.part(kit, options, edits, taken, entry)
+	local kind = shapes.part_kind(options.kind)
+	if not kind then
+		local ids = {}
+		for _, other in shapes.PARTS do
+			table.insert(ids, other.id)
+		end
+		error(`There is no kind of part called {tostring(options.kind)}. Kinds: {table.concat(ids, ", ")}. Nothing changed.`, 0)
+	end
+	options = table.clone(options)
+	options.style = shaping.style(kit, options.style)
+	options.seed = math.floor(tonumber(options.seed) or 1)
+	if not entry then
+		local name = options.name or kind.name
+		entry = {
+			id = common.new_id(kit, "parts", name),
+			number = common.next_number(kit, "parts"),
+			name = name,
+			slot = options.slot or kind.slot,
+			about = kind.about,
+			changes = util.copy(kind.changes),
+			for_looks = kind.for_looks,
+			fits = options.fits,
+		}
+		with_slots(kit, { kind.slot })
+		table.insert(kit.parts, entry)
+	end
+	if options.drawn == false then
+		return entry
+	end
+	options.name = entry.name
+	local layout, places = shapes.part(options)
+	local look = entry.look or {}
+	local fresh = look.object == nil
+	look.object = look.object or common.object_id(entry.id, taken)
+	taken[look.object] = nil
+	local asset = string.gsub(look.object, "_", "-")
+	draw(edits, asset, entry.name, layout)
+	wear(edits, taken, look.object, entry.name, asset, {})
+	if fresh then
+		look.paint = PAINT[entry.slot] or "second"
+		common.join(edits, common.behave({ id = look.object, behaviours = {} }, common.KINDS.part, "workshop", nil))
+	end
+	look.eye = places.eye
+	look.shape = remembered(options)
+	entry.look = look
+	return entry
+end
+
+-- A bench of plain boxes, for a Studio that draws no models.
+local BOXES = {
+	{ "top", { 0, 0.9, 0 }, { 1.5, 0.06, 0.7 }, "#8a6a48" },
+	{ "left", { -0.68, 0.435, 0 }, { 0.07, 0.87, 0.62 }, "#4b4f55" },
+	{ "right", { 0.68, 0.435, 0 }, { 0.07, 0.87, 0.62 }, "#4b4f55" },
+	{ "board", { 0, 1.3, 0.33 }, { 1.5, 0.7, 0.03 }, "#5d6b5a" },
+}
+
+--- A workbench near the player's start, facing them, as a new object of the
+--- game players can work at. `count` is how many the game has, so another
+--- stands beside the last.
+function shaping.bench(kit, edits, taken, count: number, style: string?): string
+	local id = common.object_id("workshop_bench", taken)
+	if common.flat() then
+		local start = placing.start()
+		common.join(edits, common.create({
+			id = id,
+			name = "Workshop bench",
+			settings = {
+				shape = "box",
+				size = { 1.6, 0.9 },
+				colour = "#8a6a48",
+				position = { start[1] + 3 + 2 * count, start[2] },
+			},
+		}))
+	else
+		local spot = placing.near(count)
+		local settings = { position = spot.at, rotation = { 0, spot.turn, 0 } }
+		local drawn = shaping.can()
+		if drawn then
+			settings.body = "static"
+			settings.collider = "hulls"
+		end
+		common.join(edits, common.create({ id = id, name = "Workshop bench", settings = settings }))
+		if drawn then
+			local asset = string.gsub(id, "_", "-")
+			draw(edits, asset, "Workshop bench", shapes.bench({ style = shaping.style(kit, style), seed = 1 }))
+			table.insert(edits, { edit = "bind_asset", object = id, slot = "model", asset = asset })
+		else
+			for _, piece in BOXES do
+				common.join(edits, common.create({
+					id = common.object_id(`{id}_{piece[1]}`, taken),
+					name = `Bench {piece[1]}`,
+					parent = id,
+					settings = { shape = "box", position = piece[2], scale = piece[3], colour = piece[4], body = "static" },
+				}))
+			end
+		end
+	end
+	common.join(edits, common.behave({ id = id, behaviours = {} }, common.KINDS.table, "bench", nil))
+	return id
+end
+
+return shaping

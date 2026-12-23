@@ -989,6 +989,22 @@ local function pose(body, player, gun, up)
 	game.set_grip(gun, to(grip[1], tx), to(grip[2], ty), to(grip[3], tz), qx / n, qy / n, qz / n, qw / n)
 end
 
+-- How far up the sights are when a player looks through a scope.
+local THROUGH = 0.95
+
+-- Whether the sight on a weapon is one to look through: its part's look has
+-- `overlay`, which the HUD draws as a scope over the whole screen.
+local function scoped(gun)
+	local build = Workshop.build_of(gun)
+	for _, id in (if build then build.parts else {}) do
+		local part = book.part[id]
+		if part and part.look and part.look.overlay then
+			return true
+		end
+	end
+	return false
+end
+
 local function aim_tick(body, player, dt)
 	local aim = game.get(body, "workshop.aim")
 	local gun, in_hand = Workshop.gun_of(body)
@@ -1015,6 +1031,9 @@ local function aim_tick(body, player, dt)
 	now = math.floor(now * 1000 + 0.5) / 1000
 	if now ~= aim then
 		game.set(body, "workshop.aim", now)
+		if (now >= THROUGH) ~= (aim >= THROUGH) then
+			game.set(body, "workshop.scope", now >= THROUGH and worn and scoped(gun))
+		end
 	end
 	local up, was_up = now * now * (3 - 2 * now), aim * aim * (3 - 2 * aim)
 

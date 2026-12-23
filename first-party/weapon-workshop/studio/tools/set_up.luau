@@ -1,0 +1,236 @@
+-- Gets a game ready for the workshop in one press, as far as it isn't yet:
+-- its weapons become the kit's (or a first one is shaped), the player can
+-- carry, aim and open the workshop, there is a bench to work at and the
+-- workshop's screen is in the game. Pressed on a chosen object, it makes that
+-- one a workshop weapon.
+
+local Rules = require("game/rules")
+local bench_screen = require("../bench_screen")
+local common = require("../common")
+local forms = require("../forms")
+local game = require("../game")
+local holding = require("../holding")
+local screens = require("../screens")
+local shapes = require("../shapes")
+local shaping = require("../shaping")
+local util = require("../util")
+
+-- Parts to start with, likeliest first.
+local FIRST = { "dot", "quiet", "foregrip", "box_mag", "frame_stock", "brake", "light", "scope", "charm" }
+
+-- The Studio draws eight models a run.
+local MOST_DRAWN = 8
+
+-- Whether `object` is a weapon a player holds or fires, so set-up can take it
+-- without being asked: not a fist, a turret or a thing that is thrown.
+local function held(object, held_ids, flat): boolean
+	if game.behaviour_of(object, common.KINDS.gun) then
+		return false
+	end
+	if flat then
+		return object.player and game.behaviour_of(object, "shooter") ~= nil
+	end
+	local on, weapon = game.behaviour_of(object, "weapon")
+	if not on then
+		return false
+	end
+	local kind = weapon.settings.kind or "hitscan"
+	if kind ~= "hitscan" and kind ~= "projectile" then
+		return false
+	end
+	return held_ids[object.id] or object.player or game.behaviour_of(object, "holdable") ~= nil
+end
+
+local function chosen_objects(input, arguments, flat)
+	local ids = util.words(arguments.objects)
+	if not ids and input.handed and type(input.handed.object) == "string" then
+		ids = { input.handed.object }
+	end
+	local out = {}
+	if ids then
+		for _, id in ids do
+			local object = game.object(id)
+			if not object then
+				error(`The game has no object called {id}. Nothing changed.`, 0)
+			end
+			table.insert(out, object)
+		end
+		return out, true
+	end
+	local held_ids = {}
+	for _, object in game.objects() do
+		local _, pack = game.behaviour_of(object, "pack")
+		for _, name in { "holds_1", "holds_2", "holds_3" } do
+			if pack and type(pack.settings[name]) == "string" then
+				held_ids[pack.settings[name]] = true
+			end
+		end
+	end
+	for _, object in game.objects() do
+		if held(object, held_ids, flat) then
+			table.insert(out, object)
+		end
+	end
+	return out, false
+end
+
+function run(input)
+	local arguments = input.arguments or {}
+	local flat = common.flat()
+	local kit, why = common.read()
+	if why then
+		error(`The weapon kit can't be read: {why} Nothing changed.`, 0)
+	end
+	kit = if kit then util.copy(kit) else common.blank(util.given(arguments, "name"))
+	local objects, asked = chosen_objects(input, arguments, flat)
+	local edits, taken, did, more = {}, {}, {}, {}
+	local parts = table.clone(common.CORE)
+	if flat then
+		table.insert(parts, "blaster")
+	end
+	common.take(arguments, parts)
+
+	-- The game's own weapons.
+	local names = {}
+	for _, object in objects do
+		if game.behaviour_of(object, common.KINDS.gun) then
+			if asked then
+				table.insert(more, `{object.name} is a workshop weapon already`)
+			end
+			continue
+		end
+		local entry = holding.from_object(kit, object)
+		for _, id in entry.slots do
+			if not common.find(kit, "slots", id) then
+				for _, slot in shapes.SLOTS do
+					if slot.id == id then
+						table.insert(kit.slots, { id = id, name = slot.name })
+					end
+				end
+			end
+		end
+		if object.player and entry.look then
+			-- The player is the weapon's holder and never its look.
+			entry.look = nil
+		end
+		table.insert(kit.weapons, entry)
+		if flat then
+			holding.flat(edits, taken, object, entry)
+		else
+			if not game.behaviour_of(object, "weapon") then
+				common.join(edits, common.behave(object, "weapon", "weapon", common.settings_of(Rules.base(entry))))
+				if not object.player then
+					common.join(edits, common.behave(object, "holdable", "holdable", nil))
+				end
+			end
+			common.join(edits, common.behave(object, common.KINDS.gun, "workshop", { weapon = entry.id }))
+		end
+		table.insert(names, entry.name)
+	end
+	if #names > 0 then
+		table.insert(did, `{util.join(names)} {if #names == 1 then "takes" else "take"} parts and finishes now.`)
+	end
+
+	-- Or a first one shaped for it.
+	local kind = forms.chosen(arguments.shape)
+	local drawn = 0
+	local can = not flat and shaping.can()
+	local bench_wanted = arguments.opens ~= "anywhere" and arguments.opens ~= "never" and not asked and game.count_of(common.KINDS.table) == 0
+	if bench_wanted and can then
+		drawn += 1
+	end
+	if #kit.weapons == 0 and not kind and not asked and (can or flat) then
+		kind = "rifle"
+	end
+	if kind and not asked then
+		if not flat and not can then
+			error("This Studio can't draw models, so it can't shape a weapon. Update Cashel Studio, or choose one of the game's own objects and press Make it customisable. Nothing changed.", 0)
+		end
+		local weapon = shaping.weapon(kit, {
+			kind = kind, style = util.given(arguments, "style"), name = util.given(arguments, "weapon_name"),
+			seed = tonumber(arguments.seed) or studio.random(1, 9999), drawn = not flat,
+		}, edits, taken)
+		drawn += if flat then 0 else 2
+		table.insert(did, if flat then `{weapon.name} is in the kit.` else `{weapon.name} is shaped.`)
+		for _, line in holding.give(edits, weapon, flat, taken) do
+			table.insert(did, line .. ".")
+		end
+	end
+	if #kit.weapons == 0 then
+		error("No object in the game is a weapon a player holds. Choose one and press Make it customisable, or shape a new one. Nothing changed.", 0)
+	end
+
+	-- A few parts, so there is something to put on.
+	if #kit.parts == 0 and arguments.parts ~= false and (can or flat) then
+		local open = {}
+		for _, weapon in kit.weapons do
+			for _, slot in weapon.slots do
+				open[slot] = true
+			end
+		end
+		local first_shape = kit.weapons[1].look and kit.weapons[1].look.shape
+		local made = {}
+		for _, part in FIRST do
+			local shape = shapes.part_kind(part)
+			if open[shape.slot] and #made < 5 and (flat or drawn < MOST_DRAWN) then
+				if first_shape and first_shape.kind == "ray" and part == "box_mag" then
+					shape = shapes.part_kind("cell")
+				end
+				local entry = shaping.part(kit, {
+					kind = shape.id, style = util.given(arguments, "style"), seed = studio.random(1, 9999), drawn = not flat,
+				}, edits, taken)
+				drawn += 1
+				table.insert(made, string.lower(entry.name))
+			end
+		end
+		if #made > 0 then
+			table.insert(did, `There {if #made == 1 then "is" else "are"} {util.count(#made, "part")} to try on it: {util.join(made)}.`)
+		end
+	end
+	if #kit.finishes == 0 then
+		shaping.first_finishes(kit, shaping.style(kit, util.given(arguments, "style")), 3)
+	end
+
+	-- The player.
+	if not asked or arguments.player == true then
+		local players = game.players()
+		local settings = {}
+		if arguments.opens then
+			settings.opens = arguments.opens
+		end
+		local before = game.count_of(common.KINDS.player)
+		for _, player in players do
+			common.join(edits, holding.player(player, settings))
+		end
+		if #players > 0 then
+			common.join(edits, common.controls(if flat then { "workshop", "workshop_here", "fire", "reload" } else { "workshop", "workshop_here", "aim", "fire", "reload" }))
+			if before < #players then
+				table.insert(did, `The player can open the workshop{if flat then "" else " and aim down sights"}.`)
+			end
+		else
+			table.insert(more, "The game has no player yet, so set up again once it has one")
+		end
+	end
+
+	-- Somewhere to work.
+	if bench_wanted then
+		shaping.bench(kit, edits, taken, 0, util.given(arguments, "style"))
+		table.insert(did, "A workshop bench stands near where they start.")
+	end
+
+	common.join(more, common.save(kit, { edits = edits, reason = "Set up the weapon workshop" }))
+
+	-- The screen last, as it is drawn from the finished kit.
+	if not asked and not bench_screen.find(game) then
+		common.join(more, screens.add(kit, {
+			look = util.given(arguments, "look") or screens.look_for(shaping.style(kit, util.given(arguments, "style"))),
+			flat = flat,
+		}))
+		table.insert(did, "The workshop's screen is in the game.")
+	end
+
+	if #did == 0 then
+		return common.tell(arguments, "overview", common.say("Everything was set up already.", more))
+	end
+	return common.tell(arguments, "overview", common.say(table.concat(did, " "), more), forms.weapon(kit, kit.weapons[#kit.weapons].id))
+end

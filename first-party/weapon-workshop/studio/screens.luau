@@ -1,0 +1,65 @@
+-- The bench's screen and the HUD's block in the open game: adding them,
+-- making them again, and telling the players' objects where the game keeps
+-- levels and money.
+
+local bench_screen = require("./bench_screen")
+local common = require("./common")
+local game = require("./game")
+
+local screens = {}
+
+-- Which look goes with a style of shapes.
+local LOOK = { field = "field", sci_fi = "sci_fi", toy = "toy", low_poly = "field", pixel = "pixel", storybook = "storybook" }
+
+--- The look that goes with shapes of `style`.
+function screens.look_for(style: string): string
+	return LOOK[style] or "field"
+end
+
+--- Writes the screen of `kit` with `options` (as `bench_screen.make` takes
+--- them) into the game, and its block into the HUD. `more` are edits made
+--- with it. Gives what else to say.
+function screens.add(kit, options, more): { string }
+	local book, wrong = common.book(kit)
+	if not book then
+		error(`{wrong.what} {wrong.fix} Nothing changed.`, 0)
+	end
+	options = table.clone(options)
+	options.flat = common.flat()
+	for _, part in kit.parts do
+		options.scope = options.scope or (part.look ~= nil and part.look.overlay == true)
+	end
+	local ok, made = pcall(bench_screen.make, book, options)
+	if not ok then
+		error(tostring(made) .. " Nothing changed.", 0)
+	end
+	local edits = common.join({}, more or {})
+	table.insert(edits, { edit = "replace_screen", screen = bench_screen.ID, source = made.html })
+	table.insert(edits, { edit = "replace_screen_script", screen = bench_screen.ID, source = made.script })
+	local hud = bench_screen.with_block(game.hud(), bench_screen.hud(options))
+	table.insert(edits, { edit = "replace_screen", screen = "hud", source = hud })
+	common.apply(edits, "Add the weapon workshop's screen")
+	return made.says
+end
+
+--- The HUD without the workshop's block and the bench's screen gone, as edits.
+function screens.remove()
+	local edits = {}
+	if bench_screen.find(game) then
+		-- A screen can't go while its script is still there.
+		if #game.paths(`screens/{bench_screen.ID}.js`) > 0 then
+			table.insert(edits, { edit = "remove_screen_script", screen = bench_screen.ID })
+		end
+		table.insert(edits, { edit = "remove_screen", screen = bench_screen.ID })
+	end
+	local hud = game.hud()
+	if hud then
+		local bare = bench_screen.without_block(hud)
+		if bare ~= hud then
+			table.insert(edits, { edit = "replace_screen", screen = "hud", source = bare })
+		end
+	end
+	return edits
+end
+
+return screens

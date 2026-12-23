@@ -4,7 +4,7 @@ return [==[
 // A weapon or a weapon's part, drawn by the Weapon workshop from the numbers in
 // L: its kind, its style, its measures and a few choices its seed made. It faces
 // +Z with the hand that holds it at the origin; a part starts where it is
-// fitted. Each material is one mesh: `paint` is pale so a finish's colour shows
+// fitted, and a workbench stands on the ground there. Each material is one mesh: `paint` is pale so a finish's colour shows
 // true on it, and its worn edges are paler still.
 import * as THREE from 'three';
 import { mergeGeometries, mergeVertices, toCreasedNormals } from 'three/addons/utils/BufferGeometryUtils.js';
@@ -922,6 +922,106 @@ const parts = {
   },
 };
 
+// Things that stand in the world. Each rests on the ground at the origin with
+// its front along +Z.
+const things = {
+  // A workbench a grown player stands at, with a board of tools behind it.
+  bench() {
+    const w = 1.56;
+    const d = 0.7;
+    const h = 0.93;
+    const thick = toy ? 0.085 : tale ? 0.07 : 0.05;
+    const leg = toy ? 0.11 : tale ? 0.09 : 0.06;
+    const legs = tale || flat ? 'timber' : future || toy ? 'paint' : 'steel';
+    put('timber', box(w, thick, d, 0, h - thick / 2, 0, 0.009));
+    for (const x of [-1, 1]) {
+      for (const z of [-1, 1]) put(legs, box(leg, h - thick, leg, x * (w / 2 - leg * 0.75), (h - thick) / 2, z * (d / 2 - leg * 0.75), 0.006));
+      put(legs, box(leg * 0.7, leg * 0.8, d - leg * 2, x * (w / 2 - leg * 0.75), 0.2, 0, 0.004));
+    }
+    put('timber', box(w - leg * 2.6, 0.028, d * 0.8, 0, 0.225, 0, 0.005));
+    // Drawers on the right, each with a pull.
+    const dw = 0.44;
+    const x0 = w / 2 - leg * 1.4 - dw / 2;
+    const top = h - thick;
+    put('paint', box(dw, 0.46, d - 0.12, x0, top - 0.23, -0.01, 0.006));
+    for (let i = 0; i < 3; i++) {
+      const y = top - 0.084 - i * 0.146;
+      put('trim', box(dw - 0.04, 0.126, 0.018, x0, y, d / 2 - 0.064, 0.005));
+      put('bright', box(0.15, 0.014, 0.016, x0, y + 0.02, d / 2 - 0.046, 0.004));
+    }
+    // Boxes and a roll of cloth on the shelf.
+    put('trim', box(0.34, 0.17, 0.3, -0.45, 0.325, 0.02, 0.008));
+    put('accent', box(0.35, 0.035, 0.31, -0.45, 0.415, 0.02, 0.006));
+    put('paint', box(0.26, 0.12, 0.28, -0.1, 0.3, -0.03, 0.008));
+    // The board behind, and what hangs on it.
+    const bz = -d / 2 + 0.03;
+    const by = h + 0.36;
+    put('paint', box(w - 0.06, 0.6, 0.026, 0, by, bz, 0.006));
+    put('timber', box(w, 0.045, 0.05, 0, by + 0.32, bz, 0.006), box(w, 0.04, 0.045, 0, by - 0.3, bz, 0.005));
+    for (const x of [-1, 1]) put('timber', box(0.045, 0.72, 0.05, x * (w / 2 - 0.022), h + 0.34, bz, 0.006));
+    const z = bz + 0.034;
+    const hang = (x, y) => put('bright', rod([x, y, bz + 0.01], [x, y + 0.004, z + 0.02], 0.005, 8));
+    // A hammer, a spanner, three drivers, a square and a coil of cable.
+    hang(-0.62, by + 0.17);
+    put('timber', rod([-0.62, by - 0.17, z], [-0.62, by + 0.13, z], 0.013, 12));
+    put('steel', box(0.13, 0.042, 0.036, -0.612, by + 0.142, z, 0.006));
+    hang(-0.44, by + 0.18);
+    put('steel', box(0.026, 0.27, 0.011, -0.44, by + 0.0, z, 0.003));
+    for (const y of [0.15, -0.15]) {
+      const ring = new THREE.TorusGeometry(0.024, 0.0095, sides(10), sides(22), PI * (y > 0 ? 1.55 : 2));
+      ring.rotateZ(y > 0 ? PI * 0.72 : 0);
+      ring.translate(-0.44, by + y, z);
+      put('steel', ring);
+    }
+    for (let i = 0; i < 3; i++) {
+      const x = -0.28 + i * 0.075;
+      hang(x, by + 0.15);
+      put(i % 2 ? 'accent' : 'trim', rod([x, by + 0.03, z], [x, by + 0.14, z], 0.0145, 12));
+      put('steel', rod([x, by - 0.1 + i * 0.03, z], [x, by + 0.03, z], 0.0045, 8));
+    }
+    put('bright', box(0.018, 0.26, 0.007, 0.03, by + 0.03, z, 0.002), box(0.17, 0.02, 0.007, 0.106, by - 0.09, z, 0.002));
+    hang(0.32, by + 0.12);
+    for (let i = 0; i < 3; i++) {
+      const coil = new THREE.TorusGeometry(0.076 - i * 0.007, 0.0085, sides(10), sides(30));
+      coil.translate(0.32, by + 0.05, z + i * 0.006);
+      put('soft', coil);
+    }
+    // A shelf of small tins at the board's end.
+    put('timber', box(0.32, 0.018, 0.09, 0.56, by - 0.07, z + 0.02, 0.003));
+    for (let i = 0; i < 3; i++) {
+      const tin = new THREE.CylinderGeometry(0.036, 0.036, 0.085, sides(22));
+      tin.translate(0.47 + i * 0.09, by - 0.018, z + 0.024);
+      put(i === 1 ? 'accent' : 'trim', tin);
+    }
+    // A mat to work on, a vice, and a lamp over them.
+    put('soft', box(0.66, 0.006, 0.4, -0.06, h + 0.003, 0.06, 0.002));
+    const vx = -w / 2 + 0.2;
+    put('steel', box(0.13, 0.05, 0.18, vx, h + 0.025, d / 2 - 0.16, 0.006), box(0.15, 0.075, 0.032, vx, h + 0.085, d / 2 - 0.2, 0.005), box(0.15, 0.075, 0.032, vx, h + 0.085, d / 2 - 0.09, 0.005));
+    put('bright', rod([vx, h + 0.06, d / 2 - 0.09], [vx, h + 0.06, d / 2 + 0.045], 0.011, 14), rod([vx - 0.07, h + 0.06, d / 2 + 0.035], [vx + 0.07, h + 0.06, d / 2 + 0.035], 0.0055, 10));
+    const lx = w / 2 - 0.16;
+    const base = new THREE.CylinderGeometry(0.07, 0.078, 0.022, sides(28));
+    base.translate(lx, h + 0.011, -0.16);
+    put('trim', base);
+    put('bright', rod([lx, h + 0.02, -0.16], [lx + 0.02, h + 0.34, -0.22], 0.008, 10), rod([lx + 0.02, h + 0.34, -0.22], [lx - 0.2, h + 0.5, -0.06], 0.008, 10));
+    const shade = new THREE.CylinderGeometry(0.03, 0.088, 0.1, sides(28), 1, true);
+    const lined = shade.clone();
+    lined.scale(-0.96, 1, 0.96);
+    const cap = new THREE.CylinderGeometry(0.032, 0.032, 0.03, sides(22));
+    cap.translate(0, 0.06, 0);
+    const bulb = new THREE.SphereGeometry(0.036, sides(20), sides(14));
+    bulb.translate(0, -0.03, 0);
+    for (const g of [shade, lined, cap, bulb]) {
+      g.rotateZ(-0.22);
+      g.translate(lx - 0.225, h + 0.45, -0.045);
+    }
+    put('paint', shade, lined, cap);
+    put('glow', bulb);
+    if (future) {
+      put('glow', box(w - 0.05, 0.01, 0.012, 0, h - thick * 0.5, d / 2 + 0.002, 0.002), box(w - 0.12, 0.008, 0.008, 0, by + 0.27, z - 0.016, 0.002));
+    }
+  },
+};
+
 const weapons = { rifle, compact, marksman, shotgun, launcher, pistol, ray, foam, crossbow };
 
 // ---- what each is made of ----
@@ -942,10 +1042,12 @@ function materials() {
   const tint = L.piece === 'second';
   const planks = L.kind === 'crossbow' && wood;
   const table = {
-    paint: () => make('paint', planks ? 'wood' : 'painted_metal', { ...(planks ? { color: 0xeae2d6 } : pale), roughness: toy ? 0.35 : future ? 0.4 : 0.55, ...old }),
+    paint: () => make('paint', planks ? 'wood' : 'painted_metal', { ...(planks ? { color: 0xeae2d6 } : L.main ? { color: L.main } : pale), roughness: toy ? 0.35 : future ? 0.4 : 0.55, ...old }),
     trim: () => (wood ? make('trim', 'wood', { color: tint ? 0xeae2d6 : 0x5d3c22, ...calm })
       : make('trim', 'painted_metal', { ...(tint ? pale : { color: toy ? 0x4a4f5c : 0x26282c, accent: 0x7d828a }), roughness: 0.72, ...calm })),
     accent: () => make('accent', 'painted_metal', { ...(tint ? { color: 0xf4f4f2, accent: 0xffffff } : { color: L.glow, accent: 0xffffff }), roughness: 0.4, ...calm }),
+    timber: () => (future || toy ? make('timber', 'painted_metal', { color: toy ? 0xffd04a : 0x515b69, accent: 0xaab4c2, roughness: 0.5, ...calm })
+      : make('timber', 'wood', { color: tale ? 0x9a6a3a : 0x7b5836, ...calm })),
     steel: () => make('steel', 'metal', { color: tale ? 0x6b6a66 : 0x3f4247, roughness: 0.42, ...calm }),
     bright: () => make('bright', 'metal', { color: tale ? 0xc79a4a : 0xa3a6ab, roughness: 0.28, ...calm }),
     soft: () => make('soft', 'leather', { color: tale ? 0x6a4428 : 0x1d1e20, finish: tale ? 'smooth' : 'pebbled', roughness: 0.85, ...calm }),
@@ -959,7 +1061,7 @@ function materials() {
 export default function build() {
   const scene = new THREE.Group();
   scene.name = L.name;
-  (weapons[L.kind] ?? parts[L.kind])();
+  (weapons[L.kind] ?? parts[L.kind] ?? things[L.kind])();
   const material = materials();
   for (const [role, shapes] of [...bins].sort(([a], [b]) => (a < b ? -1 : 1))) {
     let g = mergeGeometries(shapes);

@@ -7,6 +7,7 @@
 local Rules = require("game/rules")
 local Bench = require("game/bench")(Rules)
 local Mounts = require("game/mounts")
+local json = require("./json")
 
 local screen = {
 	--- The screen's id, and its files' name.
@@ -474,6 +475,75 @@ local function empties(book, slot)
 	return fills < uses
 end
 
+-- The options a screen was made with, kept in its first line so the screen
+-- can be made again when the kit changes.
+local KEPT = { "look", "colours", "font", "level", "money", "money_name", "flat" }
+local OPTIONS = "<!-- weapon-workshop made with "
+
+local function options_line(options)
+	local kept = {}
+	for _, name in KEPT do
+		local value = options[name]
+		if value ~= nil and value ~= "" and value ~= false and not (type(value) == "table" and next(value) == nil) then
+			kept[name] = value
+		end
+	end
+	-- One line, and without two dashes in a row, which a comment can't hold and
+	-- no name or colour needs.
+	local words = string.gsub(json.encode(kept), "\n%s*", " ")
+	words = string.gsub(words, "%-%-+", "-")
+	return OPTIONS .. words .. " -->"
+end
+
+--- `html` without the line that says what it was made with.
+function screen.body(html: string): string
+	local first, last = string.find(html, OPTIONS, 1, true)
+	if not first then
+		return html
+	end
+	local ends = string.find(html, "\n", last, true) or #html
+	return string.sub(html, 1, first - 1) .. string.sub(html, ends + 1)
+end
+
+--- The game's bench screen, `{ html, options }`, or nil when it has none.
+--- `game` is `studio/game.luau`. Colours somebody changed in the screen's own
+--- `--ww-` list are among the options, so making it again keeps them.
+function screen.find(game)
+	local path = `screens/{screen.ID}.html`
+	local has = false
+	for _, found in game.paths(path) do
+		has = has or found == path
+	end
+	if not has then
+		return nil
+	end
+	local html = game.read_whole(path)
+	local options = {}
+	local _, starts = string.find(html, OPTIONS, 1, true)
+	if starts then
+		local ends = string.find(html, " -->", starts, true)
+		local ok, read = pcall(json.decode, string.sub(html, starts + 1, (ends or 0) - 1))
+		if ok and type(read) == "table" then
+			options = read
+		end
+	end
+	if not LOOKS[options.look] then
+		options.look = "field"
+	end
+	local colours = if type(options.colours) == "table" then options.colours else {}
+	local look = LOOKS[options.look]
+	for name in look do
+		if name ~= "name" and name ~= "font" and name ~= "caps" and name ~= "hard" then
+			local value = string.match(html, `%-%-ww%-{name}: ([^;\n]+);`)
+			if value and value ~= (colours[name] or look[name]) then
+				colours[name] = value
+			end
+		end
+	end
+	options.colours = colours
+	return { html = html, options = options }
+end
+
 --- The screen and its script for a kit. `options`: `look` (one of
 --- `screen.LOOKS`), `colours` (any of a look's colours to put over it),
 --- `font`, `level` and `money` (what the player's object keeps them in, as
@@ -486,7 +556,6 @@ function screen.make(book, options)
 	end
 	look.font = options.font or look.font
 	options = table.clone(options)
-	options.money_name = options.money_name or ""
 	options.swaps = swapped(book)
 
 	local index_of, place_of, count = {}, {}, {}
@@ -511,6 +580,8 @@ function screen.make(book, options)
 	local function add(line)
 		table.insert(out, line)
 	end
+	add(options_line(options))
+	options.money_name = options.money_name or ""
 	add("<!-- Written by the Weapon workshop. Making it again writes over it: restyle it with the")
 	add("     --ww- colours here, or change it freely and leave the plugin's button alone. -->")
 	add("<style>")

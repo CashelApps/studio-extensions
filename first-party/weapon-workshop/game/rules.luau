@@ -805,6 +805,42 @@ function Rules.kill_time(stats, health, metres)
 	return time, shots
 end
 
+-- A disc of this radius, in metres, is as much of a target as a person.
+local PERSON = 0.4
+
+--- Seconds a fair fight takes `metres` away: the sights come up, the trigger
+--- is held, and the player pulls most of the kick back down. The shots that
+--- the spread and the rest of the kick send past somebody the size of a
+--- person don't count. Nil when it takes over a minute, or never happens.
+function Rules.fight_time(stats, health, metres)
+	local hit = Rules.damage_at(stats, metres)
+	if hit <= 0 then
+		return nil
+	end
+	local every = 60 / stats.fire_rate
+	local grown, left = 0, health
+	-- A blast hurts from beside them too.
+	local target = PERSON + 0.5 * stats.blast
+	local spray = Rules.spray(stats, 24)
+	for shot = 1, 600 do
+		local kick = spray[min(shot, #spray)]
+		-- A player steadies seven tenths of it.
+		local off = 0.3 * sqrt(kick.x * kick.x + kick.y * kick.y) + 0.5 * stats.sway
+		local cone = stats.spread_aim + grown
+		local wide = math.tan(math.rad(sqrt(cone * cone + off * off))) * metres
+		left -= hit * (if wide > target then (target / wide) ^ 2 else 1)
+		if left <= 0.5 then
+			local time = stats.aim_time + Rules.firing_time(stats, shot)
+			if stats.magazine > 0 then
+				time += floor((shot - 1) / stats.magazine) * stats.reload_time
+			end
+			return if time <= 60 then time else nil
+		end
+		grown = max(0, min(stats.spread_most, grown + stats.spread_grow) - stats.spread_settle * every)
+	end
+	return nil
+end
+
 --- Where the aim goes over `shots` shots of a held trigger nobody steadies:
 --- a list of `{ x, y }` in degrees, right and up from where it began.
 function Rules.spray(stats, shots)
@@ -1160,6 +1196,12 @@ function Rules.check(kit, most)
 	end
 
 	local book = Rules.open(kit)
+	local function called(entry)
+		return if type(entry.name) == "string" and entry.name ~= "" then entry.name else entry.id
+	end
+	local function part_called(id)
+		return if book.part[id] then called(book.part[id]) else tostring(id)
+	end
 	local words = {}
 	for _, weapon in book.weapons do
 		words[weapon.id] = true
@@ -1187,28 +1229,30 @@ function Rules.check(kit, most)
 		return if found then ` Did you mean {found}?` else ""
 	end
 
+	-- The slots with nothing to go in them, and the weapons that have each.
+	local bare = {}
 	for _, weapon in book.weapons do
 		for _, slot in weapon.slots or {} do
 			if not book.slot[slot] then
-				say("stops", "no_slot", weapon.id, `{weapon.id} has a slot called {tostring(slot)} the kit doesn't list.`,
-					`Add {tostring(slot)} to slots, or take it off {weapon.id}.{near(slot, book.slot)}`)
+				say("stops", "no_slot", weapon.id, `{called(weapon)} has a slot called {tostring(slot)} the kit doesn't list.`,
+					`Add {tostring(slot)} to slots, or take it off {called(weapon)}.{near(slot, book.slot)}`)
 			end
 		end
 		if #(weapon.slots or {}) == 0 then
-			say("look", "no_slots", weapon.id, `{weapon.id} has no slots, so nothing can go on it.`, "Give it a barrel, a sight or a grip.")
+			say("look", "no_slots", weapon.id, `{called(weapon)} has no slots, so nothing can go on it.`, "Give it a barrel, a sight or a grip.")
 		end
 		for id, value in weapon.stats or {} do
 			local stat = STAT[id]
 			if not stat then
-				say("stops", "no_stat", weapon.id, `{weapon.id} has a stat called {tostring(id)}, which there isn't.`,
+				say("stops", "no_stat", weapon.id, `{called(weapon)} has a stat called {tostring(id)}, which there isn't.`,
 					`Use one of the workshop's stats.{near(id, STAT)}`)
 			elseif stat.kind == "number" and (type(value) ~= "number" or value < stat.min or value > stat.max) then
-				say("stops", "stat_range", weapon.id, `{weapon.id}'s {id} is {tostring(value)}.`,
+				say("stops", "stat_range", weapon.id, `{called(weapon)}'s {string.lower(STAT[id].name)} is {tostring(value)}.`,
 					`Give a number from {plain(stat.min)} to {plain(stat.max)}.`)
 			elseif stat.kind == "bool" and type(value) ~= "boolean" then
-				say("stops", "stat_range", weapon.id, `{weapon.id}'s {id} is {tostring(value)}.`, "Give true or false.")
+				say("stops", "stat_range", weapon.id, `{called(weapon)}'s {string.lower(STAT[id].name)} is {tostring(value)}.`, "Give true or false.")
 			elseif stat.kind == "choice" and not has(stat.options, value) then
-				say("stops", "stat_range", weapon.id, `{weapon.id}'s {id} is {tostring(value)}.`,
+				say("stops", "stat_range", weapon.id, `{called(weapon)}'s {string.lower(STAT[id].name)} is {tostring(value)}.`,
 					`Give one of {table.concat(stat.options, ", ")}.`)
 			end
 		end
@@ -1233,67 +1277,75 @@ function Rules.check(kit, most)
 		end
 		if count > Rules.MOST_SLOTS then
 			say("stops", "too_many_slots", weapon.id,
-				`{weapon.id} can have {count} slots with every part's own, and {Rules.MOST_SLOTS} is the most.`,
+				`{called(weapon)} can have {count} slots with every part's own, and {Rules.MOST_SLOTS} is the most.`,
 				"Take a slot off it, or have a part add fewer.")
 		end
 		for slot in seen do
 			if book.slot[slot] and #Rules.parts_for(book, weapon, slot) == 0 then
-				say("look", "empty_slot", weapon.id, `Nothing goes in {weapon.id}'s {slot}.`,
-					`Add a part for it, or take the slot off {weapon.id}.`)
+				bare[slot] = bare[slot] or {}
+				table.insert(bare[slot], called(weapon))
 			end
 		end
 		if weapon.finish and not book.finish[weapon.finish] then
-			say("stops", "no_finish", weapon.id, `{weapon.id} starts in a finish called {weapon.finish} the kit doesn't have.`,
+			say("stops", "no_finish", weapon.id, `{called(weapon)} starts in a finish called {weapon.finish} the kit doesn't have.`,
 				`Add it to finishes.{near(weapon.finish, book.finish)}`)
 		end
 		local own = { weapon = weapon.id, parts = weapon.starts or {} }
 		local _, off = Rules.settle(book, own)
 		for _, entry in off do
-			say("stops", "starts", weapon.id, `{weapon.id} starts with {tostring(entry.part)}, but {entry.why}.`,
+			say("stops", "starts", weapon.id, `{called(weapon)} starts with {part_called(entry.part)}, but {entry.why}.`,
 				"Start it with a part that goes on it.")
+		end
+	end
+	for _, slot in book.slots do
+		local on = bare[slot.id]
+		if on then
+			local whose = if #on > 3 then `{#on} weapons` else table.concat(on, " or ")
+			say("look", "empty_slot", slot.id, `Nothing goes in the {called(slot)} slot of {whose} yet, so players don't see it.`,
+				`Add a part for it, or take the slot off.`)
 		end
 	end
 
 	for _, part in book.parts do
 		if not book.slot[part.slot] then
-			say("stops", "part_slot", part.id, `{part.id} goes in a slot called {tostring(part.slot)} the kit doesn't list.`,
+			say("stops", "part_slot", part.id, `{called(part)} goes in a slot called {tostring(part.slot)} the kit doesn't list.`,
 				`Name one of the kit's slots.{near(part.slot, book.slot)}`)
 		end
 		for id, change in part.changes or {} do
 			local read, why = Rules.read_change(id, change)
 			if not read then
-				say("stops", "change", part.id, `{part.id}: {why}.`, "Write it as the format says.")
+				say("stops", "change", part.id, `{called(part)}: {why}.`, "Write it as the format says.")
 			elseif read.how == "set" and type(read.by) == "number" and (read.by < STAT[id].min or read.by > STAT[id].max) then
-				say("stops", "change", part.id, `{part.id} sets {id} to {plain(read.by)}.`,
+				say("stops", "change", part.id, `{called(part)} sets {string.lower(STAT[id].name)} to {plain(read.by)}.`,
 					`Set it from {plain(STAT[id].min)} to {plain(STAT[id].max)}.`)
 			end
 		end
 		for _, word in part.fits or {} do
 			if not words[word] then
-				say("stops", "fits", part.id, `{part.id} fits {tostring(word)}, which is no weapon, class or tag here.`,
+				say("stops", "fits", part.id, `{called(part)} fits {tostring(word)}, which is no weapon, class or tag here.`,
 					`Name a weapon's id, class or tag.{near(word, words)}`)
 			end
 		end
 		for _, word in part.needs or {} do
 			if not part_words[word] and not words[word] then
-				say("stops", "needs", part.id, `{part.id} needs {tostring(word)}, which nothing here is.`,
+				say("stops", "needs", part.id, `{called(part)} needs {tostring(word)}, which nothing here is.`,
 					`Name a part's id or tag.{near(word, part_words)}`)
 			end
 		end
 		for _, word in part.blocks or {} do
 			if not part_words[word] and not book.slot[word] then
-				say("stops", "blocks", part.id, `{part.id} blocks {tostring(word)}, which is no part, tag or slot here.`,
+				say("stops", "blocks", part.id, `{called(part)} blocks {tostring(word)}, which is no part, tag or slot here.`,
 					`Name a part's id, a tag or a slot.{near(word, part_words)}`)
 			elseif part_is(part, word) or part.slot == word then
-				say("stops", "blocks_itself", part.id, `{part.id} blocks {word}, which it is itself.`, "Take that word off.")
+				say("stops", "blocks_itself", part.id, `{called(part)} blocks {word}, which it is itself.`, "Take that word off.")
 			end
 		end
 		for _, slot in part.adds or {} do
 			if not book.slot[slot] then
-				say("stops", "adds", part.id, `{part.id} adds a slot called {tostring(slot)} the kit doesn't list.`,
+				say("stops", "adds", part.id, `{called(part)} adds a slot called {tostring(slot)} the kit doesn't list.`,
 					`Add it to slots.{near(slot, book.slot)}`)
 			elseif slot == part.slot then
-				say("stops", "adds", part.id, `{part.id} adds the slot it sits in.`, "Have it add another slot.")
+				say("stops", "adds", part.id, `{called(part)} adds the slot it sits in.`, "Have it add another slot.")
 			end
 		end
 		local on_any = false
@@ -1303,38 +1355,38 @@ function Rules.check(kit, most)
 			end
 		end
 		if not on_any and book.slot[part.slot] then
-			say("look", "goes_nowhere", part.id, `{part.id} goes on no weapon: none it fits has a {part.slot}.`,
-				`Give one of its weapons a {part.slot}, or change what it fits.`)
+			say("look", "goes_nowhere", part.id, `{called(part)} goes on no weapon: none it fits has a {called(book.slot[part.slot])} slot.`,
+				`Turn that slot on for one of its weapons, or change what it fits.`)
 		end
 		if next(part.changes or {}) == nil and #(part.adds or {}) == 0 and not part.for_looks then
-			say("look", "does_nothing", part.id, `{part.id} changes nothing about how a weapon plays.`,
+			say("look", "does_nothing", part.id, `{called(part)} changes nothing about how a weapon plays.`,
 				"Give it a change, or set for_looks when that is all it is for.")
 		end
 		local unlock = part.unlock
 		if unlock ~= nil and type(unlock) ~= "table" then
-			say("stops", "unlock", part.id, `{part.id}'s unlock must be a table.`, "Write { level = 5 }, { price = 200 } or { find = true }.")
+			say("stops", "unlock", part.id, `{called(part)}'s unlock must be a table.`, "Write { level = 5 }, { price = 200 } or { find = true }.")
 		end
 	end
 
 	for _, finish in book.finishes do
 		for name, hex in finish.colours or {} do
 			if not is_colour(hex) then
-				say("stops", "colour", finish.id, `{finish.id}'s {tostring(name)} colour is {tostring(hex)}.`, "Write it as #RRGGBB.")
+				say("stops", "colour", finish.id, `{called(finish)}'s {tostring(name)} colour is {tostring(hex)}.`, "Write it as #RRGGBB.")
 			end
 		end
 	end
 
 	for _, build in book.builds do
 		if not book.weapon[build.weapon] then
-			say("stops", "build", build.id, `{build.id} is for a weapon called {tostring(build.weapon)} the kit doesn't have.`,
+			say("stops", "build", build.id, `{called(build)} is for a weapon called {tostring(build.weapon)} the kit doesn't have.`,
 				`Name one of its weapons.{near(build.weapon, book.weapon)}`)
 		else
 			local _, off = Rules.settle(book, build)
 			for _, entry in off do
-				say("stops", "build", build.id, `{build.id} has {tostring(entry.part)} on it, but {entry.why}.`, "Take it off the build.")
+				say("stops", "build", build.id, `{called(build)} has {part_called(entry.part)} on it, but {entry.why}.`, "Take it off the build.")
 			end
 			if build.finish and not book.finish[build.finish] then
-				say("stops", "build", build.id, `{build.id} wears a finish called {build.finish} the kit doesn't have.`,
+				say("stops", "build", build.id, `{called(build)} wears a finish called {build.finish} the kit doesn't have.`,
 					`Name one of its finishes.{near(build.finish, book.finish)}`)
 			end
 		end

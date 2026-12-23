@@ -74,6 +74,19 @@ function Mounts.within(outer, inner)
 	}
 end
 
+--- The other way round: where `at`, a place in the space `outer` is in, is in
+--- `outer`'s own space.
+function Mounts.inside(outer, at)
+	local back = { -outer.turn[1], -outer.turn[2], -outer.turn[3], outer.turn[4] }
+	local from = Mounts.turned(back, { at.at[1] - outer.at[1], at.at[2] - outer.at[2], at.at[3] - outer.at[3] })
+	local size = if outer.size ~= 0 then outer.size else 1
+	return {
+		at = { from[1] / size, from[2] / size, from[3] / size },
+		turn = Mounts.both(back, at.turn),
+		size = at.size / size,
+	}
+end
+
 --- Where the part in `slot` of a build goes on its weapon: `{ at, turn,
 --- size, point }`, or nil when nothing says. `point` is the name of a point
 --- of the weapon's own model the rest is measured from, or nil for the
@@ -118,6 +131,37 @@ function Mounts.part(book, build, slot)
 	local out = Mounts.within(on, place(part.look))
 	out.point = on.point
 	return out
+end
+
+--- The mount `slot` needs for its part to be at `at`, a place on the weapon,
+--- and what holds that mount: the weapon, or the part that brings the slot.
+--- Nil when nothing gives the slot a place to begin with.
+function Mounts.to_be_at(book, build, slot, at)
+	local weapon = book.weapon[build.weapon]
+	local part = book.part[build.parts[slot] or ""]
+	if not weapon or not part then
+		return nil, nil
+	end
+	-- The part's look sits in its mount, so the mount is where the part is
+	-- with that taken away.
+	local look = place(part.look)
+	local turn = Mounts.both(at.turn, { -look.turn[1], -look.turn[2], -look.turn[3], look.turn[4] })
+	local size = at.size / (if look.size ~= 0 then look.size else 1)
+	local off = Mounts.turned(turn, look.at)
+	local mount = { at = { at.at[1] - off[1] * size, at.at[2] - off[2] * size, at.at[3] - off[3] * size }, turn = turn, size = size }
+	if weapon.mounts and weapon.mounts[slot] then
+		return mount, weapon
+	end
+	for holding, id in build.parts do
+		local holder = book.part[id]
+		if holding ~= slot and holder and holder.mounts and holder.mounts[slot] then
+			local under = Mounts.of(book, build, holding, 0)
+			if under then
+				return Mounts.inside(under, mount), holder
+			end
+		end
+	end
+	return mount, weapon
 end
 
 --- A turn as three angles in degrees, about x, then y, then z.

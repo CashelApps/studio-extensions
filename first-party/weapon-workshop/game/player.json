@@ -158,6 +158,15 @@
             "number": 0
           }
         },
+        "scope": {
+          "label": "Looks through a scope",
+          "kind": {
+            "kind": "bool"
+          },
+          "default": {
+            "bool": false
+          }
+        },
         "fit": {
           "label": "The part in each slot",
           "kind": {

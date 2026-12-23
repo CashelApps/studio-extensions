@@ -16,6 +16,9 @@ local HEAD = [[-- The game's weapons: every weapon, slot, part, finish and ready
 -- it by hand too, as long as it stays plain values: no sums and no functions.
 ]]
 
+-- The kit's lists, which are written as lists even when they are empty.
+local LISTS = { slots = true, weapons = true, parts = true, finishes = true, builds = true }
+
 -- The order a kit's names are written in; the rest follow by letter.
 local ORDER = {}
 for place, name in
@@ -23,7 +26,7 @@ for place, name in
 		"format", "id", "number", "name", "class", "about", "health", "tags", "slot", "slots", "fits", "needs", "blocks",
 		"adds", "weapon", "parts", "starts", "finish", "stats", "changes", "colours", "main", "second", "glow", "material",
 		"for_looks", "unlock", "level", "price", "find", "mounts", "point", "at", "turn", "size", "look", "object", "eye", "picture",
-		"wide", "paint", "overlay", "weapons", "finishes", "builds", "ratings",
+		"wide", "paint", "overlay", "shape", "kind", "style", "seed", "length", "bulk", "barrel", "rake", "wear", "wood", "weapons", "finishes", "builds", "ratings", "used",
 	}
 do
 	ORDER[name] = place
@@ -108,9 +111,30 @@ function kit_file.write(kit): string
 	return HEAD .. "return " .. write(kit, "") .. "\n"
 end
 
---- `kit` as JSON, for another game or another engine.
+--- `kit` as JSON, for another game or another engine: a line for each weapon,
+--- slot, part, finish and build, so two of them compare well.
 function kit_file.to_json(kit): string
-	return json.encode(kit, kit_file.before) .. "\n"
+	local function line(value): string
+		return (string.gsub(json.encode(value, kit_file.before), "\n%s*", " "))
+	end
+	local names, out = {}, {}
+	for name in kit do
+		table.insert(names, name)
+	end
+	table.sort(names, kit_file.before)
+	for _, name in names do
+		local value = kit[name]
+		if LISTS[name] then
+			local entries = {}
+			for _, entry in value do
+				table.insert(entries, "    " .. line(entry))
+			end
+			table.insert(out, `  "{name}": ` .. if #entries > 0 then `[\n{table.concat(entries, ",\n")}\n  ]` else "[]")
+		else
+			table.insert(out, `  "{name}": ` .. line(value))
+		end
+	end
+	return "{\n" .. table.concat(out, ",\n") .. "\n}\n"
 end
 
 --------------------------------------------------------------------------------
@@ -302,6 +326,58 @@ function kit_file.read(source: string): (any, string?)
 		return answer, nil
 	end
 	return nil, tostring(answer)
+end
+
+-- `value` without JSON's nulls, which a kit has no use for.
+local function without_null(value: any): any
+	if type(value) ~= "table" then
+		return value
+	end
+	local out = {}
+	if value[1] ~= nil then
+		for _, item in value do
+			if item ~= json.null then
+				table.insert(out, without_null(item))
+			end
+		end
+		return out
+	end
+	for name, item in value do
+		if item ~= json.null then
+			out[name] = without_null(item)
+		end
+	end
+	return out
+end
+
+--- The kit that `text` gives: JSON as `to_json` writes it, with or without a
+--- fence round it, or a kit module's own source. Nil and why when it isn't
+--- one. What is in it still has to go through the rules' `check`.
+function kit_file.from_text(text: string): (any, string?)
+	local fenced = string.match(text, "```%w*%s*\n(.*)\n%s*```")
+	text = fenced or text
+	local kit
+	if string.match(text, "^%s*[%{%[]") then
+		local ok, value = pcall(json.decode, text)
+		if not ok then
+			return nil, `it is {(string.gsub(tostring(value), "^.-:%d+: ", ""))}.`
+		end
+		kit = without_null(value)
+	elseif not string.find(text, "return%s*{") then
+		return nil, "it is neither JSON nor a kit module's own text."
+	else
+		local why
+		kit, why = kit_file.read(text)
+		if not kit then
+			return nil, why
+		end
+	end
+	if type(kit) ~= "table" or type(kit.weapons) ~= "table" and type(kit.parts) ~= "table" and type(kit.finishes) ~= "table" then
+		return nil, "it has no list of weapons, parts or finishes."
+	end
+	-- Words somebody wrote by hand may leave out what never varies.
+	kit.format = kit.format or 1
+	return kit, nil
 end
 
 return kit_file

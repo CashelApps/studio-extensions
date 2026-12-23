@@ -11,6 +11,12 @@ local Balance = {}
 
 local MOST_BUILDS = 1200
 
+--- How far apart a weapon's builds are compared by a fight, in metres: half
+--- as far as it keeps all of its damage, and never across a street.
+function Balance.metres(weapon): number
+	return math.clamp(math.floor(Rules.base(weapon).full_damage_to / 2), 4, 20)
+end
+
 -- The same numbers every run, so a report only changes when the kit does.
 local function dice(seed)
 	local at = seed
@@ -151,14 +157,15 @@ function Balance.builds(book, weapon, most)
 	return out, false
 end
 
---- How one weapon's builds compare. Gives `{ all, count, ratings, fastest,
---- best, parts }`: for each rating its lowest, own and highest value and the
---- builds that reach them, the build that brings a body down soonest, and
+--- How one weapon's builds compare. Gives `{ all, count, metres, ratings,
+--- fastest, slowest, best, parts }`: for each rating its lowest, own and highest value and the
+--- builds that reach them, the builds that win a fight soonest and last, and
 --- for each part how its builds do beside those without it.
 function Balance.weapon(book, weapon, most)
 	local builds, all = Balance.builds(book, weapon, most)
 	local own = Rules.start(book, weapon.id)
-	local out = { all = all, count = #builds, ratings = {}, parts = {} }
+	local metres = Balance.metres(weapon)
+	local out = { all = all, count = #builds, metres = metres, ratings = {}, parts = {} }
 	for at, rating in Rules.ratings(book, Rules.stats(book, own)) do
 		out.ratings[at] = {
 			id = rating.id, name = rating.name, own = rating.value,
@@ -181,7 +188,7 @@ function Balance.weapon(book, weapon, most)
 				row.high, row.high_build = rating.value, build
 			end
 		end
-		local time = Rules.kill_time(stats, book.health, 10)
+		local time = Rules.fight_time(stats, book.health, metres)
 		if time and (not out.fastest or time < out.fastest.time) then
 			out.fastest = { time = time, build = build }
 		end
@@ -281,7 +288,7 @@ function Balance.findings(book, reports)
 			end
 			if report.fastest and report.slowest and report.fastest.time > 0 and report.slowest.time / report.fastest.time >= 3 then
 				say("wide", weapon.id, weapon.id,
-					`The {weapon.name}'s best build brings a body down {Rules.plain(math.floor(report.slowest.time / report.fastest.time * 10 + 0.5) / 10)} times sooner than its worst.`,
+					`The {weapon.name}'s best build wins a fight at {report.metres} m {Rules.plain(math.floor(report.slowest.time / report.fastest.time * 10 + 0.5) / 10)} times sooner than its worst.`,
 					"Make the damage, fire rate and pellet changes smaller; let parts change handling instead.")
 			end
 		end

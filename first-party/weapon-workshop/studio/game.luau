@@ -104,6 +104,23 @@ function game.has_control(id: string): boolean
 	return false
 end
 
+--- Whether the game has the material `id`.
+function game.has_material(id: string): boolean
+	local materials = game.main().materials
+	if type(materials) ~= "table" then
+		return false
+	end
+	if materials[id] ~= nil then
+		return true
+	end
+	for _, material in materials do
+		if type(material) == "table" and material.id == id then
+			return true
+		end
+	end
+	return false
+end
+
 local function walk(node, scene: string, out, parent: string?)
 	if type(node) ~= "table" then
 		return
@@ -136,7 +153,8 @@ local function walk(node, scene: string, out, parent: string?)
 			template = node.template == true or node.player_template == true,
 			behaviours = behaviours,
 			state = state,
-			settings = if type(node.settings) == "table" then node.settings else {},
+			settings = node,
+			bind = if type(node.bind) == "table" then node.bind else {},
 		})
 	end
 	if type(node.children) == "table" then
@@ -147,8 +165,8 @@ local function walk(node, scene: string, out, parent: string?)
 end
 
 --- Every object of every scene: {id, name, scene, parent, player,
---- template, settings, behaviours = {[id] = {kind, settings}}, state =
---- {[component] = true}}.
+--- template, settings (its own, by name), bind = {[slot] = asset},
+--- behaviours = {[id] = {kind, settings}}, state = {[component] = true}}.
 function game.objects()
 	if cache.objects then
 		return cache.objects
@@ -178,6 +196,23 @@ function game.object(id: string)
 		end
 	end
 	return nil
+end
+
+--- How many objects of the game have a behaviour of kind `kind`. The Studio
+--- counts them itself, so it is quick in a game of any size.
+function game.count_of(kind: string): number
+	return studio.query_game({ ask = "objects", behaviour = kind, limit = 1 }).matched or 0
+end
+
+--- How many objects of the game set what `setting` says, such as `player>0`.
+function game.count_with(setting: string): number
+	return studio.query_objects({ settings = { setting }, limit = 1 }).matched or 0
+end
+
+--- Whether any scene has `words` in it, as the file writes them.
+function game.scenes_say(words: string): boolean
+	local answer = studio.query_game({ ask = "text", text = words, files = { "scenes/" }, limit = 1 })
+	return (answer.matches or 0) > 0
 end
 
 --- The game's player objects.
