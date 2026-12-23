@@ -2,7 +2,795 @@
   "theme": "studio",
   "mode": "studio",
   "nav": "sidebar",
+  "reads": ["list_quests", {"tool": "try_quest", "args": {"act": "look"}}],
   "pages": [
+    {
+      "id": "quests",
+      "title": "Quests",
+      "icon": "flag",
+      "group": "Quests",
+      "ui": [
+        {
+          "astryx": "VStack",
+          "props": {"gap": 4},
+          "children": [
+            {
+              "astryx": "HStack",
+              "props": {"gap": 2, "hAlign": "between", "vAlign": "center", "wrap": "wrap"},
+              "children": [
+                {
+                  "astryx": "VStack",
+                  "props": {"gap": 0.5},
+                  "children": [
+                    {"astryx": "Heading", "props": {"level": 2}, "children": "Quests"},
+                    {
+                      "astryx": "Text",
+                      "props": {"type": "supporting"},
+                      "children": "Every quest in the game, and those you are still drawing."
+                    }
+                  ]
+                },
+                {
+                  "astryx": "Dialog",
+                  "props": {
+                    "button": {"label": "New quest", "icon": "plus", "variant": "primary"},
+                    "title": "New quest",
+                    "description": "Starts it in the quest editor. Nothing goes in the game until you put it there."
+                  },
+                  "children": [
+                    {
+                      "astryx": "VStack",
+                      "props": {"gap": 3},
+                      "children": [
+                        {
+                          "astryx": "TextInput",
+                          "key": "new_title",
+                          "default": "",
+                          "props": {"label": "Title", "placeholder": "The Miller's Debt", "startIcon": "flag"}
+                        },
+                        {
+                          "astryx": "TextInput",
+                          "key": "new_who",
+                          "default": "",
+                          "props": {
+                            "label": "Who gives it",
+                            "description": "A character's name. Leave it empty for a quest that starts by itself.",
+                            "placeholder": "Mara",
+                            "startIcon": "person"
+                          }
+                        },
+                        {
+                          "astryx": "RadioList",
+                          "key": "new_shape",
+                          "default": "job",
+                          "props": {"label": "Start it as"},
+                          "children": [
+                            {
+                              "astryx": "RadioListItem",
+                              "props": {
+                                "value": "job",
+                                "label": "A job",
+                                "description": "Something to do, then an ending. Add steps as you go."
+                              }
+                            },
+                            {
+                              "astryx": "RadioListItem",
+                              "props": {
+                                "value": "choice",
+                                "label": "A choice",
+                                "description": "Something to do, then an answer that leads to one of two endings."
+                              }
+                            },
+                            {
+                              "astryx": "RadioListItem",
+                              "props": {
+                                "value": "chase",
+                                "label": "A chase",
+                                "description": "Two things that could happen, and whichever comes first decides."
+                              }
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ],
+                  "slots": {
+                    "footer": [
+                      {
+                        "astryx": "Button",
+                        "run": "draw_quest",
+                        "props": {"label": "Draw it", "variant": "primary", "icon": "gitBranch"}
+                      }
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "astryx": "EmptyState",
+              "when": {"key": "read.list_quests.none"},
+              "props": {
+                "title": "No quests yet",
+                "icon": "flag",
+                "description": "Press New quest to draw one, fill in a Quick quest for something short, or tell the assistant the story you want."
+              }
+            },
+            {
+              "astryx": "Grid",
+              "props": {"columns": {"minWidth": 300, "max": 3}, "gap": 3},
+              "children": [
+                {
+                  "astryx": "Card",
+                  "each": "read.list_quests.quests",
+                  "props": {"padding": 4},
+                  "children": [
+                    {
+                      "astryx": "VStack",
+                      "props": {"gap": 2},
+                      "children": [
+                        {
+                          "astryx": "HStack",
+                          "props": {"gap": 2, "hAlign": "between", "vAlign": "start"},
+                          "children": [
+                            {
+                              "astryx": "StackItem",
+                              "props": {"size": "fill"},
+                              "children": [
+                                {
+                                  "astryx": "Heading",
+                                  "bind": {"children": "item.title"},
+                                  "props": {"level": 3, "maxLines": 2}
+                                }
+                              ]
+                            },
+                            {
+                              "astryx": "Badge",
+                              "bind": {"label": "item.stands_words", "variant": "item.tone", "icon": "item.icon"}
+                            }
+                          ]
+                        },
+                        {
+                          "astryx": "Text",
+                          "when": {"key": "item.given"},
+                          "bind": {"children": "item.given"},
+                          "props": {"type": "supporting"}
+                        },
+                        {
+                          "astryx": "Text",
+                          "when": {"key": "item.about"},
+                          "bind": {"children": "item.about"},
+                          "props": {"maxLines": 2}
+                        },
+                        {
+                          "astryx": "Text",
+                          "when": {"key": "item.counts"},
+                          "bind": {"children": "item.counts"},
+                          "props": {"type": "supporting", "weight": "medium"}
+                        },
+                        {
+                          "astryx": "Banner",
+                          "when": {"key": "item.wrong"},
+                          "bind": {"title": "item.wrong"},
+                          "props": {"status": "warning", "container": "card"}
+                        },
+                        {
+                          "astryx": "HStack",
+                          "props": {"gap": 1, "wrap": "wrap"},
+                          "children": [
+                            {
+                              "astryx": "Button",
+                              "run": "draw_quest",
+                              "args": {"quest": {"bind": "item.id"}},
+                              "when": {"key": "item.opens"},
+                              "props": {"label": "Edit", "size": "sm", "icon": "pencil", "variant": "secondary"}
+                            },
+                            {
+                              "astryx": "Button",
+                              "run": "try_quest",
+                              "args": {"graph": {"bind": "item.id"}, "act": "restart"},
+                              "when": {"key": "item.opens"},
+                              "props": {"label": "Try it", "size": "sm", "icon": "play", "variant": "secondary"}
+                            },
+                            {
+                              "astryx": "Button",
+                              "run": "build_quest",
+                              "args": {"graph": {"bind": "item.id"}},
+                              "when": {"key": "item.waits"},
+                              "props": {"label": "Put it in the game", "size": "sm", "icon": "check", "variant": "primary"}
+                            },
+                            {
+                              "astryx": "AlertDialog",
+                              "run": "remove_quest",
+                              "args": {"quest": {"bind": "item.id"}},
+                              "when": {"key": "item.in_game"},
+                              "props": {
+                                "button": {"label": "Take out", "icon": "trash", "variant": "ghost", "size": "sm"},
+                                "title": "Take this quest out of the game?",
+                                "description": "It also takes out what everyone says in it and players' progress in it. Its drawing stays here, and one Undo brings it all back.",
+                                "actionLabel": "Take it out",
+                                "actionVariant": "destructive"
+                              }
+                            },
+                            {
+                              "astryx": "AlertDialog",
+                              "run": "remove_quest",
+                              "args": {"quest": {"bind": "item.id"}, "drawing": true},
+                              "when": {"key": "item.only_drawn"},
+                              "props": {
+                                "button": {"label": "Throw away", "icon": "trash", "variant": "ghost", "size": "sm"},
+                                "title": "Throw this drawing away?",
+                                "description": "The quest isn't in the game, so the drawing is all there is of it.",
+                                "actionLabel": "Throw it away",
+                                "actionVariant": "destructive"
+                              }
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "astryx": "Card",
+              "when": {"key": "quest_said", "not": ""},
+              "props": {"variant": "muted", "padding": 3, "elevation": "none"},
+              "children": [
+                {
+                  "astryx": "HStack",
+                  "props": {"gap": 2, "vAlign": "start"},
+                  "children": [
+                    {"astryx": "Icon", "props": {"icon": "flag", "color": "accent"}},
+                    {"astryx": "Text", "bind": {"children": "quest_said"}}
+                  ]
+                }
+              ]
+            },
+            {
+              "astryx": "Collapsible",
+              "props": {"trigger": "Take quests to another game", "note": "Copy and paste", "defaultIsOpen": false},
+              "children": [
+                {
+                  "astryx": "Grid",
+                  "props": {"columns": {"minWidth": 320, "max": 2}, "gap": 4},
+                  "children": [
+                    {
+                      "astryx": "VStack",
+                      "props": {"gap": 2},
+                      "children": [
+                        {
+                          "astryx": "Text",
+                          "props": {"type": "supporting"},
+                          "children": "Every quest as plain data. Paste it in the kit in another game, or keep it for another engine."
+                        },
+                        {
+                          "astryx": "HStack",
+                          "props": {"gap": 2},
+                          "children": [
+                            {
+                              "astryx": "Button",
+                              "run": "copy_quests",
+                              "props": {"label": "Copy the game's quests", "size": "sm", "icon": "copy"}
+                            }
+                          ]
+                        },
+                        {
+                          "astryx": "CodeBlock",
+                          "when": {"key": "copy_text", "not": ""},
+                          "bind": {"code": "copy_text"},
+                          "props": {"language": "json", "isWrapped": true}
+                        }
+                      ]
+                    },
+                    {
+                      "astryx": "VStack",
+                      "props": {"gap": 2},
+                      "children": [
+                        {
+                          "astryx": "TextArea",
+                          "key": "quest_text",
+                          "default": "",
+                          "props": {
+                            "label": "Quests from another game",
+                            "rows": 6,
+                            "maxLength": 4000,
+                            "size": "sm",
+                            "description": "The box holds 4,000 characters. For more, give the text to the assistant.",
+                            "placeholder": "{ \"format\": 1, \"quests\": [ ... ] }"
+                          }
+                        },
+                        {
+                          "astryx": "Switch",
+                          "key": "replace_quests",
+                          "default": false,
+                          "props": {
+                            "label": "Replace quests with the same id",
+                            "description": "Off, a quest this game has already stops them."
+                          }
+                        },
+                        {
+                          "astryx": "HStack",
+                          "props": {"gap": 2},
+                          "children": [
+                            {
+                              "astryx": "Button",
+                              "run": "write_quest",
+                              "props": {"label": "Put them in this game", "size": "sm", "icon": "download"}
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {"id": "editor", "title": "Quest editor", "icon": "gitBranch", "group": "Quests", "panels": ["quest_board"]},
+    {
+      "id": "try",
+      "title": "Try it",
+      "icon": "play",
+      "group": "Quests",
+      "ui": [
+        {
+          "astryx": "VStack",
+          "when": {"key": "read.try_quest.trying", "is": false},
+          "props": {"gap": 3},
+          "children": [
+            {
+              "astryx": "VStack",
+              "props": {"gap": 0.5},
+              "children": [
+                {"astryx": "Heading", "props": {"level": 2}, "children": "Pick a quest to try"},
+                {
+                  "astryx": "Text",
+                  "props": {"type": "supporting"},
+                  "children": "Plays it here a step at a time: what people say, what the journal notes and where each answer leads. The game stays as it is."
+                }
+              ]
+            },
+            {
+              "astryx": "Text",
+              "when": {"key": "read.list_quests.none"},
+              "children": "There are no quests to try yet. Start one on the Quests page."
+            },
+            {
+              "astryx": "Grid",
+              "props": {"columns": {"minWidth": 260, "max": 3}, "gap": 2},
+              "children": [
+                {
+                  "astryx": "Button",
+                  "run": "try_quest",
+                  "args": {"graph": {"bind": "item.id"}, "act": "restart"},
+                  "each": "read.list_quests.quests",
+                  "when": {"key": "item.opens"},
+                  "bind": {"label": "item.title"},
+                  "props": {"variant": "secondary", "icon": "play"}
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "astryx": "VStack",
+          "when": {"key": "read.try_quest.trying"},
+          "props": {"gap": 3},
+          "children": [
+            {
+              "astryx": "HStack",
+              "props": {"gap": 2, "hAlign": "between", "vAlign": "center", "wrap": "wrap"},
+              "children": [
+                {
+                  "astryx": "HStack",
+                  "props": {"gap": 2, "vAlign": "center"},
+                  "children": [
+                    {
+                      "astryx": "Heading",
+                      "bind": {"children": "read.try_quest.title"},
+                      "props": {"level": 2}
+                    },
+                    {"astryx": "Badge", "bind": {"label": "read.try_quest.stands", "variant": "read.try_quest.tone"}}
+                  ]
+                },
+                {
+                  "astryx": "HStack",
+                  "props": {"gap": 1},
+                  "children": [
+                    {
+                      "astryx": "Button",
+                      "run": "try_quest",
+                      "args": {"act": "back"},
+                      "when": {"key": "read.try_quest.can_back"},
+                      "props": {"label": "Step back", "size": "sm", "icon": "stepBack"}
+                    },
+                    {
+                      "astryx": "Button",
+                      "run": "try_quest",
+                      "args": {"act": "restart"},
+                      "props": {"label": "Start over", "size": "sm", "icon": "restart"}
+                    },
+                    {
+                      "astryx": "Button",
+                      "run": "draw_quest",
+                      "args": {"quest": {"bind": "read.try_quest.graph"}},
+                      "props": {"label": "Edit", "size": "sm", "icon": "pencil"}
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "astryx": "Banner",
+              "when": {"key": "read.try_quest.wrong"},
+              "bind": {"description": "read.try_quest.wrong"},
+              "props": {"status": "warning", "title": "This quest can't go in the game yet", "container": "card"}
+            },
+            {
+              "astryx": "Grid",
+              "props": {"columns": {"minWidth": 340, "max": 2}, "gap": 4},
+              "children": [
+                {
+                  "astryx": "VStack",
+                  "props": {"gap": 3},
+                  "children": [
+                    {
+                      "astryx": "Section",
+                      "props": {"title": "What happens", "kind": "Log", "padding": 4},
+                      "children": [
+                        {
+                          "astryx": "VStack",
+                          "props": {"gap": 2},
+                          "children": [
+                            {
+                              "astryx": "HStack",
+                              "each": "read.try_quest.log",
+                              "props": {"gap": 2, "vAlign": "start"},
+                              "children": [
+                                {
+                                  "astryx": "Icon",
+                                  "bind": {"icon": "item.icon", "color": "item.color"},
+                                  "props": {"size": "sm"}
+                                },
+                                {
+                                  "astryx": "StackItem",
+                                  "props": {"size": "fill"},
+                                  "children": [
+                                    {
+                                      "astryx": "VStack",
+                                      "props": {"gap": 0},
+                                      "children": [
+                                        {
+                                          "astryx": "Text",
+                                          "when": {"key": "item.who"},
+                                          "bind": {"children": "item.who"},
+                                          "props": {"type": "supporting", "weight": "semibold"}
+                                        },
+                                        {"astryx": "Text", "bind": {"children": "item.words"}}
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "astryx": "Section",
+                      "props": {"title": "What the player can do", "kind": "Controls", "padding": 4},
+                      "children": [
+                        {
+                          "astryx": "VStack",
+                          "props": {"gap": 2},
+                          "children": [
+                            {
+                              "astryx": "Text",
+                              "when": {"key": "read.try_quest.now"},
+                              "bind": {"children": "read.try_quest.now"},
+                              "props": {"weight": "semibold"}
+                            },
+                            {
+                              "astryx": "HStack",
+                              "each": "read.try_quest.acts",
+                              "props": {"gap": 2, "vAlign": "center", "wrap": "wrap"},
+                              "children": [
+                                {
+                                  "astryx": "Button",
+                                  "run": "try_quest",
+                                  "args": {"act": {"bind": "item.id"}},
+                                  "bind": {"label": "item.words", "isDisabled": "item.shut", "tooltip": "item.why"},
+                                  "props": {"variant": "secondary"}
+                                }
+                              ]
+                            },
+                            {
+                              "astryx": "Text",
+                              "when": {"key": "read.try_quest.over"},
+                              "props": {"type": "supporting"},
+                              "children": "The quest is over. Step back to try another way, or start over."
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "astryx": "VStack",
+                  "props": {"gap": 3},
+                  "children": [
+                    {
+                      "astryx": "Section",
+                      "props": {"title": "Journal", "padding": 4},
+                      "children": [
+                        {
+                          "astryx": "List",
+                          "props": {"density": "compact", "hasDividers": true},
+                          "children": [
+                            {"astryx": "ListItem", "each": "read.try_quest.journal", "bind": {"label": "item.words"}}
+                          ]
+                        },
+                        {
+                          "astryx": "Text",
+                          "when": {"key": "read.try_quest.no_journal"},
+                          "props": {"type": "supporting"},
+                          "children": "Nothing noted yet."
+                        }
+                      ]
+                    },
+                    {
+                      "astryx": "Section",
+                      "props": {"title": "What it has changed", "padding": 4},
+                      "children": [
+                        {
+                          "astryx": "Table",
+                          "when": {"key": "read.try_quest.nothing_changed", "is": false},
+                          "bind": {"data": "read.try_quest.changed"},
+                          "props": {
+                            "columns": [
+                              {"key": "id", "header": "Value", "kind": "mono"},
+                              {"key": "value", "header": "Now", "align": "end", "width": 100}
+                            ],
+                            "density": "compact",
+                            "dividers": "rows"
+                          }
+                        },
+                        {
+                          "astryx": "Text",
+                          "when": {"key": "read.try_quest.nothing_changed"},
+                          "props": {"type": "supporting"},
+                          "children": "Nothing yet."
+                        }
+                      ]
+                    },
+                    {
+                      "astryx": "Section",
+                      "when": {"key": "read.try_quest.others", "not": []},
+                      "props": {"title": "What else could happen", "padding": 4},
+                      "children": [
+                        {
+                          "astryx": "HStack",
+                          "each": "read.try_quest.others",
+                          "props": {"gap": 1, "wrap": "wrap"},
+                          "children": [
+                            {
+                              "astryx": "Button",
+                              "run": "try_quest",
+                              "args": {"act": {"bind": "item.id"}},
+                              "bind": {"label": "item.words"},
+                              "props": {"size": "sm", "variant": "ghost", "icon": "warning"}
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "astryx": "Collapsible",
+                      "props": {
+                        "trigger": "Before it starts",
+                        "note": "Coins, other quests, how people feel",
+                        "defaultIsOpen": false
+                      },
+                      "children": [
+                        {
+                          "astryx": "TextArea",
+                          "key": "having",
+                          "default": "",
+                          "props": {
+                            "label": "What is so before the quest starts",
+                            "description": "A line each. Without any, everything is as the game starts.",
+                            "rows": 4,
+                            "maxLength": 2000,
+                            "placeholder": "coins.count = 5\nstanding.mara = 20\nquest lamp done",
+                            "size": "sm"
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "quick",
+      "title": "Quick quest",
+      "icon": "bolt",
+      "group": "Quests",
+      "ui": [
+        {
+          "astryx": "Section",
+          "props": {"title": "Quick quest", "kind": "Controls", "note": "One thing after another", "padding": 4},
+          "children": [
+            {
+              "astryx": "VStack",
+              "props": {"gap": 3},
+              "children": [
+                {
+                  "astryx": "Text",
+                  "props": {"type": "supporting"},
+                  "children": "A character offers it when the player talks to them, and it goes from step to step to one ending. It opens in the quest editor too, where you can add choices and other endings."
+                },
+                {
+                  "astryx": "Grid",
+                  "props": {"columns": 2, "gap": 3},
+                  "children": [
+                    {
+                      "astryx": "TextInput",
+                      "props": {"label": "Title", "placeholder": "Mara's Lamp", "size": "sm", "startIcon": "flag"},
+                      "key": "quest_title",
+                      "default": ""
+                    },
+                    {
+                      "astryx": "TextInput",
+                      "props": {"label": "Given by", "placeholder": "A character's name", "size": "sm", "startIcon": "person"},
+                      "key": "quest_giver",
+                      "default": ""
+                    }
+                  ]
+                },
+                {
+                  "astryx": "TextInput",
+                  "props": {
+                    "label": "What it's about",
+                    "placeholder": "The harbour lamp is out and ships can't see the rocks.",
+                    "size": "sm"
+                  },
+                  "key": "quest_says",
+                  "default": ""
+                },
+                {
+                  "astryx": "TextArea",
+                  "props": {
+                    "label": "Steps, one a line",
+                    "description": "talk, reach, stay, collect, deliver … to, defeat, defend, survive, ride, leave, until. Add : and what the player is told.",
+                    "rows": 5,
+                    "maxLength": 4000,
+                    "placeholder": "collect oil 2: Find two cans of lamp oil\ndeliver oil 2 to keeper\ntalk mara",
+                    "size": "sm"
+                  },
+                  "key": "quest_steps",
+                  "default": ""
+                },
+                {
+                  "astryx": "Collapsible",
+                  "props": {
+                    "trigger": "Rewards, lines and what it follows",
+                    "defaultIsOpen": false,
+                    "kind": "Controls",
+                    "note": "Optional"
+                  },
+                  "children": [
+                    {
+                      "astryx": "VStack",
+                      "props": {"gap": 3},
+                      "children": [
+                        {
+                          "astryx": "TextArea",
+                          "props": {
+                            "label": "Rewards, one a line",
+                            "description": "A line each: coins.count +10, standing.mara +5, facts.lamp_lit, or pack.oil_can +2 to hand over an item.",
+                            "rows": 3,
+                            "maxLength": 1000,
+                            "placeholder": "standing.mara +10",
+                            "size": "sm"
+                          },
+                          "key": "quest_rewards",
+                          "default": ""
+                        },
+                        {
+                          "astryx": "TextInput",
+                          "props": {
+                            "label": "The giver offers it saying",
+                            "placeholder": "Made from what it's about",
+                            "size": "sm"
+                          },
+                          "key": "quest_offer",
+                          "default": ""
+                        },
+                        {
+                          "astryx": "TextInput",
+                          "props": {
+                            "label": "The giver thanks them saying",
+                            "placeholder": "You did it. Thank you!",
+                            "size": "sm"
+                          },
+                          "key": "quest_thanks",
+                          "default": ""
+                        },
+                        {
+                          "astryx": "Grid",
+                          "props": {"columns": 2, "gap": 3},
+                          "children": [
+                            {
+                              "astryx": "TextInput",
+                              "props": {
+                                "label": "Only after the quest",
+                                "placeholder": "None: from the start",
+                                "size": "sm",
+                                "startIcon": "route"
+                              },
+                              "key": "quest_after",
+                              "default": ""
+                            },
+                            {
+                              "astryx": "TextInput",
+                              "props": {
+                                "label": "Quest id",
+                                "placeholder": "From the title",
+                                "size": "sm",
+                                "description": "Give the id of a quest there already to replace it."
+                              },
+                              "key": "quest_id",
+                              "default": ""
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "astryx": "HStack",
+                  "props": {"gap": 2},
+                  "children": [
+                    {
+                      "astryx": "Button",
+                      "run": "make_quest",
+                      "props": {"label": "Make the quest", "variant": "primary", "icon": "flag"}
+                    }
+                  ]
+                },
+                {
+                  "astryx": "Card",
+                  "when": {"key": "quest_said", "not": ""},
+                  "props": {"variant": "muted", "padding": 3, "elevation": "none"},
+                  "children": [
+                    {
+                      "astryx": "HStack",
+                      "props": {"gap": 2, "vAlign": "start"},
+                      "children": [
+                        {"astryx": "Icon", "props": {"icon": "flag", "color": "accent"}},
+                        {"astryx": "Text", "bind": {"children": "quest_said"}}
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
     {
       "id": "overview",
       "title": "Overview",
@@ -73,12 +861,7 @@
             {
               "astryx": "Section",
               "when": {"key": "problems", "not": []},
-              "props": {
-                "title": "To fix",
-                "kind": "Table",
-                "note": "Each one stops a story or quest",
-                "padding": 4
-              },
+              "props": {"title": "To fix", "kind": "Table", "note": "Each one stops a story or quest", "padding": 4},
               "children": [
                 {
                   "astryx": "Table",
@@ -194,22 +977,13 @@
                   "children": [
                     {
                       "astryx": "TextInput",
-                      "props": {
-                        "label": "Character",
-                        "placeholder": "A character's name",
-                        "size": "sm",
-                        "startIcon": "person"
-                      },
+                      "props": {"label": "Character", "placeholder": "A character's name", "size": "sm", "startIcon": "person"},
                       "key": "talk_character",
                       "default": ""
                     },
                     {
                       "astryx": "TextInput",
-                      "props": {
-                        "label": "Starts at node",
-                        "placeholder": "Their name's node, or the only one",
-                        "size": "sm"
-                      },
+                      "props": {"label": "Starts at node", "placeholder": "Their name's node, or the only one", "size": "sm"},
                       "key": "talk_node",
                       "default": ""
                     }
@@ -219,10 +993,7 @@
                   "astryx": "SegmentedControl",
                   "props": {"label": "They start talking when a player", "size": "sm"},
                   "children": [
-                    {
-                      "astryx": "SegmentedControlItem",
-                      "props": {"value": "on_press", "label": "Presses Talk"}
-                    },
+                    {"astryx": "SegmentedControlItem", "props": {"value": "on_press", "label": "Presses Talk"}},
                     {"astryx": "SegmentedControlItem", "props": {"value": "when_near", "label": "Comes near"}}
                   ],
                   "key": "talk_starts",
@@ -261,228 +1032,10 @@
       ]
     },
     {
-      "id": "quests",
-      "title": "Quests",
-      "icon": "flag",
-      "group": "Story",
-      "ui": [
-        {
-          "astryx": "Section",
-          "props": {"title": "Quests", "kind": "Table", "note": "From the last map", "padding": 4},
-          "children": [
-            {
-              "astryx": "EmptyState",
-              "when": {"key": "map_summary", "is": ""},
-              "props": {
-                "title": "Not mapped yet",
-                "icon": "flag",
-                "isCompact": true,
-                "description": "Map the stories to list every quest, who gives it, its steps and what comes next."
-              },
-              "slots": {
-                "actions": [
-                  {
-                    "astryx": "Button",
-                    "run": "story_map",
-                    "props": {"label": "Map the stories", "variant": "primary", "icon": "map"}
-                  }
-                ]
-              }
-            },
-            {
-              "astryx": "Table",
-              "when": {"key": "map_summary", "not": ""},
-              "bind": {"data": "map_quests"},
-              "props": {
-                "columns": [
-                  {"key": "title", "header": "Quest"},
-                  {"key": "quest", "header": "Id", "kind": "mono"},
-                  {"key": "giver", "header": "Given by"},
-                  {"key": "steps", "header": "Steps", "align": "end", "width": 80},
-                  {"key": "next", "header": "Then", "kind": "mono"}
-                ],
-                "density": "compact",
-                "dividers": "rows",
-                "textOverflow": "truncate"
-              }
-            }
-          ]
-        },
-        {
-          "astryx": "Section",
-          "props": {"title": "Make a quest", "kind": "Controls", "padding": 4},
-          "children": [
-            {
-              "astryx": "VStack",
-              "props": {"gap": 3},
-              "children": [
-                {
-                  "astryx": "Text",
-                  "props": {"type": "supporting"},
-                  "children": "A character offers the quest when the player talks to them, and the player's progress is kept for stories, screens and scripts to read."
-                },
-                {
-                  "astryx": "Grid",
-                  "props": {"columns": 2, "gap": 3},
-                  "children": [
-                    {
-                      "astryx": "TextInput",
-                      "props": {
-                        "label": "Title",
-                        "placeholder": "Mara's Lamp",
-                        "size": "sm",
-                        "startIcon": "flag"
-                      },
-                      "key": "quest_title",
-                      "default": ""
-                    },
-                    {
-                      "astryx": "TextInput",
-                      "props": {
-                        "label": "Given by",
-                        "placeholder": "A character's name",
-                        "size": "sm",
-                        "startIcon": "person"
-                      },
-                      "key": "quest_giver",
-                      "default": ""
-                    }
-                  ]
-                },
-                {
-                  "astryx": "TextInput",
-                  "props": {
-                    "label": "What it's about",
-                    "placeholder": "The harbour lamp is out and ships can't see the rocks.",
-                    "size": "sm"
-                  },
-                  "key": "quest_says",
-                  "default": ""
-                },
-                {
-                  "astryx": "TextArea",
-                  "props": {
-                    "label": "Steps, one a line",
-                    "description": "talk, reach, collect, deliver … to, defeat, defend, survive. Add : and what the player is told.",
-                    "rows": 5,
-                    "maxLength": 4000,
-                    "placeholder": "collect oil 2: Find two cans of lamp oil\ndeliver oil 2 to keeper\ntalk mara",
-                    "size": "sm"
-                  },
-                  "key": "quest_steps",
-                  "default": ""
-                },
-                {
-                  "astryx": "Collapsible",
-                  "props": {
-                    "trigger": "Rewards, lines and what comes next",
-                    "defaultIsOpen": false,
-                    "kind": "Controls",
-                    "note": "Optional"
-                  },
-                  "children": [
-                    {
-                      "astryx": "VStack",
-                      "props": {"gap": 3},
-                      "children": [
-                        {
-                          "astryx": "TextArea",
-                          "props": {
-                            "label": "Rewards, one a line",
-                            "description": "<state>.<field> +n adds, = n sets: coins.count +10",
-                            "rows": 3,
-                            "maxLength": 1000,
-                            "placeholder": "coins.count +10",
-                            "size": "sm"
-                          },
-                          "key": "quest_rewards",
-                          "default": ""
-                        },
-                        {
-                          "astryx": "TextInput",
-                          "props": {
-                            "label": "The giver offers it saying",
-                            "placeholder": "Made from the title",
-                            "size": "sm"
-                          },
-                          "key": "quest_offer",
-                          "default": ""
-                        },
-                        {
-                          "astryx": "TextInput",
-                          "props": {
-                            "label": "The giver thanks them saying",
-                            "placeholder": "You did it. Thank you!",
-                            "size": "sm"
-                          },
-                          "key": "quest_thanks",
-                          "default": ""
-                        },
-                        {
-                          "astryx": "Grid",
-                          "props": {"columns": 2, "gap": 3},
-                          "children": [
-                            {
-                              "astryx": "TextInput",
-                              "props": {
-                                "label": "Then offers the quest",
-                                "description": "Make the last quest of a chain first, then each one before it.",
-                                "placeholder": "A quest's id",
-                                "size": "sm",
-                                "startIcon": "route"
-                              },
-                              "key": "quest_then",
-                              "default": ""
-                            },
-                            {
-                              "astryx": "TextInput",
-                              "props": {"label": "Quest id", "placeholder": "From the title", "size": "sm"},
-                              "key": "quest_id",
-                              "default": ""
-                            }
-                          ]
-                        }
-                      ]
-                    }
-                  ]
-                },
-                {
-                  "astryx": "HStack",
-                  "props": {"gap": 2},
-                  "children": [
-                    {
-                      "astryx": "Button",
-                      "run": "make_quest",
-                      "props": {"label": "Make quest", "variant": "primary", "icon": "flag"}
-                    }
-                  ]
-                },
-                {
-                  "astryx": "Card",
-                  "when": {"key": "quest_said", "not": ""},
-                  "props": {"variant": "muted", "padding": 3, "elevation": "none"},
-                  "children": [
-                    {
-                      "astryx": "HStack",
-                      "props": {"gap": 2, "vAlign": "start"},
-                      "children": [
-                        {"astryx": "Icon", "props": {"icon": "flag", "color": "accent"}},
-                        {"astryx": "Text", "bind": {"children": "quest_said"}}
-                      ]
-                    }
-                  ]
-                }
-              ]
-            }
-          ]
-        }
-      ]
-    },
-    {
       "id": "import",
       "title": "Import Yarn",
       "icon": "download",
-      "group": "Add",
+      "group": "Story",
       "ui": [
         {
           "astryx": "Section",
@@ -542,10 +1095,7 @@
                   "astryx": "SegmentedControl",
                   "props": {"label": "They start talking when a player", "size": "sm"},
                   "children": [
-                    {
-                      "astryx": "SegmentedControlItem",
-                      "props": {"value": "on_press", "label": "Presses Talk"}
-                    },
+                    {"astryx": "SegmentedControlItem", "props": {"value": "on_press", "label": "Presses Talk"}},
                     {"astryx": "SegmentedControlItem", "props": {"value": "when_near", "label": "Comes near"}}
                   ],
                   "key": "yarn_starts",
@@ -587,65 +1137,412 @@
       "id": "screens",
       "title": "Screens",
       "icon": "screens",
-      "group": "Add",
+      "group": "Game",
       "ui": [
         {
-          "astryx": "Section",
-          "props": {
-            "title": "Talk and quest screens",
-            "kind": "Controls",
-            "note": "Goes on the game's HUD",
-            "padding": 4
-          },
+          "astryx": "VStack",
+          "props": {"gap": 4},
           "children": [
             {
               "astryx": "VStack",
-              "props": {"gap": 3},
+              "props": {"gap": 0.5},
               "children": [
+                {"astryx": "Heading", "props": {"level": 2}, "children": "Talk, tracker and journal"},
                 {
                   "astryx": "Text",
                   "props": {"type": "supporting"},
-                  "children": "Adds the talk box, its choices and a quest tracker to the HUD. Pick a look to start from: its colours, corners and font are a few CSS variables, so the game's own theme, or the assistant, takes them the rest of the way."
-                },
+                  "children": "What players see of your stories. Pick a look to start from. Its colours, corners and fonts are in the game's theme, so the assistant can take them the rest of the way."
+                }
+              ]
+            },
+            {
+              "astryx": "Grid",
+              "props": {"columns": {"minWidth": 240, "max": 4}, "gap": 3},
+              "children": [
                 {
-                  "astryx": "SegmentedControl",
-                  "props": {"label": "Look", "size": "sm", "layout": "fill"},
+                  "astryx": "Card",
+                  "props": {"padding": 3},
                   "children": [
                     {
-                      "astryx": "SegmentedControlItem",
-                      "props": {"value": "plain", "label": "Plain", "icon": "window"}
-                    },
-                    {
-                      "astryx": "SegmentedControlItem",
-                      "props": {"value": "pixel", "label": "Pixel", "icon": "grid"}
-                    },
-                    {
-                      "astryx": "SegmentedControlItem",
-                      "props": {"value": "storybook", "label": "Storybook", "icon": "bookOpen"}
-                    },
-                    {
-                      "astryx": "SegmentedControlItem",
-                      "props": {"value": "sci_fi", "label": "Sci-fi", "icon": "spark"}
-                    },
-                    {
-                      "astryx": "SegmentedControlItem",
-                      "props": {"value": "cartoon", "label": "Cartoon", "icon": "star"}
+                      "astryx": "VStack",
+                      "props": {"gap": 2},
+                      "children": [
+                        {
+                          "astryx": "Lightbox",
+                          "props": {
+                            "label": "Plain",
+                            "media": [
+                              {
+                                "picture": "pictures/plain-hud.webp",
+                                "alt": "The talk box and quest tracker in the Plain look",
+                                "caption": "Plain: talk box, choices and tracker"
+                              },
+                              {
+                                "picture": "pictures/plain-journal.webp",
+                                "alt": "The journal in the Plain look",
+                                "caption": "Plain: the journal"
+                              }
+                            ]
+                          }
+                        },
+                        {
+                          "astryx": "HStack",
+                          "props": {"gap": 2, "hAlign": "between", "vAlign": "center"},
+                          "children": [
+                            {"astryx": "Text", "props": {"weight": "semibold"}, "children": "Plain"},
+                            {
+                              "astryx": "Button",
+                              "run": "add_screens",
+                              "args": {"screens_look": "plain"},
+                              "when": {"key": "read.list_quests.look", "not": "plain"},
+                              "props": {"label": "Use it", "size": "sm", "tooltip": "Put the Plain look in the game"}
+                            },
+                            {
+                              "astryx": "Badge",
+                              "when": {"key": "read.list_quests.look", "is": "plain"},
+                              "props": {"label": "In the game", "variant": "green", "icon": "circleCheck"}
+                            }
+                          ]
+                        },
+                        {"astryx": "Text", "props": {"type": "supporting"}, "children": "Goes with anything"}
+                      ]
                     }
-                  ],
-                  "key": "screens_look",
-                  "default": "plain"
+                  ]
                 },
                 {
-                  "astryx": "Switch",
-                  "props": {"label": "Talk box and choices"},
-                  "key": "screens_talk",
-                  "default": true
+                  "astryx": "Card",
+                  "props": {"padding": 3},
+                  "children": [
+                    {
+                      "astryx": "VStack",
+                      "props": {"gap": 2},
+                      "children": [
+                        {
+                          "astryx": "Lightbox",
+                          "props": {
+                            "label": "Minimal",
+                            "media": [
+                              {
+                                "picture": "pictures/minimal-hud.webp",
+                                "alt": "The talk box and quest tracker in the Minimal look",
+                                "caption": "Minimal: talk box, choices and tracker"
+                              },
+                              {
+                                "picture": "pictures/minimal-journal.webp",
+                                "alt": "The journal in the Minimal look",
+                                "caption": "Minimal: the journal"
+                              }
+                            ]
+                          }
+                        },
+                        {
+                          "astryx": "HStack",
+                          "props": {"gap": 2, "hAlign": "between", "vAlign": "center"},
+                          "children": [
+                            {"astryx": "Text", "props": {"weight": "semibold"}, "children": "Minimal"},
+                            {
+                              "astryx": "Button",
+                              "run": "add_screens",
+                              "args": {"screens_look": "minimal"},
+                              "when": {"key": "read.list_quests.look", "not": "minimal"},
+                              "props": {"label": "Use it", "size": "sm", "tooltip": "Put the Minimal look in the game"}
+                            },
+                            {
+                              "astryx": "Badge",
+                              "when": {"key": "read.list_quests.look", "is": "minimal"},
+                              "props": {"label": "In the game", "variant": "green", "icon": "circleCheck"}
+                            }
+                          ]
+                        },
+                        {"astryx": "Text", "props": {"type": "supporting"}, "children": "Realistic and quiet games"}
+                      ]
+                    }
+                  ]
                 },
                 {
-                  "astryx": "Switch",
-                  "props": {"label": "Quest tracker"},
-                  "key": "screens_tracker",
-                  "default": true
+                  "astryx": "Card",
+                  "props": {"padding": 3},
+                  "children": [
+                    {
+                      "astryx": "VStack",
+                      "props": {"gap": 2},
+                      "children": [
+                        {
+                          "astryx": "Lightbox",
+                          "props": {
+                            "label": "Fantasy",
+                            "media": [
+                              {
+                                "picture": "pictures/fantasy-hud.webp",
+                                "alt": "The talk box and quest tracker in the Fantasy look",
+                                "caption": "Fantasy: talk box, choices and tracker"
+                              },
+                              {
+                                "picture": "pictures/fantasy-journal.webp",
+                                "alt": "The journal in the Fantasy look",
+                                "caption": "Fantasy: the journal"
+                              }
+                            ]
+                          }
+                        },
+                        {
+                          "astryx": "HStack",
+                          "props": {"gap": 2, "hAlign": "between", "vAlign": "center"},
+                          "children": [
+                            {"astryx": "Text", "props": {"weight": "semibold"}, "children": "Fantasy"},
+                            {
+                              "astryx": "Button",
+                              "run": "add_screens",
+                              "args": {"screens_look": "fantasy"},
+                              "when": {"key": "read.list_quests.look", "not": "fantasy"},
+                              "props": {"label": "Use it", "size": "sm", "tooltip": "Put the Fantasy look in the game"}
+                            },
+                            {
+                              "astryx": "Badge",
+                              "when": {"key": "read.list_quests.look", "is": "fantasy"},
+                              "props": {"label": "In the game", "variant": "green", "icon": "circleCheck"}
+                            }
+                          ]
+                        },
+                        {
+                          "astryx": "Text",
+                          "props": {"type": "supporting"},
+                          "children": "Swords, taverns and old maps"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "astryx": "Card",
+                  "props": {"padding": 3},
+                  "children": [
+                    {
+                      "astryx": "VStack",
+                      "props": {"gap": 2},
+                      "children": [
+                        {
+                          "astryx": "Lightbox",
+                          "props": {
+                            "label": "Storybook",
+                            "media": [
+                              {
+                                "picture": "pictures/storybook-hud.webp",
+                                "alt": "The talk box and quest tracker in the Storybook look",
+                                "caption": "Storybook: talk box, choices and tracker"
+                              },
+                              {
+                                "picture": "pictures/storybook-journal.webp",
+                                "alt": "The journal in the Storybook look",
+                                "caption": "Storybook: the journal"
+                              }
+                            ]
+                          }
+                        },
+                        {
+                          "astryx": "HStack",
+                          "props": {"gap": 2, "hAlign": "between", "vAlign": "center"},
+                          "children": [
+                            {"astryx": "Text", "props": {"weight": "semibold"}, "children": "Storybook"},
+                            {
+                              "astryx": "Button",
+                              "run": "add_screens",
+                              "args": {"screens_look": "storybook"},
+                              "when": {"key": "read.list_quests.look", "not": "storybook"},
+                              "props": {"label": "Use it", "size": "sm", "tooltip": "Put the Storybook look in the game"}
+                            },
+                            {
+                              "astryx": "Badge",
+                              "when": {"key": "read.list_quests.look", "is": "storybook"},
+                              "props": {"label": "In the game", "variant": "green", "icon": "circleCheck"}
+                            }
+                          ]
+                        },
+                        {"astryx": "Text", "props": {"type": "supporting"}, "children": "Cosy and hand-drawn games"}
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "astryx": "Card",
+                  "props": {"padding": 3},
+                  "children": [
+                    {
+                      "astryx": "VStack",
+                      "props": {"gap": 2},
+                      "children": [
+                        {
+                          "astryx": "Lightbox",
+                          "props": {
+                            "label": "Pixel",
+                            "media": [
+                              {
+                                "picture": "pictures/pixel-hud.webp",
+                                "alt": "The talk box and quest tracker in the Pixel look",
+                                "caption": "Pixel: talk box, choices and tracker"
+                              },
+                              {
+                                "picture": "pictures/pixel-journal.webp",
+                                "alt": "The journal in the Pixel look",
+                                "caption": "Pixel: the journal"
+                              }
+                            ]
+                          }
+                        },
+                        {
+                          "astryx": "HStack",
+                          "props": {"gap": 2, "hAlign": "between", "vAlign": "center"},
+                          "children": [
+                            {"astryx": "Text", "props": {"weight": "semibold"}, "children": "Pixel"},
+                            {
+                              "astryx": "Button",
+                              "run": "add_screens",
+                              "args": {"screens_look": "pixel"},
+                              "when": {"key": "read.list_quests.look", "not": "pixel"},
+                              "props": {"label": "Use it", "size": "sm", "tooltip": "Put the Pixel look in the game"}
+                            },
+                            {
+                              "astryx": "Badge",
+                              "when": {"key": "read.list_quests.look", "is": "pixel"},
+                              "props": {"label": "In the game", "variant": "green", "icon": "circleCheck"}
+                            }
+                          ]
+                        },
+                        {"astryx": "Text", "props": {"type": "supporting"}, "children": "Pixel art and retro games"}
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "astryx": "Card",
+                  "props": {"padding": 3},
+                  "children": [
+                    {
+                      "astryx": "VStack",
+                      "props": {"gap": 2},
+                      "children": [
+                        {
+                          "astryx": "Lightbox",
+                          "props": {
+                            "label": "Sci-fi",
+                            "media": [
+                              {
+                                "picture": "pictures/sci_fi-hud.webp",
+                                "alt": "The talk box and quest tracker in the Sci-fi look",
+                                "caption": "Sci-fi: talk box, choices and tracker"
+                              },
+                              {
+                                "picture": "pictures/sci_fi-journal.webp",
+                                "alt": "The journal in the Sci-fi look",
+                                "caption": "Sci-fi: the journal"
+                              }
+                            ]
+                          }
+                        },
+                        {
+                          "astryx": "HStack",
+                          "props": {"gap": 2, "hAlign": "between", "vAlign": "center"},
+                          "children": [
+                            {"astryx": "Text", "props": {"weight": "semibold"}, "children": "Sci-fi"},
+                            {
+                              "astryx": "Button",
+                              "run": "add_screens",
+                              "args": {"screens_look": "sci_fi"},
+                              "when": {"key": "read.list_quests.look", "not": "sci_fi"},
+                              "props": {"label": "Use it", "size": "sm", "tooltip": "Put the Sci-fi look in the game"}
+                            },
+                            {
+                              "astryx": "Badge",
+                              "when": {"key": "read.list_quests.look", "is": "sci_fi"},
+                              "props": {"label": "In the game", "variant": "green", "icon": "circleCheck"}
+                            }
+                          ]
+                        },
+                        {"astryx": "Text", "props": {"type": "supporting"}, "children": "Ships, neon and terminals"}
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "astryx": "Card",
+                  "props": {"padding": 3},
+                  "children": [
+                    {
+                      "astryx": "VStack",
+                      "props": {"gap": 2},
+                      "children": [
+                        {
+                          "astryx": "Lightbox",
+                          "props": {
+                            "label": "Cartoon",
+                            "media": [
+                              {
+                                "picture": "pictures/cartoon-hud.webp",
+                                "alt": "The talk box and quest tracker in the Cartoon look",
+                                "caption": "Cartoon: talk box, choices and tracker"
+                              },
+                              {
+                                "picture": "pictures/cartoon-journal.webp",
+                                "alt": "The journal in the Cartoon look",
+                                "caption": "Cartoon: the journal"
+                              }
+                            ]
+                          }
+                        },
+                        {
+                          "astryx": "HStack",
+                          "props": {"gap": 2, "hAlign": "between", "vAlign": "center"},
+                          "children": [
+                            {"astryx": "Text", "props": {"weight": "semibold"}, "children": "Cartoon"},
+                            {
+                              "astryx": "Button",
+                              "run": "add_screens",
+                              "args": {"screens_look": "cartoon"},
+                              "when": {"key": "read.list_quests.look", "not": "cartoon"},
+                              "props": {"label": "Use it", "size": "sm", "tooltip": "Put the Cartoon look in the game"}
+                            },
+                            {
+                              "astryx": "Badge",
+                              "when": {"key": "read.list_quests.look", "is": "cartoon"},
+                              "props": {"label": "In the game", "variant": "green", "icon": "circleCheck"}
+                            }
+                          ]
+                        },
+                        {"astryx": "Text", "props": {"type": "supporting"}, "children": "Bright, bold and bouncy"}
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "astryx": "Section",
+              "props": {"title": "What to show", "kind": "Controls", "padding": 4},
+              "children": [
+                {
+                  "astryx": "Grid",
+                  "props": {"columns": {"minWidth": 260, "max": 2}, "gap": 3},
+                  "children": [
+                    {
+                      "astryx": "Switch",
+                      "key": "screens_talk",
+                      "default": true,
+                      "props": {"label": "Talk box and choices"}
+                    },
+                    {
+                      "astryx": "Switch",
+                      "key": "screens_tracker",
+                      "default": true,
+                      "props": {"label": "Quest tracker and banners"}
+                    },
+                    {
+                      "astryx": "Switch",
+                      "key": "screens_markers",
+                      "default": true,
+                      "props": {"label": "Markers over people and places"}
+                    },
+                    {"astryx": "Switch", "key": "screens_journal", "default": true, "props": {"label": "Journal"}}
+                  ]
                 },
                 {
                   "astryx": "HStack",
@@ -654,23 +1551,23 @@
                     {
                       "astryx": "Button",
                       "run": "add_screens",
-                      "props": {"label": "Add screens", "variant": "primary", "icon": "screens"}
+                      "props": {"label": "Update the screens", "variant": "primary", "icon": "screens"}
                     }
                   ]
-                },
+                }
+              ]
+            },
+            {
+              "astryx": "Card",
+              "when": {"key": "screens_said", "not": ""},
+              "props": {"variant": "muted", "padding": 3, "elevation": "none"},
+              "children": [
                 {
-                  "astryx": "Card",
-                  "when": {"key": "screens_said", "not": ""},
-                  "props": {"variant": "muted", "padding": 3, "elevation": "none"},
+                  "astryx": "HStack",
+                  "props": {"gap": 2, "vAlign": "start"},
                   "children": [
-                    {
-                      "astryx": "HStack",
-                      "props": {"gap": 2, "vAlign": "start"},
-                      "children": [
-                        {"astryx": "Icon", "props": {"icon": "screens", "color": "accent"}},
-                        {"astryx": "Text", "bind": {"children": "screens_said"}}
-                      ]
-                    }
+                    {"astryx": "Icon", "props": {"icon": "screens", "color": "accent"}},
+                    {"astryx": "Text", "bind": {"children": "screens_said"}}
                   ]
                 }
               ]
@@ -683,7 +1580,7 @@
       "id": "help",
       "title": "How it works",
       "icon": "help",
-      "group": "Help",
+      "group": "Game",
       "ui": [
         {
           "astryx": "Section",
@@ -692,7 +1589,7 @@
             {
               "astryx": "Markdown",
               "props": {"density": "compact"},
-              "children": "**Stories** are Yarn Spinner 3 files in the game's `dialogue` folder. Lines are `Name: words`, choices start with `->`, and `<<if>>`, `<<set>>`, `<<jump>>` and the standard functions work as Yarn Spinner's own documentation says.\n\n**Talking:** a character starts at one node. A player near them presses Talk (E, Enter or the pad's left button) to start and to go on.\n\n**Quests** are the game's missions. Each one keeps the player's progress as `$quest_<id>_status` (0 not taken, 1 taken, 2 done, 3 failed), so any story can read it: `<<if $quest_maras_lamp_status == 2>>`.\n\n**Commands** like `<<give_item lamp>>` reach the character's scripts as events. List them in the character's commands; Import and Make them talk do that for you.\n\n**Ask the assistant** for anything bigger: \"import this .yarn file for the harbour keeper\", \"make a three-quest chain for Mara\" or \"restyle the talk box like our menus\"."
+              "children": "**Quests** are drawn in the quest editor or written by the assistant. Each step is something to do, a choice, a race between two things, a check, a change or an ending, and the lines between them say what follows what.\n\n**What is remembered:** `standing.mara` is how Mara feels about the player, from -100 to 100. `facts.told_truth` is something the story remembers. Both are made for you the first time a quest names them. `coins.count`, or any other value of your game's, works the same way.\n\n**Conditions** look at those: `standing.mara >= 10`, `not facts.told_truth`, `quest lamp done`, `quest lamp ended the_lamp_broke`. They decide who is offered a quest, which answers a player has and where a check leads.\n\n**In the game** each quest is one of the game's missions with a story of its own, so everything else that reads missions works with them. A story can start one with `<<quest_start the_lamp>>`.\n\n**Stories** are Yarn Spinner 3 files in the game's `dialogue` folder. Lines are `Name: words`, choices start with `->`, and `<<if>>`, `<<set>>`, `<<jump>>` and the standard functions work as Yarn Spinner's own documentation says.\n\n**Talking:** a player near a character presses Talk (E, Enter or the pad's left button) to start and to go on.\n\n**Ask the assistant** for anything bigger: \"write a quest where the baker lies about the missing flour, with two endings\", \"make this one harder\" or \"restyle the journal like our menus\"."
             }
           ]
         }
