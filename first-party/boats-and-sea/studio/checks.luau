@@ -203,21 +203,21 @@ function checks.look()
 	return seen
 end
 
-local MODES = { round = "sails round its marks", follow = "keeps station", chase = "gives chase", flee = "runs away", hold = "holds its place" }
+local MODES = { round = "sailing round its marks", follow = "keeping station", chase = "giving chase", flee = "running away", hold = "holding its place" }
 
 -- Who has a boat's helm, in words.
 function checks.helm(boat, races)
 	if not boat.skipper then
-		return "A player"
+		return "a player"
 	end
 	for _, race in races do
 		for _, id in race.boats do
 			if id == boat.id then
-				return "The game: races"
+				return "the game, in the race"
 			end
 		end
 	end
-	return "The game: " .. (MODES[boat.skippered.mode or "round"] or "sails it")
+	return "the game, " .. (MODES[boat.skippered.mode or "round"] or "sailing it")
 end
 
 return checks

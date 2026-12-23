@@ -40,8 +40,8 @@ def part(name, props=None, children=None, **rest):
     return out
 
 
-def column(*children, gap=4, **rest):
-    return part("VStack", {"gap": gap}, list(children), **rest)
+def column(*children, gap=4, padding=None, **rest):
+    return part("VStack", {"gap": gap} | ({"padding": padding} if padding else {}), list(children), **rest)
 
 
 def row(*children, gap=2, between=False, wrap=True, **rest):
@@ -53,17 +53,14 @@ def row(*children, gap=2, between=False, wrap=True, **rest):
     return part("HStack", props, list(children), **rest)
 
 
-def section(title, *children, kind=None, note=None, gap=3, **rest):
-    props = {"title": title, "padding": 4}
-    if kind:
-        props["kind"] = kind
-    if note:
-        props["note"] = note
-    return part("Section", props, [column(*children, gap=gap)], **rest)
+def section(title, *children, note=None, gap=3, **rest):
+    """A card with a title. A chart says its own, so its card needs none."""
+    top = [row(heading(title), words(note, kind="supporting"), between=True)] if note else [heading(title)]
+    return part("Card", {"padding": 4}, [column(*(top if title else []), *children, gap=gap)], **rest)
 
 
-def folded(title, *children, note=None, is_open=False, kind="Controls", **rest):
-    props = {"trigger": title, "defaultIsOpen": is_open, "kind": kind}
+def folded(title, *children, note=None, is_open=False, **rest):
+    props = {"trigger": title, "defaultIsOpen": is_open}
     if note:
         props["note"] = note
     return part("Collapsible", props, [column(*children, gap=3)], **rest)
@@ -147,16 +144,14 @@ def takes(key, schema, about):
     CONTROLS[key] = {**schema, "description": about}
 
 
-def slider(key, label, low, high, default, about, step=1, marks=None, says=None, input_low=None, input_high=None, whole=False, **rest):
+def slider(key, label, low, high, default, about, step=1, says=None, input_low=None, input_high=None, whole=False, **rest):
     props = {"label": label, "min": low, "max": high, "step": step, "valueDisplay": "text"}
-    if marks:
-        props["marks"] = [{"value": value, "label": name} for value, name in marks]
     takes(key, {"type": "integer" if whole else "number", "minimum": low if input_low is None else input_low, "maximum": high if input_high is None else input_high}, about)
     return part("Slider", props, key=key, default=default, bind={"description": says} if says else None, **rest)
 
 
 def share(key, label, what, says, high=300, **rest):
-    """A slider in hundredths of what the kind usually has."""
+    """A slider in hundredths of what the kind usually has, with its size under its name."""
     return slider(
         f"{key}_share",
         label,
@@ -165,7 +160,6 @@ def share(key, label, what, says, high=300, **rest):
         100,
         f"{what}, as a percentage of what this kind of boat has at this size: 100 is usual.",
         step=5,
-        marks=[(100, "Usual")],
         says=f"{D}.sizes.{says}",
         input_high=400,
         **rest,
@@ -360,19 +354,19 @@ def polar():
         poly([[213, 20], [227, 20], [220, 32]], closed=True, fill=SHEET["sea"]),
         said(232, 18, "Wind", size="label", fill="muted"),
     ]
-    steps += [said(224, 220 + r - 5, of(f"{at}.ring{i}"), size="label", fill="muted") for i, r in enumerate(rings, 1)]
+    steps += [said(224, 220 - r + 14, of(f"{at}.ring{i}"), size="label", fill="muted") for i, r in enumerate(rings, 1)]
     return {"w": 440, "h": 440, "steps": steps}
 
 
 def holds():
     """The boat with water in its holds, on the Holes page."""
     at = f"{H}.drawing"
-    boat = [poly(live_ring(at, "h", 51), closed=True, fill=SHEET["hull"], stroke=SHEET["ink"], width=2.5)]
+    boat = [poly(live_ring(at, "h", 51), closed=True, fill=SHEET["hull"])]
     for i in range(1, 7):
-        here = {"x": of(f"{at}.ox{i}"), "w": of(f"{at}.ow{i}"), "r": 0, "opacity": of(f"{at}.o{i}")}
-        boat.append({"step": "rect", "y": of(f"{at}.oy{i}"), "h": of(f"{at}.oh{i}"), "fill": "blue", **here})
-        boat.append(line(of(f"{at}.wx{i}"), of(f"{at}.wy{i}"), of(f"{at}.wx{i}"), of(f"{at}.floor"), stroke=SHEET["ink"], width=2, opacity=of(f"{at}.w{i}")))
-    boat.append({"step": "circle", "x": of(f"{at}.hx"), "y": of(f"{at}.hy"), "r": of(f"{at}.hr"), "fill": "red-soft", "stroke": "red", "width": 2.5})
+        boat.append(poly(live_ring(at, f"t{i}", 24), closed=True, fill="blue", opacity=of(f"{at}.o{i}")))
+        boat.append(line(of(f"{at}.wx{i}"), of(f"{at}.wy{i}"), of(f"{at}.wx{i}"), of(f"{at}.wf{i}"), stroke=SHEET["ink"], width=2, opacity=of(f"{at}.w{i}")))
+    boat.append(poly(live_ring(at, "h", 51), closed=True, stroke=SHEET["ink"], width=2.5))
+    hole = {"step": "circle", "x": of(f"{at}.hx"), "y": of(f"{at}.hy"), "r": of(f"{at}.hr"), "fill": "red-soft", "stroke": "red", "width": 2.5}
     water = of(f"{at}.water")
     return {
         "w": 640,
@@ -381,6 +375,7 @@ def holds():
             group(boat, move=[of(f"{at}.cx"), of(f"{at}.cy")], turn=of(f"{at}.turn")),
             {"step": "rect", "x": 0, "y": water, "w": 640, "h": of(f"{at}.water", -1, 300), "r": 0, "fill": "blue-soft", "opacity": 0.45},
             line(0, water, 640, water, stroke=SHEET["sea"], width=2),
+            group([hole], move=[of(f"{at}.cx"), of(f"{at}.cy")], turn=of(f"{at}.turn")),
         ],
     }
 
@@ -498,7 +493,7 @@ def boats_page():
         column(
             words("Pick a boat to start from, then make it yours on the Design page. Each floats, sails and sinks by its own size, shape and weight."),
             part("Grid", {"columns": {"minWidth": 210, "max": 4}, "gap": 3}, cards),
-            section("Your saved designs", kept, words("Save one on the Design page and it waits here for your next boat.", kind="supporting", when=on(f"{KEPT}.none")), kind="Table"),
+            section("Your saved designs", kept, words("Save one on the Design page and it waits here for your next boat.", kind="supporting", when=on(f"{KEPT}.none"))),
             gap=4,
         )
     ]
@@ -521,8 +516,7 @@ def design_page():
             text("name", "Name", "The boat's name. A boat of the same name in the game is refitted; a new name adds another.", placeholder="Kestrel", limit=40),
             object_field("boat", "Boat in the game", "The boat in the game this design refits, by its id. Empty for a new one.", "The one this design refits. Empty, the design is a new boat."),
             row(words(bind=f"{D}.title", kind="label"), button("Change kind", icon="grid", size="sm", open=opens("boats")), between=True),
-            slider("size", "Size", 50, 200, 100, "The boat's length as a percentage of its kind's usual length. The whole boat grows with it.", step=1, marks=[(100, "Usual")], says=f"{D}.sizes.length", input_low=25, input_high=400),
-            kind="Controls",
+            slider("size", "Size", 50, 200, 100, "The boat's length as a percentage of its kind's usual length. The whole boat grows with it.", says=f"{D}.sizes.length", input_low=25, input_high=400),
             note="Everything grows with its size",
         ),
         folded(
@@ -557,7 +551,7 @@ def design_page():
         folded(
             "Deck and holds",
             selector("top", "On deck", option(FACTS["tops"]), START["top"], "What stands on the deck."),
-            slider("cabin_at", "Cabin, forward or aft", -34, 38, START["cabin_at"], "Where the cabin stands along the hull, in percent of its length: below 0 is forward, above it aft.", marks=[(0, "Middle")]),
+            slider("cabin_at", "Cabin, forward or aft", -34, 38, START["cabin_at"], "Where the cabin stands along the hull, in percent of its length: below 0 is forward, above it aft."),
             segments("holds", "Watertight holds", [(str(i), str(i)) for i in range(1, 7)], START["holds"], "How many parts the hull is divided into. A hole floods one at a time."),
             slider("walls", "Walls between holds", 0, 100, START["walls"], "How high the walls between holds reach, in percent. Water over the top floods the next one.", step=5, says=f"{D}.sizes.walls", when=divided),
             share("pump", "Bilge pump", "How fast its pump clears water", "pump"),
@@ -621,12 +615,12 @@ def design_page():
             dry(D),
             flat(D),
             part("Card", {"padding": 2, "variant": "muted"}, [draw(blueprint(), 380, "The boat from its side, with its waterline, length and how deep it sits")]),
+            words("The red ring is where her weight balances. The person stands 1.8 m tall.", kind="supporting"),
             figures,
-            section("What she is like", verdicts, kind="Table", gap=1),
+            section("What she is like", verdicts, gap=1),
             section(
                 "On the water",
                 {"stage": "preview", "height": 420},
-                kind="Stage",
                 note="Click the water to place her, or drag her handles. Make it puts her there",
                 when=on(f"{D}.ready"),
             ),
@@ -637,41 +631,29 @@ def design_page():
                     {"title": "See her afloat in your game", "icon": "waves", "description": "This game hasn't taken the boats' rules yet. Take them and she floats here, moving with every slider.", "isCompact": True},
                     slots={"actions": [button("Take the boats' rules", "fix_boats", variant="primary", icon="download", args={"fix": "parts"})]},
                 ),
-                kind="Stage",
                 when=on(f"{D}.waits"),
             ),
             gap=4,
+            padding=3,
         )
     ]
     return [
         {
             "split": "design",
             "panels": [
-                {"label": "Settings", "min": 300, "start": 360, "ui": [column(*controls, gap=3)]},
+                {"label": "Settings", "min": 300, "start": 360, "ui": [column(*controls, gap=3, padding=3)]},
                 {"label": "The boat", "min": 420, "start": 700, "ui": right},
             ],
         }
     ]
 
 
-def wind_slider():
-    return slider(
-        "wind_force",
-        "Wind",
-        0,
-        12,
-        5,
-        "How hard the wind blows, in the Beaufort scale from 0 to 12.",
-        marks=[(0, "Calm"), (4, "Breeze"), (8, "Gale"), (12, "Hurricane")],
-    )
-
-
 def sailing_page():
     under_sail, power = on(f"{S}.sails"), on(f"{S}.engine")
     return [
         column(
-            row(heading(bind=f"{D}.title", level=2), words(bind=f"{S}.wind", kind="label"), between=True),
-            part("Card", {"padding": 3}, [wind_slider()]),
+            heading(bind=f"{D}.title", level=2),
+            part("Card", {"padding": 4}, [slider("wind_force", "Wind", 0, 12, 5, "How hard the wind blows, in the Beaufort scale from 0 to 12.", says=f"{S}.wind")]),
             part("EmptyState", {"title": "Nothing drives this boat", "icon": "waves", "description": "Give it sails, oars or a motor on the Design page and its speed shows here."}, when=on(f"{S}.still")),
             part(
                 "Grid",
@@ -683,7 +665,6 @@ def sailing_page():
                         row(part("Badge", {"label": "Best way upwind", "variant": "yellow"}), words(bind=f"{S}.upwind", kind="supporting")),
                         row(part("Badge", {"label": "Best way downwind", "variant": "green"}), words(bind=f"{S}.downwind", kind="supporting")),
                         row(part("Badge", {"label": "Fastest", "variant": "blue"}), words(bind=f"{S}.fastest", kind="supporting")),
-                        kind="Canvas",
                         note="Further out is faster",
                     ),
                     column(
@@ -698,10 +679,9 @@ def sailing_page():
                                 },
                                 bind={"data": f"{S}.ways"},
                             ),
-                            kind="Table",
                         ),
                         section(
-                            "As the wind rises",
+                            None,
                             part(
                                 "Chart",
                                 {"kind": "line", "label": "Speed across the wind", "x": "force", "unit": "kn", "xLabel": "Force of wind", "series": [{"field": "knots", "label": "Speed"}], "height": 180},
@@ -712,7 +692,6 @@ def sailing_page():
                                 {"kind": "line", "label": "Lean across the wind", "x": "force", "unit": "°", "xLabel": "Force of wind", "series": [{"field": "heel", "label": "Lean"}], "height": 150},
                                 bind={"rows": f"{S}.forces"},
                             ),
-                            kind="Curve",
                         ),
                         gap=4,
                     ),
@@ -735,7 +714,6 @@ def sailing_page():
                     },
                     bind={"rows": f"{S}.push", "unit": f"{S}.unit"},
                 ),
-                kind="Curve",
                 when=power,
             ),
             gap=4,
@@ -753,14 +731,13 @@ def stability_page():
                 [
                     section(
                         "Leaned over",
-                        slider("heel", "Lean", 0, 180, 25, "How far the boat is leaned over, in degrees, for its drawing.", marks=[(0, "Level"), (90, "On its side"), (180, "Upside down")]),
+                        slider("heel", "Lean", 0, 180, 25, "How far the boat is leaned over, in degrees, for its drawing."),
                         draw(leaning(), 330, "The boat from behind, leaned over in the water"),
                         words(bind=f"{T}.now"),
-                        kind="Canvas",
                         note="Down is its weight, up is the water",
                     ),
                     section(
-                        "How hard it comes back",
+                        None,
                         part(
                             "Chart",
                             {
@@ -770,19 +747,16 @@ def stability_page():
                                 "unit": "m",
                                 "xLabel": "Lean, degrees",
                                 "series": [{"field": "arm", "label": "Brings it back"}, {"field": "wind", "label": "Wind on its sails"}],
-                                "limit": 0,
-                                "limitLabel": "Below here it goes over",
+                                "description": "Under zero, it goes on over.",
                                 "height": 300,
                             },
                             bind={"rows": f"{T}.curve"},
                         ),
                         column(
-                            slider("gust_force", "Gust", 0, 12, 5, "How hard the gust on its sails blows, in the Beaufort scale from 0 to 12.", marks=[(0, "Calm"), (4, "Breeze"), (8, "Gale"), (12, "Hurricane")]),
-                            words(bind=f"{T}.gust"),
+                            slider("gust_force", "Gust", 0, 12, 5, "How hard the gust on its sails blows, in the Beaufort scale from 0 to 12.", says=f"{T}.gust"),
                             gap=3,
                             when=on(f"{T}.sails"),
                         ),
-                        kind="Curve",
                     ),
                 ],
             ),
@@ -800,13 +774,7 @@ def holes_page():
             section(
                 "Her holds",
                 draw(holds(), 320, "The boat cut open along its length, with the hole and the water in each hold"),
-                row(
-                    part("StackItem", {"size": "fill"}, [slider("hole_at", "Moment", 0, 100, 40, "How far through the flooding the drawing shows, from 0 as it is holed to 100 at the end.", marks=[(0, "Holed"), (100, "The end")])]),
-                    part("StackItem", {"size": "hug"}, [words(bind=f"{H}.now", kind="label")]),
-                    gap=4,
-                    wrap=False,
-                ),
-                kind="Canvas",
+                slider("hole_at", "Moment", 0, 100, 40, "How far through the flooding the drawing shows, from 0 as it is holed to 100 at the end.", says=f"{H}.now"),
                 note="Drag the moment along to watch her fill",
             ),
             part(
@@ -815,20 +783,18 @@ def holes_page():
                 [
                     section(
                         "The hole",
-                        slider("hole_hold", "Which hold", 1, 6, 1, "Which hold the hole is in, counted from the bow.", marks=[(1, "Bow"), (6, "Stern")], whole=True),
+                        slider("hole_hold", "Which hold", 1, 6, 1, "Which hold the hole is in, counted from the bow.", whole=True),
                         slider("hole_size", "How big", 5, 100, 40, "How big the hole is, in percent of the biggest a blow makes in this boat.", step=5),
                         slider("hole_low", "How low", 0, 100, 60, "How far under the waterline the hole is: 0 is at the water, 100 at the keel.", step=5),
                         slider("hole_crew", "People bailing", 0, 12, 0, "How many people bail with buckets.", whole=True),
-                        kind="Controls",
                     ),
                     section(
-                        "Water aboard",
+                        None,
                         part(
                             "Chart",
                             {"kind": "area", "label": "How full she is", "x": "time", "unit": "%", "max": 100, "series": [{"field": "water", "label": "Full", "colour": "#3a86c8"}], "height": 250},
                             bind={"rows": f"{H}.filling", "xLabel": f"{H}.unit"},
                         ),
-                        kind="Curve",
                     ),
                 ],
             ),
@@ -846,7 +812,7 @@ def weather_page():
             run="pick_weather",
             args={"ready": one["id"]},
         )
-        for one, (icon, tone) in zip(FACTS["ready"], [("sun", "yellow"), ("umbrella", "teal"), ("cloud", "blue"), ("rain", "blue"), ("gauge", "orange"), ("cloud", "gray"), ("bolt", "red")], strict=True)
+        for one, (icon, tone) in zip(FACTS["ready"], [("sun", "yellow"), ("waves", "teal"), ("umbrella", "blue"), ("rain", "blue"), ("gauge", "orange"), ("cloud", "gray"), ("bolt", "red")], strict=True)
     ]
     step = [
         {"kind": "choice", "key": "weather", "label": "Weather", "options": FACTS["forces"], "default": FACTS["forces"][4]},
@@ -893,18 +859,18 @@ def weather_page():
                                     "The plan, one weather after another",
                                     {"field": {"kind": "list", "key": "weather_steps", "label": "Weathers", "item": step}},
                                     switch("weather_again", "Goes round again", True, "Whether the plan starts again at its end.", "Off, the last weather stays."),
-                                    kind="Timeline",
                                 ),
                                 folded(
                                     "How it feels",
-                                    slider("weather_waves", "Waves", 0, 1.5, 0.5, "How high the waves stand for the wind: 1 is the open ocean, 0.5 a sheltered sea, 0 flat.", step=0.05, marks=[(0, "Flat"), (0.5, "Bay"), (1, "Ocean")]),
-                                    slider("weather_gusty", "Gusts", 0, 1, 0.4, "How much the wind gusts.", step=0.05, marks=[(0, "Steady"), (1, "Wild")]),
+                                    slider("weather_waves", "Waves", 0, 1.5, 0.5, "How high the waves stand for the wind: 1 is the open ocean, 0.5 a sheltered sea, 0 flat.", step=0.05),
+                                    slider("weather_gusty", "Gusts", 0, 1, 0.4, "How much the wind gusts.", step=0.05),
                                     slider("weather_ease", "Seconds from one to the next", 1, 300, 30, "How many seconds one weather takes to turn into the next."),
-                                    slider("weather_from", "Wind at the start", 0, 359, 270, "Where the wind comes from until the plan says, in degrees from north.", marks=[(0, "N"), (90, "E"), (180, "S"), (270, "W")]),
+                                    slider("weather_from", "Wind at the start", 0, 359, 270, "Where the wind comes from until the plan says, in degrees from north."),
                                     slider("weather_lightning_every", "Seconds between lightning", 2, 60, 9, "About how many seconds pass between flashes in a storm."),
                                     switch("weather_sky", "Changes the sky too", True, "Whether the plan sets the clouds, rain and fog as well as the wind and waves.", "Off, it moves only the wind and the waves."),
                                     note="Waves, gusts and lightning",
                                 ),
+                                padding=3,
                             )
                         ],
                     },
@@ -927,7 +893,6 @@ def weather_page():
                                         {"kind": "area", "label": "Waves", "x": "minute", "unit": "m", "xLabel": "Minutes played", "series": [{"field": "waves", "label": "Height", "colour": "#3a86c8"}], "height": 150},
                                         bind={"rows": f"{W}.chart"},
                                     ),
-                                    kind="Curve",
                                     when=on(f"{W}.any"),
                                 ),
                                 part(
@@ -948,6 +913,7 @@ def weather_page():
                                     when=on(f"{W}.any"),
                                 ),
                                 part("EmptyState", {"title": "No weather on the page yet", "icon": "cloud", "description": "Pick a ready-made weather above, or add one to the plan."}, when=on(f"{W}.empty")),
+                                padding=3,
                             )
                         ],
                     },
@@ -983,22 +949,21 @@ def fleet_page():
             section(
                 "Boats in the game",
                 part(
-                    "Table",
-                    {
-                        "columns": [
-                            {"key": "name", "header": "Name", "kind": "avatar"},
-                            {"key": "kind", "header": "Boat"},
-                            {"key": "helm", "header": "Helm"},
-                            {"key": "state", "header": "Lies", "kind": "badge", "toneKey": "badge", "width": 130},
-                            {"key": "do", "header": "", "kind": "actions", "width": 120, "buttons": [{"label": "Open", "run": "load_design", "icon": "pencil"}]},
+                    "Item",
+                    {"align": "center"},
+                    each=f"{F}.boats",
+                    bind={"label": "item.name", "description": "item.about"},
+                    slots={
+                        "startContent": [part("Avatar", {"shape": "rounded"}, bind={"name": "item.name"})],
+                        "endContent": [
+                            row(
+                                part("Badge", bind={"label": "item.state", "variant": "item.badge"}),
+                                button("Refit", "load_design", size="sm", icon="pencil", args={"open": {"bind": "item.id"}}, tooltip="Opens her on the Design page"),
+                                gap=3,
+                            )
                         ],
-                        "density": "balanced",
-                        "dividers": "rows",
-                        "hasHover": True,
                     },
-                    bind={"data": f"{F}.boats"},
                 ),
-                kind="Table",
                 when=has,
             ),
             section(
@@ -1021,7 +986,6 @@ def fleet_page():
                 ),
                 slider("skipper_throttle", "Throttle", 0.1, 1, 0.8, "How much of her motor she uses, from 0 to 1.", step=0.05),
                 row(button("Set her skipper", "set_skipper", variant="primary", icon="check")),
-                kind="Controls",
                 when=has,
             ),
             gap=4,
@@ -1064,10 +1028,9 @@ def race_page():
                         slider("course_countdown", "Count down, in seconds", 0, 30, 5, "How many seconds it counts down once a player takes a helm."),
                     ],
                 ),
-                kind="Controls",
             ),
             words("Press a course to lay it in front of your boat. It turns to the wind and shrinks to fit the water, and laying another takes its place.", kind="supporting"),
-            part("Grid", {"columns": {"minWidth": 200, "max": 5}, "gap": 3}, choices),
+            part("Grid", {"columns": {"minWidth": 165, "max": 5}, "gap": 3}, choices),
             gap=4,
         )
     ]
@@ -1108,8 +1071,11 @@ def gauges_page():
                 "What to show",
                 switch("gauges_helm", "The helm's gauges", True, "Adds the helm's dial, readings and warnings.", "A dial with the wind, the no-go zone and the boom, and her readings beside it."),
                 switch("gauges_race", "The race board", True, "Adds the race's place, lap, clock and an arrow to the next mark.", "Your place, the lap, the clock and an arrow to the next buoy."),
-                segments("gauges_side", "Side of the screen", [("left", "Left"), ("right", "Right")], "right", "Which corner the helm's gauges sit in.", layout="hug"),
-                kind="Controls",
+                row(
+                    words("Side of the screen", kind="label"),
+                    segments("gauges_side", "Side of the screen", [("left", "Left"), ("right", "Right")], "right", "Which corner the helm's gauges sit in.", layout="hug"),
+                    between=True,
+                ),
             ),
             words("Press a look to add it. Press another to change it.", kind="supporting"),
             part("Grid", {"columns": {"minWidth": 220, "max": 3}, "gap": 3}, cards),

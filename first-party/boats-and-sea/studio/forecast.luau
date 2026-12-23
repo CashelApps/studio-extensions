@@ -8,10 +8,10 @@ local Forecast = {}
 
 Forecast.MOST = 384
 
--- What a row says for how hard it blows: "6 strong breeze".
+-- What a row says for how hard it blows: "6 strong", short enough for its box.
 Forecast.FORCES = {}
 for force = 0, 12 do
-	table.insert(Forecast.FORCES, `{force} {Sea.FORCES[force].word}`)
+	table.insert(Forecast.FORCES, `{force} {string.gsub(Sea.FORCES[force].word, " breeze$", "")}`)
 end
 
 -- Where the wind comes from in a row.

@@ -6,7 +6,7 @@ local kit = require("./shared")
 local checks = require("./checks")
 local Dock = require("./dock")
 
--- How each state shows in the page's table.
+-- How each state shows on the page.
 local BADGES = { ok = "success", warn = "warning", bad = "error" }
 
 function run(_input)
@@ -19,6 +19,7 @@ function run(_input)
 			kind = if boat.d then Dock.title(boat.d) else boat.design,
 			helm = checks.helm(boat, seen.races or {}),
 			state = boat.state, tone = boat.tone, badge = BADGES[boat.tone],
+			about = `{if boat.d then Dock.title(boat.d) else boat.design}. At the helm: {checks.helm(boat, seen.races or {})}`,
 		})
 	end
 	local stops, looks = 0, 0

@@ -456,6 +456,12 @@ function Dock.leaning(k, heel)
 	out.fin = if fin then 1 else 0
 	put(out, "k", fin or { { 0, 0 } }, 2, to)
 	out.mast = if mast then 1 else 0
+	if mast then
+		-- A tall mast is drawn as long as the sheet has room for.
+		local up, side = math.cos(math.rad(heel)), math.abs(math.sin(math.rad(heel)))
+		local room = math.min((if up > 0 then g else size.h - g) / math.max(math.abs(up), 0.01), size.w / 2 / math.max(side, 0.01)) - 10
+		mast = { mast[1], { mast[2][1], math.min(mast[2][2], a.centre + room / scale) } }
+	end
 	put(out, "m", mast or { { 0, 0 } }, 2, to)
 	local rights = arm > 0 or math.abs(heel) < 0.5
 	out.up = if rights then 1 else 0
@@ -665,6 +671,25 @@ function Dock.flooding(k, hold, share, low, bail)
 end
 
 -- The boat in the flooding's drawing at a share of the way through it.
+-- How many points across a hold's water is drawn with.
+local TANK = 12
+
+-- Where an outline's bottom and top are at `z` along it.
+local function within(ring, z)
+	local low, high = math.huge, -math.huge
+	for i, a in ring do
+		local b = ring[i % #ring + 1]
+		if (a[1] <= z) ~= (b[1] <= z) then
+			local y = a[2] + (b[2] - a[2]) * (z - a[1]) / (b[1] - a[1])
+			low, high = math.min(low, y), math.max(high, y)
+		end
+	end
+	if low > high then
+		return 0, 0
+	end
+	return low, high
+end
+
 function Dock.holed(k, run, share)
 	local d = k.d
 	local size = Dock.HOLD
@@ -684,27 +709,69 @@ function Dock.holed(k, run, share)
 	local function to(z, y)
 		return z * scale, -y * scale
 	end
-	put(out, "h", lines.side[1], Dock.SIDE.hull, to)
+	local hull = lines.side[1]
+	put(out, "h", hull, Dock.SIDE.hull, to)
+	-- Water lies level however the hull does, so its surface slopes across
+	-- the hull's own lines by as much as the hull is pitched.
+	local slope = math.tan(math.rad(out.turn))
+	local bow, stern = math.huge, -math.huge
+	for _, p in hull do
+		bow, stern = math.min(bow, p[1]), math.max(stern, p[1])
+	end
 	for i = 1, 6 do
 		local there = i <= d.holds
 		out["o" .. i] = if there then 1 else 0
-		local z1 = ((i - 1) / d.holds - 0.5) * d.length * 0.86
-		local z2 = (i / d.holds - 0.5) * d.length * 0.86
+		-- The end holds run out to the bow and the stern.
+		local z1 = if i == 1 then bow + 0.01 else ((i - 1) / d.holds - 0.5) * d.length * 0.86
+		local z2 = if i == d.holds then stern - 0.01 else (i / d.holds - 0.5) * d.length * 0.86
 		local full = if there then clamp(frame.holds[i] or 0, 0, 1) else 0
-		local y0 = -d.depth * 0.42
-		local tall = d.depth * 0.84
-		out["ox" .. i] = round(if there then z1 * scale + 1.5 else 0, 1)
-		out["ow" .. i] = round(if there then (z2 - z1) * scale - 3 else 0, 1)
-		out["oy" .. i] = round(-(y0 + tall * full) * scale, 1)
-		out["oh" .. i] = round(tall * full * scale, 1)
+		local floors, tops, wide, room = {}, {}, {}, 0
+		for j = 1, TANK do
+			-- Closer together towards the bow and the stern, where the hull bends.
+			local t = (j - 1) / (TANK - 1)
+			if i == 1 and i == d.holds then
+				t = t * t * (3 - 2 * t)
+			elseif i == 1 then
+				t = t * t
+			elseif i == d.holds then
+				t = 1 - (1 - t) * (1 - t)
+			end
+			local z = z1 + (z2 - z1) * t
+			local low, high = within(hull, z)
+			floors[j] = { z, low }
+			tops[j] = high
+		end
+		for j = 1, TANK do
+			wide[j] = (floors[math.min(j + 1, TANK)][1] - floors[math.max(j - 1, 1)][1]) / 2
+			room += (tops[j] - floors[j][2]) * wide[j]
+		end
+		local low, high = -d.depth * 2, d.depth * 2
+		for _ = 1, 24 do
+			local level, held = (low + high) / 2, 0
+			for j, at_ in floors do
+				held += (clamp(level + at_[1] * slope, at_[2], tops[j]) - at_[2]) * wide[j]
+			end
+			if held < room * full then
+				low = level
+			else
+				high = level
+			end
+		end
+		local ring = table.clone(floors)
+		for j = TANK, 1, -1 do
+			table.insert(ring, { floors[j][1], if full > 0 then clamp(low + floors[j][1] * slope, floors[j][2], tops[j]) else floors[j][2] })
+		end
+		put(out, "t" .. i, ring, TANK * 2, to)
 		local wall = i < d.holds and d.walls > 0
 		out["w" .. i] = if wall then 1 else 0
 		out["wx" .. i] = round(z2 * scale, 1)
-		out["wy" .. i] = round(-(y0 + tall * d.walls / 100) * scale, 1)
+		out["wy" .. i] = round(-(floors[TANK][2] + (tops[TANK] - floors[TANK][2]) * d.walls / 100) * scale, 1)
+		out["wf" .. i] = round(-floors[TANK][2] * scale, 1)
 	end
-	out.floor = round(d.depth * 0.42 * scale, 1)
-	out.hx = round(((run.hold - 0.5) / d.holds - 0.5) * d.length * 0.86 * scale, 1)
-	out.hy = round(-run.high * scale, 1)
+	local hole = ((run.hold - 0.5) / d.holds - 0.5) * d.length * 0.86
+	local low, high = within(hull, hole)
+	out.hx = round(hole * scale, 1)
+	out.hy = round(-clamp(run.high, low, high) * scale, 1)
 	out.hr = round(clamp(math.sqrt(run.area / math.pi) * scale * 1.6, 4, 22), 1)
 	return out, frame
 end
