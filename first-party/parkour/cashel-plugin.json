@@ -12,7 +12,7 @@
     },
     "studio_tools": 5,
     "sockets": 12,
-    "script_api": 234
+    "script_api": 244
   },
   "reaches": {
     "reads_game": "Finds the characters, what stands in the world and how each one is tuned, to draw what they can do and where they can go.",
