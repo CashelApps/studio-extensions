@@ -5,6 +5,7 @@
 -- To carry the plugin to another engine, write this file again there.
 
 local kit = require("./shared")
+local pose = require("./pose")
 local Hulls = require("game/hulls")
 local Shapes = require("game/shapes")
 local Plan = require("game/plan")
@@ -45,23 +46,32 @@ function yard.made(boat, id)
 	return false
 end
 
--- The parts of boat `id` the yard made, for a refit to take away.
-function yard.parts_of(id)
-	local out = {}
-	local cursor = nil
-	for _ = 1, 10 do
-		local page = studio.query_objects({ under = id, limit = 100, cursor = cursor })
-		for _, object in page.objects do
-			if yard.made(id, object.id) then
-				table.insert(out, object.id)
-			end
-		end
-		cursor = page.next
-		if not cursor then
-			break
+-- What a refit of boat `id` finds on her: the ids of the parts the yard
+-- made (`made`), and whatever a person hung on one of those (`hung`), each
+-- with the place it would have on the boat herself.
+local function aboard(id)
+	local made, by, all = {}, {}, kit.query(nil, {}, nil, id)
+	for _, object in all do
+		if yard.made(id, object.id) then
+			table.insert(made, object.id)
+			by[object.id] = true
 		end
 	end
-	return out
+	local hung = {}
+	for _, object in all do
+		if by[object.parent.id] and not by[object.id] then
+			table.insert(hung, object)
+		end
+	end
+	for _, boat in if #hung > 0 then kit.query(nil, {}, id) else {} do
+		if boat.id == id then
+			for i, object in hung do
+				local at, turn = pose.inside(boat, object)
+				hung[i] = { id = object.id, position = at, rotation = turn, scale = object.scale }
+			end
+		end
+	end
+	return made, hung
 end
 
 -- What people read a part's name as.
@@ -172,12 +182,14 @@ local function parts(w, d, plan, id, name)
 			})
 		end
 	end
-	for _, piece in Shapes.rig(d) do
+	-- Each spar and sail stands a hair wider than the last, so no two of
+	-- their blocks flicker through one another.
+	for i, piece in Shapes.rig(d) do
 		local low, high = Shapes.bounds(piece.mesh)
 		local lean = math.rad(piece.lean)
 		local x, y, z = (low[1] + high[1]) / 2, (low[2] + high[2]) / 2, (low[3] + high[3]) / 2
 		part(piece.name, {
-			shape = "box", scale = { math.max(high[1] - low[1], 0.04), math.max(high[2] - low[2], 0.04), math.max(high[3] - low[3], 0.04) },
+			shape = "box", scale = { math.max(high[1] - low[1], 0.04) + i * 0.005, math.max(high[2] - low[2], 0.04), math.max(high[3] - low[3], 0.04) },
 			position = { piece.at[1] + x, piece.at[2] + y * math.cos(lean) - z * math.sin(lean), piece.at[3] + y * math.sin(lean) + z * math.cos(lean) },
 			rotation = { piece.lean, 0, 0 }, colour = if piece.sail then d.cloth else "#a9793f",
 			material = { material = if piece.sail then SAIL_LOOK else HULL_LOOK },
@@ -197,10 +209,14 @@ local function parts(w, d, plan, id, name)
 		body = "dynamic", collider = "box", collider_size = { list.size, list.size, list.size }, sensor = true, mass = list.mass,
 		position = { list.x, list.y, list.z }, joint = "fixed", joint_to = { object = id },
 	})
+	-- The nearest seat in reach is the one a player gets, so a crew seat's
+	-- reach is shorter: from a jetty it is the helm unless they stand right
+	-- by a crew seat, or the helm is taken.
 	for _, seat in plan.seats do
 		local settings = {
 			seat = if seat.helm then "driver" else "passenger", position = { seat.x, seat.y, seat.z }, seat_exit = seat.out,
-			seat_reach = math.clamp(d.beam * 0.5 + 1.6, 2.5, 8), seat_camera_distance = Plan.view(d),
+			seat_reach = if seat.helm then math.clamp(d.beam * 0.5 + 1.6, 2.5, 8) else math.clamp(d.beam * 0.5 + 0.4, 1.8, 6.8),
+			seat_camera_distance = Plan.view(d),
 		}
 		if seat.inside then
 			settings.seat_hide = true
@@ -237,9 +253,15 @@ function yard.build(w, d, id, name, parent, at, yaw, boat, hull)
 end
 
 -- Makes the boat `id` over again to design `d`, where it lies: the yard's
--- own parts (`old` ids) go, a person's own stay.
-function yard.refit(w, d, id, name, behaviour, old, settings)
+-- own parts go, a person's own stay where they are on her.
+function yard.refit(w, d, id, name, behaviour, settings)
 	local plan = Plan.of(d, Hulls)
+	local old, hung = aboard(id)
+	for _, one in hung do
+		-- What hung on a part that goes hangs on the boat from now on.
+		table.insert(w.edits, { edit = "reparent_objects", objects = { one.id }, parent = { object = id } })
+		w:set(one.id, { position = one.position, rotation = one.rotation, scale = one.scale })
+	end
 	if #old > 0 then
 		table.insert(w.edits, { edit = "delete_objects", objects = old })
 	end
@@ -273,6 +295,10 @@ end
 -- The `car` state a boat floods by, declared once for the game, or with
 -- what it lacks added. `written` is the game's own, when it has one.
 function yard.car(w, written)
+	if w.car then
+		return
+	end
+	w.car = true
 	local component = if written then declaration(written) else { label = "Boat afloat", fields = {} }
 	local short = written == nil
 	for name, field in CAR_FIELDS do

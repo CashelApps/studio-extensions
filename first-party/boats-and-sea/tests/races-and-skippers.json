@@ -21,7 +21,8 @@
     {"edit": "set_setting", "target": {"on": "object", "object": "hero", "key": "shape"}, "value": {"text": "capsule"}},
     {"edit": "set_setting", "target": {"on": "object", "object": "hero", "key": "body"}, "value": {"text": "kinematic"}},
     {"edit": "set_setting", "target": {"on": "object", "object": "hero", "key": "collider"}, "value": {"text": "capsule"}},
-    {"edit": "set_setting", "target": {"on": "object", "object": "hero", "key": "position"}, "value": {"vector3": [0.0, 3.0, 0.0]}}
+    {"edit": "set_setting", "target": {"on": "object", "object": "hero", "key": "position"}, "value": {"vector3": [0.0, 3.0, 0.0]}},
+    {"edit": "create_object", "object": "boat-race-sign", "name": "Boat race this way", "parent": {"scene": "sea"}}
   ],
   "steps": [
     {
@@ -47,7 +48,7 @@
     {
       "tool": "lay_course",
       "arguments": {"take_away": true},
-      "expect": {"says": "The race is gone", "changes": true}
+      "expect": {"says": "The race is gone", "changes": true, "game_has": "boat-race-sign"}
     },
     {
       "tool": "lay_course",

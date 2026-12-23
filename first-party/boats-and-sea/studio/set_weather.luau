@@ -3,6 +3,7 @@
 
 local kit = require("./shared")
 local yard = require("./yard")
+local place = require("./place")
 local harbour = require("./harbour")
 local Forecast = require("./forecast")
 local Sea = require("game/sea")
@@ -40,15 +41,7 @@ function run(input)
 	local w = yard.writer()
 	if not id then
 		-- The biggest water holds it; it raises the waves of all of them.
-		local best = waters[1]
-		for _, water in waters do
-			if (water.kind == "ocean") ~= (best.kind == "ocean") then
-				best = if water.kind == "ocean" then water else best
-			elseif water.half_x * water.half_z > best.half_x * best.half_z then
-				best = water
-			end
-		end
-		id, behaviour = best.id, "boats_weather"
+		id, behaviour = place.widest(waters).id, "boats_weather"
 		table.insert(w.edits, { edit = "attach_behaviour", object = id, behaviour = behaviour, kind = kit.WEATHER })
 	end
 	local settings = { plan = words }

@@ -5,14 +5,12 @@
 -- there, asks the rules, and gives back the pull of the sails and the lean
 -- they make. Its holes and the water aboard are hull.luau's.
 --
--- To carry the plugin to another engine, write this file, hull.luau,
--- crew.luau, weather.luau, skipper.luau, aboard.luau, dress.luau and
--- fleet.luau again there.
+-- To carry the plugin to another engine, write this file and the others
+-- that call `game` again there: README.md lists them under "The Cashel
+-- layer".
 
 local Sea = require(game.ReplicatedStorage["cashel-boats_and_sea-sea"])
 local Sails = require(game.ReplicatedStorage["cashel-boats_and_sea-sails"])
-local Hulls = require(game.ReplicatedStorage["cashel-boats_and_sea-hulls"])
-local Shapes = require(game.ReplicatedStorage["cashel-boats_and_sea-shapes"])
 local Dress = require(game.ReplicatedStorage["cashel-boats_and_sea-dress"])
 local Aboard = require(game.ReplicatedStorage["cashel-boats_and_sea-aboard"])
 local put = Aboard.put
@@ -21,6 +19,10 @@ local KIND = Aboard.BOAT
 local turned, part_of = Aboard.turned, Aboard.part_of
 -- How fast a boom swings, sail is set, and sheets are hauled by hand.
 local SWING, HOIST, HAUL = 100, 0.45, 32
+-- A boat on the bottom, by its place in damage.luau's states.
+local SUNK = 4
+-- How many pieces of her look a boat hangs in a tick.
+local HANGS = 3
 
 local function clamp(x, low, high)
 	return math.max(low, math.min(high, x))
@@ -55,12 +57,11 @@ local function sail(self, k, rider, left, dt, wx, wz, vx, vy, vz, heading, heel,
 		put(self, "boats_ship.order", order)
 	end
 	local best = Sails.best_sheet(k.rig, angle)
-	if mode == "hands" then
-		if rider then
-			local haul = Aboard.press(rider, game.setting(self, "sheet_out", KIND)) - Aboard.press(rider, game.setting(self, "sheet_in", KIND))
-			sheet = clamp(sheet + haul * HAUL * dt, rig.close, rig.out)
-		end
+	if mode == "hands" and rider then
+		local haul = Aboard.press(rider, game.setting(self, "sheet_out", KIND)) - Aboard.press(rider, game.setting(self, "sheet_in", KIND))
+		sheet = clamp(sheet + haul * HAUL * dt, rig.close, rig.out)
 	else
+		-- A crew trims for the player, and for a skipper of the game's own.
 		sheet = towards(sheet, best, HAUL * dt)
 	end
 	-- The sail can't stand further out than the wind lies: there it streams
@@ -184,41 +185,48 @@ local function moor(self, k, left, dt, px, pz, vx, vy, vz)
 	game.set_velocity_xyz(self, vx * slow + ux * pull * dt, vy, vz * slow + uz * pull * dt)
 end
 
--- A boat that came into play after the game began draws herself on her
--- first tick: from another of her kind when one is drawn, or from her
--- design. The boats there at the start are drawn by the world maker.
-local function fit_out(self, id, design)
+-- What the rules need to know of her, from her own state and her Hull's:
+-- worked out from her design on her first tick, and only read after.
+local function figures(self, design)
+	local lever, stands = game.get(self, "boats_ship.stands")
+	local area, crew = game.get(self, "boats_ship.makes")
+	local planing, rig = game.get(self, "boats_ship.goes")
+	if rig == 0 then
+		local k = Aboard.known(design)
+		lever, stands, area, crew, planing, rig = k.lever, k.stands, k.sail, k.crew, k.planing, table.find(Sails.NAMES, k.rig) or 1
+		put(self, "boats_ship.stands", lever, stands)
+		put(self, "boats_ship.makes", area, crew)
+		put(self, "boats_ship.goes", planing, rig)
+	end
+	local size = Aboard.of(self)
+	return {
+		length = size.length, beam = size.beam, mass = size.mass, lever = lever, stands = stands, crew = crew,
+		sail = area, planing = planing, rig = Sails.NAMES[rig],
+	}
+end
+
+-- A boat that came into play after the game began puts on the look the
+-- world maker cut for her design (dress.luau), a few pieces a tick. One
+-- whose design it wasn't told of stays the plain blocks she is made of.
+local function fit_out(self, id, design, hung)
+	local look = Dress.look(design)
+	if not (look and workspace:FindFirstChild(Dress.pattern(design, 1))) then
+		print(`Boats and Sea: {id} came into play and her design, "{design}", wasn't drawn as the game began, so she shows as plain blocks. Run the Dockyard's fix_boats, or add her design to Boats to come.`)
+		put(self, "boats_ship.hung", Dress.done(self))
+		return
+	end
 	local parts = Dress.parts(script.Parent, id)
-	local key = "boats.look." .. Hulls.mark(design)
-	local look = game.kept(key)
-	if look then
-		local others = {}
-		for i, piece in look do
-			local mine = parts[piece.name]
-			local other = mine and workspace:FindFirstChild(mine.Name)
-			if mine and not (other and game.kind(other) == game.kind(mine) and other:IsA("MeshPart")) then
-				look = nil
-				break
-			end
-			others[i] = other
-		end
-		for i, piece in look or {} do
-			if parts[piece.name] then
-				Dress.wear(parts[piece.name], others[i], piece)
-			end
+	if hung == 0 then
+		Dress.bare(parts)
+	end
+	local last = math.min(hung + HANGS, #look)
+	for i = hung + 1, last do
+		local piece, pattern = Dress.piece(look[i]), workspace:FindFirstChild(Dress.pattern(design, i))
+		if parts[piece.name] and pattern then
+			Dress.wear(parts[piece.name], pattern, piece)
 		end
 	end
-	if not look then
-		local pieces = Dress.pieces(Hulls.read(design) or Hulls.make("sloop", {}), Hulls, Shapes)
-		for _, piece in pieces do
-			if parts[piece.name] then
-				Dress.wear(parts[piece.name], Dress.made(piece.mesh), piece)
-			end
-		end
-		game.keep(key, Dress.plain(pieces))
-	end
-	Dress.bare(parts)
-	put(self, "boats_ship.drawn", true)
+	put(self, "boats_ship.hung", if last == #look then Dress.done(self) else last)
 end
 
 local function stepped(x, step)
@@ -239,8 +247,8 @@ local function trim_look(self, id, design, was_boom, was_fill, was_set)
 	local full = stepped(fill, 0.04)
 	local flap = stepped((1 - full) * clamp(wind / 9, 0, 1), 0.1)
 	local up = math.max(stepped(set, 0.02), 0.02)
-	for i, piece in game.kept("boats.look." .. Hulls.mark(design)) or {} do
-		local it = if piece.turn ~= "" or piece.sail then part_of(self, id, piece.name) else nil
+	for _, piece in Dress.spars(design) do
+		local it = part_of(self, id, piece.name)
 		if not it then
 			continue
 		end
@@ -263,18 +271,21 @@ local function trim_look(self, id, design, was_boom, was_fill, was_set)
 			game.set_position_xyz(it, at[1] + x, at[2] + y, at[3] + z)
 		end
 		if piece.sail then
-			game.set_shader_parameter(it, "wind", if piece.turn == "yard" then full else -side * full, flap, i * 1.7, up)
+			game.set_shader_parameter(it, "wind", if piece.turn == "yard" then full else -side * full, flap, piece.i * 1.7, up)
 		end
 	end
 end
 
 function on_tick(self, dt)
 	local design = game.setting(self, "design", KIND)
-	local k = Aboard.known(design)
 	local id = game.kind(self)
-	if not game.get(self, "boats_ship.drawn") then
-		fit_out(self, id, design)
+	local hung = game.get(self, "boats_ship.hung")
+	if hung < Dress.ALL then
+		-- A moment's work of its own: she sails once she is dressed.
+		fit_out(self, id, design, hung)
+		return
 	end
+	local k = figures(self, design)
 	local px, py, pz = game.position_xyz(self)
 	local qx, qy, qz, qw = game.rotation(self)
 	local vx, vy, vz = game.velocity_xyz(self)
@@ -289,10 +300,14 @@ function on_tick(self, dt)
 	put(self, "boats_ship.speed", speed)
 
 	local rider = Aboard.helm(self, id)
-	local left = not rider and not Aboard.has(self, "boats_skipper") and game.setting(self, "moors", KIND)
+	local left = not rider and hung == Dress.ALL and game.setting(self, "moors", KIND)
 	local aboard = Aboard.flooded(self)
 	local boom, fill, set = game.get(self, "boats_ship.boom"), game.get(self, "boats_ship.fill"), game.get(self, "boats_ship.set")
 	local wind_x, wind_z = Aboard.wind(px, pz)
+	if Aboard.get(self, "boats_hull.state") == SUNK then
+		-- There is no wind down there.
+		wind_x, wind_z = 0, 0
+	end
 	local list, trim = sail(self, k, rider, left, dt, wind_x, wind_z, vx, vy, vz, heading, heel, k.mass + aboard)
 	engine(self, rests(self, k, rider, speed))
 	moor(self, k, left, dt, px, pz, vx, vy, vz)

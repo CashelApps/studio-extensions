@@ -63,14 +63,40 @@ end
 | `boats_race.place`, `.lap`, `.clock`, `.best` | the player | How their boat is doing. |
 | `boats_weather.force`, `.wind`, `.from`, `.left` | the weather's object | The wind now, and the seconds left of this weather. |
 
+## Add boats as the game plays
+
+A script can bring a boat into play: a pirate over the horizon, or a new
+dinghy for each player who joins.
+
+1. Build the boat in the Dockyard, at any clear berth.
+2. Turn on its **Kept out of play as a template** setting.
+3. Open **Checks** and press **Fix all**. That names the boat's design in
+   **Boats to come** on the sea, so its copies are drawn from the moment
+   they appear.
+4. Copy it from a script by its id, at the place you want it, a little
+   over the water:
+
+```luau
+function on_event(self, name)
+	if name == "alarm_raised" then
+		game.spawn_xyz("corsair", 120, 1, -300)
+	end
+end
+```
+
 ## Its behaviours on your own objects
 
 Everything the Dockyard adds is an ordinary object with behaviours, so
 you can put them on things of your own:
 
 - **Hull** holes and sinks any object whose Vehicle is a boat, even one
-  you modelled yourself.
+  you modelled yourself. Press **Fix all** on [Checks](checks.md) after
+  you add it: that gives the boat somewhere to keep the water that comes
+  aboard. It measures the shape the boat collides with, so a model made
+  of many parts sinks as well as one block does.
 - **Buoy** makes a pontoon, a channel marker or a lobster pot ride the
   waves.
 - **Crew** goes on any player's character, one player or many.
 - **Weather** goes on one object and moves every sail, wave and cloud.
+- **Boats to come** goes on the sea, and names the designs of the boats
+  your scripts add.

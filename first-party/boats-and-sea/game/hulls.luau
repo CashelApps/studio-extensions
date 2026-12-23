@@ -236,9 +236,13 @@ function Hulls.make(kind_name: string, said: { [string]: any }): Design
 	return d
 end
 
+-- A number in the fewest figures a boat needs, always as plain digits.
 local function tidy(n: number): string
 	local size = math.abs(n)
-	return string.format("%g", if size >= 1000 then math.floor(n + 0.5) elseif size >= 10 then math.floor(n * 10 + 0.5) / 10 else math.floor(n * 1000 + 0.5) / 1000)
+	if size >= 1000 then
+		return string.format("%.0f", n)
+	end
+	return string.format("%g", if size >= 10 then math.floor(n * 10 + 0.5) / 10 else math.floor(n * 1000 + 0.5) / 1000)
 end
 Hulls.tidy = tidy
 
@@ -280,11 +284,11 @@ function Hulls.read(text: string): (Design?, string?)
 			said[key] = string.lower(rest)
 		else
 			local field = field_of(key)
-			local value = tonumber((string.match(rest, "^(%-?[%d%.]+)") or ""))
+			local value = tonumber((string.match(rest, "^%-?[%d%.]+[eE][%+%-]?%d+") or string.match(rest, "^%-?[%d%.]+") or ""))
 			if not field then
 				return nil, `"{word}" isn't something a boat has here. Try length, beam, depth, weight, keel, ballast, sail, mast, power, rudder, holds or pump.`
 			elseif not value then
-				return nil, `{key} needs a number, such as {key} {tidy(KINDS.sloop[key])}.`
+				return nil, `{key} needs a number, such as {key} {tidy(KINDS.sloop[key] or 0)}.`
 			elseif value < field.least or value > field.most then
 				return nil, `{key} goes from {tidy(field.least)} to {tidy(field.most)}.`
 			end
@@ -304,6 +308,18 @@ function Hulls.mark(design: string): string
 		b = (b * 31 + c * 7) % 4294967296
 	end
 	return string.format("%08x%08x", a, b)
+end
+
+-- The designs in a list of them split by semicolons.
+function Hulls.list(designs: string): { string }
+	local out = {}
+	for one in string.gmatch(designs, "[^;]+") do
+		local design = string.match(one, "^%s*(.-)%s*$") :: string
+		if design ~= "" then
+			table.insert(out, design)
+		end
+	end
+	return out
 end
 
 -- A design in as few words as say it: its kind, then what differs from
@@ -448,7 +464,11 @@ export type Afloat = {
 	centre: number, -- how high it balances over the middle of its hull
 	floats: { { x: number, y: number, volume: number, hx: number, hy: number, area: number } },
 	volume: number,
-	-- The square metres of its hull's plan the water has hold of, at rest.
+	-- At rest: where the surface stands over its balance point, nil when it
+	-- goes under, how high the middle of its wet part is over its keel line,
+	-- and the square metres of its hull's plan the water has hold of.
+	rides: number?,
+	low: number,
 	skin: number,
 }
 
@@ -467,9 +487,9 @@ function Hulls.floats(d: Design, extra: number?): Afloat
 			end
 		end
 	end
-	local a = { mass = d.weight + (extra or 0), centre = Hulls.balance(d), floats = floats, volume = volume, skin = 0 }
-	local _, _, _, skin = Hulls.lean(a, 0)
-	a.skin = skin
+	local a = { mass = d.weight + (extra or 0), centre = Hulls.balance(d), floats = floats, volume = volume, rides = nil, low = 0, skin = 0 }
+	local at, _, low, skin = Hulls.lean(a, 0)
+	a.rides, a.low, a.skin = at, low, skin
 	return a
 end
 
@@ -498,19 +518,34 @@ function Hulls.lean(a: Afloat, heel: number): (number?, number, number, number)
 		low = math.min(low, ys[i] - reaches[i])
 		high = math.max(high, ys[i] + reaches[i])
 	end
-	for _ = 1, 30 do
-		local at = (low + high) / 2
-		local held = 0
+	-- The surface that holds her up: each guess is mended by how fast the
+	-- water she pushes aside grows there, or halves what is left when that
+	-- throws it past an end.
+	local at = (low + high) / 2
+	for _ = 1, 40 do
+		local held, grows = 0, 0
 		for i, f in a.floats do
-			held += f.volume * (Hulls.wet(reaches[i], at - ys[i]))
+			local reach = reaches[i]
+			local wet = math.max(math.min(at - ys[i] + reach, 2 * reach), 0)
+			local each = f.volume / (4 * reach * reach * reach)
+			held += each * wet * wet * (3 * reach - wet)
+			grows += each * 3 * wet * (2 * reach - wet)
 		end
 		if held < wanted then
 			low = at
 		else
 			high = at
 		end
+		local new = at + (wanted - held) / grows
+		if not (new >= low and new <= high) then
+			new = (low + high) / 2
+		end
+		local step = math.abs(new - at)
+		at = new
+		if step < 1e-9 then
+			break
+		end
 	end
-	local at = (low + high) / 2
 	local arm, deep, total, skin = 0, 0, 0, 0
 	for i, f in a.floats do
 		local share, below = Hulls.wet(reaches[i], at - ys[i])
@@ -625,7 +660,7 @@ export type Figures = {
 function Hulls.figures(d: Design, extra: number?): Figures
 	local a = Hulls.floats(d, extra)
 	local curve: Curve = {}
-	local at, _, wet_middle = Hulls.lean(a, 0)
+	local at, wet_middle = a.rides, a.low
 	local volume = Hulls.volume(d)
 	if not at then
 		return {
@@ -749,7 +784,7 @@ export type Facts = {
 function Hulls.facts(d: Design, high: number): Facts
 	local a = Hulls.floats(d)
 	local volume = Hulls.volume(d)
-	local at, _, wet_middle = Hulls.lean(a, 0)
+	local at, wet_middle = a.rides, a.low
 	local middle = if at then at + a.centre else d.depth / 2
 	-- Heeled until the deck is nearly wet, or as far as it stands well.
 	local dips = math.deg(math.atan2(math.max(d.depth / 2 - middle, 0), d.beam / 2))

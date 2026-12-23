@@ -15,10 +15,9 @@ local function standing(args, name)
 	if args.another then
 		return nil
 	end
-	local boats = kit.boats()
 	local same = nil
-	for _, boat in boats do
-		if string.lower(boat.name) == string.lower(name) then
+	for _, boat in kit.boats() do
+		if string.lower(boat.name) == string.lower(name) or (name == "" and boat.id == args.boat) then
 			if boat.id == args.boat then
 				return boat
 			end
@@ -26,6 +25,46 @@ local function standing(args, name)
 		end
 	end
 	return same
+end
+
+-- What to build: the design in words or the sliders', and for a boat that
+-- stands, whatever they leave out as she has it.
+local function wanted(args, boat)
+	local old = boat and Hulls.read(boat.settings.design or "sloop")
+	if not old or args.kind or string.match(args.design or "", "%S") then
+		return kit.design(args, Dock)
+	end
+	local values, over = Dock.values(old)
+	local some = false
+	for key in values do
+		if args[key] ~= nil then
+			values[key] = args[key]
+			some = true
+		end
+	end
+	if not some then
+		return old
+	end
+	-- What she has past the sliders' ends stays too, unless its slider moved.
+	local kept = {}
+	for _, key in over do
+		if args[if key == "length" then "size" else key .. "_share"] == nil then
+			kept[key] = old[key]
+		end
+	end
+	return Dock.design(values, kept)
+end
+
+-- Has the copies of a template drawn to its new design as the game starts,
+-- and no longer to its old one unless another boat still has that.
+local function to_come(w, d, boat)
+	local new, old = Hulls.write(d), boat.settings.design
+	for _, other in kit.boats() do
+		if old == new or (other.id ~= boat.id and other.settings.design == old) then
+			old = nil
+		end
+	end
+	harbour.expect(w, kit.waters(), boat.scene, { new }, old)
 end
 
 -- Where the person put her: a picture's pointer, or the words' `at`.
@@ -52,7 +91,7 @@ local function refit(w, d, boat, args)
 			settings[key] = args[key]
 		end
 	end
-	yard.refit(w, d, boat.id, boat.name, boat.behaviour, yard.parts_of(boat.id), settings)
+	yard.refit(w, d, boat.id, boat.name, boat.behaviour, settings)
 	-- A hull nobody has toughened takes the knocks its new kind takes.
 	local old = Hulls.read(boat.settings.design or "sloop") or d
 	local hull, has = kit.behaviour(boat.object, kit.HULL)
@@ -113,21 +152,25 @@ end
 function run(input)
 	local args = input.arguments
 	harbour.parts(args.trial)
-	local d = kit.design(args, Dock)
 	local name = string.match(args.name or "", "^%s*(.-)%s*$")
-	if name == "" then
-		name = Hulls.KINDS[d.kind].label
+	local boat = standing(args, name)
+	if not boat and name == "" then
+		name = Hulls.KINDS[kit.design(args, Dock).kind].label
+		boat = standing(args, name)
 	end
+	local d = wanted(args, boat)
 	name = string.sub(name, 1, 40)
 
 	local main = kit.main()
 	local w = yard.writer()
 	yard.materials(w, main.materials or {})
 	yard.car(w, (main.state or {}).car)
-	local boat = standing(args, name)
 	local id, where, reason
 	if boat then
 		id, where = boat.id, refit(w, d, boat, args)
+		if kit.templates()[boat.id] then
+			to_come(w, d, boat)
+		end
 		reason = `Refit {boat.name}`
 	else
 		id, where = launch(w, d, name, args)

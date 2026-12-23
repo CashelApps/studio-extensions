@@ -40,6 +40,16 @@
     },
     {
       "tool": "build_boat",
+      "arguments": {"name": "Kestrel", "moors": false},
+      "expect": {"says": "Kestrel is refitted as an 11 m sloop", "changes": true, "game_has": "sloop, length 11"}
+    },
+    {
+      "tool": "build_boat",
+      "arguments": {"name": "Kestrel", "paint": "#7a1f1f"},
+      "expect": {"says": "Kestrel is refitted as an 11 m sloop", "changes": true, "game_has": "sloop, length 11, paint #7a1f1f"}
+    },
+    {
+      "tool": "build_boat",
       "arguments": {"design": "trawler", "name": "Gannet", "sailing": "hands"},
       "expect": {"says": "pull the sails in", "changes": true, "game_has": "sheet_in"}
     },

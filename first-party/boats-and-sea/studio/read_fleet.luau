@@ -34,10 +34,21 @@ function run(_input)
 	for _, p in seen.problems do
 		table.insert(told, `{p.tone}: {p.words}. {p.why}`)
 	end
+	-- Boats of the game's own with a Hull are named too: the Dockyard's
+	-- checks look at them, though it didn't build them.
+	local own = {}
+	for _, hull in seen.hulls or {} do
+		if hull.floats and not hull.ours then
+			table.insert(own, hull.name)
+		end
+	end
+	table.sort(own)
+	local others = if #own > 0 then ` {table.concat(own, " and ")} {if #own == 1 then "floats" else "float"} with a Hull of {if #own == 1 then "its" else "their"} own.` else ""
 	local race = (seen.races or {})[1]
 	local count = stops + looks
 	return {
-		says = (if #boats == 0 then "There are no boats in the game yet." else `{#boats} {if #boats == 1 then "boat" else "boats"}: {table.concat(names, ", ")}.`)
+		says = (if #boats == 0 then (if #own == 0 then "There are no boats in the game yet." else "The Dockyard has built no boats here yet.") else `{#boats} {if #boats == 1 then "boat" else "boats"}: {table.concat(names, ", ")}.`)
+			.. others
 			.. (if #told > 0 then " " .. table.concat(told, " ") else (if #boats > 0 then " All shipshape." else "")),
 		boats = boats, any = #boats > 0, none = #boats == 0, count = #boats,
 		problems = seen.problems, trouble = #seen.problems > 0, fine = #seen.problems == 0 and #boats > 0, todo = if count > 0 then count else nil,

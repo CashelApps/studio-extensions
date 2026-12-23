@@ -14,7 +14,10 @@
     "boats_ship": {
       "label": "Boat",
       "fields": {
-        "drawn": {"label": "Her hull and sails are made", "kind": {"kind": "bool"}, "default": {"bool": false}},
+        "stands": {"label": "Height of her sails' pull, m, and the lean she stands up to, N m", "kind": {"kind": "vector", "min": -1000000000, "max": 1000000000000, "step": 0.001}, "default": {"vector": [0, 0]}},
+        "makes": {"label": "Sail area, square metres, and what her crew hold, N m", "kind": {"kind": "vector", "min": 0, "max": 1000000000, "step": 0.001}, "default": {"vector": [0, 0]}},
+        "goes": {"label": "Planing speed, m/s, and her rig by its place in the list", "kind": {"kind": "vector", "min": 0, "max": 1000, "step": 0.001}, "default": {"vector": [0, 0]}},
+        "hung": {"label": "Pieces of her look hung so far, 1000 for all, 1001 crewed", "kind": {"kind": "int", "min": 0, "max": 1001}, "default": {"int": 0}},
         "order": {"label": "Sail asked for, 0 to 1", "kind": {"kind": "number", "min": 0, "max": 1, "step": 0.001}, "default": {"number": 0}},
         "set": {"label": "Sail set, 0 to 1", "kind": {"kind": "number", "min": 0, "max": 1, "step": 0.001}, "default": {"number": 0}},
         "sheet": {"label": "Sheet let out, degrees", "kind": {"kind": "number", "min": 0, "max": 90, "step": 0.1}, "default": {"number": 40}},

@@ -13,28 +13,65 @@ local KIND = Aboard.HULL
 local turned, unturned = Aboard.turned, Aboard.unturned
 -- Its holds fill in steps this many ticks apart, each boat on its own turn.
 local FLOOD_EVERY = 4
+-- Where a hole is, kept as one number: its height in the hull, and this much
+-- more on the starboard side, or less on the port.
+local SIDE = 1000
 
 local function clamp(x, low, high)
 	return math.max(low, math.min(high, x))
 end
 
+-- What the rules need to know of her every tick, from her own state: worked
+-- out from her design as she comes into play, and only read after.
+local function figures(self)
+	local length, beam = game.get(self, "boats_hull.size")
+	local depth, mass = game.get(self, "boats_hull.deep")
+	local holds, each = game.get(self, "boats_hull.holds")
+	if length == 0 then
+		local k = Aboard.known(Aboard.design(self, script.Parent))
+		length, beam, depth, mass, holds, each = k.length, k.beam, k.depth, k.mass, k.holds, k.each
+		put(self, "boats_hull.size", length, beam)
+		put(self, "boats_hull.deep", depth, mass)
+		put(self, "boats_hull.holds", holds, each)
+	end
+	return {
+		length = length, beam = beam, depth = depth, mass = mass,
+		ship = { length = length, beam = beam, depth = depth, holds = holds, each = each },
+	}
+end
+
+-- And what they need only while there is water about, from her design.
+local function in_trouble(self, k)
+	local all = Aboard.known(Aboard.design(self))
+	k.volume, k.spare = all.volume, all.spare
+	k.ship.walls, k.ship.open, k.ship.pump = all.walls, all.open, all.pump
+end
+
+-- Where the holes of a pair of holds are kept.
+local SPOTS = { "boats_hull.spots12", "boats_hull.spots34", "boats_hull.spots56" }
+
 local function read(self, k)
 	local holds = Damage.dry(k.ship)
 	for i, hold in holds do
-		hold.water, hold.hole = game.get(self, "boats_hull.hold" .. i)
-		hold.hole /= 10000
-		if hold.hole > 0 then
-			hold.high, hold.side = game.get(self, "boats_hull.spot" .. i)
+		local water, hole = game.get(self, "boats_hull.hold" .. i)
+		hold.water, hold.hole = water, hole / 10000
+		if hole > 0 then
+			local spot = select((i - 1) % 2 + 1, game.get(self, SPOTS[(i + 1) // 2]))
+			hold.side = math.floor(spot / SIDE + 0.5)
+			hold.high = spot - hold.side * SIDE
 		end
 	end
 	return holds
 end
 
 local function write(self, holds)
+	local function spot(hold)
+		return if hold and hold.hole > 0 then hold.side * SIDE + hold.high else 0
+	end
 	for i, hold in holds do
 		put(self, "boats_hull.hold" .. i, hold.water, hold.hole * 10000)
-		if hold.hole > 0 then
-			put(self, "boats_hull.spot" .. i, hold.high, hold.side)
+		if i % 2 == 1 then
+			put(self, SPOTS[(i + 1) // 2], spot(hold), spot(holds[i + 1]))
 		end
 	end
 end
@@ -102,6 +139,7 @@ local function flood(self, k, holds, dt, px, py, pz, qx, qy, qz, qw, up)
 		state(self, if up < 0.1 then Damage.CAPSIZED else 0, was)
 		return
 	end
+	in_trouble(self, k)
 	local lean = math.max(math.abs(up), 0.2)
 	local work = game.setting(self, "crew_work", KIND)
 	local busy = if work > 0 then hands(self) * work else 0
@@ -147,6 +185,12 @@ local function flood(self, k, holds, dt, px, py, pz, qx, qy, qz, qw, up)
 end
 
 function on_tick(self, dt)
+	if game.get(self, "boats_hull.size") == 0 then
+		-- Measured as she comes into play, for everything aboard to read,
+		-- and nothing else in that tick.
+		figures(self)
+		return
+	end
 	if not game.setting(self, "flooding", KIND) then
 		return
 	end
@@ -155,7 +199,7 @@ function on_tick(self, dt)
 	if not mine and not wet then
 		return
 	end
-	local k = Aboard.of(self, script.Parent.Size)
+	local k = figures(self)
 	local holds = read(self, k)
 	local qx, qy, qz, qw = game.rotation(self)
 	local bow_x, bow_y, bow_z = turned(0, 0, -1, qx, qy, qz, qw)
@@ -181,7 +225,7 @@ function on_touch(self, other)
 	if not speed or tough <= 0 or speed <= tough or not game.setting(self, "flooding", KIND) then
 		return
 	end
-	local k = Aboard.of(self, script.Parent.Size)
+	local k = figures(self)
 	-- A light thing makes a smaller hole than a pier does.
 	local heavy = game.mass(other)
 	local weight = if heavy > 0 then clamp(math.sqrt(heavy / (k.mass * 0.05)), 0.1, 1.5) else 1
@@ -191,7 +235,7 @@ end
 function on_event(self, name, source)
 	if name == "vehicle_put_back" or name == "boats_mend" then
 		-- Afloat again: her holes are mended and her holds are dry.
-		write(self, Damage.dry(Aboard.of(self, script.Parent.Size).ship))
+		write(self, Damage.dry(figures(self).ship))
 		put(self, "boats_hull.water", 0)
 		put(self, "boats_hull.entering", 0)
 		put(self, "boats_hull.sinks", -1)
@@ -202,13 +246,13 @@ function on_event(self, name, source)
 	elseif name == "hit" then
 		local _, x, y, z = game.event_hit()
 		if x then
-			hole(self, Aboard.of(self, script.Parent.Size), x, y, z, game.setting(self, "shot_hole", KIND) / 10000)
+			hole(self, figures(self), x, y, z, game.setting(self, "shot_hole", KIND) / 10000)
 		end
 	elseif name == "boats_hole" then
 		-- Any rule of the game's own holes her: { x, y, z, square_centimetres }.
 		local at = game.event_data()
 		if type(at) == "table" and tonumber(at.x) and tonumber(at.y) and tonumber(at.z) then
-			hole(self, Aboard.of(self, script.Parent.Size), at.x, at.y, at.z, (tonumber(at.square_centimetres) or 200) / 10000)
+			hole(self, figures(self), at.x, at.y, at.z, (tonumber(at.square_centimetres) or 200) / 10000)
 		end
 	end
 end

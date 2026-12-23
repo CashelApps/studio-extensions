@@ -20,6 +20,33 @@ local PAINTS = {
 }
 local FLAGS = { "#ffb000", "#3aa0ff", "#ff5a4a", "#48c774", "#c77dff", "#ffffff" }
 
+-- The last race this laid: the id its start line has, or a new one's will
+-- have, and everything it put in the game, the line last. A thing of the
+-- person's own with a name like it stays.
+local function last_race()
+	local taken, found = {}, kit.find({ name = LINE })
+	for _, one in found do
+		taken[one.id] = true
+	end
+	local line = nil
+	for _, one in kit.find({ name = LINE, behaviour = kit.RACE }) do
+		if one.id == LINE or string.match(one.id, "^boat%-race%-%d+$") then
+			line = line or one.id
+		end
+	end
+	local old, stem = {}, (line or LINE) .. "-"
+	for _, one in found do
+		local rest = if string.sub(one.id, 1, #stem) == stem then string.sub(one.id, #stem + 1) else ""
+		if string.match(rest, "^buoy%d+$") or string.match(rest, "^gate%d+$") or string.match(rest, "^rival%d+$") then
+			table.insert(old, one.id)
+		end
+	end
+	if line then
+		table.insert(old, line)
+	end
+	return line or kit.free(taken, LINE), old
+end
+
 -- Which way the wind comes from as the game starts.
 local function wind_from()
 	local _, _, settings = kit.weather()
@@ -101,12 +128,10 @@ function run(input)
 		error(`There is no course called {name}. The courses are {table.concat(Course.NAMES, ", ")}.`, 0)
 	end
 	-- What the last race left goes first.
-	local old, gone = {}, {}
-	for _, found in kit.find({ name = LINE }) do
-		if (found.id == LINE or string.sub(found.id, 1, #LINE + 1) == LINE .. "-") and not found.under then
-			table.insert(old, found.id)
-			gone[found.id] = true
-		end
+	local line, old = last_race()
+	local gone = kit.templates()
+	for _, id in old do
+		gone[id] = true
 	end
 	if args.take_away then
 		if #old == 0 then
@@ -130,7 +155,7 @@ function run(input)
 		end
 	end
 	if args.course_boat and not yours then
-		error(`{args.course_boat} isn't one of the Dockyard's boats.`, 0)
+		error(`{args.course_boat} isn't one of the Dockyard's boats on the water.`, 0)
 	end
 	yours = yours or page or first
 	if not yours then
@@ -196,15 +221,15 @@ function run(input)
 	local ids = {}
 	for i, mark in laid.marks do
 		if i < #laid.marks then
-			local id = `{LINE}-buoy{i}`
+			local id = `{line}-buoy{i}`
 			buoy(w, id, `Race buoy {i}`, scene, water, mark, FLAGS[(i - 1) % #FLAGS + 1], true)
 			table.insert(ids, id)
 		end
 	end
 	for i, post in laid.gate do
-		buoy(w, `{LINE}-gate{i}`, `Start line buoy {i}`, scene, water, post, "#f4f1e8", false)
+		buoy(w, `{line}-gate{i}`, `Start line buoy {i}`, scene, water, post, "#f4f1e8", false)
 	end
-	table.insert(ids, LINE)
+	table.insert(ids, line)
 	local marks = table.concat(ids, ", ")
 	local reach = math.max(gate, wide.length * 1.4, 14)
 
@@ -223,7 +248,7 @@ function run(input)
 	for i = 1, count do
 		local spot = Course.grid(laid, i + 1, count + 1, wide.length, wide.beam)
 		if place.fits(water, spot.x, spot.z, bow, place.needs(rd), {}, skip) then
-			local id = `{LINE}-rival{i}`
+			local id = `{line}-rival{i}`
 			local dressed = Hulls.read(Hulls.write(rd))
 			dressed.paint, dressed.cloth = PAINTS[(i - 1) % #PAINTS + 1][1], PAINTS[(i - 1) % #PAINTS + 1][2]
 			yard.build(w, dressed, id, RIVALS[i], { scene = scene }, { spot.x, water.level, spot.z }, bow, {}, { toughness = kit.tough(rd) })
@@ -236,11 +261,11 @@ function run(input)
 		end
 	end
 
-	w:object(LINE, "Boat race", { scene = scene })
-	w:set(LINE, { position = { laid.line.x, water.level, laid.line.z } })
-	table.insert(w.edits, { edit = "attach_behaviour", object = LINE, behaviour = "boats_race", kind = kit.RACE })
-	w:give(LINE, "boats_race", { marks = marks, reach = reach, countdown = args.course_countdown or 5, boats = table.concat(racing, ", ") })
-	table.insert(w.edits, { edit = "set_setting", target = { on = "behaviour", object = LINE, behaviour = "boats_race", key = "laps" }, value = { int = laps } })
+	w:object(line, "Boat race", { scene = scene })
+	w:set(line, { position = { laid.line.x, water.level, laid.line.z } })
+	table.insert(w.edits, { edit = "attach_behaviour", object = line, behaviour = "boats_race", kind = kit.RACE })
+	w:give(line, "boats_race", { marks = marks, reach = reach, countdown = args.course_countdown or 5, boats = table.concat(racing, ", ") })
+	table.insert(w.edits, { edit = "set_setting", target = { on = "behaviour", object = line, behaviour = "boats_race", key = "laps" }, value = { int = laps } })
 	harbour.controls(w, false)
 	harbour.crew(w, true)
 	studio.apply_game_edits({ edits = w.edits, reason = "Lay a boat race" })
@@ -260,5 +285,5 @@ function run(input)
 	if short > 0 then
 		table.insert(says, `{short} more had no room behind the line.`)
 	end
-	return { says = table.concat(says, " "), race = LINE, page = "fleet" }
+	return { says = table.concat(says, " "), race = line, page = "fleet" }
 end

@@ -23,9 +23,9 @@ and runs them in Cashel, so another engine needs only that layer again.
 
 | The Cashel layer | What it does |
 | --- | --- |
-| `game/boat.luau`, `hull.luau`, `crew.luau`, `skipper.luau`, `weather.luau`, `race.luau`, `racer.luau`, `buoy.luau` | The behaviours that run those rules as a game plays. |
+| `game/boat.luau`, `hull.luau`, `crew.luau`, `skipper.luau`, `weather.luau`, `race.luau`, `racer.luau`, `buoy.luau`, `to_come.luau` | The behaviours that run those rules as a game plays. |
 | `game/aboard.luau`, `dress.luau`, `fleet.luau`, `shaders/` | Reading the engine's boat, and drawing the shapes. |
-| `studio/yard.luau`, `harbour.luau`, `place.luau` | Writing a boat into a game, its controls and players, and finding open water. |
+| `studio/yard.luau`, `pose.luau`, `harbour.luau`, `place.luau` | Writing a boat into a game, its controls and players, and finding open water. |
 | `studio/dock.luau`, `forecast.luau`, `checks.luau`, `shared.luau` | What the Dockyard's pages and tools share. |
 | `studio/*.luau` with a `.schema.json` | One tool each, for the person's buttons and the assistant. |
 

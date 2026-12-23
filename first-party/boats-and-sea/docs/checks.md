@@ -8,6 +8,10 @@ What would stop a boat being sailed, each with a button that mends it:
 - Nobody plays, or a player can't crew a boat.
 - A race or a skipper looks for a buoy or a boat that was renamed or
   taken away.
+- A boat you modelled yourself has a [Hull](scripts.md) with nowhere to
+  keep the water that comes aboard, so holes would never sink it.
+- Your scripts copy a boat that **Boats to come** doesn't name, so the
+  copies would sail as plain blocks.
 
 **Fix all** mends everything it can in one change with one Undo. Some
 findings are only ideas, such as weather that never changes, and you can

@@ -97,11 +97,29 @@ local function facing(water, x, z, from_x, from_z, needs, skip)
 	return best
 end
 
--- The boats already on the water, as places to keep clear of.
+-- The widest of `waters` in `scene`, or in any with none given: an ocean
+-- before a lake. Nil when there is none.
+function place.widest(waters, scene)
+	local best = nil
+	for _, water in waters do
+		if scene and water.scene and water.scene ~= scene then
+			continue
+		elseif not best or (water.kind == "ocean" and best.kind ~= "ocean") then
+			best = water
+		elseif (water.kind == "ocean") == (best.kind == "ocean") and water.half_x * water.half_z > best.half_x * best.half_z then
+			best = water
+		end
+	end
+	return best
+end
+
+-- The boats already on the water, as places to keep clear of. A template
+-- is never there.
 function place.boats(skip_id)
 	local out = {}
+	local templates = kit.templates()
 	for _, object in kit.query({ 'vehicle = "boat"' }, { "collider_size" }) do
-		if object.id ~= skip_id then
+		if object.id ~= skip_id and not templates[object.id] then
 			local size = object.fields.collider_size
 			local v = size and (size.vector3 or size.vector)
 			table.insert(out, { id = object.id, name = object.name, x = object.position[1], z = object.position[3], long = if v then math.max(v[1], v[3]) else math.max(object.scale[1], object.scale[3]) })

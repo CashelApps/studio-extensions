@@ -196,6 +196,54 @@ function harbour.stand(w, d, at, heading, players)
 	end
 end
 
+-- Boats to come -------------------------------------------------------------
+
+-- The most words a Boats to come holds.
+local MOST_WORDS = 4000
+
+-- The designs a scene's Boats to come name, for the boats its scripts add as
+-- it plays: the list, and the object and behaviour that hold it, or nil.
+function harbour.expected(scene)
+	for _, found in kit.find({ behaviour = kit.TO_COME }) do
+		if not scene or not found.scene or found.scene == scene then
+			local behaviour, settings = kit.behaviour(kit.object(found), kit.TO_COME)
+			if behaviour then
+				return Hulls.list(settings.designs or ""), found.id, behaviour
+			end
+		end
+	end
+	return {}, nil, nil
+end
+
+-- Adds `designs` to them, on the scene's widest water when it has no list
+-- yet, and takes out `gone`, which no template has any more. False when
+-- there is no water to put it on or the list has no room.
+function harbour.expect(w, waters, scene, designs, gone)
+	local list, holder, behaviour = harbour.expected(scene)
+	local out, has = {}, {}
+	for _, set in { list, designs } do
+		for _, design in set do
+			if design ~= gone and not has[design] then
+				has[design] = true
+				table.insert(out, design)
+			end
+		end
+	end
+	local words = table.concat(out, "; ")
+	if #words > MOST_WORDS then
+		return false
+	elseif not holder then
+		local water = place.widest(waters, scene)
+		if not water then
+			return false
+		end
+		holder, behaviour = water.id, "boats_to_come"
+		table.insert(w.edits, { edit = "attach_behaviour", object = holder, behaviour = behaviour, kind = kit.TO_COME })
+	end
+	w:give(holder, behaviour, { designs = words })
+	return true
+end
+
 -- The game itself -------------------------------------------------------------
 
 -- Refuses a game no boat can float in, and otherwise makes sure it has the

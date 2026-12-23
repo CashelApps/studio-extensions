@@ -29,6 +29,8 @@
         "parts",
         "refit",
         "berth",
+        "to_come",
+        "hull",
         "crew",
         "controls",
         "sailor"

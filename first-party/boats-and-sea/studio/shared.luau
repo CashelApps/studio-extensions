@@ -15,6 +15,7 @@ kit.SKIPPER = "cashel.boats_and_sea.skipper"
 kit.RACE = "cashel.boats_and_sea.race"
 kit.RACER = "cashel.boats_and_sea.racer"
 kit.BUOY = "cashel.boats_and_sea.buoy"
+kit.TO_COME = "cashel.boats_and_sea.to_come"
 kit.PANEL = "dockyard"
 
 kit.NO_PARTS = "This game hasn't taken the boats' game parts yet: take them from the game's Plugins list (or the assistant's take_plugin_parts with plugin cashel.boats-and-sea), then press again."
@@ -183,12 +184,12 @@ end
 
 -- Every object that has all of `settings` ('water', 'vehicle = "boat"'), as
 -- the Studio gives them: id, name, parent, position and turn in the world
--- and the `fields` asked for.
-function kit.query(settings, fields, name)
+-- and the `fields` asked for. `name` and `under` narrow it.
+function kit.query(settings, fields, name, under)
 	local out = {}
 	local cursor = nil
 	for _ = 1, 40 do
-		local page = studio.query_objects({ settings = settings, fields = fields, name = name, limit = 100, cursor = cursor })
+		local page = studio.query_objects({ settings = settings, fields = fields, name = name, under = under, limit = 100, cursor = cursor })
 		for _, object in page.objects do
 			table.insert(out, object)
 		end
@@ -367,6 +368,22 @@ function kit.weather()
 		end
 	end
 	return nil, nil, nil
+end
+
+-- The objects kept out of play as templates and the boats they hold, by id:
+-- a game's scripts add copies of them as it plays.
+function kit.templates()
+	local out = {}
+	for _, object in kit.query({ "template" }, { "template" }) do
+		local on = object.fields.template
+		if on and on.bool then
+			out[object.id] = true
+			for _, boat in kit.query({ 'vehicle = "boat"' }, {}, nil, object.id) do
+				out[boat.id] = true
+			end
+		end
+	end
+	return out
 end
 
 -- A free object id that starts with `stem`; `taken` holds those in use.

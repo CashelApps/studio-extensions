@@ -65,7 +65,7 @@ function run(input)
 	for _, boat in seen.boats do
 		byid[boat.id] = boat
 	end
-	local moved = {}
+	local moved, others, coming = {}, nil, {}
 	for _, p in fixes do
 		local boat = p.object and byid[p.object]
 		if p.fix == "sea" then
@@ -77,31 +77,67 @@ function run(input)
 		elseif p.fix == "refit" and boat and boat.d then
 			yard.materials(w, kit.main().materials or {})
 			yard.car(w, (kit.main().state or {}).car)
-			yard.refit(w, boat.d, boat.id, boat.name, boat.behaviour, yard.parts_of(boat.id), {})
+			yard.refit(w, boat.d, boat.id, boat.name, boat.behaviour, {})
 			table.insert(did, "refitted " .. boat.name)
 		elseif p.fix == "berth" and boat and boat.d and not moved[boat.id] then
 			moved[boat.id] = true
 			local x, z = boat.where.position[1], boat.where.position[3]
-			local berth = place.berth(seen.waters, x, z, place.needs(boat.d), place.boats(boat.id), checks.skip(boat.id))
+			-- One after another, each clear of where the last was put.
+			others = others or place.boats(nil)
+			local rest = {}
+			for _, other in others do
+				if other.id ~= boat.id then
+					table.insert(rest, other)
+				end
+			end
+			local berth = place.berth(seen.waters, x, z, place.needs(boat.d), rest, checks.skip(boat.id))
 			if berth then
 				local was, at = boat.where, { berth.x, berth.water.level + yard.height(boat.d), berth.z }
 				local aboard = harbour.aboard(boat.d, was.position, harbour.heading(was.rotation))
 				w:set(boat.id, { position = at, rotation = { 0, -berth.heading, 0 } })
 				harbour.stand(w, boat.d, at, berth.heading, aboard)
+				table.insert(rest, { id = boat.id, name = boat.name, x = berth.x, z = berth.z, long = boat.d.length })
+				others = rest
 				table.insert(did, `moved {boat.name} {math.floor(berth.away + 0.5)} m to open water`)
 			else
 				table.insert(couldnt, `no open water within a mile is deep enough for {boat.name}`)
 			end
+		elseif p.fix == "to_come" and boat then
+			local scene = boat.scene or ""
+			coming[scene] = coming[scene] or {}
+			table.insert(coming[scene], boat)
+		elseif p.fix == "hull" then
+			yard.car(w, (kit.main().state or {}).car)
+			local one = seen.hulls[p.object]
+			if not one.car then
+				table.insert(w.edits, { edit = "attach_state", object = p.object, component = "car" })
+			end
+			-- Her Hull fills her from now on.
+			w:set(p.object, { hull_flood_rate = 0 })
+			table.insert(did, `gave {one.name} room for the water that comes aboard`)
 		elseif p.fix == "crew" then
 			harbour.crew(w, #(seen.races or {}) > 0)
 			table.insert(did, "gave the players a Crew")
 		elseif p.fix == "controls" then
 			harbour.controls(w, seen.by_hand)
 			table.insert(did, "added the controls")
-		elseif p.fix == "sailor" and seen.boats[1] and seen.boats[1].where and seen.boats[1].d then
-			sailor(w, seen.boats[1], harbour.scene(seen.waters))
+		elseif p.fix == "sailor" and seen.first then
+			sailor(w, seen.first, harbour.scene(seen.waters))
 			harbour.controls(w, seen.by_hand)
-			table.insert(did, `put a sailor aboard {seen.boats[1].name}`)
+			table.insert(did, `put a sailor aboard {seen.first.name}`)
+		end
+	end
+	for scene, boats in coming do
+		local designs, names = {}, {}
+		for _, boat in boats do
+			table.insert(designs, boat.design)
+			table.insert(names, boat.name)
+		end
+		local all = table.concat(names, " and ")
+		if harbour.expect(w, seen.waters, if scene ~= "" then scene else nil, designs) then
+			table.insert(did, `named {all} in Boats to come`)
+		else
+			table.insert(couldnt, `there is no water to put a Boats to come on for {all}, or no room left in it`)
 		end
 	end
 	if #w.edits > 0 then

@@ -26,6 +26,28 @@ local function boat_under(self)
 	return nil
 end
 
+-- Whether it has the boat's helm: a boat of the game's own has its
+-- driver's seat wherever its maker put it.
+local function steers(self, boat)
+	if Aboard.has(boat, "boats_ship") then
+		return Aboard.helm(boat, game.kind(boat)) == self
+	end
+	local seat = game.seat_of(self)
+	return seat ~= nil and game.seat_kind(seat) == "driver"
+end
+
+-- How far a boat leans, degrees, starboard down.
+local function heel_of(boat)
+	local known = Aboard.get(boat, "boats_ship.heel")
+	if known then
+		return known
+	end
+	local qx, qy, qz, qw = game.rotation(boat)
+	local _, right_y = Aboard.turned(1, 0, 0, qx, qy, qz, qw)
+	local _, up = Aboard.turned(0, 1, 0, qx, qy, qz, qw)
+	return math.deg(math.atan2(-right_y, up))
+end
+
 function on_tick(self, _dt)
 	if (game.tick() + self) % EVERY ~= 0 then
 		return
@@ -48,7 +70,7 @@ function on_tick(self, _dt)
 	end
 	local how, water = Aboard.get(boat, "boats_hull.state"), Aboard.get(boat, "boats_hull.water")
 	local work = game.setting(self, "work_action", KIND)
-	put(self, "boats_crew.helm", Aboard.helm(boat, game.kind(boat)) == self)
+	put(self, "boats_crew.helm", steers(self, boat))
 	put(self, "boats_crew.working", Aboard.press(self, work) > 0.5 and (how > 0 or water > 0))
 	put(self, "boats_crew.hull", how)
 	put(self, "boats_crew.water", water)
@@ -56,11 +78,11 @@ function on_tick(self, _dt)
 	local vx, _, vz = game.velocity_xyz(boat)
 	put(self, "boats_crew.knots", Sea.knots(math.sqrt(vx * vx + vz * vz)))
 	put(self, "boats_crew.heading", Aboard.heading(boat))
+	put(self, "boats_crew.heel", heel_of(boat))
 	local rigged = Aboard.of(boat).rig ~= "none"
 	if rigged and Aboard.has(boat, "boats_ship") then
 		put(self, "boats_crew.wind", Sea.knots(Aboard.get(boat, "boats_ship.wind")))
 		put(self, "boats_crew.angle", Aboard.get(boat, "boats_ship.angle"))
-		put(self, "boats_crew.heel", Aboard.get(boat, "boats_ship.heel"))
 		put(self, "boats_crew.boom", Aboard.get(boat, "boats_ship.boom"))
 		put(self, "boats_crew.sail", Aboard.get(boat, "boats_ship.set"))
 		put(self, "boats_crew.trim", Aboard.get(boat, "boats_ship.trim"))

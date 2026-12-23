@@ -1,15 +1,26 @@
 -- Draws a boat: turns the plain meshes shapes.luau cuts into the engine's
 -- own, and hangs each on the boat's part that wears it. The world maker
--- (fleet.luau) dresses every boat as the game starts; a boat that comes
--- into play later dresses itself (boat.luau), from another of its kind
--- when there is one.
+-- (fleet.luau) cuts every look as the game starts and dresses the boats
+-- that are there; a boat that comes into play later copies hers from the
+-- hidden parts it leaves (boat.luau).
 --
--- To carry the plugin to another engine, write this file again there. The
--- pure rules are handed in, as the scripts that use this have them.
+-- To carry the plugin to another engine, write this file again there.
+
+local Hulls = require(game.ReplicatedStorage["cashel-boats_and_sea-hulls"])
+local Shapes = require(game.ReplicatedStorage["cashel-boats_and_sea-shapes"])
+local Aboard = require(game.ReplicatedStorage["cashel-boats_and_sea-aboard"])
 
 local Dress = {}
 
 local AssetService = game:GetService("AssetService")
+
+-- What `boats_ship.hung` says once a boat wears all of her look, one more
+-- when the game sails her: asking a game that has no skippers for one takes
+-- it long, so it is asked once.
+Dress.ALL = 1000
+function Dress.done(boat: any): number
+	return Dress.ALL + (if Aboard.has(boat, "boats_skipper") then 1 else 0)
+end
 
 export type Piece = {
 	name: string, -- the end of its part's id
@@ -20,7 +31,7 @@ export type Piece = {
 }
 
 -- What a boat of design `d` is drawn as, its hull first.
-function Dress.pieces(d: any, Hulls: any, Shapes: any): { Piece }
+function Dress.pieces(d: any): { Piece }
 	local hull = { name = "look", mesh = Shapes.boat(d, Hulls.boxes(d), Hulls.facts(d, 0).middle), at = { 0, 0, 0 }, lean = 0, turn = "", drops = 0, sail = false, edge = {}, cut = {} }
 	local pieces = { hull }
 	for _, piece in Shapes.rig(d) do
@@ -33,14 +44,101 @@ function Dress.pieces(d: any, Hulls: any, Shapes: any): { Piece }
 	return pieces
 end
 
--- The pieces with no meshes, as the game keeps them for its boats to turn
--- their spars by.
-function Dress.plain(pieces: { Piece }): { Piece }
+-- The name of the hidden part that shows piece `i` of a design's look, for
+-- boats that come into play later to copy.
+function Dress.pattern(design: string, i: number): string
+	return `boats {Hulls.mark(design)} {i}`
+end
+
+local function words(...: number): string
 	local out = {}
+	for i, x in { ... } do
+		out[i] = string.format("%.5g", x)
+	end
+	return table.concat(out, " ")
+end
+
+local function numbers(line: string?): { number }
+	local out = {}
+	for i, word in string.split(line or "", " ") do
+		out[i] = tonumber(word) :: number
+	end
+	return out
+end
+
+-- Numbers from -100 to 100 as three letters each, to a third of a
+-- millimetre: read back many times a second, letters cost a fraction of
+-- what digits do.
+local FIRST, LETTERS, FINE = 36, 88, 0.0003
+local HALF = LETTERS ^ 3 // 2
+
+local function coded(...: number): string
+	local out = {}
+	for i, x in { ... } do
+		local n = math.clamp(math.floor(x / FINE + 0.5) + HALF, 0, LETTERS ^ 3 - 1)
+		out[i] = string.char(FIRST + n // LETTERS ^ 2, FIRST + n // LETTERS % LETTERS, FIRST + n % LETTERS)
+	end
+	return table.concat(out)
+end
+
+local function decoded(text: string): { number }
+	local letters = { string.byte(text, 1, #text) }
+	local out = {}
+	for i = 1, #letters // 3 do
+		out[i] = (((letters[3 * i - 2] - FIRST) * LETTERS + letters[3 * i - 1] - FIRST) * LETTERS + letters[3 * i] - FIRST - HALF) * FINE
+	end
+	return out
+end
+
+-- Keeps a design's look with the game as words, as words are read back for
+-- a fraction of what a table costs: `boats.look` is how to hang its pieces,
+-- a line each, and `boats.spars` how the ones that move turn, three words
+-- each: the name, the way it turns, and its numbers.
+function Dress.keep(design: string, pieces: { Piece })
+	local look, spars = {}, {}
 	for i, piece in pieces do
-		local copy = table.clone(piece)
-		copy.mesh = nil
-		out[i] = copy
+		local at, mid = piece.at, piece.mid
+		look[i] = `{piece.name}|{words(at[1], at[2], at[3], piece.lean, mid[1], mid[2], mid[3])}|{words(table.unpack(piece.edge))}|{words(table.unpack(piece.cut))}`
+		if piece.turn ~= "" or piece.sail then
+			table.insert(spars, piece.name)
+			table.insert(spars, piece.turn)
+			table.insert(spars, coded(if piece.sail then i else -i, piece.drops, piece.lean, at[1], at[2], at[3], mid[1], mid[2], mid[3]))
+		end
+	end
+	Aboard.keep("boats.look." .. Hulls.mark(design), table.concat(look, "\n"))
+	Aboard.keep("boats.spars." .. Hulls.mark(design), table.concat(spars, "|"))
+end
+
+-- A design's look as `Dress.keep` kept it, a line for each piece, or nil
+-- when it was never drawn, and one of its lines as a piece to wear.
+function Dress.look(design: string): { string }?
+	local kept = game.kept("boats.look." .. Hulls.mark(design))
+	return kept and string.split(kept, "\n")
+end
+
+function Dress.piece(line: string): any
+	local parts = string.split(line, "|")
+	local n = numbers(parts[2])
+	return {
+		name = parts[1], at = { n[1], n[2], n[3] }, lean = n[4], mid = { n[5], n[6], n[7] },
+		sail = parts[4] ~= "", edge = numbers(parts[3]), cut = numbers(parts[4]),
+	}
+end
+
+-- The pieces of a design's look that move as she sails.
+function Dress.spars(design: string): { any }
+	local out = {}
+	local kept = game.kept("boats.spars." .. Hulls.mark(design))
+	if not kept or kept == "" then
+		return out
+	end
+	local parts = string.split(kept, "|")
+	for i = 1, #parts, 3 do
+		local n = decoded(parts[i + 2])
+		table.insert(out, {
+			name = parts[i], turn = parts[i + 1], sail = n[1] > 0, i = math.floor(math.abs(n[1]) + 0.5), drops = n[2], lean = n[3],
+			at = { n[4], n[5], n[6] }, mid = { n[7], n[8], n[9] },
+		})
 	end
 	return out
 end
@@ -48,9 +146,14 @@ end
 -- A MeshPart showing `mesh`, not yet in play.
 function Dress.made(mesh: any): any
 	local e = AssetService:CreateEditableMesh()
-	local corner, dyed = {}, {}
+	local places, corners, dyes, dyed = {}, {}, {}, {}
 	for i = 1, #mesh.x do
-		corner[i] = e:AddVertex(Vector3.new(mesh.x[i], mesh.y[i], mesh.z[i]))
+		places[i] = Vector3.new(mesh.x[i], mesh.y[i], mesh.z[i])
+	end
+	-- Whole lists at a time, which costs a fraction of a call a corner.
+	local first = e:AddVertices(places) - 1
+	for i, corner in mesh.faces do
+		corners[i] = first + corner
 	end
 	for i, colour in mesh.colours do
 		local dye = dyed[colour]
@@ -58,9 +161,9 @@ function Dress.made(mesh: any): any
 			dye = e:AddColor(Color3.fromHex(colour), 1)
 			dyed[colour] = dye
 		end
-		local f = e:AddTriangle(corner[mesh.faces[3 * i - 2]], corner[mesh.faces[3 * i - 1]], corner[mesh.faces[3 * i]])
-		e:SetFaceColors(f, { dye, dye, dye })
+		dyes[3 * i - 2], dyes[3 * i - 1], dyes[3 * i] = dye, dye, dye
 	end
+	e:AddTriangles(corners, nil, nil, dyes)
 	return AssetService:CreateMeshPartAsync(Content.fromObject(e), { RenderOnly = true })
 end
 

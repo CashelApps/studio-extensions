@@ -11,22 +11,9 @@ local KIND = "cashel.boats_and_sea.race"
 -- The boats are looked at this many ticks apart.
 local EVERY = 6
 
--- The objects the words name, in order: ids, split by commas.
-local function named(words)
-	local out = {}
-	for word in string.gmatch(words, "[^,]+") do
-		local name = string.match(word, "^%s*(.-)%s*$")
-		local known, all = pcall(game.find_all, name)
-		for _, one in if known then all else {} do
-			table.insert(out, one)
-		end
-	end
-	return out
-end
-
 local function marks_of(self)
 	local out = {}
-	for _, mark in named(game.setting(self, "marks", KIND)) do
+	for _, mark in Aboard.named(game.setting(self, "marks", KIND)) do
 		local x, _, z = game.position_xyz(mark)
 		table.insert(out, { x = x, z = z })
 	end
@@ -37,7 +24,7 @@ end
 local function boats_of(self)
 	local words = game.setting(self, "boats", KIND)
 	if words ~= "" then
-		return named(words)
+		return Aboard.named(words)
 	end
 	return Aboard.all("boats_ship")
 end

@@ -92,9 +92,15 @@ function Sea.word(force: number): string
 	return FORCES[math.floor(clamp(force, 0, 12) + 0.5)].word
 end
 
+-- A number a person could have meant: not one without an end, nor "nan".
+local function plain_number(text: string): number?
+	local n = tonumber(text)
+	return if n and n - n == 0 then n else nil
+end
+
 -- A force from a word or a number; nil when it is neither.
 function Sea.read_force(text: string): number?
-	local n = tonumber(text)
+	local n = plain_number(text)
 	if n then
 		return if n >= 0 and n <= 12 then n else nil
 	end
@@ -103,7 +109,7 @@ end
 
 -- A direction in degrees from a compass word, short or long, or a number.
 function Sea.read_direction(text: string): number?
-	local n = tonumber(text)
+	local n = plain_number(text)
 	if n then
 		return n % 360
 	end
@@ -259,8 +265,8 @@ function Sea.read_plan(text: string): (Plan?, string?)
 			elseif word == "minutes" or word == "minute" then
 				step.seconds *= 60
 				at += 1
-			elseif tonumber(word) then
-				step.seconds = tonumber(word) :: number
+			elseif plain_number(word) then
+				step.seconds = plain_number(word) :: number
 				at += 1
 			else
 				return nil, `"{word}" in "{part}" isn't something a plan can say. Try: storm 120 from west with lightning.`

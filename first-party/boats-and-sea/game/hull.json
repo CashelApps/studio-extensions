@@ -17,18 +17,18 @@
         "water": {"label": "Water aboard, 0 dry to 1 full", "kind": {"kind": "number", "min": 0, "max": 1, "step": 0.0001}, "default": {"number": 0}},
         "entering": {"label": "Water coming in, kilograms a second, less what is pumped", "kind": {"kind": "number", "min": -1000000, "max": 1000000, "step": 0.01}, "default": {"number": 0}},
         "sinks": {"label": "Seconds until she goes under, -1 when she won't", "kind": {"kind": "number", "min": -1, "max": 36000, "step": 0.1}, "default": {"number": -1}},
-        "hold1": {"label": "Hold 1 from the bow: water in kg, hole in sq cm", "kind": {"kind": "vector", "min": 0, "max": 1000000, "step": 0.001}, "default": {"vector": [0, 0]}},
-        "hold2": {"label": "Hold 2 from the bow: water in kg, hole in sq cm", "kind": {"kind": "vector", "min": 0, "max": 1000000, "step": 0.001}, "default": {"vector": [0, 0]}},
-        "hold3": {"label": "Hold 3 from the bow: water in kg, hole in sq cm", "kind": {"kind": "vector", "min": 0, "max": 1000000, "step": 0.001}, "default": {"vector": [0, 0]}},
-        "hold4": {"label": "Hold 4 from the bow: water in kg, hole in sq cm", "kind": {"kind": "vector", "min": 0, "max": 1000000, "step": 0.001}, "default": {"vector": [0, 0]}},
-        "hold5": {"label": "Hold 5 from the bow: water in kg, hole in sq cm", "kind": {"kind": "vector", "min": 0, "max": 1000000, "step": 0.001}, "default": {"vector": [0, 0]}},
-        "hold6": {"label": "Hold 6 from the bow: water in kg, hole in sq cm", "kind": {"kind": "vector", "min": 0, "max": 1000000, "step": 0.001}, "default": {"vector": [0, 0]}},
-        "spot1": {"label": "Hold 1's hole: height in the hull, and side", "kind": {"kind": "vector", "min": -100, "max": 100, "step": 0.01}, "default": {"vector": [0, 0]}},
-        "spot2": {"label": "Hold 2's hole: height in the hull, and side", "kind": {"kind": "vector", "min": -100, "max": 100, "step": 0.01}, "default": {"vector": [0, 0]}},
-        "spot3": {"label": "Hold 3's hole: height in the hull, and side", "kind": {"kind": "vector", "min": -100, "max": 100, "step": 0.01}, "default": {"vector": [0, 0]}},
-        "spot4": {"label": "Hold 4's hole: height in the hull, and side", "kind": {"kind": "vector", "min": -100, "max": 100, "step": 0.01}, "default": {"vector": [0, 0]}},
-        "spot5": {"label": "Hold 5's hole: height in the hull, and side", "kind": {"kind": "vector", "min": -100, "max": 100, "step": 0.01}, "default": {"vector": [0, 0]}},
-        "spot6": {"label": "Hold 6's hole: height in the hull, and side", "kind": {"kind": "vector", "min": -100, "max": 100, "step": 0.01}, "default": {"vector": [0, 0]}}
+        "size": {"label": "Length and beam, metres", "kind": {"kind": "vector", "min": 0, "max": 1000, "step": 0.001}, "default": {"vector": [0, 0]}},
+        "deep": {"label": "Hull depth in metres, and what she weighs in kg", "kind": {"kind": "vector", "min": 0, "max": 1000000000, "step": 0.001}, "default": {"vector": [0, 0]}},
+        "holds": {"label": "How many holds, and what each takes in kg", "kind": {"kind": "vector", "min": 0, "max": 1000000000, "step": 0.001}, "default": {"vector": [0, 0]}},
+        "hold1": {"label": "Hold 1 from the bow: water in kg, hole in sq cm", "kind": {"kind": "vector", "min": 0, "max": 100000000, "step": 0.001}, "default": {"vector": [0, 0]}},
+        "hold2": {"label": "Hold 2 from the bow: water in kg, hole in sq cm", "kind": {"kind": "vector", "min": 0, "max": 100000000, "step": 0.001}, "default": {"vector": [0, 0]}},
+        "hold3": {"label": "Hold 3 from the bow: water in kg, hole in sq cm", "kind": {"kind": "vector", "min": 0, "max": 100000000, "step": 0.001}, "default": {"vector": [0, 0]}},
+        "hold4": {"label": "Hold 4 from the bow: water in kg, hole in sq cm", "kind": {"kind": "vector", "min": 0, "max": 100000000, "step": 0.001}, "default": {"vector": [0, 0]}},
+        "hold5": {"label": "Hold 5 from the bow: water in kg, hole in sq cm", "kind": {"kind": "vector", "min": 0, "max": 100000000, "step": 0.001}, "default": {"vector": [0, 0]}},
+        "hold6": {"label": "Hold 6 from the bow: water in kg, hole in sq cm", "kind": {"kind": "vector", "min": 0, "max": 100000000, "step": 0.001}, "default": {"vector": [0, 0]}},
+        "spots12": {"label": "Holes of holds 1 and 2: height, 1000 up to starboard or down", "kind": {"kind": "vector", "min": -2000, "max": 2000, "step": 0.01}, "default": {"vector": [0, 0]}},
+        "spots34": {"label": "Holes of holds 3 and 4: height, 1000 up to starboard or down", "kind": {"kind": "vector", "min": -2000, "max": 2000, "step": 0.01}, "default": {"vector": [0, 0]}},
+        "spots56": {"label": "Holes of holds 5 and 6: height, 1000 up to starboard or down", "kind": {"kind": "vector", "min": -2000, "max": 2000, "step": 0.01}, "default": {"vector": [0, 0]}}
       }
     }
   }

@@ -33,6 +33,7 @@ function on_tick(self, _dt)
 	local race, mine, count = standing(self)
 	put(self, "boats_race.racing", race ~= nil)
 	if not race then
+		put(self, "boats_race.starts_in", 0)
 		return
 	end
 	local laps = game.setting(race, "laps", RACE)
@@ -47,18 +48,12 @@ function on_tick(self, _dt)
 	put(self, "boats_race.finished", mine.done >= 0)
 	put(self, "boats_race.mark", mine.mark)
 	-- The marks are the race's own objects, so a mark that moves is followed.
-	local at = 0
-	for word in string.gmatch(game.setting(race, "marks", RACE), "[^,]+") do
-		at += 1
-		if at == mine.mark then
-			local mark = game.find_all(string.match(word, "^%s*(.-)%s*$"))[1]
-			if mark then
-				local x, _, z = game.position_xyz(self)
-				local mx, _, mz = game.position_xyz(mark)
-				local dx, dz = mx - x, mz - z
-				put(self, "boats_race.metres", math.min(math.sqrt(dx * dx + dz * dz), 1000000))
-				put(self, "boats_race.bearing", Sea.turn(math.deg(math.atan2(dx, -dz)) - Aboard.heading(mine.boat)))
-			end
-		end
+	local mark = Aboard.named(game.setting(race, "marks", RACE))[mine.mark]
+	if mark then
+		local x, _, z = game.position_xyz(self)
+		local mx, _, mz = game.position_xyz(mark)
+		local dx, dz = mx - x, mz - z
+		put(self, "boats_race.metres", math.min(math.sqrt(dx * dx + dz * dz), 1000000))
+		put(self, "boats_race.bearing", Sea.turn(math.deg(math.atan2(dx, -dz)) - Aboard.heading(mine.boat)))
 	end
 end

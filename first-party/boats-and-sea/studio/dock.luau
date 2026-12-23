@@ -51,8 +51,10 @@ local function usual(kind, said, key)
 	return n
 end
 
--- The boat the panel's values describe.
-function Dock.design(v)
+-- The boat the panel's values describe. `kept`: numbers it has as they are,
+-- past where the sliders end.
+function Dock.design(v, kept)
+	kept = kept or {}
 	local kind = if Hulls.KINDS[v.kind or ""] then v.kind else "sloop"
 	local base = Hulls.KINDS[kind]
 	local said = {}
@@ -64,12 +66,16 @@ function Dock.design(v)
 	end
 	said.masts = v.masts and tonumber(v.masts)
 	said.holds = v.holds and tonumber(v.holds)
-	if v.size and v.size ~= 100 then
+	if kept.length then
+		said.length = kept.length
+	elseif v.size and v.size ~= 100 then
 		said.length = round(base.length * v.size / 100, 2)
 	end
 	for _, key in SHARES do
 		local share = v[key .. "_share"]
-		if share and (math.abs(share - 100) > 0.005 or ((key == "pump" or key == "keel") and base[key] <= 0)) then
+		if kept[key] then
+			said[key] = kept[key]
+		elseif share and (math.abs(share - 100) > 0.005 or ((key == "pump" or key == "keel") and base[key] <= 0)) then
 			said[key] = usual(kind, said, key) * share / 100
 		end
 	end

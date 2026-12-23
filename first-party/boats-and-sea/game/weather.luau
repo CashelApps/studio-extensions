@@ -27,7 +27,7 @@ end
 local function waters(self)
 	local only = game.setting(self, "water", KIND)
 	local out = {}
-	for _, one in if only ~= "" then game.find_all(only) else game.objects() do
+	for _, one in if only ~= "" then Aboard.named(only) else game.objects() do
 		if game.water(one) then
 			table.insert(out, one)
 		end
@@ -76,8 +76,9 @@ end
 
 -- Lightning: every few seconds, somewhere near the players, the sky
 -- brightens for a moment and the game hears where it struck, so a rule
--- can thunder, or strike a mast.
-local function strike(self, now, tick, rate)
+-- can thunder, or strike a mast. `passed` is the seconds since it last
+-- looked.
+local function strike(self, now, tick, passed)
 	local flash = game.get(self, "boats_weather.flash")
 	if flash > 0 then
 		local since = tick - flash
@@ -91,14 +92,15 @@ local function strike(self, now, tick, rate)
 		return
 	end
 	local every = game.setting(self, "lightning_every", KIND)
-	if not now.lightning or every <= 0 or tick % rate ~= 0 or game.random() > 1 / every then
+	if not now.lightning or every <= 0 or game.random() > passed / every then
 		return
 	end
 	put(self, "boats_weather.flash", tick)
 	local near = Aboard.all("boats_ship")
 	local x, z = 0, 0
 	if #near > 0 then
-		x, _, z = game.position_xyz(near[game.random(#near)])
+		local at_x, _, at_z = game.position_xyz(near[game.random(#near)])
+		x, z = at_x, at_z
 	end
 	local a, far = game.random() * math.pi * 2, 60 + game.random() * 700
 	game.emit_with("boats_lightning", { x = x + math.sin(a) * far, z = z - math.cos(a) * far, metres = math.floor(far) }, self)
@@ -111,13 +113,15 @@ function on_tick(self, _dt)
 		began = tick
 		put(self, "boats_weather.began", tick)
 		put(self, "boats_weather.moved", tick)
+		Aboard.keep("boats.sky", self)
 	end
 	if tick % math.max(math.floor(rate / TURNS), 1) ~= 0 and game.get(self, "boats_weather.flash") == 0 then
 		return
 	end
 	local now = Sea.now(plan_of(self), (tick - began) / rate, game.setting(self, "from", KIND), game.setting(self, "ease", KIND))
-	strike(self, now, tick, rate)
-	put(self, "boats_weather.blown", (game.get(self, "boats_weather.blown") + now.wind * (tick - game.get(self, "boats_weather.moved")) / rate) % 1000000)
+	local passed = (tick - game.get(self, "boats_weather.moved")) / rate
+	strike(self, now, tick, passed)
+	put(self, "boats_weather.blown", (game.get(self, "boats_weather.blown") + now.wind * passed) % 1000000)
 	put(self, "boats_weather.moved", tick)
 	local wx, wz = Sea.vector(now.wind, now.from)
 	game.set_wind(clamp(wx, -100, 100), 0, clamp(wz, -100, 100))

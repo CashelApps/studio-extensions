@@ -1307,7 +1307,7 @@ INPUTS = {
     "add_gauges": input_of("gauges_look", "gauges_helm", "gauges_race", "gauges_side", take_away=flag("Takes the gauges off the screen instead.")),
     "fix_boats": input_of(
         "row",
-        fix={"type": "string", "enum": ["sea", "parts", "refit", "berth", "crew", "controls", "sailor"], "description": "Only this fix, as a finding of read_fleet names it. Everything that can be fixed when left out."},
+        fix={"type": "string", "enum": ["sea", "parts", "refit", "berth", "to_come", "hull", "crew", "controls", "sailor"], "description": "Only this fix, as a finding of read_fleet names it. Everything that can be fixed when left out."},
         object={"type": "string", "description": "Only this object, by its id."},
         level={"type": "number", "description": "The height of a sea it adds, in metres."},
     ),
@@ -1334,7 +1334,7 @@ KINDS_SAID = ", ".join(kind["name"] for kind in FACTS["kinds"])
 STUDIO_PARTS = [
     tool(
         "build_boat",
-        "Launches a boat in a 3D game, or refits the one of the same `name` where she lies. Give `design` in words: a kind, then changes, such as `sloop, length 12, sail 60, paint #1f5a3c`. "
+        "Launches a boat in a 3D game, or refits the one of the same `name` where she lies, keeping what you leave out as she has it. Give `design` in words: a kind, then changes, such as `sloop, length 12, sail 60, paint #1f5a3c`. "
         f"Kinds: {KINDS_SAID}. She gets a hull, cabin, masts and sails drawn from the design, floats, heels and sails by its real sizes and weights, and holes flood her holds. "
         "The players get a Crew and the controls to board and steer her; `sailing: hands` has them trim the sails too. Leave out `at` for the nearest open water to the player. Read a design first with read_design. One change, one Undo.",
         ("popup", "Put the boat in the game"),
@@ -1415,7 +1415,7 @@ STUDIO_PARTS = [
     ),
     tool(
         "fix_boats",
-        "Mends what read_fleet found: adds a missing sea, controls, crew or sailor, refits a boat built before a change and moves one lying ashore to open water. Everything it can, or one `fix` on one `object`. One change, one Undo.",
+        "Mends what read_fleet found: adds a missing sea, controls, crew or sailor, refits a boat built before a change, moves one lying ashore to open water, names a template boat's design in Boats to come and readies a boat of the game's own to take on water. Everything it can, or one `fix` on one `object`. One change, one Undo.",
         ("popup", "Fix the boats"),
         ("palette", "Fix the boats"),
     ),

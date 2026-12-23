@@ -113,6 +113,8 @@ function Course.step(racer: Racer, marks: { Place }, laps: number, reach: number
 	if racer.done >= 0 or #marks == 0 then
 		return nil
 	end
+	-- A mark taken out of the game leaves the ones still there.
+	racer.mark = math.min(racer.mark, #marks)
 	local m = marks[racer.mark]
 	local dx, dz = x - px, z - pz
 	local long = dx * dx + dz * dz

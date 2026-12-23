@@ -56,19 +56,26 @@ function checks.look()
 
 	-- Where each boat is in the world, by id.
 	local at, everything = {}, {}
+	local main = kit.main()
+	local templates, expected = kit.templates(), {}
 	for _, object in kit.query({ 'vehicle = "boat"' }, { "collider_size", "mass", "density" }) do
 		at[object.id] = object
 	end
 	local others = place.boats(nil)
-	local inputs = kit.main().inputs or {}
+	local inputs = main.inputs or {}
 	local by_hand = false
+	local mine = {}
 	for _, boat in kit.boats() do
+		mine[boat.id] = boat.object or {}
 		local where = at[boat.id]
 		local words = boat.settings.design or "sloop"
 		local d, wrong = Hulls.read(words)
 		local skipper_id, skipper = kit.behaviour(boat.object, kit.SKIPPER)
-		local one = { id = boat.id, name = boat.name, design = words, d = d, skipper = skipper_id, skippered = skipper, where = where, settings = boat.settings, behaviour = boat.behaviour, state = "Afloat", tone = "ok" }
+		local one = { id = boat.id, name = boat.name, design = words, d = d, skipper = skipper_id, skippered = skipper, where = where, settings = boat.settings, behaviour = boat.behaviour, scene = boat.scene, template = templates[boat.id], state = "Afloat", tone = "ok" }
 		table.insert(seen.boats, one)
+		if d and where and not one.template then
+			seen.first = seen.first or one
+		end
 		by_hand = by_hand or boat.settings.sailing == "hands"
 		if not d then
 			one.state, one.tone = "Unknown design", "bad"
@@ -86,7 +93,16 @@ function checks.look()
 			one.state, one.tone = "Needs a refit", "warn"
 			problem(LOOK, `{boat.name} isn't built to its design`, "Its design was changed and its hull, seats and weights weren't. A refit makes them match.", "refit", boat.id)
 		end
-		if where.parent.kind == "scene" and #seen.waters > 0 then
+		if one.template then
+			-- Out of play, so where it lies says nothing.
+			one.state = if one.tone == "ok" then "Template" else one.state
+			local scene = boat.scene or ""
+			expected[scene] = expected[scene] or harbour.expected(boat.scene)
+			if not table.find(expected[scene], words) then
+				one.state, one.tone = "Template", "warn"
+				problem(LOOK, `{boat.name} is a template no Boats to come names`, "The boats your scripts copy from it would sail as plain blocks. The sea can hold a Boats to come that has them drawn as the game starts.", "to_come", boat.id)
+			end
+		elseif where.parent.kind == "scene" and #seen.waters > 0 then
 			local water = place.water(seen.waters, where.position[1], where.position[3])
 			local near = {}
 			for _, other in others do
@@ -126,6 +142,21 @@ function checks.look()
 		end
 	end
 
+	-- Boats of the game's own with a Hull: the water aboard them is kept
+	-- where the game floats them by.
+	local keeps = ((main.state or {}).car or {}).fields or {}
+	seen.hulls = {}
+	for _, found in kit.find({ behaviour = kit.HULL }) do
+		local object = mine[found.id] or kit.object(found) or {}
+		local car = (object.state or {}).car ~= nil
+		seen.hulls[found.id] = { name = found.name, car = car, ours = mine[found.id] ~= nil, floats = at[found.id] ~= nil }
+		if at[found.id] and not (keeps.flooded and car) then
+			problem(STOPS, `{found.name} can't fill with water`, "Its Hull has nowhere to keep the water that comes aboard, so holes would never sink it.", "hull", found.id)
+		elseif not at[found.id] and not mine[found.id] then
+			problem(LOOK, `{found.name} has a Hull and isn't a boat`, "A Hull holes and sinks an object whose Vehicle is a boat, and does nothing on any other.", nil, found.id)
+		end
+	end
+
 	-- The races, and whether what they name is there.
 	seen.races = {}
 	for _, found in kit.find({ behaviour = kit.RACE }) do
@@ -152,10 +183,14 @@ function checks.look()
 		end
 	end
 
-	-- The people.
-	if #seen.boats > 0 then
+	-- The people, for the Dockyard's boats and the game's own alike.
+	local afloat = #seen.boats > 0
+	for _, hull in seen.hulls do
+		afloat = afloat or hull.floats
+	end
+	if afloat then
 		if #seen.players == 0 then
-			problem(STOPS, "Nobody plays", "There is no player to take a helm. The Dockyard can add a sailor on the first boat's deck to try her with.", "sailor")
+			problem(STOPS, "Nobody plays", "There is no player to take a helm." .. (if seen.first then " The Dockyard can add a sailor on the first boat's deck to try her with." else ""), if seen.first then "sailor" else nil)
 		else
 			local without = harbour.without(kit.CREW)
 			if #without > 0 then
@@ -182,7 +217,7 @@ function checks.look()
 		if #lacks > 0 then
 			problem(STOPS, `The game lacks the {if #lacks == 1 then "control" else "controls"} {table.concat(lacks, ", ")}`, "A helm answers to them. The Dockyard gives them keys and pad buttons nothing else uses.", "controls")
 		end
-		if #seen.waters > 0 and not kit.weather() then
+		if #seen.boats > 0 and #seen.waters > 0 and not kit.weather() then
 			problem(IDEA, "The weather never changes", "A weather plan brings wind, waves, rain and storms.", nil)
 		end
 	end

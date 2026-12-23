@@ -41,8 +41,11 @@ player steps over up to 1.2 m to board, and no further.
   person hung on it. A new name adds a boat.
 - `sailing: "hands"` has the players haul and ease the sails. Choose it
   for a sailing game, and leave the crew to it in any other.
-- To add a cannon, a lamp or cargo, make it a child object of the boat.
-  The Dockyard's own parts are remade at each refit, so don't edit those.
+- To add a cannon, a lamp or cargo, make it a child object of the boat. It
+  stays through every refit. The Dockyard's own parts are made again each
+  time, so don't edit those.
+- To change one thing on a boat that is there, send her `name` and only
+  that, such as `{"name":"Kestrel","paint":"#7a1f1f"}`. The rest stays.
 
 Fit the boat to the game. A raft of junk suits a survival game, a
 speedboat a chase, and a brig a pirate one. Small boats turn quickly and
@@ -81,6 +84,14 @@ Send `boats_hole` to a boat to hole it, `boats_mend` to mend it, and
 `boats_capsized`, `boats_race_finish` and the rest. The docs page "In
 your scripts" has them all. Read `boats_crew` on the player for the boat
 they are on, rather than working it out.
+
+To add boats as the game plays, build one, set its `template` to true and
+run `fix_boats`, which names its design in Boats to come. Then a script
+copies it with `game.spawn_xyz(id, x, y, z)`.
+
+For a boat the person modelled, attach the Hull behaviour to the object
+whose `vehicle` is `boat` and run `fix_boats`. It then takes holes, fills
+and sinks like the Dockyard's own.
 
 ## Check it
 

@@ -135,6 +135,13 @@
       "code": "game/buoy.luau"
     },
     {
+      "kind": "behaviour",
+      "id": "to_come",
+      "about": "Names boats the game adds later.",
+      "declaration": "game/to_come.json",
+      "code": "game/to_come.luau"
+    },
+    {
       "kind": "world_maker",
       "id": "fleet",
       "about": "Draws the game's boats as it starts.",
@@ -147,7 +154,7 @@
       "id": "build_boat",
       "code": "studio/build_boat.luau",
       "input": "studio/build_boat.schema.json",
-      "description": "Launches a boat in a 3D game, or refits the one of the same `name` where she lies. Give `design` in words: a kind, then changes, such as `sloop, length 12, sail 60, paint #1f5a3c`. Kinds: raft, rowboat, dinghy, skiff, speedboat, sloop, cutter, catamaran, outrigger, longship, brig, trawler, tug, lifeboat, patrol, barge. She gets a hull, cabin, masts and sails drawn from the design, floats, heels and sails by its real sizes and weights, and holes flood her holds. The players get a Crew and the controls to board and steer her; `sailing: hands` has them trim the sails too. Leave out `at` for the nearest open water to the player. Read a design first with read_design. One change, one Undo.",
+      "description": "Launches a boat in a 3D game, or refits the one of the same `name` where she lies, keeping what you leave out as she has it. Give `design` in words: a kind, then changes, such as `sloop, length 12, sail 60, paint #1f5a3c`. Kinds: raft, rowboat, dinghy, skiff, speedboat, sloop, cutter, catamaran, outrigger, longship, brig, trawler, tug, lifeboat, patrol, barge. She gets a hull, cabin, masts and sails drawn from the design, floats, heels and sails by its real sizes and weights, and holes flood her holds. The players get a Crew and the controls to board and steer her; `sailing: hands` has them trim the sails too. Leave out `at` for the nearest open water to the player. Read a design first with read_design. One change, one Undo.",
       "faces": [
         {
           "socket": "popup",
@@ -374,7 +381,7 @@
       "id": "fix_boats",
       "code": "studio/fix_boats.luau",
       "input": "studio/fix_boats.schema.json",
-      "description": "Mends what read_fleet found: adds a missing sea, controls, crew or sailor, refits a boat built before a change and moves one lying ashore to open water. Everything it can, or one `fix` on one `object`. One change, one Undo.",
+      "description": "Mends what read_fleet found: adds a missing sea, controls, crew or sailor, refits a boat built before a change, moves one lying ashore to open water, names a template boat's design in Boats to come and readies a boat of the game's own to take on water. Everything it can, or one `fix` on one `object`. One change, one Undo.",
       "faces": [
         {
           "socket": "popup",

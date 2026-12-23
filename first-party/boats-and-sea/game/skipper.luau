@@ -26,32 +26,12 @@ local function bearing_to(dx, dz)
 	return math.deg(math.atan2(dx, -dz)) % 360
 end
 
--- The objects the words name, in order: ids or names, split by commas.
-local function named(words)
-	local out = {}
-	for word in string.gmatch(words, "[^,]+") do
-		local name = string.match(word, "^%s*(.-)%s*$")
-		local known, all = pcall(game.find_all, name)
-		if known and #all > 0 then
-			for _, one in all do
-				table.insert(out, one)
-			end
-		elseif name ~= "" then
-			local one = workspace:FindFirstChild(name)
-			if one then
-				table.insert(out, one)
-			end
-		end
-	end
-	return out
-end
-
 -- The boat it follows or chases: the one named, else the nearest a player
 -- is aboard.
 local function quarry(self, px, py, pz)
 	local words = game.setting(self, "target", KIND)
 	if words ~= "" then
-		return named(words)[1]
+		return Aboard.named(words)[1]
 	end
 	local best, near = nil, math.huge
 	for _, one in Aboard.all("boats_crew") do
@@ -72,7 +52,7 @@ end
 local function wants(self, mode, k, px, py, pz)
 	local keep = game.setting(self, "distance", KIND)
 	if mode == "round" then
-		local marks = named(game.setting(self, "marks", KIND))
+		local marks = Aboard.named(game.setting(self, "marks", KIND))
 		local laps = game.setting(self, "laps", KIND)
 		local lap = game.get(self, "boats_skipper.lap")
 		if #marks == 0 or (laps > 0 and lap >= laps) then
@@ -172,6 +152,11 @@ function on_tick(self, dt)
 	local way = math.sqrt(vx * vx + vz * vz)
 	local mode = game.setting(self, "mode", KIND)
 	local sails = Aboard.has(self, "boats_ship") and k.rig ~= "none"
+	if Aboard.helm(self, game.kind(self)) then
+		-- A player has the helm, and the sails with it: she waits her turn.
+		put(self, "boats_skipper.under_way", false)
+		return
+	end
 	local x, z, pace = wants(self, mode, k, px, py, pz)
 	local down = Aboard.has(self, "boats_hull") and Aboard.get(self, "boats_hull.state") >= 4
 	if not x or down or game.get(self, "boats_skipper.held") then
