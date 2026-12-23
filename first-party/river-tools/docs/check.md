@@ -6,6 +6,15 @@ enough to fall. The banner gives its length and the heights at its spring
 and mouth; the table lists each place, spring first. The count beside
 Check in the sidebar is how many there are. It changes nothing.
 
+River Tools also checks by itself after each change the assistant makes
+to the game. If the change left the river carved last climbing by more
+than its water is deep, the assistant is told where, and what would put it
+right: ground raised in its bed, or a road laid across it on a bank too
+low for a culvert. The water is four fifths as deep as the bed is cut. On
+a river over 1,200 m long it looks only at 64 places along the way, so
+something narrow between them can be missed. A river taken back with Undo
+is no longer checked, and your own changes never start a check.
+
 An incomplete path gives a warning. A gap between samples can hide a hill
 or a drop, so move the line inside the terrain and check again. A flat
 route can pass the check. It needs a positive flow speed for a current.

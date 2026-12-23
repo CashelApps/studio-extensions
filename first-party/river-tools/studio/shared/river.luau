@@ -1,7 +1,8 @@
 -- What River Tools' tools share: finding the terrain, reading where it
--- sits, turning a drawn stroke into a river's path, and finding a way
--- down when no path is given. Everything here reads the game; nothing
--- changes it.
+-- sits, turning a drawn stroke into a river's path, finding a way down
+-- when no path is given, finding where the land's own rivers would run,
+-- reading where one climbs, and drawing which way one runs. Everything
+-- here reads the game; nothing changes it.
 
 local river = {}
 
@@ -139,7 +140,9 @@ local function last_stroke(pointer)
 			error("The drawn line couldn't be read. Draw the river again.", 0)
 		end
 		local tool = stroke.tool or stroke.brush
-		if not tool or tool == "river" then
+		-- `river` is the stage's brush; the game window names a stroke
+		-- after the tool that drew it.
+		if not tool or tool == "river" or tool == "carve_river" then
 			if type(stroke.points) == "table" and #stroke.points >= 2 then
 				return stroke
 			elseif type(stroke["local"]) == "table" and #stroke["local"] >= 2 then
@@ -166,8 +169,12 @@ function river.terrains()
 			table.insert(out, {
 				id = object.id,
 				x = object.position[1],
+				y = object.position[2],
 				z = object.position[3],
 				turn = object.rotation[2],
+				-- How tall the plane is, which stretches its ground's
+				-- heights; check_terrain gives them already stretched.
+				tall = object.scale[2],
 				half_x = math.abs(object.scale[1]) / 2,
 				half_z = math.abs(object.scale[3]) / 2,
 			})
@@ -240,6 +247,18 @@ function river.on_terrain(terrain, x, z)
 	return { c * dx - s * dz, s * dx + c * dz }
 end
 
+-- Where a point on `terrain`, `height` metres up its ground, lies in the
+-- world: `on_terrain` the other way round.
+function river.in_world(terrain, point, height)
+	local x, z = point[1], point[2]
+	if terrain.turn ~= 0 then
+		local a = math.rad(terrain.turn)
+		local c, s = math.cos(a), math.sin(a)
+		x, z = c * x + s * z, c * z - s * x
+	end
+	return { terrain.x + x, terrain.y + height, terrain.z + z }
+end
+
 -- The path the person drew on the preview: the last stroke of its river
 -- brush, in metres from the terrain's middle, its points kept `gap`
 -- metres apart and at most 64. Nil when nothing was drawn; a stroke with
@@ -280,8 +299,80 @@ function river.drawn(pointer, terrain, gap)
 	return points
 end
 
--- The ground's height at each of `points`, from check_terrain.
-function river.heights(terrain, points)
+-- The most drawings one preview answers (the Studio shows at most 256).
+river.MOST_PREVIEW_LINES = 64
+
+-- What the River brush shows while the person drags: the river's middle
+-- in blue, its banks in sand, widening from its width at the spring to
+-- its width at the mouth, an arrow the way it runs and its widths. The
+-- points are the stroke so far, in the world, so it needs no terrain.
+function river.preview_drawings(pointer, set)
+	local stroke = nil
+	for _, one in ipairs(pointer.strokes or {}) do
+		if one.points and #one.points >= 2 then
+			stroke = one
+		end
+	end
+	if not stroke then
+		return {}
+	end
+	local points = {}
+	local count = #stroke.points
+	local keep = math.min(count, river.MOST_PREVIEW_LINES + 1)
+	for i = 1, keep do
+		local at = 1 + math.floor((i - 1) * (count - 1) / math.max(1, keep - 1) + 0.5)
+		table.insert(points, stroke.points[at])
+	end
+	local drawings = {}
+	local lift = 0.2
+	local function half(i)
+		local along = (i - 1) / math.max(1, #points - 1)
+		return (set.width + (set.mouth_width - set.width) * along) / 2
+	end
+	for i = 1, #points - 1 do
+		local a, b = points[i], points[i + 1]
+		local dx, dz = b[1] - a[1], b[3] - a[3]
+		local long = math.sqrt(dx * dx + dz * dz)
+		table.insert(drawings, {
+			kind = "line",
+			from = { a[1], a[2] + lift, a[3] },
+			to = { b[1], b[2] + lift, b[3] },
+			colour = "#3fa7ffff",
+		})
+		if long > 0.001 then
+			local sx, sz = -dz / long, dx / long
+			local ha, hb = half(i), half(i + 1)
+			for _, side in ipairs({ -1, 1 }) do
+				table.insert(drawings, {
+					kind = "line",
+					from = { a[1] + side * sx * ha, a[2] + lift, a[3] + side * sz * ha },
+					to = { b[1] + side * sx * hb, b[2] + lift, b[3] + side * sz * hb },
+					colour = "#e8c98acc",
+				})
+			end
+		end
+	end
+	local last, before = points[#points], points[#points - 1]
+	table.insert(drawings, {
+		kind = "arrow",
+		from = { before[1], before[2] + lift, before[3] },
+		to = { last[1], last[2] + lift, last[3] },
+		colour = "#3fa7ffff",
+	})
+	local first = points[1]
+	table.insert(drawings, {
+		kind = "label",
+		at = { first[1], first[2] + 2, first[3] },
+		text = string.format("River %.0f to %.0f m wide", set.width, set.mouth_width),
+		colour = "#ffffffff",
+	})
+	return drawings
+end
+
+-- The ground's height at each of `points`, from check_terrain; with
+-- `for_water`, as water finds it, lower where a road's culvert lets it
+-- through.
+function river.heights(terrain, points, for_water)
 	local out = {}
 	for first = 1, #points, 64 do
 		local some = {}
@@ -292,7 +383,7 @@ function river.heights(terrain, points)
 		-- Each is `{at = {x, z}, height = metres}`, with no height off the
 		-- terrain, which stays nil here rather than reading as 0 m.
 		for i, height in ipairs(checked.heights or {}) do
-			out[first + i - 1] = height.height
+			out[first + i - 1] = for_water and height.for_water or height.height
 		end
 	end
 	return out
@@ -414,6 +505,274 @@ function river.wind(terrain, spring, mouth)
 	end
 	table.insert(path, mouth)
 	return path
+end
+
+-- How far it is between two points on the ground.
+function river.apart(a, b)
+	local dx, dz = b[1] - a[1], b[2] - a[2]
+	return math.sqrt(dx * dx + dz * dz)
+end
+
+-- How long `path` is, in metres.
+function river.length(path)
+	local total = 0
+	for i = 2, #path do
+		total = total + river.apart(path[i - 1], path[i])
+	end
+	return total
+end
+
+-- `path` with a point at least every `step` metres along it.
+function river.along(path, step)
+	local out = { path[1] }
+	for i = 2, #path do
+		local a, b = path[i - 1], path[i]
+		local pieces = math.max(1, math.ceil(river.apart(a, b) / step))
+		for k = 1, pieces do
+			local t = k / pieces
+			table.insert(out, { a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t })
+		end
+	end
+	return out
+end
+
+-- A rise along a river smaller than this, metres, is the ground's own
+-- unevenness.
+river.RISE = 0.5
+
+-- Each stretch where water following `heights`, spring first, would have
+-- to climb more than `least` metres (river.RISE when left out): the places
+-- it starts at (`from`) and is low enough again (`to`, nil when it never
+-- is), and how far up it goes (`rise`).
+function river.climbs(heights, least)
+	local most = least or river.RISE
+	local found = {}
+	local lowest, open = heights[1], nil
+	for i = 2, #heights do
+		local rise = heights[i] - lowest
+		if rise > most then
+			if open then
+				open.rise = math.max(open.rise, rise)
+			else
+				open = { from = i, rise = rise }
+				table.insert(found, open)
+			end
+		else
+			if open then
+				open.to = i
+				open = nil
+			end
+			lowest = math.min(lowest, heights[i])
+		end
+	end
+	return found
+end
+
+-- The colours a river's arrows are drawn in: where it runs, and where it
+-- drops steeply enough to be white water.
+local RUNS, RUSHES = "#3fa7ffff", "#ffffffff"
+
+-- The way the river Carve river kept in `last` runs on `terrain` as it is
+-- now: the ground stretches with its plane, and the river in it.
+function river.last_course(terrain, last)
+	local half = last.half or { terrain.half_x, terrain.half_z }
+	local wide, long = terrain.half_x / half[1], terrain.half_z / half[2]
+	local out = {}
+	for i, at in ipairs(last.course or last.path) do
+		out[i] = { at[1] * wide, at[2] * long }
+	end
+	return out
+end
+
+-- Which way a river along `path` runs, drawn over the world: an arrow
+-- every little way down the middle of its water, white where it rushes,
+-- and how high its spring and its mouth are; `name` heads the river in
+-- place of its spring when several are shown. The ground is read as it is
+-- before the river is carved, and the water lies no higher than the
+-- lowest ground above it, as the carve cuts it.
+function river.flow_drawings(terrain, path, width, name)
+	local step = math.max(2, width, river.length(path) / 40)
+	local points, levels = {}, {}
+	local all = river.along(path, step)
+	local heights = river.heights(terrain, all, true)
+	for i = 1, #all do
+		if heights[i] then
+			table.insert(points, all[i])
+			table.insert(levels, math.min(heights[i], levels[#levels] or math.huge))
+		end
+	end
+	if #points < 2 then
+		return {}
+	end
+	local lift = 1
+	local at = {}
+	for i, point in ipairs(points) do
+		at[i] = river.in_world(terrain, point, levels[i] + lift)
+	end
+	local drawings = {}
+	-- Every arrow stops short of the next, so each is seen on its own.
+	for i = 1, #at - 1 do
+		local a, b = at[i], at[i + 1]
+		local along = river.apart(points[i], points[i + 1])
+		if along > 0.01 then
+			table.insert(drawings, {
+				kind = "arrow",
+				from = a,
+				to = { a[1] + (b[1] - a[1]) * 0.75, a[2] + (b[2] - a[2]) * 0.75, a[3] + (b[3] - a[3]) * 0.75 },
+				colour = if (levels[i] - levels[i + 1]) / along > 0.2 then RUSHES else RUNS,
+			})
+		end
+	end
+	local function label(where, words, level)
+		table.insert(drawings, {
+			kind = "label",
+			at = { where[1], where[2] + 3, where[3] },
+			text = string.format("%s %.0f m", words, level),
+			colour = "#ffffffff",
+		})
+	end
+	label(at[1], name or "Spring", levels[1])
+	label(at[#at], "Mouth", levels[#levels])
+	return drawings
+end
+
+-- How many samples a side the land is read in to find its rivers.
+local SIDE = 24
+
+-- The most rivers river.courses finds.
+river.MOST_COURSES = 3
+
+-- Where the land's own rivers would run: the biggest first, each with its
+-- `path` from its spring to the terrain's edge, how much of the land's
+-- rain it carries (`drains`, 0 to 1), how far it runs (`length`) and how
+-- far down it goes (`drop`), in metres. Rain is followed from a grid of
+-- heights the way a map-maker does it: water leaves over the terrain's
+-- edge, each place drains to the neighbour the water reaches it from as
+-- it fills the land from the edge up, lowest first (Barnes, Lehman and
+-- Mulla's priority flood, 2014), so a hollow fills and spills at its
+-- lowest rim, and a river is where the most rain comes together.
+function river.courses(terrain)
+	local points = {}
+	for j = 0, SIDE - 1 do
+		for i = 0, SIDE - 1 do
+			table.insert(points, {
+				(i / (SIDE - 1) * 2 - 1) * terrain.half_x * 0.96,
+				(j / (SIDE - 1) * 2 - 1) * terrain.half_z * 0.96,
+			})
+		end
+	end
+	local heights = river.heights(terrain, points, true)
+	local low, high = math.huge, -math.huge
+	for i = 1, #points do
+		if not heights[i] then
+			error("The terrain's ground couldn't be read to find its rivers.", 0)
+		end
+		low, high = math.min(low, heights[i]), math.max(high, heights[i])
+	end
+	if high - low < 1 then
+		return {}
+	end
+
+	-- The land fills from its edge: `waiting` is the places the water has
+	-- reached, the highest first, so the lowest is taken off its end.
+	local waiting, into, order = {}, {}, {}
+	local reached = {}
+	local function reach(cell, level, from)
+		reached[cell] = true
+		into[cell] = from
+		local first, last = 1, #waiting + 1
+		while first < last do
+			local middle = (first + last) // 2
+			if waiting[middle].level > level then
+				first = middle + 1
+			else
+				last = middle
+			end
+		end
+		table.insert(waiting, first, { cell = cell, level = level })
+	end
+	for cell = 1, #points do
+		local i, j = (cell - 1) % SIDE, (cell - 1) // SIDE
+		if i == 0 or j == 0 or i == SIDE - 1 or j == SIDE - 1 then
+			reach(cell, heights[cell], 0)
+		end
+	end
+	while #waiting > 0 do
+		local lowest = table.remove(waiting)
+		table.insert(order, lowest.cell)
+		local i, j = (lowest.cell - 1) % SIDE, (lowest.cell - 1) // SIDE
+		for dj = -1, 1 do
+			for di = -1, 1 do
+				local ni, nj = i + di, j + dj
+				local cell = nj * SIDE + ni + 1
+				if ni >= 0 and nj >= 0 and ni < SIDE and nj < SIDE and not reached[cell] then
+					reach(cell, math.max(heights[cell], lowest.level), lowest.cell)
+				end
+			end
+		end
+	end
+
+	-- The rain each place carries, from the highest ground down, and the
+	-- place above it that brings the most.
+	local rain, above = {}, {}
+	for k = #order, 1, -1 do
+		local cell = order[k]
+		rain[cell] = (rain[cell] or 0) + 1
+		local down = into[cell]
+		if down ~= 0 then
+			rain[down] = (rain[down] or 0) + rain[cell]
+			if not above[down] or rain[cell] > rain[above[down]] then
+				above[down] = cell
+			end
+		end
+	end
+	local mouths = {}
+	for cell, down in pairs(into) do
+		if down == 0 then
+			table.insert(mouths, cell)
+		end
+	end
+	table.sort(mouths, function(a, b)
+		return if rain[a] ~= rain[b] then rain[a] > rain[b] else a < b
+	end)
+
+	local found = {}
+	local shortest = math.min(terrain.half_x, terrain.half_z) / 2
+	for _, mouth in ipairs(mouths) do
+		if #found == river.MOST_COURSES then
+			break
+		end
+		-- Up from the mouth, always the way that brings the most rain, to
+		-- where too little comes together to be a stream.
+		local cells = { mouth }
+		while above[cells[#cells]] and rain[above[cells[#cells]]] >= 3 do
+			table.insert(cells, above[cells[#cells]])
+		end
+		local path = {}
+		for k = #cells, 1, -1 do
+			table.insert(path, points[cells[k]])
+		end
+		-- The grid's corners rounded off, its ends where they are.
+		local smooth = { path[1] }
+		for k = 2, #path - 1 do
+			local a, b, c = path[k - 1], path[k], path[k + 1]
+			smooth[k] = { (a[1] + 2 * b[1] + c[1]) / 4, (a[2] + 2 * b[2] + c[2]) / 4 }
+		end
+		if #path > 1 then
+			smooth[#path] = path[#path]
+		end
+		local length = river.length(smooth)
+		local drop = heights[cells[#cells]] - heights[mouth]
+		if #smooth <= river.MOST_POINTS and length >= shortest and drop >= 1 then
+			table.insert(found, {
+				path = smooth,
+				drains = rain[mouth] / #points,
+				length = length,
+				drop = drop,
+			})
+		end
+	end
+	return found
 end
 
 -- Where `points` come from, for the tool's words.
