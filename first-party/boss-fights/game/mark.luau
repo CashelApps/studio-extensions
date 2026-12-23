@@ -36,6 +36,12 @@ local function colours(me)
 	return r or 1, g or 0.29, b or 0.18
 end
 
+-- Which of its fighter's attacks a mark is of, by its place in the sheet: 0
+-- for a trap's.
+local function attack_of(how)
+	return floor(how / 16) % 64
+end
+
 -- The middle of its shape and how far that reaches from there. A line's
 -- place is its near end.
 local function middle(m, x, y)
@@ -165,7 +171,7 @@ local function launch(me, m, x, y, ground, by, aims, how, now, rate, world)
 		form = FORM.ball, outer = m.width / 2, inner = 0, angle = 0, length = m.length, width = m.width, tall = m.tall,
 		x = x + cos(m.turn) * 0.6, y = y + sin(m.turn) * 0.6, height = world == Stage.GROUND and height or 0,
 		turn = m.turn, show = now, strike = now, lock = now, over = now + ceil(m.length / speed * rate),
-		by = by, aims = 0, side = how % 4, began = 0, attack = floor(how / 16), follow = 0, ox = climb, oy = 0,
+		by = by, aims = 0, side = how % 4, began = 0, attack = attack_of(how), follow = 0, ox = climb, oy = 0,
 		damage = damage, push = push, speed = speed, hue = game.get(me, bf_mark.hue), team = game.get(me, bf_mark.team),
 	}, world)
 end
@@ -176,7 +182,7 @@ local function effect(by, how, x, y, ground, world)
 	if by == 0 or not game.exists(by) or not Stage.has(by, "bf") then
 		return
 	end
-	local attack = Stage.sheet(game.get(by, bf.sheet)).attacks[floor(how / 16)]
+	local attack = Stage.sheet(game.get(by, bf.sheet)).attacks[attack_of(how)]
 	if attack and attack.effect ~= "" then
 		local px, py, pz = Stage.point(x, y, ground, world)
 		pcall(game.spawn_xyz, attack.effect, px, py, pz)
@@ -259,7 +265,7 @@ local function arm(me, now, rate, first, world)
 	game.set(me, bf_mark.reach, n("angle"), n("length"))
 	game.set(me, bf_mark.width, n("width"), n("tall"))
 	game.set(me, bf_mark.hit, n("damage"), n("push"))
-	game.set(me, bf_mark.how, Stage.WHOM[n("hurts")] or 0)
+	game.set(me, bf_mark.how, (Stage.WHOM[n("hurts")] or 0) + Stage.flat(world))
 	game.set(me, bf_mark.hue, 0)
 	game.set(me, bf_mark.team, Stage.team(me))
 	if first then
@@ -348,7 +354,7 @@ function on_tick(self, dt)
 	local lock, over = game.get(self, bf_mark.ends)
 	-- One that a script warned of with `Encounter.warn` is of no attack, so
 	-- nothing its fighter does stops it.
-	if how >= 16 and stage < 2 and now <= strike and not still_on(by, began) then
+	if attack_of(how) > 0 and stage < 2 and now <= strike and not still_on(by, began) then
 		-- Its fighter fell, or was stopped: the attack is off.
 		gone(self)
 		return
@@ -551,15 +557,12 @@ local function edge(m, x, y, room, now, r, g, b)
 end
 
 function on_show(objects, dt)
-	local world = game.kept("bf.world")
-	if world == nil or world == Stage.GROUND then
-		return
-	end
+	local world = Stage.TOP
 	local now, rate = game.tick(), game.tick_rate()
 	local shown = {}
 	for _, o in ipairs(objects) do
 		local form = game.get(o, bf_mark.form)
-		if form ~= 0 then
+		if form ~= 0 and game.get(o, bf_mark.how) >= Stage.FLAT then
 			local show = game.get(o, bf_mark.when)
 			if now >= show then
 				shown[#shown + 1] = o
@@ -569,7 +572,7 @@ function on_show(objects, dt)
 	if #shown == 0 then
 		return
 	end
-	local room = floor(248 / #shown)
+	local room = floor(224 / #shown)
 	local rows = max(3, min(12, floor((room - 10) / 3)))
 	for _, o in ipairs(shown) do
 		local m = read(o)

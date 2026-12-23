@@ -19,6 +19,9 @@ local REMEMBERS = 3
 local FLASH = 0.28
 -- Metres below where it came in at which it has fallen out of the world.
 local FALLS = 40
+-- How much of a knock is left after each tick: a boss gives half a step and
+-- an elite a step. The rest are thrown as far as their own feet let them.
+local BRACE = { boss = 0.6, elite = 0.85 }
 local POINTS = "health.points"
 
 local function tell(me, what, data)
@@ -55,8 +58,7 @@ local function born(me, world, now)
 	-- A 3D body faces where its model does; a flat one looks left.
 	local aim = pi
 	if world == Stage.GROUND then
-		local qx, qy, qz, qw = game.rotation(me)
-		aim = atan2(-(1 - 2 * (qx * qx + qy * qy)), -(2 * (qx * qz + qw * qy)))
+		aim = Stage.facing(me)
 	end
 	game.set(me, bf.aim, aim)
 	-- The book says how much health it has; one brought in was given it.
@@ -66,8 +68,10 @@ local function born(me, world, now)
 	s.health = sheet.health
 	s.called = game.get(me, bf.born) < 0 and 1 or nil
 	-- Those that come in together take turns to think, so a crowd's thinking
-	-- is spread over the ticks between.
-	game.set(me, bf.born, Stage.enrol(me))
+	-- is spread over the ticks between. How far its top is above its place
+	-- goes with that, for the signs over its head: 0 says the game is flat.
+	local _, above = Stage.body(me, world)
+	game.set(me, bf.born, (Stage.enrol(me)), world == Stage.GROUND and max(0.01, above) or 0)
 	Stage.remember(me, s)
 end
 
@@ -320,7 +324,8 @@ local function broken(me, s, sheet, world)
 end
 
 -- Where to walk until the next thought, and how fast: less than nothing to
--- step round facing its target, more to walk facing its way.
+-- step round facing its target, more to walk facing its way. A 3D character
+-- always faces its way, with its head turned to its target.
 local function walk(me, s, sheet, out, x, y, height, target, tx, ty, gap, others, now, rate, world)
 	if (s.mode ~= READY and s.mode ~= HOME) or game.setting(me, "moves") == "stands" then
 		return x, y, 0
@@ -487,7 +492,8 @@ local function think(me, now, rate, world)
 	if Stage.walks(me, world) then
 		if pace ~= 0 then
 			game.walk_toward(me, gx, gy, abs(pace))
-		elseif game.get(me, bf.pace) ~= 0 then
+		elseif game.get(me, bf.pace) ~= 0 or (was == STRIKE and s.mode ~= STRIKE) then
+			-- Out of a walk or a lunge.
 			Stage.halt(me, x, y, world)
 		end
 	end
@@ -565,10 +571,14 @@ function on_tick(self, dt)
 		if new ~= aim then
 			game.set(self, bf.aim, new)
 		end
-		-- A character that walks turns itself.
-		if not (walks and pace > 0) then
+		if not walks then
 			Stage.face(self, new, world)
 		end
+	end
+	if walks and pace == 0 and (mode == READY or mode == ROAR or mode == WARN or (mode == STRIKE and gx == 0)) then
+		-- A character faces the way it walks. Standing, its body comes round
+		-- to its aim, at least a full turn a second.
+		Stage.face(self, game.get(self, bf.aim), world, max(360, sheet.turn) * pi / 180 * dt)
 	end
 
 	if mode == STRIKE and gx > 0 and game.setting(self, "moves") ~= "stands" then
@@ -580,17 +590,21 @@ function on_tick(self, dt)
 		end
 		if now - from < ticks and Stage.clear(self, x, y, height - Stage.body(self, world), aim, gx * dt + 0.9, world) then
 			Stage.dash(self, x, y, aim, gx, world)
-			Stage.face(self, aim, world)
+			if not walks then
+				Stage.face(self, aim, world)
+			end
 		else
 			Stage.halt(self, x, y, world)
 			game.set(self, bf.goal, 0, 0)
 		end
-	elseif not walks then
-		if pace ~= 0 then
-			Stage.go(self, x, y, gx, gy, abs(pace), dt, world)
-		else
-			Stage.halt(self, x, y, world)
+	elseif walks then
+		if pace == 0 then
+			Stage.brace(self, x, y, BRACE[sheet.role] or 1)
 		end
+	elseif pace ~= 0 then
+		Stage.go(self, x, y, gx, gy, abs(pace), dt, world)
+	else
+		Stage.halt(self, x, y, world)
 	end
 end
 
@@ -623,7 +637,10 @@ function on_event(self, name, source)
 			local seconds = type(data) == "table" and tonumber(data.seconds) or sheet.stagger
 			s.mode, s.from, s.till = DOWN, now, now + max(1, Rules.ticks(max(0, min(20, seconds)), rate))
 			s.stance, s.hurt, s.attack, s.asked = sheet.stance, s.till, 0, s.till
-			broken(self, s, sheet, Stage.world())
+			local world = Stage.world()
+			broken(self, s, sheet, world)
+			local x, y = Stage.place(self, world)
+			Stage.halt(self, x, y, world)
 			game.set(self, bf.mode, DOWN)
 			game.set(self, bf.when, s.from, s.till)
 			game.set(self, bf.stance, 0)
@@ -638,19 +655,21 @@ end
 -- Signs over its head
 ---------------------------------------------------------------------------
 
+-- A picture is drawn from what an object holds, never from what the game
+-- keeps, so each one says itself whether the game is flat.
 function on_show(objects, dt)
-	local world = game.kept("bf.world")
-	if world == nil then
-		return
-	end
 	local now, rate = game.tick(), game.tick_rate()
-	local room = 24
+	local room = 10
 	for _, o in ipairs(objects) do
 		local mode = game.get(o, bf.mode)
 		if (mode == WARN or mode == DOWN) and room > 0 then
 			local cue = game.setting(o, "cue")
+			local _, above = game.get(o, bf.born)
+			local world = above > 0 and Stage.GROUND or Stage.TOP
+			if above <= 0 then
+				_, above = Stage.body(o, world)
+			end
 			local x, y, height = Stage.place(o, world)
-			local _, above = Stage.body(o, world)
 			local big = max(0.7, min(2.2, above))
 			local from, till = game.get(o, bf.when)
 			local function draw(shape, across, up, deep, w, h, r, g, b)

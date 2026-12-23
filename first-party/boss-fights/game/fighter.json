@@ -65,7 +65,7 @@
         "aim": { "label": "Faces", "kind": { "kind": "number", "min": -10, "max": 10, "step": 0.0001 }, "default": { "number": 0 } },
         "arena": { "label": "Arena", "kind": { "kind": "int", "min": 0, "max": 2147483647 }, "default": { "int": 0 } },
         "locks": { "label": "Stops turning on tick", "kind": { "kind": "int", "min": 0, "max": 1000000000000000 }, "default": { "int": 0 } },
-        "born": { "label": "Its turn to think", "kind": { "kind": "int", "min": -1, "max": 100000 }, "default": { "int": 0 } }
+        "born": { "label": "Its turn to think, and its top", "kind": { "kind": "vector", "min": -1, "max": 100000, "step": 0.001 }, "default": { "vector": [0, 0] } }
       }
     }
   }

@@ -383,11 +383,18 @@ function Stage.turn(from, to, most)
 	return turned(from + (off > 0 and most or -most))
 end
 
--- Turns a fighter to face a flat angle. A walking character turns itself
--- while it walks, so this is for one that stands.
-function Stage.face(me, angle, world)
+-- The flat angle an object of a 3D game faces. Forward is -z.
+function Stage.facing(me)
+	local qx, qy, qz, qw = game.rotation(me)
+	return atan2(-(1 - 2 * (qx * qx + qy * qy)), -(2 * (qx * qz + qw * qy)))
+end
+
+-- Turns a fighter to face a flat angle, a 3D one by no more than `most`. A
+-- character stands still on every tick something else turns it, and turns
+-- itself as it walks, so this is for one that stands.
+function Stage.face(me, angle, world, most)
 	if world == GROUND then
-		-- Forward is -z.
+		angle = most and Stage.turn(Stage.facing(me), angle, most) or angle
 		local yaw = atan2(-cos(angle), -sin(angle))
 		game.set_rotation(me, 0, sin(yaw / 2), 0, cos(yaw / 2))
 	elseif Stage.has(me, "facing") then
@@ -446,6 +453,19 @@ function Stage.halt(me, x, y, world)
 		end
 	else
 		Stage.push_along(me, 0, 0, world)
+	end
+end
+
+-- One tick of standing still for an engine character. A hit throws it back
+-- only while it walks, so what still moves is asked to walk where it is: its
+-- own feet slow it, and it keeps no more than `keep` of its speed.
+function Stage.brace(me, x, y, keep)
+	local vx, fall, vy = game.velocity_xyz(me)
+	if vx * vx + vy * vy > 0.01 then
+		game.walk_toward(me, x, y)
+		if keep < 1 then
+			game.set_velocity_xyz(me, vx * keep, fall, vy * keep)
+		end
 	end
 end
 
@@ -556,7 +576,7 @@ function Stage.bring(x, y, ground, sheet, fight, arena, world, called)
 		game.set_copy(copy, bf.fight, fight)
 		game.set_copy(copy, bf.arena, arena)
 		-- It is told so in the turn it hasn't been given yet.
-		game.set_copy(copy, bf.born, called and -1 or 0)
+		game.set_copy(copy, bf.born, called and -1 or 0, 0)
 		-- Its health is right from the start, so a hit on its very first tick
 		-- counts.
 		pcall(game.set_copy, copy, OTHERS.points, sheet.health)
@@ -686,9 +706,9 @@ function Stage.mark(kind, mark, world)
 	game.set_copy(copy, bf_mark.aims, mark.aims)
 	game.set_copy(copy, bf_mark.hit, mark.damage, mark.push)
 	game.set_copy(copy, bf_mark.keep, mark.ox, mark.oy)
-	-- Three small numbers share a field: who it hurts, what it follows and
-	-- which attack it is of.
-	game.set_copy(copy, bf_mark.how, mark.side + mark.follow * 4 + mark.attack * 16)
+	-- Four small numbers share a field: who it hurts, what it follows, which
+	-- attack it is of and whether the game is flat.
+	game.set_copy(copy, bf_mark.how, mark.side + mark.follow * 4 + mark.attack * 16 + Stage.flat(world))
 	game.set_copy(copy, bf_mark.pace, mark.speed, mark.began)
 	game.set_copy(copy, bf_mark.hue, mark.hue)
 	game.set_copy(copy, bf_mark.team, mark.team or mark.by ~= 0 and Stage.team(mark.by) or 0)
@@ -697,6 +717,15 @@ function Stage.mark(kind, mark, world)
 	local across = world == GROUND and mark.form == 7 and mark.outer * 2 or 0.001
 	game.set_copy_size(copy, across, across, across)
 	return copy
+end
+
+-- What a mark's shared field gains in a flat game. A picture is drawn from
+-- what an object holds, never from what the game keeps, so a mark says itself
+-- that it has to be drawn.
+Stage.FLAT = 1024
+
+function Stage.flat(world)
+	return world == GROUND and 0 or Stage.FLAT
 end
 
 -- Three colours from 0 to 1 as one whole number, and back. 0 is "its own".

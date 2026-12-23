@@ -127,7 +127,7 @@
         "aims": { "label": "Aims at", "kind": { "kind": "int", "min": 0, "max": 2147483647 }, "default": { "int": 0 } },
         "hit": { "label": "Damage and push", "kind": { "kind": "vector", "min": 0, "max": 1000000, "step": 0.01 }, "default": { "vector": [0, 0] } },
         "keep": { "label": "Keeps from what it follows", "kind": { "kind": "vector", "min": -1000000, "max": 1000000, "step": 0.001 }, "default": { "vector": [0, 0] } },
-        "how": { "label": "Hurts, follows and attack", "kind": { "kind": "int", "min": 0, "max": 100000 }, "default": { "int": 0 } },
+        "how": { "label": "Hurts, follows, attack and flat", "kind": { "kind": "int", "min": 0, "max": 100000 }, "default": { "int": 0 } },
         "pace": { "label": "Speed and began", "kind": { "kind": "vector", "min": 0, "max": 1000000000000000.0, "step": 0.01 }, "default": { "vector": [0, 0] } },
         "hue": { "label": "Colour", "kind": { "kind": "int", "min": 0, "max": 16777216 }, "default": { "int": 0 } },
         "place": { "label": "Ground and stage", "kind": { "kind": "vector", "min": -1000000, "max": 1000000, "step": 0.001 }, "default": { "vector": [0, 0] } },
