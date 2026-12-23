@@ -1,0 +1,29 @@
+{
+  "viewer": "scene",
+  "trial": {
+    "tool": "build_boat",
+    "values_of": "dockyard",
+    "args": {
+      "trial": true
+    }
+  },
+  "frame": "changed",
+  "pointer": [
+    {
+      "pick": "ground",
+      "label": "Place her",
+      "about": "Click the water to put her there."
+    },
+    {
+      "handles": "move",
+      "label": "Move her",
+      "about": "Drag her along the water."
+    },
+    {
+      "handles": "turn",
+      "label": "Turn her",
+      "about": "Turn her bow."
+    }
+  ],
+  "about": "Your design afloat in the game, on a copy of it. Nothing changes until you press Make it."
+}

@@ -12,6 +12,14 @@ function run(input)
 	local words = Hulls.write(d)
 	local figures = Dock.figures(k)
 	local verdicts = Dock.verdicts(k)
+	local solid = kit.space() == "3d"
+	local wet = #kit.waters() > 0
+	local standing = false
+	if solid and args.boat and args.boat ~= "" then
+		for _, boat in kit.boats() do
+			standing = standing or boat.id == args.boat or boat.name == args.boat
+		end
+	end
 	local told = {}
 	for _, v in verdicts do
 		table.insert(told, `{v.words}: {v.why}`)
@@ -32,7 +40,11 @@ function run(input)
 		engine = d.motor ~= "none",
 		divided = d.holds > 1,
 		planes = Hulls.SHAPES[d.shape].planes == true,
-		ready = kit.space() == "3d" and kit.has_parts(),
-		flat = kit.space() ~= "3d",
+		standing = standing,
+		fresh = not standing,
+		ready = solid and wet and kit.has_parts(),
+		waits = solid and wet and not kit.has_parts(),
+		dry = solid and not wet,
+		flat = not solid,
 	}
 end

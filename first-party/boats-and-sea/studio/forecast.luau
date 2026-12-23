@@ -121,7 +121,7 @@ function Forecast.chart(plan, from, ease, waves, gusty)
 		local at = plan.seconds * i / count
 		local now = Sea.now(plan, math.min(at, plan.seconds - 0.01), from, ease)
 		table.insert(rows, {
-			minute = round(at / 60, 10),
+			minute = round(at / 60, 100),
 			knots = round(Sea.knots(now.wind), 1),
 			gusts = round(Sea.knots(now.wind * (1 + gusty * 0.5)), 1),
 			waves = round(now.waves * waves, 100),

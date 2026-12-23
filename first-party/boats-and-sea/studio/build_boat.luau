@@ -155,5 +155,5 @@ function run(input)
 	if #w.added > 0 then
 		table.insert(says, `Added the controls it needs: {string.lower(table.concat(w.added, "; "))}.`)
 	end
-	return { says = table.concat(says, " "), boat = id, name = name, page = "fleet" }
+	return { says = table.concat(says, " "), boat = id, name = name }
 end

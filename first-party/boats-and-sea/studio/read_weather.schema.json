@@ -1,0 +1,110 @@
+{
+  "type": "object",
+  "properties": {
+    "plan": {
+      "type": "string",
+      "maxLength": 384,
+      "description": "The weather in words: each one's force or name, its seconds and, if it matters, where from and what it brings, split by commas, ending in `repeat` to go round again. Such as `breeze 120 from west, strong 60 with rain, storm 180 from north-west with lightning, repeat`."
+    },
+    "weather_steps": {
+      "type": "array",
+      "maxItems": 24,
+      "description": "The plan's weathers in order. `plan` says the same in words.",
+      "items": {
+        "type": "object",
+        "properties": {
+          "weather": {
+            "type": "string",
+            "enum": [
+              "0 calm",
+              "1 light air",
+              "2 light breeze",
+              "3 gentle breeze",
+              "4 moderate breeze",
+              "5 fresh breeze",
+              "6 strong breeze",
+              "7 near gale",
+              "8 gale",
+              "9 strong gale",
+              "10 storm",
+              "11 violent storm",
+              "12 hurricane"
+            ],
+            "description": "How hard it blows."
+          },
+          "minutes": {
+            "type": "number",
+            "minimum": 0.1,
+            "maximum": 60,
+            "description": "How many minutes it lasts."
+          },
+          "from": {
+            "type": "string",
+            "enum": [
+              "as it was",
+              "north",
+              "north-east",
+              "east",
+              "south-east",
+              "south",
+              "south-west",
+              "west",
+              "north-west"
+            ],
+            "description": "Where its wind comes from."
+          },
+          "brings": {
+            "type": "string",
+            "enum": [
+              "its usual sky",
+              "rain",
+              "thunder and rain",
+              "thunder",
+              "a dry sky",
+              "fog"
+            ],
+            "description": "The sky it brings."
+          }
+        }
+      }
+    },
+    "weather_again": {
+      "type": "boolean",
+      "description": "Whether the plan starts again at its end."
+    },
+    "weather_from": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 359,
+      "description": "Where the wind comes from until the plan says, in degrees from north."
+    },
+    "weather_gusty": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1,
+      "description": "How much the wind gusts."
+    },
+    "weather_ease": {
+      "type": "number",
+      "minimum": 1,
+      "maximum": 300,
+      "description": "How many seconds one weather takes to turn into the next."
+    },
+    "weather_waves": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1.5,
+      "description": "How high the waves stand for the wind: 1 is the open ocean, 0.5 a sheltered sea, 0 flat."
+    },
+    "weather_sky": {
+      "type": "boolean",
+      "description": "Whether the plan sets the clouds, rain and fog as well as the wind and waves."
+    },
+    "weather_lightning_every": {
+      "type": "number",
+      "minimum": 2,
+      "maximum": 60,
+      "description": "About how many seconds pass between flashes in a storm."
+    }
+  }
+}

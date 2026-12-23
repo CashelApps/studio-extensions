@@ -11,7 +11,7 @@ function run(input)
 	local d = kit.design(args, Dock)
 	local k = Dock.know(d)
 	local heel = args.heel or 25
-	local force = args.wind_force or 5
+	local force = args.gust_force or 5
 	local leaning = Dock.leaning(k, heel)
 	local rows, rest = Dock.righting(k, force)
 	local arm = leaning.arm

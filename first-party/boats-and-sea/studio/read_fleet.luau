@@ -6,6 +6,9 @@ local kit = require("./shared")
 local checks = require("./checks")
 local Dock = require("./dock")
 
+-- How each state shows in the page's table.
+local BADGES = { ok = "success", warn = "warning", bad = "error" }
+
 function run(_input)
 	local seen = checks.look()
 	local boats, names = {}, {}
@@ -15,7 +18,7 @@ function run(_input)
 			id = boat.id, name = boat.name, design = boat.design,
 			kind = if boat.d then Dock.title(boat.d) else boat.design,
 			helm = checks.helm(boat, seen.races or {}),
-			state = boat.state, tone = boat.tone,
+			state = boat.state, tone = boat.tone, badge = BADGES[boat.tone],
 		})
 	end
 	local stops, looks = 0, 0
@@ -34,7 +37,7 @@ function run(_input)
 	local count = stops + looks
 	return {
 		says = (if #boats == 0 then "There are no boats in the game yet." else `{#boats} {if #boats == 1 then "boat" else "boats"}: {table.concat(names, ", ")}.`)
-			.. (if #told > 0 then " " .. table.concat(told, " ") else " All shipshape."),
+			.. (if #told > 0 then " " .. table.concat(told, " ") else (if #boats > 0 then " All shipshape." else "")),
 		boats = boats, any = #boats > 0, none = #boats == 0, count = #boats,
 		problems = seen.problems, trouble = #seen.problems > 0, fine = #seen.problems == 0 and #boats > 0, todo = if count > 0 then count else nil,
 		summary = if stops > 0 then `{stops} {if stops == 1 then "thing stops" else "things stop"} the boats being sailed` elseif looks > 0 then `{looks} {if looks == 1 then "thing is" else "things are"} worth a look` else "All shipshape",

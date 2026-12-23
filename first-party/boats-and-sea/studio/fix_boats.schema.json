@@ -1,0 +1,47 @@
+{
+  "type": "object",
+  "properties": {
+    "row": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "words": {
+          "type": "string"
+        },
+        "fix": {
+          "type": "string"
+        },
+        "object": {
+          "type": "string"
+        }
+      },
+      "description": "A row of the page's table, given by its buttons."
+    },
+    "fix": {
+      "type": "string",
+      "enum": [
+        "sea",
+        "parts",
+        "refit",
+        "berth",
+        "crew",
+        "controls",
+        "sailor"
+      ],
+      "description": "Only this fix, as a finding of read_fleet names it. Everything that can be fixed when left out."
+    },
+    "object": {
+      "type": "string",
+      "description": "Only this object, by its id."
+    },
+    "level": {
+      "type": "number",
+      "description": "The height of a sea it adds, in metres."
+    }
+  }
+}

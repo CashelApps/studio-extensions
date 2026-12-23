@@ -160,6 +160,16 @@ local function board(html: { string })
 	h("</div>")
 end
 
+-- What to add when the game has no font at all: a screen draws no words
+-- until it has one, and only the person or the assistant adds one.
+local function fonts(): (string, boolean)
+	local ok, read = pcall(studio.read_game, { screens = "hud" })
+	if ok and string.find(read.text or "", "no fonts yet", 1, true) then
+		return " The game has no font yet, so their words don't show: ask the assistant to add one that suits the game.", true
+	end
+	return "", false
+end
+
 local function yes(value: any): boolean
 	return value == nil or value == true
 end
@@ -211,12 +221,17 @@ function run(input)
 	local block = START .. "\n" .. table.concat(html, "\n") .. "\n" .. STOP
 	local source = if ours then before .. block .. after elseif string.match(before, "%S") then string.gsub(before, "%s+$", "") .. "\n\n" .. block .. "\n" else block .. "\n"
 	if source == hud and #w.edits == 0 then
-		return { says = "The HUD already shows these gauges in this look." }
+		local missing, none = fonts()
+		return { says = "The HUD already shows these gauges in this look." .. missing, no_font = none }
 	end
 	if source ~= hud then
 		table.insert(w.edits, { edit = "replace_screen", screen = "hud", source = source })
 	end
 	studio.apply_game_edits({ edits = w.edits, reason = "Add the boat gauges" })
 	local what = if dial and race then "the helm's gauges and the race board" elseif dial then "the helm's gauges" else "the race board"
-	return { says = `The HUD has {what} in the {name} look. They show aboard a boat{if race then " and in a race" else ""}, and the --bs- variables at the top of the block restyle them.` }
+	local missing, none = fonts()
+	return {
+		says = `The HUD has {what} in the {name} look. They show aboard a boat{if race then " and in a race" else ""}, and the --bs- variables at the top of the block restyle them.{missing}`,
+		no_font = none,
+	}
 end
