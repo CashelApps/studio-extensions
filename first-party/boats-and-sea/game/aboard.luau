@@ -280,21 +280,23 @@ end
 
 -- Leans the boat to starboard by `list` and its bow down by `trim`, newton
 -- metres, for `dt` seconds, about level lines, so a lean never turns her
--- off her heading. `ahead_x`, `ahead_z` is the way she heads. A boat is a
+-- off her heading; `turn`, when given, does, to port above 0. `ahead_x`,
+-- `ahead_z` is the way she heads. A boat is a
 -- vehicle, which the engine turns itself, so the push goes on the weight its
 -- keel part is, which the hull is fixed to, a ship's in several goes as one
 -- has a most. A boat with no keel part sits level whatever is aboard.
 local MOST, GOES = 1000000, 64
-function Aboard.lean(self, id, list, trim, dt, ahead_x, ahead_z)
-	if list == 0 and trim == 0 then
+function Aboard.lean(self, id, list, trim, dt, ahead_x, ahead_z, turn)
+	local y = (turn or 0) * dt
+	if list == 0 and trim == 0 and y == 0 then
 		return
 	end
 	local keel = Aboard.part_of(self, id, "keel")
 	if keel then
 		local x, z = (ahead_x * list + ahead_z * trim) * dt, (ahead_z * list - ahead_x * trim) * dt
-		local goes = math.max(math.ceil(math.max(math.abs(x), math.abs(z)) / MOST), 1)
+		local goes = math.max(math.ceil(math.max(math.abs(x), math.abs(y), math.abs(z)) / MOST), 1)
 		for _ = 1, math.min(goes, GOES) do
-			game.push_spin(keel, x / goes, 0, z / goes)
+			game.push_spin(keel, x / goes, y / goes, z / goes)
 		end
 	end
 end

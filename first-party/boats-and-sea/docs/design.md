@@ -27,8 +27,10 @@ and the sliders say how it differs from there.
   hauls and eases them with two more keys.
 - **Driven by** oars, an outboard, an inboard or a jet, or by nothing but
   the wind.
-- **Stays where she is left** drops an anchor when nobody has the helm.
-  Off, the boat drifts away on the wind and the current.
+- **Stays where she is left** moors her when nobody has the helm. Beside a
+  jetty or a quay she is tied up and keeps her place. Anywhere else she
+  drops an anchor and swings on it. Off, she drifts away on the wind and
+  the current.
 
 ## A design in words
 

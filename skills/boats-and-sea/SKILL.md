@@ -97,7 +97,7 @@ and sinks like the Dockyard's own.
 
 Run `read_fleet` again, then `fix_boats` for what it found. Then play it:
 walk to the helm, press the enter control, hold forward for ten seconds
-and look at a picture. If a boat drifts, it has no anchor (`moors`
+and look at a picture. If a boat drifts, it was never moored (`moors`
 false). If it won't go upwind, that is sailing: steer to one side of the
 wind and then the other. If it sits still with the sails up, it points
 straight into the wind.

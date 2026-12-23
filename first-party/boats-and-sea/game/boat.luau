@@ -149,55 +149,92 @@ local function steady(self, k, speed, heel, mass, bow_y, ahead_x, ahead_z)
 	return list, trim
 end
 
--- Left with nobody at the helm, her sails down and her way lost, she lies
--- to her anchor: free to swing and ride the waves, held within a boat's
--- length of where it was dropped.
-local function moor(self, k, left, dt, px, pz, vx, vy, vz)
-	local down = game.get(self, "boats_ship.moored")
-	if not left then
-		if down then
-			put(self, "boats_ship.moored", false)
+-- How she lies when left: free, to her anchor, or made fast alongside.
+local FREE, ANCHORED, FAST = 0, 1, 2
+-- How far from her side her crew looks for something to tie her to, metres.
+local STEP = 1.2
+
+-- Whether a jetty, a quay or a bank stands within a step of her side, for
+-- lines to hold her to: `right_x`, `right_z` is the way her right side
+-- faces, level.
+local function alongside(k, px, py, pz, right_x, right_z)
+	for _, along in { 0, 0.25, -0.25 } do
+		local mid_x, mid_z = px + right_z * along * k.length, pz - right_x * along * k.length
+		for side = -1, 1, 2 do
+			local out = side * (k.beam / 2 + STEP)
+			if game.cast_ray(mid_x + right_x * out, py + 4, mid_z + right_z * out, 0, -4, 0) then
+				return true
+			end
 		end
-		return
+	end
+	return false
+end
+
+-- Left with nobody at the helm, her sails down and her way lost, she stays
+-- where she was left. Beside a jetty or a quay she is made fast: her lines
+-- hold her to her berth and to her heading, so whoever comes back can step
+-- aboard. Out on open water she lies to her anchor: free to swing and ride
+-- the waves, held within a boat's length of where it was dropped. Answers
+-- the turning force of her lines, newton metres, about the way up, and
+-- whether this is the tick she was moored, which is work enough for it.
+local function moor(self, k, left, dt, px, py, pz, vx, vy, vz, heading, mass)
+	local lies, held = game.get(self, "boats_ship.moored")
+	if not left then
+		if lies ~= FREE then
+			put(self, "boats_ship.moored", FREE, 0)
+		end
+		return 0, false
 	end
 	if game.get(self, "boats_ship.set") > 0 then
-		return
+		return 0, false
 	end
-	if not down then
+	if lies == FREE then
 		if vx * vx + vz * vz < 2.25 then
-			put(self, "boats_ship.moored", true)
+			local a = math.rad(heading)
+			local fast = alongside(k, px, py, pz, math.cos(a), math.sin(a))
+			put(self, "boats_ship.moored", if fast then FAST else ANCHORED, heading)
 			put(self, "boats_ship.anchor", px, pz)
+			return 0, true
 		end
-		return
+		return 0, false
 	end
 	local ax, az = game.get(self, "boats_ship.anchor")
 	local dx, dz = ax - px, az - pz
 	local far = math.sqrt(dx * dx + dz * dz)
-	if far > 40 + 4 * k.length then
-		-- Carried off, by the game or a tow: it drops again where it is.
-		put(self, "boats_ship.moored", false)
-		return
+	if far > (if lies == FAST then k.length else 40 + 4 * k.length) then
+		-- Carried off, by the game or a tow: she is moored again where she is.
+		put(self, "boats_ship.moored", FREE, 0)
+		return 0, false
 	end
-	local slack = k.length * 0.5
-	local pull = clamp((far - slack) / slack, 0, 2) * 0.5
-	local slow = math.exp(-dt * 0.35)
+	local slack, give, slows = k.length * 0.5, k.length * 0.5, 0.35
+	if lies == FAST then
+		slack, give, slows = 0.15, 0.5, 1.2
+	end
+	local pull = clamp((far - slack) / give, 0, 2) * 0.5
+	local slow = math.exp(-dt * slows)
 	local ux, uz = if far > 0 then dx / far else 0, if far > 0 then dz / far else 0
 	game.set_velocity_xyz(self, vx * slow + ux * pull * dt, vy, vz * slow + uz * pull * dt)
+	if lies ~= FAST then
+		return 0, false
+	end
+	local off = math.rad((heading - held + 180) % 360 - 180)
+	local _, turning = game.spin(self)
+	return mass * k.length * k.length / 12 * (0.6 * off - 1.2 * turning), false
 end
 
--- What the rules need to know of her, from her own state and her Hull's:
--- worked out from her design on her first tick, and only read after.
-local function figures(self, design)
+-- What the rules need to know of her, worked out from her design on her
+-- first tick and kept in her own state.
+local function rate(self, design)
+	local k = Aboard.known(design)
+	put(self, "boats_ship.stands", k.lever, k.stands)
+	put(self, "boats_ship.makes", k.sail, k.crew)
+	put(self, "boats_ship.goes", k.planing, table.find(Sails.NAMES, k.rig) or 1)
+end
+
+-- The same, read back on every tick after.
+local function figures(self, planing, rig)
 	local lever, stands = game.get(self, "boats_ship.stands")
 	local area, crew = game.get(self, "boats_ship.makes")
-	local planing, rig = game.get(self, "boats_ship.goes")
-	if rig == 0 then
-		local k = Aboard.known(design)
-		lever, stands, area, crew, planing, rig = k.lever, k.stands, k.sail, k.crew, k.planing, table.find(Sails.NAMES, k.rig) or 1
-		put(self, "boats_ship.stands", lever, stands)
-		put(self, "boats_ship.makes", area, crew)
-		put(self, "boats_ship.goes", planing, rig)
-	end
 	local size = Aboard.of(self)
 	return {
 		length = size.length, beam = size.beam, mass = size.mass, lever = lever, stands = stands, crew = crew,
@@ -285,7 +322,13 @@ function on_tick(self, dt)
 		fit_out(self, id, design, hung)
 		return
 	end
-	local k = figures(self, design)
+	local planing, rig = game.get(self, "boats_ship.goes")
+	if rig == 0 then
+		-- So is this.
+		rate(self, design)
+		return
+	end
+	local k = figures(self, planing, rig)
 	local px, py, pz = game.position_xyz(self)
 	local qx, qy, qz, qw = game.rotation(self)
 	local vx, vy, vz = game.velocity_xyz(self)
@@ -310,9 +353,11 @@ function on_tick(self, dt)
 	end
 	local list, trim = sail(self, k, rider, left, dt, wind_x, wind_z, vx, vy, vz, heading, heel, k.mass + aboard)
 	engine(self, rests(self, k, rider, speed))
-	moor(self, k, left, dt, px, pz, vx, vy, vz)
+	local turn, moored = moor(self, k, left, dt, px, py, pz, vx, vy, vz, heading, k.mass + aboard)
 	local ahead_x, ahead_z = math.sin(math.rad(heading)), -math.cos(math.rad(heading))
 	local held_list, held_trim = steady(self, k, speed, heel, k.mass + aboard, bow_y, ahead_x, ahead_z)
-	Aboard.lean(self, id, list + held_list, trim + held_trim, dt, ahead_x, ahead_z)
-	trim_look(self, id, design, boom, fill, set)
+	Aboard.lean(self, id, list + held_list, trim + held_trim, dt, ahead_x, ahead_z, turn)
+	if not moored then
+		trim_look(self, id, design, boom, fill, set)
+	end
 end
