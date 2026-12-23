@@ -282,7 +282,9 @@ local function measure(f)
 			local hit, _, top = game.cast_ray(x, y + 30, z, 0, -60, 0, { o }, true)
 			tall = if hit then top - y + (under or 0) else 0
 		else
-			_, tall = game.size(o)
+			local wide, high = game.size(o)
+			-- From above, a person is drawn about as long as they are wide.
+			tall = if world == TOP then 1.5 * max(wide, high) else high
 		end
 	end
 	me.world = world
@@ -408,14 +410,15 @@ end
 
 -- The one a blow is most likely meant for: near, and the way its player
 -- holds, or else the way it faces. Something behind it is only picked from
--- close by.
+-- close by, and never while its player holds another way.
 local function choose(f, way, far)
 	local scale = f.scale
 	local best, least = nil, math.huge
 	for _, t in ipairs(foes(f, far)) do
 		local off, a, up = way_to(f, t)
 		local turn = abs(wrap(a - (way or f.face))) / PI
-		if off <= far and abs(up) <= 2.5 * PERSON * scale and (turn < 0.6 or off < 2.4 * scale) then
+		local meant = turn < 0.6 or (way == nil and off < 3 * scale)
+		if meant and off <= far and abs(up) <= 2.5 * PERSON * scale then
 			local score = off + turn * scale * (if way then 4 else 2.2)
 			if not is_fighter(t) then
 				score += 1.2 * scale
@@ -992,7 +995,10 @@ local function shove(f, t, move, way, x, y, z)
 	local push = (move.push + 1.5) * f.rules.knock * scale
 	local dx, dy, dz = way_of(world, way)
 	if world == DEEP then
-		local impulse = min(game.mass(t) * push * 0.7, 14 * move.damage * scale)
+		-- Up to a person's weight it flies as a person would, and a heavier
+		-- one less and less.
+		local mass = game.mass(t)
+		local impulse = mass * push * min(1, sqrt(80 * scale ^ 3 / mass))
 		pcall(game.push_at, t, dx * impulse, impulse * 0.25, dz * impulse, x, y, z)
 	else
 		local wide, high = game.size(t)
@@ -1002,6 +1008,20 @@ local function shove(f, t, move, way, x, y, z)
 		pcall(game.set_velocity, t, dx * push, if world == TOP then dy * push else max(vy, push * 0.3))
 	end
 	pcall(game.damage, t, max(1, move.damage * f.rules.power), f.o)
+end
+
+-- Seen from above there is no ground to rub on, so what its blow threw
+-- would slide for ever: it is slowed until the blow is over, then let go.
+-- Another fighter slows itself.
+local function settle(f, marks, share)
+	stand(f)
+	for _, t in ipairs(near(TOP, f.x, f.y, 0, 6 * PERSON * f.scale)) do
+		if table.find(marks, mark_of(t)) and t ~= f.o and not is_fighter(t) then
+			local vx, vy = game.velocity(t)
+			local keep = if vx * vx + vy * vy < 0.1 then 0 else share
+			pcall(game.set_velocity, t, vx * keep, vy * keep)
+		end
+	end
 end
 
 -- Everything the blow it is making meets this tick.
@@ -1356,7 +1376,7 @@ function Layer.tick(o, dt)
 		look_round(f, input)
 	end
 
-	local was = me.doing
+	local was, marks = me.doing, me.struck
 	for _, news in ipairs(Core.step(me, input, moves_of(f), rules, now)) do
 		if news.what == "swing" then
 			stand(f)
@@ -1390,6 +1410,10 @@ function Layer.tick(o, dt)
 	end
 	if me.doing == "ready" and was ~= "ready" and not mover_of(f) and not in_air(f) then
 		drive(f, 0) -- with no mover of its own, nothing else stops it
+	end
+
+	if me.world == TOP and #marks > 0 then
+		settle(f, marks, if #me.struck == 0 then 0 else 1 - 9 / rate)
 	end
 
 	aim(f)
