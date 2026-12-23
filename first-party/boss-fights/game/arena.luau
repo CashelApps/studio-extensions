@@ -109,6 +109,11 @@ local function move_gate(me, gate, place, shut, now, rate, world)
 		local flat = world ~= Stage.GROUND
 		if flat and (shut or first) then
 			game.set_position_xyz(o, x, shut and y or y - ASIDE, z)
+			if not first then
+				-- It may still be on its way to being put aside from when it last
+				-- opened: this move takes that one's place.
+				game.tween(o, "position", 1, "Linear", "Out", 0, 0, false, x, y, z)
+			end
 		end
 		if not flat then
 			game.set_collides(o, shut)
@@ -238,7 +243,7 @@ local function tell(me, what, data)
 end
 
 local function over(me, fight, won, seconds)
-	tell(me, "end", { won = won, seconds = seconds, fight = fight.number and Stage.book.fight_ids[fight.number] or "" })
+	tell(me, "end", { won = won, seconds = seconds, fight = fight.number and fight.id or "" })
 end
 
 -- Sets it up: whose fight it is, where its gates stand, and which fighters
@@ -291,7 +296,7 @@ local function begin(me, fight, now, rate, world)
 	game.set(me, bf_fight.empty, 0)
 	game.set(me, bf_fight.led, false)
 	move_gates(me, game.kept(key(me)) or { gates = {} }, true, now, rate, world)
-	tell(me, "start", { fight = fight.number and Stage.book.fight_ids[fight.number] or "", name = fight.name })
+	tell(me, "start", { fight = fight.number and fight.id or "", name = fight.name })
 end
 
 -- Puts it back as it was before anybody walked in.
@@ -317,6 +322,7 @@ local function reset(me, now, rate, world)
 	game.set(me, bf_fight.wave, 0)
 	game.set(me, bf_fight.left, 0)
 	game.set(me, bf_fight.boss, 0)
+	game.set(me, bf_fight.empty, 0)
 	-- Those put back come in fresh, so it takes them on again.
 	game.set(me, bf_fight.born, 1)
 end
@@ -358,6 +364,14 @@ function on_tick(self, dt)
 	if on == WAITING then
 		local starts = game.setting(self, "starts")
 		local go = ask == 1
+		if game.get(self, bf_fight.empty) < 0 then
+			-- It was called off with players still inside: they walk out before
+			-- walking in counts again.
+			starts = ""
+			if not players(self, -2, world)[1] then
+				game.set(self, bf_fight.empty, 0)
+			end
+		end
 		if starts == "enter" then
 			-- Far enough in that no gate shuts on them.
 			go = go or players(self, 1.2, world)[1] ~= nil
@@ -391,6 +405,7 @@ function on_tick(self, dt)
 	if ask == 2 then
 		over(self, fight, false, (now - game.get(self, bf_fight.since)) / rate)
 		reset(self, now, rate, world)
+		game.set(self, bf_fight.empty, -1)
 		return
 	end
 	-- Lost: nobody has been left inside for a while.

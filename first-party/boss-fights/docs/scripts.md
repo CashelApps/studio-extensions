@@ -14,7 +14,7 @@ local Encounter = require(game.ReplicatedStorage["contract-encounter-1"])
 | Call | What it does |
 | --- | --- |
 | `Encounter.start(arena)` | Starts an arena's fight, as if a player had walked in. |
-| `Encounter.stop(arena)` | Calls it off and sets it up again. |
+| `Encounter.stop(arena)` | Calls it off and sets it up again. Players still inside start it anew only by walking out and back in, by hitting one of its fighters, or when a script calls `Encounter.start`. |
 | `Encounter.state(arena)` | `on` (waiting, fighting or won), `wave`, `waves`, `left` and `boss`. |
 | `Encounter.foes(target)` | Everybody who is after them now. |
 | `Encounter.doing(fighter)` | What it does: `doing` (waiting, ready, warning, striking, resting, staggered, roaring or going home), `attack`, `phase`, the `seconds` left, `stance` from 1 to 0, and `target`. |

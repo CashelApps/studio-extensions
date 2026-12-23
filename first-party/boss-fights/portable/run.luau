@@ -58,7 +58,10 @@ function Run.check(rules, sheet)
 					answer[n] = { broke = rules.hurt(give[1], s, step.now, case.rate, step.hurt), mode = s.mode }
 				else
 					local out = rules.think(give[1], give[2], s, step.now, case.rate, step.see)
-					answer[n] = { go = out.go, gap = out.gap, event = out.event, attack = out.attack, mode = s.mode, phase = s.phase }
+					answer[n] = {
+						go = out.go, gap = out.gap, event = out.event, attack = out.attack, mode = s.mode, phase = s.phase,
+						call = out.call, calls = out.count or 0,
+					}
 				end
 			end
 		else

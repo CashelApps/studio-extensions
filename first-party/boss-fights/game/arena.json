@@ -57,7 +57,7 @@
       "label": "Boss arena",
       "fields": {
         "on": { "label": "Waiting, fought or won", "kind": { "kind": "int", "min": 0, "max": 2 }, "default": { "int": 0 } },
-        "fight": { "label": "Fight in the book", "kind": { "kind": "int", "min": 0, "max": 24 }, "default": { "int": 0 } },
+        "fight": { "label": "Fight in the book", "kind": { "kind": "int", "min": 0, "max": 2147483647 }, "default": { "int": 0 } },
         "wave": { "label": "Wave", "kind": { "kind": "int", "min": 0, "max": 8 }, "default": { "int": 0 } },
         "waves": { "label": "Waves", "kind": { "kind": "int", "min": 0, "max": 8 }, "default": { "int": 0 } },
         "left": { "label": "Fighters left", "kind": { "kind": "int", "min": 0, "max": 1000 }, "default": { "int": 0 } },
@@ -65,7 +65,7 @@
         "since": { "label": "Changed on tick", "kind": { "kind": "int", "min": 0, "max": 1000000000000000 }, "default": { "int": 0 } },
         "ask": { "label": "Asked to start or stop", "kind": { "kind": "int", "min": 0, "max": 2 }, "default": { "int": 0 } },
         "next": { "label": "Next wave on tick", "kind": { "kind": "int", "min": 0, "max": 1000000000000000 }, "default": { "int": 0 } },
-        "empty": { "label": "Empty since tick", "kind": { "kind": "int", "min": 0, "max": 1000000000000000 }, "default": { "int": 0 } },
+        "empty": { "label": "Empty since tick, or called off", "kind": { "kind": "int", "min": -1, "max": 1000000000000000 }, "default": { "int": 0 } },
         "led": { "label": "Had a leader", "kind": { "kind": "bool" }, "default": { "bool": false } },
         "born": { "label": "Set up", "kind": { "kind": "int", "min": 0, "max": 3 }, "default": { "int": 0 } }
       }

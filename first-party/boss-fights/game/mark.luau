@@ -120,7 +120,7 @@ local function land(me, m, x, y, ground, by, how, world)
 	local struck = game.kept(struck_key(me)) or {}
 	local more = false
 	local over = world == Stage.GROUND and sqrt(reach * reach + max(3, m.tall) ^ 2) or reach
-	for _, o in ipairs(Stage.foes(from, who, cx, cy, ground, over + 1, world)) do
+	for _, o in ipairs(Stage.foes(from, who, cx, cy, ground, over + 1, world, game.get(me, bf_mark.team))) do
 		local before = false
 		for _, id in ipairs(struck) do
 			before = before or id == o
@@ -166,7 +166,7 @@ local function launch(me, m, x, y, ground, by, aims, how, now, rate, world)
 		x = x + cos(m.turn) * 0.6, y = y + sin(m.turn) * 0.6, height = world == Stage.GROUND and height or 0,
 		turn = m.turn, show = now, strike = now, lock = now, over = now + ceil(m.length / speed * rate),
 		by = by, aims = 0, side = how % 4, began = 0, attack = floor(how / 16), follow = 0, ox = climb, oy = 0,
-		damage = damage, push = push, speed = speed, hue = game.get(me, bf_mark.hue),
+		damage = damage, push = push, speed = speed, hue = game.get(me, bf_mark.hue), team = game.get(me, bf_mark.team),
 	}, world)
 end
 
@@ -219,7 +219,7 @@ local function fly(me, dt)
 	-- It flies through its own side, and bursts on a wall or whom it hits.
 	local from = by ~= 0 and by or me
 	local damage, push = game.get(me, bf_mark.hit)
-	for _, o in ipairs(Stage.foes(from, WHO[how % 4], nx, ny, nheight, radius + 3, world)) do
+	for _, o in ipairs(Stage.foes(from, WHO[how % 4], nx, ny, nheight, radius + 3, world, game.get(me, bf_mark.team))) do
 		local ox, oy, oheight = Stage.place(o, world)
 		local under, above = Stage.body(o, world)
 		-- The nearest it comes on this tick's way.
@@ -261,6 +261,7 @@ local function arm(me, now, rate, first, world)
 	game.set(me, bf_mark.hit, n("damage"), n("push"))
 	game.set(me, bf_mark.how, Stage.WHOM[n("hurts")] or 0)
 	game.set(me, bf_mark.hue, 0)
+	game.set(me, bf_mark.team, Stage.team(me))
 	if first then
 		-- It lies where its object stands and points along that object's red
 		-- arrow, turned by its setting.
@@ -345,7 +346,9 @@ function on_tick(self, dt)
 		return
 	end
 	local lock, over = game.get(self, bf_mark.ends)
-	if not trap and stage < 2 and now <= strike and by ~= 0 and not still_on(by, began) then
+	-- One that a script warned of with `Encounter.warn` is of no attack, so
+	-- nothing its fighter does stops it.
+	if how >= 16 and stage < 2 and now <= strike and not still_on(by, began) then
 		-- Its fighter fell, or was stopped: the attack is off.
 		gone(self)
 		return

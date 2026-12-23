@@ -7,7 +7,9 @@ often, use other attacks and call helpers in.
 - The bar at the top is its health with a cut where each phase starts.
 - **Roars for**: it stands still and can't be hurt meanwhile, so players
   see that something changed.
-- **Calls in**: helpers who run in as the phase starts.
+- **Calls in**: helpers who run in as the phase starts. They can call others
+  in turn, but nobody who was called in calls the ones who called it back,
+  and once 48 fighters are in play no more come, so a fight can always end.
 - **Attacks it uses in this phase**: switch each on or off. An attack kept
   for the last phase is what players remember.
 

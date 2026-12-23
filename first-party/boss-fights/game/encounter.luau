@@ -28,7 +28,9 @@ function Encounter.start(arena)
 	return false
 end
 
--- Calls a fight off: it is set up again as before anybody walked in.
+-- Calls a fight off: it is set up again as before anybody walked in. Players
+-- still inside don't start it anew until they have walked out and back in,
+-- or hit one of its fighters.
 function Encounter.stop(arena)
 	local o = thing(arena)
 	if o and Stage.has(o, "bf_fight") then

@@ -64,6 +64,7 @@ local function born(me, world, now)
 		game.set(me, POINTS, sheet.health)
 	end
 	s.health = sheet.health
+	s.called = game.get(me, bf.born) < 0 and 1 or nil
 	-- Those that come in together take turns to think, so a crowd's thinking
 	-- is spread over the ticks between.
 	game.set(me, bf.born, Stage.enrol(me))
@@ -74,7 +75,8 @@ end
 -- What it can tell of the world
 ---------------------------------------------------------------------------
 
--- What others of the group are doing: everybody after the same target.
+-- What others of the group are doing: everybody after the same target. How
+-- many fighters are in play at all comes second.
 local function group(me, target)
 	local all = game.objects("bf")
 	local targets = game.get_many(all, bf.target)
@@ -87,7 +89,7 @@ local function group(me, target)
 			others[#others + 1] = { id = o, side = sides[i], mode = modes[i], asked = asked[i], began = began[i] }
 		end
 	end
-	return others
+	return others, #all
 end
 
 -- Whether it waits in an arena with gates whose fight hasn't begun.
@@ -208,7 +210,7 @@ local function warn(me, s, sheet, attack, number, x, y, height, target, now, rat
 	end
 	local under = Stage.body(me, world)
 	local target_under = target ~= 0 and Stage.body(target, world) or under
-	local reaches = attack.shape == "cone" or attack.shape == "line" or attack.shape == "shot"
+	local turns = Rules.turns_with(attack)
 	local far_line = attack.shape == "line" and attack.at == "target"
 	for _, mark in ipairs(list) do
 		local wait = floor(mark.wait * rate + 0.5)
@@ -216,7 +218,7 @@ local function warn(me, s, sheet, attack, number, x, y, height, target, now, rat
 		local follow, ox, oy = 0, 0, 0
 		if mark.follows then
 			follow, ox, oy = 1, mark.ox, mark.oy
-		elseif attack.at == "ahead" or (reaches and attack.at ~= "self" and not far_line) then
+		elseif turns then
 			-- It keeps in front of its fighter as that turns to its target, which
 			-- the rules laid it towards.
 			local straight = (abs(tx - x) + abs(ty - y) > 1e-6) and atan2(ty - y, tx - x) or aim
@@ -238,7 +240,7 @@ local function warn(me, s, sheet, attack, number, x, y, height, target, now, rat
 		}, world)
 	end
 	-- It may turn until the last mark stops following.
-	s.locks = max(0, s.till + floor((attack.count - 1) * attack.every * rate + 0.5) - Rules.ticks(attack.lock, rate))
+	s.locks = max(0, s.till + Rules.last_mark(attack, rate) - Rules.ticks(attack.lock, rate))
 end
 
 -- Calls helpers in: copies of a fighter's own object, round the caller.
@@ -256,7 +258,7 @@ local function call_in(me, who, count, x, y, height, world)
 			px, py = x + cos(turn) * 1.2, y + sin(turn) * 1.2
 		end
 		local floor_ = Stage.floor(px, py, ground, world, { me })
-		Stage.bring(px, py, floor_, sheet, fight, arena, world)
+		Stage.bring(px, py, floor_, sheet, fight, arena, world, true)
 	end
 end
 
@@ -450,7 +452,12 @@ local function think(me, now, rate, world)
 		local way = world == Stage.SIDE and (tx < x and pi or 0) or atan2(ty - y, tx - x)
 		off = abs(Stage.turned(way - game.get(me, bf.aim)))
 	end
-	local others = target ~= 0 and group(me, target) or {}
+	local others, crowd = {}, 0
+	if target ~= 0 then
+		others, crowd = group(me, target)
+	elseif s.mode ~= IDLE and s.mode ~= HOME then
+		crowd = #game.objects("bf")
+	end
 	local me_too = { id = me, side = Rules.side(sheet.role), mode = s.mode, asked = s.asked, began = s.began }
 	local busy, before, began = Rules.queue(me_too, others)
 	local was = s.mode
@@ -458,6 +465,7 @@ local function think(me, now, rate, world)
 		seen = seen, gap = gap, share = share,
 		away = sqrt((x - s.home[1]) ^ 2 + (world == Stage.SIDE and 0 or (y - s.home[2]) ^ 2)),
 		busy = busy, before = before, began = began, off = off, roll = game.random(),
+		called = s.called ~= nil, crowd = crowd,
 	})
 	for i = 1, #sheet.attacks do
 		s.ready[i] = s.ready[i] or 0
@@ -493,7 +501,7 @@ local function think(me, now, rate, world)
 	game.set(me, bf.when, s.from, s.till)
 	game.set(me, bf.attack, s.attack, s.last)
 	game.set(me, bf.turns, s.asked, s.began)
-	game.set(me, bf.locks, s.mode == WARN and s.locks or 0)
+	game.set(me, bf.locks, (s.mode == WARN or s.mode == STRIKE) and s.locks or 0)
 	if sheet.stance > 0 then
 		game.set(me, bf.stance, s.mode == DOWN and 0 or Rules.stance(sheet, s, now, rate) / sheet.stance)
 	end
@@ -508,7 +516,7 @@ function on_tick(self, dt)
 	local now, rate = game.tick(), game.tick_rate()
 	local world = Stage.world()
 	local turn = game.get(self, bf.born)
-	if turn == 0 then
+	if turn <= 0 then
 		born(self, world, now)
 		return
 	end
@@ -541,9 +549,10 @@ function on_tick(self, dt)
 		glow(self, world, 2.6, attack)
 	end
 
-	-- Turning: to its target, until what it warns of is locked.
+	-- Turning: to its target, until the last mark it warns of is locked. In a
+	-- lunge it goes straight.
 	local tx, ty
-	if (mode == READY or mode == ROAR or (mode == WARN and now < game.get(self, bf.locks)))
+	if (mode == READY or mode == ROAR or ((mode == WARN or (mode == STRIKE and gx == 0)) and now < game.get(self, bf.locks)))
 		and target ~= 0 and game.exists(target)
 	then
 		tx, ty = Stage.place(target, world)

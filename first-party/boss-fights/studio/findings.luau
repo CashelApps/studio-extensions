@@ -131,6 +131,13 @@ function Findings.list(look, found, state)
 				phase = one.phase > 0 and tostring(one.phase) or "",
 			}, one.what, one.fix, attack and #one.set > 0 and { kind = "attack", set = one.set } or nil)
 		end
+		for i, phase in ipairs(sheet.phases) do
+			if phase.loops then
+				local whom = phase.call == id and "more of itself" or book.fighters[phase.call].name .. ", who can call it back"
+				say("tip", "call_round", { title = sheet.name, fighter = id, phase = tostring(i) }, sheet.name .. " calls in " .. whom .. ".",
+					"Nothing to do: those called in don't call again, so the fight still ends.")
+			end
+		end
 	end
 	if leads and not Bar.of(Game.hud()) then
 		say("tip", "no_bar", { title = "The boss bar" }, "There is a boss but no boss bar on the screen.", "Add one.", { kind = "bar" })

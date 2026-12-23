@@ -49,6 +49,8 @@ For a copy in another language, read `answers.json` in your own test:
   empty table.
 - With `steps`, one fighter starts fresh and is asked again and again. A
   step with `hurt` takes that much of its stance, any other thinks with `see`.
+  What a thought gives back is written with the `mode` and `phase` it left the
+  fighter in, `call` for whom it calls in and `calls` for how many, 0 for none.
 - Numbers match to 1 part in a million. Only what `want`
   names is looked at.
 

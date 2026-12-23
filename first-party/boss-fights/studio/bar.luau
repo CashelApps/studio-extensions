@@ -55,10 +55,10 @@ end
 -- Who can have a bar: everybody who leads, or everyone when nobody does.
 local function leaders(book)
 	local list = {}
-	for number, id in ipairs(book.fighter_ids) do
+	for _, id in ipairs(book.fighter_ids) do
 		local one = book.fighters[id]
 		if one.role == "boss" or one.role == "elite" then
-			list[#list + 1] = { number = number, fighter = one }
+			list[#list + 1] = { number = one.number, fighter = one }
 		end
 	end
 	return list
@@ -148,8 +148,9 @@ function Bar.block(book, look, place)
 	h('  <div class="bf-wave" v-if="me.boss_bar.waves > 1">Wave {{ me.boss_bar.wave }} of {{ me.boss_bar.waves }}</div>')
 	h("</div>")
 	h('<div class="bf-won" v-if="me.boss_bar.state == 2">')
-	for number, id in ipairs(book.fight_ids) do
-		h(`  <div class="bf-won-big" v-if="me.boss_bar.fight == {number}">{safe(book.fights[id].name)}</div>`)
+	for _, id in ipairs(book.fight_ids) do
+		local fight = book.fights[id]
+		h(`  <div class="bf-won-big" v-if="me.boss_bar.fight == {fight.number}">{safe(fight.name)}</div>`)
 	end
 	h('  <div class="bf-won-small">Beaten</div>')
 	h("</div>")

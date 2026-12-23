@@ -16,6 +16,8 @@ Rules.MOST_MARKS = 12
 Rules.MOST_WAVES = 8
 Rules.MOST_FIGHTERS = 24
 Rules.MOST_FIGHTS = 24
+-- How many fighters may be in play before a phase can call no more in.
+Rules.CROWD = 48
 
 Rules.SHAPES = { "circle", "ring", "cone", "line", "cross", "shot" }
 Rules.PLACES = { "self", "ahead", "target", "around" }
@@ -379,6 +381,55 @@ local function read_fighter(raw, id, problems)
 	return fighter
 end
 
+-- A fighter's or a fight's own number, from 1 to 2147483646, for a game that
+-- keeps numbers but no text. It comes from the id alone, so a saved game
+-- still knows who is who after the book gains or loses others.
+function Rules.number(id)
+	local n = 0
+	for i = 1, #id do
+		n = (n * 131 + string.byte(id, i)) % 2147483646
+	end
+	return n + 1
+end
+
+-- Numbers everything of a list, and gives the ids back by number. Two ids
+-- that come to the same number, which a book hardly ever has, take the next.
+local function numbered(things, ids)
+	local of = {}
+	for _, id in ipairs(ids) do
+		local n = Rules.number(id)
+		while of[n] do
+			n = n % 2147483646 + 1
+		end
+		things[id].number, of[n] = n, id
+	end
+	return of
+end
+
+-- Marks the phases whose calls come round again: the one called can call,
+-- itself or through others, the caller's own kind.
+local function loops(book)
+	local function back(from, to, been)
+		if from == to then
+			return true
+		elseif been[from] then
+			return false
+		end
+		been[from] = true
+		for _, phase in ipairs(book.fighters[from].phases) do
+			if phase.call ~= "" and phase.count > 0 and back(phase.call, to, been) then
+				return true
+			end
+		end
+		return false
+	end
+	for _, id in ipairs(book.fighter_ids) do
+		for _, phase in ipairs(book.fighters[id].phases) do
+			phase.loops = phase.call ~= "" and phase.count > 0 and back(phase.call, id, {})
+		end
+	end
+end
+
 local function read_fight(raw, id, book, problems)
 	local where = "fights." .. id
 	if type(raw) ~= "table" then
@@ -463,12 +514,9 @@ function Rules.read(raw)
 			book.fight_ids[#book.fight_ids + 1] = id
 		end
 	end
-	for i, id in ipairs(book.fighter_ids) do
-		book.fighters[id].number = i
-	end
-	for i, id in ipairs(book.fight_ids) do
-		book.fights[id].number = i
-	end
+	book.fighter_of = numbered(book.fighters, book.fighter_ids)
+	book.fight_of = numbered(book.fights, book.fight_ids)
+	loops(book)
 	return book, problems
 end
 
@@ -807,9 +855,14 @@ local function begin(fighter, s, now, rate, i)
 	return attack
 end
 
+-- How many ticks after the first the last mark of an attack strikes.
+function Rules.last_mark(attack, rate)
+	return floor((attack.count - 1) * attack.every * rate + 0.5)
+end
+
 -- How long an attack's strike lasts: until its last mark has struck.
 function Rules.strike_ticks(attack, rate)
-	return ticks(attack.strike, rate) + (attack.count - 1) * ticks(attack.every, rate)
+	return max(1, ticks(attack.strike, rate)) + Rules.last_mark(attack, rate)
 end
 
 -- Whether an attack goes the way its fighter faces, so it has to be turned
@@ -819,6 +872,17 @@ function Rules.faces(attack)
 		return true
 	end
 	return attack.at ~= "self" and (attack.shape == "cone" or attack.shape == "shot")
+end
+
+-- Whether an attack's marks keep in front of its fighter as it turns, until
+-- each locks. The others lie still or follow the target itself.
+function Rules.turns_with(attack)
+	if attack.at == "ahead" then
+		return true
+	elseif attack.at == "self" or (attack.at == "target" and attack.shape == "line") then
+		return false
+	end
+	return attack.shape == "cone" or attack.shape == "line" or attack.shape == "shot"
 end
 
 -- How long a fighter with its turn waits to face its target, seconds. Past
@@ -840,6 +904,8 @@ end
 --   away   how far it stands from its home
 --   off    how far it has to turn to face that target, radians, if it tells
 --   busy, before, began   from `Rules.queue`
+--   called  another fighter's phase called it in
+--   crowd  how many fighters are in play, itself among them
 --   roll   a random number from 0 up to 1
 -- It answers what to do until the next thought: `go` (still, target, round
 -- or home) with the `gap` to stand at, and what just happened as `event`
@@ -847,6 +913,11 @@ end
 -- warning it had begun is off, and `call` when others are called in.
 function Rules.think(fighter, fight, s, now, rate, see)
 	local out = { go = "still", gap = fighter.keep }
+	if s.attack > #fighter.attacks or s.phase > #fighter.phases then
+		-- The book lost what it was doing since this game was saved.
+		s.mode, s.attack, s.phase = Rules.READY, 0, min(s.phase, #fighter.phases)
+		s.from, s.till, s.asked, s.turn = now, now, now, 0
+	end
 	local mode = s.mode
 	if (mode == Rules.DOWN or mode == Rules.ROAR) and now < s.till then
 		return out
@@ -857,8 +928,11 @@ function Rules.think(fighter, fight, s, now, rate, see)
 			local new = fighter.phases[phase]
 			s.phase = phase
 			out.event, out.phase, out.cancel = "phase", phase, mode == Rules.WARN
-			if new.call ~= "" and new.count > 0 then
-				out.call, out.count = new.call, new.count
+			-- Those called in don't call their callers back, and a full stage
+			-- takes no more, so a fight can always end.
+			local more = min(new.count, Rules.CROWD - (see.crowd or 0))
+			if new.call ~= "" and more > 0 and not (new.loops and see.called) then
+				out.call, out.count = new.call, more
 			end
 			s.attack = 0
 			s.asked = now
@@ -876,7 +950,7 @@ function Rules.think(fighter, fight, s, now, rate, see)
 			return out
 		end
 		s.mode, s.from = Rules.STRIKE, now
-		s.till = now + max(1, Rules.strike_ticks(fighter.attacks[s.attack], rate))
+		s.till = now + Rules.strike_ticks(fighter.attacks[s.attack], rate)
 		out.event, out.attack = "strike", s.attack
 		return out
 	elseif mode == Rules.STRIKE then
@@ -902,7 +976,9 @@ function Rules.think(fighter, fight, s, now, rate, see)
 		s.mode, s.from, s.till, s.asked, s.turn = Rules.READY, now, now, now, 0
 		mode = Rules.READY
 	end
-	if not see.seen or see.away > fight.leash then
+	-- On its way home it comes back only for somebody well inside its reach,
+	-- so it doesn't turn back and forth at the end of it.
+	if not see.seen or see.away > fight.leash * (mode == Rules.HOME and 0.8 or 1) then
 		if mode == Rules.READY then
 			s.mode, s.from, s.till, s.turn = Rules.HOME, now, now, 0
 			out.event = "calm"
@@ -1325,6 +1401,7 @@ function Rules.play(book, fight, waves, player, seed, longest)
 			local out = Rules.think(sheet, fight, s, now, rate, {
 				seen = true, gap = gap, share = one.health / sheet.health, away = 0,
 				busy = busy, before = before, began = began, roll = random(),
+				called = one.extra, crowd = #others,
 			})
 			entry.mode, entry.asked, entry.began = s.mode, s.asked, s.began
 			local phase = sheet.phases[s.phase]
@@ -1342,7 +1419,12 @@ function Rules.play(book, fight, waves, player, seed, longest)
 				local attack = sheet.attacks[out.attack]
 				local list
 				list, seed = Rules.marks(attack, one, me, seed)
+				local turns = Rules.turns_with(attack)
+				local aim = two_part(me.y - one.y, me.x - one.x)
 				for _, mark in ipairs(list) do
+					if turns then
+						mark.far, mark.off = sqrt((mark.x - one.x) ^ 2 + (mark.y - one.y) ^ 2), mark.turn - aim
+					end
 					local show = now + ticks(mark.wait, rate)
 					local strike = show + max(1, ticks(attack.warn, rate))
 					-- Nobody sees every warning at once: it takes a moment, longer
@@ -1356,7 +1438,7 @@ function Rules.play(book, fight, waves, player, seed, longest)
 						attack = attack, mark = mark, by = one.id, show = show, strike = strike, over = over,
 						lock = strike - ticks(attack.lock, rate), notice = show + ticks(player.react + late, rate),
 						damage = floor(attack.damage * phase.damage + 0.5), hit = false, use = use_of(sheet.id, out.attack),
-						moves = attack.at ~= "self",
+						moves = turns or mark.follows,
 					}
 				end
 				use_of(sheet.id, out.attack).used = use_of(sheet.id, out.attack).used + 1
@@ -1384,12 +1466,12 @@ function Rules.play(book, fight, waves, player, seed, longest)
 				table.remove(marks, n)
 			else
 				if m.moves and now < m.lock then
-					if m.mark.follows then
-						m.mark.x, m.mark.y = me.x + m.mark.ox, me.y + m.mark.oy
-					elseif m.attack.count == 1 and owner then
-						local again
-						again, seed = Rules.marks(m.attack, owner, me, seed)
-						m.mark = again[1]
+					local mark = m.mark
+					if mark.follows then
+						mark.x, mark.y = me.x + mark.ox, me.y + mark.oy
+					else
+						mark.turn = turned(two_part(me.y - owner.y, me.x - owner.x) + mark.off)
+						mark.x, mark.y = owner.x + cos(mark.turn) * mark.far, owner.y + sin(mark.turn) * mark.far
 					end
 				end
 				if now >= m.strike and not m.hit and now >= me.safe then

@@ -130,7 +130,8 @@
         "how": { "label": "Hurts, follows and attack", "kind": { "kind": "int", "min": 0, "max": 100000 }, "default": { "int": 0 } },
         "pace": { "label": "Speed and began", "kind": { "kind": "vector", "min": 0, "max": 1000000000000000.0, "step": 0.01 }, "default": { "vector": [0, 0] } },
         "hue": { "label": "Colour", "kind": { "kind": "int", "min": 0, "max": 16777216 }, "default": { "int": 0 } },
-        "place": { "label": "Ground and stage", "kind": { "kind": "vector", "min": -1000000, "max": 1000000, "step": 0.001 }, "default": { "vector": [0, 0] } }
+        "place": { "label": "Ground and stage", "kind": { "kind": "vector", "min": -1000000, "max": 1000000, "step": 0.001 }, "default": { "vector": [0, 0] } },
+        "team": { "label": "Team", "kind": { "kind": "number", "min": -1000000, "max": 1000000, "step": 0.001 }, "default": { "number": 0 } }
       }
     }
   },

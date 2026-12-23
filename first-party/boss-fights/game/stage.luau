@@ -39,7 +39,7 @@ local bf_mark = {
 	form = "bf_mark.form", size = "bf_mark.size", reach = "bf_mark.reach", width = "bf_mark.width",
 	turn = "bf_mark.turn", when = "bf_mark.when", ends = "bf_mark.ends", by = "bf_mark.by", aims = "bf_mark.aims",
 	hit = "bf_mark.hit", keep = "bf_mark.keep", how = "bf_mark.how", pace = "bf_mark.pace", hue = "bf_mark.hue",
-	place = "bf_mark.place",
+	place = "bf_mark.place", team = "bf_mark.team",
 }
 Stage.bf, Stage.bf_fight, Stage.bf_mark = bf, bf_fight, bf_mark
 
@@ -74,17 +74,17 @@ Stage.problems = problems
 local nobody = Rules.fighter({ name = "Fighter" }, "fighter")
 local plain = Rules.plain_fight()
 
--- A fighter's sheet by its id, or by its number in the book.
+-- A fighter's sheet by its id, or by its own number.
 function Stage.sheet(id)
 	if type(id) == "number" then
-		id = book.fighter_ids[id]
+		id = book.fighter_of[id]
 	end
 	return book.fighters[id or ""] or nobody
 end
 
 function Stage.fight(id)
 	if type(id) == "number" then
-		id = book.fight_ids[id]
+		id = book.fight_of[id]
 	end
 	return book.fights[id or ""] or plain
 end
@@ -99,7 +99,7 @@ end
 -- hundreds of times a second.
 local KEEPS = {
 	"mode", "from", "till", "attack", "last", "phase", "asked", "began", "turn", "stance", "hurt",
-	"seen", "seed", "locks", "came", "health", "struck", "by", "rested",
+	"seen", "seed", "locks", "came", "health", "struck", "by", "rested", "called",
 }
 
 local function record(o)
@@ -228,7 +228,8 @@ function Stage.alive(o)
 	return points == nil or points > 0
 end
 
-local function team(o)
+-- The team it is on, or 0 for none.
+function Stage.team(o)
 	return Stage.has(o, "team") and game.get(o, OTHERS.team) or 0
 end
 
@@ -237,23 +238,25 @@ Stage.WHO = { [0] = "players", "other_teams", "everyone" }
 Stage.WHOM = { players = 0, other_teams = 1, everyone = 2 }
 
 -- Whether `who`, one of those names, takes in `o` as somebody `me` fights.
-function Stage.foe(me, who, o)
+-- `mine` is its team where that is known better than from `me`: a shot
+-- still in the air after its shooter left play.
+function Stage.foe(me, who, o, mine)
 	if o == me then
 		return false
 	elseif who == "everyone" then
 		return true
 	elseif who == "other_teams" then
-		return team(o) ~= team(me)
+		return Stage.team(o) ~= (mine or Stage.team(me))
 	end
 	return game.player(o) ~= nil
 end
 
 -- Everybody with health left that `me` fights within `reach`, nearest first.
-function Stage.foes(me, who, x, y, height, reach, world)
+function Stage.foes(me, who, x, y, height, reach, world, mine)
 	local px, py, pz = Stage.point(x, y, height, world)
 	local found = {}
 	for _, o in ipairs(Stage.near(px, py, pz, reach, "health")) do
-		if Stage.foe(me, who, o) and Stage.alive(o) then
+		if Stage.foe(me, who, o, mine) and Stage.alive(o) then
 			found[#found + 1] = o
 		end
 	end
@@ -530,8 +533,9 @@ end
 
 -- Brings a copy of a fighter's object into play, standing on the ground, or
 -- answers nil where the scene has no such object: a fight goes on without a
--- helper that was taken out of the scene.
-function Stage.bring(x, y, ground, sheet, fight, arena, world)
+-- helper that was taken out of the scene. `called` says that another
+-- fighter's phase called it in.
+function Stage.bring(x, y, ground, sheet, fight, arena, world, called)
 	local kind = sheet.object
 	local px, py, pz = Stage.point(x, y, ground + 1, world)
 	if world ~= GROUND then
@@ -551,6 +555,8 @@ function Stage.bring(x, y, ground, sheet, fight, arena, world)
 		game.set_copy(copy, bf.sheet, sheet.number or 0)
 		game.set_copy(copy, bf.fight, fight)
 		game.set_copy(copy, bf.arena, arena)
+		-- It is told so in the turn it hasn't been given yet.
+		game.set_copy(copy, bf.born, called and -1 or 0)
 		-- Its health is right from the start, so a hit on its very first tick
 		-- counts.
 		pcall(game.set_copy, copy, OTHERS.points, sheet.health)
@@ -657,7 +663,8 @@ Stage.MARK, Stage.BALL = "boss-mark", "boss-shot"
 --     when the attack began
 --   follow, ox, oy   what it keeps to until it locks: 0 nothing, 1 who it
 --     aims at (`ox`, `oy` from them), 2 its fighter (`ox` ahead, turned `oy`)
---   damage, push, speed, attack, hue
+--   damage, push, speed, attack (0 for one no fighter's attack laid), hue
+--   team   whose side it is on, when that isn't the team of `by` now
 function Stage.mark(kind, mark, world)
 	local x, y, z = Stage.point(mark.x, mark.y, mark.height, world)
 	local ok, copy = pcall(game.spawn_xyz, kind, x, y, z)
@@ -684,6 +691,7 @@ function Stage.mark(kind, mark, world)
 	game.set_copy(copy, bf_mark.how, mark.side + mark.follow * 4 + mark.attack * 16)
 	game.set_copy(copy, bf_mark.pace, mark.speed, mark.began)
 	game.set_copy(copy, bf_mark.hue, mark.hue)
+	game.set_copy(copy, bf_mark.team, mark.team or mark.by ~= 0 and Stage.team(mark.by) or 0)
 	-- A mark takes its size and its look as it shows, and a flat game draws
 	-- both kinds itself. Only a ball in 3D is seen as its own object.
 	local across = world == GROUND and mark.form == 7 and mark.outer * 2 or 0.001
