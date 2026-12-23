@@ -404,7 +404,7 @@ end
 function Poses.hurt(u, away, aside, much)
 	local go = out(u * 5) * (1 - ease(u)) * much
 	return {
-		chest = looking(-aside * 30 * go, away * 34 * go),
+		chest = looking(-aside * 46 * go, (away * 34 + abs(aside) * 12) * go),
 		right = { 0.3, mix(1.36, 1.02, go), mix(0.3, 0.16, go) },
 		left = { -0.32, mix(1.36, 0.98, go), mix(0.36, 0.2, go) },
 	}

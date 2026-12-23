@@ -138,7 +138,7 @@
         "kind": "text",
         "max_chars": 2000
       },
-      "description": "Which of the model's or sprite's animations to play for what, such as light: Slash, slam: Heavy slash, guard: Block, hurt: Hit, dodge: Roll. Names a move, a shape of blow, or stance (standing ready), guard, blocked, parry, hurt, broken, dodge, down or rise.",
+      "description": "Which of the model's or sprite's animations to play for what, such as light: Slash, slam: Heavy slash, guard: Block, hurt: Hit, dodge: Roll. Names a move, a shape of blow, or stance (standing ready), guard, blocked, parry, struck (a blow it stands through), hurt, broken, dodge, down or rise.",
       "default": {
         "text": ""
       }

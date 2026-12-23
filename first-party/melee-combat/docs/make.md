@@ -41,7 +41,8 @@ are moved through every punch, cut, block, roll and fall. So is a body of
 jointed parts, when its parts are named for what they are, such as `arm-left`,
 `hand-left`, `leg-left`, `boot-left` and `torso`. When the model or
 sprite has clips, name them in **Clips** on Fight looks, such as
-`light: Slash, guard: Block, hurt: Hit`, and those are played instead. The
+`light: Slash, guard: Block, hurt: Hit`, and those are played instead. A
+blow it stands through plays `struck`, or `hurt` when that isn't named. The
 worked-out poses use rig controls 3 to 7, so keep those free on a fighter.
 A thing with no skeleton still draws its swings, sparks and guard.
 

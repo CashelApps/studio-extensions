@@ -39,6 +39,9 @@ if how == "dodged" then
 end
 ```
 
+A fighter is named by its number, as `game.find` answers it, or by the part
+a script holds, such as `script.Parent` or what a `Touched` met.
+
 Make the game's first fighter before a script asks for this. That is when
 the game starts to keep a fight's numbers, and a script that names them
 sooner is turned down with "'melee.stamina' is not a field this game

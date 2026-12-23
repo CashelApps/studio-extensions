@@ -1125,6 +1125,29 @@ local function touch_place(f, t)
 	return far, max(0.05, far - reached), hx, hy, hz, 0
 end
 
+-- How high up a person each path of blow lands, in metres.
+local LANDS = { straight = 1.32, swing = 1.4, back = 1.16, rise = 1.25, over = 1.55, low = 0.25, spin = 1.08, flurry = 1.25 }
+
+-- Where a blow that touched something at `x`, `y`, `z` shows on it: level
+-- with the hand or the blade that landed it, where there is any of it to hit.
+local function shown_at(f, t, move, x, y, z)
+	local world, high = f.me.world, LANDS[move.path]
+	if high == nil or world == TOP then
+		return x, y, z
+	elseif world == SIDE then
+		local _, ty = place(world, t)
+		local _, tall = game.size(t)
+		return x, min(ty + tall * 0.4, max(ty - tall * 0.4, f.my + (high - PERSON / 2) * f.scale)), z
+	end
+	local tx, _, tz = place(world, t)
+	local up = f.my + (high - PERSON * 0.6) * f.scale
+	local hit, hx, hy, hz = game.cast_shape(12, nil, f.mx, up, f.mz, nil, nil, nil, nil, 0.08 * f.scale, nil, nil, tx - f.mx, 0, tz - f.mz, { t })
+	if hit == nil then
+		return x, y, z
+	end
+	return hx, hy, hz
+end
+
 -- Whether a wall stands between its middle and a place.
 local function walled(f, t, x, y, z)
 	if f.me.world ~= DEEP then
@@ -1220,7 +1243,8 @@ local function blows(f, move)
 							if answer and answer.how ~= "missed" then
 								strike_off(me, t)
 								local down = answer.how == "hit" and answer.heavy and move.down
-								feel(f, t, move, answer, x, y, z, answer.safe)
+								local sx, sy, sz = shown_at(f, t, move, x, y, z)
+								feel(f, t, move, answer, sx, sy, sz, answer.safe)
 								tell(answer.how, o, t, answer.lost or 0, me.move, down)
 								Core.landed(me, moves_of(f), rules, answer.how, now)
 								if me.doing ~= "strike" then
@@ -1381,6 +1405,22 @@ end
 -- How long it keeps its target after a fight, in seconds.
 local MINDED = 3
 
+-- Whether a dodge has it face whoever it fights now: a step all the way, a
+-- dash while nobody steers it or it is locked on, and a roll as it comes up
+-- out of it. A mover would leave it looking the way it went.
+local function eyes_on(f)
+	local me, how = f.me, f.rules.dodges
+	local steered = held_way(f) ~= nil
+	if me.doing ~= "dodge" then
+		return not steered and me.doing == "ready" and (me.open == Core.DODGED or me.open == Core.PERFECT)
+	elseif how == "step" then
+		return true
+	elseif how == "roll" then
+		return not steered and f.now - me.began > (me.ends - me.began) * 0.72
+	end
+	return not steered or me.locked == 1
+end
+
 -- Aims what it does: at its target while it winds up, so a late sidestep
 -- still gets it past.
 local function aim(f)
@@ -1398,7 +1438,10 @@ local function aim(f)
 		return
 	end
 	local target = if there(f, me.target) then me.target else nil
-	if doing == "wind_up" then
+	if target and eyes_on(f) then
+		local _, a = way_to(f, target)
+		turn_to(f, a, 24)
+	elseif doing == "wind_up" then
 		local move = moves_of(f).moves[me.move]
 		if aims_by_look(f) then
 			if move and not move.still then
@@ -1562,6 +1605,9 @@ function Layer.tick(o, dt)
 			local own = move.sound
 			sound(o, "swing", if own and own ~= "" then own else look(o, "swing_sound"), min(1, 0.35 + move.damage / 50))
 		elseif news.what == "dodge" then
+			if f.choice and me.locked == 0 and not f.partner then
+				me.target = f.choice
+			end
 			-- Nothing else in the game can hurt it either.
 			local long = Core.ticks(rules, rules.dodge_safe)
 			if (get(o, PART.safe) or 0) < long then

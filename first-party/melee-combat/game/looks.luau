@@ -185,7 +185,7 @@ local function names_for(doing, move, shows)
 	elseif doing == "guard" then
 		return if shows == "parry" then { "parry" } elseif shows == "blocked" then { "blocked" } else { "guard" }
 	elseif doing == "ready" then
-		return if shows == "stance" then { "stance" } else {}
+		return if shows == "stance" then { "stance" } elseif shows == "struck" then { "struck", "hurt" } else {}
 	end
 	return { doing }
 end
@@ -240,9 +240,12 @@ end
 
 local MOVING = { wind_up = true, strike = true, recover = true }
 -- What `melee_fx.was` holds: what it was doing, its move, how it showed it
--- (a pose, a clip or neither) and whether it was blocking or parrying.
+-- (a pose, a clip or neither) and what else it was showing.
 local POSED, PLAYED = 1, 2
-local SHOWS = { "blocked", "parry", "stance" }
+local SHOWS = { "blocked", "parry", "stance", "struck" }
+local HOW = 8192
+-- How long a blow it stands through rocks it for, in seconds.
+local STRUCK = 0.3
 -- How long it keeps its hands up after a fight, in seconds, and how fast it
 -- can go with them up, in its own heights a second.
 local STANCE, STROLL = 1.6, 2.6
@@ -279,6 +282,16 @@ local function pose_for(f, move, shows, since, turned)
 		return Poses.parry(since / 0.4)
 	elseif shows == "stance" then
 		return Poses.stance(now / f.rate)
+	elseif shows == "struck" then
+		-- Rocked the way the blow went, on its feet. Hands that were down stay
+		-- down.
+		local _, went = game.get(f.o, "melee_fx.when")
+		local ahead, aside = way_from(Layer.facing(me.world, f.o) or me.angle, went / 1000 - 4)
+		local pose = Poses.hurt(since / STRUCK, ahead, aside, 1)
+		if me.target == 0 and (me.began == 0 or now - me.began > STANCE * f.rate) then
+			pose.right, pose.left = nil, nil
+		end
+		return pose
 	elseif doing == "guard" then
 		return Poses.guard(if shows == "blocked" then 1 - since / 0.22 else 0)
 	end
@@ -374,7 +387,8 @@ function on_tick(self, dt)
 		return
 	end
 
-	-- A block and a parry show on whoever made them for a moment.
+	-- A block and a parry show on whoever made them for a moment, and so
+	-- does a blow that didn't stagger whoever it hit.
 	local shows, since = nil, (now - at) / f.rate
 	if at > 0 and (me.doing == "guard" or me.doing == "ready") then
 		local _, kind = game.get(self, "melee_fx.deep")
@@ -382,6 +396,8 @@ function on_tick(self, dt)
 			shows = "blocked"
 		elseif kind == EFFECT.parried and since < 0.4 then
 			shows = "parry"
+		elseif (kind == EFFECT.hit or kind == EFFECT.heavy) and since < STRUCK and me.doing == "ready" and me.began <= at and abs(at - me.hurt_at) <= 1 then
+			shows = "struck"
 		end
 	end
 	if shows == nil and me.doing == "ready" and ready_for_more(f) then
@@ -390,12 +406,12 @@ function on_tick(self, dt)
 	local moving = MOVING[me.doing] == true
 	local move = if moving then f.set.moves[me.move] else nil
 	local mark = (if moving then 1 else doing) + (if move then f.set.at[me.move] else 0) * 16 + (table.find(SHOWS, shows or "") or 0) * 1024
-	local how = floor(was / 4096)
-	if was % 4096 ~= mark or (moving and me.doing == "wind_up" and me.began == now) then
+	local how = floor(was / HOW)
+	if was % HOW ~= mark or (moving and me.doing == "wind_up" and me.began == now) then
 		if how == PLAYED then
 			local old = was % 16
 			local last = f.set.moves[f.set.order[floor(was / 16) % 64] or ""]
-			stop_clip(self, looks, if old == 1 then "strike" else Core.DOING[old + 1], last, SHOWS[floor(was / 1024) % 4])
+			stop_clip(self, looks, if old == 1 then "strike" else Core.DOING[old + 1], last, SHOWS[floor(was / 1024) % 8])
 		end
 		how = if how == POSED then POSED else 0
 		if poses ~= "worked_out" and mark ~= 0 and play_clip(f, looks, me.doing, move, shows) then
@@ -423,7 +439,7 @@ function on_tick(self, dt)
 			how = if pose then POSED else 0
 		end
 	end
-	local shown = mark + how * 4096
+	local shown = mark + how * HOW
 	if mark == 0 and how == 0 then
 		shown = 0
 	end
@@ -675,33 +691,65 @@ local function draw_burst(pen, looks, kind, t, tick, x, y, z)
 	end
 end
 
--- A curved guard ahead of it, `much` of the way out.
+-- The lines a guard is drawn between, from its lower rim to its upper.
+local LINES = { -1, -0.45, 0.45, 1 }
+
+-- A curved guard ahead of it, `much` of the way open: a clear lens between
+-- two bright rims that meet at its ends.
 local function draw_guard(pen, a, much, r, g, b, fx, fy, fz)
-	local n = 9
-	local s = pen.scale
-	local ox, oy, oz = step_of(pen, a, 0, 0, 0)
-	for i = 1, n do
-		local at = (i - (n + 1) / 2) / n * 2
-		local turn = at * 0.95
-		local x, y, z = step_of(pen, a, sin(turn) * 0.78, 1.12, cos(turn) * 0.78)
-		local tx, ty, tz = step_of(pen, a, cos(turn), 0, -sin(turn))
-		tx, ty, tz = tx - ox, ty - oy, tz - oz
-		local edge = 1 - at * at * 0.75
-		local pale = if i % 2 == 0 then 0.35 else 0.1
-		local r1, g1, b1 = r + (1 - r) * pale, g + (1 - g) * pale, b + (1 - b) * pale
-		if pen.world == SIDE then
-			-- Seen from the side it is a bow in front of the chest.
-			local up = at * 0.95
-			local front = (if cos(a) < 0 then -1 else 1)
-			local bx, by = front * cos(up) * 0.62, 0.15 + sin(up) * 0.95
-			piece(pen, fx + bx * s, fy + by * s, 0, -sin(up) * front, cos(up), 0, cos(up), sin(up), 0, 0.2 * s, 0.07 * edge * much * s, r1, g1, b1)
-		elseif pen.world == TOP then
-			local far = sqrt(tx * tx + ty * ty)
-			piece(pen, fx + x, fy + y, 0, tx / far, ty / far, 0, -ty / far, tx / far, 0, 0.17 * s, 0.08 * edge * much * s, r1, g1, b1)
-		else
-			piece(pen, fx + x, fy + y, fz + z, tx / s, ty / s, tz / s, 0, 1, 0, 0.165 * s, 0.95 * edge * much * s, r1, g1, b1)
+	local n = 12
+	local s, world = pen.scale, pen.world
+	local front = if cos(a) < 0 then -1 else 1
+	local lines = {}
+	for k, line in ipairs(LINES) do
+		local places = table.create(n + 1)
+		for i = 0, n do
+			local at = i / n * 2 - 1
+			local open = line * (1 - at * at) * much
+			local turn = at * 0.95
+			if world == SIDE then
+				-- Seen from the side it is a bow in front of the chest.
+				local far = 1 + 0.12 * open
+				places[i + 1] = { fx + front * cos(turn) * 0.64 * far * s, fy + (0.15 + sin(turn) * 0.9 * far) * s, 0 }
+			else
+				local far = if world == TOP then 0.78 + 0.1 * open else 0.66 - 0.14 * open * open
+				local x, y, z = step_of(pen, a, sin(turn) * far, if world == TOP then 1.2 else 1.26 + 0.4 * open, cos(turn) * far)
+				places[i + 1] = { fx + x, fy + y, fz + z }
+			end
+		end
+		lines[k] = places
+	end
+	-- A piece of the band between two lines, or of the first line itself when
+	-- `wide` says how thick to draw it.
+	local function band(one, two, i, wide, r1, g1, b1)
+		local p, q, u, v = one[i], two[i], one[i + 1], two[i + 1]
+		local rx, ry, rz = (q[1] + v[1] - p[1] - u[1]) / 2, (q[2] + v[2] - p[2] - u[2]) / 2, (q[3] + v[3] - p[3] - u[3]) / 2
+		local over = sqrt(rx * rx + ry * ry + rz * rz)
+		if wide then
+			q, v = p, u
+		end
+		local tx, ty, tz = (u[1] + v[1] - p[1] - q[1]) / 2, (u[2] + v[2] - p[2] - q[2]) / 2, (u[3] + v[3] - p[3] - q[3]) / 2
+		local long = sqrt(tx * tx + ty * ty + tz * tz)
+		if over > 0.002 * s and long > 0.002 * s then
+			piece(pen, (p[1] + q[1] + u[1] + v[1]) / 4, (p[2] + q[2] + u[2] + v[2]) / 4, (p[3] + q[3] + u[3] + v[3]) / 4, tx / long, ty / long, tz / long, rx / over, ry / over, rz / over, long * 1.03, wide or over, r1, g1, b1)
 		end
 	end
+	for i = 1, n do
+		pen.shape, pen.thick = pen.haze, 0.004 * s
+		for k = 2, #LINES do
+			local keeps = if k == 3 then 0.6 else 0.85
+			band(lines[k - 1], lines[k], i, nil, r * keeps, g * keeps, b * keeps)
+		end
+		-- The rims are thickest and palest in the middle.
+		local at = (i - 0.5) / n * 2 - 1
+		local middle = 1 - at * at
+		local wide, pale = (0.008 + 0.018 * middle) * (0.4 + 0.6 * much) * s, 0.65 * middle
+		local r1, g1, b1 = r + (1 - r) * pale, g + (1 - g) * pale, b + (1 - b) * pale
+		pen.shape, pen.thick = pen.glow, 0.012 * s
+		band(lines[1], lines[#LINES], i, wide, r1, g1, b1)
+		band(lines[#LINES], lines[1], i, wide, r1, g1, b1)
+	end
+	pen.shape, pen.thick = pen.glow, 0.02 * s
 end
 
 -- Four marks turning slowly round whoever it has locked on to.
@@ -800,7 +848,7 @@ local function draw_weapon(pen, looks, f, move, now, turned, fx, fy, fz)
 		return false
 	end
 	local shown = game.get(f.o, "melee_fx.was")
-	local how, shows = floor(shown / 4096), SHOWS[floor(shown / 1024) % 4]
+	local how, shows = floor(shown / HOW), SHOWS[floor(shown / 1024) % 8]
 	if looks.weapon == "auto" then
 		-- Its own weapon, or clips that show one, come first.
 		local ok, thing = pcall(game.in_hand, f.o)
@@ -937,7 +985,7 @@ end
 local function draw_body(pen, f, move, now, fx, fy, fz)
 	local me = f.me
 	local rig = rig_of(game.get(f.o, "melee_fx.rig"), f.o)
-	if rig == nil or floor(game.get(f.o, "melee_fx.was") / 4096) ~= POSED then
+	if rig == nil or floor(game.get(f.o, "melee_fx.was") / HOW) ~= POSED then
 		return nil
 	end
 	local s = pen.scale
@@ -998,7 +1046,7 @@ local function show(o, now, seconds, pen, glows)
 	local turned = draw_body(pen, f, move, now, fx, fy, fz)
 	local drawn = armed and draw_weapon(pen, looks, f, move, now, turned, fx, fy, fz)
 	if move and looks.swings then
-		local how = floor(game.get(o, "melee_fx.was") / 4096)
+		local how = floor(game.get(o, "melee_fx.was") / HOW)
 		local follows = how == POSED or (drawn and how ~= PLAYED)
 		local rigged = rig_of(game.get(o, "melee_fx.rig"), o) ~= nil
 		if me.doing == "wind_up" or me.doing == "strike" then
