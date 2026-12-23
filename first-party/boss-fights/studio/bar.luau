@@ -177,7 +177,7 @@ function Bar.put(source, block)
 		return source .. gap .. block .. "\n"
 	end
 	if not from or not stop or stop < from or string.find(source, START, last + 1, true) or string.find(source, STOP, end_ + 1, true) then
-		error("The HUD holds part of a boss bar: its first or last marked line is missing or there twice. Take what is left of it out of the HUD, then add it again. Nothing was changed.", 0)
+		error("The HUD holds part of a boss bar: its first or last marked line is missing or there twice. Take what is left of it out of the HUD, then add it again.", 0)
 	end
 	return string.sub(source, 1, from - 1) .. block .. string.sub(source, end_ + 1)
 end

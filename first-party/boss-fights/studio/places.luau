@@ -298,12 +298,13 @@ function Places.remake(edits, look, fight, id, args, handed)
 	if round == nil then
 		round = old == nil or settings.round == true
 	end
+	local starts = Game.given(args.starts) or settings.starts or "enter"
 	Places.arena(edits, look, {
 		id = arena_id, name = fight.name .. ": arena", fight = id, x = x, y = y, z = z, wide = wide, deep = deep, round = round,
 		walls = walls, colour = colour,
-		starts = Game.given(args.starts) or settings.starts, again = args.again == true or args.again == nil and settings.again == true,
+		starts = starts, again = args.again == true or args.again == nil and settings.again == true,
 	})
-	return wide, old ~= nil, walls, x, y, z
+	return wide, old ~= nil, walls, x, y, z, starts
 end
 
 return Places

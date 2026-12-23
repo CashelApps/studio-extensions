@@ -2,6 +2,7 @@
 -- each right: what a player would call unfair, and what the scene lacks for a
 -- fight to work at all.
 local Bar = require("./bar")
+local Book = require("./book")
 local Figures = require("./figures")
 local Game = require("./game")
 local Places = require("./places")
@@ -13,26 +14,6 @@ local Findings = {}
 local ORDER = { unfair = 1, warn = 2, tip = 3 }
 -- What each level is called where a person reads it.
 Findings.WORDS = { unfair = "Fix this", warn = "Look at this", tip = "Tip" }
-
--- Everybody a fight brings or calls in, by id.
-local function comes(book, fight)
-	local who = {}
-	local function add(id)
-		local sheet = book.fighters[id]
-		if sheet and not who[id] then
-			who[id] = true
-			for _, phase in ipairs(sheet.phases) do
-				add(phase.call)
-			end
-		end
-	end
-	for _, wave in ipairs(fight.waves) do
-		for _, call in ipairs(wave) do
-			add(call.fighter)
-		end
-	end
-	return who
-end
 
 local function sorted(map)
 	local ids = {}
@@ -108,7 +89,7 @@ function Findings.list(look, found, state)
 				fight.name .. " has no arena, so " .. (#fight.waves > 0 and "its waves never come." or "nothing starts it."),
 				"Make it one.", { kind = "arena" })
 		end
-		for _, who in ipairs(sorted(comes(book, fight))) do
+		for _, who in ipairs(sorted(Book.who(book, fight.waves))) do
 			local sheet = book.fighters[who]
 			if sheet.object == "" or not Game.exists(sheet.object) then
 				say("unfair", "no_copy", { title = sheet.name, fight = id, fighter = who },
@@ -211,7 +192,7 @@ function Findings.mend(edits, look, raw, book, one, done)
 		done.copies = true
 		local who = {}
 		for _, id in ipairs(book.fight_ids) do
-			for sheet in pairs(comes(book, book.fights[id])) do
+			for sheet in pairs(Book.who(book, book.fights[id].waves)) do
 				who[sheet] = true
 			end
 		end

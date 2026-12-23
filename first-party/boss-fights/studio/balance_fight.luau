@@ -7,25 +7,6 @@ local Practice = require("./practice")
 local Rules = require("../game/rules")
 local Window = require("./window")
 
--- Everybody of a cast, with whoever they call in.
-local function all_of(book, cast)
-	local who = {}
-	local function add(id)
-		if book.fighters[id] and not who[id] then
-			who[id] = true
-			for _, phase in ipairs(book.fighters[id].phases) do
-				add(phase.call)
-			end
-		end
-	end
-	for _, wave in ipairs(cast) do
-		for _, call in ipairs(wave) do
-			add(call.fighter)
-		end
-	end
-	return who
-end
-
 -- What a word of the book starts at.
 local function start(letter, key)
 	for _, field in ipairs(Window.FIELDS[letter]) do
@@ -73,7 +54,7 @@ function run(input)
 		error(none, 0)
 	end
 	local player = Window.player(look)
-	local who = all_of(first, cast)
+	local who = Book.who(first, cast)
 
 	-- Half of the press finds how far to turn it, a few fights at a time, and
 	-- the other half is a practice of what that came to, which the Practice

@@ -20,16 +20,17 @@ function run(input)
 	local fight = was.fights[id]
 	Game.take_parts(look)
 	local edits = {}
-	local wide, old, walls = Places.remake(edits, look, fight, id, args, handed)
+	local wide, old, walls, _, _, _, starts = Places.remake(edits, look, fight, id, args, handed)
 	-- The window goes on with what was made.
 	local show = {}
 	for _, key in ipairs(Places.WORDS) do
 		show["r_" .. key] = args[key]
 	end
 	Window.apply({ raw = raw, edits = edits, reason = "Boss Fights: arena of " .. fight.name, sel = { fight = id }, show = show })
+	local begins = starts == "at_once" and "as the game begins" or starts == "asked" and "when a script starts it" or "as a player walks in"
 	return {
 		says = Window.saved(kept) .. `{old and "Made the arena anew" or "Made an arena"} for {fight.name}, {math.floor(wide + 0.5)} metres across. `
-			.. (walls and "It shuts as a player walks in and opens when the fight is won." or "It has no walls: the fight begins as a player walks in."),
+			.. (walls and `It shuts {begins} and opens when the fight is won.` or `It has no walls: the fight begins {begins}.`),
 		fight = id,
 	}
 end

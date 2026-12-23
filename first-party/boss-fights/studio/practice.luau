@@ -1,5 +1,6 @@
 -- Fights on paper: who is in one, how it goes for players of three skills,
 -- and the change to its strikes and health that makes it as hard as asked.
+local Book = require("./book")
 local Game = require("./game")
 local Json = require("./json")
 local Rules = require("../game/rules")
@@ -56,21 +57,7 @@ end
 -- What a fight on paper comes from, in a few letters: with any of it
 -- changed, the last practice says nothing about the fight any more.
 function Practice.print(book, id, cast, player)
-	local who = {}
-	local function add(one)
-		local sheet = book.fighters[one]
-		if sheet and not who[one] then
-			who[one] = sheet
-			for _, phase in ipairs(sheet.phases) do
-				add(phase.call)
-			end
-		end
-	end
-	for _, wave in ipairs(cast) do
-		for _, call in ipairs(wave) do
-			add(call.fighter)
-		end
-	end
+	local who = Book.who(book, cast)
 	local text = Json.write({ book.fights[id], cast, who, player })
 	local sum = 5381
 	for i = 1, #text do

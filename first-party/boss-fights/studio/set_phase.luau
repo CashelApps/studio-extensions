@@ -115,8 +115,9 @@ function run(input)
 		local caller = phases[at].name and phases[at].name ~= "" and phases[at].name or "Phase " .. at
 		what = phases[at].call and `{caller} calls in {was.fighters[phases[at].call].name} now, {phases[at].count} at once.` or `{caller} calls nobody in now.`
 	end
-	local _, book = Window.apply({
+	local changed, book = Window.apply({
 		raw = raw, edits = edits, reason = "Boss Fights: phases of " .. sheet.name, sel = { fighter = id, phase = tostring(at) },
 	})
+	what = changed and what or `{sheet.name} does that already.`
 	return { says = Window.saved(kept) .. what, fighter = id, phase = at, phases = #book.fighters[id].phases, page = "phases" }
 end

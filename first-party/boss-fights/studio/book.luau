@@ -312,6 +312,30 @@ function Book.copy(v)
 	return out
 end
 
+-- Everybody the waves of `cast` bring in, and whoever those call to help, by
+-- id. More fighters can be given in `more`.
+function Book.who(book, cast, more)
+	local who = {}
+	local function add(id)
+		local sheet = book.fighters[id]
+		if sheet and not who[id] then
+			who[id] = sheet
+			for _, phase in ipairs(sheet.phases) do
+				add(phase.call)
+			end
+		end
+	end
+	for _, wave in ipairs(cast) do
+		for _, call in ipairs(wave) do
+			add(call.fighter)
+		end
+	end
+	for _, id in ipairs(more or {}) do
+		add(id)
+	end
+	return who
+end
+
 function Book.json(raw)
 	return Json.write(raw, ORDER)
 end

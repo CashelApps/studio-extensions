@@ -55,9 +55,9 @@ function run(input)
 		one.id = sheet.attacks[i] and sheet.attacks[i].id or one.id
 	end
 	local function done(what, attack, reason)
-		local _, book = Window.apply({ raw = raw, reason = "Boss Fights: " .. reason, sel = { fighter = id, attack = attack } })
+		local changed, book = Window.apply({ raw = raw, reason = "Boss Fights: " .. reason, sel = { fighter = id, attack = attack } })
 		local now = book.fighters[id].attacks[Window.index(book.fighters[id], attack) or 0]
-		local says = what
+		local says = changed and what or `{now and now.name or name} says that already.`
 		if now then
 			says ..= " " .. string.upper(string.sub(Rules.describe(now), 1, 1)) .. string.sub(Rules.describe(now), 2) .. "."
 			for _, one in ipairs(Rules.check(book.fighters[id], (Window.player(Game.look())))) do

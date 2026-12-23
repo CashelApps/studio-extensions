@@ -2,6 +2,8 @@
 
 Boss Fights runs in Cashel today. It is built so that a fight can be
 carried to another engine without writing it again.
+A copy for another engine is Cashel's to make or to agree to, as the licence
+says.
 
 - **The rules know no engine.** `game/rules.luau` decides who attacks,
   when a phase starts, where a warning lies and who is inside it. It is

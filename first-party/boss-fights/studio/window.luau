@@ -417,7 +417,7 @@ function Window.apply(change)
 	local raw, edits = change.raw, change.edits or {}
 	local book, before = Game.sound(raw), Game.book().book
 	follow_health(edits, raw, before)
-	local write = Game.book_edit(raw)
+	local write = Game.book_edit(raw, book)
 	if write then
 		table.insert(edits, 1, write)
 	end

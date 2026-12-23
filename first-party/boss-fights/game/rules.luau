@@ -346,7 +346,7 @@ local function read_fighter(raw, id, problems)
 			if attack.follows == 0 then
 				problems[#problems + 1] = {
 					where = where .. ".attacks[" .. i .. "].next",
-					what = "names no attack of this fighter",
+					what = "names " .. attack.next .. ", and this fighter has no such attack",
 				}
 			end
 		end
@@ -399,7 +399,8 @@ local function read_fight(raw, id, book, problems)
 			for _, call in ipairs(wave) do
 				local who = type(call) == "table" and call.fighter
 				if type(who) ~= "string" or not book.fighters[who] then
-					problems[#problems + 1] = { where = spot, what = "calls a fighter the book doesn't have" }
+					local named = type(who) == "string" and #who <= 48 and who or "somebody"
+					problems[#problems + 1] = { where = spot, what = "calls " .. named .. ", and the book has no such fighter" }
 				else
 					local many = type(call.count) == "number" and call.count or 1
 					calls[#calls + 1] = { fighter = who, count = held(floor(many), 1, 12) }
@@ -444,7 +445,7 @@ function Rules.read(raw)
 			if phase.call ~= "" and not book.fighters[phase.call] then
 				problems[#problems + 1] = {
 					where = "fighters." .. id .. ".phases[" .. i .. "].call",
-					what = "names no fighter in the book",
+					what = "names " .. phase.call .. ", and the book has no such fighter",
 				}
 				phase.call = ""
 			end

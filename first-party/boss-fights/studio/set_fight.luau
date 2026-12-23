@@ -1,31 +1,18 @@
 -- Makes, changes or removes a fight in the book.
+local Book = require("./book")
 local Game = require("./game")
 local Window = require("./window")
 
 -- Everybody a fight uses: who its waves bring, who stands in the scene for
 -- it, and whoever those call in.
 local function uses(book, fight, placed)
-	local out = {}
-	local function add(id)
-		local sheet = book.fighters[id]
-		if sheet and not out[id] then
-			out[id] = true
-			for _, phase in ipairs(sheet.phases) do
-				add(phase.call)
-			end
-		end
-	end
-	for _, wave in ipairs(book.fights[fight].waves) do
-		for _, call in ipairs(wave) do
-			add(call.fighter)
-		end
-	end
+	local stands = {}
 	for _, one in ipairs(placed) do
 		if one.settings.fight == fight and not one.template then
-			add(one.settings.sheet)
+			stands[#stands + 1] = one.settings.sheet
 		end
 	end
-	return out
+	return Book.who(book, book.fights[fight].waves, stands)
 end
 
 -- Takes a fight's arena, its fighters in the scene and the fighters only it

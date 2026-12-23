@@ -274,10 +274,11 @@ function Game.book()
 end
 
 -- The edit that writes a book, or nil when it says what it said before: a
--- book somebody laid out by hand stays as they wrote it until a value changes.
-function Game.book_edit(raw)
+-- book somebody laid out by hand stays as they wrote it until a value
+-- changes. `book` is what the rules read in `raw`.
+function Game.book_edit(raw, book)
 	local text, was = Book.text(raw), kept.book
-	if was and was.there and (was.source == text or Book.text(was.raw) == text) then
+	if was and was.there and (was.source == text or #was.problems == 0 and Json.write(was.book) == Json.write(book)) then
 		return nil
 	end
 	return { edit = "replace_module", module = Book.MODULE, source = text, language = "luau" }
@@ -291,7 +292,7 @@ function Game.sound(raw)
 		for i = 1, math.min(4, #problems) do
 			said[i] = problems[i].where .. " " .. problems[i].what
 		end
-		error(table.concat(said, "; ") .. (#problems > 4 and "; and " .. #problems - 4 .. " more" or "") .. ". Nothing was changed.", 0)
+		error(table.concat(said, "; ") .. (#problems > 4 and "; and " .. #problems - 4 .. " more" or "") .. ".", 0)
 	end
 	return book
 end
