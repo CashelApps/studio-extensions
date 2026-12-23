@@ -451,26 +451,38 @@ function forms.build(kit, book, id: string?, build)
 end
 
 --- The build the fields in `arguments` stand for: `{ weapon, parts, finish }`
---- as the rules settle it, and what they took off with why. The rows are the
---- weapon's slots in order, so a field for another weapon's part is passed by.
+--- as the rules settle it, and what they took off with why. The page hands
+--- each field as the row picked in it, and one left from another weapon is
+--- passed by. An id written out has to be the kit's, and a part goes in its
+--- own slot whichever field it was given in. With no part fields at all, it is
+--- the weapon as it starts.
 function forms.read_build(book, arguments)
-	local weapon = book.weapon[chosen(arguments.b_weapon) or ""] or book.weapons[1]
+	local function entry(list, key)
+		local id = chosen(arguments[key])
+		if id and type(arguments[key]) == "string" then
+			return common.need_entry(book.kit, list, id), true
+		end
+		local by = if list == "weapons" then book.weapon elseif list == "parts" then book.part else book.finish
+		return if id then by[id] else nil, false
+	end
+	local weapon = entry("weapons", "b_weapon") or book.weapons[1]
 	if not weapon then
 		return nil, {}
 	end
-	local parts = {}
-	for row, slot in Rules.every_slot(book, weapon) do
-		local part = book.part[chosen(arguments["b_" .. row]) or ""]
-		if part and part.slot == slot then
-			parts[slot] = part.id
+	local parts, any = {}, false
+	local slots = Rules.every_slot(book, weapon)
+	for row = 1, forms.SLOTS do
+		any = any or arguments["b_" .. row] ~= nil
+		local part, written = entry("parts", "b_" .. row)
+		if part and (written or part.slot == slots[row]) then
+			parts[part.slot] = part.id
 		end
 	end
-	local finish = chosen(arguments.b_finish)
-	return Rules.settle(book, {
-		weapon = weapon.id,
-		parts = parts,
-		finish = if finish and book.finish[finish] then finish else nil,
-	})
+	if not any then
+		parts = weapon.starts or {}
+	end
+	local finish = if arguments.b_finish == nil then weapon.finish else (entry("finishes", "b_finish") or {}).id
+	return Rules.settle(book, { weapon = weapon.id, parts = parts, finish = finish })
 end
 
 return forms

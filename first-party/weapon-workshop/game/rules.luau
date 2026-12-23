@@ -5,7 +5,7 @@
 -- back, uses only + - * /, floor, min, max and sqrt, and calls nothing of
 -- any game or editor, so the same rules can be written again for another
 -- engine and held to `format/vectors.json`. Everything that touches a game
--- is in the parts beside it. `format/FORMAT.md` says what a kit holds.
+-- is in the parts beside it. `docs/format.md` says what a kit holds.
 
 local Rules = {
 	--- The kit format this file reads.
@@ -1022,10 +1022,12 @@ function Rules.from_numbers(book, numbers)
 	local build = { weapon = weapon.id, parts = {} }
 	local finish = book.finish_numbered[numbers.finish]
 	build.finish = finish and finish.id or nil
-	for index, slot in Rules.every_slot(book, weapon) do
+	-- A part goes in one slot only, so its number says where it goes. A save
+	-- still reads right when the kit has its slots in another order now.
+	for index = 1, Rules.MOST_SLOTS do
 		local part = book.part_numbered[numbers.slots[index] or 0]
-		if part and part.slot == slot then
-			build.parts[slot] = part.id
+		if part then
+			build.parts[part.slot] = part.id
 		end
 	end
 	return Rules.settle(book, build)

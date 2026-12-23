@@ -4969,7 +4969,7 @@
 										{
 											"astryx": "CodeBlock",
 											"props": {
-												"code": "local kit = require(game.ReplicatedStorage[\"cashel-weapon_workshop-workshop\"])\n\nfunction on_event(self, name, source)\n\tif name == \"boss_beaten\" then\n\t\tkit.give(source, \"long_barrel\")\n\tend\nend",
+												"code": "local workshop = require(game.ReplicatedStorage[\"cashel-weapon_workshop-workshop\"])\n\nfunction on_event(self, name, source)\n\tif name == \"boss_beaten\" then\n\t\tworkshop.give(game.player(self), \"long_barrel\")\n\t\tworkshop.tell(self, \"The long barrel is yours.\")\n\tend\nend",
 												"language": "luau",
 												"title": "Give a part from any script"
 											}

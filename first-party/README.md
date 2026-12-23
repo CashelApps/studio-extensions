@@ -13,6 +13,7 @@ These are the plugins made by Cashel. Each folder contains a Studio plugin manif
 | [Project Health](project-health/docs/index.md) | Check a game and explain which problems to fix first. | A quick check on a saved game |
 | [River Tools](river-tools/docs/index.md) | Carve and inspect flowing rivers on terrain. | A downhill path on a test terrain |
 | [Toon Looks](toon-looks/docs/index.md) | Apply, tune and remove a stylised look in a 3D game. | A scene with several materials |
+| [Weapon Workshop](weapon-workshop/docs/index.md) | Let players swap a weapon’s parts and looks at a bench, with recoil, aim, handling and range that change with each. | A game with a player: press Set it up |
 | [ZBrush Bridge](zbrush-bridge/docs/index.md) | Sculpt in ZBrush, then simplify the mesh and bake detail in Blender. | A copy of a static prop |
 
 ## Review a change

@@ -13,7 +13,7 @@ from releases import inspect_pack
 EXTENSIONS = {".json", ".txt", ".md", ".lua", ".luau", ".py", ".glsl"}
 EXPECTED = {"aseprite-bridge", "behaviour-trees", "blender-bridge", "camera-kit",
             "dialogue-quests", "houdini-bridge", "project-health", "river-tools",
-            "toon-looks", "zbrush-bridge"}
+            "toon-looks", "weapon-workshop", "zbrush-bridge"}
 # Changes to existing notices need explicit review, including the MIT component.
 NOTICES = {
     "aseprite-bridge": "4bc142e0e9777733ff44e441d7f1b43b85647b241c174a0554ca6ab7320df65c",

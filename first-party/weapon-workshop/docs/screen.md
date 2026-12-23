@@ -1,0 +1,48 @@
+# Workshop screen
+
+The screen players see at the bench, in one of five looks: Field, Sci-fi, Toy,
+Pixel and Storybook. The weapon turns in the middle with a mark at each slot.
+Picking a slot shows every part that goes there, what each would change, and
+how to get the ones that aren't theirs yet. It works with a mouse, a pad and
+touch.
+
+```cashel-call
+{
+  "start": [
+    {"edit": "create_scene", "scene": "main", "name": "Main"},
+    {"edit": "create_object", "object": "hero", "name": "Hero", "parent": {"scene": "main"}},
+    {"edit": "set_setting", "target": {"on": "object", "object": "hero", "key": "player"}, "value": 1},
+    {"edit": "create_object", "object": "popgun", "name": "Popgun", "parent": {"scene": "main"}},
+    {"edit": "attach_behaviour", "object": "popgun", "behaviour": "weapon", "kind": "weapon"},
+    {"edit": "replace_module", "module": "weapon-kit", "source": "return {\n\tformat = 1,\n\tname = \"Toy shop\",\n\thealth = 100,\n\tslots = {\n\t\t{ id = \"sight\", name = \"Sight\" },\n\t\t{ id = \"magazine\", name = \"Magazine\" },\n\t},\n\tweapons = {\n\t\t{\n\t\t\tid = \"popgun\", number = 1, name = \"Popgun\", class = \"toy\", slots = { \"sight\", \"magazine\" },\n\t\t\tstats = { damage = 12, fire_rate = 300, magazine = 8, kick_up = 0.4 },\n\t\t\tlook = { object = \"popgun\" },\n\t\t},\n\t},\n\tparts = {\n\t\t{ id = \"bead\", number = 1, name = \"Bead sight\", slot = \"sight\", changes = { spread_aim = \"-20%\", aim_time = \"+0.05\" } },\n\t\t{ id = \"hopper\", number = 2, name = \"Dart hopper\", slot = \"magazine\", changes = { magazine = \"x2\", reload_time = \"+0.6\" } },\n\t},\n\tfinishes = {\n\t\t{ id = \"mint\", number = 1, name = \"Mint\", colours = { main = \"#8fe3c0\", second = \"#2f6f5e\" } },\n\t},\n\tbuilds = {\n\t\t{ id = \"big_fill\", name = \"Big fill\", weapon = \"popgun\", parts = { magazine = \"hopper\" } },\n\t},\n}\n"}
+  ],
+  "tool": "add_screen",
+  "arguments": {"o_look": "toy", "o_opens": "anywhere"},
+  "expect": {"changes": true, "game_has": "weapon-workshop"}
+}
+```
+
+- **Players open it** at a bench, anywhere, or only when a script says so.
+- **A build stays** with the weapon, so whoever picks it up gets it, or with
+  the player, so it is on every one they pick up.
+- **Levels** and **Money** name where the game keeps them, as the shared state
+  and its field, such as `hero.coins`. Until then nothing waits for either.
+- **Remembered next time** keeps what a player owns and built when they come
+  back.
+
+It is an ordinary screen of the game, so change its page by hand as you like.
+Its marked settings stay readable to this page. **Take it out** leaves the kit.
+
+```cashel-call
+{
+  "start": [
+    {"edit": "create_scene", "scene": "main", "name": "Main"},
+    {"edit": "create_object", "object": "hero", "name": "Hero", "parent": {"scene": "main"}},
+    {"edit": "set_setting", "target": {"on": "object", "object": "hero", "key": "player"}, "value": 1},
+    {"edit": "replace_screen", "screen": "weapon-workshop", "source": "<div>The bench</div>"}
+  ],
+  "tool": "remove_screen",
+  "arguments": {},
+  "expect": {"says": "out of the game", "changes": true}
+}
+```
