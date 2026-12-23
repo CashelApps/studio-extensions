@@ -1,0 +1,391 @@
+{
+  "about": "Every pavement filled with the game's own people, then painted, thinned and emptied",
+  "space": "3d",
+  "start": [
+    {
+      "edit": "create_scene",
+      "scene": "main",
+      "name": "Main"
+    },
+    {
+      "edit": "create_object",
+      "object": "world",
+      "name": "World",
+      "parent": {
+        "scene": "main"
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "world",
+        "key": "world"
+      },
+      "value": {
+        "bool": true
+      }
+    },
+    {
+      "edit": "create_object",
+      "object": "ground",
+      "name": "Ground",
+      "parent": {
+        "scene": "main"
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "ground",
+        "key": "shape"
+      },
+      "value": {
+        "text": "box"
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "ground",
+        "key": "scale"
+      },
+      "value": {
+        "vector3": [
+          400.0,
+          1.0,
+          400.0
+        ]
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "ground",
+        "key": "position"
+      },
+      "value": {
+        "vector3": [
+          0.0,
+          -0.5,
+          0.0
+        ]
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "ground",
+        "key": "body"
+      },
+      "value": {
+        "text": "static"
+      }
+    },
+    {
+      "edit": "create_object",
+      "object": "road",
+      "name": "High Street",
+      "parent": {
+        "scene": "main"
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "road",
+        "key": "road"
+      },
+      "value": {
+        "text": "road"
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "road",
+        "key": "road_strips"
+      },
+      "value": {
+        "text": "pavement 2.5, lane 3.5, lane 3.5, pavement 2.5"
+      }
+    },
+    {
+      "edit": "create_object",
+      "object": "p0",
+      "name": "P0",
+      "parent": {
+        "object": "road"
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "p0",
+        "key": "road"
+      },
+      "value": {
+        "text": "point"
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "p0",
+        "key": "position"
+      },
+      "value": {
+        "vector3": [
+          -120.0,
+          0.0,
+          -60.0
+        ]
+      }
+    },
+    {
+      "edit": "create_object",
+      "object": "p1",
+      "name": "P1",
+      "parent": {
+        "object": "road"
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "p1",
+        "key": "road"
+      },
+      "value": {
+        "text": "point"
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "p1",
+        "key": "position"
+      },
+      "value": {
+        "vector3": [
+          120.0,
+          0.0,
+          -60.0
+        ]
+      }
+    },
+    {
+      "edit": "create_object",
+      "object": "ann",
+      "name": "Ann",
+      "parent": {
+        "scene": "main"
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "ann",
+        "key": "template"
+      },
+      "value": {
+        "bool": true
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "ann",
+        "key": "shape"
+      },
+      "value": {
+        "text": "capsule"
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "ann",
+        "key": "scale"
+      },
+      "value": {
+        "vector3": [
+          0.5,
+          0.9,
+          0.5
+        ]
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "ann",
+        "key": "position"
+      },
+      "value": {
+        "vector3": [
+          0.0,
+          -20.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "edit": "create_object",
+      "object": "bob",
+      "name": "Bob",
+      "parent": {
+        "scene": "main"
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "bob",
+        "key": "template"
+      },
+      "value": {
+        "bool": true
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "bob",
+        "key": "shape"
+      },
+      "value": {
+        "text": "box"
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "bob",
+        "key": "scale"
+      },
+      "value": {
+        "vector3": [
+          0.4,
+          1.6,
+          0.4
+        ]
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "bob",
+        "key": "position"
+      },
+      "value": {
+        "vector3": [
+          2.0,
+          -20.0,
+          0.0
+        ]
+      }
+    }
+  ],
+  "steps": [
+    {
+      "tool": "add_crowd",
+      "socket": "popup",
+      "arguments": {
+        "kind": "street",
+        "how_many": 300
+      },
+      "expect": {
+        "says": "300 people along the pavements",
+        "changes": true,
+        "game_has": "crowd = \"streets\""
+      }
+    },
+    {
+      "tool": "paint_crowd",
+      "socket": "popup",
+      "arguments": {
+        "strokes": [
+          {
+            "does": "more",
+            "points": [
+              [
+                -20,
+                -60
+              ],
+              [
+                20,
+                -60
+              ]
+            ],
+            "reach": 8
+          }
+        ]
+      },
+      "expect": {
+        "says": "last painted",
+        "changes": true,
+        "game_has": "crowd_paint"
+      }
+    },
+    {
+      "tool": "paint_crowd",
+      "socket": "popup",
+      "arguments": {
+        "clear": true
+      },
+      "expect": {
+        "says": "as busy everywhere",
+        "changes": true
+      }
+    },
+    {
+      "tool": "change_crowd",
+      "socket": "popup",
+      "arguments": {
+        "people": 120,
+        "on_noise": "flee"
+      },
+      "expect": {
+        "says": "has 120 people",
+        "changes": true,
+        "game_has": "crowd_on_noise = \"flee\""
+      }
+    },
+    {
+      "tool": "add_traffic",
+      "socket": "popup",
+      "arguments": {},
+      "expect": {
+        "stops": "no car"
+      }
+    },
+    {
+      "tool": "take_away",
+      "arguments": {
+        "what": "ground"
+      },
+      "expect": {
+        "stops": "isn't a crowd"
+      }
+    }
+  ]
+}

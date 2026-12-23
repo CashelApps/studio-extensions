@@ -1,0 +1,381 @@
+{
+  "about": "A parade along a drawn way, a crowd that fills the floor it is put on, and a passer-by who becomes real",
+  "space": "3d",
+  "start": [
+    {
+      "edit": "create_scene",
+      "scene": "main",
+      "name": "Main"
+    },
+    {
+      "edit": "create_object",
+      "object": "world",
+      "name": "World",
+      "parent": {
+        "scene": "main"
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "world",
+        "key": "world"
+      },
+      "value": {
+        "bool": true
+      }
+    },
+    {
+      "edit": "create_object",
+      "object": "ground",
+      "name": "Ground",
+      "parent": {
+        "scene": "main"
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "ground",
+        "key": "shape"
+      },
+      "value": {
+        "text": "box"
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "ground",
+        "key": "scale"
+      },
+      "value": {
+        "vector3": [
+          400.0,
+          1.0,
+          400.0
+        ]
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "ground",
+        "key": "position"
+      },
+      "value": {
+        "vector3": [
+          0.0,
+          -0.5,
+          0.0
+        ]
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "ground",
+        "key": "body"
+      },
+      "value": {
+        "text": "static"
+      }
+    },
+    {
+      "edit": "create_object",
+      "object": "ann",
+      "name": "Ann",
+      "parent": {
+        "scene": "main"
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "ann",
+        "key": "template"
+      },
+      "value": {
+        "bool": true
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "ann",
+        "key": "shape"
+      },
+      "value": {
+        "text": "capsule"
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "ann",
+        "key": "scale"
+      },
+      "value": {
+        "vector3": [
+          0.5,
+          0.9,
+          0.5
+        ]
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "ann",
+        "key": "position"
+      },
+      "value": {
+        "vector3": [
+          0.0,
+          -20.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "edit": "create_object",
+      "object": "bob",
+      "name": "Bob",
+      "parent": {
+        "scene": "main"
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "bob",
+        "key": "template"
+      },
+      "value": {
+        "bool": true
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "bob",
+        "key": "shape"
+      },
+      "value": {
+        "text": "box"
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "bob",
+        "key": "scale"
+      },
+      "value": {
+        "vector3": [
+          0.4,
+          1.6,
+          0.4
+        ]
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "bob",
+        "key": "position"
+      },
+      "value": {
+        "vector3": [
+          2.0,
+          -20.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "edit": "create_object",
+      "object": "plaza",
+      "name": "Plaza",
+      "parent": {
+        "scene": "main"
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "plaza",
+        "key": "shape"
+      },
+      "value": {
+        "text": "box"
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "plaza",
+        "key": "scale"
+      },
+      "value": {
+        "vector3": [
+          30.0,
+          0.4,
+          20.0
+        ]
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "plaza",
+        "key": "position"
+      },
+      "value": {
+        "vector3": [
+          60.0,
+          0.2,
+          60.0
+        ]
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "plaza",
+        "key": "body"
+      },
+      "value": {
+        "text": "static"
+      }
+    }
+  ],
+  "steps": [
+    {
+      "tool": "add_crowd",
+      "socket": "popup",
+      "arguments": {
+        "kind": "parade",
+        "path": [
+          [
+            -40,
+            0
+          ],
+          [
+            0,
+            10
+          ],
+          [
+            40,
+            0
+          ]
+        ],
+        "width": 4,
+        "name": "Parade"
+      },
+      "expect": {
+        "says": "metres of the way",
+        "changes": true,
+        "game_has": "crowd = \"route\""
+      }
+    },
+    {
+      "tool": "add_crowd",
+      "socket": "tab.objects.item",
+      "handed": {
+        "object": "plaza"
+      },
+      "arguments": {
+        "kind": "square",
+        "name": "Plaza crowd"
+      },
+      "expect": {
+        "says": "30 by 20 metres",
+        "changes": true
+      }
+    },
+    {
+      "tool": "change_crowd",
+      "socket": "popup",
+      "arguments": {
+        "people": 10
+      },
+      "expect": {
+        "stops": "Say which crowd"
+      }
+    },
+    {
+      "tool": "change_crowd",
+      "socket": "popup",
+      "arguments": {
+        "crowd": "all",
+        "use_looks": [
+          "bob"
+        ]
+      },
+      "expect": {
+        "says": "Every crowd",
+        "changes": true
+      }
+    },
+    {
+      "tool": "change_crowd",
+      "socket": "popup",
+      "arguments": {
+        "crowd": "all",
+        "use_looks": [
+          "bob",
+          "nobody"
+        ]
+      },
+      "expect": {
+        "stops": "There is no object `nobody`"
+      }
+    },
+    {
+      "tool": "add_crowd",
+      "socket": "popup",
+      "arguments": {
+        "kind": "square",
+        "name": "Town",
+        "at": [
+          60,
+          0,
+          60
+        ]
+      },
+      "expect": {
+        "says": "Town",
+        "changes": true
+      }
+    },
+    {
+      "tool": "take_away",
+      "socket": "popup",
+      "arguments": {
+        "what": "town"
+      },
+      "expect": {
+        "says": "“Town” is gone",
+        "changes": true
+      }
+    }
+  ]
+}
