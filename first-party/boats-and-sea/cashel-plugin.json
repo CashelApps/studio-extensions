@@ -1,0 +1,33 @@
+{
+  "id": "cashel.boats-and-sea",
+  "name": "Boats and Sea",
+  "version": "1.0.0",
+  "maker": "Cashel",
+  "licence": "Proprietary",
+  "description": "Boats that sail, motor, flood and sink on any water in a 3D game, and a Dockyard to design them in.",
+  "category": "plugin",
+  "needs": { "studio_tools": 5, "sockets": 12, "script_api": 231 },
+  "docs": "docs",
+  "skill": "skills/boats-and-sea",
+  "reaches": {
+    "reads_game": "Finds the game's water, boats and players.",
+    "changes_game": "Builds and tunes boats."
+  },
+  "game_parts": [
+    { "kind": "module", "id": "sea", "about": "Wind, seas and storms.", "code": "game/sea.luau" },
+    { "kind": "module", "id": "sails", "about": "What a sail pulls.", "code": "game/sails.luau" },
+    { "kind": "module", "id": "hulls", "about": "The kinds of boat.", "code": "game/hulls.luau" },
+    { "kind": "module", "id": "damage", "about": "Holes and holds.", "code": "game/damage.luau" },
+    { "kind": "module", "id": "shapes", "about": "What boats look like.", "code": "game/shapes.luau" },
+    { "kind": "module", "id": "plan", "about": "Where a boat's parts and weights go.", "code": "game/plan.luau" },
+    { "kind": "module", "id": "aboard", "about": "What a boat's behaviours share.", "code": "game/aboard.luau" },
+    { "kind": "module", "id": "dress", "about": "Draws a boat in the game.", "code": "game/dress.luau" },
+    { "kind": "shader", "id": "sail", "about": "Sailcloth in the wind.", "file": "game/shaders/sail.glsl" },
+    { "kind": "behaviour", "id": "boat", "about": "Sails the boat it is on.", "declaration": "game/boat.json", "code": "game/boat.luau" },
+    { "kind": "behaviour", "id": "hull", "about": "Holes, flooding and sinking.", "declaration": "game/hull.json", "code": "game/hull.luau" },
+    { "kind": "world_maker", "id": "fleet", "about": "Draws the game's boats as it starts.", "file": "game/fleet.luau" }
+  ],
+  "studio_parts": [
+    { "kind": "tool", "id": "build_boat", "code": "studio/build_boat.luau", "input": "studio/build_boat.json", "description": "Builds a boat.", "faces": [ { "socket": "palette", "label": "Build a boat" } ] }
+  ]
+}

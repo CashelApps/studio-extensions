@@ -1,20 +1,23 @@
 -- The boat behaviour: the thin layer between the plugin's own rules
--- (sea.luau, sails.luau, hulls.luau and damage.luau, which know nothing of
--- any game engine) and a Cashel boat. The engine floats, steers and drives
--- the hull; each tick this reads where the boat is and what the wind and
--- the sea do there, asks the rules, and gives back the pull of the sails,
--- the water aboard and the lean they make.
+-- (sea.luau, sails.luau and hulls.luau, which know nothing of any game
+-- engine) and a Cashel boat. The engine floats, steers and drives the
+-- hull; each tick this reads where the boat is and what the wind does
+-- there, asks the rules, and gives back the pull of the sails and the lean
+-- they make. Its holes and the water aboard are hull.luau's.
 --
--- To carry the plugin to another engine, write this file again there.
+-- To carry the plugin to another engine, write this file, hull.luau,
+-- crew.luau, weather.luau, skipper.luau, aboard.luau, dress.luau and
+-- fleet.luau again there.
 
 local Sea = require(game.ReplicatedStorage["cashel-boats_and_sea-sea"])
 local Sails = require(game.ReplicatedStorage["cashel-boats_and_sea-sails"])
 local Hulls = require(game.ReplicatedStorage["cashel-boats_and_sea-hulls"])
-local Damage = require(game.ReplicatedStorage["cashel-boats_and_sea-damage"])
+local Shapes = require(game.ReplicatedStorage["cashel-boats_and_sea-shapes"])
+local Dress = require(game.ReplicatedStorage["cashel-boats_and_sea-dress"])
+local Aboard = require(game.ReplicatedStorage["cashel-boats_and_sea-aboard"])
 
-local KIND = "cashel.boats_and_sea.boat"
--- Its holds fill in steps this many ticks apart, each boat on its own turn.
-local FLOOD_EVERY = 4
+local KIND = Aboard.BOAT
+local turned, part_of = Aboard.turned, Aboard.part_of
 -- How fast a boom swings, sail is set, and sheets are hauled by hand.
 local SWING, HOIST, HAUL = 100, 0.45, 32
 
@@ -24,87 +27,6 @@ end
 
 local function towards(from, to, most)
 	return from + clamp(to - from, -most, most)
-end
-
--- Turning by a quaternion, and back.
-local function turned(x, y, z, qx, qy, qz, qw)
-	local tx, ty, tz = 2 * (qy * z - qz * y), 2 * (qz * x - qx * z), 2 * (qx * y - qy * x)
-	return x + qw * tx + qy * tz - qz * ty, y + qw * ty + qz * tx - qx * tz, z + qw * tz + qx * ty - qy * tx
-end
-
-local function unturned(x, y, z, qx, qy, qz, qw)
-	return turned(x, y, z, -qx, -qy, -qz, qw)
-end
-
--- What this boat is: its design read, and the few figures it sails by,
--- worked out once for each design and kept with the game.
-local function known(design)
-	local key = "boats.known." .. design
-	local k = game.kept(key)
-	if k then
-		return k
-	end
-	local d = Hulls.read(design) or Hulls.make("sloop", {})
-	local rig = Sails.RIGS[d.rig]
-	local f = Hulls.facts(d, rig.high)
-	local ship = Damage.ship(d, f.volume)
-	k = {
-		mass = f.mass, length = f.length, beam = f.beam, depth = f.depth, volume = f.volume, spare = f.spare, middle = f.middle,
-		lever = f.lever, lean = f.lean, stands = f.stands, crew = f.crew, rig = d.rig, sail = d.sail, ship = ship,
-	}
-	game.keep(key, k)
-	return k
-end
-
--- The boat's own copy of one of its parts: the parts hang on it in the
--- scene under its id, and copies of a boat and of its parts come into play
--- together, in the same order.
-local function part_of(self, id, name)
-	local all = game.find_all(id .. "-" .. name)
-	if #all < 2 then
-		return all[1]
-	end
-	for i, boat in game.find_all(id) do
-		if boat == self then
-			return all[i]
-		end
-	end
-	return nil
-end
-
--- Who has the helm, nil for nobody.
-local function helm(self, id)
-	local seat = part_of(self, id, "helm")
-	return seat and game.rider_of(seat)
-end
-
-local function phase(self, now, was)
-	if now == was then
-		return
-	end
-	game.set(self, "boats_ship.phase", now)
-	if now == "fit" and was == "capsized" then
-		game.emit("boats_righted", self)
-	elseif now ~= "fit" then
-		game.emit("boats_" .. now, self)
-	end
-end
-
--- Opens a hole where the world point is, `area` square metres, and tells
--- the game which hold took it.
-local function hole(self, k, x, y, z, area)
-	if area <= 0 or not game.setting(self, "flooding", KIND) then
-		return
-	end
-	local px, py, pz = game.position_xyz(self)
-	local qx, qy, qz, qw = game.rotation(self)
-	local lx, ly, lz = unturned(x - px, y - py, z - pz, qx, qy, qz, qw)
-	local holds = Damage.read(k.ship, game.get(self, "boats_ship.holds"))
-	local index = Damage.hold_at(k.ship, lz)
-	local side = if math.abs(lx) < k.beam * 0.2 then 0 elseif lx > 0 then 1 else -1
-	Damage.breach(holds, index, area, clamp(ly, -k.depth / 2, k.depth / 2), side)
-	game.set(self, "boats_ship.holds", Damage.write(holds))
-	game.emit_with("boats_hit", { hold = index, side = side, square_centimetres = math.floor(area * 10000 + 0.5) }, self)
 end
 
 -- Sailing: answers the turning force the sails make, about the boat's own
@@ -174,175 +96,133 @@ local function sail(self, k, rider, left, dt, wx, wz, vx, vy, vz, heading, heel,
 	return push * k.lever - out, drive * k.lever
 end
 
--- The people aboard who are working: `boats_crew` on a character says
--- which boat it is on and whether it has its hands full.
-local function hands(self)
-	local n = 0
-	for _, one in game.objects("boats_crew") do
-		if game.get(one, "boats_crew.boat") == self and game.get(one, "boats_crew.working") then
-			n += 1
-		end
-	end
-	return n
-end
-
--- One turn at the holds: what comes in, what goes out, how she is.
-local function flood(self, k, dt, px, py, pz, qx, qy, qz, qw, up)
-	local was = game.get(self, "boats_ship.phase")
-	local holds = Damage.read(k.ship, game.get(self, "boats_ship.holds"))
-	local trouble = false
-	for _, hold in holds do
-		trouble = trouble or hold.water > 0 or hold.hole > 0
-	end
-	-- How far the sea stands over a place on the boat, square to its deck.
-	local function over(x, y, z)
-		local wx, wy, wz = turned(x, y, z, qx, qy, qz, qw)
-		local top = game.water_at(px + wx, py + wy, pz + wz)
-		return if top then top - (py + wy) else -math.huge
-	end
-	local rail = -math.huge
-	for _, at in { -1, 1 } do
-		rail = math.max(rail, over(at * k.beam * 0.47, k.depth / 2, 0))
-	end
-	if rail < 0 and not trouble then
-		phase(self, if up < 0.1 then "capsized" else "fit", was)
-		return
-	end
-	local lean = math.max(math.abs(up), 0.2)
-	local work = game.setting(self, "crew_work", KIND)
-	local busy = if work > 0 then hands(self) * work else 0
-	local bail = 0
-	if busy > 0 then
-		-- Plugs the holes first, the lowest hold's before the rest, then
-		-- bails.
-		local worst = nil
-		for i, hold in holds do
-			if hold.hole > 0 and (not worst or hold.hole > holds[worst].hole) then
-				worst = i
-			end
-		end
-		if worst then
-			if Damage.patch(holds, worst, 0.0028 * (k.length / 10) * busy * dt) == 0 then
-				game.emit_with("boats_patched", { hold = worst }, self)
-			end
-		else
-			bail = 9 * busy
-		end
-	end
-	local flow = Damage.step(k.ship, holds, function(i)
-		local hold = holds[i]
-		if hold.hole <= 0 then
-			return -math.huge
-		end
-		return hold.high + over(hold.side * k.beam * 0.45, hold.high, Damage.along(k.ship, i)) / lean
-	end, rail / lean, bail, dt)
-	game.set(self, "boats_ship.holds", Damage.write(holds))
-	game.set(self, "boats_ship.water", flow.full)
-	local gain = flow.entering - flow.pumped
-	game.set(self, "boats_ship.entering", gain)
-	game.set(self, "car.flooded", flow.total)
-	local left = k.spare - flow.total
-	game.set(self, "boats_ship.sinks", if left <= 0 then 0 elseif gain > 0.01 then math.min(left / gain, 36000) else -1)
-	local holed = false
-	for _, hold in holds do
-		holed = holed or hold.hole > 0
-	end
-	local now
-	if left < 0 and over(0, k.depth / 2, 0) > k.depth * 0.5 then
-		now = "sunk"
-	elseif up < 0.1 then
-		now = "capsized"
-	elseif left < k.volume * 1000 * 0.12 then
-		now = "sinking"
-	elseif flow.full > 0.03 or (was == "flooding" and flow.full > 0.005) then
-		now = "flooding"
-	elseif holed then
-		now = "holed"
-	else
-		now = "fit"
-	end
-	phase(self, now, was)
-	return
-end
-
 -- Left with nobody at the helm, her sails down and her way lost, she lies
 -- to her anchor: free to swing and ride the waves, held within a boat's
 -- length of where it was dropped.
 local function moor(self, k, left, dt, px, pz, vx, vy, vz)
-	local line = game.get(self, "boats_ship.anchor")
+	local down = game.get(self, "boats_ship.moored")
 	if not left then
-		if line ~= "" then
-			game.set(self, "boats_ship.anchor", "")
+		if down then
+			game.set(self, "boats_ship.moored", false)
 		end
 		return
 	end
 	if game.get(self, "boats_ship.set") > 0 then
 		return
 	end
-	if line == "" then
+	if not down then
 		if vx * vx + vz * vz < 2.25 then
-			game.set(self, "boats_ship.anchor", string.format("%.2f %.2f", px, pz))
+			game.set(self, "boats_ship.moored", true)
+			game.set(self, "boats_ship.anchor", px, pz)
 		end
 		return
 	end
-	local ax, az = string.match(line, "^(%S+) (%S+)$")
-	local dx, dz = tonumber(ax) - px, tonumber(az) - pz
+	local ax, az = game.get(self, "boats_ship.anchor")
+	local dx, dz = ax - px, az - pz
 	local far = math.sqrt(dx * dx + dz * dz)
+	if far > 40 + 4 * k.length then
+		-- Carried off, by the game or a tow: it drops again where it is.
+		game.set(self, "boats_ship.moored", false)
+		return
+	end
 	local slack = k.length * 0.5
 	local pull = clamp((far - slack) / slack, 0, 2) * 0.5
 	local slow = math.exp(-dt * 0.35)
-	if far > 40 + 4 * k.length then
-		-- Carried off, by the game or a tow: it drops again where it is.
-		game.set(self, "boats_ship.anchor", "")
-		return
-	end
 	local ux, uz = if far > 0 then dx / far else 0, if far > 0 then dz / far else 0
 	game.set_velocity_xyz(self, vx * slow + ux * pull * dt, vy, vz * slow + uz * pull * dt)
 end
 
+-- A boat that came into play after the game began draws herself on her
+-- first tick: from another of her kind when one is drawn, or from her
+-- design. The boats there at the start are drawn by the world maker.
+local function fit_out(self, id, design)
+	local parts = Dress.parts(script.Parent, id)
+	local key = "boats.look." .. Hulls.mark(design)
+	local look = game.kept(key)
+	if look then
+		local others = {}
+		for i, piece in look do
+			local mine = parts[piece.name]
+			local other = mine and workspace:FindFirstChild(mine.Name)
+			if mine and not (other and game.kind(other) == game.kind(mine) and other:IsA("MeshPart")) then
+				look = nil
+				break
+			end
+			others[i] = other
+		end
+		for i, piece in look or {} do
+			if parts[piece.name] then
+				Dress.wear(parts[piece.name], others[i], piece)
+			end
+		end
+	end
+	if not look then
+		local pieces = Dress.pieces(Hulls.read(design) or Hulls.make("sloop", {}), Hulls, Shapes)
+		for _, piece in pieces do
+			if parts[piece.name] then
+				Dress.wear(parts[piece.name], Dress.made(piece.mesh), piece)
+			end
+		end
+		game.keep(key, Dress.plain(pieces))
+	end
+	Dress.bare(parts)
+	game.set(self, "boats_ship.drawn", true)
+end
+
+local function stepped(x, step)
+	return math.floor(x / step + 0.5) * step
+end
+
 -- Turns her spars and fills her sails to match, only when they moved.
-local function dress(self, id, k, look, was_boom, was_fill, was_set)
+local function trim_look(self, id, design, was_boom, was_fill, was_set)
 	local boom, fill, set = game.get(self, "boats_ship.boom"), game.get(self, "boats_ship.fill"), game.get(self, "boats_ship.set")
 	local wind = game.get(self, "boats_ship.wind")
-	local function stepped(x, step)
-		return math.floor(x / step + 0.5) * step
-	end
 	local swung = stepped(boom, 0.5) ~= stepped(was_boom, 0.5)
 	local filled = stepped(fill, 0.04) ~= stepped(was_fill, 0.04) or stepped(set, 0.02) ~= stepped(was_set, 0.02)
-	if not swung and not filled and game.tick() % 60 ~= 1 then
+	if not swung and not filled and (game.tick() + self) % 60 ~= 1 then
 		return
 	end
 	local sheet = game.get(self, "boats_ship.sheet")
 	local side = if boom <= 0 then 1 else -1
-	for i, piece in look do
-		local it = part_of(self, id, piece.name)
-		if it then
-			local yaw = 0
-			if piece.turn == "boom" then
-				yaw = boom
-			elseif piece.turn == "jib" then
-				yaw = boom * 0.6
-			elseif piece.turn == "yard" then
-				yaw = side * (90 - sheet) * math.min(math.abs(boom) / 20, 1)
-			end
+	local full = stepped(fill, 0.04)
+	local flap = stepped((1 - full) * clamp(wind / 9, 0, 1), 0.1)
+	local up = math.max(stepped(set, 0.02), 0.02)
+	for i, piece in game.kept("boats.look." .. Hulls.mark(design)) or {} do
+		local it = if piece.turn ~= "" or piece.sail then part_of(self, id, piece.name) else nil
+		if not it then
+			continue
+		end
+		local yaw = 0
+		if piece.turn == "boom" then
+			yaw = boom
+		elseif piece.turn == "jib" then
+			yaw = boom * 0.6
+		elseif piece.turn == "yard" then
+			yaw = side * (90 - sheet) * math.min(math.abs(boom) / 20, 1)
+		end
+		if piece.turn ~= "" then
 			local a, l = math.rad(yaw) / 2, math.rad(piece.lean) / 2
 			local sa, ca, sl, cl = math.sin(a), math.cos(a), math.sin(l), math.cos(l)
-			if piece.turn ~= "" then
-				game.set_rotation(it, sl * ca, cl * sa, sl * sa, cl * ca)
-			end
-			if piece.sail then
-				local full = stepped(fill, 0.04)
-				local flap = stepped((1 - full) * clamp(wind / 9, 0, 1), 0.1)
-				game.set_shader_parameter(it, "wind", if piece.turn == "yard" then full else -side * full, flap, i * 1.7, math.max(stepped(set, 0.02), 0.02))
-			end
+			local qx, qy, qz, qw = sl * ca, cl * sa, -sl * sa, cl * ca
+			-- It turns about where it hangs, and is drawn about its middle.
+			local at, mid = piece.at, piece.mid
+			local x, y, z = turned(mid[1], mid[2] - piece.drops * (1 - up), mid[3], qx, qy, qz, qw)
+			game.set_rotation(it, qx, qy, qz, qw)
+			game.set_position_xyz(it, at[1] + x, at[2] + y, at[3] + z)
+		end
+		if piece.sail then
+			game.set_shader_parameter(it, "wind", if piece.turn == "yard" then full else -side * full, flap, i * 1.7, up)
 		end
 	end
 end
 
 function on_tick(self, dt)
 	local design = game.setting(self, "design", KIND)
-	local k = known(design)
+	local k = Aboard.known(design)
 	local id = game.kind(self)
+	if not game.get(self, "boats_ship.drawn") then
+		fit_out(self, id, design)
+	end
 	local px, py, pz = game.position_xyz(self)
 	local qx, qy, qz, qw = game.rotation(self)
 	local vx, vy, vz = game.velocity_xyz(self)
@@ -355,73 +235,14 @@ function on_tick(self, dt)
 	game.set(self, "boats_ship.heel", heel)
 	game.set(self, "boats_ship.speed", vx * bow_x + vz * bow_z)
 
-	local rider = helm(self, id)
-	local left = not rider and not game.has(self, "boats_skipper") and game.setting(self, "moors", KIND)
-	local aboard = game.get(self, "boats_ship.water") * k.ship.each * k.ship.holds
+	local rider = Aboard.helm(self, id)
+	local left = not rider and not Aboard.has(self, "boats_skipper") and game.setting(self, "moors", KIND)
+	local aboard = Aboard.flooded(self)
 	local boom, fill, set = game.get(self, "boats_ship.boom"), game.get(self, "boats_ship.fill"), game.get(self, "boats_ship.set")
 	local wind_x, _, wind_z = game.wind()
 	local list, trim = sail(self, k, rider, left, dt, wind_x, wind_z, vx, vy, vz, heading, heel, k.mass + aboard)
 	moor(self, k, left, dt, px, pz, vx, vy, vz)
 
-	if game.setting(self, "flooding", KIND) then
-		if (game.tick() + self) % FLOOD_EVERY == 0 then
-			flood(self, k, dt * FLOOD_EVERY, px, py, pz, qx, qy, qz, qw, up)
-		end
-		if aboard > 0 then
-			-- The water aboard runs to the low side and the low end.
-			local pitch = math.deg(math.asin(clamp(-bow_y, -1, 1)))
-			local over, down = Damage.moments(k.ship, Damage.read(k.ship, game.get(self, "boats_ship.holds")), heel, pitch)
-			list += over
-			trim += down
-		end
-	end
-	if list ~= 0 or trim ~= 0 then
-		local keel = part_of(self, id, "keel")
-		if keel then
-			game.push_spin(keel, (bow_x * list - right_x * trim) * dt, (bow_y * list - right_y * trim) * dt, (bow_z * list - right_z * trim) * dt)
-		end
-	end
-	local look = game.kept("boats.look." .. design)
-	if look then
-		dress(self, id, k, look, boom, fill, set)
-	end
-end
-
-function on_touch(self, other)
-	local tough = game.setting(self, "toughness", KIND)
-	local speed, x, y, z = game.touch_hit()
-	if not speed or tough <= 0 or speed <= tough then
-		return
-	end
-	local k = known(game.setting(self, "design", KIND))
-	-- A light thing makes a smaller hole than a pier does.
-	local heavy = game.mass(other)
-	local weight = if heavy > 0 then clamp(math.sqrt(heavy / (k.mass * 0.05)), 0.1, 1.5) else 1
-	hole(self, k, x, y, z, Damage.hole_of(k.ship, speed, tough, weight))
-end
-
-function on_event(self, name, source)
-	if name == "vehicle_put_back" or name == "boats_mend" then
-		-- Afloat again: her holes are mended and her holds are dry.
-		local k = known(game.setting(self, "design", KIND))
-		game.set(self, "boats_ship.holds", Damage.write(Damage.dry(k.ship)))
-		game.set(self, "boats_ship.water", 0)
-		game.set(self, "boats_ship.entering", 0)
-		game.set(self, "boats_ship.sinks", -1)
-		game.set(self, "car.flooded", 0)
-		phase(self, "fit", game.get(self, "boats_ship.phase"))
-	elseif name == "hit" then
-		local k = known(game.setting(self, "design", KIND))
-		local _, x, y, z = game.event_hit()
-		if x then
-			hole(self, k, x, y, z, game.setting(self, "shot_hole", KIND) / 10000)
-		end
-	elseif name == "boats_hole" then
-		-- Any rule of the game's own holes her: { x, y, z, square_centimetres }.
-		local at = game.event_data()
-		if type(at) == "table" and tonumber(at.x) and tonumber(at.y) and tonumber(at.z) then
-			local k = known(game.setting(self, "design", KIND))
-			hole(self, k, at.x, at.y, at.z, (tonumber(at.square_centimetres) or 200) / 10000)
-		end
-	end
+	Aboard.lean(self, id, list, trim, dt, bow_x, bow_y, bow_z, right_x, right_y, right_z)
+	trim_look(self, id, design, boom, fill, set)
 end

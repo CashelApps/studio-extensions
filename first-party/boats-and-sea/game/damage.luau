@@ -295,28 +295,30 @@ function Damage.forecast(ship: Ship, holds: { Hold }, middle_at: (number) -> num
 	return { sinks = middle == nil, seconds = t, water = water, side = if middle then ship.depth / 2 - middle else 0, line = line }
 end
 
--- The holds as a short line of text, and back, for a game to keep: four
--- numbers a hold, in kilograms, square centimetres, centimetres and side.
--- Kilograms keep two places, so a slow leak still adds up.
-function Damage.write(holds: { Hold }): string
-	local parts = {}
-	for i, hold in holds do
-		parts[i] = string.format("%.10g %.10g %d %d", math.floor(hold.water * 100 + 0.5) / 100, math.floor(hold.hole * 100000 + 0.5) / 10, math.floor(hold.high * 100 + 0.5), hold.side)
-	end
-	return table.concat(parts, ",")
-end
+-- How a boat is, from well to gone.
+Damage.STATES = { "fit", "holed", "flooding", "sinking", "sunk", "capsized" }
+Damage.CAPSIZED = 5
 
-function Damage.read(ship: Ship, text: string): { Hold }
-	local holds = Damage.dry(ship)
-	local i = 0
-	for part in string.gmatch(text, "[^,]+") do
-		i += 1
-		local water, hole, high, side = string.match(part, "^([%d%.]+) ([%d%.]+) (%-?%d+) (%-?%d+)$")
-		if holds[i] and water then
-			holds[i] = { water = tonumber(water) :: number, hole = (tonumber(hole) :: number) / 10000, high = (tonumber(high) :: number) / 100, side = tonumber(side) :: number }
+-- Which of those it is, counting from 0. `spare` is the lift it has left as
+-- a share of what its whole hull lifts, `over` whether it lies on its side
+-- or upside down, `under` whether the sea has closed over it, and `was`
+-- what it was, so a boat pumped nearly dry stays flooding until it is dry.
+function Damage.state(holds: { Hold }, flow: Flow, spare: number, over: boolean, under: boolean, was: number): number
+	if under then
+		return 4
+	elseif over then
+		return Damage.CAPSIZED
+	elseif spare < 0.12 then
+		return 3
+	elseif flow.full > 0.03 or (was == 2 and flow.full > 0.005) then
+		return 2
+	end
+	for _, hold in holds do
+		if hold.hole > 0 then
+			return 1
 		end
 	end
-	return holds
+	return 0
 end
 
 return Damage

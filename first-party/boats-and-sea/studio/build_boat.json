@@ -1,0 +1,1 @@
+{ "type": "object", "properties": { "design": { "type": "string" }, "name": { "type": "string" }, "at": { "type": "array", "items": { "type": "number" } }, "facing": { "type": "number" } } }

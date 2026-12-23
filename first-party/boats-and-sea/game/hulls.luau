@@ -289,6 +289,18 @@ function Hulls.read(text: string): (Design?, string?)
 	return Hulls.make(kind_name or "sloop", said), nil
 end
 
+-- A short mark for a design's words, for keeping things by: the same words
+-- always make the same mark.
+function Hulls.mark(design: string): string
+	local a, b = 5381, 52711
+	for i = 1, #design do
+		local c = string.byte(design, i)
+		a = (a * 33 + c) % 4294967296
+		b = (b * 31 + c * 7) % 4294967296
+	end
+	return string.format("%08x%08x", a, b)
+end
+
 -- A design in as few words as say it: its kind, then what differs from
 -- what the kind would have at its size.
 function Hulls.write(d: Design): string

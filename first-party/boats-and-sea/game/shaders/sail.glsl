@@ -7,21 +7,23 @@
 // x across and y down from the yard.
 uniform vec4 edge; // front at the foot, front at the head, back at the foot, back at the head
 uniform vec4 cut;  // height, rise of the foot's back, rise of the head's back, belly (below 0: across)
+uniform vec4 middle; // the cloth's middle, which the engine draws it about
 uniform vec4 wind; // how full (below 0 to port), how hard it flaps, where in its flapping, how much is set
 
 void main() {
 	csm_Position = position;
 	if (abs(cut.x) > 0.001) {
 		bool across = cut.w < 0.0;
-		float along = across ? position.x : position.z;
+		vec3 here = position + middle.xyz;
+		float along = across ? here.x : here.z;
 		// Where on the cloth this corner is, found from its place.
 		float u = 0.5;
-		float v = position.y / cut.x;
+		float v = here.y / cut.x;
 		for (int i = 0; i < 4; i++) {
 			float front = mix(edge.x, edge.y, v);
 			float wide = mix(edge.z, edge.w, v) - front;
 			u = (along - front) / max(wide, 0.02);
-			v = (position.y - u * cut.y) / (cut.x + u * (cut.z - cut.y));
+			v = (here.y - u * cut.y) / (cut.x + u * (cut.z - cut.y));
 		}
 		u = clamp(u, 0.0, 1.0);
 		v = clamp(v, 0.0, 1.0);
@@ -40,6 +42,6 @@ void main() {
 		deep += wind.y * wide * 0.07 * free * sin(free * 8.0 + v * 4.0 - time * 13.0 + wind.z);
 		deep += wind.y * wide * 0.03 * free * sin(free * 17.0 - v * 9.0 - time * 21.0 + wind.z * 2.0);
 		along = front + u * wide;
-		csm_Position = across ? vec3(along, up, position.z - deep) : vec3(position.x + deep, up, along);
+		csm_Position = (across ? vec3(along, up, here.z - deep) : vec3(here.x + deep, up, along)) - middle.xyz;
 	}
 }
