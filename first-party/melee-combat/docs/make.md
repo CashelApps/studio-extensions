@@ -37,7 +37,9 @@ behaviour in Customize, and its looks are on **Fight looks**.
 ## Bodies, clips and sprites
 
 A model with a skeleton needs no animations. Its hands, feet, chest and head
-are moved through every punch, cut, block, roll and fall. When the model or
+are moved through every punch, cut, block, roll and fall. So is a body of
+jointed parts, when its parts are named for what they are, such as `arm-left`,
+`hand-left`, `leg-left`, `boot-left` and `torso`. When the model or
 sprite has clips, name them in **Clips** on Fight looks, such as
 `light: Slash, guard: Block, hurt: Hit`, and those are played instead. The
 worked-out poses use rig controls 3 to 7, so keep those free on a fighter.
@@ -47,6 +49,9 @@ A fighter with nothing in its hands is drawn holding what its style fights
 with: a sword, a spear, a shield and so on. **Weapon** on Fight looks picks
 another or none, and **Weapon colour** is its metal. A weapon the game
 gives it to hold, or a sprite's own clip, takes its place.
+
+A fighter in a seat, at a wheel, a tiller or an oar, doesn't fight until it
+gets up. It can still be hit.
 
 The same press, as the assistant makes it. The first one in a game also
 brings the plugin's game parts into it:

@@ -70,7 +70,8 @@ before a plain `heavy` or `light`. Numbers left out are the blow's own.
 
 ## Looks, bars and other scripts
 
-- A model with a skeleton is posed with no animations. When it has clips,
+- A model with a skeleton, or jointed parts named `arm-left`, `hand-left`,
+  `leg-left`, `boot-left`, `torso`, is posed with no animations. When it has clips,
   set `clips` on Fight looks, such as `light: Slash, guard: Block, hurt: Hit`.
   Worked-out poses use rig controls 3 to 7.
 - A plain weapon of its style is drawn in its hand until the game gives it

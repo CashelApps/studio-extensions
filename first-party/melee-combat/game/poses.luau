@@ -686,4 +686,109 @@ function Poses.trail(weapon, move, u, left, lead, turned, hand)
 	return ribbon
 end
 
+-- BONES ----------------------------------------------------------------
+
+-- Which bone is which, by the words in their names, so a skeleton of a
+-- person's own and a body of jointed parts pose as a common one does:
+-- "arm-left", "Bip01 L UpperArm", "LeftArm".
+local PARTS = {
+	arm = { "arm", "upperarm", "bicep" },
+	hand = { "hand", "wrist", "palm", "fist" },
+	leg = { "leg", "thigh", "upperleg", "upleg" },
+	foot = { "foot", "ankle", "boot", "shoe" },
+	hips = { "hips", "pelvis", "hip" },
+	spine = { "spine", "waist", "abdomen", "upper", "torso", "body" },
+	chest = { "chest", "torso", "ribs", "neck", "head" },
+}
+-- What makes a name some other part of the limb, or no part of the body.
+local ELSE = {}
+for word in string.gmatch("fore forearm lower lowerarm lowerleg elbow knee finger thumb index middle ring pinky toe toes twist ik pole target socket helper control ctrl end", "%a+") do
+	ELSE[word] = true
+end
+
+local function words_of(name)
+	local words = {}
+	name = string.gsub(string.gsub(name, "(%l)(%u)", "%1 %2"), "(%u)(%u%l)", "%1 %2")
+	for word in string.gmatch(string.lower(name), "%a+") do
+		words[word] = true
+	end
+	return words
+end
+
+local function read_bones(names, holders)
+	local bones = {}
+	for at, name in ipairs(names) do
+		local words, held = words_of(name), bones[holders[at] or 0]
+		local other = false
+		for word in pairs(words) do
+			other = other or ELSE[word] == true
+		end
+		-- A `hand` held by a `left-arm` is its left hand.
+		local side = if words.left or words.l then "left" elseif words.right or words.r then "right" elseif held then held.side else nil
+		bones[at] = { name = name, held = held, words = words, other = other, side = side, deep = if held then held.deep + 1 else 0 }
+	end
+	return bones
+end
+
+local function within(bone, holder)
+	while bone ~= nil and bone ~= holder do
+		bone = bone.held
+	end
+	return bone ~= nil
+end
+
+-- The highest bone called one of `part`'s words, the first word best, on
+-- that side and held by `holder` when they are given.
+local function highest(bones, part, side, holder)
+	for _, word in ipairs(PARTS[part]) do
+		local best = nil
+		for _, bone in ipairs(bones) do
+			if bone.words[word] and not bone.other and bone.side == side and bone ~= holder and (holder == nil or within(bone, holder)) and (best == nil or bone.deep < best.deep) then
+				best = bone
+			end
+		end
+		if best then
+			return best
+		end
+	end
+	return nil
+end
+
+-- The bones a pose moves, by name, or nil for a thing without two arms and
+-- hands. `names` are its bones, each after the one that holds it, whose
+-- place in the list is in `holders`. `tops` are what holds all the rest.
+function Poses.read_rig(names, holders)
+	local bones = read_bones(names, holders)
+	local rig, arm = { tops = {} }, nil
+	for _, side in ipairs({ "right", "left" }) do
+		arm = highest(bones, "arm", side)
+		local hand = if arm then highest(bones, "hand", side, arm) else nil
+		if hand == nil then
+			return nil
+		end
+		rig[side .. "_arm"], rig[side .. "_hand"] = arm.name, hand.name
+		local leg = highest(bones, "leg", side)
+		local foot = if leg then highest(bones, "foot", side, leg) else nil
+		if foot then
+			rig[side .. "_leg"], rig[side .. "_foot"] = leg.name, foot.name
+		end
+	end
+	local hips, spine = highest(bones, "hips"), highest(bones, "spine")
+	local chest = if spine then highest(bones, "chest", nil, spine) else nil
+	if chest and within(arm, spine) then
+		rig.spine, rig.chest = spine.name, chest.name
+	end
+	if hips and within(arm, hips) then
+		rig.tops[1] = hips.name
+	else
+		-- Its legs and its body hang from nothing they share.
+		for _, bone in ipairs(bones) do
+			if bone.held == nil and #rig.tops < 8 then
+				table.insert(rig.tops, bone.name)
+			end
+		end
+	end
+	return rig
+end
+
 return table.freeze(Poses)

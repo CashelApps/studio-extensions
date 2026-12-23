@@ -1489,6 +1489,11 @@ function Layer.tick(o, dt)
 	end
 
 	input = input or { hold = {} }
+	if game.seat_of(o) ~= nil then
+		-- At a wheel, a tiller or an oar its buttons are the seat's.
+		input, plays = { hold = {} }, nil
+		me.want, me.at, me.since, me.target, me.locked = 0, 0, 0, 0, 0
+	end
 	if me.at == -1 then
 		-- It was told to block until then.
 		if now < me.since then

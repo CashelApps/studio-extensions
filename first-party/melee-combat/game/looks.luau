@@ -41,9 +41,32 @@ local RIGS = {
 	{ "CC_Base_Hip", "CC_Base_Waist", "CC_Base_Spine02", "CC_Base_%s_Upperarm", "CC_Base_%s_Hand", "CC_Base_%s_Thigh", "CC_Base_%s_Foot", "R", "L" },
 	{ "Hip", "Waist", "Spine02", "%s_Upperarm", "%s_Hand", "%s_Thigh", "%s_Foot", "R", "L" },
 }
-local NO_RIG = 99
+local WORDED, NO_RIG = 98, 99
 
-local function rig_of(at)
+-- Any other skeleton, a person's own or a body of jointed parts, is read by
+-- the words in its bones' names.
+local function read_rig(o)
+	local names, holders = {}, {}
+	for at = 0, min(game.bone_count(o), 256) - 1 do
+		local _, parent, name = game.bone(o, at)
+		names[at + 1], holders[at + 1] = name, if parent then parent + 1 else nil
+	end
+	return Poses.read_rig(names, holders)
+end
+
+-- What reading a skeleton's words found, by the object: only names, which
+-- every computer in a game reads alike.
+local worded = {}
+
+local function rig_of(at, o)
+	if at == WORDED then
+		local found = worded[o]
+		if found == nil then
+			found = read_rig(o) or false
+			worded[o] = found
+		end
+		return found or nil
+	end
 	local names = RIGS[at]
 	if names == nil then
 		return nil
@@ -57,6 +80,7 @@ local function rig_of(at)
 			rig["left_" .. bone] = both(names[i], names[9])
 		end
 	end
+	rig.tops = { rig.hips }
 	return rig
 end
 
@@ -66,8 +90,8 @@ local function find_rig(o)
 	end
 	for at = 1, #RIGS do
 		local whole = true
-		for _, name in pairs(rig_of(at)) do
-			if game.bone(o, name) == nil then
+		for part, name in pairs(rig_of(at)) do
+			if part ~= "tops" and game.bone(o, name) == nil then
 				whole = false
 				break
 			end
@@ -76,7 +100,8 @@ local function find_rig(o)
 			return at
 		end
 	end
-	return NO_RIG
+	worded[o] = nil
+	return if rig_of(WORDED, o) then WORDED else NO_RIG
 end
 
 -- The rig controls it uses: the last five of an object's eight, so a game
@@ -95,7 +120,7 @@ local CONTROLS = {
 local function strike_pose(f, rig, pose, under)
 	local o, scale = f.o, f.scale
 	for _, control in ipairs(CONTROLS) do
-		local place = pose[control.pose]
+		local place = if rig[control.root] and rig[control.tip] then pose[control.pose] else nil
 		local kind, _, _, _, _, on, _, target, x, y, z = game.ik(o, control.slot)
 		if place then
 			if kind == nil or not on then
@@ -349,7 +374,7 @@ function on_tick(self, dt)
 		how = if how == POSED then POSED else 0
 		if poses ~= "worked_out" and mark ~= 0 and play_clip(f, looks, me.doing, move, shows) then
 			if how == POSED then
-				local rig = rig_of(game.get(self, "melee_fx.rig"))
+				local rig = rig_of(game.get(self, "melee_fx.rig"), self)
 				strike_pose(f, rig, {}, 0)
 			end
 			how = PLAYED
@@ -362,9 +387,9 @@ function on_tick(self, dt)
 			at_rig = find_rig(self)
 			game.set(self, "melee_fx.rig", at_rig)
 		end
-		local rig = rig_of(at_rig)
+		local rig = rig_of(at_rig, self)
 		if rig then
-			local turned = pcall(game.bone_world, self, rig.hips)
+			local turned = pcall(game.bone_world, self, rig.tops[1])
 			local pose = pose_for(f, move, shows, since, turned)
 			if pose or how == POSED then
 				strike_pose(f, rig, pose or {}, (game.get(self, "melee_fx.under")))
@@ -745,7 +770,7 @@ local function draw_weapon(pen, looks, f, move, now, turned, fx, fy, fz)
 	local me = f.me
 	local weapon = weapon_of(looks, f)
 	local fights = MOVING[me.doing] and move ~= nil
-	if weapon == nil or (pen.world ~= DEEP and not fights) then
+	if weapon == nil or (pen.world ~= DEEP and not fights) or game.seat_of(f.o) ~= nil then
 		return false
 	end
 	local shown = game.get(f.o, "melee_fx.was")
@@ -771,7 +796,7 @@ local function draw_weapon(pen, looks, f, move, now, turned, fx, fy, fz)
 	if part == "hurt" or part == "broken" or part == "down" or part == "dodge" then
 		a = Layer.facing(me.world, f.o) or me.angle
 	end
-	local rig = rig_of(game.get(f.o, "melee_fx.rig"))
+	local rig = rig_of(game.get(f.o, "melee_fx.rig"), f.o)
 	-- `game.bone_world` leaves out what a pose asks of the arms, so while one
 	-- is on the hands are where the pose puts them.
 	local pose = nil
@@ -847,53 +872,63 @@ local function draw_weapon(pen, looks, f, move, now, turned, fx, fy, fz)
 	return true
 end
 
--- Turns a whole body over from its hips: a roll, a fall or a spin. The
--- turn is about a line in the world; a bone keeps it in its own space. It
--- answers the same turn for a place and for a way in the world.
-local function turn_body(o, bone, lx, ly, lz, angle, drop)
-	local place = game.bone(o, bone)
-	local hx, hy, hz, qx, qy, qz, qw = game.bone_world(o, bone)
-	if place == nil or qx == nil then
-		return nil
-	end
+-- Turns a whole body over: a roll, a fall or a spin. The turn is about a
+-- line in the world through its hips, or `middle` of a body whose parts
+-- share none; a bone keeps it in its own space. It answers the same turn
+-- for a place and for a way in the world.
+local function turn_body(o, tops, middle, lx, ly, lz, angle, drop)
 	local s, c = sin(angle / 2), cos(angle / 2)
-	local ax, ay, az, aw = times(lx * s, ly * s, lz * s, c, qx, qy, qz, qw)
-	local bx, by, bz, bw = times(-qx, -qy, -qz, qw, ax, ay, az, aw)
-	local mx, my, mz = turned_by(-qx, -qy, -qz, qw, 0, -drop, 0)
-	game.set_bone(o, place, mx, my, mz, bx, by, bz, bw)
 	-- The same turn for what is drawn beside the body.
 	local function way(x, y, z)
 		return turned_by(lx * s, ly * s, lz * s, c, x, y, z)
 	end
-	return {
-		way = way,
-		place = function(x, y, z)
-			x, y, z = way(x - hx, y - hy, z - hz)
-			return x + hx, y + hy - drop, z + hz
-		end,
-	}
+	local hx, hy, hz = nil, nil, nil
+	if #tops > 1 then
+		hx, hy, hz = middle[1], middle[2], middle[3]
+	end
+	local function place(x, y, z)
+		x, y, z = way(x - hx, y - hy, z - hz)
+		return x + hx, y + hy - drop, z + hz
+	end
+	for _, bone in ipairs(tops) do
+		local at = game.bone(o, bone)
+		local x, y, z, qx, qy, qz, qw = game.bone_world(o, bone)
+		if at == nil or qx == nil then
+			return nil
+		end
+		if hx == nil then
+			hx, hy, hz = x, y, z
+		end
+		local ax, ay, az, aw = times(lx * s, ly * s, lz * s, c, qx, qy, qz, qw)
+		local bx, by, bz, bw = times(-qx, -qy, -qz, qw, ax, ay, az, aw)
+		local tx, ty, tz = place(x, y, z)
+		local mx, my, mz = turned_by(-qx, -qy, -qz, qw, tx - x, ty - y, tz - z)
+		game.set_bone(o, at, mx, my, mz, bx, by, bz, bw)
+	end
+	return { way = way, place = place }
 end
 
-local function draw_body(pen, f, move, now)
+local function draw_body(pen, f, move, now, fx, fy, fz)
 	local me = f.me
-	local rig = rig_of(game.get(f.o, "melee_fx.rig"))
+	local rig = rig_of(game.get(f.o, "melee_fx.rig"), f.o)
 	if rig == nil or floor(game.get(f.o, "melee_fx.was") / 4096) ~= POSED then
 		return nil
 	end
 	local s = pen.scale
 	local u = through(me, now)
+	local middle = { fx, fy + 0.95 * s, fz }
 	if move and move.path == "spin" and (me.doing == "wind_up" or me.doing == "strike") then
 		local on = Poses.along("spin", me.doing, u, Core.LEAD)
 		local side = if move.limb == "left" then -1 else 1
-		return if on then turn_body(f.o, rig.hips, 0, 1, 0, side * 2 * PI * on, 0) else nil
+		return if on then turn_body(f.o, rig.tops, middle, 0, 1, 0, side * 2 * PI * on, 0) else nil
 	end
 	local dx, _, dz = Layer.way_of(me.world, me.angle)
 	if me.doing == "dodge" and f.rules.dodges == "roll" then
 		local over, drop = Poses.over_in_roll(u)
-		return turn_body(f.o, rig.hips, dz, 0, -dx, over, drop * s)
+		return turn_body(f.o, rig.tops, middle, dz, 0, -dx, over, drop * s)
 	elseif me.doing == "down" then
 		local over, drop = Poses.over_in_fall((now - me.began) / f.rate, (me.ends - now) / f.rate)
-		return turn_body(f.o, rig.hips, dz, 0, -dx, over, drop * s)
+		return turn_body(f.o, rig.tops, middle, dz, 0, -dx, over, drop * s)
 	end
 	return nil
 end
@@ -934,12 +969,12 @@ local function show(o, now, seconds, pen, glows)
 	end
 
 	local move = f.set.moves[me.move]
-	local turned = draw_body(pen, f, move, now)
+	local turned = draw_body(pen, f, move, now, fx, fy, fz)
 	local drawn = armed and draw_weapon(pen, looks, f, move, now, turned, fx, fy, fz)
 	if move and looks.swings then
 		local how = floor(game.get(o, "melee_fx.was") / 4096)
 		local follows = how == POSED or (drawn and how ~= PLAYED)
-		local rigged = rig_of(game.get(o, "melee_fx.rig")) ~= nil
+		local rigged = rig_of(game.get(o, "melee_fx.rig"), o) ~= nil
 		if me.doing == "wind_up" or me.doing == "strike" then
 			local on = Poses.along(move.path, me.doing, through(me, now), Core.LEAD)
 			if on then
