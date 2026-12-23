@@ -1,0 +1,25 @@
+{
+  "type": "object",
+  "properties": {
+    "object": {
+      "type": "string",
+      "description": "The id of the character. Absent or empty, the one that has parkour already, else the first player's."
+    },
+    "style": {
+      "type": "string",
+      "enum": ["arcade", "realistic", "cartoon"],
+      "description": "How the moves feel: arcade is quick and generous, realistic is heavier with no rope, rails or dash, cartoon is fast and bouncy. Arcade if absent, or the style it has."
+    },
+    "without": {
+      "type": "array",
+      "maxItems": 8,
+      "items": { "type": "string", "enum": ["slide", "vault", "wall_run", "zipline", "grapple", "rail", "roll", "dash"] },
+      "description": "Moves to leave out."
+    },
+    "controls": { "type": "boolean", "description": "Adds the controls the moves need on keys the game doesn't use. True if absent." },
+    "camera": { "type": "boolean", "description": "Has the game's follow camera widen with speed, when it doesn't yet. True if absent." },
+    "effects": { "type": "boolean", "description": "Adds the poses, rope, dust, sparks and speed streaks. True if absent." },
+    "who": { "type": "string", "description": "The character the plugin's own window shows. Leave it out and use object." }
+  },
+  "additionalProperties": false
+}

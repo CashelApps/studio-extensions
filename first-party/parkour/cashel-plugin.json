@@ -1,0 +1,526 @@
+{
+  "id": "cashel.parkour",
+  "name": "Parkour",
+  "version": "1.0.0",
+  "maker": "Cashel",
+  "licence": "Proprietary",
+  "category": "plugin",
+  "description": "Sliding, vaulting, wall runs, ziplines, grappling, rail grinding, rolls and dashes for any 3D character, in three styles. Tune each move and see what it does as you drag, and see on a map everywhere a player can get to, what is just out of reach and how to fix it.",
+  "needs": {
+    "engines": {
+      "cashel": "0.1.0"
+    },
+    "studio_tools": 5,
+    "sockets": 12,
+    "script_api": 234
+  },
+  "reaches": {
+    "reads_game": "Finds the characters, what stands in the world and how each one is tuned, to draw what they can do and where they can go.",
+    "changes_game": "Gives characters the moves, tunes them, and adds ziplines, rails, grapple points and practice courses."
+  },
+  "docs": "docs",
+  "skill": "skills/parkour",
+  "provides": {
+    "parkour": {
+      "version": 1,
+      "about": "Characters that slide, vault, run along walls, ride lines and swing on ropes, and take orders to.",
+      "module": "contract",
+      "events": {
+        "slide": {
+          "about": "A character began to slide.",
+          "data": [
+            {
+              "name": "speed",
+              "kind": "number",
+              "about": "How fast, in metres a second."
+            }
+          ]
+        },
+        "slide_jump": {
+          "about": "It jumped out of a slide.",
+          "data": [
+            {
+              "name": "speed",
+              "kind": "number",
+              "about": "How fast it goes on, in metres a second."
+            }
+          ]
+        },
+        "vault": {
+          "about": "It began to go over or up onto something.",
+          "data": [
+            {
+              "name": "height",
+              "kind": "number",
+              "about": "How high that is above its feet, in metres."
+            }
+          ]
+        },
+        "perfect_vault": {
+          "about": "It pressed jump just as the vault began, and won speed.",
+          "data": [
+            {
+              "name": "speed",
+              "kind": "number",
+              "about": "How fast it leaves."
+            }
+          ]
+        },
+        "wall_run": {
+          "about": "It began to run along a wall.",
+          "data": [
+            {
+              "name": "side",
+              "kind": "number",
+              "about": "-1 for a wall on its left, 1 on its right."
+            }
+          ]
+        },
+        "wall_climb": {
+          "about": "It began to run up a wall.",
+          "data": [
+            {
+              "name": "height",
+              "kind": "number",
+              "about": "How far up it will get, in metres."
+            }
+          ]
+        },
+        "wall_jump": {
+          "about": "It jumped off a wall.",
+          "data": [
+            {
+              "name": "push",
+              "kind": "number",
+              "about": "How hard it pushed off."
+            }
+          ]
+        },
+        "zipline": {
+          "about": "It took hold of a zipline.",
+          "data": [
+            {
+              "name": "line",
+              "kind": "object",
+              "about": "The line."
+            }
+          ]
+        },
+        "rail": {
+          "about": "It landed on a rail.",
+          "data": [
+            {
+              "name": "speed",
+              "kind": "number",
+              "about": "How fast, in metres a second."
+            }
+          ]
+        },
+        "line_jump": {
+          "about": "It jumped off a zipline or a rail.",
+          "data": [
+            {
+              "name": "speed",
+              "kind": "number",
+              "about": "How fast it goes on, in metres a second."
+            }
+          ]
+        },
+        "grapple": {
+          "about": "Its rope took hold.",
+          "data": [
+            {
+              "name": "length",
+              "kind": "number",
+              "about": "How long the rope is, in metres."
+            }
+          ]
+        },
+        "roll": {
+          "about": "It rolled out of a fall.",
+          "data": [
+            {
+              "name": "fell",
+              "kind": "number",
+              "about": "How far it fell, in metres."
+            }
+          ]
+        },
+        "dash": {
+          "about": "It dashed.",
+          "data": [
+            {
+              "name": "speed",
+              "kind": "number",
+              "about": "How fast, in metres a second."
+            }
+          ]
+        },
+        "air_jump": {
+          "about": "It jumped again in the air, with a move's speed kept.",
+          "data": [
+            {
+              "name": "up",
+              "kind": "number",
+              "about": "How fast it went up."
+            }
+          ]
+        },
+        "chain": {
+          "about": "A chain of moves is over: it has walked for a while since the last.",
+          "data": [
+            {
+              "name": "count",
+              "kind": "number",
+              "about": "How many it strung together."
+            }
+          ]
+        },
+        "ended": {
+          "about": "A move ended.",
+          "data": [
+            {
+              "name": "move",
+              "kind": "text",
+              "about": "Which, such as wall_run."
+            }
+          ]
+        }
+      },
+      "functions": {
+        "ask": {
+          "about": "Has a character do a move on its next step. Answers whether it is one that can.",
+          "takes": [
+            {
+              "name": "character",
+              "kind": "object",
+              "about": "The character."
+            },
+            {
+              "name": "what",
+              "kind": "text",
+              "about": "slide, grapple, dash, jump or stop."
+            }
+          ],
+          "gives": "bool"
+        },
+        "hold": {
+          "about": "Keeps a character from any parkour, as in a cutscene, or lets it again.",
+          "takes": [
+            {
+              "name": "character",
+              "kind": "object",
+              "about": "The character."
+            },
+            {
+              "name": "held",
+              "kind": "bool",
+              "about": "Whether to keep it from it."
+            }
+          ]
+        },
+        "doing": {
+          "about": "The move a character is in, carry while it keeps the speed one won, or none.",
+          "takes": [
+            {
+              "name": "character",
+              "kind": "object",
+              "about": "The character."
+            }
+          ],
+          "gives": "text"
+        },
+        "flow": {
+          "about": "How much flow it has built by stringing moves together, 0 to 1.",
+          "takes": [
+            {
+              "name": "character",
+              "kind": "object",
+              "about": "The character."
+            }
+          ],
+          "gives": "number"
+        },
+        "aimed": {
+          "about": "What its rope would take hold of now, or nothing.",
+          "takes": [
+            {
+              "name": "character",
+              "kind": "object",
+              "about": "The character."
+            }
+          ],
+          "gives": "object"
+        },
+        "number": {
+          "about": "One of its numbers in metres and seconds, as its steps use it.",
+          "takes": [
+            {
+              "name": "character",
+              "kind": "object",
+              "about": "The character."
+            },
+            {
+              "name": "name",
+              "kind": "text",
+              "about": "Such as grapple_reach. docs/tuning.md lists them."
+            }
+          ],
+          "gives": "number"
+        }
+      }
+    }
+  },
+  "game_parts": [
+    {
+      "kind": "behaviour",
+      "id": "runner",
+      "about": "Goes on a character: sliding, vaulting, wall runs, ziplines, grappling, rail grinding, rolls and dashes, in one of three styles.",
+      "declaration": "game/runner.json",
+      "code": "game/runner.luau",
+      "engine": "cashel"
+    },
+    {
+      "kind": "behaviour",
+      "id": "looks",
+      "about": "Goes on a character with the runner: a pose for each move on any skeleton, its rope, handle, dust, sparks, speed streaks and sounds.",
+      "declaration": "game/looks.json",
+      "code": "game/looks.luau",
+      "engine": "cashel"
+    },
+    {
+      "kind": "behaviour",
+      "id": "line",
+      "about": "Goes on a pole, a cable or a pipe: characters ride it as a zipline or grind it as a rail.",
+      "declaration": "game/line.json",
+      "code": "game/line.luau",
+      "engine": "cashel"
+    },
+    {
+      "kind": "behaviour",
+      "id": "hook",
+      "about": "Goes on anything a grapple should take hold of first.",
+      "declaration": "game/hook.json",
+      "code": "game/hook.luau",
+      "engine": "cashel"
+    },
+    {
+      "kind": "behaviour",
+      "id": "surface",
+      "about": "Goes on a wall, a ledge or the ground: which moves it allows, and how it slides.",
+      "declaration": "game/surface.json",
+      "code": "game/surface.luau",
+      "engine": "cashel"
+    },
+    {
+      "kind": "module",
+      "id": "moves",
+      "about": "The rules of every move, with no engine in them: give them a body, what the player wants and a way to look at the world, and they answer how it moves.",
+      "code": "game/moves.luau",
+      "engine": "cashel",
+      "recipe": {
+        "about": "Write these rules again in another engine's language, or run them there in a Luau runtime. They keep one table of state for each character. Call Moves.tuned once for a character's numbers, then Moves.step every fixed step with its body (feet, speed, height, half width, grounded), what its player wants (a direction and which keys are down or just pressed) and a world that answers ray, sweep, line, hook, place, fits and slip. It answers the speed to move the body at, or nothing when the character walks as it always does, and the events it told. Metres, seconds, y up, 60 steps a second. docs/other-engines.md says what each world question means.",
+        "test": "portable/moves.json"
+      }
+    },
+    {
+      "kind": "module",
+      "id": "engine",
+      "about": "What joins those rules to a Cashel character: its controls, its size, what is round it and where it goes.",
+      "code": "game/engine.luau",
+      "engine": "cashel"
+    },
+    {
+      "kind": "module",
+      "id": "poses",
+      "about": "A pose for every move in a body's own joints, with no engine in it.",
+      "code": "game/poses.luau",
+      "engine": "cashel"
+    },
+    {
+      "kind": "module",
+      "id": "show",
+      "about": "Puts the poses, rope, dust, sparks, streaks and sounds on a Cashel character.",
+      "code": "game/show.luau",
+      "engine": "cashel"
+    },
+    {
+      "kind": "module",
+      "id": "contract",
+      "about": "What other plugins and a game's own scripts may ask of a character that does parkour.",
+      "code": "game/contract.luau",
+      "engine": "cashel"
+    }
+  ],
+  "studio_parts": [
+    {
+      "kind": "tool",
+      "id": "give_parkour",
+      "code": "studio/give_parkour.luau",
+      "input": "studio/give_parkour.json",
+      "description": "Gives a 3D character parkour moves in one change: the moves in an arcade, realistic or cartoon style, keys for the ones that need them, poses, dust and sparks, and a camera that widens with speed. Uses the chosen object, or the player.",
+      "faces": [
+        {
+          "socket": "tab.objects.item",
+          "label": "Give it parkour"
+        },
+        {
+          "socket": "palette",
+          "label": "Give the player parkour"
+        },
+        {
+          "socket": "assistant.commands",
+          "label": "Give the player parkour"
+        }
+      ]
+    },
+    {
+      "kind": "tool",
+      "id": "list_parkour",
+      "code": "studio/list_parkour.luau",
+      "input": "studio/list_parkour.json",
+      "description": "Tells who does parkour and in which style, what each move is worth in metres for one character with its own size, speed and numbers, and every zipline, rail and grapple point. It changes nothing.",
+      "faces": [
+        {
+          "socket": "assistant.commands",
+          "label": "What can the player's parkour reach?"
+        }
+      ]
+    },
+    {
+      "kind": "tool",
+      "id": "tune_moves",
+      "code": "studio/tune_moves.luau",
+      "input": "studio/tune_moves.json",
+      "description": "Tunes a character's parkour in one change: its style, moves turned on or off, any of its numbers by name, or moves put back to the style's own numbers."
+    },
+    {
+      "kind": "tool",
+      "id": "map_moves",
+      "code": "studio/map_moves.luau",
+      "input": "studio/map_moves.json",
+      "description": "Maps every place a character can get to near its start and the move that gets it there, and lists what is just out of reach, why and by how much, with the call that makes a way to it. It changes nothing in the game.",
+      "faces": [
+        {
+          "socket": "palette",
+          "label": "Map where the player can go"
+        },
+        {
+          "socket": "assistant.commands",
+          "label": "Map where the player can go"
+        }
+      ]
+    },
+    {
+      "kind": "tool",
+      "id": "make_way",
+      "code": "studio/make_way.luau",
+      "input": "studio/make_way.json",
+      "description": "Puts in what gets a character from one place to another it can't reach: a step, a ledge, a zipline, a rail or a grapple point, sized by its own moves."
+    },
+    {
+      "kind": "tool",
+      "id": "practice_course",
+      "code": "studio/practice_course.luau",
+      "input": "studio/practice_course.json",
+      "description": "Builds a course in front of a character with one place for each move it has, every gap and height sized by its own numbers. It is one object, so it moves or goes as one.",
+      "faces": [
+        {
+          "socket": "palette",
+          "label": "Add a parkour course"
+        }
+      ]
+    },
+    {
+      "kind": "tool",
+      "id": "add_line",
+      "code": "studio/add_line.luau",
+      "input": "studio/add_line.json",
+      "description": "Adds a zipline or a rail between two points or along a path, on posts down to the ground, or makes one of an object the game has. With no points it goes in front of the character.",
+      "faces": [
+        {
+          "socket": "tab.objects.item",
+          "label": "Make it a rail or a zipline"
+        },
+        {
+          "socket": "palette",
+          "label": "Add a zipline"
+        }
+      ]
+    },
+    {
+      "kind": "tool",
+      "id": "add_point",
+      "code": "studio/add_point.luau",
+      "input": "studio/add_point.json",
+      "description": "Adds points a grapple takes hold of first, at places in the scene or on objects the game has.",
+      "faces": [
+        {
+          "socket": "tab.objects.item",
+          "label": "Make it a grapple point"
+        }
+      ]
+    },
+    {
+      "kind": "tool",
+      "id": "show_reach",
+      "code": "studio/show_reach.luau",
+      "input": "studio/show_reach.json",
+      "description": "Colours the scene itself by where a character can get to and how, as one object to delete afterwards. For the plugin's own window; map_moves says the same in words."
+    },
+    {
+      "kind": "panel",
+      "id": "parkour",
+      "socket": "popup",
+      "label": "Parkour",
+      "ui": "studio/popup.json"
+    },
+    {
+      "kind": "panel",
+      "id": "reach",
+      "socket": "popup",
+      "label": "In the scene",
+      "stage": "studio/reach.json"
+    },
+    {
+      "kind": "panel",
+      "id": "line",
+      "socket": "popup",
+      "label": "Add a line",
+      "stage": "studio/line.json"
+    },
+    {
+      "kind": "panel",
+      "id": "point",
+      "socket": "popup",
+      "label": "Add a grapple point",
+      "stage": "studio/point.json"
+    }
+  ],
+  "tune": [
+    {
+      "key": "poses",
+      "trades": "Posing its body for each move, for a little script time per character in sight. Far crowds go unposed by themselves.",
+      "try": [
+        true,
+        false
+      ]
+    },
+    {
+      "key": "streaks",
+      "trades": "Lines of air past a fast character, for a little script and GPU time",
+      "try": [
+        true,
+        false
+      ]
+    },
+    {
+      "key": "marks",
+      "trades": "The ring on what its rope would reach, for one look round each frame",
+      "try": [
+        true,
+        false
+      ]
+    }
+  ]
+}
