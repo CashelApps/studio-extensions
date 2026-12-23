@@ -1,5 +1,5 @@
--- The build on the Fitting room page: what each of its slots takes, what it
--- shoots like beside the weapon as it starts, and its share code. It changes
+-- The build on the Fitting room page: which slots it has, what it shoots like
+-- beside the weapon as it starts, and its share code. It changes
 -- nothing.
 
 local Rules = require("game/rules")
@@ -29,20 +29,9 @@ function run(input)
 	local slots = Rules.every_slot(book, weapon)
 	for row = 1, forms.SLOTS do
 		local slot = slots[row]
-		local options = { { value = forms.NONE, label = "Empty" } }
-		if slot then
-			for _, part in Rules.parts_for(book, weapon, slot) do
-				local chips = {}
-				for _, chip in Rules.chips(part, nil) do
-					table.insert(chips, chip.text)
-				end
-				table.insert(options, { value = part.id, label = part.name, description = table.concat(chips, ", ", 1, math.min(#chips, 4)) })
-			end
-		end
 		out.slots["s" .. row] = {
 			shown = slot ~= nil and open[slot] == true,
 			name = if slot then book.slot[slot].name else "Slot",
-			options = options,
 		}
 	end
 	local said = {}

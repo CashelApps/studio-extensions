@@ -1,0 +1,11 @@
+{
+  "type": "object",
+  "properties": {
+    "list": {"type": "string", "enum": ["weapons", "parts", "slots", "finishes", "fits", "materials", "slot_parts"], "description": "Which list."},
+    "search": {"type": "string", "description": "What the person typed."},
+    "row": {"type": "integer", "minimum": 1, "maximum": 8, "description": "For slot_parts: which of the weapon's slots, from 1."},
+    "b_weapon": {"type": "string", "description": "For slot_parts: the weapon."},
+    "none": {"type": "string", "description": "The words of a first row that picks nothing."}
+  },
+  "additionalProperties": false
+}

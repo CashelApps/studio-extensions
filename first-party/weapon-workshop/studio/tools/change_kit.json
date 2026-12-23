@@ -1,0 +1,205 @@
+{
+  "type": "object",
+  "properties": {
+    "name": {"type": "string", "description": "What to call the kit."},
+    "health": {"type": "number", "minimum": 1, "maximum": 99999, "description": "The health a player has, for the kit's figures; 100 when never given."},
+    "slots": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {"type": "string", "description": "Lower-case letters, digits and _."},
+          "name": {"type": "string", "description": "What players see it called."}
+        },
+        "required": ["id"]
+      },
+      "description": "Slots to add or rename."
+    },
+    "weapons": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {"type": "string", "description": "Lower-case letters, digits and _."},
+          "name": {"type": "string", "description": "What players see it called."},
+          "class": {"type": "string", "description": "Its class in one word."},
+          "tags": {"type": "array", "items": {"type": "string"}, "description": "More words a part can be made for."},
+          "about": {"type": "string", "description": "A line about it."},
+          "slots": {"type": "array", "items": {"type": "string"}, "maxItems": 8, "description": "The ids of its slots."},
+          "starts": {"type": "object", "description": "The parts it starts with, by slot id."},
+          "finish": {"type": "string", "description": "The finish it starts in."},
+          "stats": {
+            "type": "object",
+            "description": "Its stats by id. One left out is the workshop's usual: damage 20, pellets 1, blast 0, pierce 0, knockback 0, fire_rate 600, fires trigger, automatic true, burst_shots 3, charge_time 1, range 150, full_damage_to 40, fades_by 120, least_damage 60, shot_speed 60, spread_hip 2.5, spread_aim 0.4, spread_move 0.3, spread_grow 0.15, spread_most 3, spread_settle 10, kick_up 0.6, kick_side 0.2, kick_run 4, kick_settle 5, aim_time 0.25, zoom 1.25, sway 0.3, move_speed 100, aim_move_speed 60, magazine 30, spare 120, reload_time 1.8, loudness 200."
+          },
+          "mounts": {"type": "object", "description": "Where each slot's part sits, by slot id: at, turn and size. The workshop sets them for a shape it drew."},
+          "look": {
+            "type": "object",
+            "description": "What it looks like.",
+            "properties": {
+              "object": {"type": "string", "description": "The game object it is, by its id."},
+              "shape": {
+                "type": "object",
+                "description": "How the workshop draws it. draw_missing makes the models the game doesn't have yet.",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "enum": ["pistol", "compact", "rifle", "marksman", "shotgun", "launcher", "ray", "foam", "crossbow"],
+                    "description": "What kind of thing it is."
+                  },
+                  "style": {"type": "string", "enum": ["field", "sci_fi", "toy", "low_poly", "pixel", "storybook"], "description": "The style it is drawn in."},
+                  "seed": {"type": "integer", "minimum": 0, "maximum": 999999, "description": "Another number gives another one of the same kind."},
+                  "length": {"type": "number", "minimum": 0.6, "maximum": 1.6, "description": "How long it is, beside the usual 1."},
+                  "bulk": {"type": "number", "minimum": 0.75, "maximum": 1.4, "description": "How thick it is, beside the usual 1."},
+                  "barrel": {"type": "number", "minimum": 0.7, "maximum": 1.8, "description": "How long its barrel is, beside the usual 1."},
+                  "rake": {"type": "number", "minimum": 4, "maximum": 32, "description": "How far its grip leans back, degrees."},
+                  "wear": {"type": "number", "minimum": 0, "maximum": 1, "description": "How worn it looks, 0 to 1."},
+                  "wood": {"type": "boolean", "description": "Whether its furniture is wood."}
+                }
+              }
+            }
+          }
+        },
+        "required": ["id"]
+      },
+      "description": "Weapons to add or change. Only what is given of one that exists changes, and none takes a key out."
+    },
+    "parts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {"type": "string", "description": "Lower-case letters, digits and _."},
+          "name": {"type": "string", "description": "What players see it called."},
+          "slot": {"type": "string", "description": "The slot it goes in."},
+          "about": {"type": "string", "description": "A line about it."},
+          "fits": {
+            "type": "array",
+            "items": {"type": "string"},
+            "description": "What it is made for: weapon ids, classes and tags. Left out, every weapon with its slot."
+          },
+          "needs": {"type": "array", "items": {"type": "string"}, "description": "Parts, tags or slots that have to be on for it."},
+          "blocks": {"type": "array", "items": {"type": "string"}, "description": "Parts, tags or slots it can't be on with."},
+          "adds": {"type": "array", "items": {"type": "string"}, "description": "Slots it brings with it."},
+          "tags": {"type": "array", "items": {"type": "string"}, "description": "Words other parts can name."},
+          "changes": {"type": "object", "description": "What it changes, by stat id: \"+5\", \"-10%\", \"x2\", \"=4\", or true, false or a choice's word."},
+          "for_looks": {"type": "boolean", "description": "Whether it is only for looks."},
+          "unlock": {
+            "type": "object",
+            "description": "What a player needs before it is theirs. Left out, it is theirs from the start.",
+            "properties": {
+              "level": {"type": "integer", "minimum": 1, "maximum": 999, "description": "A level."},
+              "price": {"type": "integer", "minimum": 1, "maximum": 9999999, "description": "Money."},
+              "find": {"type": "boolean", "description": "Whether it must be found in the world."}
+            }
+          },
+          "look": {
+            "type": "object",
+            "description": "What it looks like.",
+            "properties": {
+              "object": {"type": "string", "description": "The game object it is, by its id."},
+              "paint": {"type": "string", "enum": ["main", "second"], "description": "Which of a finish's colours it takes."},
+              "overlay": {"type": "boolean", "description": "Whether aiming through it covers the screen."},
+              "shape": {
+                "type": "object",
+                "description": "How the workshop draws it. draw_missing makes the models the game doesn't have yet.",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "enum": [
+                      "dot",
+                      "ring",
+                      "scope",
+                      "quiet",
+                      "brake",
+                      "flare",
+                      "long_barrel",
+                      "foregrip",
+                      "angled",
+                      "legs",
+                      "light",
+                      "box_mag",
+                      "drum",
+                      "cell",
+                      "stock",
+                      "frame_stock",
+                      "charm"
+                    ],
+                    "description": "What kind of thing it is."
+                  },
+                  "style": {"type": "string", "enum": ["field", "sci_fi", "toy", "low_poly", "pixel", "storybook"], "description": "The style it is drawn in."},
+                  "seed": {"type": "integer", "minimum": 0, "maximum": 999999, "description": "Another number gives another one of the same kind."},
+                  "length": {"type": "number", "minimum": 0.6, "maximum": 1.6, "description": "How long it is, beside the usual 1."},
+                  "size": {"type": "number", "minimum": 0.5, "maximum": 2, "description": "How big it is, beside the usual 1."},
+                  "wear": {"type": "number", "minimum": 0, "maximum": 1, "description": "How worn it looks, 0 to 1."}
+                }
+              }
+            }
+          }
+        },
+        "required": ["id"]
+      },
+      "description": "Parts to add or change, in the same way."
+    },
+    "finishes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {"type": "string", "description": "Lower-case letters, digits and _."},
+          "name": {"type": "string", "description": "What players see it called."},
+          "colours": {
+            "type": "object",
+            "description": "Its colours, as #RRGGBB.",
+            "properties": {
+              "main": {"type": "string", "description": "Main."},
+              "second": {"type": "string", "description": "Second."},
+              "glow": {"type": "string", "description": "Its lights."}
+            }
+          },
+          "material": {"type": "string", "description": "A game material to wear."},
+          "unlock": {
+            "type": "object",
+            "description": "What a player needs before it is theirs. Left out, it is theirs from the start.",
+            "properties": {
+              "level": {"type": "integer", "minimum": 1, "maximum": 999, "description": "A level."},
+              "price": {"type": "integer", "minimum": 1, "maximum": 9999999, "description": "Money."},
+              "find": {"type": "boolean", "description": "Whether it must be found in the world."}
+            }
+          }
+        },
+        "required": ["id"]
+      },
+      "description": "Finishes to add or change."
+    },
+    "builds": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {"type": "string", "description": "Lower-case letters, digits and _."},
+          "name": {"type": "string", "description": "What players see it called."},
+          "about": {"type": "string", "description": "A line about it."},
+          "weapon": {"type": "string", "description": "Its weapon's id."},
+          "parts": {"type": "object", "description": "Its parts, by slot id."},
+          "finish": {"type": "string", "description": "Its finish."}
+        },
+        "required": ["id"]
+      },
+      "description": "Ready-made builds to add or change."
+    },
+    "remove": {
+      "type": "object",
+      "description": "Entries to take out, by id.",
+      "properties": {
+        "weapons": {"type": "array", "items": {"type": "string"}, "description": "The weapons."},
+        "parts": {"type": "array", "items": {"type": "string"}, "description": "The parts."},
+        "finishes": {"type": "array", "items": {"type": "string"}, "description": "The finishes."},
+        "builds": {"type": "array", "items": {"type": "string"}, "description": "The builds."},
+        "slots": {"type": "array", "items": {"type": "string"}, "description": "The slots."}
+      }
+    },
+    "reason": {"type": "string", "description": "What the change is, for the game's history."}
+  },
+  "additionalProperties": false
+}

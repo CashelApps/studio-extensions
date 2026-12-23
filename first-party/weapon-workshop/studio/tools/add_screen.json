@@ -1,0 +1,27 @@
+{
+  "type": "object",
+  "properties": {
+    "o_look": {
+      "type": "string",
+      "enum": ["field", "sci_fi", "toy", "pixel", "storybook"],
+      "description": "How it looks. The look it has, or the one nearest the weapons' style, when left out."
+    },
+    "o_accent": {"type": "string", "description": "Its one bright colour, as #RRGGBB."},
+    "o_level": {
+      "type": "string",
+      "description": "Where the game keeps a player's level, as its shared state and the field, such as hero.level. none for no levels."
+    },
+    "o_money": {"type": "string", "description": "Where it keeps their money, such as hero.coins. none for no money."},
+    "o_money_name": {"type": "string", "description": "What the money is called, such as coins."},
+    "o_opens": {"type": "string", "enum": ["none", "bench", "anywhere", "never"], "description": "Where players open the workshop."},
+    "o_keeps": {
+      "type": "string",
+      "enum": ["none", "with_weapon", "with_player"],
+      "description": "Whether a build stays with the weapon or with the player who made it."
+    },
+    "o_aims": {"type": "boolean", "description": "Whether the aim control brings the sights up to the eye."},
+    "o_walking": {"type": "boolean", "description": "Whether a weapon's weight changes how fast its holder walks."},
+    "o_remembers": {"type": "boolean", "description": "Whether a player's builds and what they own are there the next time they play."}
+  },
+  "additionalProperties": false
+}

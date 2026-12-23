@@ -1,0 +1,16 @@
+{
+  "type": "object",
+  "properties": {
+    "b_weapon": {"type": "string", "description": "The weapon's id."},
+    "b_1": {"type": "string", "description": "The part in its first slot, by its id, or none."},
+    "b_2": {"type": "string", "description": "The part in slot 2, or none."},
+    "b_3": {"type": "string", "description": "The part in slot 3, or none."},
+    "b_4": {"type": "string", "description": "The part in slot 4, or none."},
+    "b_5": {"type": "string", "description": "The part in slot 5, or none."},
+    "b_6": {"type": "string", "description": "The part in slot 6, or none."},
+    "b_7": {"type": "string", "description": "The part in slot 7, or none."},
+    "b_8": {"type": "string", "description": "The part in slot 8, or none."},
+    "b_finish": {"type": "string", "description": "The finish it wears, by its id, or none."}
+  },
+  "additionalProperties": false
+}

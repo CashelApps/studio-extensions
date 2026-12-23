@@ -1,6 +1,7 @@
 -- The kit as words to copy: all of it, or one weapon with what goes on it.
--- Another game's workshop takes it with bring_kit, and the format pages say
--- how any other engine reads it. It changes nothing in the game.
+-- Another game's workshop takes them with bring_kit, as it does the kit's own
+-- file, and the format page says how any other engine reads them. It changes
+-- nothing in the game.
 
 local Rules = require("game/rules")
 local common = require("../common")
@@ -8,7 +9,8 @@ local forms = require("../forms")
 local kit_file = require("../kit_file")
 local util = require("../util")
 
--- What a page's box holds.
+-- What the page's box shows, and the most the assistant is handed.
+local BOX = 8000
 local MOST = 48 * 1024
 
 function run(input)
@@ -75,10 +77,12 @@ function run(input)
 		kit.used, kit.name = nil, weapon.name
 	end
 	local text = kit_file.to_json(kit)
-	if #text > MOST then
-		error(`{name} is {math.ceil(#text / 1024)} KB and the box holds {MOST // 1024}. {if id then "Copy modules/weapon-kit.luau from the game's files instead." else "Share one weapon at a time, or copy modules/weapon-kit.luau from the game's files."}`, 0)
+	local fits = #text <= BOX
+	local words = if fits then `{name} is below, ready to copy.`
+		else `{name} is {math.ceil(#text / 1024)} KB, too long to show here. Its own file, modules/weapon-kit.luau, holds all of it{if id then "" else ", or share one weapon at a time"}.`
+	local answer = common.tell(arguments, "share", words, { share_text = if fits then text else "" })
+	if #text <= MOST then
+		answer.kit = text
 	end
-	local answer = common.tell(arguments, "share", `{name} is below, ready to copy.`, { share_text = text })
-	answer.kit = text
 	return answer
 end

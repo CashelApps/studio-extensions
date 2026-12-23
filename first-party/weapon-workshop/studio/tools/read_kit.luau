@@ -30,17 +30,6 @@ local function unlock_words(unlock): string
 	return if #out > 0 then table.concat(out, ", ") else "Free from the start"
 end
 
-local function options(list, none: string?)
-	local out = {}
-	if none then
-		table.insert(out, { value = forms.NONE, label = none })
-	end
-	for _, entry in list or {} do
-		table.insert(out, { value = entry.id, label = entry.name or entry.id })
-	end
-	return out
-end
-
 -- What a game needs before a player can use the workshop, one row a step.
 local function steps(kit)
 	local gun, bench = game.count_of(common.KINDS.gun), game.count_of(common.KINDS.table)
@@ -153,57 +142,34 @@ function run(input)
 			picked = finish.id == arguments.f_id,
 		})
 	end
-	out.builds = {}
-	for _, build in kit.builds do
-		local weapon = book.weapon[build.weapon]
-		local names = {}
-		for _, slot in kit.slots do
-			local part = build.parts and book.part[build.parts[slot.id]]
-			if part then
-				table.insert(names, part.name)
-			end
-		end
-		table.insert(out.builds, {
-			id = build.id,
-			name = build.name or build.id,
-			line = `{if weapon then weapon.name else build.weapon}{if #names > 0 then " with " .. string.lower(util.join(names)) else ""}`,
-			picked = build.id == arguments.b_id,
+	-- What the fitting room can put up: each weapon as it starts, then the
+	-- ready-made builds of it.
+	out.fittings = {}
+	local open_build, open_weapon = util.given(arguments, "b_id"), util.given(arguments, "b_weapon")
+	for _, weapon in kit.weapons do
+		table.insert(out.fittings, {
+			weapon = weapon.id,
+			build = "",
+			name = weapon.name or weapon.id,
+			line = "As it starts",
+			picked = not open_build and weapon.id == open_weapon,
 		})
-	end
-
-	-- What the pages' lists to pick from hold.
-	out.weapon_options = options(kit.weapons)
-	out.slot_options = options(kit.slots)
-	out.slot_filter = options(kit.slots, "Every slot")
-	out.finish_options = options(kit.finishes, "As it is made")
-	local fits, seen = {}, {}
-	local function fit(value, label, about)
-		if value and not seen[value] then
-			seen[value] = true
-			table.insert(fits, { value = value, label = label, description = about })
-		end
-	end
-	for _, weapon in kit.weapons do
-		fit(weapon.id, weapon.name or weapon.id, "This weapon")
-	end
-	for _, weapon in kit.weapons do
-		fit(weapon.class, `Every {weapon.class} weapon`, "By class")
-		for _, tag in weapon.tags or {} do
-			fit(tag, `Tagged {tag}`, "By tag")
-		end
-	end
-	out.fits_options = fits
-	out.material_options = { { value = forms.NONE, label = "Its own" } }
-	local materials = game.main().materials
-	if type(materials) == "table" then
-		local ids = {}
-		for id, material in materials do
-			table.insert(ids, if type(id) == "string" then id else material.id)
-		end
-		table.sort(ids)
-		for at, id in ids do
-			if at <= 200 then
-				table.insert(out.material_options, { value = id, label = id })
+		for _, build in kit.builds do
+			if build.weapon == weapon.id then
+				local names = {}
+				for _, slot in kit.slots do
+					local part = build.parts and book.part[build.parts[slot.id]]
+					if part then
+						table.insert(names, part.name)
+					end
+				end
+				table.insert(out.fittings, {
+					weapon = weapon.id,
+					build = build.id,
+					name = build.name or build.id,
+					line = `{weapon.name or weapon.id}{if #names > 0 then " with " .. string.lower(util.join(names)) else ""}`,
+					picked = build.id == open_build,
+				})
 			end
 		end
 	end
@@ -234,9 +200,9 @@ function run(input)
 	out.undrawn = if common.flat() then 0 else undrawn
 	out.can_shape = shaping.can()
 	out.has_stand = standing.find() ~= nil
-	local open_weapon, open_part = common.find(kit, "weapons", arguments.w_id), common.find(kit, "parts", arguments.p_id)
-	out.weapon_shaped = open_weapon ~= nil and open_weapon.look ~= nil and open_weapon.look.shape ~= nil
-	out.part_shaped = open_part ~= nil and open_part.look ~= nil and open_part.look.shape ~= nil
+	local weapon, part = common.find(kit, "weapons", arguments.w_id), common.find(kit, "parts", arguments.p_id)
+	out.weapon_shaped = weapon ~= nil and weapon.look ~= nil and weapon.look.shape ~= nil
+	out.part_shaped = part ~= nil and part.look ~= nil and part.look.shape ~= nil
 
 	local found = bench_screen.find(game)
 	out.has_screen = found ~= nil

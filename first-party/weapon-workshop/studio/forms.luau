@@ -25,6 +25,7 @@ local function text(value): string
 end
 
 local function chosen(value): string?
+	value = util.picked(value)
 	local word = if type(value) == "string" then util.trim(value) else ""
 	return if word == "" or word == NONE then nil else word
 end
@@ -32,6 +33,48 @@ forms.chosen = chosen
 
 local function words(list): string
 	return table.concat(list or {}, ", ")
+end
+
+--- What a page keeps for the entry `id` of the kit's `list` once it is picked
+--- from one of its lists: the id and the words the person sees. `empty` is
+--- what no pick reads as.
+function forms.pick(kit, list: string, id: string?, empty: string?)
+	if not id then
+		return { value = NONE, label = empty or "None" }
+	end
+	local entry = common.find(kit, list, id)
+	return { value = id, label = entry and entry.name or id }
+end
+
+--- The words a part can be made for: each weapon, then the classes and tags
+--- they have, as `{ value, label, detail }`.
+function forms.fits(kit)
+	local out, seen = {}, {}
+	local function add(value, label, detail)
+		if value and not seen[value] then
+			seen[value] = true
+			table.insert(out, { value = value, label = label, detail = detail })
+		end
+	end
+	for _, weapon in kit.weapons do
+		add(weapon.id, weapon.name or weapon.id, "This weapon")
+	end
+	for _, weapon in kit.weapons do
+		add(weapon.class, util.capital(weapon.class or ""), "Every weapon of this class")
+		for _, tag in weapon.tags or {} do
+			add(tag, util.capital(tag), "Every weapon with this tag")
+		end
+	end
+	return out
+end
+
+-- Each of `ids` as a page keeps it, named by `label`.
+local function picks(ids, label)
+	local out = {}
+	for _, id in ids or {} do
+		table.insert(out, { value = id, label = label(id) or id })
+	end
+	return out
 end
 
 -- What a shape was drawn from, as its sliders. Empty kind for a look the
@@ -84,8 +127,10 @@ function forms.weapon(kit, id: string?)
 		w_class = text(weapon.class),
 		w_tags = words(weapon.tags),
 		w_about = text(weapon.about),
-		w_slots = util.copy(weapon.slots or {}),
-		w_finish = weapon.finish or NONE,
+		w_slots = picks(weapon.slots, function(slot)
+			return forms.pick(kit, "slots", slot).label
+		end),
+		w_finish = forms.pick(kit, "finishes", weapon.finish, "As it is made"),
 		w_object = text(weapon.look and weapon.look.object),
 	}
 	shape_fields(out, "w_", weapon.look, { "length", "bulk", "barrel", "rake", "wear" })
@@ -114,9 +159,10 @@ function forms.read_weapon(kit, weapon, arguments)
 	end
 	if type(arguments.w_slots) == "table" then
 		-- In the kit's own order, whatever order they were picked in.
+		local wanted = util.words(arguments.w_slots)
 		out.slots = {}
 		for _, slot in kit.slots do
-			if util.has(arguments.w_slots, slot.id) then
+			if util.has(wanted, slot.id) then
 				table.insert(out.slots, slot.id)
 			end
 		end
@@ -194,16 +240,24 @@ end
 function forms.part(kit, id: string?, slot: string?)
 	local part = if id then common.need_entry(kit, "parts", id) else { slot = slot }
 	local look = part.look or {}
+	local fits = {}
+	for _, row in forms.fits(kit) do
+		fits[row.value] = row.label
+	end
 	local out = {
 		p_id = part.id or "",
 		p_name = text(part.name),
-		p_slot = part.slot or (kit.slots[1] and kit.slots[1].id) or NONE,
+		p_slot = forms.pick(kit, "slots", part.slot or (kit.slots[1] and kit.slots[1].id), "None"),
 		p_about = text(part.about),
 		p_tags = words(part.tags),
-		p_fits = util.copy(part.fits or {}),
+		p_fits = picks(part.fits, function(word)
+			return fits[word]
+		end),
 		p_needs = words(part.needs),
 		p_blocks = words(part.blocks),
-		p_adds = util.copy(part.adds or {}),
+		p_adds = picks(part.adds, function(slot)
+			return forms.pick(kit, "slots", slot).label
+		end),
 		p_object = text(look.object),
 		p_paint = look.paint or NONE,
 		p_overlay = look.overlay == true,
@@ -292,7 +346,7 @@ function forms.finish(kit, id: string?)
 		f_second = string.upper(string.sub(colours.second or colours.main or "#3A3F45", 1, 7)),
 		f_lights = colours.glow ~= nil,
 		f_glow = string.upper(string.sub(colours.glow or "#7DFFA8", 1, 7)),
-		f_material = finish.material or NONE,
+		f_material = { value = finish.material or NONE, label = finish.material or "Its own" },
 	}
 	unlock_fields(out, "f_", finish.unlock)
 	return out
@@ -324,27 +378,24 @@ end
 -- A build
 --------------------------------------------------------------------------------
 
---- The fields of a build: the saved one `id`, or the way `weapon` starts.
-function forms.build(kit, book, id: string?, weapon: string?)
+--- The fields of a build: the saved one `id`, or `build` itself, such as the
+--- way a weapon starts.
+function forms.build(kit, book, id: string?, build)
 	local saved = if id then common.need_entry(kit, "builds", id) else nil
-	local build
 	if saved then
 		build = Rules.settle(book, saved)
-	else
-		build = Rules.start(book, weapon or book.weapons[1].id)
 	end
+	build = build or Rules.start(book, book.weapons[1].id)
 	local out = {
 		b_id = if saved then saved.id else "",
 		b_name = if saved then text(saved.name) else "",
 		b_about = if saved then text(saved.about) else "",
 		b_weapon = build.weapon,
-		b_finish = build.finish or NONE,
+		b_finish = forms.pick(kit, "finishes", build.finish, "As it is made"),
 	}
+	local slots = Rules.every_slot(book, book.weapon[build.weapon])
 	for row = 1, forms.SLOTS do
-		out["b_" .. row] = NONE
-	end
-	for row, slot in Rules.every_slot(book, book.weapon[build.weapon]) do
-		out["b_" .. row] = build.parts[slot] or NONE
+		out["b_" .. row] = forms.pick(kit, "parts", slots[row] and build.parts[slots[row]], "Empty")
 	end
 	return out
 end

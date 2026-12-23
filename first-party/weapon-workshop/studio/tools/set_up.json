@@ -1,0 +1,36 @@
+{
+  "type": "object",
+  "properties": {
+    "objects": {
+      "type": "array",
+      "items": {"type": "string"},
+      "description": "The ids of the objects to make customisable. Left out, every weapon a player holds or carries."
+    },
+    "opens": {
+      "type": "string",
+      "enum": ["bench", "anywhere", "never"],
+      "description": "Where players open the workshop: at a bench, anywhere, or never (the game's own script opens it)."
+    },
+    "shape": {
+      "type": "string",
+      "enum": ["none", "pistol", "compact", "rifle", "marksman", "shotgun", "launcher", "ray", "foam", "crossbow"],
+      "description": "Shapes a first weapon of this kind too. Left out, one is shaped only when the game has none; none never does."
+    },
+    "weapon_name": {"type": "string", "description": "What to call that weapon."},
+    "style": {
+      "type": "string",
+      "enum": ["field", "sci_fi", "toy", "low_poly", "pixel", "storybook"],
+      "description": "The style of what it draws: the weapon, its parts and the bench."
+    },
+    "look": {
+      "type": "string",
+      "enum": ["field", "sci_fi", "toy", "pixel", "storybook"],
+      "description": "The look of the workshop's screen; the one nearest the style when left out."
+    },
+    "parts": {"type": "boolean", "description": "Whether to shape a few parts to start with. Yes unless you say."},
+    "player": {"type": "boolean", "description": "With objects, whether to get the player ready too."},
+    "name": {"type": "string", "description": "What to call the kit."},
+    "seed": {"type": "integer", "minimum": 0, "maximum": 999999, "description": "Another number shapes another weapon."}
+  },
+  "additionalProperties": false
+}

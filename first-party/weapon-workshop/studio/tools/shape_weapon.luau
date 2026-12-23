@@ -3,6 +3,7 @@
 -- it and puts it in the player's hands. With an `id` it draws one of the
 -- kit's shaped weapons again with other sliders.
 
+local Rules = require("game/rules")
 local common = require("../common")
 local forms = require("../forms")
 local holding = require("../holding")
@@ -56,9 +57,15 @@ function run(input)
 	if #parts > MOST_PARTS and not flat then
 		error(`The workshop draws up to {MOST_PARTS} parts with a weapon at once, and {#parts} were asked for. Shape the rest on the Parts page. Nothing changed.`, 0)
 	end
-	local names = {}
+	local names, had = {}, {}
 	for _, kind in parts do
 		local shape = shapes.part_kind(kind)
+		-- One of the same the kit has already goes on this weapon too.
+		local same = shape and common.find(kit, "parts", shape.name)
+		if same and same.slot == shape.slot and util.has(weapon.slots, shape.slot) and Rules.made_for(weapon, same) then
+			table.insert(had, string.lower(same.name))
+			continue
+		end
 		if shape and not util.has(weapon.slots, shape.slot) then
 			table.insert(more, `{weapon.name} has no place for a {string.lower(shape.name)}, so it wasn't shaped`)
 		else
@@ -74,6 +81,9 @@ function run(input)
 	local first = if entry then `{weapon.name} is drawn again.`
 		elseif flat then `{weapon.name} is in the kit. This is a flat game, so it has its stats and slots and no model.`
 		else `{weapon.name} is ready.`
+	if #had > 0 then
+		table.insert(more, 1, `The kit's {util.join(had)} {if #had == 1 then "goes" else "go"} on it too`)
+	end
 	if #names > 0 then
 		table.insert(more, 1, `It came with {util.join(names)}`)
 	end

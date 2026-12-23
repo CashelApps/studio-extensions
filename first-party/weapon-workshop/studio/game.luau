@@ -104,21 +104,25 @@ function game.has_control(id: string): boolean
 	return false
 end
 
+--- The ids of the game's materials, in order.
+function game.materials(): { string }
+	local materials = game.main().materials
+	local out = {}
+	if type(materials) == "table" then
+		for key, material in materials do
+			local id = if type(key) == "string" then key else type(material) == "table" and material.id
+			if type(id) == "string" then
+				table.insert(out, id)
+			end
+		end
+		table.sort(out)
+	end
+	return out
+end
+
 --- Whether the game has the material `id`.
 function game.has_material(id: string): boolean
-	local materials = game.main().materials
-	if type(materials) ~= "table" then
-		return false
-	end
-	if materials[id] ~= nil then
-		return true
-	end
-	for _, material in materials do
-		if type(material) == "table" and material.id == id then
-			return true
-		end
-	end
-	return false
+	return table.find(game.materials(), id) ~= nil
 end
 
 local function walk(node, scene: string, out, parent: string?)

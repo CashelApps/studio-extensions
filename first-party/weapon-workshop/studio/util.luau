@@ -25,9 +25,18 @@ function util.snake(words: string, most: number?): string
 	return id
 end
 
+--- What was picked: a page's list keeps a row as `{ value, label }`, and the
+--- assistant gives the value alone.
+function util.picked(value: any): any
+	if type(value) == "table" and type(value.value) == "string" then
+		return value.value
+	end
+	return value
+end
+
 --- The argument `name` given as words: trimmed, or nil when empty.
 function util.given(arguments, name: string): string?
-	local value = arguments[name]
+	local value = util.picked(arguments[name])
 	if type(value) ~= "string" then
 		return nil
 	end
@@ -35,10 +44,11 @@ function util.given(arguments, name: string): string?
 	return if value == "" then nil else value
 end
 
---- The words of a list given as text ("long, short") or as a list, or nil
---- when there are none.
+--- The words of a list given as text ("long, short"), as a list or as the
+--- rows picked on a page, or nil when there are none.
 function util.words(value: any): { string }?
 	local out = {}
+	value = util.picked(value)
 	if type(value) == "string" then
 		for word in string.gmatch(value, "[^,;\n]+") do
 			local plain = util.trim(word)
@@ -47,7 +57,8 @@ function util.words(value: any): { string }?
 			end
 		end
 	elseif type(value) == "table" then
-		for _, word in value do
+		for _, item in value do
+			local word = util.picked(item)
 			if type(word) == "string" and util.trim(word) ~= "" then
 				table.insert(out, util.trim(word))
 			end
@@ -94,6 +105,11 @@ function util.copy(value: any): any
 		out[key] = util.copy(item)
 	end
 	return out
+end
+
+--- `words` starting with a capital.
+function util.capital(words: string): string
+	return string.upper(string.sub(words, 1, 1)) .. string.sub(words, 2)
 end
 
 --- "1 part" or "3 parts".
