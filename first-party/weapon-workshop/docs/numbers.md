@@ -28,8 +28,8 @@ a part's `changes`. A weapon that leaves one out has the usual.
 | Name | Id | Usual | What it does |
 | --- | --- | --- | --- |
 | Range | `range` | 150 m | How far a shot goes at all. |
-| Full damage to | `full_damage_to` | 40 m | How far a shot keeps all of its damage. |
-| Fades by | `fades_by` | 120 m | Where its damage has fallen to its least. |
+| Full-damage distance | `full_damage_to` | 40 m | How far a shot keeps all of its damage. |
+| Fade-out distance | `fades_by` | 120 m | Where its damage has fallen to its least. |
 | Far damage | `least_damage` | 60% | The share of its damage it keeps far away. |
 | Shot speed | `shot_speed` | 60 m/s | How fast a flying shot travels: a dart, a rocket, a bolt. |
 

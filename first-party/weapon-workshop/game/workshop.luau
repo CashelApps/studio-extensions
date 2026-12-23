@@ -265,9 +265,9 @@ function Workshop.paint(object, finish, which, made)
 	local colour = colours[which or "main"] or colours.main
 	local tinted = pcall(function()
 		if colour then
-			set(object, "material_tint", colour, "object")
+			game.set_tint(object, rgb(colour))
 		else
-			game.set_setting(object, "material_tint", nil, "object")
+			game.set_tint(object)
 		end
 	end)
 	if not tinted and colour then

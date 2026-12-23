@@ -51,9 +51,9 @@ local STATS = {
 
 	{ id = "range", name = "Range", unit = "m", min = 1, max = 5000, step = 1, default = 150, better = 1, group = "Reach",
 		about = "How far a shot goes at all." },
-	{ id = "full_damage_to", name = "Full damage to", unit = "m", min = 0, max = 5000, step = 1, default = 40, better = 1, group = "Reach",
+	{ id = "full_damage_to", name = "Full-damage distance", unit = "m", min = 0, max = 5000, step = 1, default = 40, better = 1, group = "Reach",
 		about = "How far a shot keeps all of its damage." },
-	{ id = "fades_by", name = "Fades by", unit = "m", min = 0, max = 5000, step = 1, default = 120, better = 1, group = "Reach",
+	{ id = "fades_by", name = "Fade-out distance", unit = "m", min = 0, max = 5000, step = 1, default = 120, better = 1, group = "Reach",
 		about = "Where its damage has fallen to its least." },
 	{ id = "least_damage", name = "Far damage", unit = "%", min = 0, max = 100, step = 1, default = 60, better = 1, group = "Reach",
 		about = "The share of its damage it keeps far away." },
