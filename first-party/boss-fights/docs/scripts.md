@@ -42,6 +42,21 @@ function on_event(name, source)
 end
 ```
 
+With the Melee Combat plugin in the game, its guard already takes the
+sting out of a boss's blow, and it says when one was parried. This opens
+the boss up too:
+
+```lua
+function on_event(name)
+	if name == "melee_parried" then
+		local blow = game.event_data()
+		if blow and blow.by then
+			Encounter.stagger(blow.by)
+		end
+	end
+end
+```
+
 ## What a fight tells the game
 
 Each is an event any rule can hear. `game.event_data()` gives what is in

@@ -147,6 +147,10 @@ local Encounter = require(game.ReplicatedStorage["contract-encounter-1"])
 `encounter_end` (`game.event_data().won`), so a reward, a door or new music
 hangs on one of those. The page *In your own scripts* has examples.
 
+With the Melee Combat plugin, a player's guard already blocks and parries
+a boss. For a parry to open the boss up as well, add a rule that hears
+`melee_parried` and calls `Encounter.stagger(game.event_data().by)`.
+
 ## Prove it in the game
 
 Play it before you say it works. Walk the player into the arena. The gates

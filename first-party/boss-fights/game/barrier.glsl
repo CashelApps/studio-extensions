@@ -21,7 +21,8 @@ float cloud(vec2 p) {
 void main() {
   // Along the wall by where it stands, so two walls that meet join up.
   float along = vPosition.x + vPosition.z;
-  float up = vUv.y;
+  // A wall's own picture runs from its top down.
+  float up = 1.0 - vUv.y;
   float mist = cloud(vec2(along * 0.7, vPosition.y * 0.55 - time * 0.45)) * 0.6
     + cloud(vec2(along * 1.9 + 7.0, vPosition.y * 1.1 - time * 0.9)) * 0.4;
   float strand = pow(cloud(vec2(along * 3.2, vPosition.y * 0.25 - time * 0.7)), 4.0);
