@@ -153,6 +153,8 @@ Workshop.SETTINGS = SETTINGS
 -- those a part that goes on it changes. The weapon object's own settings
 -- stand for the rest, so a kit can be as short as a game wants.
 local says_of = {}
+-- How loud each weapon is with nothing on it.
+local bare_loudness = {}
 if book then
 	for _, weapon in book.weapons do
 		local says = {}
@@ -167,6 +169,7 @@ if book then
 			end
 		end
 		says_of[weapon.id] = says
+		bare_loudness[weapon.id] = weapon.stats and weapon.stats.loudness or Rules.STAT.loudness.default
 	end
 end
 
@@ -225,6 +228,17 @@ end
 function Workshop.give_spread(gun, weapon_id, hip, aim, aimed)
 	if has_weapon(gun) and (Workshop.decides(weapon_id, "spread_hip") or Workshop.decides(weapon_id, "spread_aim")) then
 		set(gun, "spread", math.floor((hip + (aim - hip) * aimed) * 1000 + 0.5) / 1000, "weapon")
+	end
+end
+
+--- How big the flash of a weapon this loud is: a quiet barrel hides most of it
+--- and a loud one grows it. A weapon whose look says no `flash` keeps its own.
+function Workshop.give_flash(gun, weapon, loudness)
+	local flash = weapon.look and weapon.look.flash
+	if type(flash) == "number" and has_weapon(gun) then
+		local bare = bare_loudness[weapon.id]
+		local share = if bare > 0 then loudness / bare else 1
+		set(gun, "flash_size", math.floor(flash * math.clamp(share, 0.1, 2) * 100 + 0.5) / 100, "weapon")
 	end
 end
 
@@ -493,6 +507,7 @@ function Workshop.gun_tick(gun, made)
 	local stats = Rules.stats(book, build)
 	local aimed = game.get(gun, GUN.aimed) / 4
 	Workshop.give_stats(gun, weapon.id, stats, aimed, fresh)
+	Workshop.give_flash(gun, weapon, stats.loudness)
 	game.set(gun, GUN.hip, stats.spread_hip)
 	game.set(gun, GUN.steady, stats.spread_aim)
 	game.set(gun, GUN.aim_time, stats.aim_time)

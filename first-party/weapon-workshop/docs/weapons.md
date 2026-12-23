@@ -92,6 +92,22 @@ every weapon when the model has them, and says so when it doesn't: without
 them the arm hangs at its side, however well the player aims. Ask your
 assistant to add them to the character, then press **Finish setting up**.
 
+**Set up** also turns a gun built into the player's own body into a weapon in
+their hand, with the numbers it had, so it can be put down, passed on and
+worked on.
+
+## What a shot looks like
+
+A weapon the workshop shapes shows its shots in its own style: a flash with a
+short light, a streak, a spent case and a mark on what it hits. A ray blaster
+throws bolts of light, a foam blaster darts, a crossbow bolts that stick, and a
+launcher rounds that fall as they go. A quiet barrel hides most of the flash
+and a loud one grows it.
+
+They are plain objects in the **Weapon models** group, one of each for a style,
+such as **Muzzle flash**: recolour one or give it a model, and every weapon of
+that style follows. A weapon that already had its own keeps them.
+
 ## The stand
 
 Drag, turn or size a part on the stand and press **Make it**: every weapon

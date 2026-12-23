@@ -120,6 +120,7 @@ line `about` it.
 | `second` | For a weapon the workshop drew, the piece in its second colour. |
 | `eye` | Where the eye goes when aiming, from its middle. |
 | `at`, `turn`, `size` | Moves a part's model on the place it goes. |
+| `flash` | How big its muzzle flash is with nothing on it, where 1 is as its object was made. A quieter build shrinks it and a louder one grows it. Left out, the weapon's own setting stands. |
 | `paint` | Which of the finish's colours a part takes: `main` or `second`. Left out, it keeps its own. |
 | `overlay` | True for a sight that fills the screen when aiming, as a scope does. |
 | `picture` | In a flat game, the asset that is its side-on picture, muzzle to the right. |

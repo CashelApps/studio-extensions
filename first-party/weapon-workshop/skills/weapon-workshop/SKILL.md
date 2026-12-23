@@ -50,6 +50,18 @@ then its arm hangs at its side however well the player aims. To add them:
 
 A `pistol` set as well suits a game with sidearms.
 
+`set_up` turns a gun built into the player's body into a weapon in their hand
+with the numbers it had, as both would fire at once.
+
+## What a shot looks like
+
+A shaped weapon gets a flash, a streak or a flying bolt, a spent case and a
+mark, as template objects named `shot_<piece>_<style>` that its style shares.
+To suit the game, recolour them or bind a model of your own to them: front
+along -z, a mark lying flat with its top out. They have no sound, so bind one
+to the flash with `play_on` `start`. `look.flash` in the kit is the flash's
+size on the bare weapon; the workshop follows the build's loudness from there.
+
 ## Write a kit from a description
 
 Give `change_kit` everything at once instead of many small saves. A weapon or

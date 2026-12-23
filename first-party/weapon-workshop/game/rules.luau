@@ -1341,7 +1341,7 @@ function Rules.check(kit, most)
 		end
 		table.sort(names)
 		local found = Rules.nearest(word, names)
-		return if found then ` Did you mean {found}?` else ""
+		return if found then ` The nearest is {found}.` else ""
 	end
 
 	-- The slots with nothing to go in them, and the weapons that have each.

@@ -121,7 +121,7 @@ function common.need_entry(kit, list: string, id: string?)
 		table.insert(names, other.id)
 	end
 	local near = Rules.nearest(id, names)
-	error(`The kit has no {one} called {id}.{if near then ` Did you mean {near}?` else ""}`, 0)
+	error(`The kit has no {one} called {id}.{if near then ` The nearest is {near}.` else ""}`, 0)
 end
 
 --- A number no entry of `list` has or had: one past the largest, as a save
