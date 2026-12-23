@@ -44,28 +44,55 @@ local RIGS = {
 local WORDED, NO_RIG = 98, 99
 
 -- Any other skeleton, a person's own or a body of jointed parts, is read by
--- the words in its bones' names.
+-- the words in its bones' names, once. Its state keeps the places of the
+-- bones it found, in this order, then its tops: six to a number, each one
+-- up from its place so 0 is a part it lacks.
+local PLACES = { "right_arm", "right_hand", "left_arm", "left_hand", "right_leg", "right_foot", "left_leg", "left_foot", "spine", "chest" }
 local function read_rig(o)
 	local names, holders = {}, {}
-	for at = 0, min(game.bone_count(o), 256) - 1 do
+	for at = 0, min(game.bone_count(o), 255) - 1 do
 		local _, parent, name = game.bone(o, at)
 		names[at + 1], holders[at + 1] = name, if parent then parent + 1 else nil
 	end
-	return Poses.read_rig(names, holders)
+	local rig = Poses.read_rig(names, holders)
+	if rig == nil then
+		return false
+	end
+	local kept = { 0, 0, 0, 0 }
+	for i = 1, #PLACES + #rig.tops do
+		local bone = if i <= #PLACES then rig[PLACES[i]] else rig.tops[i - #PLACES]
+		local number = (i - 1) // 6 + 1
+		kept[number] += (table.find(names, bone) or 0) * 256 ^ ((i - 1) % 6)
+	end
+	game.set(o, "melee_fx.bones", kept[1], kept[2])
+	game.set(o, "melee_fx.tops", kept[3], kept[4])
+	return true
 end
 
--- What reading a skeleton's words found, by the object: only names, which
--- every computer in a game reads alike.
-local worded = {}
+local function kept_rig(o)
+	local a, b = game.get(o, "melee_fx.bones")
+	local c, d = game.get(o, "melee_fx.tops")
+	local rig, i = { tops = {} }, 0
+	for _, number in ipairs({ a, b, c, d }) do
+		for _ = 1, 6 do
+			local at = number % 256
+			i, number = i + 1, number // 256
+			if at > 0 then
+				local _, _, name = game.bone(o, at - 1)
+				if PLACES[i] then
+					rig[PLACES[i]] = name
+				else
+					table.insert(rig.tops, name)
+				end
+			end
+		end
+	end
+	return if #rig.tops > 0 then rig else nil
+end
 
 local function rig_of(at, o)
 	if at == WORDED then
-		local found = worded[o]
-		if found == nil then
-			found = read_rig(o) or false
-			worded[o] = found
-		end
-		return found or nil
+		return kept_rig(o)
 	end
 	local names = RIGS[at]
 	if names == nil then
@@ -100,8 +127,7 @@ local function find_rig(o)
 			return at
 		end
 	end
-	worded[o] = nil
-	return if rig_of(WORDED, o) then WORDED else NO_RIG
+	return if read_rig(o) then WORDED else NO_RIG
 end
 
 -- The rig controls it uses: the last five of an object's eight, so a game

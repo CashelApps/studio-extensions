@@ -4,8 +4,9 @@ Hand-to-hand fights for any Cashel game: 3D, side-on or from above, with a
 model, a sprite or a plain box. One press gives the player light, heavy and
 special attacks that string into combos, with blocks, parries, dodges,
 stamina and lock-on. Rivals reel, fall and fly, and partners stand in for
-practice, and a player can carry several weapons and change between them. A combo editor draws which move follows which and plays the result
-on a copy of the game.
+practice. A player can carry several weapons and change between them. A
+combo editor draws which move follows which and plays the result on a copy
+of the game.
 
 Requires Studio tools 5, sockets 12 and game script API 204 or later.
 See `NOTICE-cashel.melee-combat.txt` for the licence terms.

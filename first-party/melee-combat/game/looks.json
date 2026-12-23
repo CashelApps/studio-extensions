@@ -270,6 +270,36 @@
             "int": 0
           }
         },
+        "bones": {
+          "label": "Its bones, when the list has no such skeleton",
+          "kind": {
+            "kind": "vector",
+            "min": 0,
+            "max": 281474976710655,
+            "step": 1
+          },
+          "default": {
+            "vector": [
+              0,
+              0
+            ]
+          }
+        },
+        "tops": {
+          "label": "The rest of its bones, and what holds them all",
+          "kind": {
+            "kind": "vector",
+            "min": 0,
+            "max": 281474976710655,
+            "step": 1
+          },
+          "default": {
+            "vector": [
+              0,
+              0
+            ]
+          }
+        },
         "was": {
           "label": "Shown: what it did, its move and how",
           "kind": {

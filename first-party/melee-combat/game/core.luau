@@ -797,21 +797,14 @@ end
 -- "spear, axe 1.4" is a spear and an axe that hits with a power of 1.4.
 -- Each is a style by its place in the list and its power, or 0 to keep the
 -- fighter's own. Whatever isn't a style is left out.
-local carried = {}
 function Core.carried(text)
-	text = text or ""
-	local list = carried[text]
-	if list then
-		return list
-	end
-	list = {}
-	for word, power in string.gmatch(text .. ",", "%s*([%a_]+)%s*([%d%.]*)%s*,") do
+	local list = {}
+	for word, power in string.gmatch((text or "") .. ",", "%s*([%a_]+)%s*([%d%.]*)%s*,") do
 		local at = table.find(Core.STYLE_ORDER, word)
 		if at and #list < 8 then
 			list[#list + 1] = { style = at, power = max(0, min(1000, tonumber(power) or 0)) }
 		end
 	end
-	carried[text] = list
 	return list
 end
 
