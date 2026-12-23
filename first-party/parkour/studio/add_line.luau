@@ -19,7 +19,7 @@ function run(input)
 	-- An object that is one already: a cable, a pipe, a kerb.
 	local onto = kit.given(args.object) or (args.from == nil and args.path == nil and args.pointer == nil and kit.given(handed.object))
 	if onto then
-		local object = kit.object(onto)
+		local object = kit.object(onto, { "collider" })
 		if not object then
 			error(`The game has no object {onto}.`, 0)
 		end
@@ -32,9 +32,48 @@ function run(input)
 		if args.one_way ~= nil then
 			settings.one_way = { bool = args.one_way == true }
 		end
+		-- The game measures an object by what is solid in it. A model that
+		-- stops nothing has its length written down, from its own size.
+		local scale, long = object.scale or { 1, 1, 1 }, nil
+		if object.kind == "model" then
+			local model, lowest = kit.model_size(onto)
+			local size = model and { model[1] * scale[1], model[2] * scale[2], model[3] * scale[3] }
+			if size then
+				local which = if size[1] >= size[2] and size[1] >= size[3] then 1 elseif size[3] >= size[2] then 3 else 2
+				long = size[which]
+				if not kit.solid_model(object) then
+					settings.along = { text = ({ "x", "y", "z" })[which] }
+					settings.length = { number = math.min(2000, math.floor(long * 100 + 0.5) / 100) }
+					-- Up from its origin to its middle, or to its top for feet: how
+					-- far up each of its own ways goes, turned as it is.
+					local rx, rz = math.rad(object.rotation[1] or 0), math.rad(object.rotation[3] or 0)
+					local ways = { math.sin(rz) * math.cos(rx), math.cos(rz) * math.cos(rx), -math.sin(rx) }
+					local up = (lowest + model[2] / 2) * scale[2] * ways[2]
+					if kind == "rail" then
+						local least = math.huge
+						for i = 1, 3 do
+							if i ~= which then
+								up += math.abs(ways[i]) * size[i] / 2
+								-- What the game adds itself, from its scale.
+								least = math.min(least, scale[i] / 2)
+							end
+						end
+						up -= least
+					end
+					settings.lift = { number = math.clamp(math.floor(up * 100 + 0.5) / 100, -100, 100) }
+				end
+			end
+		else
+			long = math.max(scale[1], scale[2] * (if object.kind == "capsule" then 2 else 1), scale[3])
+		end
 		kit.behave(edits, onto, kit.LINE, "line", settings, already)
 		studio.apply_game_edits({ edits = edits, reason = `Make {object.name} a {kind}` })
-		return { ids = { onto }, says = `{object.name} ({onto}) is a {kind} now, along its longest side.` }
+		local how = if long then `, {kit.figure(long, 1)} m along its longest side` else ", along its longest side"
+		local says = `{object.name} ({onto}) is a {kind} now{how}.`
+		if settings.length then
+			says ..= " Nothing in this model is solid, so the line is as far each way from the model's own origin. If that isn't its middle, give it a mesh collider: the line then follows its shape."
+		end
+		return { ids = { onto }, length = long, says = says }
 	end
 
 	-- The points it goes through, from the tool's own or the person's clicks.

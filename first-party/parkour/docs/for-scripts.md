@@ -72,11 +72,17 @@ character's state instead:
 | State | What it is |
 | --- | --- |
 | `parkour.doing` | 0 none, 1 carrying speed, 2 slide, 3 vault, 4 wall run, 5 wall climb, 6 zipline, 7 grapple, 8 rail, 9 roll, 10 dash |
-| `parkour.speed` | How fast it goes, in metres a second |
+| `parkour.speed` | How fast its move goes, in metres a second. On a swinging rope, how long the rope is, in metres |
 | `parkour.flow` | 0 to 1 |
 | `parkour.chain` | How many different moves it has strung together |
 
 Only read these. The plugin writes them each step.
+
+## Move it somewhere else
+
+Put the character where you want it, as you would without parkour: a door, a
+lift, a trap, a new life. If it was on a rope, a line, a wall or in a vault,
+it lets go and walks or falls from where it is now.
 
 ## Rule a move out
 

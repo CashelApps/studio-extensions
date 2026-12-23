@@ -61,6 +61,8 @@ real ids and positions first.
     rope, rails or dash, `cartoon` is fast and bouncy.
   - `without`: moves to leave out, such as `["grapple","dash"]`.
   - `controls`, `camera`, `effects`: false leaves that part out.
+  - Above 120 steps a second it also raises the World's `call_share`, so a
+    move is never cut off online. Raised `tick_rate` afterwards? Run it again.
   - Running it again on the same character changes its style and keeps what it
     was tuned to.
 - **`list_parkour`**: described above. It changes nothing.
@@ -74,7 +76,8 @@ real ids and positions first.
 - **`practice_course`**: one place for each move, sized by the character's
   own numbers. It is one object: delete it when done.
 - **`add_line`**: a zipline or a rail between two points or along a `path`, or
-  of an `object` the game has (a cable, a pipe, a kerb).
+  of an `object` the game has (a cable, a pipe, a kerb). It runs along the
+  object's longest side, and the answer says how long that is.
 - **`add_point`**: grapple points `at` places or on `objects`.
 
 `show_reach`, and inputs named `who`, `pick`, `show`, `miss` and `pointer`,

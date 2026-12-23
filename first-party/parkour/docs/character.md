@@ -15,6 +15,11 @@ set yourself.
 The character needs a way to walk first. If it has none, the page says so
 and adds it with one press. If a move has no key, it says that too.
 
+A game that takes many short steps a second leaves its scripts little time in
+each one, and online they get less. When parkour wouldn't fit, giving it to
+the character also raises **Call share** on the World, and
+the page says so if you make the steps shorter later.
+
 **What it can do now** gives the size of each move in metres, for this
 character with its own height, speed and jump: how high it vaults, how wide
 a gap it clears, how far its rope goes. Build gaps and walls to those

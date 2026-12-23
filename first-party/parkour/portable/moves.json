@@ -1,5 +1,5 @@
 {
-  "about": "What the rules in game/moves.luau answer, for a version of them in another language to be held to. Each case is a character in a little world of boxes, with the keys held from one step to another. A step is a sixtieth of a second. `ahead` is towards -z. `path` is where the middle of its soles is, and its move, after every fifth step. `told` is each event with its step and its number. studio/trace.luau plays them: Trace.replay takes a case and answers with both.",
+  "about": "What the rules in game/moves.luau answer, for a version of them in another language to be held to. Each case is a character in a little world of boxes, with the keys held from one step to another, and `puts`, where something else puts it before a step. A step is a sixtieth of a second. `ahead` is towards -z. `path` is where the middle of its soles is, and its move, after every fifth step. `told` is each event with its step and its number. studio/trace.luau plays them: Trace.replay takes a case and answers with both.",
   "within": 0.02,
   "cases": [
     {
@@ -197,6 +197,46 @@
         [0, 3.7561, -14.737, "zipline"], [0, 3.5588, -15.7683, "zipline"], [0, 3.3615, -16.7996, "zipline"], [0, 3.1642, -17.8309, "zipline"], [0, 2.9669, -18.8622, "zipline"], [0, 2.7696, -19.8935, "carry"],
         [0, 3.1467, -21.0609, "carry"], [0, 3.4557, -22.1956, "carry"], [0, 3.6965, -23.3008, "carry"], [0, 3.8692, -24.3792, "carry"], [0, 3.9738, -25.4335, "carry"], [0, 4.0103, -26.466, "carry"],
         [0, 3.9787, -27.4787, "carry"], [0, 3.8789, -28.4736, "carry"], [0, 3.711, -29.4523, "carry"], [0, 3.475, -30.4165, "carry"]
+      ]
+    },
+    {
+      "name": "Goes round the bends of a zipline on one press of jump",
+      "settings": { "style": "realistic" },
+      "me": { "gravity": 9.81, "jump": 1.2, "run": 6, "tall": 1.8, "wide": 0.35 },
+      "at": [0, 6, 0],
+      "steps": 260,
+      "boxes": [[-60, -1, -60, 60, 0, 60], [-3, 0, -3, 3, 6, 3]],
+      "lines": [{ "from": [0, 8.4, -1], "kind": "zipline", "to": [0, 7, -14] }, { "from": [6, 6, -22], "kind": "zipline", "to": [0, 7, -14] }, { "from": [6, 6, -22], "kind": "zipline", "to": [18, 5, -24] }],
+      "keys": [{ "from": 1, "key": "ahead", "to": 261 }, { "from": 24, "key": "jump", "to": 30 }],
+      "told": [[24, "zipline", 1]],
+      "path": [
+        [0, 6, -0.1429, "none"], [0, 6, -0.5238, "none"], [0, 6, -1.0238, "none"], [0, 6, -1.5238, "none"], [0, 6.0875, -2.0198, "zipline"], [0, 6.111, -2.5584, "zipline"],
+        [0, 6.1012, -3.193, "zipline"], [0, 6.0536, -3.9187, "zipline"], [0, 5.985, -4.6657, "zipline"], [0, 5.908, -5.4117, "zipline"], [0, 5.8285, -6.1575, "zipline"], [0, 5.7483, -6.9032, "zipline"],
+        [0, 5.668, -7.6489, "zipline"], [0, 5.5877, -8.3946, "zipline"], [0, 5.5074, -9.1402, "zipline"], [0, 5.4271, -9.8859, "zipline"], [0, 5.3467, -10.6316, "zipline"], [0, 5.2664, -11.3773, "zipline"],
+        [0, 5.1861, -12.123, "zipline"], [0, 5.1058, -12.8687, "zipline"], [0, 5.0255, -13.6144, "zipline"], [0.227, 4.9463, -14.3018, "zipline"], [0.6744, 4.8716, -14.8991, "zipline"], [1.1221, 4.797, -15.4962, "zipline"],
+        [1.5699, 4.7224, -16.0932, "zipline"], [2.0177, 4.6477, -16.6902, "zipline"], [2.4654, 4.5731, -17.2872, "zipline"], [2.9132, 4.4985, -17.8843, "zipline"], [3.361, 4.4238, -18.4813, "zipline"], [3.8087, 4.3492, -19.0783, "zipline"],
+        [4.2565, 4.2746, -19.6753, "zipline"], [4.7043, 4.2, -20.2723, "zipline"], [5.152, 4.1253, -20.8694, "zipline"], [5.5998, 4.0507, -21.4664, "zipline"], [6.0973, 3.9759, -22.0162, "zipline"], [6.8346, 3.9144, -22.1391, "zipline"],
+        [7.5719, 3.853, -22.262, "zipline"], [8.3092, 3.7916, -22.3849, "zipline"], [9.0465, 3.7301, -22.5078, "zipline"], [9.7838, 3.6687, -22.6306, "zipline"], [10.5211, 3.6072, -22.7535, "zipline"], [11.2585, 3.5458, -22.8764, "zipline"],
+        [11.9958, 3.4844, -22.9993, "zipline"], [12.7331, 3.4229, -23.1222, "zipline"], [13.4704, 3.3615, -23.2451, "zipline"], [14.2077, 3.3, -23.3679, "zipline"], [14.945, 3.2386, -23.4908, "zipline"], [15.6823, 3.1771, -23.6137, "zipline"],
+        [16.4196, 3.1157, -23.7366, "zipline"], [17.1569, 3.0543, -23.8595, "zipline"], [17.8927, 3.0813, -23.9864, "carry"], [18.5952, 3.1935, -24.187, "carry"]
+      ]
+    },
+    {
+      "name": "Lets go of a zipline when something puts it elsewhere",
+      "settings": { "style": "arcade" },
+      "me": { "gravity": 9.81, "jump": 1.2, "run": 6, "tall": 1.8, "wide": 0.35 },
+      "at": [0, 6, 0],
+      "steps": 120,
+      "boxes": [[-60, -1, -60, 60, 0, 60], [-3, 0, -3, 3, 6, 3]],
+      "lines": [{ "from": [0, 8.4, -1], "kind": "zipline", "to": [0, 4, -24] }],
+      "keys": [{ "from": 1, "key": "ahead", "to": 121 }, { "from": 24, "key": "jump", "to": 26 }],
+      "puts": [{ "at": [30, 0, 10], "step": 60 }],
+      "told": [[24, "zipline", 1]],
+      "path": [
+        [0, 6, -0.1429, "none"], [0, 6, -0.5238, "none"], [0, 6, -1.0238, "none"], [0, 6, -1.5238, "none"], [0, 6.0746, -2.0114, "zipline"], [0, 6.0297, -2.5105, "zipline"],
+        [0, 5.9999, -3.1084, "zipline"], [0, 5.885, -3.795, "zipline"], [0, 5.7071, -4.5878, "zipline"], [0, 5.5276, -5.4866, "zipline"], [0, 5.3347, -6.4867, "zipline"], [30, -0.0001, 9.7937, "none"],
+        [30, -0.0001, 8.9053, "none"], [30, -0.0001, 8.255, "none"], [30, -0.0001, 7.7535, "none"], [30, -0.0001, 7.2535, "none"], [30, -0.0001, 6.7535, "none"], [30, -0.0001, 6.2535, "none"],
+        [30, -0.0001, 5.7535, "none"], [30, -0.0001, 5.2535, "none"], [30, -0.0001, 4.7535, "none"], [30, -0.0001, 4.2535, "none"], [30, -0.0001, 3.7535, "none"], [30, -0.0001, 3.2535, "none"]
       ]
     },
     {

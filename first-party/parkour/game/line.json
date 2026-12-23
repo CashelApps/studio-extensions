@@ -1,11 +1,11 @@
 {
   "label": "Zipline or rail",
   "version": 1,
-  "description": "Makes this object a zipline to ride below or a rail to grind on top of, along its own length: a stretched box, a cylinder, a cable model or an empty object with a length. Rails that meet end to end carry a character from one to the next. It works on something that moves, such as a train.",
+  "description": "Makes this object a zipline to ride below or a rail to grind on top of, along its own length: a stretched box, a cylinder, a cable model or an empty object with a length. Pieces that meet end to end carry a character from one to the next. It works on something that moves, such as a train.",
   "settings": {
     "kind": {"label": "Kind", "description": "zipline is held from below, rail is ridden on top.", "kind": {"kind": "choice", "options": ["zipline", "rail"]}, "default": {"text": "zipline"}},
     "along": {"label": "Runs along", "description": "Which of its own directions it runs along; longest finds it.", "kind": {"kind": "choice", "options": ["longest", "x", "y", "z"]}, "default": {"text": "longest"}},
-    "length": {"label": "Length", "description": "In metres, middle to both ends; 0 for as long as the object is.", "kind": {"kind": "number", "min": 0, "max": 2000, "step": 0.01}, "default": {"number": 0}},
+    "length": {"label": "Length", "description": "In metres, half of it each way from its middle; 0 for as long as its shapes are. A model with nothing solid needs one, and is measured from its own origin.", "kind": {"kind": "number", "min": 0, "max": 2000, "step": 0.01}, "default": {"number": 0}},
     "lift": {"label": "Height above it", "description": "Raises the line above the object's middle, or a rail above its top, in metres.", "kind": {"kind": "number", "min": -100, "max": 100, "step": 0.01}, "default": {"number": 0}},
     "speed": {"label": "Speed", "description": "How fast it carries, in metres a second; 0 for the character's own.", "kind": {"kind": "number", "min": 0, "max": 200, "step": 0.1}, "default": {"number": 0}},
     "one_way": {"label": "One way", "description": "Only from its low end of the direction to its high one, so x runs towards +x.", "kind": {"kind": "bool"}, "default": {"bool": false}}
@@ -15,10 +15,13 @@
       "label": "Zipline or rail",
       "fields": {
         "kind": {"label": "1 zipline, 2 rail", "kind": {"kind": "int", "min": 0, "max": 2}, "default": {"int": 0}},
+        "axis": {"label": "Runs along x, y or z, 3 more when it was found", "kind": {"kind": "int", "min": 0, "max": 6}, "default": {"int": 0}},
         "from": {"label": "From", "kind": {"kind": "vector", "min": -1000000, "max": 1000000, "step": 0.001}, "default": {"vector": [0, 0]}},
         "to": {"label": "To", "kind": {"kind": "vector", "min": -1000000, "max": 1000000, "step": 0.001}, "default": {"vector": [0, 0]}},
         "high": {"label": "How high", "kind": {"kind": "vector", "min": -1000000, "max": 1000000, "step": 0.001}, "default": {"vector": [0, 0]}},
         "fit": {"label": "Half its length, its top", "kind": {"kind": "vector", "min": -1000000, "max": 1000000, "step": 0.001}, "default": {"vector": [0, 0]}},
+        "mid": {"label": "Its middle, along its own x and y", "kind": {"kind": "vector", "min": -1000000, "max": 1000000, "step": 0.001}, "default": {"vector": [0, 0]}},
+        "deep": {"label": "Its middle, along its own z", "kind": {"kind": "number", "min": -1000000, "max": 1000000, "step": 0.001}, "default": {"number": 0}},
         "place": {"label": "Where it was", "kind": {"kind": "vector", "min": -1000000, "max": 1000000, "step": 0.0001}, "default": {"vector": [0, 0]}},
         "lean": {"label": "How high it was, how it lay", "kind": {"kind": "vector", "min": -1000000, "max": 1000000, "step": 0.0001}, "default": {"vector": [0, 0]}},
         "speed": {"label": "Speed", "kind": {"kind": "number", "min": 0, "max": 200, "step": 0.1}, "default": {"number": 0}},

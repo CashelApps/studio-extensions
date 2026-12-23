@@ -247,6 +247,25 @@
          }
         },
         {
+         "astryx": "Banner",
+         "when": {"key": "read.list_parkour.short"},
+         "props": {
+          "status": "warning",
+          "title": "Its moves could be cut off online",
+          "description": "This world takes many short steps a second, so each script call gets little of one. A bigger share of it keeps every move whole in an online game."
+         },
+         "slots": {
+          "endContent": [
+           {
+            "astryx": "Button",
+            "props": {"label": "Make room", "variant": "secondary", "size": "sm"},
+            "run": "give_parkour",
+            "args": {"object": {"bind": "read.list_parkour.who"}}
+           }
+          ]
+         }
+        },
+        {
          "astryx": "VStack",
          "props": {"gap": 2},
          "children": [

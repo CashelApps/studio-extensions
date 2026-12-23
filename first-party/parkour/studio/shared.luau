@@ -336,7 +336,7 @@ function kit.reader(settings)
 			return false
 		elseif own ~= nil and own ~= "style" then
 			return own
-		elseif fine[key] ~= nil and not Moves.shown[key] then
+		elseif fine[key] ~= nil and not Moves.shown[key] and Moves.takes(key, fine[key]) then
 			return fine[key]
 		elseif style[key] ~= nil then
 			return style[key]
@@ -348,9 +348,10 @@ end
 -- What a character's body is read from.
 kit.BODY = { "player", "collider", "collider_size", "collider_offset", "shape", "body" }
 
--- How tall an object's model was measured, from the game's own list of its
--- files, or nil.
-local function measured(id)
+-- How big an object's model was measured before it is scaled, as x, y and z
+-- in metres, and how far its lowest point is over its origin, from the
+-- game's own list of its files, or nil.
+function kit.model_size(id)
 	local ok, found = pcall(studio.query_game, { ask = "objects", name = id, group = false, limit = 20, fields = { "model" } })
 	for _, line in ok and found.objects or {} do
 		local model = string.match(line, "^(%S+)") == id and string.match(line, "; model ([%w_%-]+)")
@@ -360,15 +361,23 @@ local function measured(id)
 			for _, one in ok and listed.lines or {} do
 				local at = tonumber(string.match(one, "^game%.json:(%d+)"))
 				local good, read = pcall(studio.read_game_file, { path = "game.json", offset = at, limit = 60 })
-				local size = good and string.match(read.content or "", '"triangles".-"size"%s*:%s*%[([^%]]*)%]')
-				local tall = size and tonumber(string.match(size, "^[^,]+,%s*([%d%.]+)"))
-				if tall then
-					return tall
+				local size, rest = string.match(good and read.content or "", '"triangles".-"size"%s*:%s*%[([^%]]*)%]([^{}]*)')
+				local wide, tall, deep = string.match(size or "", "([%d%.e+-]+)%s*,%s*([%d%.e+-]+)%s*,%s*([%d%.e+-]+)")
+				wide, tall, deep = tonumber(wide), tonumber(tall), tonumber(deep)
+				if wide and tall and deep then
+					return { wide, tall, deep }, tonumber(string.match(rest, '"lowest"%s*:%s*(-?[%d%.]+)')) or 0
 				end
 			end
 		end
 	end
 	return nil
+end
+
+-- Whether an object that shows a model stops anything: a model does only by
+-- a collision shape of its own. `object` has its `collider` field read.
+function kit.solid_model(object)
+	local shape = object.fields and object.fields.collider and object.fields.collider.text or "shape"
+	return shape ~= "none" and shape ~= "shape"
 end
 
 -- How tall a character is and how far its soles are under the place it is
@@ -386,7 +395,8 @@ function kit.size(object)
 	if own then
 		tall = own[2]
 	elseif object.kind == "model" then
-		tall = measured(object.id) or 1.8
+		local size = kit.model_size(object.id)
+		tall = size and size[2] or 1.8
 	elseif shape == "capsule" then
 		tall = 2
 	else
@@ -408,6 +418,35 @@ function kit.gravity(scene)
 	local list = ok and string.match(read.content or "", '"gravity"[^%[%]]*%[([^%]]*)%]')
 	local pull = list and string.match(list, "^%s*[^,]+,%s*(-?[%d%.]+)")
 	return math.max(0.1, math.abs(tonumber(pull) or 9.81))
+end
+
+-- The work a character's dearest step may ask of one script call, in the
+-- engine's own units: what a call has online at 120 steps a second, which
+-- the plugin is tested to fit.
+local STEP_WORK = 577500
+
+-- What the scene's World gives one script call when that is too little for
+-- parkour online, as `{ world, share }`: a World whose `call_share` should be
+-- `share` percent of a step's script work. Nil when a call has enough. A
+-- faster world has less time in each step, and so less work.
+function kit.short_of_work(scene)
+	for _, one in kit.objects({ settings = { "world" }, fields = { "tick_rate", "script_share", "call_share" }, limit = 200 }) do
+		if scene == nil or kit.scene_of(one) == scene then
+			local own = one.fields or {}
+			local function whole(key, unset, low, high)
+				local set = own[key]
+				return math.clamp(math.floor(tonumber(set and (set.int or set.number)) or unset), low, high)
+			end
+			local each = 1000000 // whole("tick_rate", 60, 10, 240) * whole("script_share", 25, 5, 50) // 100
+			-- An online player's computer may run eight steps again in one.
+			local work = math.max(1000000, each // 9 * 10000)
+			local share = math.min(100, math.ceil(STEP_WORK * 100 / work))
+			if share > whole("call_share", 25, 25, 100) then
+				return { world = one.id, share = share }
+			end
+		end
+	end
+	return nil
 end
 
 -- What the rules need to know of a character itself: `walker` is its

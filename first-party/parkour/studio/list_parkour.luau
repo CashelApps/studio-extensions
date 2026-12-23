@@ -80,6 +80,7 @@ function run(input)
 		style = "",
 		style_name = "",
 		walks = false,
+		short = false,
 		tall = "",
 		run = "",
 		reaches = {},
@@ -161,6 +162,7 @@ function run(input)
 		out.on[move] = read(move) == true
 	end
 	out.keys = kit.keys(shown.settings, walker, kit.inputs())
+	out.short = kit.short_of_work(shown.scene) ~= nil
 	out.keyless = (out.on.grapple and not out.keys.grapple) or (out.on.dash and not out.keys.dash) or false
 	out.tall, out.run = metres(me.tall), `{kit.figure(me.run, 1)} m/s`
 	out.reaches = reaches(function(move)
@@ -192,6 +194,9 @@ function run(input)
 		.. `. The game has {#out.lines} ziplines and rails and {#out.points} grapple points.`
 	if not walker then
 		out.says ..= " It has no Character movement, so it can't move yet: give_parkour adds one."
+	end
+	if out.short then
+		out.says ..= " This world's steps are short, so its moves could be cut off in an online game: give_parkour gives them more of each step."
 	end
 	return out
 end

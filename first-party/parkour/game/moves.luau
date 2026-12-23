@@ -25,6 +25,10 @@
 --          line(kind, x,y,z, reach, skip) -> id, ax,ay,az, bx,by,bz, speed, one_way
 --          hook(reach) -> id, x,y,z     place(id) -> x,y,z
 --          slip(hit) -> how much a slide is slowed on it, 1 as on any ground
+--          waits(hit) -> whether a player only goes over it by jumping at it;
+--          a world where nothing waits can leave this out
+--          rides(hit) -> whether it's a rail; leave this out where rails
+--          aren't solid
 --          spare() -> whether this step has room for one more look ahead, for
 --          a game that shares them out among many; true for one that doesn't
 --
@@ -40,7 +44,7 @@
 local Moves = {}
 
 local sqrt, sin, cos, abs = math.sqrt, math.sin, math.cos, math.abs
-local min, max, floor = math.min, math.max, math.floor
+local min, max, floor, ceil = math.min, math.max, math.floor, math.ceil
 local PI = math.pi
 local RADIAN = PI / 180
 
@@ -182,6 +186,16 @@ end
 
 Moves.flat, Moves.unit, Moves.clamp = flat, unit, clamp
 
+-- Whether `value`, as somebody wrote it, is one that setting could have: the
+-- same kind of thing as it is, and no number that nothing could be.
+function Moves.takes(key, value)
+  local usual = Moves.settings[key]
+  if type(value) == "number" and not (abs(value) <= 1000) then
+    return false
+  end
+  return usual == nil or type(usual) == type(value)
+end
+
 -- One character's settings in metres and seconds. `read(key)` gives a
 -- setting as its maker wrote it, and `me` says how `tall` the character
 -- is, how fast it `run`s, how high it `jump`s and the `gravity` it feels.
@@ -226,9 +240,17 @@ function Moves.fresh()
     doing = "none", was = "none", since = 0,
     speed = 0, side = 1, style = 0, line = 0, ran = false, left_at = -10,
     wx = 0, wy = 0, wz = 0, ax = 0, ay = 0, az = 0, bx = 0, by = 0, bz = 0,
-    air = 0, fall = 0, rest = -10, chain = 0, flow = 0, last = "none",
+    air = 0, fall = 0, rest = -10, rope_rest = -10, dashed_at = -10,
+    chain = 0, flow = 0, last = "none",
     flowed_at = -10, seen = 0, seen_at = -10, sheer = false,
   }
+end
+
+-- How far from where its move has it a body may be and still be in that
+-- move. Further off, something else has put it there: a door, a lift, a
+-- trap or a new life. It lets go then, rather than fly back.
+local function slack(b, t, dt)
+  return t.size + 2 * dt * sqrt(b.vx * b.vx + b.vy * b.vy + b.vz * b.vz)
 end
 
 -- Says what just happened, for the game to hear.
@@ -432,6 +454,10 @@ local function measure(s, b, world, t, dx, dz, least, most)
         0.1 * size + t.vault_drop + top - b.y)
       s.by, s.sheer = deep, not under or top - low > t.vault_drop
     end
+    -- A rail it meets at one end is for riding, not for getting up onto.
+    if s.by < 0 and t.rail and world.rides and world:rides(found) then
+      return
+    end
   else
     -- Thinner than a hand, a fence or a rail: a finger past its face.
     local low = if found then top else nil
@@ -471,18 +497,21 @@ local function turn(s, world)
   return true
 end
 
--- A body in the air feels for a wall three ways, one a turn, in the turns
--- between one look ahead and the next: on the side it last ran along, on the
--- other, and ahead of it, to climb.
+-- A body in the air feels for a wall three ways between one look ahead and
+-- the next: on the side it last ran along, on the other, and ahead of it, to
+-- climb. The steps between two looks share the three out, so a game of short
+-- steps feels each way once, and one of long steps two or three in a step.
 local NEAR_SIDE, FAR_SIDE, AHEAD = 1, 2, 3
-local function feels(s, now, way)
-  local n = floor((now - s.seen_at) * TURNS + 0.5)
-  for i = n - s.turns + 1, n do
-    if i % 4 == way then
-      return true
-    end
+local function feels(s, now, dt, way)
+  if s.turns < 1 then
+    return false
   end
-  return false
+  local steps = max(1, ceil(GLANCE / dt - 0.01))
+  local at = floor((now - s.seen_at) / dt + 0.5) % steps
+  if steps == 1 then
+    return true
+  end
+  return 3 * (at - 1) < way * (steps - 1) and way * (steps - 1) <= 3 * at
 end
 
 -- Begins a vault over, or up onto, the ledge it measured.
@@ -581,7 +610,13 @@ end
 function MOVES.vault(s, b, w, world, t, now, dt)
   local age = now - s.since
   local dx, dz = s.wx, s.wz
-  local face = (s.ax - b.x) * dx + (s.az - b.z) * dz
+  local off_x, off_z, off = s.ax - b.x, s.az - b.z, slack(b, t, dt)
+  if sqrt(off_x * off_x + off_z * off_z) > off + t.vault_depth + 0.5 * s.speed + 2 * b.wide
+    or abs(b.y - s.ay) > off + t.vault_height then
+    Moves.stop(s, now)
+    return false
+  end
+  local face = off_x * dx + off_z * dz
   local goal = s.ay + 0.05 * t.size
   local up, v
   if b.y < goal - 0.02 and face > -0.1 * t.size then
@@ -644,7 +679,7 @@ function STARTS.wall_run(s, b, w, world, t, now, dt)
     local side = if way == NEAR_SIDE then s.side else -s.side
     local px, pz = flat(-dz * side + dx * 0.25, dx * side + dz * 0.25)
     local hit, nx, ny, nz
-    if feels(s, now, way) then
+    if feels(s, now, dt, way) then
       local _
       hit, _, _, _, nx, ny, nz = world:ray(b.x, y, b.z, px, 0, pz, reach, "wall_run")
     end
@@ -684,9 +719,15 @@ function MOVES.wall_run(s, b, w, world, t, now, dt)
     tell(s, "wall_jump", push)
     return leave(s, t, now, dx * v * 0.92 + nx * push, t.wall_jump, dz * v * 0.92 + nz * push)
   end
+  local age = now - s.since
   local hit, _, _, _, mx, my, mz, far =
     world:ray(b.x, b.y + b.tall * 0.55, b.z, -nx, 0, -nz, b.wide + 0.75 * t.size, "wall_run")
   if not hit or abs(my) > 0.4 then
+    local real = b.vx * dx + b.vz * dz
+    if age > 0.12 and real < v * 0.3 then
+      -- Stopped, or put down somewhere else, just as its wall went.
+      v = max(0, real)
+    end
     -- Past its end: on through the air.
     return leave(s, t, now, dx * v, max(s.by, 1.2 * t.size), dz * v)
   end
@@ -694,7 +735,6 @@ function MOVES.wall_run(s, b, w, world, t, now, dt)
   local turn = mx * dx + mz * dz
   dx, dz = flat(dx - mx * turn, dz - mz * turn)
   v = toward(v, t.wall_speed * quicker(s, t), t.run * (if v > t.wall_speed then 0.4 else 2) * dt)
-  local age = now - s.since
   local done = age > t.wall_time or w.slide or b.grounded
     or w.x * dx + w.z * dz < -0.2 or w.x * w.x + w.z * w.z < 0.04
     or (age > 0.12 and b.vx * dx + b.vz * dz < v * 0.3)
@@ -717,7 +757,7 @@ end
 -- --------------------------------------------------------- wall climb
 
 function STARTS.wall_climb(s, b, w, world, t, now, dt)
-  if b.grounded or s.air < 0.04 or s.climbed or not feels(s, now, AHEAD) or not t.wall_run or t.wall_climb <= 0 then
+  if b.grounded or s.air < 0.04 or s.climbed or not feels(s, now, dt, AHEAD) or not t.wall_run or t.wall_climb <= 0 then
     return false
   end
   local wx, wz, much = flat(w.x, w.z)
@@ -801,6 +841,49 @@ local function hold_line(s, name, t, now, id, ax, ay, az, bx, by, bz, b, w, one_
   return true
 end
 
+-- Where a place is from the start of the piece of line it holds, how far
+-- along that is, how long the piece is, and whether it is too far off to
+-- be holding it still.
+local function on_line(s, b, t, dt, y, reach)
+  local dx, dy, dz = b.x - s.ax, y - s.ay, b.z - s.az
+  local along = dx * s.wx + dy * s.wy + dz * s.wz
+  local _, _, _, long = unit(s.bx - s.ax, s.by - s.ay, s.bz - s.az)
+  local most = slack(b, t, dt)
+  local off = sqrt(max(0, dx * dx + dy * dy + dz * dz - along * along))
+  return dx, dy, dz, along, long, off > reach + most or along < -most or along > long + most
+end
+
+-- Whether another piece goes on from the end of the one it holds, much the
+-- same way, and with `take` moves on to that.
+local function goes_on(s, t, world, name, take)
+  local id, ax, ay, az, bx, by, bz, _, one_way =
+    world:line(name, s.bx, s.by, s.bz, 0.9 * t.size, s.line)
+  if not id then
+    return false
+  end
+  local near = (ax - s.bx) ^ 2 + (ay - s.by) ^ 2 + (az - s.bz) ^ 2
+  local far = (bx - s.bx) ^ 2 + (by - s.by) ^ 2 + (bz - s.bz) ^ 2
+  if far < near then
+    if one_way then
+      return false
+    end
+    ax, ay, az, bx, by, bz = bx, by, bz, ax, ay, az
+  end
+  local ux, uy, uz, long = unit(bx - ax, by - ay, bz - az)
+  if long < 0.3 or ux * s.wx + uy * s.wy + uz * s.wz < 0.35 then
+    return false
+  end
+  if take then
+    s.line = id
+    s.wx, s.wy, s.wz = ux, uy, uz
+    s.ax, s.ay, s.az, s.bx, s.by, s.bz = ax, ay, az, bx, by, bz
+  end
+  return true
+end
+
+-- The most pieces of a line it goes on over in one step.
+local PIECES = 4
+
 function STARTS.zipline(s, b, w, world, t, now, dt)
   if not w.jump and (b.grounded or (s.turns < 2 and floor(s.air * TURNS + 0.5) % 2 == 1)) then
     -- In the air, lines and rails are looked for in turn.
@@ -822,28 +905,40 @@ end
 
 function MOVES.zipline(s, b, w, world, t, now, dt)
   local age = now - s.since
-  local ux, uy, uz = s.wx, s.wy, s.wz
-  local top = (if s.style > 0 then s.style / 100 else t.zipline_speed) * quicker(s, t)
-  local v = toward(s.speed, top, (t.run * 2.2 + t.gravity * max(0, -uy)) * dt)
   local hang = b.tall * 1.12
-  local x, y, z = b.x - s.ax, b.y + hang - s.ay, b.z - s.az
-  local along = x * ux + y * uy + z * uz
-  local _, _, _, long = unit(s.bx - s.ax, s.by - s.ay, s.bz - s.az)
-  local fx, fz = flat(ux, uz)
+  local x, y, z, along, long, lost = on_line(s, b, t, dt, b.y + hang, t.zipline_reach)
+  if lost then
+    Moves.stop(s, now)
+    return false
+  end
+  local top = (if s.style > 0 then s.style / 100 else t.zipline_speed) * quicker(s, t)
+  local v = toward(s.speed, top, (t.run * 2.2 + t.gravity * max(0, -s.wy)) * dt)
   s.speed = v
   if w.jump and age > 0.1 then
     tell(s, "line_jump", v)
-    return leave(s, t, now, ux * v + w.x * 0.3 * t.run, t.zipline_jump + max(0, uy * v * 0.5), uz * v + w.z * 0.3 * t.run)
+    return leave(s, t, now, s.wx * v + w.x * 0.3 * t.run, t.zipline_jump + max(0, s.wy * v * 0.5), s.wz * v + w.z * 0.3 * t.run)
   end
-  local real = b.vx * ux + b.vy * uy + b.vz * uz
-  if along >= long - max(0.5 * t.size, v * dt * 2) then
-    return leave(s, t, now, ux * v, max(2 * t.size, uy * v * 0.6), uz * v)
-  elseif (w.slide and age > 0.1) or (age > 0.35 and real < v * 0.2) then
+  local real = b.vx * s.wx + b.vy * s.wy + b.vz * s.wz
+  for _ = 1, PIECES do
+    -- It lets go a little before the end, but rides all of a piece that
+    -- another goes on from.
+    if along < long - max(0.5 * t.size, v * dt * 2) then
+      break
+    elseif not goes_on(s, t, world, "zipline", along >= long - v * dt) then
+      return leave(s, t, now, s.wx * v, max(2 * t.size, s.wy * v * 0.6), s.wz * v)
+    elseif along < long - v * dt then
+      break
+    end
+    x, y, z, along, long = on_line(s, b, t, dt, b.y + hang, t.zipline_reach)
+  end
+  local ux, uy, uz = s.wx, s.wy, s.wz
+  if (w.slide and age > 0.1) or (age > 0.35 and real < v * 0.2) then
     return leave(s, t, now, ux * v * 0.9, min(0, uy * v), uz * v * 0.9)
   end
   -- Along it, drawn in under it from where it took hold.
   local pull = min(1 / dt, 5 + 30 * age)
   local ox, oy, oz = ux * along - x, uy * along - y, uz * along - z
+  local fx, fz = flat(ux, uz)
   return go(s, ux * v + ox * pull, uy * v + oy * pull, uz * v + oz * pull, fx, fz, false)
 end
 
@@ -876,39 +971,30 @@ end
 
 function MOVES.rail(s, b, w, world, t, now, dt)
   local age = now - s.since
-  local ux, uy, uz = s.wx, s.wy, s.wz
-  local v = s.speed + (-uy * t.gravity * t.rail_slope + (w.x * ux + w.z * uz) * 0.25 * t.run - 0.1 * t.run) * dt
+  local x, y, z, along, long, lost = on_line(s, b, t, dt, b.y, t.rail_reach)
+  if lost then
+    Moves.stop(s, now)
+    return false
+  end
+  local v = s.speed
+    + (-s.wy * t.gravity * t.rail_slope + (w.x * s.wx + w.z * s.wz) * 0.25 * t.run - 0.1 * t.run) * dt
   v = clamp(v, t.rail_least * 0.8, t.rail_top)
   s.speed = v
-  local x, y, z = b.x - s.ax, b.y - s.ay, b.z - s.az
-  local along = x * ux + y * uy + z * uz
-  local _, _, _, long = unit(s.bx - s.ax, s.by - s.ay, s.bz - s.az)
   if w.jump then
     local side = 0.45 * t.run
     tell(s, "line_jump", v)
-    return leave(s, t, now, ux * v + w.x * side, t.rail_jump + max(0, uy * v), uz * v + w.z * side)
+    return leave(s, t, now, s.wx * v + w.x * side, t.rail_jump + max(0, s.wy * v), s.wz * v + w.z * side)
   end
-  if along >= long - v * dt then
-    -- On to the next piece of it, when one goes on from here.
-    local id, ax, ay, az, bx, by, bz, _, _ =
-      world:line("rail", s.bx, s.by, s.bz, 0.9 * t.size, s.line)
-    if id then
-      local near = (ax - s.bx) ^ 2 + (ay - s.by) ^ 2 + (az - s.bz) ^ 2
-      local off = (bx - s.bx) ^ 2 + (by - s.by) ^ 2 + (bz - s.bz) ^ 2
-      if off < near then
-        ax, ay, az, bx, by, bz = bx, by, bz, ax, ay, az
-      end
-      local nx, ny, nz, far = unit(bx - ax, by - ay, bz - az)
-      if far > 0.3 and nx * ux + ny * uy + nz * uz > 0.35 then
-        s.line = id
-        s.wx, s.wy, s.wz = nx, ny, nz
-        s.ax, s.ay, s.az, s.bx, s.by, s.bz = ax, ay, az, bx, by, bz
-        return MOVES.rail(s, b, w, world, t, now, dt)
-      end
+  local real = b.vx * s.wx + b.vy * s.wy + b.vz * s.wz
+  for _ = 1, PIECES do
+    if along < long - v * dt then
+      break
+    elseif not goes_on(s, t, world, "rail", true) then
+      return leave(s, t, now, s.wx * v, max(1.2 * t.size, s.wy * v), s.wz * v)
     end
-    return leave(s, t, now, ux * v, max(1.2 * t.size, uy * v), uz * v)
+    x, y, z, along, long = on_line(s, b, t, dt, b.y, t.rail_reach)
   end
-  local real = b.vx * ux + b.vy * uy + b.vz * uz
+  local ux, uy, uz = s.wx, s.wy, s.wz
   if (w.slide and age > 0.15) or (age > 0.3 and real < v * 0.2) then
     return leave(s, t, now, ux * v, 0, uz * v)
   end
@@ -921,7 +1007,7 @@ end
 -- ----------------------------------------------------------- grapple
 
 function STARTS.grapple(s, b, w, world, t, now, dt)
-  if not (w.grapple and t.grapple) or now < s.rest then
+  if not (w.grapple and t.grapple) or now < s.rope_rest then
     return false
   end
   local id, x, y, z = world:hook(t.grapple_reach)
@@ -951,6 +1037,12 @@ function MOVES.grapple(s, b, w, world, t, now, dt)
     s.ax, s.ay, s.az = x, y, z
   end
   local ux, uy, uz, far = unit(s.ax - b.x, s.ay - chest, s.az - b.z)
+  if far > s.speed + slack(b, t, dt) then
+    -- Further off than its rope has ever let it be.
+    Moves.stop(s, now)
+    s.rope_rest = now + t.grapple_rest
+    return false
+  end
   s.wx, s.wy, s.wz = ux, uy, uz
   local vx, vy, vz = b.vx, b.vy, b.vz
   local fx, fz = flat(ux, uz)
@@ -964,15 +1056,16 @@ function MOVES.grapple(s, b, w, world, t, now, dt)
     -- let go sooner to keep it all.
     local ease = min(1, 0.4 + 0.6 * max(0, far - near) / max(4.5 * t.size, 0.27 * top))
     if far < near or age > 0.4 + 1.6 * s.bx / top or (let_go and age > 0.15) then
-      s.rest = now + t.grapple_rest
+      s.rope_rest = now + t.grapple_rest
       -- Up and over the edge it was pulled to.
       local up = if far < near * 1.6 and uy > -0.2 then max(vy, sqrt(2 * t.gravity * 1.1 * t.size)) else vy
       return leave(s, t, now, vx * 0.92, up, vz * 0.92)
     end
     if w.jump and age > 0.1 then
-      s.rest = now + t.grapple_rest
+      s.rope_rest = now + t.grapple_rest
       return leave(s, t, now, vx, max(vy, 0) * 0.5 + sqrt(2 * t.gravity * t.jump), vz)
     end
+    s.speed = far
     local take = min(1, (4 + 10 * age) * dt)
     local side = 0.35 * t.run
     vx += (ux * top * ease + w.x * side - vx) * take
@@ -982,11 +1075,12 @@ function MOVES.grapple(s, b, w, world, t, now, dt)
   end
   -- A swing: it falls as it would, held to the rope's length.
   if let_go or (w.jump and age > 0.1) or age > 12 then
-    s.rest = now + t.grapple_rest
+    s.rope_rest = now + t.grapple_rest
     local up = if vy > 0 or w.jump then vy + sqrt(2 * t.gravity * t.jump) * 0.55 else vy
     return leave(s, t, now, vx * 1.08, up, vz * 1.08)
   end
-  local long = max(2.2 * t.size, s.speed - t.grapple_reel * dt)
+  -- It winds in no faster than what it holds follows.
+  local long = max(2.2 * t.size, s.speed - t.grapple_reel * dt, far - 0.5 * t.size)
   s.speed = long
   vx += w.x * 0.9 * t.run * dt
   vz += w.z * 0.9 * t.run * dt
@@ -1048,7 +1142,9 @@ function MOVES.roll(s, b, w, world, t, now, dt)
 end
 
 function STARTS.dash(s, b, w, world, t, now, dt)
-  if not (w.dash and t.dash) or now < s.rest then
+  -- One in the air, until it lands.
+  if not (w.dash and t.dash) or now < s.dashed_at + t.dash_rest
+    or (not b.grounded and s.dashed_at > now - s.air) then
     return false
   end
   local dx, dz = flat(w.x, w.z)
@@ -1059,7 +1155,7 @@ function STARTS.dash(s, b, w, world, t, now, dt)
     end
   end
   begin(s, t, now, "dash")
-  s.rest = now + t.dash_rest
+  s.dashed_at = now
   s.wx, s.wz = dx, dz
   s.speed = t.dash_speed
   tell(s, "dash", t.dash_speed)

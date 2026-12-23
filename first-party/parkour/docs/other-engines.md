@@ -25,10 +25,11 @@ out, and three small tables:
 - **A world** to ask: `ray` and `sweep` for what is solid, `line` for the
   nearest zipline or rail, `hook` for what a rope would hold, `place` for
   where a thing that moves is now, `slip` for how a floor slides, `waits` for
-  what a player only goes over by jumping at it (leave it out for none), and
-  `spare` for whether this step has time for one more look ahead: answer true, or
-  share the looks out among a crowd as `engine.luau` does. A ray
-  or a sweep that starts inside something answers with it at once, 0 away.
+  what a player only goes over by jumping at it (leave it out for none),
+  `rides` for whether something solid is a rail (leave it out if yours aren't),
+  and `spare` for whether this step has time for one more look ahead: answer
+  true, or share the looks out among a crowd as `engine.luau` does. A ray or a
+  sweep that starts inside something answers with it at once, 0 away.
 
 `Moves.step` answers with the speed to move the body at for this step, or
 nothing when no move has it and it walks as it always does. Metres, seconds,
@@ -40,7 +41,8 @@ rolls back online.
 1. Run `moves.luau` in a Luau runtime, or write it again in that engine's own
    language.
 2. Replay `portable/moves.json`. Each case has the settings, the world as boxes
-   and lines, and the keys pressed at each step, with the answers to expect.
+   and lines, the keys pressed at each step and where something else moves it,
+   with the answers to expect.
    A new version is right when it gives the same ones. `studio/trace.luau`
    plays them here: `Trace.replay` takes a case and answers its path.
 3. Write the engine's own layer: read the character and the controls, answer

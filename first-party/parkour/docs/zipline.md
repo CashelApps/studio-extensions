@@ -10,4 +10,4 @@ with the line's speed.
 The line itself is any object with the **Zipline or rail** behaviour: a
 cable, a pipe, a branch, or the arm of a crane that moves. Add one on
 [Lines and points](lines.md). Lines that meet end to end carry a rider from
-one to the next.
+one to the next, round a bend too, without another press.

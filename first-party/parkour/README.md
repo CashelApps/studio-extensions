@@ -40,7 +40,7 @@ and the Studio tools reach the game only through the Studio's own calls.
 `game/moves.luau` takes a body, what its player wants and a world it can ask
 questions of, and answers how the body moves. It has no Cashel call in it, so
 the same file runs in the game, in the map, in the drawings and in the tests,
-and it can be carried to another engine. `portable/moves.json` holds 14 cases
+and it can be carried to another engine. `portable/moves.json` holds 19 cases
 a new version has to answer the same: see `docs/other-engines.md`.
 
 What the map shows is therefore what the game does: both step the same rules

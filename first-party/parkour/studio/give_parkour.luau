@@ -238,6 +238,13 @@ function run(input)
 		table.insert(notes, "it goes over a car people drive only when it jumps at it")
 	end
 
+	-- A world of short steps gives one script call too little for a sweep.
+	local short = kit.short_of_work(scene)
+	if short then
+		table.insert(edits, kit.set(short.world, "call_share", { int = short.share }))
+		table.insert(notes, `one script call may use {short.share}% of a step's script work, so the moves fit in online games at this world's step rate`)
+	end
+
 	studio.apply_game_edits({ edits = edits, reason = `Give {object.name} parkour moves` })
 
 	local on, off = {}, {}

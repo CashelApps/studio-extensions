@@ -63,6 +63,8 @@ local function checked(key, value)
 			error(`{key} is {a}, such as {tostring(like)}, not {tostring(value)}.`, 0)
 		elseif type(value) == "string" and not string.match(value, "^[%w_%.%-]+$") then
 			error(`{key} is one word, not "{value}".`, 0)
+		elseif not Moves.takes(key, value) then
+			error(`{key} is a number from -1000 to 1000, not {tostring(value)}.`, 0)
 		end
 	end
 	return value

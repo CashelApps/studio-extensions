@@ -44,18 +44,18 @@
         "speed": {"label": "Speed of the move", "kind": {"kind": "number", "min": -1000, "max": 1000, "step": 0.001}, "default": {"number": 0}},
         "flow": {"label": "Flow, 0 to 1", "kind": {"kind": "number", "min": 0, "max": 1, "step": 0.001}, "default": {"number": 0}},
         "chain": {"label": "Moves in a row", "kind": {"kind": "int", "min": 0, "max": 1000000}, "default": {"int": 0}},
-        "ask": {"label": "Asked by a script", "kind": {"kind": "int", "min": -1, "max": 5}, "default": {"int": 0}},
+        "ask": {"label": "Asked by a script, waiting for its next turn", "kind": {"kind": "int", "min": 0, "max": 111}, "default": {"int": 0}},
         "mind": {"label": "Last moves", "kind": {"kind": "int", "min": 0, "max": 2147483647}, "default": {"int": 0}},
         "early": {"label": "Last asked to jump, last looked ahead", "kind": {"kind": "vector", "min": -10, "max": 10000000, "step": 0.001}, "default": {"vector": [-10, -10]}},
         "times": {"label": "Began at, last moved at", "kind": {"kind": "vector", "min": -10, "max": 10000000, "step": 0.001}, "default": {"vector": [0, -10]}},
-        "rest": {"label": "Rested at, left a move at", "kind": {"kind": "vector", "min": -10, "max": 10000000, "step": 0.001}, "default": {"vector": [-10, -10]}},
+        "rests": {"label": "Rope rested at, last dashed at", "kind": {"kind": "vector", "min": -10, "max": 10000000, "step": 0.001}, "default": {"vector": [-10, -10]}},
+        "rest": {"label": "Slide rested at, left a move at", "kind": {"kind": "vector", "min": -10, "max": 10000000, "step": 0.001}, "default": {"vector": [-10, -10]}},
         "way": {"label": "Its way", "kind": {"kind": "vector", "min": -1, "max": 1, "step": 0.0001}, "default": {"vector": [0, 0]}},
         "from": {"label": "From, or the face it sees ahead", "kind": {"kind": "vector", "min": -1000000, "max": 1000000, "step": 0.001}, "default": {"vector": [0, 0]}},
         "to": {"label": "To, or the way that face looks", "kind": {"kind": "vector", "min": -1000000, "max": 1000000, "step": 0.001}, "default": {"vector": [0, 0]}},
         "high": {"label": "How high, or that face's top and depth", "kind": {"kind": "vector", "min": -1000000, "max": 1000000, "step": 0.001}, "default": {"vector": [0, 0]}},
         "line": {"label": "Holds (handle)", "kind": {"kind": "int", "min": 0, "max": 2147483647}, "default": {"int": 0}},
-        "air": {"label": "In the air for, fell from", "kind": {"kind": "vector", "min": -1000000, "max": 1000000, "step": 0.001}, "default": {"vector": [0, 0]}},
-        "pressed": {"label": "Waiting for its next turn", "kind": {"kind": "int", "min": 0, "max": 15}, "default": {"int": 0}}
+        "air": {"label": "In the air for, fell from", "kind": {"kind": "vector", "min": -1000000, "max": 1000000, "step": 0.001}, "default": {"vector": [0, 0]}}
       }
     }
   }

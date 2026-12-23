@@ -249,6 +249,11 @@ function Trace.replay(case)
 	local path = {}
 	for i = 1, case.steps do
 		local want = {}
+		for _, one in case.puts or {} do
+			if one.step == i then
+				r.b.x, r.b.y, r.b.z = one.at[1], one.at[2], one.at[3]
+			end
+		end
 		for _, k in case.keys do
 			if i >= k.from and i < k.to then
 				local key, first = k.key, i == k.from

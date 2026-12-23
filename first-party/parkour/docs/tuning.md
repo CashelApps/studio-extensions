@@ -33,7 +33,7 @@ Crouching while it runs. It goes under what a crouch fits under, speeds up downh
 | `slide_slope` | How much a slope speeds it up or slows it. 0 ignores slopes. | share of gravity | 1 | 1 | 1 |
 | **`slide_steer`** | How fast the player can turn it. | °/s | 90 | 45 | 140 |
 | `slide_jump` | How high it jumps out of one. | × jump | 1 | 0.8 | 1.3 |
-| `slide_rest` | How long before the next slide gets its push. | s | 0.9 | 1.6 | 0.4 |
+| `slide_rest` | How long before the next slide gets its push, once one ends. | s | 0.9 | 1.6 | 0.4 |
 | `slide_holds` | `true` ends the slide as crouch is let go. `false` slides from one press until it is slow. |  | true | true | true |
 
 ## Vault
@@ -86,7 +86,7 @@ A rope to what the player aims at, on the grapple key.
 | **`grapple_reach`** | How far the rope goes. | m | 28 | 15 | 40 |
 | **`grapple_speed`** | How fast it draws in. | × run | 2.8 | 1.6 | 3.8 |
 | `grapple_reel` | How fast the rope shortens on a swing. | × run | 0.12 | 0.12 | 0.12 |
-| `grapple_rest` | How long before the next throw. | s | 0.6 | 0.6 | 0.2 |
+| `grapple_rest` | How long before the next throw, once it lets go. | s | 0.6 | 0.6 | 0.2 |
 | `grapple_holds` | `true` lets go of the rope with the key. `false` throws on one press and lets go on the next. |  | true | true | true |
 
 ## Rail grind
@@ -119,7 +119,7 @@ A burst of speed on the dash key, on the ground or once in the air.
 | --- | --- | --- | --- | --- | --- |
 | **`dash_speed`** | How fast. | × run | 2.6 | 2.6 | 3.2 |
 | `dash_time` | How long. | s | 0.16 | 0.16 | 0.16 |
-| **`dash_rest`** | How long before the next. | s | 1 | 1 | 0.6 |
+| **`dash_rest`** | How long before the next. In the air it has one until it lands. | s | 1 | 1 | 0.6 |
 
 ## What it keeps between moves
 

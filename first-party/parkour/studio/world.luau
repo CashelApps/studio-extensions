@@ -18,9 +18,19 @@ local function axis(rotation, which)
 	return x, y, z
 end
 
--- A zipline's or a rail's two ends, as the game works them out.
+-- A zipline's or a rail's two ends, as the game works them out: `object`
+-- has its `collider` field read.
 function world.line(one, object)
 	local settings, size = one.settings, object.scale or { 1, 1, 1 }
+	local above = 0
+	if object.kind == "model" and kit.solid_model(object) then
+		-- The game measures what it is made of, wherever its origin is.
+		local model, lowest = kit.model_size(one.id)
+		if model then
+			above = (lowest + model[2] / 2) * size[2]
+			size = { model[1] * size[1], model[2] * size[2], model[3] * size[3] }
+		end
+	end
 	local kind = kit.given(settings.kind) or "zipline"
 	local which = ({ x = 1, y = 2, z = 3 })[settings.along or ""]
 	if not which then
@@ -35,7 +45,8 @@ function world.line(one, object)
 	if kind == "rail" then
 		up += min(size[1], size[2], size[3]) / 2
 	end
-	local x, y, z = object.position[1], object.position[2] + up, object.position[3]
+	local mx, my, mz = axis(object.rotation or { 0, 0, 0 }, 2)
+	local x, y, z = object.position[1] + mx * above, object.position[2] + my * above + up, object.position[3] + mz * above
 	local half = long / 2
 	return {
 		id = one.id, name = one.name, kind = kind, one_way = settings.one_way == true,
@@ -48,7 +59,7 @@ function world.lines(scene)
 	local out = {}
 	for _, one in kit.carriers(kit.LINE, 100) do
 		if one.scene == scene then
-			local object = kit.object(one.id)
+			local object = kit.object(one.id, { "collider" })
 			if object then
 				table.insert(out, world.line(one, object))
 			end

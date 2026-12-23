@@ -10,7 +10,10 @@ Pick **Zipline**, **Rail** or **Grapple point** and click in the scene.
 
 **Use an object the game has** makes a line or a point of what is there
 already, such as a power cable, a pipe, a kerb or a crane's hook. It
-changes nothing about how that object looks or blocks.
+changes nothing about how that object looks or blocks. The line runs along the
+object's longest side, for as long as its shapes are. A model that stops
+nothing, such as a cable made to look at, gets its length written into the
+behaviour, from the size of the model.
 
 The lists below show every line and point in the game, with how long each
 line is and how fast it carries.
