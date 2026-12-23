@@ -3,6 +3,7 @@
 ## 1.1.2
 
 - Reads a character's tree brain with the Studio's own JSON reader. A character whose object takes more than 2,000 lines in its scene file can now have its tree changed.
+- Making an enemy or giving an object a tree brings the plugin's parts into the game by itself, in the same change.
 - Needs a Studio with version 10 of its plugin calls.
 
 ## 1.1.1

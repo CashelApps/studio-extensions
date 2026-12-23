@@ -3,6 +3,7 @@
 ## 1.1.3
 
 - Reads the game's files with the Studio's own JSON reader. A scene with a very long line in it can now be styled.
+- Skin and other materials that let light soak in leave those settings off while they are toon, and get them back when the look comes off.
 - Needs a Studio with version 10 of its plugin calls.
 
 ## 1.1.2

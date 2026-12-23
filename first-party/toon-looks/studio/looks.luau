@@ -419,6 +419,7 @@ local TOON_IGNORES = {
 	"clearcoat_map", "clearcoat_roughness_map", "clearcoat_normal_map", "clearcoat_normal_scale",
 	"iridescence", "iridescence_ior", "iridescence_thickness_range",
 	"iridescence_map", "iridescence_thickness_map",
+	"subsurface", "subsurface_colour", "subsurface_radius",
 }
 
 -- The values game.json writes for every material, whether set or not: a

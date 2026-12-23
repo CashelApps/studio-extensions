@@ -136,19 +136,9 @@ function Common.brain_edits(object, settings, attached)
 end
 
 -- Brings the plugin's game parts into the game when they are not there
--- yet, through the Studio's own call where this Studio has it.
+-- yet, in the same change as the run's own edits.
 function Common.take_parts(outline)
-	if outline.has_brain then
-		return true
-	end
-	-- A Studio without the call refuses even the asking, so ask safely.
-	local has, take = pcall(function()
-		return studio.take_own_parts
-	end)
-	if has and type(take) == "function" then
-		return (pcall(take, {}))
-	end
-	return false
+	return outline.has_brain or (pcall(studio.take_own_parts, {}))
 end
 
 Common.NO_PARTS = "This game doesn't have the tree brain yet. Take the Behaviour trees plugin's parts into it first (Customize, Behaviour trees, Take its parts), then press again."
