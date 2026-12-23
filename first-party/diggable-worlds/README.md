@@ -1,7 +1,7 @@
 # Diggable Worlds
 
-Ground players dig, tunnel, blast and mine while they play, in 3D and flat
-games. Lay it in layers with ore and caves, choose what each ground is worth
+Ground players dig, tunnel, blast and mine while they play, in 3D games,
+worlds made of blocks and flat games. Lay it in layers with ore and caves, choose what each ground is worth
 and which tool digs it, and add the player, the shop and the digging screen,
 from nine ready-made worlds or your own.
 

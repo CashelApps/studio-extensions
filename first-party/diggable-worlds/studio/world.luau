@@ -163,11 +163,54 @@ function World.object()
 	if cache.world == nil then
 		cache.world = every({
 			settings = { "world = true" },
-			fields = { "ground_surfaces", "autosave_seconds", "art_direction", "gravity" },
+			fields = {
+				"ground_surfaces",
+				"autosave_seconds",
+				"art_direction",
+				"gravity",
+				"block_world",
+				"block_size",
+				"block_origin",
+				"block_palette",
+			},
 			limit = 1,
 		})[1] or false
 	end
 	return cache.world or nil
+end
+
+-- The colours a world's blocks have until it gives them its own.
+local BLOCK_COLOURS =
+	"659448 996949 9295a0 d1ae68 98603f 3e734b b95943 434956 d7d1bb 5b93b3 2d655e e9a33b b45068 795994 99cada faf1d5"
+
+-- Why the tools for land have nothing to do in such a world.
+World.BLOCKS =
+	"This game's world is made of blocks, and its own scripts lay them, its caves and its ore. Say which ground each block is with set_rules' blocks."
+
+--- The blocks a 3D game's world is made of, or nil in any other game:
+--- {size, origin, colours, own}. `origin` is as the digging rules write it,
+--- "x y z", and `own` how many colours the game gave them itself.
+function World.blocks()
+	local world = World.object()
+	if world == nil or World.flat() or world.fields.block_world ~= true then
+		return nil
+	end
+	local fields = world.fields
+	local origin = if type(fields.block_origin) == "table" then fields.block_origin else { 0, 0, 0 }
+	local colours, own = {}, 0
+	for word in string.gmatch(fields.block_palette or "", "%x%x%x%x%x%x") do
+		table.insert(colours, "#" .. string.lower(word))
+		own += 1
+	end
+	for n, word in string.split(BLOCK_COLOURS, " ") do
+		colours[n] = colours[n] or "#" .. word
+	end
+	return {
+		size = fields.block_size or 1,
+		origin = table.concat({ tostring(origin[1]), tostring(origin[2]), tostring(origin[3]) }, " "),
+		colours = colours,
+		own = own,
+	}
 end
 
 --- The kit's own parts in the game, or those of one `kind` ("digger"):
@@ -508,7 +551,9 @@ function World.need_land(asked: string?)
 		Kit.stop("This is a flat (2D) game, so it has no land. Make a flat mine instead, on the Land and caves page: it has the same layers and ore.")
 	end
 	local land = World.land(asked)
-	if land == nil then
+	if (land == nil or land.endless) and World.blocks() then
+		Kit.stop(World.BLOCKS)
+	elseif land == nil then
 		Kit.stop("The game has no land yet. Shape some on the Land and caves page, then try again.")
 	end
 	if land.endless then
@@ -549,6 +594,12 @@ function World.read(asked: string?)
 		out.leaves = ""
 	else
 		local land = World.land(asked)
+		-- What the game's own scripts lay, where there is no land to dig.
+		out.blocks = (land == nil or land.endless) and World.blocks() or nil
+		if out.blocks then
+			land = nil
+			out.blocks.which = settings.blocks or ""
+		end
 		out.land = land
 		out.layers = land and land.layers or ""
 		out.veins = land and land.veins or ""

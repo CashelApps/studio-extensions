@@ -73,7 +73,7 @@ end
 -- The most characters the words of one setting take in a game, and what a
 -- game's rules take in all: the grounds have two settings.
 local HOLDS = 1024
-Build.MOST = { ground = 1900, tools = 800, bags = 400 }
+Build.MOST = { ground = 1900, tools = 800, bags = 400, blocks = 400 }
 
 -- Rules in two parts, each short enough for one setting: the second starts
 -- where an entry does, and is empty when they all fit in the first.
@@ -86,10 +86,11 @@ local function in_two(text: string): (string, string)
 end
 
 --- Puts what each ground gives, the tools and the bags into the game:
---- `texts` is {ground, tools, bags}, any of them left out to stay as they
---- are. They live on the land, or on an object of their own in a game with
---- none.
-function Build.rules(edits: { any }, texts: { [string]: string }, host: string?)
+--- `texts` is {ground, tools, bags, blocks}, any of them left out to stay
+--- as they are. They live on the land, or on an object of their own in a
+--- game with none. A world made of blocks has each block's ground worked out
+--- from its colour the first time; `looks` says how its grounds are drawn.
+function Build.rules(edits: { any }, texts: { [string]: string }, host: string?, looks: { [string]: string }?)
 	local site = World.site()
 	local settings = {}
 	for _, key in { "ground", "tools", "bags" } do
@@ -99,6 +100,15 @@ function Build.rules(edits: { any }, texts: { [string]: string }, host: string?)
 	end
 	if site == nil and Place.metre() ~= 1 then
 		settings.metre = Place.metre()
+	end
+	settings.blocks = texts.blocks
+	local blocks = World.blocks()
+	if blocks then
+		settings.block_size, settings.block_origin = blocks.size, blocks.origin
+		if settings.blocks == nil and (site == nil or (site.settings.blocks or "") == "") then
+			local text = texts.ground or site and site.settings.ground or Defaults.ground
+			settings.blocks = Grounds.for_blocks(blocks.colours, blocks.own, (Core.read_ground(text, Grounds.KNOWN)), looks)
+		end
 	end
 	for key, most in Build.MOST do
 		local text = settings[key]
@@ -119,6 +129,7 @@ function Build.rules(edits: { any }, texts: { [string]: string }, host: string?)
 		object = Build.object(edits, "dig-rules", "Dig rules", { position = at(0, 0, 0) })
 	end
 	Kit.add(edits, Kit.give(object, "dig_site", settings, site))
+	return settings
 end
 
 ---------------------------------------------------------------------------

@@ -215,6 +215,8 @@ the shop pays into it.
 ## Blasting
 
 Charges players throw, or barrels that go off when another blast reaches them.
+A thrown charge lands where the player aims, or at their feet when nothing is
+in reach.
 A blast digs a round hole, leaves ore that is too hard for it, pushes and
 hurts what is near, and puts part of what it dug in the thrower's bag.
 

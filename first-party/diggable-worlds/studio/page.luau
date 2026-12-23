@@ -4,6 +4,7 @@
 -- These turn one into the other and back.
 local Core = require("game/core")
 local Grounds = require("./grounds")
+local Kit = require("./kit")
 
 local Page = {}
 
@@ -338,6 +339,44 @@ function Page.bags_of(list: { any }): (string, { string })
 		bags = table.move(bags, 1, Core.MOST_BAGS, 1, {})
 	end
 	return Core.write_bags(bags), problems
+end
+
+---------------------------------------------------------------------------
+-- Blocks
+---------------------------------------------------------------------------
+
+--- Which ground each block of a world made of blocks is, from words such as
+--- "1 Grass, 2 Ground, 3 Gold ore", written the way the game keeps them. A
+--- ground goes by its own name or by what `rules` call it. Stops with the
+--- reason when they can't be read.
+function Page.blocks_of(text: string, rules): string
+	local out, seen, called = {}, {}, {}
+	for _, row in rules.rows do
+		if row.called then
+			called[Core.plain(row.called)] = row.name
+		end
+	end
+	for entry in string.gmatch(text, "[^,;\n]+") do
+		entry = Core.trim(entry)
+		if entry == "" then
+			continue
+		end
+		local digits, word = string.match(entry, "^(%d+)%s*[:=]?%s*(.-)$")
+		local number, ground = tonumber(digits), word and (Grounds.named(word) or called[Core.plain(word)])
+		if number == nil or number < 1 or number > 255 or ground == nil then
+			Kit.stop(
+				`"{entry}" isn't a block and its ground. Write each as the block's number, from 1 to 255, and one ground: "1 Grass, 2 Ground, 3 Rock".`
+			)
+		elseif seen[number] then
+			Kit.stop(`Block {number} is there twice, and a block is one ground only.`)
+		end
+		seen[number] = true
+		table.insert(out, `{number} {ground}`)
+	end
+	if #out == 0 then
+		Kit.stop('Say which ground each block is: "1 Grass, 2 Ground, 3 Rock".')
+	end
+	return table.concat(out, ", ")
 end
 
 ---------------------------------------------------------------------------

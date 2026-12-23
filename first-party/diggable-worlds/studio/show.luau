@@ -39,7 +39,7 @@ function Show.cut(shown, figures)
 	local lines = { Figures.layers(figures) }
 	for _, ore in Figures.ores(figures) do
 		if #lines < 20 then
-			table.insert(lines, `{ore.ore}: {ore.from} to {ore.to}, {ore.tool}`)
+			table.insert(lines, `{ore.ore}: {ore.lies}, {ore.tool}`)
 		end
 	end
 	return Show.board(shown, "cut", drawing, swatches, lines)

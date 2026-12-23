@@ -80,6 +80,9 @@ function run(input)
 		end
 		land = nil
 	end
+	if land == nil and World.blocks() and not Kit.yes(arguments, "add") then
+		Kit.stop(`{World.BLOCKS} To lay a piece of land beside the blocks, give add.`)
+	end
 	if land == nil then
 		local size = Kit.number(arguments, "land_size", 10, 2000) or 200
 		local deep = Kit.number(arguments, "land_deep", 5, 500) or 40

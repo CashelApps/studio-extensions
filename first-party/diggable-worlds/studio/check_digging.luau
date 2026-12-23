@@ -75,14 +75,22 @@ function run(input)
 	if read.flat then
 		place = if read.mine then read.mine.name else "no mine yet"
 	else
-		place = if read.land
+		place = if read.blocks
+			then `{Kit.figure(read.blocks.size)} m wide, laid by the game's own scripts`
+			elseif read.land
 			then `{read.land.name} ({read.land.id}), {Kit.figure(read.land.size[1])} by {Kit.figure(read.land.size[2])} m, {string.lower(figures.label(read.surface))} on top`
 			else "no land yet"
 	end
-	table.insert(lines, `{if read.flat then "Mine" else "Land"}: {place}.`)
+	table.insert(lines, `{if read.flat then "Mine" elseif read.blocks then "Blocks" else "Land"}: {place}.`)
 	if begun then
-		table.insert(lines, `Under it: {Figures.layers(figures)}.`)
-		for _, pair in { { "layers", read.layers }, { "veins", read.veins }, { "ground", read.ground }, { "tools", read.tools }, { "bags", read.bags } } do
+		local parts = { { "layers", read.layers }, { "veins", read.veins }, { "ground", read.ground }, { "tools", read.tools }, { "bags", read.bags } }
+		if read.blocks then
+			parts[1] = { "blocks", read.blocks.which }
+			table.remove(parts, 2)
+		else
+			table.insert(lines, `Under it: {Figures.layers(figures)}.`)
+		end
+		for _, pair in parts do
 			table.insert(lines, `{pair[1]}: {if pair[2] == "" then "(none)" else pair[2]}`)
 		end
 	end

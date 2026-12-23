@@ -99,11 +99,11 @@ function Kit.object(input, name: string): string?
 end
 
 --- `list` joined as words: "a", "a and b", "a, b and c".
-function Kit.join(list: { string }): string
+function Kit.join(list: { string }, with: string?): string
 	if #list < 2 then
 		return list[1] or ""
 	end
-	return table.concat(list, ", ", 1, #list - 1) .. " and " .. list[#list]
+	return `{table.concat(list, ", ", 1, #list - 1)} {with or "and"} {list[#list]}`
 end
 
 --- "1 layer", "3 layers".

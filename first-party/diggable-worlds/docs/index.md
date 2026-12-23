@@ -5,10 +5,10 @@ rock and follow a seam of ore into the dark, and every hole stays where
 they left it. Lay the ground in layers, hide ore in them, decide what each
 ground is worth and which tool digs it, and add a shop and a digging screen.
 
-It works in 3D games and in flat (2D) ones, in any art style. A mining game
-can be all about it, and any other game can use a part of it: soft ground to
-hide in, rocks that hold crystals, a mole that burrows, or blasts that leave
-craters.
+It works in 3D games, in [worlds made of blocks](land.md) and in flat (2D)
+ones, in any art style. A mining game can be all about it, and any other game
+can use a part of it: soft ground to hide in, rocks that hold crystals, a mole
+that burrows, or blasts that leave craters.
 
 ## Getting started
 

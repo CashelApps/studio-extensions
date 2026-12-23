@@ -34,9 +34,53 @@ function Figures.of(read)
 			out.colours[row.name] = row.colour or out.colours[row.name]
 		end
 	end
+	-- A world made of blocks has no layers: its own scripts say what lies
+	-- where, and each block's number is one ground.
+	if read.blocks then
+		out.blocks = {}
+		for number, ground in string.gmatch(read.blocks.which, "(%d+)%s+(%a+)") do
+			number = tonumber(number)
+			table.insert(out.blocks, {
+				number = number,
+				ground = ground,
+				colour = read.blocks.colours[(number - 1) % 16 + 1],
+				-- The colours a game never set are there all the same.
+				own = read.blocks.own == 0 or number <= read.blocks.own,
+			})
+		end
+	end
 	out.items = (Core.items(out.rules))
 	out.label = function(ground)
 		return Core.label(out.rules, ground)
+	end
+	return out
+end
+
+-- What a world's blocks say about its rules: a block nothing digs, and
+-- ore that no block is.
+local function blocks_say(figures)
+	local out, is = {}, {}
+	for _, block in figures.blocks do
+		is[block.ground] = true
+	end
+	if #figures.blocks == 0 then
+		table.insert(out, {
+			bad = true,
+			says = "No block has its ground yet, so every one digs as plain Ground: say which block is which with set_rules' blocks.",
+		})
+		return out
+	end
+	local missing = {}
+	for _, row in figures.rules.rows do
+		if row.ore and not is[row.name] then
+			table.insert(missing, figures.label(row.name))
+		end
+	end
+	if #missing > 0 then
+		table.insert(out, {
+			bad = false,
+			says = `No block is {Kit.join(missing, "or")} yet, so nobody digs any up: lay a block of it in the game's own script, and say which one with set_rules' blocks.`,
+		})
 	end
 	return out
 end
@@ -53,12 +97,16 @@ function Figures.check(figures)
 		tools = figures.tools,
 		bags = figures.bags,
 		stacks = figures.stacks,
-		bands = figures.bands,
+		-- Nobody can tell how often ore turns up among a game's own blocks.
+		bands = if figures.blocks then nil else figures.bands,
 		veins = figures.veins,
 		spacing = figures.spacing,
 		sheer = figures.sheer,
 		deepest = figures.deepest,
 	})
+	if figures.blocks then
+		Kit.add(rows, blocks_say(figures))
+	end
 	for _, bad in { true, false } do
 		for _, row in rows do
 			if (row.bad == true) == bad then
@@ -71,6 +119,9 @@ end
 
 --- The drawing of what lies under the ground, and its colours by name.
 function Figures.draw(figures, how)
+	if figures.blocks then
+		return Strata.blocks(figures.blocks, figures.label, how)
+	end
 	return Strata.draw({
 		bands = figures.bands,
 		veins = figures.veins,
@@ -85,9 +136,17 @@ function Figures.metres(n: number): string
 end
 
 --- The layers from the top down as words: "Grass to 0.4 m, Earth to 3 m,
---- then Rock".
+--- then Rock", or what each block is in a world made of them.
 function Figures.layers(figures): string
 	local words = {}
+	if figures.blocks then
+		for _, block in figures.blocks do
+			if block.own then
+				table.insert(words, `block {block.number} is {figures.label(block.ground)}`)
+			end
+		end
+		return if #words > 0 then table.concat(words, ", ") else "blocks still to be given their ground"
+	end
 	for i, band in figures.bands do
 		if i == #figures.bands then
 			table.insert(words, `{if i > 1 then "then " else ""}{figures.label(band.ground)}{if i > 1 then " all the way down" else ""}`)
@@ -98,11 +157,40 @@ function Figures.layers(figures): string
 	return table.concat(words, ", ")
 end
 
+-- What each tool earns in a world made of blocks, as `Core.climb` gives
+-- it: on the best plain block it digs. How often ore turns up there is up
+-- to the game's own scripts, so a player who finds some earns more.
+local function blocks_climb(figures)
+	local out = {}
+	for i, tool in figures.tools do
+		local best, on = 0, nil
+		for _, block in figures.blocks do
+			if block.own and not Core.rule(figures.rules, block.ground).ore then
+				local earned = Core.earns(figures.rules, tool, {}, { { ground = block.ground, from = 0 } }, 0)
+				if earned > best then
+					best, on = earned, figures.label(block.ground)
+				end
+			end
+		end
+		local after = figures.tools[i + 1]
+		table.insert(out, {
+			tool = tool.name,
+			depth = 0,
+			on = on,
+			a_minute = best * 60,
+			minutes = if after and best > 0 then after.price / (best * 60) else nil,
+			after = after and after.name,
+		})
+	end
+	return out
+end
+
 --- What each tool earns, where, and how long until the next: rows for a
 --- table and two charts.
 function Figures.climb(figures)
-	local climb =
-		Core.climb(figures.rules, figures.tools, figures.bags, figures.veins, figures.bands, figures.deepest)
+	local climb = if figures.blocks
+		then blocks_climb(figures)
+		else Core.climb(figures.rules, figures.tools, figures.bags, figures.veins, figures.bands, figures.deepest)
 	local rows, waits, depths = {}, {}, {}
 	local whole = 0
 	for i, step in climb do
@@ -117,7 +205,7 @@ function Figures.climb(figures)
 		table.insert(rows, {
 			id = tostring(i),
 			tool = step.tool,
-			depth = if step.a_minute > 0 then Figures.metres(step.depth) else "nowhere",
+			depth = if step.a_minute <= 0 then "nowhere" else step.on or Figures.metres(step.depth),
 			earns = math.floor(step.a_minute * 10 + 0.5) / 10,
 			after = step.after or "",
 			wait = if step.minutes then Kit.minutes(step.minutes) elseif step.after then "never" else "the last tool",
@@ -128,7 +216,7 @@ function Figures.climb(figures)
 				elseif step.minutes < 0.5 then "Very quick"
 				else "Good",
 		})
-		if step.a_minute > 0 then
+		if step.a_minute > 0 and not step.on then
 			table.insert(depths, { name = step.tool, depth = math.floor(step.depth * 10 + 0.5) / 10 })
 		end
 	end
@@ -138,7 +226,16 @@ end
 --- Every ore: where it lies, what digs it and what it is worth.
 function Figures.ores(figures)
 	local rows = {}
-	for i, vein in figures.veins do
+	local lying = figures.veins
+	if figures.blocks then
+		lying = {}
+		for _, block in figures.blocks do
+			if block.own and Core.rule(figures.rules, block.ground).ore then
+				table.insert(lying, { ground = block.ground, block = block.number })
+			end
+		end
+	end
+	for i, vein in lying do
 		local rule = Core.rule(figures.rules, vein.ground)
 		local digs
 		for _, tool in figures.tools do
@@ -147,14 +244,17 @@ function Figures.ores(figures)
 				break
 			end
 		end
+		local from = if vein.block then `block {vein.block}` else Figures.metres(vein.from)
+		local to = if vein.block then "" elseif vein.to and vein.to < 1000 then Figures.metres(vein.to) else "all the way"
 		table.insert(rows, {
 			id = tostring(i),
 			ore = figures.label(vein.ground),
 			ground = Core.said(vein.ground),
 			gives = if rule.gives then `{Kit.figure(rule.per)} {rule.gives}` else "nothing",
 			worth = rule.worth * rule.per,
-			from = Figures.metres(vein.from),
-			to = if vein.to and vein.to < 1000 then Figures.metres(vein.to) else "all the way",
+			from = from,
+			to = to,
+			lies = if to == "" then from else `{from} to {to}`,
 			tool = if digs then digs.name else "no tool",
 			seconds = if digs then math.floor(Core.seconds(rule, digs) * 10 + 0.5) / 10 else 0,
 			state = if digs and rule.gives then "Found" else "Out of reach",

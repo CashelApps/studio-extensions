@@ -375,3 +375,125 @@ player.
   }
 }
 ```
+
+## A world made of blocks
+
+When the World is made of blocks, players dig the blocks the game's own
+scripts lay. No land is added, and there are no layers to write: each block's
+number is one kind of ground, which says how hard it is, what it gives and
+what digs it.
+
+**Set up digging** reads the blocks' size and colours and works out which
+ground each one is. Only a block whose colour the game chose, and close to an
+ore's own, becomes ore. Put any right with `set_rules`, by a ground's name or
+by what players call it:
+
+```text
+blocks: "1 Grass, 2 Ground, 3 Rock, 4 Gold ore"
+```
+
+Ore and caves come from the script that fills the world: lay a block of gold
+where you want gold. `check_digging` says which ores no block is yet. A bite
+takes whole blocks, up to four across, and a blast takes a ball of them.
+
+```cashel-call
+{
+  "space": "3d",
+  "start": [
+    {
+      "edit": "create_scene",
+      "scene": "main",
+      "name": "Main"
+    },
+    {
+      "edit": "create_object",
+      "object": "world",
+      "name": "World",
+      "parent": {
+        "scene": "main"
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "world",
+        "key": "world"
+      },
+      "value": true
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "world",
+        "key": "block_world"
+      },
+      "value": true
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "world",
+        "key": "block_size"
+      },
+      "value": {
+        "number": 0.5
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "world",
+        "key": "block_palette"
+      },
+      "value": {
+        "text": "659448 665c3b 666c6f f2b632"
+      }
+    },
+    {
+      "edit": "create_object",
+      "object": "hero",
+      "name": "Hero",
+      "parent": {
+        "scene": "main"
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "hero",
+        "key": "player"
+      },
+      "value": 1
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "hero",
+        "key": "position"
+      },
+      "value": {
+        "vector3": [
+          0.0,
+          1.0,
+          0.0
+        ]
+      }
+    }
+  ],
+  "tool": "set_up",
+  "arguments": {
+    "world": "Gold rush hills"
+  },
+  "expect": {
+    "says": "block 4 is Gold ore",
+    "changes": true,
+    "game_has": "dig_site"
+  }
+}
+```

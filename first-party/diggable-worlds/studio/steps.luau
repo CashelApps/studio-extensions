@@ -25,6 +25,8 @@ function Steps.of(read, made: { [string]: boolean }?)
 	end
 	if flat then
 		add("land", "A mine", read.mine ~= nil, "The game has a flat mine to dig.", "A flat game digs a mine made of blocks.", "make_flat_mine")
+	elseif read.blocks then
+		add("land", "A world of blocks", true, `The game's world is made of blocks {Kit.figure(read.blocks.size)} m wide.`, "", "set_up")
 	else
 		add(
 			"land",
@@ -40,8 +42,8 @@ function Steps.of(read, made: { [string]: boolean }?)
 	add(
 		"ground",
 		"Layers and ore",
-		read.layers ~= "" or read.veins ~= "",
-		"Something waits under the surface.",
+		read.layers ~= "" or read.veins ~= "" or read.blocks ~= nil and read.blocks.which ~= "",
+		if read.blocks then "Each block is a kind of ground." else "Something waits under the surface.",
 		"What players find as they go down.",
 		"use_world"
 	)

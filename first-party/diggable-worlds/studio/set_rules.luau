@@ -39,6 +39,17 @@ function run(input)
 		end
 		after[part.key] = texts[part.key] or read[part.key]
 	end
+	local which = Kit.given(arguments, "blocks")
+	if which then
+		if World.blocks() == nil then
+			Kit.stop("This game's world isn't made of blocks: say what its layers and ore are with set_ground instead.")
+		end
+		texts.blocks = Page.blocks_of(which, (Core.read_ground(after.ground, Grounds.KNOWN)))
+		if after.blocks then
+			after.blocks = table.clone(after.blocks)
+			after.blocks.which = texts.blocks
+		end
+	end
 	if next(texts) == nil then
 		Kit.stop("Give the ground's rules, the tools or the bags to change.")
 	end
@@ -65,6 +76,9 @@ function run(input)
 	local lines = {
 		`Players dig with {Kit.join(names)}, and carry {Kit.count(#figures.items, "thing")} in {Kit.count(#figures.bags, "size")} of bag.`,
 	}
+	if after.blocks then
+		table.insert(lines, `The world's blocks: {Figures.layers(figures)}.`)
+	end
 	if dressed then
 		table.insert(lines, "The digging on screen shows the new names and prices.")
 	end

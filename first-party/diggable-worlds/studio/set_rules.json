@@ -21,6 +21,11 @@
       "maxLength": 400,
       "description": "The bags from the first to the biggest, such as \"Pouch: room 40; Satchel: room 100, price 50\". At most 8."
     },
+    "blocks": {
+      "type": "string",
+      "maxLength": 400,
+      "description": "In a world made of blocks, which ground each block's number is, each a number from 1 to 255 and a ground or what the rules call it, such as \"1 Grass, 2 Ground, 3 Rock, 4 Gold ore\". Worked out from the blocks' colours the first time. A block left out digs as Ground."
+    },
     "rule_list": {
       "type": "array",
       "maxItems": 32,

@@ -19,10 +19,13 @@ function run(input)
 		else
 			table.insert(
 				lines,
-				`{row.tool} earns most at {row.depth}, about {Kit.figure(row.earns)} a minute`
+				(if figures.blocks then `{row.tool} earns at least {Kit.figure(row.earns)} a minute, on {row.depth}` else `{row.tool} earns most at {row.depth}, about {Kit.figure(row.earns)} a minute`)
 					.. (if row.after ~= "" then `; {row.after} takes {row.wait}.` else ".")
 			)
 		end
+	end
+	if figures.blocks and climb.whole > 0 then
+		table.insert(lines, "That leaves ore out, since the game's own scripts say how often it turns up: the more players find, the faster they earn.")
 	end
 	if climb.whole > 0 then
 		table.insert(lines, `Every tool and bag: about {Kit.minutes(climb.whole)} of digging, on top of the walking.`)
@@ -30,7 +33,7 @@ function run(input)
 	for _, ore in ores do
 		table.insert(
 			lines,
-			`{ore.ore}: {ore.from} to {ore.to}, gives {ore.gives} worth {Kit.figure(ore.worth)}, dug by {ore.tool}`
+			`{ore.ore}: {ore.lies}, gives {ore.gives} worth {Kit.figure(ore.worth)}, dug by {ore.tool}`
 				.. (if ore.state == "Found" then ` in {Kit.figure(ore.seconds)} s a bite.` else ".")
 		)
 	end

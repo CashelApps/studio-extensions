@@ -123,9 +123,11 @@ Core.short = short
 
 local function entries(text)
 	local out = {}
-	-- Rules at hand (below) keep words apart with marks nobody types.
-	text = string.gsub(text or "", "[%z\1-\9\11-\31]", " ")
-	for entry in string.gmatch(text, "[^;\n]+") do
+	for entry in string.gmatch(text or "", "[^;\n]+") do
+		-- Rules at hand (below) keep words apart with marks nobody types.
+		if string.find(entry, "%c") then
+			entry = string.gsub(entry, "%c", " ")
+		end
 		entry = trim(entry)
 		if entry ~= "" then
 			table.insert(out, entry)
@@ -302,9 +304,11 @@ end
 -- Reads what each ground is: `rules.rows`, in the order written, where
 -- each ground's row is, by its name, in `rules.by`, and `rules.rest`, what
 -- every other ground goes by, which `rules.all` says the words set.
--- `names` are the grounds the engine has, as `Core.names` gives them. The
--- second answer is what couldn't be read, in words.
-function Core.read_ground(text, names)
+-- `names` are the grounds the engine has, as `Core.names` gives them. With
+-- a `place` it reads only the ground there among each entry's, and
+-- `rules.more` says whether an entry names any past it. The second answer is
+-- what couldn't be read, in words.
+function Core.read_ground(text, names, place)
 	local rules = { rows = {}, by = {}, rest = plain_ground("all") }
 	local problems = {}
 	for _, entry in entries(text) do
@@ -312,7 +316,7 @@ function Core.read_ground(text, names)
 		if named == nil then
 			named, settings = entry, ""
 		end
-		if plain(named) == "all" then
+		if string.find(named, "^%W*[aA][lL][lL]%W*$") then
 			fill(rules.rest, settings, GROUND, GROUND_WORDS, problems, Core.said)
 			rules.all = true
 			continue
@@ -321,6 +325,13 @@ function Core.read_ground(text, names)
 		if list == nil or #list == 0 then
 			table.insert(problems, `"{trim(named)}" has {if wrong then `"{wrong}", which is no kind of ground` else "no ground before its colon"}, so that entry is left out`)
 			continue
+		end
+		if place then
+			rules.more = rules.more or #list > place
+			list = { list[place] }
+			if #list == 0 then
+				continue
+			end
 		end
 		local first = plain_ground(list[1])
 		fill(first, settings, GROUND, GROUND_WORDS, problems, Core.said)
@@ -589,9 +600,10 @@ end
 -- It has `rule.<ground>`, what a dig asks of a ground; `gives.<ground>`,
 -- what a cubic metre of it puts in a bag, empty for nothing; both of them
 -- for `all`, which every other ground goes by; `items`, a line for each
--- thing a player can carry; `ores`, the grounds that are ores; `leaves`, a
--- line for each tier of tool with what its bite leaves standing; and
--- `grounds`, a few words of each ground, which those are worked out from.
+-- thing a player can carry; `ores`, the grounds that are ores;
+-- `leaves.<tier>`, what a bite of a tool of that tier leaves standing, up to
+-- the `top` tier any ground asks for; and `grounds`, a few words of each
+-- ground, which those are worked out from.
 local function flag(yes)
 	return if yes then "1" else ""
 end
@@ -609,7 +621,9 @@ function Core.next_entries(text, at, most)
 	end
 	local to = at
 	for _ = 1, most do
-		to = (string.find(text, "[;\n]", to) or #text) + 1
+		-- Two plain looks are far quicker than one for either mark.
+		local stop = string.find(text, ";", to, true) or #text
+		to = math.min(stop, string.find(text, "\n", to, true) or stop) + 1
 	end
 	return string.sub(text, at, to - 1), to
 end
@@ -677,7 +691,10 @@ function Core.start_sheet(sheet)
 		sheet.set(`rule.{name}`, nil)
 		sheet.set(`gives.{name}`, nil)
 	end
-	for _, name in { "grounds", "items", "ores", "leaves", "gives.all" } do
+	for tier = 0, tonumber(sheet.get("top")) or -1 do
+		sheet.set(`leaves.{tier}`, nil)
+	end
+	for _, name in { "grounds", "items", "ores", "top", "gives.all" } do
 		sheet.set(name, nil)
 	end
 	sheet.set("rule.all", rule_line(plain_ground("all")))
@@ -687,10 +704,10 @@ end
 -- `Core.read_ground` reads them: all the grounds they name, or only the one
 -- at `place` among them. Says whether they name any past that.
 function Core.add_to_sheet(sheet, text, names, place)
-	local rules = Core.read_ground(text, names)
+	local rules = Core.read_ground(text, names, place)
 	local listed = sheet.get("grounds") or ""
-	for i, row in rules.rows do
-		if (place == nil or i == place) and sheet.get(`rule.{row.name}`) == nil then
+	for _, row in rules.rows do
+		if sheet.get(`rule.{row.name}`) == nil then
 			sheet.set(`rule.{row.name}`, rule_line(row))
 			sheet.set(`gives.{row.name}`, gives_line(sheet, row))
 			listed ..= `{row.name} {if row.never then "-" else row.tier} {flag(row.ore)} {if row.gives then plain(row.gives) else ""};`
@@ -702,50 +719,63 @@ function Core.add_to_sheet(sheet, text, names, place)
 		sheet.set("rule.all", rule_line(rules.rest))
 		sheet.set("gives.all", ground_words(rules.rest))
 	end
-	return place ~= nil and #rules.rows > place
+	return rules.more == true
 end
 
--- Finishes a sheet all the words are on: what every other ground gives,
--- which grounds are ores, and for each tier of tool what its bite leaves
--- standing, of all the engine's `grounds`.
-function Core.finish_sheet(sheet, grounds)
-	local words = sheet.get("gives.all")
-	if words then
-		sheet.set("gives.all", gives_line(sheet, Core.read_ground(`all: {words}`).rest))
+-- Finishes a sheet all the words are on, a `step` at a time from 0, or all
+-- of them at once without one: what every other ground gives and which
+-- grounds are ores, then for each tier of tool what its bite leaves
+-- standing, of all the engine's `grounds`. Says whether steps are left.
+function Core.finish_sheet(sheet, grounds, step)
+	if step == nil then
+		local at = 0
+		while Core.finish_sheet(sheet, grounds, at) do
+			at += 1
+		end
+		return false
 	end
 	local rest = string.split(sheet.get("rule.all"), "\t")[1]
-	local top, rows, listed, ores = tonumber(rest) or 0, {}, {}, {}
-	for _, line in string.split(sheet.get("grounds") or "", ";") do
+	local lines = string.split(sheet.get("grounds") or "", ";")
+	if step == 0 then
+		local words = sheet.get("gives.all")
+		if words then
+			sheet.set("gives.all", gives_line(sheet, Core.read_ground(`all: {words}`).rest))
+		end
+		local top, ores = tonumber(rest) or 0, {}
+		for _, line in lines do
+			local at = string.split(line, " ")
+			if at[2] then
+				top = math.max(top, tonumber(at[2]) or 0)
+				if at[3] ~= "" then
+					table.insert(ores, at[1])
+				end
+			end
+		end
+		sheet.set("ores", table.concat(ores, ", "))
+		sheet.set("top", tostring(top))
+		return true
+	end
+	-- What no ground asks more than is dug by every tool past it alike.
+	local tier = step - 1
+	local out, listed = {}, {}
+	for _, line in lines do
 		local at = string.split(line, " ")
 		if at[2] then
 			listed[at[1]] = true
-			local tier = tonumber(at[2])
-			top = math.max(top, tier or 0)
-			table.insert(rows, { name = at[1], tier = tier or math.huge })
-			if at[3] ~= "" then
-				table.insert(ores, at[1])
+			if (tonumber(at[2]) or math.huge) > tier then
+				table.insert(out, at[1])
 			end
 		end
 	end
-	if rest ~= "0" then
+	if (tonumber(rest) or math.huge) > tier then
 		for _, name in grounds do
 			if not listed[name] then
-				table.insert(rows, { name = name, tier = tonumber(rest) or math.huge })
+				table.insert(out, name)
 			end
 		end
 	end
-	sheet.set("ores", table.concat(ores, ", "))
-	local leaves = ""
-	for tier = 0, top do
-		local out = {}
-		for _, row in rows do
-			if row.tier > tier then
-				table.insert(out, row.name)
-			end
-		end
-		leaves ..= `\n{tier}\t{table.concat(out, ", ")}`
-	end
-	sheet.set("leaves", leaves)
+	sheet.set(`leaves.{tier}`, table.concat(out, ", "))
+	return tier < (tonumber(sheet.get("top")) or 0)
 end
 
 -- What a dig asks of one ground: its `tier`, whether it is `never` dug,
@@ -815,15 +845,8 @@ end
 
 -- The grounds a tool's bite leaves standing, with commas between them.
 function Core.sheet_leaves(sheet, tool)
-	local leaves = sheet.get("leaves") or ""
-	-- Tiers past the last one a ground asks for all dig the same.
-	for tier = math.floor(tool.tier), 0, -1 do
-		local at = named_line(leaves, tier)
-		if at then
-			return at[1]
-		end
-	end
-	return ""
+	local tier = math.min(math.floor(tool.tier), tonumber(sheet.get("top")) or 0)
+	return sheet.get(`leaves.{tier}`) or ""
 end
 
 -- `Core.ores` of its rules, with commas between them.
@@ -1000,6 +1023,139 @@ function Core.crater(radius, most)
 		table.insert(out, { way[1] * far, way[2] * far, way[3] * far, ball })
 	end
 	return out
+end
+
+-- Cuts the cells from `a` to `b` where they cross into the next `chunk` of
+-- them, and in halves until each part is no longer than `most`.
+local function cut_cells(a, b, chunk, most, out)
+	local border = (a // chunk + 1) * chunk
+	if border <= b then
+		cut_cells(a, border - 1, chunk, most, out)
+		cut_cells(border, b, chunk, most, out)
+	elseif b - a + 1 > most then
+		local middle = (a + b) // 2
+		cut_cells(a, middle, chunk, most, out)
+		cut_cells(middle + 1, b, chunk, most, out)
+	else
+		table.insert(out, { a, b })
+	end
+	return out
+end
+
+-- The boxes of blocks one ball of a blast's crater digs in a world of
+-- blocks. `ball` and the blast's middle are in blocks, and each box is its
+-- lowest and highest x, y and z. No two share a block, none reaches over
+-- the edge of a `chunk` of blocks, and none is wider than 4 or taller than
+-- 8, so each is quick to dig.
+function Core.ball_boxes(ball, x, y, z, chunk)
+	local r = math.max(ball[4] - 0.5, 0)
+	x, y, z = x + ball[1], y + ball[2], z + ball[3]
+	local wide = cut_cells(math.floor(x - r), math.floor(x + r), chunk, 4, {})
+	local tall = cut_cells(math.floor(y - r), math.floor(y + r), chunk, 8, {})
+	local deep = cut_cells(math.floor(z - r), math.floor(z + r), chunk, 4, {})
+	local out = {}
+	for _, a in wide do
+		for _, c in deep do
+			for _, b in tall do
+				table.insert(out, { a[1], b[1], c[1], a[2], b[2], c[2] })
+			end
+		end
+	end
+	return out
+end
+
+-- How many of `boxes`, from the one at `first`, to dig at once: as many as
+-- `room` holds, where each takes `each` and one for a block. Always one,
+-- while there is one.
+function Core.boxes_at_once(boxes, first, room, each)
+	local spent, count = 0, 0
+	for i = first, #boxes do
+		local box = boxes[i]
+		spent += each + (box[4] - box[1] + 1) * (box[5] - box[2] + 1) * (box[6] - box[3] + 1)
+		if count > 0 and spent > room then
+			break
+		end
+		count += 1
+	end
+	return count
+end
+
+-- A box of blocks cut down until it holds none of the cells in `stay`, a
+-- cut for each that still lies in it: always the cut that leaves the most,
+-- and keeps the cell `from`. Nil when `from` itself must stay.
+function Core.clear_box(box, from, stay)
+	local left = table.clone(box)
+	for _, cell in stay do
+		if cell[1] >= left[1] and cell[1] <= left[4] and cell[2] >= left[2] and cell[2] <= left[5] and cell[3] >= left[3] and cell[3] <= left[6] then
+			local best, most = nil, 0
+			-- Up and down first, as the ground lies in layers.
+			for _, axis in { 2, 1, 3 } do
+				local side = cell[axis] - from[axis]
+				if side ~= 0 then
+					local keeps = if side > 0 then cell[axis] - left[axis] else left[axis + 3] - cell[axis]
+					local share = keeps / (left[axis + 3] - left[axis] + 1)
+					if share > most then
+						best, most = axis, share
+					end
+				end
+			end
+			if best == nil then
+				return nil
+			elseif cell[best] > from[best] then
+				left[best + 3] = cell[best] - 1
+			else
+				left[best] = cell[best] + 1
+			end
+		end
+	end
+	return left
+end
+
+-- What digging a box of blocks takes. `blocks` holds the number of each
+-- block in it, 0 for none, by x, then y, then z; `grounds` says which
+-- ground a number stands for, and `leaves` which grounds stay. Gives the
+-- box to dig, cut down round the cell `from` so nothing that stays is in
+-- it, and how many blocks of each ground that holds. Nil for nothing.
+function Core.dig_box(box, from, blocks, grounds, leaves)
+	local count, stay, free, n = {}, {}, nil, 0
+	for x = box[1], box[4] do
+		for y = box[2], box[5] do
+			for z = box[3], box[6] do
+				n += 1
+				local block = blocks[n]
+				if block ~= 0 then
+					local ground = grounds[block] or "Ground"
+					if leaves[ground] then
+						table.insert(stay, { x, y, z })
+					else
+						count[ground] = (count[ground] or 0) + 1
+						free = free or { x, y, z }
+					end
+				end
+			end
+		end
+	end
+	if free == nil then
+		return nil
+	elseif #stay == 0 then
+		return box, count
+	end
+	-- One whose middle stays is dug round a block that can go.
+	local left = Core.clear_box(box, from, stay) or Core.clear_box(box, free, stay)
+	local tall, deep = box[5] - box[2] + 1, box[6] - box[3] + 1
+	count = {}
+	for x = left[1], left[4] do
+		for y = left[2], left[5] do
+			for z = left[3], left[6] do
+				local block = blocks[((x - box[1]) * tall + y - box[2]) * deep + z - box[3] + 1]
+				if block ~= 0 then
+					local ground = grounds[block] or "Ground"
+					count[ground] = (count[ground] or 0) + 1
+				end
+			end
+		end
+	end
+	return left, count
 end
 
 local function hundredths(n)

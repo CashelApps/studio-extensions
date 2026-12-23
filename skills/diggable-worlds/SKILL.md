@@ -47,6 +47,9 @@ Shape the land before you put houses and trees on it: `shape_land`, then
 - `set_rules` says what digging gives: `ground` "Brick: hard 3, tier 1, gives
   Iron 4, worth 8, called Iron ore, ore, colour #b5653a; all: hard 1", `tools`
   and `bags`. Names are yours: a dentist's drill, a mole's claws, a spoon.
+- In a world made of blocks the game's own script lays the ground, caves and
+  ore. `set_rules` with `blocks` "1 Grass, 2 Ground, 3 Rock, 4 Gold ore" says
+  what each block is; lay the ore blocks yourself, more of them deeper down.
 - Give only what changes. To change one entry, take the whole line from
   `check_digging`, edit it and give it back.
 - `balance` after either: the first upgrade should come within two or three

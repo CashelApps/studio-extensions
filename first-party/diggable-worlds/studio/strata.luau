@@ -379,4 +379,55 @@ function Strata.draw(world, how)
 	return { w = w, h = h, steps = steps }, swatches
 end
 
+--- The blocks a world is made of, each as a cube in its own colour with its
+--- number and what its ground is called. `blocks` are {number, ground,
+--- colour, own}, and only the game's own are drawn.
+function Strata.blocks(blocks, label, how)
+	local w, h = how.w, how.h
+	local steps, swatches, shown = {}, {}, {}
+	for _, block in blocks do
+		if block.own and #shown < 16 then
+			table.insert(shown, block)
+		end
+	end
+	local across = math.max(1, math.ceil(math.sqrt(#shown)))
+	local rows = math.max(1, math.ceil(#shown / across))
+	local wide, high = w / across, h / rows
+	-- Half a cube's width: its height is twice that, with its name under it.
+	local half = math.min(wide * 0.3, (high - 46) / 2.3)
+	local function face(points, fill, opacity)
+		local d = {}
+		for n, point in points do
+			table.insert(d, { if n == 1 then "M" else "L", round(point[1]), round(point[2]) })
+		end
+		table.insert(d, { "Z" })
+		table.insert(steps, { step = "path", d = d, fill = fill, opacity = opacity })
+	end
+	for n, block in shown do
+		local x = ((n - 1) % across + 0.5) * wide
+		local y = ((n - 1) // across + 0.5) * high - 14
+		local flat = half * 0.5
+		local top, middle, low = y - half, y - half + flat, y - half + flat * 2
+		local left = { { x - half, middle }, { x, low }, { x, low + half }, { x - half, middle + half } }
+		local right = { { x + half, middle }, { x, low }, { x, low + half }, { x + half, middle + half } }
+		face({ { x, top }, { x + half, middle }, { x, low }, { x - half, middle } }, block.colour)
+		face({ { x, top }, { x + half, middle }, { x, low }, { x - half, middle } }, "#ffffff", 0.16)
+		face(left, block.colour)
+		face(right, block.colour)
+		face(right, "#000000", 0.22)
+		local name = label(block.ground)
+		table.insert(steps, {
+			step = "text",
+			x = round(x),
+			y = round(low + half + 24),
+			text = `{block.number}  {name}`,
+			size = "body",
+			align = "middle",
+			fill = "text",
+		})
+		table.insert(swatches, { name = `{block.number} {name}`, hex = block.colour })
+	end
+	return { w = w, h = h, steps = steps }, swatches
+end
+
 return Strata

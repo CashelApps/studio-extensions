@@ -69,13 +69,54 @@ function Grounds.with_looks(surfaces, looks)
 	return table.concat(out, "; ")
 end
 
+-- The three parts of a `#rrggbb`, from 0 to 255.
+local function parts(colour)
+	local r, g, b = string.match(colour, "^#(%x%x)(%x%x)(%x%x)$")
+	return tonumber(r, 16), tonumber(g, 16), tonumber(b, 16)
+end
+
+-- An ore is only taken for a block this near it in colour, so plain stone
+-- never pays like gold.
+local SURE = 30
+
+-- Which ground each block of a world made of blocks is, going by their
+-- `colours`: the nearest of the grounds the rules `rules` name, which
+-- `looks` (the words after each one's colon) may colour. Only the first
+-- `own`, whose colours the game chose, can be ore, and none is taken for
+-- what nothing digs. As the digging rules write them, "1 Grass, 2 Ground".
+function Grounds.for_blocks(colours, own, rules, looks)
+	local kinds = {}
+	for _, row in rules.rows do
+		local colour = hex(string.match(looks and looks[row.name] or "", "colour (#%x+)")) or row.colour or Core.colour(row.name)
+		if colour and not row.never then
+			local r, g, b = parts(colour)
+			table.insert(kinds, { name = row.name, r = r, g = g, b = b, ore = row.ore })
+		end
+	end
+	local out = {}
+	for n, colour in colours do
+		local r, g, b = parts(colour)
+		local best, least = nil, math.huge
+		for _, kind in kinds do
+			local far = math.sqrt((r - kind.r) ^ 2 + (g - kind.g) ^ 2 + (b - kind.b) ^ 2)
+			if far < least and (not kind.ore or n <= own and far <= SURE) then
+				best, least = kind.name, far
+			end
+		end
+		if best then
+			table.insert(out, `{n} {best}`)
+		end
+	end
+	return table.concat(out, ", ")
+end
+
 -- How bright a `#rrggbb` looks, from 0 to 1.
 function Grounds.bright(colour)
-	local r, g, b = string.match(colour, "^#(%x%x)(%x%x)(%x%x)$")
-	if r == nil then
+	if hex(colour) == nil then
 		return 0.5
 	end
-	return (0.299 * tonumber(r, 16) + 0.587 * tonumber(g, 16) + 0.114 * tonumber(b, 16)) / 255
+	local r, g, b = parts(colour)
+	return (0.299 * r + 0.587 * g + 0.114 * b) / 255
 end
 
 return Grounds

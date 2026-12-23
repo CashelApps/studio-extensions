@@ -78,6 +78,10 @@ function Worlds.use(edits: { any }, read, preset, how)
 			table.insert(notes, "Made a mine for it to lie in, under the player's feet.")
 			table.insert(notes, note)
 		end
+	elseif read.blocks then
+		-- The game's own scripts lay its blocks, so what lies where is
+		-- theirs: only what each block is comes from the world.
+		after.layers, after.veins = "", ""
 	else
 		local land, fresh = read.land, false
 		if land and land.endless then
@@ -134,11 +138,18 @@ function Worlds.use(edits: { any }, read, preset, how)
 		after.sheer = true
 	end
 	if rules then
-		Build.rules(edits, texts, host)
+		local made = Build.rules(edits, texts, host, preset.looks)
 		after.site = after.site or { object = host }
+		if read.blocks then
+			after.blocks = table.clone(read.blocks)
+			after.blocks.which = made.blocks or read.blocks.which
+			if made.blocks then
+				table.insert(notes, "Which ground each block is was worked out from its colour. Change any with set_rules' blocks, such as \"1 Grass, 2 Ground, 3 Rock\".")
+			end
+		end
 	end
 	local world = World.object()
-	if read.flat then
+	if read.flat or read.blocks then
 		return after, notes
 	end
 	if world then

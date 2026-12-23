@@ -32,7 +32,7 @@ function run(input)
 	Show.world(after, figures, { world_name = preset.name })
 	local steps = Steps.of(read, { land = true, ground = true, rules = read.site ~= nil or Kit.yes(arguments, "with_rules") ~= false })
 	local lines = {
-		`{if read.flat then "The mine" else after.land.name} is now {preset.name}: {Figures.layers(figures)}.`,
+		`{if read.flat then "The mine" elseif read.blocks then "The world of blocks" else after.land.name} is now {preset.name}: {Figures.layers(figures)}.`,
 	}
 	for _, note in notes do
 		table.insert(lines, note)

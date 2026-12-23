@@ -126,8 +126,10 @@ local SITE_READS = {
 			Core.start_sheet(SHEET)
 			return "0", true
 		elseif last then
-			Core.finish_sheet(SHEET, Digs.GROUNDS)
-			return ""
+			-- The text counts the steps now.
+			local step = tonumber(text)
+			local more = Core.finish_sheet(SHEET, Digs.GROUNDS, step)
+			return if more then tostring(step + 1) else "", more
 		end
 		local place = tonumber(text) + 1
 		local more = Core.add_to_sheet(SHEET, some, KNOWN, place)
@@ -157,7 +159,7 @@ local function read_rules(self)
 end
 
 -- The sheet of the game's rules for its ground and what they give, or nil
--- while they are being read, for less than half a second as a game starts.
+-- while they are being read, for less than a second as a game starts.
 -- A game with no site goes by plain rules.
 function Digs.sheet(site)
 	if site == nil then
@@ -521,6 +523,46 @@ local function block_grounds(site)
 	return out
 end
 
+-- A world of blocks is kept, and paid for, in chunks of so many a side.
+local CHUNK = 32
+
+-- How many blocks a blast looks at in one go, in a game of 120 ticks a
+-- second (a slower one has more time for each), and how many looks digging a
+-- box of them costs.
+local BLOCKS_AT_ONCE, BOX_COSTS = 170, 42
+
+-- The number of the block at a cell, or 0 where there is none. No cell
+-- lies past the world's near sides.
+local function block_in(cx, cy, cz)
+	return if cx < 0 or cz < 0 then 0 else game.block_at(cx, cy, cz) or 0
+end
+
+-- Digs a box of blocks round the cell `from`, or as much of it as holds
+-- none of the grounds in `leaves`. It adds what it took to `dug`, in cubic
+-- metres by ground, and gives how much that was.
+local function dig_blocks(box, from, size, grounds, leaves, dug)
+	box[1], box[3] = math.max(box[1], 0), math.max(box[3], 0)
+	local blocks, n = {}, 0
+	for cx = box[1], box[4] do
+		for cy = box[2], box[5] do
+			for cz = box[3], box[6] do
+				n += 1
+				blocks[n] = game.block_at(cx, cy, cz) or 0
+			end
+		end
+	end
+	local left, count = Core.dig_box(box, from, blocks, grounds, leaves)
+	local volume = 0
+	for ground, many in count or {} do
+		dug[ground] = (dug[ground] or 0) + many * size * size * size
+		volume += many * size * size * size
+	end
+	if volume > 0 then
+		game.fill_blocks(left[1], left[2], left[3], left[4], left[5], left[6], 0)
+	end
+	return volume
+end
+
 -- What a deposit is made of: what it was given in play, else its setting.
 function Digs.deposit_ground(object)
 	local own = Core.ground_of(game.get(object, "dig_deposit.ground") or 0)
@@ -544,8 +586,8 @@ function Digs.made_of(site, aim)
 		local cx = math.floor((aim.x - aim.nx * 0.05 - bx) / size)
 		local cy = math.floor((aim.y - aim.ny * 0.05 - by) / size)
 		local cz = math.floor((aim.z - aim.nz * 0.05 - bz) / size)
-		local block = game.block_at(cx, cy, cz)
-		if block and block ~= 0 then
+		local block = block_in(cx, cy, cz)
+		if block ~= 0 then
 			return block_grounds(site)[block] or "Ground", 0, "block"
 		end
 	end
@@ -577,8 +619,17 @@ function Digs.chip(object, bites)
 	return (now - taken) * (setting(object, "deposit", "volume") or 1)
 end
 
+-- The grounds a tool's bite leaves standing, to look one up in.
+local function left_by(sheet, tool)
+	local out = {}
+	for _, name in string.split(Core.sheet_leaves(sheet, tool), ", ") do
+		out[name] = true
+	end
+	return out
+end
+
 -- Takes one bite where `aim` points: cubic metres by ground, and in all.
-function Digs.bite(site, sheet, aim, kind, tool, throws, most)
+function Digs.bite(site, sheet, aim, kind, tool, throws)
 	local dug = {}
 	if kind == "deposit" then
 		local volume = Digs.chip(aim.object)
@@ -589,31 +640,18 @@ function Digs.bite(site, sheet, aim, kind, tool, throws, most)
 	end
 	if kind == "block" then
 		local size, bx, by, bz = block_cells(site)
-		local grounds = block_grounds(site)
-		local leaves = {}
-		for _, name in string.split(Core.sheet_leaves(sheet, tool), ", ") do
-			leaves[name] = true
+		local m = { (aim.x - aim.nx * 0.05 - bx) / size, (aim.y - aim.ny * 0.05 - by) / size, (aim.z - aim.nz * 0.05 - bz) / size }
+		-- Four blocks each way at most, so a big bite stays cheap, and only
+		-- in the chunk it aims at: the next bite takes the rest.
+		local r = math.clamp(tool.bite / size - 0.5, 0, 1.5)
+		local box, from = {}, {}
+		for axis = 1, 3 do
+			from[axis] = math.floor(m[axis])
+			local edge = from[axis] // CHUNK * CHUNK
+			box[axis] = math.max(math.floor(m[axis] - r), edge)
+			box[axis + 3] = math.min(math.floor(m[axis] + r), edge + CHUNK - 1)
 		end
-		local mx = (aim.x - aim.nx * 0.05 - bx) / size
-		local my = (aim.y - aim.ny * 0.05 - by) / size
-		local mz = (aim.z - aim.nz * 0.05 - bz) / size
-		-- So many blocks each way at most, so a big bite stays cheap.
-		local r = math.clamp(tool.bite / size - 0.5, 0, most or 2)
-		local volume = 0
-		for cx = math.floor(mx - r), math.floor(mx + r) do
-			for cy = math.floor(my - r), math.floor(my + r) do
-				for cz = math.floor(mz - r), math.floor(mz + r) do
-					local block = game.block_at(cx, cy, cz)
-					local ground = block and block ~= 0 and (grounds[block] or "Ground")
-					if ground and not leaves[ground] then
-						game.dig_voxel(cx, cy, cz)
-						dug[ground] = (dug[ground] or 0) + size * size * size
-						volume += size * size * size
-					end
-				end
-			end
-		end
-		return dug, volume
+		return dug, dig_blocks(box, from, size, block_grounds(site), left_by(sheet, tool), dug)
 	end
 	local leaves = Core.sheet_leaves(sheet, tool)
 	local r = tool.bite
@@ -1320,14 +1358,27 @@ local function blast(self, site, sheet, x, y, z)
 		volume += dug[ground]
 	end
 	local tool = { tier = setting(self, "charge", "tier") or 3, bite = radius, shape = "ball" }
-	local size = if flat then 0 else setting(site or self, "dig_site", "block_size") or 0
-	local balls = if flat then {} else Core.crater(radius, if size > 0 then 2 * size else nil)
+	-- `step` counts the crater's balls, and `at` the boxes of blocks of one
+	-- that are dug already.
+	local size, bx, by, bz = block_cells(site)
+	local at = tonumber(game.kept(`{name}.at`) or "") or 0
+	local balls = if flat then {} elseif size then Core.crater(radius / size, 1.5) else Core.crater(radius)
 	local ball = balls[step]
-	local more, again
-	if ball then
+	local more, again, on = nil, false, 0
+	if ball and size then
+		local boxes = Core.ball_boxes(ball, (x - bx) / size, (y - by) / size, (z - bz) / size, CHUNK)
+		local room = BLOCKS_AT_ONCE * math.max(120 / game.tick_rate(), 1)
+		local grounds, leaves = block_grounds(site), left_by(sheet, tool)
+		on = at + Core.boxes_at_once(boxes, at + 1, room, BOX_COSTS)
+		more, again = {}, on < #boxes
+		for i = at + 1, on do
+			local box = boxes[i]
+			dig_blocks(box, { (box[1] + box[4]) // 2, (box[2] + box[5]) // 2, (box[3] + box[6]) // 2 }, size, grounds, leaves, more)
+		end
+	elseif ball then
 		tool.bite = ball[4]
-		local at = { x = x + ball[1], y = y + ball[2], z = z + ball[3], nx = 0, ny = 0, nz = 0 }
-		more = Digs.bite(site, sheet, at, if size > 0 then "block" else "ground", tool, setting(self, "charge", "throws") or 0, 4)
+		local aim = { x = x + ball[1], y = y + ball[2], z = z + ball[3], nx = 0, ny = 0, nz = 0 }
+		more = Digs.bite(site, sheet, aim, "ground", tool, setting(self, "charge", "throws") or 0)
 	elseif step == #balls + 1 then
 		more, again = blast_deposits(sheet, tool, Digs.near(flat, x, y, z, radius * metre, "dig_deposit"))
 	end
@@ -1341,6 +1392,7 @@ local function blast(self, site, sheet, x, y, z)
 		end
 		game.keep(`{name}.dug`, out)
 		game.keep(`{name}.step`, tostring(if again then step else step + 1))
+		game.keep(`{name}.at`, if again and on > 0 then tostring(on) else nil)
 		return false
 	end
 

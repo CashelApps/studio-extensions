@@ -34,9 +34,9 @@ function run(input)
 	else
 		Show.world(read, figures)
 	end
-	local lines = { `{Figures.layers(figures)}.` }
+	local lines = { `{if figures.blocks then "The world's blocks: " else ""}{Figures.layers(figures)}.` }
 	for _, ore in Figures.ores(figures) do
-		table.insert(lines, `{ore.ore}: {ore.from} to {ore.to}, dug by {ore.tool}.`)
+		table.insert(lines, `{ore.ore}: {ore.lies}, dug by {ore.tool}.`)
 	end
 	for _, problem in problems do
 		table.insert(lines, problem)
