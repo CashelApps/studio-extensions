@@ -46,13 +46,15 @@ Parkour.NUMBER = NUMBER
 local OF, OF_LINE = {}, {}
 for _, key in {
   "doing", "ask", "mind", "speed", "flow", "chain", "times", "air", "rest",
-  "line", "wall", "way", "from", "to", "high", "early",
+  "line", "way", "from", "to", "high", "early", "pressed",
 } do
   OF[key] = `parkour.{key}`
 end
-for _, key in { "kind", "from", "to", "high", "fit", "speed", "one_way" } do
+for _, key in { "kind", "from", "to", "high", "fit", "speed", "one_way", "place", "lean" } do
   OF_LINE[key] = `parkour_line.{key}`
 end
+-- What slows a character or speeds it up, in a game that has any of it.
+local STATUS = { component = "status", pace = "status.move_speed" }
 Parkour.OF = OF
 
 -- What another script may ask for, as `parkour.ask` keeps it until the
@@ -60,11 +62,22 @@ Parkour.OF = OF
 local ASKS = { slide = 1, grapple = 2, dash = 3, jump = 4, stop = 5 }
 local HELD_OFF = -1
 
+-- The bits of `parkour.pressed`: what its player pressed on a step that was
+-- not its turn, for the next one, which is.
+local PRESSES = { jump = 1, slide = 2, grapple = 4, dash = 8 }
+
+-- What `parkour.pressed` says of one that nobody plays: 0 when it stands and
+-- has nothing to go over, 1 on its way, 2 and up once something is ahead of
+-- it, one more for each look it has had at that, `ENOUGH` at the most.
+local GOING, CLOSE, ENOUGH = 1, 2, 9
+
 -- What a character may be doing that parkour leaves alone.
 local BUSY = { Seated = true, Dead = true, Physics = true, Swimming = true, Climbing = true }
 
 -- The bits of `parkour.mind`, past the last two moves' numbers.
-local SIDE, CLIMBED, BACK, ASKED, STYLE = 256, 512, 1024, 2048, 4096
+local SIDE, CLIMBED, BACK, ASKED, SEEN, SHEER, RAN, STYLE =
+  256, 512, 1024, 2048, 4096, 16384, 32768, 65536
+Parkour.SIDE, Parkour.STYLE = SIDE, STYLE
 
 -- Turning ---------------------------------------------------------------
 
@@ -80,33 +93,51 @@ Parkour.turned = turned
 
 -- Settings --------------------------------------------------------------
 
--- The settings written as `name=value` in the runner's `fine` text.
-function Parkour.fine(text)
-  local own = {}
-  for key, value in string.gmatch(text, "([%w_]+)%s*=%s*([^%s,;]+)") do
-    if value == "true" or value == "yes" or value == "on" then
-      own[key] = true
-    elseif value == "false" or value == "no" or value == "off" then
-      own[key] = false
-    else
-      own[key] = tonumber(value) or value
+-- What the runner's `fine` text, `name=value` after `name=value`, says of
+-- one setting, or nil. Looked up as it is asked for: a step asks for few,
+-- and reading the whole text costs more than all of them.
+local function written(fine, key)
+  local from = 1
+  while true do
+    local first, last = string.find(fine, key, from, true)
+    if not first then
+      return nil
     end
+    local value = string.match(fine, "^%s*=%s*([^%s,;]+)", last + 1)
+    if value and not (first > 1 and string.find(fine, "^[%w_]", first - 1)) then
+      if value == "true" or value == "yes" or value == "on" then
+        return true
+      elseif value == "false" or value == "no" or value == "off" then
+        return false
+      end
+      return tonumber(value) or value
+    end
+    from = last + 1
   end
-  return own
 end
 
--- What the maker chose for `key`: written in `fine`, else set on the
--- runner, else as its style has it, else nil for the rules' own.
+-- Every setting of each style, its own and the ones it leaves as they are.
+local STYLES = {}
+for name, own in Moves.styles do
+  local all = table.clone(Moves.settings)
+  for key, value in own do
+    all[key] = value
+  end
+  STYLES[name] = all
+end
+
+-- What the maker chose for `key`: set on the runner, or written in `fine`
+-- when it has no setting of its own, else as its style has it. Nil for one
+-- the rules don't know.
 local function reader(o)
-  local style = Moves.styles[game.setting(o, "style", RUNNER) or "arcade"] or Moves.styles.arcade
+  local style = STYLES[game.setting(o, "style", RUNNER) or "arcade"] or STYLES.arcade
   local fine = game.setting(o, "fine", RUNNER)
-  local own = if fine and fine ~= "" then Parkour.fine(fine) else nil
+  if fine == "" then
+    fine = nil
+  end
   return function(key)
     local v
-    if own then
-      v = own[key]
-    end
-    if v == nil then
+    if Moves.shown[key] then
       v = game.setting(o, key, RUNNER)
       if v == "style" then
         v = nil
@@ -115,6 +146,8 @@ local function reader(o)
       elseif v == "off" then
         v = false
       end
+    elseif fine then
+      v = written(fine, key)
     end
     if v == nil then
       v = style[key]
@@ -125,47 +158,148 @@ end
 Parkour.reader = reader
 
 -- The key a thing learnt about every object of this one's kind and size is
--- kept under.
+-- kept under. What is kept is text: far quicker to read back than a table.
 function Parkour.key(what, o)
   local _, sy = game.size(o)
   local kind = game.kind(o)
   return `parkour.{what}.{string.sub(kind, 1, 13)}{string.sub(kind, -13)}{#kind}:{floor(min(sy, 999) * 100 + 0.5)}`
 end
 
--- How big its body is: how tall, half how wide, and how far its soles are
--- below its place. Measured on its own shapes the first time one of its
--- kind and size moves, then kept.
-local function fit_of(o, x, y, z)
-  local _, sy = game.size(o)
-  local key = Parkour.key("fit", o)
-  local fit = game.kept(key)
-  if fit then
-    return fit.tall, fit.wide, fit.foot
+-- How big its body is, once one of its kind and size has been measured, or
+-- nil: how tall, half how wide, and how far its soles are below its place.
+function Parkour.fitted(o)
+  local kept = game.kept(Parkour.key("fit", o))
+  if not kept then
+    return nil
   end
-  local foot = game.underside(o) or 0
+  local tall, wide, foot = string.match(kept, "(%S+) (%S+) (%S+)")
+  return tonumber(tall), tonumber(wide), tonumber(foot)
+end
+
+-- What all of a game's characters share of a step ------------------------
+
+-- What the dear things a character does take of the room that a step has for
+-- all of them together: a look ahead, one ray at what might be ahead, a move
+-- gone on with by one that nobody plays, and measuring a body. The room holds
+-- two looks, one of them for a player alone: a crowd has `CROWD_ROOM`, and
+-- what is measured once has `ONCE_ROOM`. What is under way always goes on,
+-- `ALWAYS`, and leaves the rest that much less.
+local LOOK, GLANCE, RUN, FIT = 6, 2, 2, 4
+local ROOM, LOOK_ROOM, CROWD_ROOM, ONCE_ROOM, ALWAYS = 12, 10, 7, 9, 200
+
+-- Takes room for something dear in this step when there is enough left, so a
+-- full match or a crowd that wants it at once spends no more on any one step:
+-- the rest take theirs on the steps after.
+local DEAR = "parkour.dear"
+local function takes(cost, room)
+  local now = game.tick()
+  local n = tonumber(game.kept(DEAR)) or 0
+  local taken = if n // 256 == now then n % 256 else 0
+  if taken + cost > min(room, 255) then
+    return false
+  end
+  game.keep(DEAR, tostring(now * 256 + taken + cost))
+  return true
+end
+
+-- The same for something that is learnt once about each kind of character.
+function Parkour.learns(cost)
+  return takes(cost, ONCE_ROOM)
+end
+
+-- Whether one that nobody plays, with no move under way, may look round on
+-- this step. `most` of a crowd do in a step and each comes round in turn,
+-- however many there are: the more there are, the less often each does.
+local CROWD = "parkour.crowd"
+local function crowd_turn(own, lanes, most)
+  most = min(most, 31)
+  local now = game.tick()
+  -- How many wanted to of late, so that they part into as many turns, and
+  -- how many have wanted to on this step.
+  local n = tonumber(game.kept(CROWD)) or 0
+  local at, late, count = n // 4096, n // 64 % 64, n % 64
+  if at ~= now then
+    late, count = max(count, late - (now - at), 0), 0
+  end
+  count = min(count + 1, 63)
+  game.keep(CROWD, tostring(now * 4096 + late * 64 + count))
+  local turns = max(1, math.ceil(late / most))
+  return count <= 2 * most and (own // lanes + now // lanes) % turns == 0
+end
+
+-- How many that nobody plays have a move under way, and how many of them are
+-- still to have their turn on this step. Each has it once in `lanes` steps, so
+-- they are counted for each of those apart, and one step is taken to have as
+-- many as it had the last time round. With `one` this is one of them.
+-- `AT_ONCE` have at the most: a crowd goes over a wall a few at a time.
+local MOVING, AT_ONCE = "parkour.moving", 6
+local function under_way(lanes, one)
+  lanes = min(lanes, 4)
+  local now = game.tick() % 4194304
+  local n = tonumber(game.kept(MOVING)) or 0
+  -- The step it was counted on, how many that step had the last time round,
+  -- and a count for each of the last `lanes` steps.
+  local at, before, counts = n // 1073741824, n // 16777216 % 64, n % 16777216
+  local mine = 64 ^ (now % lanes)
+  if at ~= now then
+    if now < at or now - at > lanes then
+      counts = 0
+    end
+    for step = at + 1, min(now - 1, at + lanes - 1) do
+      local slot = 64 ^ (step % lanes)
+      counts -= counts // slot % 64 * slot
+    end
+    before = counts // mine % 64
+    counts -= before * mine
+  end
+  if one and counts // mine % 64 < 63 then
+    counts += mine
+    game.keep(MOVING, string.format("%d", now * 1073741824 + before * 16777216 + counts))
+  end
+  local due = max(before - counts // mine % 64, 0)
+  local all = due
+  for lane = 0, lanes - 1 do
+    all += counts // 64 ^ lane % 64
+  end
+  return all, due
+end
+
+-- A number of its own for taking turns by. Objects made together often have
+-- numbers a few apart, a character and what it carries, so these are mixed
+-- until any share of them falls on each turn.
+local function own_number(o)
+  return o * 40503 // 65536
+end
+Parkour.own_number = own_number
+
+-- The same, measured on its own shapes. The fourth answer is whether it was
+-- measured just now, which is enough for one step to do, or can't be yet.
+local function fit_of(o, x, y, z)
+  local tall, wide, foot = Parkour.fitted(o)
+  if tall then
+    return tall, wide, foot, false
+  end
+  local _, sy = game.size(o)
+  if not Parkour.learns(FIT) then
+    return 1.8 * sy, 0.35 * sy, 0, true
+  end
+  foot = game.underside(o) or 0
+  if game.has(o, "crouch") and game.get(o, "crouch.low") then
+    -- Its shapes are lowered: it is measured once it stands.
+    return 1.8 * sy, 0.35 * sy, foot, true
+  end
   local only = { o }
   local top, _, high = game.cast_ray(x, y + 200, z, 0, -400, 0, only, true)
   if not top then
-    return 1.8 * sy, 0.35 * sy, foot
+    return 1.8 * sy, 0.35 * sy, foot, false
   end
-  local tall = max(0.05, high - (y - foot))
+  tall = max(0.05, high - (y - foot))
   local side, across = game.cast_ray(x + 100, y - foot + tall * 0.5, z, -200, 0, 0, only, true)
-  local wide = if side then clamp(across - x, 0.02, tall * 2) else tall * 0.2
-  if not (game.has(o, "crouch") and game.get(o, "crouch.low")) then
-    game.keep(key, { tall = tall, wide = wide, foot = foot })
-  end
-  return tall, wide, foot
+  wide = if side then clamp(across - x, 0.02, tall * 2) else tall * 0.2
+  game.keep(Parkour.key("fit", o), string.format("%.4f %.4f %.4f", tall, wide, foot))
+  return tall, wide, foot, true
 end
 Parkour.fit = fit_of
-
--- The same once it has been measured, or nil: this only reads.
-function Parkour.fitted(o)
-  local fit = game.kept(Parkour.key("fit", o))
-  if fit then
-    return fit.tall, fit.wide, fit.foot
-  end
-  return nil
-end
 
 -- Whether an object carries a component: one that no part of this game
 -- declares is carried by nothing.
@@ -215,12 +349,15 @@ function World:sweep(x, y, z, dx, dz, reach, tall, wide, use)
   return nil
 end
 
-function World:fits(x, y, z, tall)
-  local r = min(self.wide * 0.9, tall * 0.5)
-  local hit = game.cast_shape(
-    2, nil, x, y + r, z, 0, 0, 0, 1, r, nil, nil, 0, max(tall - 2 * r, 0.01), 0, self.mine
-  )
-  return hit == nil
+-- A step that lasts two 120ths of a second has room for twice the looks, and
+-- one character in it for two.
+function World:spare()
+  if self.looked < self.share
+    and takes(LOOK, (if self.player then ROOM else LOOK_ROOM) * self.share - self.due) then
+    self.looked += 1
+    return true
+  end
+  return false
 end
 
 function World:slip(hit)
@@ -237,7 +374,7 @@ end
 Parkour.ends = ends
 
 function World:line(kind, x, y, z, reach, skip)
-  local longest = game.kept("parkour.longest")
+  local longest = tonumber(game.kept("parkour.longest"))
   if not longest then
     return nil
   end
@@ -246,7 +383,7 @@ function World:line(kind, x, y, z, reach, skip)
   local ax, ay, az, bx, by, bz
   local lines = "parkour_line"
   local list = game.nearby_xyz(x, y, z, longest + reach, lines)
-  for i = 1, min(#list, 64) do
+  for i = 1, min(#list, 32) do
     local o = list[i]
     if o ~= skip and game.get(o, OF_LINE.kind) == wanted then
       local px, py, pz, qx, qy, qz = ends(o)
@@ -312,24 +449,34 @@ function World:hook(reach)
   local ox, oy, oz, dx, dy, dz, looks = self:aim()
   -- Any point well inside the picture will do; one it looks straight at
   -- comes before a wall there, and a wall before one off to the side.
-  local best, close, bx, by, bz = nil, if looks then 0.78 else 0.3, 0, 0, 0
+  local least = if looks then 0.78 else 0.3
   local any, list = pcall(game.nearby_xyz, b.x, chest, b.z, reach, "parkour_hook")
+  local points = {}
   if any then
-    for i = 1, min(#list, 32) do
+    for i = 1, min(#list, 20) do
       local o = list[i]
       local x, y, z = hook_place(o)
       local ux, uy, uz, far = Moves.unit(x - ox, y - oy, z - oz)
-      local facing = ux * dx + uy * dy + uz * dz
       -- Near ones first among those it aims at about as well.
-      local score = facing - 0.02 * far / reach
-      if score > close and far > 1 then
-        local hx, hy, hz, off = Moves.unit(x - b.x, y - chest, z - b.z)
-        local met, _, _, _, _, _, _, at =
-          game.cast_ray(b.x, chest, b.z, hx * off, hy * off, hz * off, self.mine)
-        if not met or met == o or at > off - 0.6 * self.size then
-          best, close, bx, by, bz = o, score, x, y, z
-        end
+      local score = ux * dx + uy * dy + uz * dz - 0.02 * far / reach
+      if score > least and far > 1 then
+        points[#points + 1] = { o = o, x = x, y = y, z = z, score = score }
       end
+    end
+    table.sort(points, function(p, q)
+      return p.score > q.score or (p.score == q.score and p.o < q.o)
+    end)
+  end
+  local best, close, bx, by, bz = nil, 0, 0, 0, 0
+  for i = 1, min(#points, 2) do
+    -- The best of them that nothing stands in front of.
+    local p = points[i]
+    local hx, hy, hz, off = Moves.unit(p.x - b.x, p.y - chest, p.z - b.z)
+    local met, _, _, _, _, _, _, at =
+      game.cast_ray(b.x, chest, b.z, hx * off, hy * off, hz * off, self.mine)
+    if not met or met == p.o or at > off - 0.6 * self.size then
+      best, close, bx, by, bz = p.o, p.score, p.x, p.y, p.z
+      break
     end
   end
   if best and (not looks or close > 0.92 or self.read("grapple_to") == "points") then
@@ -359,12 +506,30 @@ end
 
 -- What it asks ----------------------------------------------------------
 
-local function down(o, action)
-  local ok, held = pcall(game.held, o, action)
-  if not ok then
-    return false, false
+-- Asking for a control or a component the game doesn't have costs as much as
+-- looking for a wall, so each is asked for once and then listed here.
+local MISSING = "parkour.missing"
+local function lacks(missing, name)
+  return missing ~= nil and string.find(missing, `|{name}|`, 1, true) ~= nil
+end
+
+local function list_missing(name)
+  game.keep(MISSING, `{game.kept(MISSING) or "|"}{name}|`)
+end
+
+-- Whether its player holds a control, whether they have just pressed it, and
+-- whether there is such a control.
+local function down(o, action, missing, want)
+  if lacks(missing, action) then
+    return false, false, false
   end
-  return held, game.pressed(o, action)
+  local ok, held = pcall(game.held, o, action)
+  if ok then
+    return held, game.pressed(o, action), true
+  end
+  list_missing(action)
+  want.missed = true
+  return false, false, false
 end
 
 local function share(o, key)
@@ -413,52 +578,45 @@ local function put2(o, field, was_x, was_y, x, y)
   end
 end
 
--- What it was doing, as the rules keep it, and the same numbers as they
--- were read, so a step writes only what it changed.
-local function recall(o, doing)
-  local s, was = {}, {}
-  was.doing = doing
-  was.mind = game.get(o, OF.mind)
-  was.speed, was.flow = game.get(o, OF.speed), game.get(o, OF.flow)
-  was.chain = game.get(o, OF.chain)
-  was.since, was.flowed_at = game.get(o, OF.times)
-  was.air, was.fall = game.get(o, OF.air)
-  was.rest, was.left_at = game.get(o, OF.rest)
-  was.line, was.wall = game.get(o, OF.line), game.get(o, OF.wall)
-  was.wx, was.wz = game.get(o, OF.way)
-  was.ax, was.az = game.get(o, OF.from)
-  was.bx, was.bz = game.get(o, OF.to)
-  was.ay, was.by = game.get(o, OF.high)
-  for key, value in was do
-    s[key] = value
-  end
-  local mind = was.mind
-  s.doing = NAMES[doing + 1]
-  s.was = NAMES[mind % 16 + 1]
-  s.last = NAMES[mind // 16 % 16 + 1]
-  s.side = if mind // SIDE % 2 == 1 then 1 else -1
-  s.climbed = mind // CLIMBED % 2 == 1
-  s.back = mind // BACK % 2 == 1
-  s.asked = mind // ASKED % 2 == 1
-  s.style = mind // STYLE
-  s.wy = 0
-  return s, was
+-- What it was doing, as the rules keep it, and the same as it was read, so
+-- a step writes only what it changed.
+local function recall(o, doing, mind)
+  local since, flowed_at = game.get(o, OF.times)
+  local air, fall = game.get(o, OF.air)
+  local rest, left_at = game.get(o, OF.rest)
+  local early, seen_at = game.get(o, OF.early)
+  local wx, wz = game.get(o, OF.way)
+  local ax, az = game.get(o, OF.from)
+  local bx, bz = game.get(o, OF.to)
+  local ay, by = game.get(o, OF.high)
+  local s = {
+    doing = NAMES[doing + 1], was = NAMES[mind % 16 + 1], last = NAMES[mind // 16 % 16 + 1],
+    side = if mind // SIDE % 2 == 1 then 1 else -1,
+    climbed = mind // CLIMBED % 2 == 1, back = mind // BACK % 2 == 1, asked = mind // ASKED % 2 == 1,
+    seen = mind // SEEN % 4, sheer = mind // SHEER % 2 == 1, ran = mind // RAN % 2 == 1,
+    style = mind // STYLE, speed = game.get(o, OF.speed), flow = game.get(o, OF.flow),
+    chain = game.get(o, OF.chain), line = game.get(o, OF.line),
+    since = since, flowed_at = flowed_at, air = air, fall = fall, rest = rest, left_at = left_at,
+    early = early, seen_at = seen_at, wx = wx, wy = 0, wz = wz,
+    ax = ax, ay = ay, az = az, bx = bx, by = by, bz = bz,
+    go = false, told = false, turns = 0, landed = false, fell = 0,
+  }
+  return s, table.clone(s)
 end
 
-local function remember(o, s, was)
-  local doing = NUMBER[s.doing]
-  if doing ~= was.doing then
-    game.set(o, OF.doing, doing)
+local function remember(o, s, was, mind)
+  if s.doing ~= was.doing then
+    game.set(o, OF.doing, NUMBER[s.doing])
   end
-  put(o, OF.mind, was.mind, NUMBER[s.was] + 16 * NUMBER[s.last]
+  put(o, OF.mind, mind, NUMBER[s.was] + 16 * NUMBER[s.last]
     + (if s.side > 0 then SIDE else 0) + (if s.climbed then CLIMBED else 0)
     + (if s.back then BACK else 0) + (if s.asked then ASKED else 0)
+    + SEEN * s.seen + (if s.sheer then SHEER else 0) + (if s.ran then RAN else 0)
     + STYLE * s.style)
   put(o, OF.speed, was.speed, s.speed)
   put(o, OF.flow, was.flow, s.flow)
   put(o, OF.chain, was.chain, s.chain)
   put(o, OF.line, was.line, s.line)
-  put(o, OF.wall, was.wall, s.wall)
   put2(o, OF.times, was.since, was.flowed_at, s.since, s.flowed_at)
   put2(o, OF.air, was.air, was.fall, s.air, s.fall)
   put2(o, OF.rest, was.rest, was.left_at, s.rest, s.left_at)
@@ -466,6 +624,7 @@ local function remember(o, s, was)
   put2(o, OF.from, was.ax, was.az, s.ax, s.az)
   put2(o, OF.to, was.bx, was.bz, s.bx, s.bz)
   put2(o, OF.high, was.ay, was.by, s.ay, s.by)
+  put2(o, OF.early, was.early, was.seen_at, s.early, s.seen_at)
 end
 
 -- A line it holds, where the line is now: one on a train moves with it.
@@ -497,7 +656,144 @@ end
 
 local ON_LINE = { zipline = true, rail = true }
 
+-- The moves a body does as low as it goes.
+local LOW = { slide = true, vault = true, roll = true }
+
 -- One step --------------------------------------------------------------
+
+-- Whether one that nobody plays, on its feet with no move under way, has
+-- something ahead that it might go over. One ray at the height of the lowest
+-- thing worth a vault says so for a quarter of what a proper look costs, so a
+-- crowd can afford to look often. One that has stopped looks only at what it
+-- stands against, the way it faces, and once: it may have meant to stop.
+local function glance(o, read, vx, vz, still)
+  local tall, wide, foot = Parkour.fitted(o)
+  if not tall then
+    return true
+  end
+  local dx, dz, v
+  if still then
+    local qx, qy, qz, qw = game.world_rotation(o)
+    local ahead_x, _, ahead_z = turned(qx, qy, qz, qw, 0, 0, -1)
+    dx, dz = Moves.flat(ahead_x, ahead_z)
+  else
+    dx, dz, v = Moves.flat(vx, vz)
+  end
+  local size = tall / 1.8
+  local least = max((read("vault_least") or Moves.settings.vault_least) * size,
+    game.setting(o, "step_height", WALK) or 0.3)
+  local reach = wide + (if still then 0.15 * size else 0.42 * v + 0.05)
+  local x, y, z = game.world_position_xyz(o)
+  local hit = game.cast_ray(x, y - foot + least + 0.05 * size, z, dx * reach, 0, dz * reach, { o })
+  return hit ~= nil and usable(hit, "vault")
+end
+
+-- Notes what its player presses on a step between its turns, for the next
+-- one that is its turn.
+local function between(o)
+  local missing, read = game.kept(MISSING), reader(o)
+  local presses = 0
+  local function note(name, action)
+    if action and not lacks(missing, action) then
+      local ok, now = pcall(game.pressed, o, action)
+      if ok and now then
+        presses = bit32.bor(presses, PRESSES[name])
+      end
+    end
+  end
+  note("jump", game.setting(o, "jump", WALK))
+  note("slide", game.setting(o, "crouch", WALK))
+  note("slide", read("slide_key"))
+  note("grapple", read("grapple_key") or "grapple")
+  note("dash", read("dash_key") or "dash")
+  if presses > 0 then
+    game.set(o, OF.pressed, bit32.bor(game.get(o, OF.pressed), presses))
+  end
+end
+
+-- What the controls of its player ask for, all but the way they push it.
+local function pressed(o, read, missing, want)
+  local function on(move)
+    local v = read(move)
+    return if v == nil then Moves.settings[move] else v
+  end
+  local waited = game.get(o, OF.pressed)
+  if waited > 0 then
+    game.set(o, OF.pressed, 0)
+  end
+  local function waits(name)
+    return waited > 0 and bit32.btest(waited, PRESSES[name])
+  end
+  local _, jump = down(o, game.setting(o, "jump", WALK), missing, want)
+  want.jump = jump or waits("jump")
+  if on("slide") then
+    local held, now = false, false
+    local own = read("slide_key")
+    if own then
+      held, now = down(o, own, missing, want)
+    end
+    local low_held, low = down(o, game.setting(o, "crouch", WALK), missing, want)
+    if game.setting(o, "crouch_mode", WALK) == "toggle" then
+      low_held = low or (game.has(o, "crouch") and game.get(o, "crouch.on"))
+    end
+    want.slide, want.slide_held = now or low or waits("slide"), held or low_held
+  end
+  if on("grapple") then
+    want.grapple_held, want.grapple = down(o, read("grapple_key") or "grapple", missing, want)
+    want.grapple = want.grapple or waits("grapple")
+  end
+  if on("dash") then
+    local _, dash = down(o, read("dash_key") or "dash", missing, want)
+    want.dash = dash or waits("dash")
+  end
+end
+
+-- How fast it runs, or walks when it has no run, as slowed as it is.
+local function run_of(o, player, missing, want)
+  local pace = "walk_speed"
+  if player then
+    local _, _, runs = down(o, game.setting(o, "run", WALK), missing, want)
+    pace = if runs then "run_speed" else pace
+  end
+  local run = game.setting(o, pace, WALK) or 5
+  if not lacks(missing, STATUS.component) then
+    local ok, has = pcall(game.has, o, STATUS.component)
+    if not ok then
+      list_missing(STATUS.component)
+      want.missed = true
+    elseif has then
+      run *= game.get(o, STATUS.pace) / 100
+    end
+  end
+  return run
+end
+
+-- What few steps ask of its body, read from its own walking when one does.
+local Body = {}
+Body.__index = function(b, key)
+  local o, v = b.o, nil
+  if key == "low" then
+    -- How tall it is at its lowest.
+    v = b.tall
+    if game.setting(o, "crouch_lowers", WALK) then
+      local height = game.setting(o, "crouch_height", WALK) or 0
+      v = if height > 0 then min(height, b.tall) else b.tall * 0.6
+    end
+  elseif key == "step" then
+    v = game.setting(o, "step_height", WALK) or 0.3
+  elseif key == "climbs" then
+    v = game.setting(o, "climb", WALK) == true
+  elseif key == "falls" then
+    v = game.setting(o, "fall_gravity", WALK) or 1
+  elseif key == "spare" then
+    v = game.setting(o, "air_jumps", WALK) or 0
+    if v > 0 and game.has(o, "air_jumps") then
+      v -= game.get(o, "air_jumps.used")
+    end
+  end
+  b[key] = v
+  return v
+end
 
 -- What the number of each of the rules' moves is called in its event's data.
 local SAYS = {
@@ -507,15 +803,48 @@ local SAYS = {
   dash = "speed", air_jump = "up", chain = "count",
 }
 
+-- The rules are worked out 60 times a second at most, each character on a
+-- tick of its own, so a match of players costs a quick game no more than a
+-- slow one. Between, a character goes on as it was last sent.
+local function go_on(o, doing)
+  if doing == 0 then
+    return
+  end
+  local vx, vy, vz = game.velocity_xyz(o)
+  local name = NAMES[doing + 1]
+  local x, z = vx, vz
+  if name ~= "carry" then
+    x, z = game.get(o, OF.way)
+  end
+  local faces = x * x + z * z > 1e-6 and game.setting(o, "facing", WALK) ~= "look"
+  game.move_character(o, vx, vy, vz, if faces then x else nil, if faces then z else nil, LOW[name] == true)
+end
+
 function Parkour.tick(o, dt)
+  local doing, ask = game.get(o, OF.doing), game.get(o, OF.ask)
+  local player = game.player(o)
+  local every = max(1, floor(1 / (60 * dt) + 0.5))
+  -- Players take turns by their number, so a full match shares its steps
+  -- out evenly.
+  local own, both = player or own_number(o), every
+  if not player and ask == 0 and doing == 0 then
+    -- Nobody plays it: with no move under way, every third turn will do.
+    every *= 3
+  end
+  if ask == 0 and (game.tick() + own) % every ~= 0 then
+    if player then
+      between(o)
+    end
+    go_on(o, doing)
+    return
+  end
   local state = game.walker_state(o)
   if not state then
-    if game.tick() == 1 then
+    if game.tick() <= every then
       game.log(`Parkour: {game.kind(o)} has no Character movement, so it has nothing to move. Add it, or use a runner on the character instead.`)
     end
     return
   end
-  local doing, ask = game.get(o, OF.doing), game.get(o, OF.ask)
   if ask == HELD_OFF or ask == ASKS.stop or BUSY[state] then
     if ask == ASKS.stop then
       game.set(o, OF.ask, 0)
@@ -524,46 +853,102 @@ function Parkour.tick(o, dt)
       game.set(o, OF.doing, 0)
       game.emit_with("parkour_ended", { move = NAMES[doing + 1] }, o)
     end
+    if player and game.get(o, OF.pressed) > 0 then
+      game.set(o, OF.pressed, 0)
+    end
     return
   end
 
-  local player = game.player(o)
   local grounded = game.get(o, "character.grounded")
   local vx, vy, vz = game.velocity_xyz(o)
-  local still = doing == 0 and grounded and ask == 0 and vx * vx + vz * vz < 0.01
-    and game.get(o, OF.chain) == 0
-  if still and not player then
+  local still = vx * vx + vz * vz < 0.01
+  local now = game.time()
+  -- On its feet with nothing under way: such a step is left out unless its
+  -- player asks for something or it is time to look ahead again.
+  local calm = doing == 0 and grounded and ask == 0 and game.get(o, OF.air) == 0
+  if calm and game.get(o, OF.chain) > 0 then
+    -- A chain waits on its feet until its time is up.
+    local _, flowed_at = game.get(o, OF.times)
+    calm = now - flowed_at <= reader(o)("flow_time")
+  elseif calm then
+    calm = game.get(o, OF.flow) == 0
+  end
+  -- Nobody plays it, and it is on its feet with nothing under way.
+  local alone = calm and not player
+  local close = if alone then game.get(o, OF.pressed) else 0
+  if still and not player and (if calm then close == 0 or close > ENOUGH
+    else doing == 0 and ask == 0 and not grounded and abs(vy) < 0.05) then
+    -- One that nothing moves stands where it was put, on the ground or not.
     return
+  elseif alone and not still and (close == 0 or close > ENOUGH) then
+    close = GOING
+    game.set(o, OF.pressed, GOING)
   end
 
-  local plane = game.setting(o, "plane", WALK) or "free"
+  local mind = game.get(o, OF.mind)
+  local missing = game.kept(MISSING)
+  if missing and game.tick() % 150 < every then
+    -- The oldest is asked for again: a maker may add one as the game runs.
+    local rest = string.match(missing, "^|[^|]*(|.+)$")
+    game.keep(MISSING, rest)
+  end
   local read = reader(o)
   local want = { looks = true }
-  local now = game.time()
+  if player then
+    pressed(o, read, missing, want)
+  end
+  local quiet = ask == 0 and not (want.jump or want.slide or want.grapple or want.dash)
+  local share = max(1, floor(120 * dt + 0.5))
+  dt *= every
+  local idle = calm and quiet
+  if idle then
+    local _, seen_at = game.get(o, OF.early)
+    if (still and player) or Moves.rests(mind // SEEN % 4, seen_at, now) then
+      return
+    end
+  end
+  -- What those with a move under way will still take of this step.
+  local due = 0
+  if player or ask > 0 then
+    -- It takes what its step needs.
+  elseif doing > 0 then
+    takes(RUN, ALWAYS)
+    under_way(both, true)
+  else
+    local new = close < CLOSE and not Moves.sees(mind // SEEN % 4)
+    if new and not crowd_turn(own, every, if calm then 2 * share else share) then
+      return
+    end
+    local moving, more = under_way(both)
+    due = more * RUN
+    if new then
+      if not takes(if calm then GLANCE else RUN, CROWD_ROOM * share - due) then
+        return
+      elseif calm then
+        -- A proper look is for its next turn.
+        put(o, OF.pressed, close,
+          if glance(o, read, vx, vz, still) then CLOSE elseif still then 0 else GOING)
+        return
+      end
+    end
+    if moving >= AT_ONCE then
+      return
+    end
+  end
+  local plane = game.setting(o, "plane", WALK) or "free"
   if player then
     want.x, want.z = pushed(o, plane)
-    local _, jump = down(o, game.setting(o, "jump", WALK))
-    want.jump = jump
-    local slide_held, slide = down(o, read("slide_key") or "slide")
-    local low_held, low = down(o, game.setting(o, "crouch", WALK))
-    if low and game.setting(o, "crouch_mode", WALK) == "toggle" then
-      low_held = true
-    elseif game.setting(o, "crouch_mode", WALK) == "toggle" then
-      low_held = game.has(o, "crouch") and game.get(o, "crouch.on")
-    end
-    want.slide, want.slide_held = slide or low, slide_held or low_held
-    want.grapple_held, want.grapple = down(o, read("grapple_key") or "grapple")
-    local _, dash = down(o, read("dash_key") or "dash")
-    want.dash = dash
-    want.early = now - game.get(o, OF.early)
-    if want.jump then
-      game.set(o, OF.early, now)
+    if idle and want.x * want.x + want.z * want.z <= 0.09 then
+      return
     end
   else
-    -- Nobody plays it: it goes on the way it is going.
-    want.x, want.z = Moves.flat(vx, vz)
-    -- Looks for a wall to vault every third step, each of a crowd in turn.
-    want.looks = ask > 0 or doing > 1 or (game.tick() + o) % 3 == 0
+    want.alone = true
+    if still then
+      want.x, want.z = 0, 0
+    else
+      -- It goes on the way it is going.
+      want.x, want.z = Moves.flat(vx, vz)
+    end
   end
   if ask > 0 then
     want.slide = want.slide or ask == ASKS.slide
@@ -572,63 +957,68 @@ function Parkour.tick(o, dt)
     want.jump = want.jump or ask == ASKS.jump
     game.set(o, OF.ask, 0)
   end
-  if still and not (want.jump or want.grapple or want.dash)
-    and game.get(o, OF.air) == 0 then
-    return
-  end
 
-  local s, was = recall(o, doing)
+  local s, was = recall(o, doing, mind)
   if ask > 0 then
     s.asked = true
   end
   if s.asked or not player then
     want.slide_held, want.grapple_held = true, true
   end
+  want.early = now - s.early
+  if want.jump and player then
+    s.early = now
+  end
   if ON_LINE[s.doing] and not follow_line(s) then
     Moves.stop(s, now)
   end
 
   local x, y, z = game.world_position_xyz(o)
-  local tall, wide, foot = fit_of(o, x, y, z)
-  local low = tall
-  if game.setting(o, "crouch_lowers", WALK) then
-    local height = game.setting(o, "crouch_height", WALK) or 0
-    low = if height > 0 then min(height, tall) else tall * 0.6
+  local tall, wide, foot, new = fit_of(o, x, y, z)
+  if new then
+    return
   end
-  local qx, qy, qz, qw = game.world_rotation(o)
-  local ahead_x, _, ahead_z = turned(qx, qy, qz, qw, 0, 0, -1)
-  want.face_x, want.face_z = Moves.flat(ahead_x, ahead_z)
-
-  local jumps = game.setting(o, "air_jumps", WALK) or 0
-  local spare = 0
-  if jumps > 0 then
-    spare = jumps - (if game.has(o, "air_jumps") then game.get(o, "air_jumps.used") else 0)
+  if want.dash or want.grapple or (still and alone) then
+    -- These go the way it faces when its player pushes it no way, and so
+    -- does one that a wall has stopped.
+    local qx, qy, qz, qw = game.world_rotation(o)
+    local ahead_x, _, ahead_z = turned(qx, qy, qz, qw, 0, 0, -1)
+    want.face_x, want.face_z = Moves.flat(ahead_x, ahead_z)
+    if still and alone then
+      want.x, want.z = want.face_x, want.face_z
+    end
   end
-  local b = {
+  local b = setmetatable({
     x = x, y = y - foot, z = z, vx = vx, vy = vy, vz = vz,
-    grounded = grounded, tall = tall, wide = wide, low = low,
-    step = game.setting(o, "step_height", WALK) or 0.3,
-    climbs = game.setting(o, "climb", WALK) == true,
-    falls = game.setting(o, "fall_gravity", WALK) or 1,
-    spare = spare,
-  }
-  local ok = pcall(game.held, o, game.setting(o, "run", WALK))
-  local run = game.setting(o, if ok and player then "run_speed" else "walk_speed", WALK) or 5
-  local slowed, pace = pcall(game.get, o, "status.move_speed")
-  if slowed then
-    run *= pace / 100
-  end
+    grounded = grounded, tall = tall, wide = wide, o = o,
+  }, Body)
   local _, pull = game.gravity()
   local tuned = Moves.tuned(read, {
-    tall = tall, run = run, jump = game.setting(o, "jump_height", WALK) or 1.2,
-    gravity = abs(pull),
+    tall = tall, run = run_of(o, player, missing, want),
+    jump = game.setting(o, "jump_height", WALK) or 1.2, gravity = abs(pull),
   })
   local world = setmetatable({
     mine = { o }, body = b, want = want, player = player, plane = plane,
-    read = read, wide = wide, size = tuned.size,
+    read = read, wide = wide, size = tuned.size, share = share, looked = 0,
+    due = due,
   }, World)
 
+  if want.missed and quiet then
+    -- Finding that out took as long as a look round, so it looks next step.
+    want.looks = false
+  end
   local go, told = Moves.step(s, b, want, world, tuned, now, dt)
+  if doing == 0 and not player and s.doing ~= "none" then
+    under_way(both, true)
+  end
+  if alone then
+    -- Whether it goes on looking at what is ahead of it.
+    local looked = world.looked > 0
+    put(o, OF.pressed, close,
+      if go or (looked and not Moves.sees(s.seen)) then (if still then 0 else GOING)
+      elseif looked then min(max(close, GOING) + 1, ENOUGH + 1)
+      else max(close, CLOSE))
+  end
   if go then
     -- One that faces where it looks goes on doing so.
     local faces = game.setting(o, "facing", WALK) ~= "look" and (go.face_x ~= 0 or go.face_z ~= 0)
@@ -653,7 +1043,7 @@ function Parkour.tick(o, dt)
     for _, what in told do
       if what.name == "air_jump" then
         if game.has(o, "air_jumps") then
-          game.set(o, "air_jumps.used", jumps - spare + 1)
+          game.set(o, "air_jumps.used", game.get(o, "air_jumps.used") + 1)
         end
       elseif what.name == "slide_jump" and game.setting(o, "crouch_mode", WALK) == "toggle"
         and game.has(o, "crouch") then
@@ -663,7 +1053,7 @@ function Parkour.tick(o, dt)
       game.emit_with(`parkour_{what.name}`, { [SAYS[what.name] or "value"] = what.value }, o)
     end
   end
-  remember(o, s, was)
+  remember(o, s, was, mind)
 end
 
 -- For other scripts -----------------------------------------------------
@@ -714,14 +1104,14 @@ end
 -- box, which reads nothing that is kept and asks no walker how it is, hands
 -- in how big the character is, and only asks for one that is free.
 function Parkour.aimed(o, tall, wide, foot)
+  local x, y, z = game.world_position_xyz(o)
   if not tall then
     if not Parkour.free(o) then
       return nil
     end
-    tall, wide, foot = Parkour.fitted(o)
+    tall, wide, foot = fit_of(o, x, y, z)
   end
-  if not tall or game.time() < game.get(o, OF.rest)
-    or game.get(o, OF.ask) == HELD_OFF then
+  if game.time() < game.get(o, OF.rest) or game.get(o, OF.ask) == HELD_OFF then
     return nil
   end
   local tuned, read = Parkour.tuned(o, tall)
@@ -729,7 +1119,6 @@ function Parkour.aimed(o, tall, wide, foot)
     return nil
   end
   local plane = game.setting(o, "plane", WALK) or "free"
-  local x, y, z = game.world_position_xyz(o)
   local qx, qy, qz, qw = game.world_rotation(o)
   local ahead_x, _, ahead_z = turned(qx, qy, qz, qw, 0, 0, -1)
   local face_x, face_z = Moves.flat(ahead_x, ahead_z)
@@ -775,6 +1164,18 @@ end
 function Parkour.line_tick(o)
   local x, y, z = game.world_position_xyz(o)
   local qx, qy, qz, qw = game.world_rotation(o)
+  -- One that stands still has its settings read now and then, for a maker
+  -- who changes them as the game runs.
+  local lean = qx + 2 * qy + 4 * qz + 8 * qw
+  local was_x, was_z = game.get(o, OF_LINE.place)
+  local was_y, was_lean = game.get(o, OF_LINE.lean)
+  local still = abs(x - was_x) + abs(y - was_y) + abs(z - was_z) + abs(lean - was_lean) < 1e-3
+  if still and (game.tick() + o) % 30 ~= 0 then
+    return
+  elseif not still then
+    game.set(o, OF_LINE.place, x, z)
+    game.set(o, OF_LINE.lean, y, lean)
+  end
   local kind = if game.setting(o, "kind", LINE) == "rail" then 2 else 1
   local size = { game.size(o) }
   local along = game.setting(o, "along", LINE)
@@ -800,9 +1201,9 @@ function Parkour.line_tick(o)
     top = top or thin * 0.5
     game.set(o, OF_LINE.fit, half, top)
     game.set(o, OF_LINE.kind, kind)
-    game.set(o, OF_LINE.speed, game.setting(o, "speed", LINE) or 0)
-    game.set(o, OF_LINE.one_way, game.setting(o, "one_way", LINE) == true)
   end
+  put(o, OF_LINE.speed, game.get(o, OF_LINE.speed), game.setting(o, "speed", LINE) or 0)
+  put(o, OF_LINE.one_way, game.get(o, OF_LINE.one_way), game.setting(o, "one_way", LINE) == true)
   local long = game.setting(o, "length", LINE) or 0
   if long > 0 then
     half = long * 0.5
@@ -818,8 +1219,9 @@ function Parkour.line_tick(o)
   put2(o, OF_LINE.to, bx, bz, nbx, nbz)
   put2(o, OF_LINE.high, ay, by, nay, nby)
   local reach = half + abs(up)
-  if reach > (game.kept("parkour.longest") or 0) then
-    game.keep("parkour.longest", reach)
+  if reach > (tonumber(game.kept("parkour.longest")) or 0) then
+    -- Kept as text, which is far quicker to read back than a number.
+    game.keep("parkour.longest", tostring(math.ceil(reach)))
   end
 end
 

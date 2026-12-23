@@ -19,6 +19,8 @@
         "to": {"label": "To", "kind": {"kind": "vector", "min": -1000000, "max": 1000000, "step": 0.001}, "default": {"vector": [0, 0]}},
         "high": {"label": "How high", "kind": {"kind": "vector", "min": -1000000, "max": 1000000, "step": 0.001}, "default": {"vector": [0, 0]}},
         "fit": {"label": "Half its length, its top", "kind": {"kind": "vector", "min": -1000000, "max": 1000000, "step": 0.001}, "default": {"vector": [0, 0]}},
+        "place": {"label": "Where it was", "kind": {"kind": "vector", "min": -1000000, "max": 1000000, "step": 0.0001}, "default": {"vector": [0, 0]}},
+        "lean": {"label": "How high it was, how it lay", "kind": {"kind": "vector", "min": -1000000, "max": 1000000, "step": 0.0001}, "default": {"vector": [0, 0]}},
         "speed": {"label": "Speed", "kind": {"kind": "number", "min": 0, "max": 200, "step": 0.1}, "default": {"number": 0}},
         "one_way": {"label": "One way", "kind": {"kind": "bool"}, "default": {"bool": false}}
       }

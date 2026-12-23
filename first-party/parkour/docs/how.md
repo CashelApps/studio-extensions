@@ -61,9 +61,20 @@ tool to run first:
 }
 ```
 
+## A crowd, or anyone nobody plays
+
+Give parkour to the people of a town, an animal or an enemy, and move them
+as you always do: with their own behaviours, or a script's
+`game.walk_toward`. They go over a low wall in their way, and one that has
+come to a stop at a wall it can climb climbs it. Up to six of them do a move
+at a time, and the rest wait their turn. To keep one on its feet, use
+`parkour.hold(character, true)`, which [For scripts](for-scripts.md) shows.
+
 ## What it costs
 
-One character with every move takes about a quarter of a millisecond of each
-game step, and one that stands still takes next to nothing. A crowd
-takes turns to look for things to vault, a third of it each step. Up to 14
-characters are posed at a time, players first.
+One player on the practice course takes about a fiftieth of a millisecond of
+each game step, and one that stands still takes less. That leaves room for
+eight players in an online game, where each step may have to run again. The
+rules look round 60 times a second, however fast the game steps, and a crowd
+takes turns to look for things to vault. Up to 14 characters are posed at a
+time, players first.

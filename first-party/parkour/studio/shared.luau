@@ -357,7 +357,7 @@ function kit.reader(settings)
 			return false
 		elseif own ~= nil and own ~= "style" then
 			return own
-		elseif fine[key] ~= nil then
+		elseif fine[key] ~= nil and not Moves.shown[key] then
 			return fine[key]
 		elseif style[key] ~= nil then
 			return style[key]

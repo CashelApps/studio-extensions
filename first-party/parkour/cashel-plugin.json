@@ -319,7 +319,7 @@
       "code": "game/moves.luau",
       "engine": "cashel",
       "recipe": {
-        "about": "Write these rules again in another engine's language, or run them there in a Luau runtime. They keep one table of state for each character. Call Moves.tuned once for a character's numbers, then Moves.step every fixed step with its body (feet, speed, height, half width, grounded), what its player wants (a direction and which keys are down or just pressed) and a world that answers ray, sweep, line, hook, place, fits and slip. It answers the speed to move the body at, or nothing when the character walks as it always does, and the events it told. Metres, seconds, y up, 60 steps a second. docs/other-engines.md says what each world question means.",
+        "about": "Write these rules again in another engine's language, or run them there in a Luau runtime. They keep one table of state for each character. Call Moves.tuned once for a character's numbers, then Moves.step every fixed step with its body (feet, speed, height, half width, grounded), what its player wants (a direction and which keys are down or just pressed) and a world that answers ray, sweep, line, hook, place and slip. It answers the speed to move the body at, or nothing when the character walks as it always does, and the events it told. Metres, seconds, y up, 60 steps a second. docs/other-engines.md says what each world question means.",
         "test": "portable/moves.json"
       }
     },

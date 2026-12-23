@@ -73,9 +73,6 @@ end
 function World:sweep(x, y, z, dx, dz, reach, tall, wide)
 	return self:cast(x, y + tall / 2, z, dx, 0, dz, reach, 0.02 + wide * abs(dz), tall / 2, 0.02 + wide * abs(dx))
 end
-function World:fits(x, y, z, tall)
-	return not self:solid(x, y, z, tall)
-end
 function World:line(kind, x, y, z, reach, skip)
 	local best, near
 	for i, l in self.lines do
@@ -104,6 +101,9 @@ end
 function World:slip()
 	return 1
 end
+function World:spare()
+	return true
+end
 function World:place()
 	return nil
 end
@@ -129,9 +129,12 @@ end
 -- how the next one goes, as a game's own order has it.
 function Trace.step(r, want)
 	local b, me, world, dt = r.b, r.me, r.world, Trace.DT
+	if want.jump then
+		r.jumped = r.tick
+	end
 	local w = {
 		x = want.x or 0, z = want.z or 0, looks = true,
-		jump = want.jump,
+		jump = want.jump, early = if r.jumped then (r.tick - r.jumped) * dt else nil,
 		slide = want.slide, slide_held = want.slide_held or want.slide,
 		grapple = want.grapple, grapple_held = want.grapple_held or want.grapple,
 		dash = want.dash,
@@ -274,6 +277,54 @@ function Trace.replay(case)
 		end
 	end
 	return path, r.told
+end
+
+-- How far a wall beside a gap carries a character: from the edge it jumps
+-- from to where its feet are back at that edge's height. With `kick` it
+-- jumps off the wall as its run comes to an end, and the second answer is
+-- how far along that is.
+function Trace.past_wall(t, me, kick)
+	local wide = me.wide or 0.35 * me.tall / 1.8
+	local face = wide + 0.1 * t.size
+	local r = Trace.runner(
+		Trace.world({ { -5, -1, 0, 5, 0, 50 }, { face, -50, -400, face + 1, 50, 5 } }), t, me, 0, 0, 0.5 * me.run)
+	r.b.vz = -me.run
+	local far, kicked = 0, nil
+	Trace.run(r, 900, function(_, one)
+		local b, s = one.b, one.state
+		if b.z < 0 and b.y <= 0 then
+			return nil, true
+		end
+		far = -b.z
+		local off = kick and not kicked and s.doing == "wall_run"
+			and one.tick * Trace.DT - s.since >= 0.85 * t.wall_time
+		if off then
+			kicked = far
+		end
+		return { z = -1, jump = off or (b.grounded and b.z < 0.45 * t.size) }
+	end)
+	return far, kicked
+end
+
+-- How far past a gap `gap` wide a pull throws a character that has built
+-- all its flow, when the hook hangs `high` over the far edge.
+function Trace.thrown(t, me, gap, high)
+	local r = Trace.runner(
+		Trace.world({ { -5, -1, 0, 5, 0, 50 }, { -5, -1, -gap - 400, 5, 0, -gap } }, {}, { { 0, high, -gap } }),
+		t, me, 0, 0, 0.5 * me.run)
+	r.b.vz, r.state.flow, r.state.flowed_at = -me.run, 1, 0
+	local held = false
+	Trace.run(r, 900, function(_, one)
+		local b = one.b
+		if b.z < -gap and b.grounded then
+			return nil, true
+		end
+		local jump = b.grounded and b.z < 0.45 * t.size
+		local throw = not held and not b.grounded and b.z < -0.1 * me.run
+		held = held or throw
+		return { z = -1, jump = jump, grapple = throw, grapple_held = held }
+	end)
+	return -r.b.z - gap
 end
 
 return Trace

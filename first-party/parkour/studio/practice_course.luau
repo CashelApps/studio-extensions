@@ -4,6 +4,7 @@
 -- or deleting that one moves or deletes it all.
 local kit = require("./shared")
 local build = require("./build")
+local Trace = require("./trace")
 local Moves = kit.Moves
 
 -- How far a strip as wide as the course can be looked along from `at`, the
@@ -73,7 +74,8 @@ function run(input)
 	if not runner then
 		error(`{object.name} has no parkour yet: use give_parkour first, so the course has moves to be made for.`, 0)
 	end
-	local t = kit.tuned(object, walker, runner.settings)
+	local me = kit.me(object, walker)
+	local t = kit.tuned(object, walker, runner.settings, me)
 	local reach = Moves.reaches(t)
 	local s, scene = t.size, kit.scene_of(object)
 	local tall, foot = kit.size(object)
@@ -140,7 +142,15 @@ function run(input)
 
 	if t.wall_run then
 		local gap = math.max(reach.jump_over * 1.25, reach.wall_along * 0.62)
-		station("wall_run", f, `a {kit.figure(gap, 1)} m gap beside a wall: jump at the wall and run along it`)
+		-- One whose run is short jumps off the wall at the end of it.
+		if gap > Trace.past_wall(t, me) - 0.6 * s then
+			local far, from = Trace.past_wall(t, me, true)
+			gap = math.min(gap, far - 1.2 * s)
+			station("wall_run", f, `a {kit.figure(gap, 1)} m gap beside a wall: jump at the wall, run along it and jump off it as the run ends`)
+			stations[#stations].jump_off = f + (from or 0)
+		else
+			station("wall_run", f, `a {kit.figure(gap, 1)} m gap beside a wall: jump at the wall and run along it`)
+		end
 		box("Wall to run on", wide / 2 - 0.1 * s, math.max(0, top - 1.2 * s), f - 1.5 * s, 0.4 * s, 4.6 * s, gap + 3 * s, C.wall)
 		f += gap
 		platform("Second platform", 8 * s, top)
@@ -153,7 +163,10 @@ function run(input)
 		station("grapple", f, `a {kit.figure(gap, 1)} m gap: look at the yellow point and throw the rope`)
 		build.hook(edits, scene, id, "Grapple point", { 0, top + (if swing then 7 else 4.4) * s, -over }, { parent = held })
 		f += gap
-		platform("Third platform", 13 * s, top)
+		-- Room to come down on after the throw, roll out of it and see what
+		-- is next.
+		local thrown = if swing then 0 else Trace.thrown(t, me, gap, 4.4 * s)
+		platform("Third platform", math.max(13 * s, thrown + 1.4 * t.run + 2 * s), top)
 	end
 	if t.rail then
 		local long, down = 15 * s, top * 0.45

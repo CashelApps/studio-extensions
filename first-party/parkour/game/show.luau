@@ -62,67 +62,74 @@ local function bones_in(o)
 end
 
 -- Where its leg is from its hips, in the hips' own space.
-local function leg_from_hips(o, places)
-  local leg = if places[10] >= 0 then places[10] else places[4]
-  local hx, hy, hz, qx, qy, qz, qw = game.bone_world(o, places[1])
+local function from_hips(o, hips, leg)
+  local hx, hy, hz, qx, qy, qz, qw = game.bone_world(o, hips)
   local x, y, z = game.bone_world(o, leg)
   if not (hx and x) then
     return nil
   end
-  local rx, ry, rz = rot(-qx, -qy, -qz, qw, x - hx, y - hy, z - hz)
-  return rx, ry, rz, leg
+  return rot(-qx, -qy, -qz, qw, x - hx, y - hy, z - hz)
 end
 
--- Learns a model's skeleton. A pose moves its hips, and a bone's own metre
--- is whatever its model was made in, so one leg is moved by next to nothing
--- and measured: a few steps, the first time one of its kind is seen.
+-- Learns a model's skeleton, and answers with how long a metre of its bones
+-- is, -1 for one it can't pose, or nil until it knows. A pose moves its
+-- hips, and a bone's own metre is whatever its model was made in, so one leg
+-- is moved by next to nothing and measured: a few steps, the first time one
+-- of its kind is seen. What it has so far is kept as text, which is far
+-- quicker to read back than a table.
 local function learn(o)
   local key = Parkour.key("bone", o)
   local know = game.kept(key)
-  if know and (know.scale or know.none) then
-    return
+  if know and not string.find(know, " ", 1, true) then
+    return tonumber(know)
+  elseif not Parkour.learns(if know then 3 else 5) then
+    return nil
   end
   if not know then
-    local places = bones_in(o)
-    if not places then
-      game.keep(key, { none = true })
-      return
+    -- A leg, or an arm when it has none.
+    local hips = game.bone(o, Poses.bones[1])
+    local leg = game.bone(o, Poses.bones[10]) or game.bone(o, Poses.bones[4])
+    if not (hips and leg) then
+      game.keep(key, "-1")
+      return -1
     end
-    local rx, ry, rz, leg = leg_from_hips(o, places)
+    local rx, ry, rz = from_hips(o, hips, leg)
     if not rx then
-      return
+      return nil
     end
     local _, _, _, mx, my, mz, tx, ty, tz = game.bone(o, leg)
-    know = { places = places, by = o, step = 1, x = rx, y = ry, z = rz }
     if mx ~= 0 or my ~= 0 or mz ~= 0 or tx ~= 0 or ty ~= 0 or tz ~= 0 then
       -- The game turns this bone itself: left alone.
       local _, sy = game.size(o)
-      game.keep(key, { scale = sy })
-      return
+      game.keep(key, tostring(sy))
+      return sy
     end
-    game.keep(key, know)
+    game.keep(key, string.format("%d %d %d %d %.6f %.6f %.6f", o, 1, hips, leg, rx, ry, rz))
     game.set_bone(o, leg, 0, LIFTS[1], 0, 0, 0, 0, 1)
-    return
+    return nil
   end
-  if know.by ~= o then
-    if not game.exists(know.by) then
+  local by, step, hips, leg, x, y, z = string.match(know, "(%S+) (%S+) (%S+) (%S+) (%S+) (%S+) (%S+)")
+  by, step, hips, leg = tonumber(by), tonumber(step), tonumber(hips), tonumber(leg)
+  if by ~= o then
+    if not game.exists(by) then
       game.keep(key, nil)
     end
-    return
+    return nil
   end
-  local rx, ry, rz, leg = leg_from_hips(o, know.places)
+  local rx, ry, rz = from_hips(o, hips, leg)
   if not rx then
-    return
+    return nil
   end
-  local far = sqrt((rx - know.x) ^ 2 + (ry - know.y) ^ 2 + (rz - know.z) ^ 2)
-  if far > 0.004 or know.step == #LIFTS then
+  local far = sqrt((rx - tonumber(x)) ^ 2 + (ry - tonumber(y)) ^ 2 + (rz - tonumber(z)) ^ 2)
+  if far > 0.004 or step == #LIFTS then
     game.set_bone(o, leg, 0, 0, 0, 0, 0, 0, 1)
-    game.keep(key, { scale = max(far / LIFTS[know.step], 1e-5) })
-    return
+    local scale = max(far / LIFTS[step], 1e-5)
+    game.keep(key, string.format("%.8g", scale))
+    return scale
   end
-  know.step += 1
-  game.keep(key, know)
-  game.set_bone(o, leg, 0, LIFTS[know.step], 0, 0, 0, 0, 1)
+  game.keep(key, string.format("%d %d %d %d %s %s %s", o, step + 1, hips, leg, x, y, z))
+  game.set_bone(o, leg, 0, LIFTS[step + 1], 0, 0, 0, 0, 1)
+  return nil
 end
 
 -- Its own clips -------------------------------------------------------------
@@ -157,7 +164,7 @@ local function puff(o, which, x, y, z, count)
     return
   end
   local e = list[o % #list + 1]
-  local key, now = `parkour.puff.{e}`, game.tick()
+  local key, now = `parkour.puff.{e}`, tostring(game.tick())
   if game.kept(key) == now or game.emitter(e) == nil then
     return
   end
@@ -197,9 +204,19 @@ local function shake(o, share, seconds)
   end
 end
 
+-- How big its body is, as `note` below last left it, or nil.
+local function fitted(o)
+  local foot, sized = game.get(o, "parkour_looks.feet")
+  if sized == 0 then
+    return nil
+  end
+  local tall, wide = game.get(o, "parkour_looks.size")
+  return tall, wide, foot
+end
+
 local function soles(o)
   local x, y, z = game.world_position_xyz(o)
-  local tall, wide, foot = Parkour.fitted(o)
+  local tall, wide, foot = fitted(o)
   return x, y - (foot or 0), z, tall or 1.8, wide or 0.35
 end
 
@@ -257,49 +274,60 @@ end
 
 local DUSTY = { slide = true, wall_run = true, wall_climb = true, rail = true }
 
+local function goes(o)
+  local vx, _, vz = game.velocity_xyz(o)
+  return vx * vx + vz * vz > 0.01
+end
+
 -- Keeps on the character what its drawing needs and can't work out: the
 -- show box reads the game, and nothing a script keeps.
 local function note(o)
-  local tall, wide, foot = Parkour.fitted(o)
-  if tall then
-    local had_tall, had_wide = game.get(o, "parkour_looks.size")
-    if had_tall ~= tall or had_wide ~= wide then
+  local _, sy = game.size(o)
+  local _, sized = game.get(o, "parkour_looks.feet")
+  if abs(sized - sy) > 0.002 * sy then
+    local tall, wide, foot = Parkour.fitted(o)
+    if tall then
       game.set(o, "parkour_looks.size", tall, wide)
-      game.set(o, "parkour_looks.feet", foot)
+      game.set(o, "parkour_looks.feet", foot, sy)
     end
   end
-  local free = game.player(o) ~= nil and Parkour.free(o)
+  local player = game.player(o)
+  local free = player ~= nil and Parkour.free(o)
   if game.get(o, "parkour_looks.free") ~= free then
     game.set(o, "parkour_looks.free", free)
   end
-  if game.setting(o, "poses", LOOKS) ~= false and game.get(o, "parkour_looks.bones") == 0 then
-    learn(o)
-    local know = game.kept(Parkour.key("bone", o))
-    if know and (know.scale or know.none) then
-      game.set(o, "parkour_looks.bones", know.scale or -1)
+  -- One that nobody plays has its bones learnt once it goes somewhere: a
+  -- crowd that only stands about needs no poses.
+  if game.get(o, "parkour_looks.bones") == 0 and game.setting(o, "poses", LOOKS) ~= false
+    and (player or goes(o)) then
+    local scale = learn(o)
+    if scale then
+      game.set(o, "parkour_looks.bones", scale)
     end
   end
 end
 
 function Show.tick(o, dt)
-  if not Parkour.runs(o) then
+  local tick, player = game.tick(), game.player(o)
+  local own = Parkour.own_number(o)
+  local beat = (tick + own) % 4 == 0
+  if not (player or beat or (tick + own) % 3 == 0) or not Parkour.runs(o) then
     return
   end
   local doing = game.get(o, OF.doing)
-  local tick = game.tick()
-  if (tick + o) % 4 == 0 then
+  if beat and (player or doing > 0 or (tick + own) % 32 == 0) then
     note(o)
   end
   if doing < 2 then
     return
   end
   local move = NAMES[doing + 1]
-  if LOOPS[move] and (tick + o) % 4 == 0 and game.sound(LOOP, o) then
+  if LOOPS[move] and beat and game.sound(LOOP, o) then
     -- Quicker, higher.
     local run = game.setting(o, "run_speed", Parkour.WALK) or 6
     game.set_sound(LOOP, 6, o, clamp(0.7 + 0.25 * game.get(o, OF.speed) / run, 0.6, 1.7))
   end
-  if not DUSTY[move] or not (game.player(o) or tick % 3 == o % 3) then
+  if not DUSTY[move] or not (player or (tick + own) % 3 == 0) then
     return
   end
   local x, y, z, tall, wide = soles(o)
@@ -315,7 +343,12 @@ function Show.tick(o, dt)
     local rate = 2 * (if move == "wall_run" then Show.wall_steps(o, size) else Poses.climb_rate)
     local now = game.time()
     if floor(now * rate) ~= floor((now - dt) * rate) then
+      -- Which way the wall looks: up one it goes straight at it.
       local nx, nz = game.get(o, OF.from)
+      if move == "wall_climb" then
+        nx, nz = game.get(o, OF.way)
+        nx, nz = -nx, -nz
+      end
       puff(o, "dust", x - nx * wide, y + (if move == "wall_run" then 0.15 else 0.4) * size, z - nz * wide, 4)
     end
   end
@@ -379,6 +412,38 @@ local function showing(o, now)
   return nil
 end
 
+-- How far up a line climbs the way a character faces it, and its ends.
+local function lie(ax, ay, az, bx, by, bz, fx, fz)
+  local ux, uy, uz, long = Moves.unit(bx - ax, by - ay, bz - az)
+  local up = clamp(uy / max(sqrt(ux * ux + uz * uz), 0.1), -1.5, 1.5)
+  return if ux * fx + uz * fz < 0 then -up else up, ux, uy, uz, long
+end
+
+-- The same for a move it has just left, as its pose fades. What the move
+-- held is no longer kept: its place now has what the character sees ahead.
+local function context_after(o, move, c, body, wx, wz)
+  local size = c.size
+  if move == "grapple" then
+    -- The rope springs back along the way it pulled.
+    local up = sqrt(max(0, 1 - wx * wx - wz * wz))
+    local long = 8 * size
+    c.hold = { x = body.x + wx * long, y = body.ground + 0.6 * body.tall + up * long, z = body.z + wz * long }
+    c.line = atan2(up, sqrt(wx * wx + wz * wz))
+  elseif move == "zipline" or move == "rail" then
+    local line = game.get(o, OF.line)
+    if line > 0 and game.exists(line) and pcall(Parkour.ends, line) then
+      local ax, ay, az, bx, by, bz = Parkour.ends(line)
+      c.line = lie(ax, ay, az, bx, by, bz, c.fx, c.fz)
+    end
+    if move == "zipline" then
+      c.hold = { x = body.x, y = body.ground + 1.1 * body.tall, z = body.z }
+    end
+  elseif move == "roll" then
+    c.age = c.lasts
+  end
+  return c
+end
+
 -- What its pose is told: the measures, the way it goes and what it holds.
 local function context(o, move, age, left, now, body, bones)
   local x, y, z = body.x, body.y, body.z
@@ -393,7 +458,7 @@ local function context(o, move, age, left, now, body, bones)
   local c = {
     age = age, time = now, seed = o % 97, size = size, wide = body.wide,
     speed = sqrt(vx * vx + vz * vz), run = game.setting(o, "run_speed", Parkour.WALK) or 6,
-    side = if mind // 256 % 2 == 1 then 1 else -1, style = mind // 4096, flow = game.get(o, OF.flow),
+    side = if mind // Parkour.SIDE % 2 == 1 then 1 else -1, style = mind // Parkour.STYLE, flow = game.get(o, OF.flow),
     leg = leg or 0.85 * size, arm = arm or 0.55 * size,
     rx = rx, rz = rz, fx = fx, fz = fz, vx = vx, vy = vy, vz = vz,
     ahead_speed = vx * fx + vz * fz, line = 0, up = 1, over = 1, lasts = Moves.roll_time,
@@ -410,6 +475,10 @@ local function context(o, move, age, left, now, body, bones)
     if front and back then
       c.line = clamp(atan2(front - back, 2 * reach), -0.8, 0.8)
     end
+  elseif move == "wall_run" then
+    c.steps = Show.wall_steps(o, size)
+  elseif left then
+    return context_after(o, move, c, body, wx, wz)
   elseif move == "vault" then
     local size_up = max(ay - by, 0.05)
     local past = (x - ax) * wx + (z - az) * wz
@@ -417,24 +486,14 @@ local function context(o, move, age, left, now, body, bones)
     c.over = clamp(past / clear, 0, 1)
     c.up = if c.over > 0 then 1 else clamp((ground - by) / size_up, 0, 1)
     c.hold = { x = ax + wx * 0.09 * size, y = ay, z = az + wz * 0.09 * size }
-  elseif move == "wall_run" then
-    c.steps = Show.wall_steps(o, size)
-  elseif move == "roll" then
-    if left then
-      c.age = c.lasts
-    end
   elseif move == "grapple" then
     c.speed = sqrt(vx * vx + vy * vy + vz * vz)
     c.hold = { x = ax, y = ay, z = az }
     local dx, dz = ax - x, az - z
     c.line = atan2(ay - (ground + 0.6 * body.tall), sqrt(dx * dx + dz * dz))
   elseif move == "zipline" or move == "rail" then
-    local ux, uy, uz, long = Moves.unit(bx - ax, by - ay, bz - az)
-    local flat = sqrt(ux * ux + uz * uz)
-    c.line = clamp(uy / max(flat, 0.1), -1.5, 1.5)
-    if ux * fx + uz * fz < 0 then
-      c.line = -c.line
-    end
+    local ux, uy, uz, long
+    c.line, ux, uy, uz, long = lie(ax, ay, az, bx, by, bz, fx, fz)
     if move == "zipline" then
       local hang = ground + body.tall * 1.12
       local along = clamp((x - ax) * ux + (hang - ay) * uy + (z - az) * uz, 0, long)
@@ -570,8 +629,7 @@ end
 -- their scale, or nil for a model with none, whose rope and handle are
 -- drawn all the same.
 local function draw_one(o, now, know, move, age, was, k, left)
-  local tall, wide = game.get(o, "parkour_looks.size")
-  local foot = game.get(o, "parkour_looks.feet")
+  local tall, wide, foot = fitted(o)
   local x, y, z = game.world_position_xyz(o)
   local qx, qy, qz, qw = game.world_rotation(o)
   local ahead_x, _, ahead_z = turned(qx, qy, qz, qw, 0, 0, -1)
@@ -604,7 +662,9 @@ local function draw_one(o, now, know, move, age, was, k, left)
     if was then
       -- Straight out of another move: from its pose, not from its clip.
       local w = context(o, was, age, true, now, body, bones)
-      w.hold = if was == "zipline" then { x = x, y = body.ground + 1.1 * tall, z = z } else nil
+      if was == "grapple" then
+        w.hold = nil
+      end
       if move == "vault" then
         w.side = -w.side
       end
@@ -633,12 +693,12 @@ function Show.draw(objects, dt)
   local posed = {}
   for i = 1, #objects do
     local o = objects[i]
-    local tall, wide = 0, 0
+    local tall, wide, foot
     if Parkour.runs(o) then
-      tall, wide = game.get(o, "parkour_looks.size")
+      tall, wide, foot = fitted(o)
     end
     -- Nothing is drawn for one that has yet to be measured.
-    if tall > 0 then
+    if tall then
       local move, age, was, k, left = showing(o, now)
       local player = game.player(o)
       if move and k > 0 then
@@ -646,7 +706,7 @@ function Show.draw(objects, dt)
       end
       if player then
         if move ~= "grapple" and game.get(o, "parkour_looks.free") and game.setting(o, "marks", LOOKS) ~= false then
-          mark(o, player, now, tall, wide, game.get(o, "parkour_looks.feet"))
+          mark(o, player, now, tall, wide, foot)
         end
         if game.setting(o, "streaks", LOOKS) ~= false then
           local vx, vy, vz = game.velocity_xyz(o)

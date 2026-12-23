@@ -15,15 +15,21 @@
 --          times harder it is pulled as it falls, 1 as it rose)
 --   want   x z (the way it pushes, up to one long), jump slide
 --          slide_held grapple grapple_held dash, face_x face_z; early (how
---          long ago it last asked to jump), and looks, false on a step it
---          should start nothing new
+--          long ago it last asked to jump); alone, for one that nobody
+--          plays, which climbs over what has stopped it without being asked
+--          and lands on its feet; and looks, false on a step it should start
+--          nothing new
 --   world  a table whose methods answer for the world round it:
 --          ray(x,y,z, dx,dy,dz, reach, use) -> hit, x,y,z, nx,ny,nz, far
 --          sweep(x,y,z, dx,dz, reach, tall, wide, use) -> hit, x,y,z, nx,ny,nz, far
---          fits(x,y,z, tall) -> whether the body stands there clear
 --          line(kind, x,y,z, reach, skip) -> id, ax,ay,az, bx,by,bz, speed, one_way
 --          hook(reach) -> id, x,y,z     place(id) -> x,y,z
 --          slip(hit) -> how much a slide is slowed on it, 1 as on any ground
+--          spare() -> whether this step has room for one more look ahead, for
+--          a game that shares them out among many; true for one that doesn't
+--
+-- `ray` and `sweep` answer with the first solid thing they meet, or nil. One
+-- that starts inside something meets it at once: `far` is 0.
 --
 -- `use` names the move that asks ("vault", "wall_run", "wall_climb"), so a
 -- game can keep a surface out of it by answering that nothing is there.
@@ -34,7 +40,7 @@
 local Moves = {}
 
 local sqrt, sin, cos, abs = math.sqrt, math.sin, math.cos, math.abs
-local min, max = math.min, math.max
+local min, max, floor = math.min, math.max, math.floor
 local PI = math.pi
 local RADIAN = PI / 180
 
@@ -91,6 +97,19 @@ Moves.settings = {
   carry = true, carry_loss = 0.5,
   flow = true, flow_speed = 1.25, flow_time = 4,
 }
+
+-- The settings to put in front of a maker, each a control of its own. The
+-- rest are fine tuning, for those who go looking.
+Moves.shown = {}
+for _, key in {
+  "style", "slide", "vault", "wall_run", "zipline", "grapple", "rail", "roll", "dash",
+  "slide_boost", "slide_grip", "slide_steer", "vault_when", "vault_height", "vault_depth",
+  "wall_time", "wall_speed", "wall_jump", "wall_climb", "zipline_speed", "zipline_grab",
+  "grapple_way", "grapple_to", "grapple_reach", "grapple_speed", "rail_top", "roll_drop",
+  "dash_speed", "dash_rest", "carry_loss", "flow_speed",
+} do
+  Moves.shown[key] = true
+end
 
 -- The three styles a maker starts from. Each says only what it changes.
 Moves.styles = {
@@ -198,14 +217,17 @@ function Moves.tuned(read, me)
   })
 end
 
--- A character that has done nothing yet.
+-- A character that has done nothing yet. While it does no move, and up a
+-- wall, `a` and `b` hold what is ahead of it, as `look` and `measure` below
+-- leave it: a near face at `ax, az` that looks towards `bx, bz`, its top at
+-- `ay` and `by` metres of it to clear.
 function Moves.fresh()
   return {
     doing = "none", was = "none", since = 0,
-    speed = 0, side = 1, style = 0, line = 0, wall = 0, left_at = -10,
+    speed = 0, side = 1, style = 0, line = 0, ran = false, left_at = -10,
     wx = 0, wy = 0, wz = 0, ax = 0, ay = 0, az = 0, bx = 0, by = 0, bz = 0,
     air = 0, fall = 0, rest = -10, chain = 0, flow = 0, last = "none",
-    flowed_at = -10,
+    flowed_at = -10, seen = 0, seen_at = -10, sheer = false,
   }
 end
 
@@ -231,7 +253,7 @@ end
 -- Moves on to `name`. A move that differs from the last builds the chain
 -- and, with it, the flow.
 local function begin(s, t, now, name)
-  s.was, s.doing, s.since = s.doing, name, now
+  s.was, s.doing, s.since, s.seen = s.doing, name, now, 0
   if name == "none" or name == "carry" then
     return
   end
@@ -264,11 +286,11 @@ local MOVES, STARTS = {}, {}
 -- ---------------------------------------------------------------- slide
 
 function STARTS.slide(s, b, w, world, t, now, dt)
-  if not (b.grounded and t.slide) then
+  if not b.grounded or not (w.slide or (w.slide_held and s.landed and not w.alone)) or not t.slide then
     return false
   end
   local dx, dz, v = flat(b.vx, b.vz)
-  if not (w.slide or (w.slide_held and s.landed)) or v < t.slide_from then
+  if v < t.slide_from then
     return false
   end
   if w.x * dx + w.z * dz < -0.3 then
@@ -327,124 +349,151 @@ end
 
 -- ---------------------------------------------------------------- vault
 
--- What stands ahead that a body can go over or up onto: how far its near
--- face is from the body's middle, its top, how deep it is (nil when it is
--- too deep to clear) and how far the ground past it lies below its top.
-local function obstacle(b, world, t, dx, dz, reach, least, most)
-  local wide = b.wide * 0.7
-  local hit, _, _, _, nx, ny, nz, far =
-    world:sweep(b.x, b.y + least, b.z, dx, dz, reach, most - least, wide, "vault")
-  if not hit or ny > 0.65 or -(nx * dx + nz * dz) < 0.45 then
-    return nil
-  end
-  -- Nothing may stand on it higher than it can be cleared.
-  local over = b.y + most + 0.1 * t.size
-  if world:ray(b.x, over, b.z, dx, 0, dz, far + 0.3 * t.size) then
-    return nil
-  end
-  -- Its top, a finger and a hand past its face.
-  local top
-  for i = 1, 2 do
-    local into = far + (if i == 1 then 0.03 else 0.16) * t.size
-    local found, _, y = world:ray(b.x + dx * into, over, b.z + dz * into, 0, -1, 0, most + 0.1 * t.size)
-    if found and (not top or y > top) then
-      top = y
-    end
-  end
-  if not top or top - b.y < least then
-    return nil
-  end
-  -- Along it, until it falls away.
-  local deep, drop
-  for i = 1, 5 do
-    local into = t.vault_depth * (i * 0.2)
-    local px, pz = b.x + dx * (far + into), b.z + dz * (far + into)
-    local found, _, y = world:ray(px, top + 0.2 * t.size, pz, 0, -1, 0, 0.2 * t.size + t.vault_drop + top - b.y)
-    if not found then
-      deep, drop = into, math.huge
-      break
-    elseif y < top - 0.3 * t.size then
-      deep, drop = into, top - y
-      break
-    elseif y > top + 0.12 * t.size then
-      -- Something else stands on it.
-      return nil
-    end
-  end
-  local skin = 0.05 * t.size
-  if not world:fits(b.x + dx * (far + 0.05 * t.size), top + skin, b.z + dz * (far + 0.05 * t.size), b.low) then
-    return nil
-  end
-  if deep and not world:fits(b.x + dx * (far + deep + b.wide), top + skin, b.z + dz * (far + deep + b.wide), b.low) then
-    -- No room past it: up onto it, when it can be stood on.
-    if deep < b.wide * 1.6 then
-      return nil
-    end
-    deep, drop = nil, nil
-  end
-  return far, top, deep, drop, nx, nz
+-- Asking what stands round it is the dearest thing a character does, so it
+-- takes turns: in one it looks for a ledge ahead, measures the one it saw,
+-- makes sure there is room on it, or feels for walls. A step takes one turn
+-- for each 60th of a second it lasts, so a game asks as much of its world
+-- in a second at any step.
+local TURNS = 60
+
+-- How long what it saw holds before it looks again: a ledge it measured,
+-- and nothing to go over.
+local HOLDS, GLANCE = 0.12, 0.06
+
+-- What it saw ahead, in `seen`.
+local NOTHING, FACE, LEDGE, NO_WAY = 0, 1, 2, 3
+
+-- Whether a character on its feet, doing nothing and asked for nothing, may
+-- leave this step out: it has looked too short a while ago to look again,
+-- and saw nothing it might go over.
+function Moves.rests(seen, seen_at, now)
+  return (seen == NOTHING and now - seen_at < GLANCE) or (seen == NO_WAY and now - seen_at < HOLDS)
 end
 
-Moves.obstacle = obstacle
+-- Whether what it saw is something it may go over, which it is close to.
+function Moves.sees(seen)
+  return seen == FACE or seen == LEDGE
+end
 
-function STARTS.vault(s, b, w, world, t, now, dt)
-  if not t.vault then
+-- Looks for something ahead a body could go over: a flat box as wide as its
+-- shoulders, from the lowest edge worth a vault to the highest, so it meets
+-- a rail or a thin floor as well as a wall.
+local function look(s, b, world, now, dx, dz, reach, least, most)
+  s.seen, s.seen_at = NOTHING, now
+  local hit, _, _, _, nx, ny, nz, far =
+    world:sweep(b.x, b.y + least, b.z, dx, dz, reach, most - least, b.wide * 0.7, "vault")
+  if hit and ny <= 0.65 and -(nx * dx + nz * dz) >= 0.45 then
+    s.seen = FACE
+    s.ax, s.az = b.x + dx * far, b.z + dz * far
+    s.bx, s.bz = flat(nx, nz)
+  end
+end
+
+-- How far ahead the face it saw is, or nil when it is off to one side of
+-- the way it goes now.
+local function ahead(s, b, dx, dz)
+  local x, z = s.ax - b.x, s.az - b.z
+  local square = s.bx * dx + s.bz * dz
+  if square > -0.4 or x * dx + z * dz < -b.wide or abs(x * dz - z * dx) > 0.6 * b.wide + 0.1 then
+    return nil
+  end
+  return (x * s.bx + z * s.bz) / square
+end
+
+-- Measures what it saw: its top, how deep it is (-1 when it is too deep to
+-- clear) and whether it is `sheer`, the ground past it too far down.
+local function measure(s, b, world, t, dx, dz, least, most)
+  s.seen = NO_WAY
+  local size = t.size
+  local x, z = s.ax, s.az
+  local over = b.y + most + 0.1 * size
+  -- Down through it a hand past its face. One that starts inside it is
+  -- under a top too high to reach.
+  local hand = 0.12 * size
+  local found, _, top, _, _, _, _, far =
+    world:ray(x + dx * hand, over, z + dz * hand, 0, -1, 0, most + 0.1 * size + t.vault_drop)
+  if found and far < 0.001 then
+    return
+  end
+  if found and top - b.y >= least then
+    -- Back at it from as far as it could clear, then down past its far side.
+    s.by, s.sheer = -1, false
+    local back, _, _, _, _, _, _, at = world:ray(
+      x + dx * t.vault_depth, top - 0.06 * size, z + dz * t.vault_depth, -dx, 0, -dz, t.vault_depth - hand)
+    if back and at > 0.001 then
+      local deep = t.vault_depth - at
+      local under, _, low = world:ray(
+        x + dx * (deep + hand), top + 0.1 * size, z + dz * (deep + hand), 0, -1, 0,
+        0.1 * size + t.vault_drop + top - b.y)
+      s.by, s.sheer = deep, not under or top - low > t.vault_drop
+    end
+  else
+    -- Thinner than a hand, a fence or a rail: a finger past its face.
+    local low = if found then top else nil
+    found, _, top, _, _, _, _, far =
+      world:ray(x + dx * 0.03 * size, over, z + dz * 0.03 * size, 0, -1, 0, most + 0.1 * size)
+    if not found or far < 0.001 or top - b.y < least then
+      return
+    end
+    s.by, s.sheer = hand, not low or top - low > t.vault_drop
+  end
+  s.seen, s.ay = LEDGE, top
+end
+
+-- Whether a body as low as it goes has room to go over the ledge `far`
+-- ahead, and to come down past it: nothing across its way, and nothing
+-- hanging over its edge. One it can't get past may still be stood on.
+local function room(s, b, world, t, dx, dz, far)
+  local deep = s.by
+  local past = far + (if deep >= 0 then deep + 2 * b.wide else 0.05 * t.size + b.wide)
+  local across, _, _, _, _, _, _, at = world:ray(b.x, s.ay + 0.5 * b.low, b.z, dx, 0, dz, past)
+  if across then
+    if deep < 1.6 * b.wide or at < far + 0.05 * t.size + b.wide then
+      return false
+    end
+    s.by, s.sheer = -1, false
+  end
+  local edge = far + 0.05 * t.size
+  return world:ray(b.x + dx * edge, s.ay + 0.05 * t.size, b.z + dz * edge, 0, 1, 0, b.low) == nil
+end
+
+-- Takes one of this step's turns, when it has one left and its game does.
+local function turn(s, world)
+  if s.turns < 1 or not world:spare() then
     return false
   end
-  local pushed = w.x * w.x + w.z * w.z > 0.09
-  if not pushed then
-    return false
+  s.turns -= 1
+  return true
+end
+
+-- A body in the air feels for a wall three ways, one a turn, in the turns
+-- between one look ahead and the next: on the side it last ran along, on the
+-- other, and ahead of it, to climb.
+local NEAR_SIDE, FAR_SIDE, AHEAD = 1, 2, 3
+local function feels(s, now, way)
+  local n = floor((now - s.seen_at) * TURNS + 0.5)
+  for i = n - s.turns + 1, n do
+    if i % 4 == way then
+      return true
+    end
   end
-  local dx, dz, v = flat(b.vx, b.vz)
-  local wx, wz = flat(w.x, w.z)
-  if v < 0.25 * t.run then
-    dx, dz = wx, wz
-  elseif wx * dx + wz * dz < 0.5 then
-    return false
-  end
-  -- Its own walking has taken off already on the step that asked for a jump.
-  local asked = w.jump and (b.grounded or s.air < 0.05)
-  if b.grounded and not asked and (t.vault_when == "jump" or v < 0.55 * t.run) then
-    return false
-  end
-  local pace = max(v, 0.5 * t.run)
-  local least = if b.grounded or asked then max(t.vault_least, b.step + 0.02) else 0.06 * t.size
-  local far, top, deep, drop, nx, nz =
-    obstacle(b, world, t, dx, dz, b.wide + pace * (if asked then 0.42 else 0.24) + 0.05, least, t.vault_height)
-  if not far then
-    return false
-  end
-  local rise = top - b.y
-  local gap = max(0, far - b.wide)
-  local wait = gap / pace
-  if not (b.grounded or asked) and b.vy > 0 and b.vy * wait - 0.5 * t.gravity * wait * wait > rise then
-    -- Its jump clears it as it is.
-    return false
-  end
-  if not (b.grounded or asked) and t.rail
-    and world:line("rail", b.x + dx * far, top, b.z + dz * far, 0.4 * t.size) then
-    -- A rail it is about to land on.
-    return false
-  end
-  local need = 0.09 + 0.12 * rise / t.size
-  if not asked and wait > need then
-    return false
-  end
-  if deep and drop > t.vault_drop and not asked and b.grounded then
-    -- Over the edge of a roof only when its player asks for it.
-    return false
-  end
+  return false
+end
+
+-- Begins a vault over, or up onto, the ledge it measured.
+local function over_it(s, b, w, world, t, now, dt, dx, dz, v, far, rise, wait, need, asked)
+  local top, deep = s.ay, s.by
   begin(s, t, now, "vault")
   -- Turned a little square on to what it vaults.
-  local ix, iz = flat(dx * 0.7 - nx * 0.3, dz * 0.7 - nz * 0.3)
+  local ix, iz = flat(dx * 0.7 - s.bx * 0.3, dz * 0.7 - s.bz * 0.3)
   s.wx, s.wy, s.wz = ix, 0, iz
   s.ax, s.ay, s.az = b.x + dx * far, top, b.z + dz * far
-  s.bx, s.by, s.bz = deep or -1, b.y, clamp(max(wait, need), 0.1, 0.45)
+  s.bx, s.by, s.bz = deep, b.y, clamp(max(wait, need), 0.1, 0.45)
   -- Asked for at just the right moment, it comes off quicker.
   local perfect = asked and abs(wait - need) < 0.1 and t.vault_perfect > 1
   s.speed = max(v * t.vault_keep, 0.55 * t.run) * (if perfect then t.vault_perfect else 1)
   s.side = -s.side
-  if not deep then
+  if deep < 0 then
     s.style = if rise < 0.6 * t.size then 1 else 5
   elseif rise < 0.55 * t.size then
     s.style = 1
@@ -462,6 +511,68 @@ function STARTS.vault(s, b, w, world, t, now, dt)
   return MOVES.vault(s, b, w, world, t, now, dt)
 end
 
+function STARTS.vault(s, b, w, world, t, now, dt)
+  if not t.vault then
+    s.seen, s.seen_at = NOTHING, if b.grounded then now else s.seen_at
+    return false
+  elseif w.x * w.x + w.z * w.z <= 0.09 then
+    return false
+  end
+  local dx, dz, v = flat(b.vx, b.vz)
+  local wx, wz = flat(w.x, w.z)
+  if v < 0.25 * t.run then
+    dx, dz = wx, wz
+  elseif wx * dx + wz * dz < 0.5 then
+    return false
+  end
+  -- Its own walking has taken off already on the step that asked for a jump.
+  local asked = (w.jump or (w.early or 1) < 0.06) and (b.grounded or s.air < 0.07)
+  local pace = max(v, 0.5 * t.run)
+  local least = if b.grounded or asked then max(t.vault_least, b.step + 0.02) else 0.06 * t.size
+  local far = if s.seen ~= NOTHING then ahead(s, b, dx, dz) else nil
+  if s.seen ~= NOTHING and not far then
+    s.seen, s.seen_at = NOTHING, -10
+  end
+  if s.seen == FACE and turn(s, world) then
+    measure(s, b, world, t, dx, dz, least, t.vault_height)
+  end
+  local gap = if far then max(0, far - b.wide) else 0
+  if w.alone and b.grounded and far and gap < 0.2 * t.size and v < 0.25 * t.run then
+    asked = true
+  end
+  if s.seen == LEDGE then
+    local rise = s.ay - b.y
+    local wait = gap / pace
+    local need = 0.09 + 0.12 * rise / t.size
+    local waits = false
+    if b.grounded and not asked then
+      -- On its feet, over the edge of a roof only when its player asks for it.
+      waits = t.vault_when == "jump" or v < 0.55 * t.run or (s.by >= 0 and s.sheer)
+    elseif not asked and b.vy > 0 then
+      -- Its jump clears it as it is.
+      waits = b.vy * wait - 0.5 * t.gravity * wait * wait > rise
+    end
+    if rise < least or rise > t.vault_height then
+      s.seen = NO_WAY
+    elseif not waits and wait <= (if asked then 0.42 else need) and turn(s, world) then
+      if not (b.grounded or asked) and t.rail
+        and world:line("rail", b.x + dx * far, s.ay, b.z + dz * far, 0.4 * t.size) then
+        -- A rail it is about to land on.
+        s.seen = NO_WAY
+      elseif room(s, b, world, t, dx, dz, far) then
+        return over_it(s, b, w, world, t, now, dt, dx, dz, v, far, rise, wait, need, asked)
+      else
+        s.seen = NO_WAY
+      end
+    end
+  end
+  if s.doing ~= "wall_climb" and now - s.seen_at >= (if s.seen == LEDGE or (s.seen == NO_WAY and b.grounded) then HOLDS else GLANCE)
+    and turn(s, world) then
+    look(s, b, world, now, dx, dz, b.wide + pace * 0.42 + 0.05, least, t.vault_height)
+  end
+  return false
+end
+
 function MOVES.vault(s, b, w, world, t, now, dt)
   local age = now - s.since
   local dx, dz = s.wx, s.wz
@@ -469,10 +580,19 @@ function MOVES.vault(s, b, w, world, t, now, dt)
   local goal = s.ay + 0.05 * t.size
   local up, v
   if b.y < goal - 0.02 and face > -0.1 * t.size then
-    -- Up to its top, quickest first, as a jump rises.
-    local part = min(1, (age + dt) / s.bz)
-    local y = s.by + (goal - s.by) * sin(part * PI / 2)
-    up = clamp((y - b.y) / dt, 0, 14 * t.size)
+    -- Up to its top, quickest first, as a jump rises. Held back on the way
+    -- it catches up at half as fast again, never in one leap.
+    local whole = goal - s.by
+    local function rises(after)
+      return s.by + whole * sin(min(1, after / s.bz) * PI / 2)
+    end
+    up = clamp((rises(age + dt) - b.y) / dt, 0, 1.5 * max(whole, 0) * PI / 2 / s.bz)
+    if rises(age) - b.y > 0.3 * t.size or age > s.bz + 0.4 then
+      -- Something holds it down: whoever is on top, or a roof that came by.
+      begin(s, t, now, "none")
+      s.seen, s.seen_at, s.left_at = NO_WAY, now, now
+      return go(s, 0, 0, 0, dx, dz)
+    end
     local gap = face - b.wide
     v = if gap > 0 then min(max(s.speed, 1), gap / max(s.bz - age, dt)) else 0
   else
@@ -486,32 +606,44 @@ function MOVES.vault(s, b, w, world, t, now, dt)
     end
   end
   if age > s.bz + 1.1 then
-    return leave(s, t, now, dx * v * 0.5, up, dz * v * 0.5)
+    return leave(s, t, now, dx * v * 0.5, min(0.5, up), dz * v * 0.5)
   end
   return go(s, dx * v, up, dz * v, dx, dz, true)
 end
 
 -- ----------------------------------------------------------- wall run
 
+-- The way the wall it last ran along looks: square to its way, on the side
+-- it did not have the wall.
+local function wall_looks(s)
+  return s.side * s.wz, -s.side * s.wx
+end
+
 function STARTS.wall_run(s, b, w, world, t, now, dt)
-  if b.grounded or not t.wall_run or s.air < 0.05 then
+  if b.grounded or s.air < 0.05 or s.turns < 1 or not t.wall_run then
     return false
   end
   local dx, dz, v = flat(b.vx, b.vz)
   if v < 0.5 * t.run or w.x * dx + w.z * dz < 0.25 or b.vy < -11 * t.size then
     return false
   end
-  -- To each side, a little ahead of it.
+  -- A little ahead of it on each side.
   local y = b.y + b.tall * 0.55
   local reach = b.wide + 0.55 * t.size
-  for i = 1, 2 do
-    local side = if i == 1 then s.side else -s.side
+  for way = NEAR_SIDE, FAR_SIDE do
+    local side = if way == NEAR_SIDE then s.side else -s.side
     local px, pz = flat(-dz * side + dx * 0.25, dx * side + dz * 0.25)
-    local hit, _, _, _, nx, ny, nz, far = world:ray(b.x, y, b.z, px, 0, pz, reach, "wall_run")
+    local hit, nx, ny, nz
+    if feels(s, now, way) then
+      local _
+      hit, _, _, _, nx, ny, nz = world:ray(b.x, y, b.z, px, 0, pz, reach, "wall_run")
+    end
     if hit and abs(ny) < 0.3 then
       nx, nz = flat(nx, nz)
       local into = -(nx * dx + nz * dz)
-      local same = hit == s.wall and nx * s.ax + nz * s.az > 0.9
+      -- Never twice along one wall before it lands.
+      local was_x, was_z = wall_looks(s)
+      local same = s.ran and hit == s.line and nx * was_x + nz * was_z > 0.9
       if into > -0.35 and into < 0.82 and not same
         and not world:ray(b.x, b.y + 0.05, b.z, 0, -1, 0, t.wall_least)
         -- It goes on for a stride at least: a post is no wall.
@@ -521,13 +653,13 @@ function STARTS.wall_run(s, b, w, world, t, now, dt)
         begin(s, t, now, "wall_run")
         s.wx, s.wy, s.wz = tx, 0, tz
         s.ax, s.ay, s.az = nx, 0, nz
-        s.line, s.wall = hit, hit
+        s.line, s.ran = hit, true
         -- 1 with the wall on its right, -1 on its left.
         s.side = if nx * -tz + nz * tx < 0 then 1 else -1
         s.speed = max(v, t.run * 0.9)
         s.by = clamp(b.vy, -1.5 * t.size, 3 * t.size)
         tell(s, "wall_run", s.side)
-        return MOVES.wall_run(s, b, w, world, t, now, dt)
+        return go(s, tx * s.speed, s.by, tz * s.speed, tx, tz, false)
       end
     end
   end
@@ -535,17 +667,15 @@ function STARTS.wall_run(s, b, w, world, t, now, dt)
 end
 
 function MOVES.wall_run(s, b, w, world, t, now, dt)
-  local age = now - s.since
-  local dx, dz, nx, nz = s.wx, s.wz, s.ax, s.az
-  local v = toward(s.speed, t.wall_speed * quicker(s, t), t.run * (if s.speed > t.wall_speed then 0.4 else 2) * dt)
+  local dx, dz, nx, nz, v = s.wx, s.wz, s.ax, s.az, s.speed
   if w.jump then
     -- Off it, more the way its player pushes.
     local push = t.wall_push * (1 + 0.35 * max(0, w.x * nx + w.z * nz))
     tell(s, "wall_jump", push)
     return leave(s, t, now, dx * v * 0.92 + nx * push, t.wall_jump, dz * v * 0.92 + nz * push)
   end
-  local y = b.y + b.tall * 0.55
-  local hit, _, _, _, mx, my, mz, far = world:ray(b.x, y, b.z, -nx, 0, -nz, b.wide + 0.75 * t.size, "wall_run")
+  local hit, _, _, _, mx, my, mz, far =
+    world:ray(b.x, b.y + b.tall * 0.55, b.z, -nx, 0, -nz, b.wide + 0.75 * t.size, "wall_run")
   if not hit or abs(my) > 0.4 then
     -- Past its end: on through the air.
     return leave(s, t, now, dx * v, max(s.by, 1.2 * t.size), dz * v)
@@ -553,7 +683,8 @@ function MOVES.wall_run(s, b, w, world, t, now, dt)
   mx, mz = flat(mx, mz)
   local turn = mx * dx + mz * dz
   dx, dz = flat(dx - mx * turn, dz - mz * turn)
-  s.line, s.wall = hit, hit
+  v = toward(v, t.wall_speed * quicker(s, t), t.run * (if v > t.wall_speed then 0.4 else 2) * dt)
+  local age = now - s.since
   local done = age > t.wall_time or w.slide or b.grounded
     or w.x * dx + w.z * dz < -0.2 or w.x * w.x + w.z * w.z < 0.04
     or (age > 0.12 and b.vx * dx + b.vz * dz < v * 0.3)
@@ -564,19 +695,19 @@ function MOVES.wall_run(s, b, w, world, t, now, dt)
   if s.by > 0 then
     s.by = max(0, s.by - 6 * t.size * dt)
   end
-  s.speed, s.wx, s.wz, s.ax, s.az = v, dx, dz, mx, mz
+  s.line, s.speed, s.wx, s.wz, s.ax, s.az = hit, v, dx, dz, mx, mz
   if done then
     return leave(s, t, now, dx * v + mx * 0.6, min(s.by, 0), dz * v + mz * 0.6)
   end
-  local gap = far - b.wide - 0.03 * t.size
-  local hold = clamp(gap / dt, -2, 7) * 0.5
+  -- Drawn in against it, or let out from it.
+  local hold = clamp((far - b.wide - 0.03 * t.size) / dt, -2, 7) * 0.5
   return go(s, dx * v - mx * hold, s.by, dz * v - mz * hold, dx, dz, false)
 end
 
 -- --------------------------------------------------------- wall climb
 
 function STARTS.wall_climb(s, b, w, world, t, now, dt)
-  if not t.wall_run or t.wall_climb <= 0 or b.grounded or s.air < 0.04 or s.climbed then
+  if b.grounded or s.air < 0.04 or s.climbed or not feels(s, now, AHEAD) or not t.wall_run or t.wall_climb <= 0 then
     return false
   end
   local wx, wz, much = flat(w.x, w.z)
@@ -584,7 +715,7 @@ function STARTS.wall_climb(s, b, w, world, t, now, dt)
     return false
   end
   local hit, _, _, _, nx, ny, nz, far =
-    world:ray(b.x, b.y + b.tall * 0.6, b.z, wx, 0, wz, b.wide + 0.3 * t.size, "wall_climb")
+    world:ray(b.x, b.y + b.tall * 0.6, b.z, wx, 0, wz, b.wide + 0.42 * t.size, "wall_climb")
   if not hit or abs(ny) > 0.3 then
     return false
   end
@@ -595,8 +726,6 @@ function STARTS.wall_climb(s, b, w, world, t, now, dt)
   begin(s, t, now, "wall_climb")
   s.climbed = true
   s.wx, s.wy, s.wz = -nx, 0, -nz
-  s.ax, s.ay, s.az = nx, 0, nz
-  s.line = hit
   -- What is left of its jump, and its steps up the wall after it.
   local rising = max(0, b.vy)
   s.speed = t.wall_climb + rising * rising / (2 * t.gravity)
@@ -606,10 +735,10 @@ end
 
 function MOVES.wall_climb(s, b, w, world, t, now, dt)
   local age = now - s.since
-  local nx, nz = s.ax, s.az
+  local nx, nz = -s.wx, -s.wz
   if w.jump and age > 0.08 then
     -- A kick off it, back the way it came.
-    s.wall = 0
+    s.ran = false
     tell(s, "wall_jump", t.wall_push)
     return leave(s, t, now, nx * t.wall_push, t.wall_jump, nz * t.wall_push)
   end
@@ -622,6 +751,11 @@ function MOVES.wall_climb(s, b, w, world, t, now, dt)
   local time = 0.28 + 0.16 * high / t.size
   local hit, _, _, _, _, _, _, far =
     world:ray(b.x, b.y + b.tall * 0.5, b.z, -nx, 0, -nz, b.wide + 0.5 * t.size, "wall_climb")
+  if hit and s.seen ~= LEDGE and now - s.seen_at >= GLANCE then
+    -- The wall itself is what it would go over: its top is measured next.
+    s.seen, s.seen_at = FACE, now
+    s.ax, s.az, s.bx, s.bz = b.x - nx * far, b.z - nz * far, nx, nz
+  end
   if age >= time or not hit or pushed < 0.25 or w.slide then
     return leave(s, t, now, -nx * 0.4, 0, -nz * 0.4, -nx, -nz)
   end
@@ -646,7 +780,7 @@ local function hold_line(s, name, t, now, id, ax, ay, az, bx, by, bz, b, w, one_
     ux, uy, uz = -ux, -uy, -uz
   end
   begin(s, t, now, name)
-  s.line = id
+  s.line, s.ran = id, false
   s.wx, s.wy, s.wz = ux, uy, uz
   s.ax, s.ay, s.az = ax, ay, az
   s.bx, s.by, s.bz = bx, by, bz
@@ -654,10 +788,10 @@ local function hold_line(s, name, t, now, id, ax, ay, az, bx, by, bz, b, w, one_
 end
 
 function STARTS.zipline(s, b, w, world, t, now, dt)
-  if not t.zipline or (b.grounded and not w.jump) then
+  if not w.jump and (b.grounded or (s.turns < 2 and floor(s.air * TURNS + 0.5) % 2 == 1)) then
+    -- In the air, lines and rails are looked for in turn.
     return false
-  end
-  if not w.jump and t.zipline_grab ~= "touch" then
+  elseif not t.zipline or not (w.jump or t.zipline_grab == "touch") then
     return false
   end
   local skip = if now - s.left_at < 0.45 then s.line else nil
@@ -702,7 +836,7 @@ end
 -- -------------------------------------------------------------- rail
 
 function STARTS.rail(s, b, w, world, t, now, dt)
-  if not t.rail or b.grounded or b.vy > 1.5 * t.size then
+  if b.grounded or b.vy > 1.5 * t.size or (s.turns < 2 and floor(s.air * TURNS + 0.5) % 2 == 0) or not t.rail then
     return false
   end
   local skip = if now - s.left_at < 0.35 then s.line else nil
@@ -785,7 +919,7 @@ function STARTS.grapple(s, b, w, world, t, now, dt)
     return false
   end
   begin(s, t, now, "grapple")
-  s.line = id
+  s.line, s.ran = id, false
   s.ax, s.ay, s.az = x, y, z
   s.wx, s.wy, s.wz = hx, hy, hz
   s.bx, s.by, s.bz = far, 0, 0
@@ -812,8 +946,9 @@ function MOVES.grapple(s, b, w, world, t, now, dt)
   if s.style == 1 then
     local top = t.grapple_speed * quicker(s, t)
     local near = 1.5 * t.size + b.wide
-    -- It eases in to what it is pulled to; let go sooner to keep it all.
-    local ease = min(1, 0.4 + 0.6 * max(0, far - near) / (4.5 * t.size))
+    -- It eases in to what it is pulled to over a quarter of a second or so;
+    -- let go sooner to keep it all.
+    local ease = min(1, 0.4 + 0.6 * max(0, far - near) / max(4.5 * t.size, 0.27 * top))
     if far < near or age > 0.4 + 1.6 * s.bx / top or (let_go and age > 0.15) then
       s.rest = now + t.grapple_rest
       -- Up and over the edge it was pulled to.
@@ -938,7 +1073,8 @@ function MOVES.carry(s, b, w, world, t, now, dt)
     -- A jump off the wall pressed a moment late still counts.
     s.left_at = -10
     tell(s, "wall_jump", t.wall_push)
-    return go(s, b.vx * 0.92 + s.ax * t.wall_push, t.wall_jump, b.vz * 0.92 + s.az * t.wall_push, b.vx, b.vz, false)
+    local nx, nz = wall_looks(s)
+    return go(s, b.vx * 0.92 + nx * t.wall_push, t.wall_jump, b.vz * 0.92 + nz * t.wall_push, b.vx, b.vz, false)
   end
   if v <= t.run * 1.03 or (b.grounded and pushed < 0.2) then
     begin(s, t, now, "none")
@@ -964,6 +1100,9 @@ function MOVES.carry(s, b, w, world, t, now, dt)
   if w.jump and grace or b.grounded and (w.jump or (w.early or 1) < 0.12) then
     -- A jump just off an edge counts, and so does one a moment before it lands.
     up = sqrt(2 * t.gravity * t.jump)
+  elseif b.grounded and s.turns < 1 then
+    -- It looked ahead this step instead: down as it was going.
+    up = min(0, b.vy)
   elseif b.grounded then
     local hit, _, _, _, nx, ny, nz = world:ray(b.x, b.y + 0.4 * t.size, b.z, 0, -1, 0, 0.9 * t.size)
     if hit and ny > 0.3 then
@@ -988,12 +1127,13 @@ local ORDER = { "grapple", "dash", "zipline", "rail", "roll", "slide", "vault", 
 -- when there is none.
 function Moves.step(s, b, w, world, t, now, dt)
   s.go, s.told = nil, nil
+  s.turns = clamp(floor(dt * TURNS + 0.5), 1, 2)
   s.landed = b.grounded and s.air > 0.02
   s.fell = s.fall
   if b.grounded then
     s.air, s.fall, s.climbed = 0, 0, false
     if s.doing ~= "wall_run" then
-      s.wall = 0
+      s.ran = false
     end
   else
     s.air += dt
@@ -1018,6 +1158,10 @@ function Moves.step(s, b, w, world, t, now, dt)
     end
     moved = moved or MOVES[doing](s, b, w, world, t, now, dt)
     free = not moved
+    if free then
+      -- What is round it now is looked at from its next step.
+      s.turns = 0
+    end
   end
   if free and w.looks ~= false then
     for i = 1, #ORDER do

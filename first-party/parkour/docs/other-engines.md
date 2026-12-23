@@ -19,11 +19,15 @@ out, and three small tables:
 
 - **A body**: where its feet are, its speed, its height and half its width,
   and whether it stands on the ground.
-- **What the player wants**: which way they push, and which keys are down.
+- **What the player wants**: which way they push, which keys are down, and
+  how long ago they last asked to jump. Say `alone` for one that nobody
+  plays: it climbs over what has stopped it without being asked.
 - **A world** to ask: `ray` and `sweep` for what is solid, `line` for the
   nearest zipline or rail, `hook` for what a rope would hold, `place` for
-  where a thing that moves is now, `fits` for whether there is room to
-  stand, and `slip` for how a floor slides.
+  where a thing that moves is now, `slip` for how a floor slides, and `spare`
+  for whether this step has time for one more look ahead: answer true, or
+  share the looks out among a crowd as `engine.luau` does. A ray
+  or a sweep that starts inside something answers with it at once, 0 away.
 
 `Moves.step` answers with the speed to move the body at for this step, or
 nothing when no move has it and it walks as it always does. Metres, seconds,
