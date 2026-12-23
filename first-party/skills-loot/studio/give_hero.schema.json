@@ -1,0 +1,94 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "object": {
+      "type": "string",
+      "description": "The character, by its id. Left out, the game's first player."
+    },
+    "class": {
+      "type": "string",
+      "description": "Its class in the book. Left out, a player picks one as the game begins."
+    },
+    "level": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "The level it begins at. Left out, 1."
+    },
+    "varies": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 1000,
+      "description": "How many levels above that each copy of it may be, for foes that differ."
+    },
+    "tough": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 100000,
+      "description": "Its health, in percent of what its class and level give a hero. Left out, a new foe of a class heroes can be has 40, and anything else 100. An elite foe suits 250, and a boss 1000."
+    },
+    "fierce": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 1000,
+      "description": "The damage it deals, in percent of what its class and level give a hero. Left out, a new foe of a class heroes can be has 35, and anything else 100. A boss suits 80."
+    },
+    "saves": {
+      "type": "boolean",
+      "description": "Whether a player's progress is kept between plays. Left out, yes."
+    },
+    "abilities": {
+      "type": "boolean",
+      "description": "Whether it may use abilities. Left out, yes."
+    },
+    "slots": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 8,
+      "description": "How many abilities it has ready at once. Left out, 4."
+    },
+    "aims": {
+      "type": "string",
+      "enum": [
+        "auto",
+        "pointer",
+        "facing",
+        "nearest"
+      ],
+      "description": "How a player aims: auto follows the pointer and, with none, picks the nearest foe."
+    },
+    "by_itself": {
+      "type": "boolean",
+      "description": "Whether a character no player controls uses its abilities by itself. Left out, yes."
+    },
+    "sees": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1000,
+      "description": "How far off such a character sees a foe, in tiles (metres in 3D). Left out, 12."
+    },
+    "every": {
+      "type": "number",
+      "minimum": 0.05,
+      "maximum": 600,
+      "description": "The seconds such a character waits between two abilities. Left out, 2."
+    },
+    "pack": {
+      "type": "boolean",
+      "description": "Whether it carries things. Left out, a player does and others don't."
+    },
+    "health": {
+      "type": "number",
+      "minimum": 1,
+      "maximum": 999,
+      "description": "Its most health when no stat of the book drives health. Left out, 100."
+    },
+    "clips": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "The animations its model can play. Left out, they are read from its model."
+    }
+  }
+}

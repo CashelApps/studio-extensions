@@ -1,0 +1,103 @@
+{
+  "about": "The game's own numbers in its stats state stay",
+  "start": [
+    {
+      "edit": "create_scene",
+      "scene": "main",
+      "name": "Main"
+    },
+    {
+      "edit": "create_object",
+      "object": "hero",
+      "name": "Hero",
+      "parent": {
+        "scene": "main"
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "hero",
+        "key": "player"
+      },
+      "value": 1
+    },
+    {
+      "edit": "declare_state",
+      "component": "stats",
+      "declaration": {
+        "label": "Score card",
+        "fields": {
+          "kills": {
+            "label": "Foes beaten",
+            "kind": {
+              "kind": "int",
+              "min": 0,
+              "max": 9999
+            },
+            "default": {
+              "int": 0
+            }
+          }
+        }
+      }
+    }
+  ],
+  "steps": [
+    {
+      "tool": "start",
+      "arguments": {
+        "book": "fantasy",
+        "hero": "hero"
+      },
+      "expect": {
+        "changes": true,
+        "game_has": "Foes beaten"
+      }
+    },
+    {
+      "tool": "write_book",
+      "arguments": {
+        "stats": [
+          {
+            "id": "luck_of_fools",
+            "name": "Luck of fools"
+          }
+        ]
+      },
+      "expect": {
+        "changes": true,
+        "game_has": "Foes beaten"
+      }
+    },
+    {
+      "tool": "write_book",
+      "arguments": {
+        "stats": [
+          {
+            "id": "kills",
+            "name": "Kills"
+          }
+        ]
+      },
+      "expect": {
+        "stops": "Give the stat another id"
+      }
+    },
+    {
+      "tool": "write_book",
+      "arguments": {
+        "remove": {
+          "stats": [
+            "luck_of_fools"
+          ]
+        }
+      },
+      "expect": {
+        "changes": true,
+        "game_has": "Score card"
+      }
+    }
+  ]
+}

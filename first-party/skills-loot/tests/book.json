@@ -1,0 +1,179 @@
+{
+  "about": "Entries are added, changed and taken out by their ids, and what is left as it was",
+  "start": [
+    {
+      "edit": "create_scene",
+      "scene": "main",
+      "name": "Main"
+    },
+    {
+      "edit": "create_object",
+      "object": "hero",
+      "name": "Hero",
+      "parent": {
+        "scene": "main"
+      }
+    }
+  ],
+  "steps": [
+    {
+      "tool": "write_book",
+      "arguments": {
+        "stats": [
+          {
+            "id": "luck",
+            "name": "Luck"
+          }
+        ]
+      },
+      "expect": {
+        "changes": true,
+        "says": "Began the game's book.",
+        "game_has": "Luck"
+      }
+    },
+    {
+      "tool": "start",
+      "arguments": {
+        "book": "empty",
+        "screens": false
+      },
+      "expect": {
+        "changes": true,
+        "game_has": "rpg_book"
+      }
+    },
+    {
+      "tool": "write_book",
+      "arguments": {
+        "stats": [
+          {
+            "id": "charm",
+            "name": "Charm",
+            "start": 5,
+            "raise": true
+          }
+        ],
+        "abilities": [
+          {
+            "id": "song",
+            "name": "Song",
+            "kind": "self",
+            "heals": true,
+            "amount": "4 + charm",
+            "everyone": true
+          }
+        ]
+      },
+      "expect": {
+        "changes": true,
+        "game_has": "Charm"
+      }
+    },
+    {
+      "tool": "write_book",
+      "arguments": {
+        "stats": [
+          {
+            "id": "charm",
+            "each_level": 2
+          }
+        ]
+      },
+      "expect": {
+        "changes": true,
+        "game_has": "each_level"
+      }
+    },
+    {
+      "tool": "read_book",
+      "arguments": {
+        "section": "stats",
+        "id": "charm"
+      },
+      "expect": {
+        "changes": false,
+        "says": "\"start\":5"
+      }
+    },
+    {
+      "tool": "write_book",
+      "arguments": {
+        "stats": [
+          {
+            "id": "charm",
+            "each_level": 2
+          }
+        ]
+      },
+      "expect": {
+        "changes": false
+      }
+    },
+    {
+      "tool": "write_book",
+      "arguments": {
+        "abilities": [
+          {
+            "id": "song",
+            "amount": "4 + charn"
+          }
+        ]
+      },
+      "expect": {
+        "changes": true,
+        "says": "charn"
+      }
+    },
+    {
+      "tool": "read_book",
+      "arguments": {},
+      "expect": {
+        "changes": false,
+        "says": "charn"
+      }
+    },
+    {
+      "tool": "write_book",
+      "arguments": {
+        "remove": {
+          "abilities": [
+            "song"
+          ]
+        }
+      },
+      "expect": {
+        "changes": true
+      }
+    },
+    {
+      "tool": "read_book",
+      "arguments": {},
+      "expect": {
+        "changes": false,
+        "says": "Nothing in the book needs putting right"
+      }
+    },
+    {
+      "tool": "read_book",
+      "arguments": {
+        "section": "stats",
+        "id": "nothing"
+      },
+      "expect": {
+        "stops": "nothing"
+      }
+    },
+    {
+      "tool": "read_book",
+      "arguments": {
+        "section": "affixes",
+        "fields": true
+      },
+      "expect": {
+        "changes": false,
+        "says": "before"
+      }
+    }
+  ]
+}

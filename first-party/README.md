@@ -12,6 +12,7 @@ These are the plugins made by Cashel. Each folder contains a Studio plugin manif
 | [Houdini Bridge](houdini-bridge/docs/index.md) | Inspect a trusted Houdini Digital Asset and generate a model from its settings. | A local building generator and a copy of a model |
 | [Project Health](project-health/docs/index.md) | Check a game and explain which problems to fix first. | A quick check on a saved game |
 | [River Tools](river-tools/docs/index.md) | Carve and inspect flowing rivers on terrain. | A downhill path on a test terrain |
+| [Skills and Loot](skills-loot/docs/index.md) | Give any game stats, levels, skill trees, abilities, gear and loot, with its screens in five art styles. | A hero, a foe and a chest |
 | [Toon Looks](toon-looks/docs/index.md) | Apply, tune and remove a stylised look in a 3D game. | A scene with several materials |
 | [ZBrush Bridge](zbrush-bridge/docs/index.md) | Sculpt in ZBrush, then simplify the mesh and bake detail in Blender. | A copy of a static prop |
 

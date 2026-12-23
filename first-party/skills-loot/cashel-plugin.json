@@ -1,0 +1,256 @@
+{
+  "description": "Role-playing for any game: levels, stats, classes, skill trees, abilities, buffs, rolled gear and loot tables, with a window to design them and in-game screens in five styles. 2D or 3D, any theme.",
+  "game_parts": [
+    {
+      "about": "Level, experience, stats, class and skills for any character.",
+      "code": "game/levels.luau",
+      "declaration": "game/levels.json",
+      "id": "levels",
+      "kind": "behaviour"
+    },
+    {
+      "about": "A hotbar of abilities, for players and for characters that act by themselves.",
+      "code": "game/abilities.luau",
+      "declaration": "game/abilities.json",
+      "id": "abilities",
+      "kind": "behaviour"
+    },
+    {
+      "about": "A shot or an area an ability puts in the world.",
+      "code": "game/strike.luau",
+      "declaration": "game/strike.json",
+      "id": "strike",
+      "kind": "behaviour"
+    },
+    {
+      "about": "A ring, flash, bolt or beam that shows for a moment.",
+      "code": "game/look.luau",
+      "declaration": "game/look.json",
+      "id": "look",
+      "kind": "behaviour"
+    },
+    {
+      "about": "What beating, opening or touching something gives.",
+      "code": "game/treasure.luau",
+      "declaration": "game/treasure.json",
+      "id": "treasure",
+      "kind": "behaviour"
+    },
+    {
+      "about": "An item that rolls its rarity and affixes as it drops.",
+      "code": "game/drop.luau",
+      "declaration": "game/drop.json",
+      "id": "drop",
+      "kind": "behaviour"
+    },
+    {
+      "about": "Everything a game's own scripts may ask of heroes, abilities, gear and loot.",
+      "code": "game/rpg.luau",
+      "id": "rpg",
+      "kind": "module"
+    },
+    {
+      "about": "The rules: what a book may hold, and how stats, levels, skills, rarities and loot tables work out.",
+      "code": "game/rules.luau",
+      "id": "rules",
+      "kind": "module"
+    },
+    {
+      "about": "The game's own book, read and checked.",
+      "code": "game/book.luau",
+      "id": "book",
+      "kind": "module"
+    },
+    {
+      "about": "Who is whose friend, and which way one place is from another.",
+      "code": "game/common.luau",
+      "id": "common",
+      "kind": "module"
+    },
+    {
+      "about": "The rings, flashes, bolts, beams and hit numbers.",
+      "code": "game/looks.luau",
+      "id": "looks",
+      "kind": "module"
+    },
+    {
+      "about": "The numbers gear keeps, and wearing it.",
+      "code": "game/gear.luau",
+      "id": "gear",
+      "kind": "module"
+    },
+    {
+      "about": "Levels, stats, classes, skills, hotbar slots and saving a hero.",
+      "code": "game/heroes.luau",
+      "id": "heroes",
+      "kind": "module"
+    },
+    {
+      "about": "Aiming, winding up and landing abilities.",
+      "code": "game/casting.luau",
+      "id": "casting",
+      "kind": "module"
+    },
+    {
+      "about": "Rolling loot tables and giving out what they hold.",
+      "code": "game/loot.luau",
+      "id": "loot",
+      "kind": "module"
+    },
+    {
+      "kind": "shader",
+      "id": "ring",
+      "about": "A mark on the ground: a circle or a slice that closes in as a warning, or bursts outward.",
+      "file": "game/ring.glsl"
+    },
+    {
+      "kind": "shader",
+      "id": "glow",
+      "about": "Soft light for flashes, bolts and shots.",
+      "file": "game/glow.glsl"
+    },
+    {
+      "kind": "shader",
+      "id": "beam",
+      "about": "A beam of light over a rare drop.",
+      "file": "game/beam.glsl"
+    }
+  ],
+  "id": "cashel.skills-loot",
+  "licence": "Proprietary",
+  "maker": "Cashel",
+  "name": "Skills and Loot",
+  "needs": {
+    "script_api": 231,
+    "sockets": 12,
+    "studio_tools": 5
+  },
+  "version": "1.0.0",
+  "category": "plugin",
+  "docs": "docs",
+  "skill": "skills/skills-loot",
+  "reaches": {
+    "reads_game": "Reads the game's objects, controls, screens and its own book, to list them, check them and see what is missing.",
+    "changes_game": "Writes the game's book, its items, looks, screens and controls, and gives characters levels, abilities and loot, as you ask."
+  },
+  "studio_parts": [
+    {
+      "kind": "tool",
+      "id": "start",
+      "code": "studio/start.luau",
+      "input": "studio/start.schema.json",
+      "description": "Sets a game up as a role-playing game in one go: a book of stats, classes, skill trees, abilities, items and loot, an object for every item, and a hero with levels, a pack, abilities and controls. It makes only what is missing.",
+      "faces": [
+        {
+          "socket": "assistant.commands",
+          "label": "Set up skills and loot"
+        }
+      ]
+    },
+    {
+      "kind": "tool",
+      "id": "add_screens",
+      "code": "studio/add_screens.luau",
+      "input": "studio/add_screens.schema.json",
+      "description": "Writes the game's Skills and Loot screens in a look: health and mana, a hotbar with waits, numbers over hits, bars over foes and names over drops on the HUD, and the hero and bag, skills, chest and class screens. Call it again after the book changes, or for another look or the game's own colours. It keeps the rest of the HUD and any screen changed by hand.",
+      "faces": [
+        {
+          "socket": "assistant.commands",
+          "label": "Restyle the skills and loot screens"
+        },
+        {
+          "socket": "tab.screens",
+          "label": "Skills and Loot screens"
+        }
+      ]
+    },
+    {
+      "kind": "tool",
+      "id": "read_book",
+      "code": "studio/read_book.luau",
+      "input": "studio/read_book.schema.json",
+      "description": "Reads the game's Skills and Loot book: what is in it and what is wrong with it, one section, one entry and what uses it, or what a section's fields mean.",
+      "faces": [
+        {
+          "socket": "assistant.commands",
+          "label": "Check the skills and loot book"
+        }
+      ]
+    },
+    {
+      "kind": "tool",
+      "id": "write_book",
+      "code": "studio/write_book.luau",
+      "input": "studio/write_book.schema.json",
+      "description": "Puts entries in the game's Skills and Loot book, changes them and takes them out: stats, classes, skill trees, abilities, buffs, rarities, affixes, items and loot tables, as many as you like in one change. An entry names its id and only the fields it changes. A game with no book gets one that holds only these; call start for a set to begin from and for the game's parts. New items and effects get their objects, and the screens follow."
+    },
+    {
+      "kind": "tool",
+      "id": "try_book",
+      "code": "studio/try_book.luau",
+      "input": "studio/try_book.schema.json",
+      "description": "Tries the book without playing: a hero's stats, abilities, damage a second and growth at any level, or what a loot table gives over hundreds of rolls. It changes nothing."
+    },
+    {
+      "kind": "tool",
+      "id": "give_hero",
+      "code": "studio/give_hero.luau",
+      "input": "studio/give_hero.schema.json",
+      "description": "Makes a character a hero or a foe of the book: its class and level, abilities, health, bars and pack. Use it again to change them.",
+      "faces": [
+        {
+          "socket": "tab.objects.item",
+          "label": "Give levels and abilities"
+        }
+      ]
+    },
+    {
+      "kind": "tool",
+      "id": "give_loot",
+      "code": "studio/give_loot.luau",
+      "input": "studio/give_loot.schema.json",
+      "description": "Gives a foe, chest or anything else a loot table and its experience, for when it is beaten, opened or touched.",
+      "faces": [
+        {
+          "socket": "tab.objects.item",
+          "label": "Give it loot"
+        }
+      ]
+    },
+    {
+      "kind": "tool",
+      "id": "window",
+      "code": "studio/window.luau",
+      "input": "studio/window.schema.json",
+      "description": "The window's own tool: it fills and saves the window's forms. Use write_book to change the book and read_book to read it."
+    },
+    {
+      "kind": "panel",
+      "id": "book",
+      "socket": "popup",
+      "label": "Skills and Loot",
+      "ui": "studio/popup.json"
+    },
+    {
+      "kind": "panel",
+      "id": "abilities",
+      "socket": "popup",
+      "label": "Abilities and effects",
+      "ui": "studio/abilities.json"
+    },
+    {
+      "kind": "panel",
+      "id": "try",
+      "socket": "popup",
+      "label": "Try the book",
+      "ui": "studio/try.json"
+    },
+    {
+      "kind": "panel",
+      "id": "screens",
+      "socket": "popup",
+      "label": "The game's screens",
+      "ui": "studio/screens.json"
+    }
+  ]
+}

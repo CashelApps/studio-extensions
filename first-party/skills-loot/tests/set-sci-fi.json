@@ -1,0 +1,70 @@
+{
+  "about": "The sci-fi set makes everything it names, down to the turret an ability unfolds",
+  "space": "3d",
+  "start": [
+    {
+      "edit": "create_scene",
+      "scene": "main",
+      "name": "Main"
+    },
+    {
+      "edit": "create_object",
+      "object": "hero",
+      "name": "Hero",
+      "parent": {
+        "scene": "main"
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "hero",
+        "key": "player"
+      },
+      "value": 1
+    }
+  ],
+  "steps": [
+    {
+      "tool": "start",
+      "arguments": {
+        "book": "sci_fi",
+        "class": "engineer"
+      },
+      "expect": {
+        "changes": true,
+        "says": "an energy bar",
+        "game_has": "sentry-turret"
+      }
+    },
+    {
+      "tool": "read_book",
+      "arguments": {},
+      "expect": {
+        "changes": false,
+        "says": "Nothing in the book needs putting right"
+      }
+    },
+    {
+      "tool": "read_book",
+      "arguments": {
+        "heroes": true
+      },
+      "expect": {
+        "changes": false,
+        "says": "sentry-turret"
+      }
+    },
+    {
+      "tool": "start",
+      "arguments": {
+        "book": "sci_fi"
+      },
+      "expect": {
+        "changes": false,
+        "says": "already has its book"
+      }
+    }
+  ]
+}

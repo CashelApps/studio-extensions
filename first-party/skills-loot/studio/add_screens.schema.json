@@ -1,0 +1,87 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "look": {
+      "type": "string",
+      "enum": [
+        "dark_fantasy",
+        "sci_fi",
+        "storybook",
+        "pixel",
+        "clean"
+      ],
+      "description": "How they look. dark_fantasy: Black iron and old gold, serif titles, and two glass orbs for health and mana. sci_fi: Dark glass with cyan light, bracketed corners, scan lines and segmented bars. storybook: Cream paper, thick ink outlines, round corners and big friendly buttons. pixel: Square corners, hard steps, flat colours and blocky drawings, for retro games. clean: Flat dark glass with one bright colour and nothing extra, for modern games. Left out, the look they have, or dark_fantasy."
+    },
+    "own": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "accent": {
+          "type": "string"
+        },
+        "accent_ink": {
+          "type": "string"
+        },
+        "ink": {
+          "type": "string"
+        },
+        "dim": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "panel": {
+          "type": "string"
+        },
+        "card": {
+          "type": "string"
+        },
+        "slot": {
+          "type": "string"
+        },
+        "edge": {
+          "type": "string"
+        },
+        "round": {
+          "type": "string"
+        },
+        "font": {
+          "type": "string"
+        },
+        "title_font": {
+          "type": "string"
+        }
+      },
+      "description": "The game's own values over the look, each a CSS value: colours for accent, accent_ink (words on the accent), ink, dim, title, panel, card, slot and edge, a size for round (corners), and font and title_font, which may name a font the game has."
+    },
+    "leave_out": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "gauges",
+          "hotbar",
+          "level",
+          "effects",
+          "buttons",
+          "numbers",
+          "foes",
+          "drops",
+          "opens",
+          "news"
+        ]
+      },
+      "description": "Parts of the HUD to leave out. gauges: Health and the bars, such as mana. hotbar: The abilities in their slots, with keys and waits. level: The level and the experience towards the next. effects: The lasting effects on the hero, with the seconds left. buttons: Buttons that open the hero and skills screens, and the purse. numbers: Numbers over every hit and heal. foes: The level and health of foes just hit. drops: The name of gear on the ground, in its rarity's colour. news: What was just picked up, and each new level."
+    },
+    "hero": {
+      "type": "string",
+      "description": "The player whose slots and pack the screens are for, by its id. Left out, the first one."
+    },
+    "redo": {
+      "type": "boolean",
+      "description": "Whether to write a screen anew that somebody changed by hand, losing what they changed. Left out, it stays theirs."
+    }
+  }
+}
