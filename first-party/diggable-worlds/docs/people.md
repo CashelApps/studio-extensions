@@ -227,6 +227,9 @@ how fast.
 A blast digs a round hole, leaves ore that is too hard for it, pushes and
 hurts what is near, and puts part of what it dug in the thrower's bag. Barrels
 give theirs to whoever threw the charge that set them off.
+A wide hole is dug over a few ticks. In an online game keep `charge_radius` to
+8 or less, or to 4 when the game runs 120 ticks a second, because a wider blast
+needs more script time than a tick there has.
 
 ```cashel-call
 {

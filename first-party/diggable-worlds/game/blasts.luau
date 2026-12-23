@@ -14,6 +14,11 @@ local Blasts = {}
 -- box of them costs.
 local BLOCKS_AT_ONCE, BOX_COSTS = 170, 42
 
+-- The widest ball of ground a blast digs in one go, in metres from its
+-- middle, in a game of up to 60 ticks a second. A faster one has less time
+-- for each tick, so its balls are smaller.
+local GROUND_AT_ONCE = 3.6
+
 -- What a blast does to everything round it but the ground.
 local function blast_out(self, flat, metre, radius, x, y, z)
 	-- One charge sets off the next, the nearest first, and whoever threw the
@@ -123,7 +128,7 @@ local function blast(self, site, sheet, x, y, z)
 	-- that are dug already.
 	local size, bx, by, bz = block_cells(site)
 	local at = game.get(self, "dig_charge.box") or 0
-	local balls = if flat then {} elseif size then Core.crater(radius / size, 1.5) else Core.crater(radius)
+	local balls = if flat then {} elseif size then Core.crater(radius / size, 1.5) else Core.crater(radius, GROUND_AT_ONCE * math.min(60 / game.tick_rate(), 1))
 	local ball = balls[step]
 	local more, again, on = nil, false, 0
 	if ball and size then

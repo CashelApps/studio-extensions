@@ -399,9 +399,7 @@ blocks: "1 Grass, 2 Ground, 3 Rock, 4 Gold ore"
 Ore and caves come from the script that fills the world: lay a block of gold
 where you want gold. `check_digging` says which ores no block is yet. A bite
 takes whole blocks, up to four across, and a blast takes a ball of them. Someone
-who puts ground back lays the block it came from. Both
-do more work in one go than they do on land, so the World's `call_share` is
-raised to 50 when it is lower.
+who puts ground back lays the block it came from.
 
 ```cashel-call
 {

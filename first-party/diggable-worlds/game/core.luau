@@ -1049,12 +1049,13 @@ end
 
 -- The balls a blast's crater is dug as, each its middle from the blast's
 -- and its radius: one when that is no more than `most`, else one in the
--- middle and twelve round it, which reach as far.
+-- middle and twelve round it, which reach as far. Those are no wider than
+-- `most` either, unless the blast is so wide that they would leave gaps.
 function Core.crater(radius, most)
-	if radius <= (most or 3.6) then
+	if radius <= most then
 		return { { 0, 0, 0, radius } }
 	end
-	local ball = radius * 0.45
+	local ball = math.max(radius * 0.45, math.min(most, radius * 0.7))
 	local out = { { 0, 0, 0, ball } }
 	for _, way in OUTWARD do
 		local far = radius - ball

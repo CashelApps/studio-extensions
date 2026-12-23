@@ -85,15 +85,28 @@ local function in_two(text: string): (string, string)
 	return first, (string.gsub(string.sub(text, #first + 2), "^%s+", ""))
 end
 
---- How much of a tick's script work, in percent, one call may do in a world
---- made of blocks: a bite or a blast there changes every block it takes.
-Build.SHARE = 50
+--- How much of a tick's script work, in percent, one call may do in a 3D
+--- game: a bite looks for ore in all the ground it cuts, and a blast in much
+--- more, which an online game has the least time for.
+Build.SHARE = 75
+
+-- Gives a 3D game's scripts that share where they have less, and says so.
+local function share_time(edits: { any }): string?
+	local world = World.object()
+	if world == nil or World.flat() or (world.fields.call_share or 25) >= Build.SHARE then
+		return nil
+	end
+	table.insert(edits, Kit.set(world.id, "call_share", { int = Build.SHARE }))
+	return `The World's call_share is now {Build.SHARE}, so a big bite or blast has the script time it needs.`
+end
 
 --- Puts what each ground gives, the tools and the bags into the game:
 --- `texts` is {ground, tools, bags, blocks}, any of them left out to stay
 --- as they are. They live on the land, or on an object of their own in a
 --- game with none. A world made of blocks has each block's ground worked out
 --- from its colour the first time; `looks` says how its grounds are drawn.
+--- Answers what it wrote, and what to say about the World object, if it
+--- changed that too.
 function Build.rules(edits: { any }, texts: { [string]: string }, host: string?, looks: { [string]: string }?)
 	local site = World.site()
 	local settings = {}
@@ -109,9 +122,6 @@ function Build.rules(edits: { any }, texts: { [string]: string }, host: string?,
 	local blocks = World.blocks()
 	if blocks then
 		settings.block_size, settings.block_origin = blocks.size, blocks.origin
-		if blocks.share < Build.SHARE then
-			table.insert(edits, Kit.set(blocks.world, "call_share", { int = Build.SHARE }))
-		end
 		if settings.blocks == nil and (site == nil or (site.settings.blocks or "") == "") then
 			local text = texts.ground or site and site.settings.ground or Defaults.ground
 			settings.blocks = Grounds.for_blocks(blocks.colours, blocks.own, (Core.read_ground(text, Grounds.KNOWN)), looks)
@@ -136,7 +146,7 @@ function Build.rules(edits: { any }, texts: { [string]: string }, host: string?,
 		object = Build.object(edits, "dig-rules", "Dig rules", { position = at(0, 0, 0) })
 	end
 	Kit.add(edits, Kit.give(object, "dig_site", settings, site))
-	return settings
+	return settings, share_time(edits)
 end
 
 --- Gives a game with no rules yet the ones to start with, so what its
@@ -148,8 +158,9 @@ function Build.first_rules(edits: { any }, read): string?
 	end
 	local land = read.land
 	local host = if read.flat then read.mine and read.mine.object elseif land and not land.endless then land.id else nil
-	Build.rules(edits, { ground = read.ground, tools = read.tools, bags = read.bags }, host)
+	local _, shared = Build.rules(edits, { ground = read.ground, tools = read.tools, bags = read.bags }, host)
 	return "Your game had no digging rules, so it starts with plain ones: change what each ground gives, the tools and the bags with set_rules."
+		.. (if shared then " " .. shared else "")
 end
 
 ---------------------------------------------------------------------------

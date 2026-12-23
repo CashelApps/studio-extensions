@@ -54,7 +54,7 @@ function run(input)
 		Kit.stop("Give the ground's rules, the tools or the bags to change.")
 	end
 	local edits = {}
-	local written = Build.rules(edits, texts, if read.flat then read.mine and read.mine.object else read.land and not read.land.endless and read.land.id or nil)
+	local written, shared = Build.rules(edits, texts, if read.flat then read.mine and read.mine.object else read.land and not read.land.endless and read.land.id or nil)
 	if after.blocks then
 		after.blocks = table.clone(after.blocks)
 		after.blocks.which = written.blocks or after.blocks.which
@@ -86,6 +86,7 @@ function run(input)
 	if dressed then
 		table.insert(lines, "The digging on screen shows the new names and prices.")
 	end
+	table.insert(lines, shared)
 	for _, problem in problems do
 		table.insert(lines, problem)
 	end
