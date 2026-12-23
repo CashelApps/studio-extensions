@@ -14,6 +14,8 @@ return function(Rules)
 		SPRAY = 10,
 		--- What each of a view's facts is called, in order.
 		FACTS = { "Hit", "Fire rate", "Magazine", "Reload", "Aim", "Time to beat" },
+		--- What each fact is counted in, as it follows the number.
+		COUNTED = { "", "/min", "", " s", " s", " s" },
 	}
 
 	-- What a card says about its part, a finish or a ready-made build:
@@ -49,10 +51,11 @@ return function(Rules)
 	local function names(list, book)
 		local out = {}
 		for _, entry in list do
-			local part = book.part[entry.part]
-			table.insert(out, part and part.name or entry.part)
+			local thing = if entry.finish then book.finish[entry.finish] else book.part[entry.part]
+			table.insert(out, thing and thing.name or entry.finish or entry.part)
 		end
-		return table.concat(out, ", ")
+		local last = table.remove(out)
+		return if #out > 0 then `{table.concat(out, ", ")} and {last}` else last or ""
 	end
 
 	-- Whether a weapon comes with a thing, which is then never locked.
@@ -306,7 +309,7 @@ return function(Rules)
 			end
 			local made, why, off = Rules.read_code(book, value)
 			if not made then
-				return stay(why)
+				return stay(`{string.upper(string.sub(why, 1, 1))}{string.sub(why, 2)}.`)
 			elseif made.weapon ~= build.weapon then
 				return stay(`That code is for the {book.weapon[made.weapon].name}.`)
 			end

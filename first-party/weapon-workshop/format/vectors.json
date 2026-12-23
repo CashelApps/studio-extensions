@@ -1,5 +1,5 @@
 {
-	"about": "Answers the rules in game/rules.luau give, for the same rules written for another engine to be held to. docs/format.md says what each means. Numbers are rounded to six places: compare within 0.00001.",
+	"about": "Answers the rules give, for the same rules written for another engine to be held to: game/rules.luau's, game/mounts.luau's under places and game/bench.luau's under benches. docs/format.md says what each means. Numbers are rounded to six places: compare within 0.00001.",
 	"format": 1,
 	"kit": {
 		"builds": [{"id": "quiet_one", "name": "Quiet one", "parts": {"barrel": "quiet", "sight": "scope"}, "weapon": "carbine"}],
@@ -49,7 +49,8 @@
 				"id": "rail_grip",
 				"name": "Rail grip",
 				"number": 5,
-				"slot": "under"
+				"slot": "under",
+				"mounts": {"side": {"at": [0.03, 0.01, -0.02], "turn": [0, 0, 90], "size": 0.8}}
 			},
 			{"changes": {"loudness": "+0"}, "for_looks": true, "id": "light", "name": "Light", "number": 6, "slot": "side"},
 			{
@@ -59,7 +60,8 @@
 				"name": "Laser",
 				"needs": ["glass"],
 				"number": 7,
-				"slot": "side"
+				"slot": "side",
+				"look": {"at": [0, 0.01, 0], "turn": [0, 15, 0], "size": 0.5}
 			},
 			{
 				"changes": {"magazine": "x3", "move_speed": "-6", "reload_time": "+1.4"},
@@ -96,7 +98,13 @@
 				"slots": ["sight", "barrel", "under", "magazine"],
 				"starts": {"sight": "irons"},
 				"stats": {"damage": 24, "fades_by": 130, "fire_rate": 720, "full_damage_to": 45, "kick_up": 0.55, "magazine": 30, "range": 300},
-				"tags": ["field"]
+				"tags": ["field"],
+				"mounts": {
+					"sight": {"at": [0, 0.055, -0.04]},
+					"barrel": {"at": [0, 0.01, -0.42]},
+					"under": {"at": [0, -0.03, -0.26]},
+					"magazine": {"at": [0, -0.08, -0.06], "turn": [-8, 0, 0]}
+				}
 			},
 			{
 				"class": "toy",
@@ -141,7 +149,11 @@
 				"name": "Trio",
 				"number": 700,
 				"slots": ["magazine", "sight", "barrel", "under"],
-				"stats": {"automatic": false, "burst_shots": 3, "damage": 30, "fire_rate": 900, "fires": "burst", "magazine": 24}
+				"stats": {"automatic": false, "burst_shots": 3, "damage": 30, "fire_rate": 900, "fires": "burst", "magazine": 24},
+				"mounts": {
+					"sight": {"at": [0.02, 0.06, 0], "turn": [0, 0, -30], "size": 0.9},
+					"under": {"at": [0, -0.04, -0.2], "turn": [0, 180, 0], "size": 1.2}
+				}
 			}
 		]
 	},
@@ -1902,6 +1914,415 @@
 				]
 			},
 			"says": [{"level": "look", "rule": "does_nothing", "where": "irons"}]
+		}
+	],
+	"places": [
+		{
+			"build": {"weapon": "carbine", "parts": {"sight": "scope", "under": "rail_grip", "side": "laser", "magazine": "drum"}},
+			"places": {
+				"sight": {"at": [0, 0.055, -0.04], "size": 1, "turn": [0, 0, 0, 1]},
+				"magazine": {"at": [0, -0.08, -0.06], "size": 1, "turn": [-0.069756, 0, 0, 0.997564]},
+				"side": {"at": [0.022, -0.02, -0.28], "size": 0.4, "turn": [-0.092296, 0.092296, 0.701057, 0.701057]},
+				"under": {"at": [0, -0.03, -0.26], "size": 1, "turn": [0, 0, 0, 1]}
+			}
+		},
+		{
+			"build": {"weapon": "trio", "parts": {"sight": "irons", "under": "rail_grip", "side": "laser"}},
+			"places": {
+				"sight": {"at": [0.02, 0.06, 0], "size": 0.9, "turn": [0, 0, -0.258819, 0.965926]},
+				"side": {"at": [-0.0264, -0.028, -0.176], "size": 0.48, "turn": [0.701057, 0.701057, 0.092296, -0.092296]},
+				"under": {"at": [0, -0.04, -0.2], "size": 1.2, "turn": [0, 1, 0, 0]}
+			}
+		},
+		{"build": {"weapon": "puffer", "parts": {"charm": "duck"}}, "places": {}}
+	],
+	"benches": [
+		{
+			"about": "A slot opened, a part tried, put on and taken back.",
+			"weapon": "carbine",
+			"holder": {},
+			"steps": [
+				{
+					"press": ["slot", 4],
+					"cards": {"heavy_drum": "free", "drum": "free"},
+					"note": "",
+					"code": "0101-015C",
+					"shown": "0101-015C",
+					"changed": false,
+					"slots": ["sight", "barrel", "under", "magazine"],
+					"says": ""
+				},
+				{
+					"press": ["look", 8],
+					"cards": {"heavy_drum": "free", "drum": "free"},
+					"note": "",
+					"code": "0101-015C",
+					"shown": "0101-0100-0008-E4",
+					"changed": false,
+					"slots": ["sight", "barrel", "under", "magazine"],
+					"says": ""
+				},
+				{
+					"press": ["fit", 8],
+					"cards": {"heavy_drum": "free", "drum": "on"},
+					"note": "",
+					"code": "0101-0100-0008-E4",
+					"shown": "0101-0100-0008-E4",
+					"changed": true,
+					"slots": ["sight", "barrel", "under", "magazine"],
+					"says": "Drum on."
+				},
+				{
+					"press": ["undo"],
+					"cards": {"heavy_drum": "free", "drum": "free"},
+					"note": "",
+					"code": "0101-015C",
+					"shown": "0101-015C",
+					"changed": true,
+					"slots": ["sight", "barrel", "under", "magazine"],
+					"says": "Back one step."
+				},
+				{
+					"press": ["undo"],
+					"cards": {"heavy_drum": "free", "drum": "free"},
+					"note": "",
+					"code": "0101-015C",
+					"shown": "0101-015C",
+					"changed": false,
+					"slots": ["sight", "barrel", "under", "magazine"],
+					"says": "Nothing to undo."
+				}
+			]
+		},
+		{
+			"about": "A part that brings a slot, one that waits for another, and one that makes way.",
+			"weapon": "carbine",
+			"holder": {},
+			"steps": [
+				{
+					"press": ["slot", 3],
+					"cards": {"rail_grip": "free"},
+					"note": "",
+					"code": "0101-015C",
+					"shown": "0101-015C",
+					"changed": false,
+					"slots": ["sight", "barrel", "under", "magazine"],
+					"says": ""
+				},
+				{
+					"press": ["fit", 5],
+					"cards": {"rail_grip": "on"},
+					"note": "",
+					"code": "0101-0100-05FN",
+					"shown": "0101-0100-05FN",
+					"changed": true,
+					"slots": ["sight", "barrel", "under", "magazine", "side"],
+					"says": "Rail grip on."
+				},
+				{
+					"press": ["slot", 5],
+					"cards": {"laser": "needs", "light": "free"},
+					"note": "",
+					"code": "0101-0100-05FN",
+					"shown": "0101-0100-05FN",
+					"changed": false,
+					"slots": ["sight", "barrel", "under", "magazine", "side"],
+					"says": "Rail grip on."
+				},
+				{
+					"press": ["fit", 7],
+					"cards": {"laser": "needs", "light": "free"},
+					"note": "",
+					"code": "0101-0100-05FN",
+					"shown": "0101-0100-05FN",
+					"changed": false,
+					"slots": ["sight", "barrel", "under", "magazine", "side"],
+					"says": "Laser: it needs glass first."
+				},
+				{
+					"press": ["fit", 2],
+					"cards": {"laser": "free", "light": "free"},
+					"note": "",
+					"code": "0101-0200-050M",
+					"shown": "0101-0200-050M",
+					"changed": true,
+					"slots": ["sight", "barrel", "under", "magazine", "side"],
+					"says": "Scope on."
+				},
+				{
+					"press": ["fit", 7],
+					"cards": {"laser": "on", "light": "free"},
+					"note": "",
+					"code": "0101-0200-0500-079A",
+					"shown": "0101-0200-0500-079A",
+					"changed": true,
+					"slots": ["sight", "barrel", "under", "magazine", "side"],
+					"says": "Laser on."
+				},
+				{
+					"press": ["slot", 4],
+					"cards": {"heavy_drum": "swaps", "drum": "free"},
+					"note": "",
+					"code": "0101-0200-0500-079A",
+					"shown": "0101-0200-0500-079A",
+					"changed": false,
+					"slots": ["sight", "barrel", "under", "magazine", "side"],
+					"says": "Laser on."
+				},
+				{
+					"press": ["look", 9],
+					"cards": {"heavy_drum": "swaps", "drum": "free"},
+					"note": "takes off Rail grip and Laser",
+					"code": "0101-0200-0500-079A",
+					"shown": "0101-0200-0009-D1",
+					"changed": false,
+					"slots": ["sight", "barrel", "under", "magazine", "side"],
+					"says": "Laser on."
+				},
+				{
+					"press": ["fit", 9],
+					"cards": {"heavy_drum": "on", "drum": "free"},
+					"note": "",
+					"code": "0101-0200-0009-D1",
+					"shown": "0101-0200-0009-D1",
+					"changed": true,
+					"slots": ["sight", "barrel", "under", "magazine"],
+					"says": "Heavy drum on. Rail grip and Laser came off."
+				}
+			]
+		},
+		{
+			"about": "A finish with a price: not before it is bought, asked for with too little, then with enough.",
+			"weapon": "carbine",
+			"holder": {"money": 250},
+			"steps": [
+				{
+					"press": ["finish", 33],
+					"cards": {"scope": "free", "irons": "on"},
+					"note": "",
+					"code": "0101-015C",
+					"shown": "0101-015C",
+					"changed": false,
+					"slots": ["sight", "barrel", "under", "magazine"],
+					"says": "Sunset: Buy for 250."
+				},
+				{
+					"press": ["buy_finish", 33],
+					"cards": {"scope": "free", "irons": "on"},
+					"buys": 250,
+					"note": "",
+					"code": "0101-015C",
+					"shown": "0101-015C",
+					"changed": false,
+					"slots": ["sight", "barrel", "under", "magazine"],
+					"says": "Sunset: Buy for 250."
+				},
+				{
+					"press": ["finish", 1],
+					"cards": {"scope": "free", "irons": "on"},
+					"note": "",
+					"code": "0101-015C",
+					"shown": "0101-015C",
+					"changed": false,
+					"slots": ["sight", "barrel", "under", "magazine"],
+					"says": "Factory on."
+				}
+			]
+		},
+		{
+			"about": "The same with an empty purse.",
+			"weapon": "carbine",
+			"holder": {"money": 40},
+			"steps": [
+				{
+					"press": ["buy_finish", 33],
+					"cards": {"scope": "free", "irons": "on"},
+					"note": "",
+					"code": "0101-015C",
+					"shown": "0101-015C",
+					"changed": false,
+					"slots": ["sight", "barrel", "under", "magazine"],
+					"says": "Sunset costs 250: 210 short."
+				}
+			]
+		},
+		{
+			"about": "A part that is found, before it is.",
+			"weapon": "puffer",
+			"holder": {},
+			"steps": [
+				{
+					"press": ["slot", 6],
+					"cards": {"duck": "find"},
+					"note": "",
+					"code": "0400-P9",
+					"shown": "0400-P9",
+					"changed": false,
+					"slots": ["barrel", "magazine", "charm"],
+					"says": ""
+				},
+				{
+					"press": ["fit", 1023],
+					"cards": {"duck": "find"},
+					"note": "",
+					"code": "0400-P9",
+					"shown": "0400-P9",
+					"changed": false,
+					"slots": ["barrel", "magazine", "charm"],
+					"says": "Duck: Find it in the world."
+				}
+			]
+		},
+		{
+			"about": "The same once it is.",
+			"weapon": "puffer",
+			"holder": {"owned": {"duck": true}},
+			"steps": [
+				{
+					"press": ["slot", 6],
+					"cards": {"duck": "free"},
+					"note": "",
+					"code": "0400-P9",
+					"shown": "0400-P9",
+					"changed": false,
+					"slots": ["barrel", "magazine", "charm"],
+					"says": ""
+				},
+				{
+					"press": ["fit", 1023],
+					"cards": {"duck": "on"},
+					"note": "",
+					"code": "0400-0000-ZZTH",
+					"shown": "0400-0000-ZZTH",
+					"changed": true,
+					"slots": ["barrel", "magazine", "charm"],
+					"says": "Duck on."
+				},
+				{
+					"press": ["reset"],
+					"cards": {"duck": "free"},
+					"note": "",
+					"code": "0400-P9",
+					"shown": "0400-P9",
+					"changed": true,
+					"slots": ["barrel", "magazine", "charm"],
+					"says": "Puffer as it came."
+				}
+			]
+		},
+		{
+			"about": "A ready-made build, and codes: another weapon's, one with a slip in it, and one with a finish that isn't theirs.",
+			"weapon": "carbine",
+			"holder": {},
+			"steps": [
+				{
+					"press": ["build", 1],
+					"cards": {"scope": "on", "irons": "free"},
+					"note": "",
+					"code": "0101-0204-SA",
+					"shown": "0101-0204-SA",
+					"changed": true,
+					"slots": ["sight", "barrel", "under", "magazine"],
+					"says": "Quiet one on."
+				},
+				{
+					"press": ["code", "0400-P9"],
+					"cards": {"scope": "on", "irons": "free"},
+					"note": "",
+					"code": "0101-0204-SA",
+					"shown": "0101-0204-SA",
+					"changed": false,
+					"slots": ["sight", "barrel", "under", "magazine"],
+					"says": "That code is for the Puffer."
+				},
+				{
+					"press": ["code", "0101-015D"],
+					"cards": {"scope": "on", "irons": "free"},
+					"note": "",
+					"code": "0101-0204-SA",
+					"shown": "0101-0204-SA",
+					"changed": false,
+					"slots": ["sight", "barrel", "under", "magazine"],
+					"says": "A letter of that code is wrong: check it and try again."
+				},
+				{
+					"press": ["code", "0111-0203-0508-07CJ"],
+					"cards": {"scope": "on", "irons": "swaps"},
+					"note": "",
+					"code": "0101-0203-0508-07PY",
+					"shown": "0101-0203-0508-07PY",
+					"changed": true,
+					"slots": ["sight", "barrel", "under", "magazine", "side"],
+					"says": "Code on, without Sunset."
+				}
+			]
+		},
+		{
+			"about": "Presses that ask for nothing there is.",
+			"weapon": "carbine",
+			"holder": {},
+			"steps": [
+				{
+					"press": ["slot", 99],
+					"cards": {"scope": "free", "irons": "on"},
+					"note": "",
+					"code": "0101-015C",
+					"shown": "0101-015C",
+					"changed": false,
+					"slots": ["sight", "barrel", "under", "magazine"],
+					"says": ""
+				},
+				{
+					"press": ["fit", 500],
+					"cards": {"scope": "free", "irons": "on"},
+					"note": "",
+					"code": "0101-015C",
+					"shown": "0101-015C",
+					"changed": false,
+					"slots": ["sight", "barrel", "under", "magazine"],
+					"says": "That part isn't in the kit."
+				},
+				{
+					"press": ["clear", 2],
+					"cards": {"scope": "free", "irons": "on"},
+					"note": "",
+					"code": "0101-015C",
+					"shown": "0101-015C",
+					"changed": false,
+					"slots": ["sight", "barrel", "under", "magazine"],
+					"says": "Nothing is on there."
+				},
+				{
+					"press": ["build", 7],
+					"cards": {"scope": "free", "irons": "on"},
+					"note": "",
+					"code": "0101-015C",
+					"shown": "0101-015C",
+					"changed": false,
+					"slots": ["sight", "barrel", "under", "magazine"],
+					"says": "That build isn't for this weapon."
+				},
+				{
+					"press": ["finish", 12],
+					"cards": {"scope": "free", "irons": "on"},
+					"note": "",
+					"code": "0101-015C",
+					"shown": "0101-015C",
+					"changed": false,
+					"slots": ["sight", "barrel", "under", "magazine"],
+					"says": "That finish isn't in the kit."
+				},
+				{
+					"press": ["dance", 1],
+					"cards": {"scope": "free", "irons": "on"},
+					"note": "",
+					"code": "0101-015C",
+					"shown": "0101-015C",
+					"changed": false,
+					"slots": ["sight", "barrel", "under", "magazine"],
+					"says": "That finish isn't in the kit."
+				}
+			]
 		}
 	]
 }

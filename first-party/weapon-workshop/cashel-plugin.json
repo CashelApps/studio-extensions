@@ -6,7 +6,7 @@
   "licence": "Proprietary",
   "description": "Players take their weapon apart at a workbench: swap its sight, barrel, grip, magazine and stock, colour it, and feel each change in how it kicks, aims, handles and reaches. For anything that shoots, from a service rifle to a foam dart blaster, in first person, third person and flat games. Makers get a workshop of their own that draws weapons and parts in six styles, shows what every number does as they change it, tries out every build for balance, and restyles the players' screen.",
   "category": "plugin",
-  "needs": {"studio_tools": 17, "sockets": 12, "script_api": 230},
+  "needs": {"studio_tools": 17, "sockets": 12, "script_api": 230, "engines": {"cashel": "0.1.0"}},
   "docs": "docs",
   "skill": "skills/weapon-workshop",
   "reaches": {
@@ -20,67 +20,114 @@
       "kind": "module",
       "id": "rules",
       "about": "How weapons, parts, slots and builds work together: what fits, what each part changes, ratings, damage over distance and share codes. It names nothing of Cashel, so the same rules can run in another engine.",
-      "code": "game/rules.luau"
+      "code": "game/rules.luau",
+      "engine": "cashel",
+      "recipe": {
+        "about": "Carry this file across as it is, or line by line: it is plain Luau that takes a kit's tables and gives back tables, with no call to an engine in it. Lay out a kit, drop parts that don't fit until none is left, then work out each number: what sets it, then what adds, then what multiplies, held to its range and rounded to its step. Ask it every question of the test and compare the answers.",
+        "test": "format/vectors.json"
+      }
     },
     {
       "kind": "module",
       "id": "bench",
       "about": "What the workshop's screen shows for a build: its slots, the parts that go in each, what each would change and what is still locked.",
-      "code": "game/bench.luau"
+      "code": "game/bench.luau",
+      "engine": "cashel",
+      "recipe": {
+        "about": "Carry this file across too: it calls only the rules. It turns a build into what a screen draws: the slots, the parts that go in the open one, what each would change, what is locked and why, and the words for them. A screen in any engine draws those lists and works nothing out for itself. The test's benches are lists of presses, with what the bench says after each.",
+        "test": "format/vectors.json"
+      }
     },
     {
       "kind": "module",
       "id": "mounts",
       "about": "Where a part sits on a weapon: the turns and places of a slot, its part and the parts it carries.",
-      "code": "game/mounts.luau"
+      "code": "game/mounts.luau",
+      "engine": "cashel",
+      "recipe": {
+        "about": "Plain maths on places and turns. A slot says where it sits on the weapon in metres, right, up and back from the middle, and how it is turned; a part adds its own place, turn and size on top; a slot a part brings sits on that part. Give each part the place this works out, as a child of the weapon. The test's places have a turned slot, a part with its own place in its look, and a slot on a part.",
+        "test": "format/vectors.json"
+      }
     },
     {
       "kind": "module",
       "id": "workshop",
       "about": "Joins the rules to Cashel: hangs the parts, paints the finish, gives a weapon its numbers and answers the screen.",
-      "code": "game/workshop.luau"
+      "code": "game/workshop.luau",
+      "engine": "cashel",
+      "recipe": {
+        "about": "The one part that knows both sides. Given a weapon and its build: lay it out with the rules, hang a copy of each part's model at its place, colour the weapon and its parts from the finish, hand the numbers to whatever shoots in your engine, and send the bench's lists to the screen. Do it again only when the build changes. Work each change out on the machine that decides, from the presses a player sends, and never take a build a player's own machine worked out.",
+        "test": "format/scenes.json"
+      }
     },
     {
       "kind": "behaviour",
       "id": "gun",
       "about": "Makes a weapon one of the workshop's: it wears its build's parts and finish and shoots as that build does.",
       "declaration": "game/gun.json",
-      "code": "game/gun.luau"
+      "code": "game/gun.luau",
+      "engine": "cashel",
+      "recipe": {
+        "about": "Goes on a weapon. Keeps which weapon of the kit it is and its build, gives a new one the parts and finish it starts with and a full magazine, and has the workshop dress it again when its build changes. A bigger magazine brings no rounds with it, and a smaller one never leaves more loaded than it holds.",
+        "test": "format/scenes.json"
+      }
     },
     {
       "kind": "behaviour",
       "id": "part",
       "about": "On a part's object, takes the finish's colours and lights as the weapon it is on wears them.",
       "declaration": "game/part.json",
-      "code": "game/part.luau"
+      "code": "game/part.luau",
+      "engine": "cashel",
+      "recipe": {
+        "about": "Goes on a part's model. Hangs it at the place the mounts give, takes its colour and glow from the finish of the weapon it is on, and takes it away when the build no longer has it. It decides nothing.",
+        "test": "format/scenes.json"
+      }
     },
     {
       "kind": "behaviour",
       "id": "player",
       "about": "Lets a player open the workshop, aim down the sights of what they hold, and keep what they own.",
       "declaration": "game/player.json",
-      "code": "game/player.luau"
+      "code": "game/player.luau",
+      "engine": "cashel",
+      "recipe": {
+        "about": "Goes on a player. Opens the workshop at a bench in reach, or anywhere if the game says so, and while it is open hands each press the screen sends to the bench. Shuts it when the player walks out of reach, has no weapon of the kit in hand, or their screen has said nothing for a few seconds. Keeps what the player owns. Eases the camera to the sight while they aim, and slows them as the build says.",
+        "test": "format/scenes.json"
+      }
     },
     {
       "kind": "behaviour",
       "id": "table",
       "about": "Makes an object a workbench where players work on their weapon.",
       "declaration": "game/table.json",
-      "code": "game/table.luau"
+      "code": "game/table.luau",
+      "engine": "cashel",
+      "recipe": {"about": "Goes on a workbench: how near a player has to be, and whether it lights up when one is. Opening it is the player's part.", "test": "format/scenes.json"}
     },
     {
       "kind": "behaviour",
       "id": "find",
       "about": "A part or a finish lying in the world: a player who touches it owns it.",
       "declaration": "game/find.json",
-      "code": "game/find.luau"
+      "code": "game/find.luau",
+      "engine": "cashel",
+      "recipe": {
+        "about": "Goes on a thing lying in the world that stands for a part or a finish. When a player touches it, that player owns it from then on. It goes, or stays for the next player, as it is set.",
+        "test": "format/scenes.json"
+      }
     },
     {
       "kind": "behaviour",
       "id": "blaster",
       "about": "Fires a workshop build in a flat game, with its spread, bursts, charge, magazine and reload.",
       "declaration": "game/blaster.json",
-      "code": "game/blaster.luau"
+      "code": "game/blaster.luau",
+      "engine": "cashel",
+      "recipe": {
+        "about": "Only where the engine has no weapon of its own to give numbers to, as in a flat game. Fires on a held or pressed trigger at the build's pace, in its bursts and spread, spends the magazine, reloads it, and turns the shooter's aim by the kick.",
+        "test": "format/scenes.json"
+      }
     }
   ],
   "studio_parts": [

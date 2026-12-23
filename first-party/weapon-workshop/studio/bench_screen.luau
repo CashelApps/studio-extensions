@@ -213,7 +213,8 @@ local STYLE = [[
 
   .ww-middle { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 0.6em; }
   .ww-stage { flex: 1; min-height: 0; position: relative; }
-  .ww-scene { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .ww-scene { position: absolute; inset: 0; margin: auto; width: 100%; max-height: 100%; aspect-ratio: 2.2;
+    background: radial-gradient(closest-side, var(--ww-pool), transparent); }
   .ww-flat { position: absolute; inset: 1.6em 0 0 0; background: radial-gradient(closest-side, var(--ww-pool), transparent); }
   .ww-own, .ww-piece { position: absolute; transform: translate(-50%, -50%); }
   .ww-piece { overflow: hidden; }
@@ -241,7 +242,7 @@ local STYLE = [[
     border: none; border-radius: var(--ww-round); }
   .ww-go:focus { outline: 0.14em solid var(--ww-accent); }
   .ww-card:hover { border-color: var(--ww-soft); }
-  .ww-thumb { position: relative; width: 4.2em; height: 3.4em; flex: none; object-fit: contain; }
+  .ww-thumb { position: relative; width: 5.2em; height: 4.2em; flex: none; object-fit: contain; }
   .ww-lit { background: radial-gradient(closest-side, var(--ww-pool), transparent); }
   .ww-of { flex: 1; min-width: 0; }
   .ww-called { font-size: 1.04em; font-weight: var(--ww-bold); }
@@ -270,6 +271,7 @@ local STYLE = [[
   .ww-sum { flex: 1 1 7em; padding: 0.25em 0.55em; background: var(--ww-raise); border-radius: var(--ww-round); }
   .ww-sum span { display: block; color: var(--ww-soft); }
   .ww-sum b { font-size: 1.08em; }
+  .ww-sum b i { font-style: normal; font-weight: 400; color: var(--ww-soft); }
   .ww-kick { flex: 1; min-height: 6em; display: flex; gap: 0.7em; }
   .ww-kick svg { height: 100%; width: 7em; flex: none; background: var(--ww-raise); border-radius: var(--ww-round); }
   .ww-share { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 0.3em; }
@@ -343,20 +345,102 @@ local function pieces(book, weapon, index_of, place_of)
 	return out
 end
 
+-- Where to look from `low` to `high`, with `room` in view: the middle of
+-- them, moved only as far as things from `least` to `greatest` need.
+local function middle(low: number, high: number, least: number, greatest: number, room: number): number
+	local half = room / 2
+	return math.max(greatest - half, math.min((low + high) / 2, least + half))
+end
+
+-- What a stage's camera sees at a metre: half as high, and half as wide in
+-- the shape the scene keeps (`.ww-scene`), a little inside its edges.
+local SEES = { math.tan(math.rad(12)) * 2.2 * 0.97, math.tan(math.rad(12)) * 0.92 }
+
+-- Where a weapon's camera looks and from how far, `target, metres`: near
+-- enough that the weapon takes most of the stage, and far enough that it
+-- still fits with its longest parts on, whichever way it is turned. Nil when
+-- the game doesn't say how big the weapon is.
+local function stood_back(weapon, list, measure)
+	local own = measure(weapon.look.object)
+	if not own then
+		return nil
+	end
+	-- Along the barrel and up, from where the weapon is held. A model's own
+	-- front is where its barrel ends.
+	local barrel = weapon.mounts and weapon.mounts.barrel
+	local long = own.high[3] - own.low[3]
+	local front = if barrel and barrel.at then math.min(barrel.at[3], own.high[3]) else own.low[3]
+	local back = front + long
+	local bare = { front, back, own.low[2], own.high[2] }
+	local most = table.clone(bare)
+	for _, piece in list do
+		local box = not piece.weapon and piece.thing.object and piece.place and measure(piece.thing.object)
+		if box then
+			local at, size = piece.place.at, piece.place.size
+			local reach = (box.high[3] - box.low[3]) * size
+			-- A part at an end of the weapon goes on from it; any other sits
+			-- about its place.
+			local first, last = at[3] - reach / 2, at[3] + reach / 2
+			if at[3] < front + 0.15 * long then
+				first, last = at[3] - reach, at[3]
+			elseif at[3] > back - 0.15 * long then
+				first, last = at[3], at[3] + reach
+			end
+			most = {
+				math.min(most[1], first), math.max(most[2], last),
+				math.min(most[3], at[2] + box.low[2] * size), math.max(most[4], at[2] + box.high[2] * size),
+			}
+		end
+	end
+	-- Half of a thing `half` long fits at this many metres, whichever way it
+	-- is turned: its near end looks bigger than its middle.
+	local function fits(half: number, sees: number): number
+		return half * math.sqrt(1 + 1 / (sees * sees))
+	end
+	local metres = math.max(
+		fits((bare[2] - bare[1]) / 2, SEES[1]) / 0.86, fits((bare[4] - bare[3]) / 2, SEES[2]) / 0.62,
+		fits((most[2] - most[1]) / 2, SEES[1]), fits((most[4] - most[3]) / 2, SEES[2]), 0.05
+	)
+	return {
+		0,
+		middle(bare[3], bare[4], most[3], most[4], 2 * metres * SEES[2]),
+		middle(bare[1], bare[2], most[1], most[2], 2 * metres / math.sqrt(1 + 1 / (SEES[1] * SEES[1]))),
+	},
+		metres
+end
+
+-- The colour the finish being worn gives what takes its `which` colour, `main`
+-- or `second`.
+local function tint_of(book, which)
+	return (which == "main" or which == "second") and by_finish(book, function(finish)
+		local colours = finish.colours or {}
+		return colours[which] or colours.main
+	end)
+end
+
 -- A weapon in 3D, turned by hand, wearing what the player is trying.
-local function scene(book, weapon, at, index_of, place_of, look, limits)
+local function scene(book, weapon, at, index_of, place_of, look, limits, measure)
 	local out = {}
 	local groups = { main = {}, second = {}, own = {} }
-	for _, piece in pieces(book, weapon, index_of, place_of) do
+	local list = pieces(book, weapon, index_of, place_of)
+	local target, metres
+	if measure and weapon.look and weapon.look.object then
+		target, metres = stood_back(weapon, list, measure)
+	end
+	for _, piece in list do
 		if piece.thing.object then
 			local words = { `object="{safe(piece.thing.object)}"` }
 			if piece.weapon then
-				table.insert(words, "frame")
+				-- With nothing to say where to stand, the weapon alone does, so
+				-- the view stays still while parts come and go.
+				if not target then
+					table.insert(words, "frame")
+				end
 				if piece.thing.second then
 					-- The object inside it that takes the second colour is drawn
 					-- on its own, in that colour.
 					table.insert(words, 'children="none"')
-					table.insert(groups.second, `<c-mesh object="{safe(piece.thing.second)}" frame></c-mesh>`)
+					table.insert(groups.second, `<c-mesh object="{safe(piece.thing.second)}"{if target then "" else " frame"}></c-mesh>`)
 				end
 			end
 			if #piece.when > 0 then
@@ -386,16 +470,13 @@ local function scene(book, weapon, at, index_of, place_of, look, limits)
 				`<c-mesh geometry="sphere" silhouette="{look.accent}" scale="0.014" position="{three(mount.at)}" v-if="me.workshop.slot == {index} && {letter("view", index)} == '0'"></c-mesh>`)
 		end
 	end
-	table.insert(out, `      <c-scene class="ww-scene" v-if="me.workshop.weapon == {at}" :camera-orbit="(local.turn ?? 112) + 'deg 77deg 62%'" field-of-view="24deg"{if look.hard then ' style="image-rendering: pixelated"' else ""}>`)
+	table.insert(out, `      <c-scene class="ww-scene" v-if="me.workshop.weapon == {at}" :camera-orbit="(local.turn ?? 112) + 'deg 77deg {if metres then `{number(metres)}m` else "72%"}'"{if target then ` camera-target="{three(target)}"` else ""} field-of-view="24deg"{if look.hard then ' style="image-rendering: pixelated"' else ""}>`)
 	table.insert(out, `        <c-hemisphere-light sky-colour="#e8f0f7" ground-colour="#4a443c" intensity="0.6"></c-hemisphere-light>`)
 	table.insert(out, `        <c-directional-light position="3 4 2" intensity="1"></c-directional-light>`)
 	table.insert(out, `        <c-directional-light position="-3 1.5 -3" colour="{look.accent}" intensity="0.45"></c-directional-light>`)
 	for _, which in { "main", "second", "own" } do
 		if #groups[which] > 0 then
-			local tint = which ~= "own" and by_finish(book, function(finish)
-				local colours = finish.colours or {}
-				return colours[which] or colours.main
-			end)
+			local tint = tint_of(book, which)
 			table.insert(out, if tint then `        <c-group :tint="{tint}">` else "        <c-group>")
 			for _, line in groups[which] do
 				table.insert(out, "          " .. line)
@@ -461,17 +542,13 @@ local function flat(book, weapon, at, index_of, place_of, look)
 	end
 	bare = bare or most
 	-- Ems for a metre: the weapon takes most of the stage, and its longest
-	-- parts still fit in it. It stands in the middle unless they need room.
+	-- parts still fit in it.
 	local scale = math.min(
 		20 / math.max(0.01, bare[2] - bare[1]), 9 / math.max(0.01, bare[4] - bare[3]),
 		STAGE[1] / math.max(0.01, most[2] - most[1]), STAGE[2] / math.max(0.01, most[4] - most[3])
 	)
-	local function middle(low: number, high: number, least: number, greatest: number, room: number): number
-		local half = room / scale / 2
-		return math.max(greatest - half, math.min((low + high) / 2, least + half))
-	end
-	local cx = middle(bare[1], bare[2], most[1], most[2], STAGE[1])
-	local cy = middle(bare[3], bare[4], most[3], most[4], STAGE[2])
+	local cx = middle(bare[1], bare[2], most[1], most[2], STAGE[1] / scale)
+	local cy = middle(bare[3], bare[4], most[3], most[4], STAGE[2] / scale)
 	local style = shapes.style(own.shape and own.shape.style)
 	local colours = {}
 	for _, which in { "main", "second" } do
@@ -540,7 +617,7 @@ local function small(look)
 	if not look.views then
 		return `<img class="ww-thumb ww-lit" src="{source}" alt="">`
 	end
-	local scale = math.min(4 / look.wide, 3.2 / look.tall)
+	local scale = math.min(4.9 / look.wide, 3.9 / look.tall)
 	local wide, tall = number(look.wide * scale), look.tall * scale
 	local dots = if look.shape and look.shape.style == "pixel" then " ww-dots" else ""
 	return `<span class="ww-thumb ww-lit{dots}"><span class="ww-piece" style="left: 50%; top: 50%; width: {wide}em; height: {number(tall)}em">`
@@ -553,7 +630,8 @@ local function part_card(book, part, at, options, limits)
 	table.insert(out, `          <div class="ww-card" v-if="{mark} != 'z'" :data-s="{mark}">`)
 	table.insert(out, `            <button class="ww-go" id="ww-part-{safe(part.id)}" @click="{press("fit", part.number)}" {rests("look", part.number)}>`)
 	if part.look and part.look.object and not options.flat and limits.thumbs then
-		table.insert(out, `              <c-model class="ww-thumb" object="{safe(part.look.object)}" camera-orbit="125deg 68deg 96%"></c-model>`)
+		local tint = tint_of(book, part.look.paint)
+		table.insert(out, `              <c-model class="ww-thumb ww-lit" object="{safe(part.look.object)}" camera-orbit="125deg 68deg 96%"{if tint then ` :tint="{tint}"` else ""}></c-model>`)
 	elseif part.look and part.look.picture and options.flat then
 		table.insert(out, "              " .. small(part.look))
 	end
@@ -683,7 +761,8 @@ end
 --- `screen.LOOKS`), `colours` (any of a look's colours to put over it),
 --- `font` (a family to set it in, `screen.GAME_FONT` for the game's own, or
 --- none for the look's), `level` and `money` (what the player's object keeps them in, as
---- `component.field`), `money_name`, and `flat` for a 2D game. Gives
+--- `component.field`), `money_name`, `flat` for a 2D game, and `measure`,
+--- which gives the box an object is drawn in (`studio/sizes.luau`). Gives
 --- `{ html, script, says }`.
 function screen.make(book, options)
 	local look = table.clone(LOOKS[options.look or "field"] or LOOKS.field)
@@ -772,7 +851,7 @@ function screen.make(book, options)
 	add('    <div class="ww-middle">')
 	add('      <div class="ww-stage">')
 	for at, weapon in book.weapons do
-		add(if options.flat then flat(book, weapon, at, index_of, place_of, look) else scene(book, weapon, at, index_of, place_of, look, limits))
+		add(if options.flat then flat(book, weapon, at, index_of, place_of, look) else scene(book, weapon, at, index_of, place_of, look, limits, options.measure))
 	end
 	if not options.flat then
 		add('        <input class="ww-turn" type="range" min="-68" max="292" step="6" :value="local.turn ?? 112" @change="turn()" aria-label="Turn the weapon">')
@@ -863,7 +942,7 @@ function screen.make(book, options)
 	for k, name in Bench.FACTS do
 		local at = (k - 1) * 11
 		local sign = letter("facts", at)
-		add(`        <p class="ww-sum"><span>{safe(name)}</span><b :class="\{ 'ww-up': {sign} == '+', 'ww-down': {sign} == '-' }">\{\{ {run_of("facts", at + 6, 5)} }}</b></p>`)
+		add(`        <p class="ww-sum"><span>{safe(name)}</span><b :class="\{ 'ww-up': {sign} == '+', 'ww-down': {sign} == '-' }">\{\{ {run_of("facts", at + 6, 5)} }}{if Bench.COUNTED[k] == "" then "" else `<i>{Bench.COUNTED[k]}</i>`}</b></p>`)
 	end
 	add("      </div>")
 	add('      <div class="ww-kick">')

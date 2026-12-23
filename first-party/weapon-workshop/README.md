@@ -18,14 +18,16 @@ The rules know no engine. The files beside them join the rules to Cashel.
 
 - `game/rules.luau`: what fits, what each part changes, ratings, damage over
   distance, time to bring a player down, and share codes. It takes tables and
-  gives tables. [The kit's format](docs/format.md) says what it reads, and
-  `format/vectors.json` has the answers it must give, so the same rules can be
-  written for another engine and checked.
-- `game/bench.luau`: what the bench's screen shows for a build. It knows no
-  engine either.
-- `game/workshop.luau`, `game/mounts.luau` and the behaviours `gun`, `part`,
-  `player`, `table`, `find` and `blaster`: the thin layer that hangs parts,
-  paints finishes and hands a weapon its numbers in Cashel.
+  gives tables. [The kit's format](docs/format.md) says what it reads.
+- `game/bench.luau` and `game/mounts.luau`: what the bench's screen shows for a
+  build, and where each part sits. They know no engine either.
+- `game/workshop.luau` and the behaviours `gun`, `part`, `player`, `table`,
+  `find` and `blaster`: the thin layer that hangs parts, paints finishes and
+  hands a weapon its numbers in Cashel. The plugin's file has a recipe for
+  each, for another engine's copy to follow.
+- `format/vectors.json`: the answers the first three must give, and
+  `format/scenes.json`: twelve short plays for the thin layer. A copy that
+  passes both [is right](docs/format.md#another-engine).
 - `studio/popup.json` and the four stages: the makers' workshop, with its
   nine pages.
 - `studio/tools/`: its tools, which the assistant uses too.

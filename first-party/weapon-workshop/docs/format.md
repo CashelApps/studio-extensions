@@ -5,8 +5,8 @@ kit. It is a script module called `weapon-kit`, so you can read it, change it
 by hand and undo it like any other script. The rules that read it are in
 `game/rules.luau`. They call nothing of Cashel's, use only `+ - * /`, floor,
 min, max and square root, and give plain tables back, so they can be written
-again for another engine. `format/vectors.json` has kits and builds with the
-answers the rules must give for them.
+again for another engine. [Another engine](#another-engine) says how a copy is
+tested.
 
 As JSON, a kit is the same table with the same names.
 
@@ -149,3 +149,50 @@ A part goes in one slot only, so its number says where it goes, and a code
 still reads right when you move a weapon's slots about. A number whose thing
 has gone from the kit is left off. So is a part that can't be on that weapon
 any more.
+
+## Another engine
+
+The workshop runs in Cashel today. A copy for another engine is Cashel's to
+make or to agree to, as the licence says. It is built to be carried over in
+two halves:
+
+- **What knows no engine.** `game/rules.luau`, `game/bench.luau` and
+  `game/mounts.luau` are tables in, tables out. They run as they are in Luau,
+  and can be written again line by line in C#, C++ or GDScript.
+- **What touches one.** The weapon, the part on it, the player, the bench, the
+  find and the flat game's blaster are thin. The plugin's file has a recipe
+  for each in plain words, and the saved test its copy must pass.
+
+Two files say when a copy is right. Both use the same small kit, which is
+`kit` in the first.
+
+### `format/vectors.json`: what the rules answer
+
+| Key | What each entry asks |
+| --- | --- |
+| `changes` | What one written change says, or that it is refused. |
+| `builds` | A build laid out: what stays, what comes `off`, its slots, numbers, ratings, spray and code. |
+| `fits`, `clears` | A build after a part goes on, or a slot is emptied. |
+| `codes` | What a share code reads as. |
+| `damage` | The damage at some metres, and the seconds to bring down the kit's usual enemy. |
+| `checks` | What is wrong with a kit. |
+| `places` | Where each part of a build sits on its weapon: `at` in metres (right, up, back), `turn` as x, y, z, w, and `size`. |
+| `benches` | A list of presses at the bench, with the build's code, what is shown, what it says and how each part's card stands after each. |
+
+Numbers are rounded to six places, so compare within 0.00001.
+
+### `format/scenes.json`: what a player meets
+
+Twelve short plays for the half that touches an engine. For each:
+
+1. Give a player the play's `weapon`, new. With `bench`, put a workbench that
+   many metres away with a reach of 2.5, and let the workshop open only there.
+   Without it, let it open anywhere. With `finds`, put that part where the
+   player touches it at the start.
+2. Send each press in `steps` at its time, in seconds from the start. `fit`
+   and `look` name a part, and `code` carries a share code. Keep the screen's
+   word that it is still there going while it is open.
+3. At each time in `wants`, look: is the bench `open`, what is the `build` and
+   its `code`, how many rounds the weapon `holds` and how many are `loaded`.
+
+The plugin's own tests play all twelve in Cashel, in a 3D game and a flat one.

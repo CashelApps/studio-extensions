@@ -1077,7 +1077,9 @@ function Rules.lock(thing, holder)
 	return nil
 end
 
---- Takes off a build the parts and finish its player has no right to.
+--- Takes off a build the parts and finish its player has no right to. Gives
+--- a new build and what came off, each `{ slot, part, why }` or
+--- `{ finish, why }`.
 function Rules.only_owned(book, build, holder)
 	local out = { weapon = build.weapon, parts = {}, finish = build.finish }
 	local off = {}
@@ -1091,7 +1093,9 @@ function Rules.only_owned(book, build, holder)
 			out.parts[slot] = id
 		end
 	end
-	if out.finish and Rules.lock(book.finish[out.finish], holder) and not (weapon and weapon.finish == out.finish) then
+	local lock = out.finish and Rules.lock(book.finish[out.finish], holder)
+	if lock and not (weapon and weapon.finish == out.finish) then
+		table.insert(off, { finish = out.finish, why = lock.text })
 		out.finish = weapon and weapon.finish
 	end
 	local settled, more = Rules.settle(book, out)

@@ -6,6 +6,7 @@ local bench_screen = require("./bench_screen")
 local common = require("./common")
 local game = require("./game")
 local lettering = require("./lettering")
+local sizes = require("./sizes")
 
 local screens = {}
 
@@ -42,6 +43,9 @@ function screens.add(kit, options, more, letters): { string }
 	letters = letters or screens.letters(options)
 	options.font = letters.font
 	local edits = common.join(common.join({}, more or {}), letters.edits)
+	if not options.flat then
+		options.measure = sizes.after(edits)
+	end
 	local ok, made = pcall(bench_screen.make, book, options)
 	if not ok then
 		error(tostring(made) .. "", 0)
