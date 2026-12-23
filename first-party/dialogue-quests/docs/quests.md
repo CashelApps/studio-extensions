@@ -1,24 +1,28 @@
 # Quests
 
-Describe a quest in a few lines: its title, who hands it out, what they
-say, and its steps, one a line, such as `talk keeper`,
-`reach dock within 4`, `collect shell 3`, `deliver shell to chest`,
-`defeat crab`, `defend gate 30` or `survive 60`, each with an optional
-`: what the player is told`. Rewards are lines such as `coins.count +25`,
-and **Then** chains a quest on to the one that follows it. The table
-lists up to 64 quests with their givers, steps and following quests.
+Every quest, with who gives it, how many steps, choices and endings it
+has, and where it stands: in the game, only drawn, changed since it was
+put in, or stopped by something, which it names.
 
-Use object ids in step lines, especially when names contain spaces.
-A quest can have up to eight steps and six rewards. Counts are whole
-numbers from 1 to 999, reach distances range from 0.5 to 100 metres,
-and timers range from 1 to 3,600 seconds. Give the player the reward
-component and numeric field before creating a reward. Create the final
-quest in a chain first and work backwards with the same giver.
+- **New quest** starts one in the [Quest editor](editor.md) from a shape.
+  A job is something to do and an ending. A choice ends in an answer that
+  leads to one of two endings. A chase is two things that could happen,
+  and whichever comes first decides.
+- **Edit** opens a quest in the editor, and **Try it** plays it.
+- **Put it in the game** appears on a quest that is drawn and not in the
+  game yet, or that was changed since.
+- **Take out** removes the quest, what everyone says in it and
+  players' progress in it. Its drawing stays, and one Undo brings
+  everything back.
+- **Copy the game's quests** gives them as text, to paste into another
+  game under **Quests from another game**. A pasted quest this game
+  already has stays as it is, unless **Replace quests with the same id**
+  is on.
 
-If the generated id is already used, choose a new quest id. Enter the
-existing id exactly only to replace a kit quest's mission, dialogue and
-progress definition. If the kit cannot identify all three parts, it
-requires a different id. Preserve custom lines or state before editing.
+A game can hold up to 40 quests, and players can have several under way
+at once. The assistant writes a whole quest in one go with `write_quest`,
+as below. [How it works](help.md) lists the words for tasks, conditions
+and changes.
 
 ```cashel-call
 {
@@ -70,17 +74,85 @@ requires a different id. Preserve custom lines or state before editing.
       }
     }
   ],
-  "tool": "make_quest",
+  "tool": "write_quest",
   "arguments": {
-    "quest_title": "Mara's Lamp",
-    "quest_giver": "mara",
-    "quest_says": "The harbour lamp is out.",
-    "quest_steps": "talk keeper: Ask the keeper for oil\nreach dock within 4"
+    "quest": {
+      "title": "The Dark Lamp",
+      "about": "The harbour lamp is out, and a ship is due.",
+      "start": {
+        "who": "mara",
+        "offer": [
+          "The lamp is out and a ship is due.",
+          "Will you find the keeper?"
+        ],
+        "yes": "I'll find him.",
+        "no": "Not tonight.",
+        "waiting": "Hurry, before the ship comes."
+      },
+      "steps": [
+        {
+          "id": "ask",
+          "title": "Find the keeper",
+          "tasks": [
+            "talk keeper: Ask the keeper about the lamp"
+          ],
+          "lines": [
+            "keeper: I let it go out. I was asleep."
+          ],
+          "note": "The keeper fell asleep."
+        },
+        {
+          "id": "decide",
+          "kind": "choice",
+          "who": "keeper",
+          "asks": "Will you tell Mara?",
+          "title": "Decide what to say",
+          "options": [
+            {
+              "words": "I won't say a word.",
+              "reply": "Thank you.",
+              "changes": [
+                "standing.keeper +20"
+              ],
+              "next": "covered"
+            },
+            {
+              "words": "She has to know.",
+              "reply": "Then I'm done here.",
+              "changes": [
+                "standing.keeper -20",
+                "facts.told_mara"
+              ],
+              "next": "told"
+            }
+          ]
+        },
+        {
+          "id": "covered",
+          "kind": "ending",
+          "title": "The lamp is lit",
+          "lines": [
+            "mara: It's lit again. I wonder what happened."
+          ]
+        },
+        {
+          "id": "told",
+          "kind": "ending",
+          "title": "Mara knows",
+          "lines": [
+            "mara: Asleep! Thank you for telling me."
+          ],
+          "changes": [
+            "standing.mara +20"
+          ]
+        }
+      ]
+    }
   },
   "expect": {
-    "says": "Made the quest Mara's Lamp (maras_lamp)",
+    "says": "The Dark Lamp",
     "changes": true,
-    "game_has": "quest_maras_lamp"
+    "game_has": "the_dark_lamp"
   }
 }
 ```

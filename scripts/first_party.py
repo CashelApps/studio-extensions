@@ -11,6 +11,9 @@ from catalog import MAX_BYTES, ROOT, data, name, require, skill, unique
 from releases import inspect_pack
 
 EXTENSIONS = {".json", ".txt", ".md", ".lua", ".luau", ".py", ".glsl"}
+# A popup's own preview pictures, kept in one folder and small enough to review.
+PICTURES = "pictures"
+PICTURE_BYTES = 128 * 1024
 EXPECTED = {"aseprite-bridge", "behaviour-trees", "blender-bridge", "camera-kit",
             "dialogue-quests", "houdini-bridge", "project-health", "river-tools",
             "toon-looks", "zbrush-bridge"}
@@ -46,6 +49,15 @@ def regular(path):
     return text
 
 
+def picture(path):
+    """A small WebP file with nothing after the picture, so no other file can hide in it."""
+    require(not linked(path) and path.is_file() and path.stat().st_size <= PICTURE_BYTES,
+            f"expected a picture of at most {PICTURE_BYTES // 1024} KiB: {path}")
+    raw = path.read_bytes()
+    require(raw[:4] == b"RIFF" and raw[8:12] == b"WEBP"
+            and int.from_bytes(raw[4:8], "little") + 8 == len(raw), f"expected one WebP picture: {path}")
+
+
 def inspect_source(folder):
     slug = folder.name
     name(slug, 64)
@@ -57,6 +69,9 @@ def inspect_source(folder):
                 f"unsafe, hidden or duplicate path: {path}")
         paths.add(rel)
         if path.is_dir():
+            continue
+        if path.suffix == ".webp" and path.parent == folder / PICTURES:
+            picture(path)
             continue
         require(path.suffix in EXTENSIONS and path.name.casefold() not in
                 {"seal.json", "cashel-plugin-files.json"}, f"unexpected source file: {path}")

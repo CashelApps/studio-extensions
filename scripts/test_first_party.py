@@ -72,6 +72,30 @@ class FirstParty(unittest.TestCase):
                     first_party.inspect_source(root)
                 extra.unlink()
 
+    def test_preview_pictures_are_small_webp_files_in_their_own_folder(self):
+        with tempfile.TemporaryDirectory() as scratch:
+            root = Path(scratch) / "camera-kit"
+            copytree(ROOT / "first-party" / "camera-kit", root)
+            folder = root / "pictures"
+            folder.mkdir()
+            def webp(size):
+                return b"RIFF" + (size + 4).to_bytes(4, "little") + b"WEBP" + bytes(size)
+            good = folder / "look.webp"
+            good.write_bytes(webp(64))
+            first_party.inspect_source(root)
+            for where, body in (
+                (good, b"GIF89a"), (good, webp(64) + b"PK"),
+                (good, webp(first_party.PICTURE_BYTES)), (folder / "look.png", webp(64)),
+                (root / "studio" / "look.webp", webp(64)),
+            ):
+                with self.subTest(where=where.name, bytes=len(body)):
+                    kept = good.read_bytes()
+                    where.write_bytes(body)
+                    with self.assertRaises(ValueError):
+                        first_party.inspect_source(root)
+                    where.unlink()
+                    good.write_bytes(kept)
+
     def test_notice_and_component_licence_require_review(self):
         for slug in ("blender-bridge", "houdini-bridge", "zbrush-bridge"):
             with self.subTest(slug=slug), tempfile.TemporaryDirectory() as scratch:

@@ -96,18 +96,72 @@ function util.has(list: { any }, value: any): boolean
 	return false
 end
 
---- The edits that make sure the game has the talk control `id`.
-function util.control_edits(game, id: string): { any }
-	if game.has_control(id) then
-		return {}
+--- Every control the game's own inputs use, such as `key:e`.
+function util.used_controls(game): { [string]: boolean }
+	local used = {}
+	local function look(value: any)
+		if type(value) == "string" then
+			used[string.lower(value)] = true
+		elseif type(value) == "table" then
+			for _, one in value do
+				look(one)
+			end
+		end
 	end
+	look(game.main().inputs)
+	return used
+end
+
+--- The first of `list` that isn't in `used`.
+function util.first_free(list: { string }, used: { [string]: boolean }): string?
+	for _, one in list do
+		if not used[one] then
+			return one
+		end
+	end
+	return nil
+end
+
+-- What Talk may be pressed with, the likeliest first, and a gamepad's
+-- buttons as a player reads them. The pad's East is left to go back.
+local TALK_KEYS = { "key:e", "key:f", "key:t", "key:g", "key:r", "key:x", "key:c" }
+local TALK_PADS = {
+	"pad:west",
+	"pad:north",
+	"pad:left_bumper",
+	"pad:right_bumper",
+	"pad:right_stick",
+	"pad:left_stick",
+}
+local PADS = {
+	["pad:west"] = "a gamepad's X button",
+	["pad:north"] = "a gamepad's Y button",
+	["pad:left_bumper"] = "a gamepad's left bumper",
+	["pad:right_bumper"] = "a gamepad's right bumper",
+	["pad:right_stick"] = "a gamepad's right stick, pressed in",
+	["pad:left_stick"] = "a gamepad's left stick, pressed in",
+}
+
+--- The edits that make sure the game has the talk control `id`, on keys
+--- the game leaves free, and what presses it in words when it is new.
+function util.control_edits(game, id: string): ({ any }, string?)
+	if game.has_control(id) then
+		return {}, nil
+	end
+	local used = util.used_controls(game)
+	local key = util.first_free(TALK_KEYS, used) or TALK_KEYS[1]
+	local pad = util.first_free(TALK_PADS, used) or TALK_PADS[1]
+	local bindings = { key }
+	local said = string.upper(string.sub(key, 5))
+	if not used["key:enter"] then
+		table.insert(bindings, "key:enter")
+		said ..= ", Enter"
+	end
+	table.insert(bindings, pad)
 	return {
-		{
-			edit = "set_input",
-			action = id,
-			definition = { label = "Talk", bindings = { "key:e", "key:enter", "pad:west" } },
-		},
-	}
+		{ edit = "set_input", action = id, definition = { label = "Talk", bindings = bindings } },
+	},
+		said .. " or " .. PADS[pad]
 end
 
 return util
