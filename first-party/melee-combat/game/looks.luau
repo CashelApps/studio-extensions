@@ -1005,11 +1005,12 @@ local function draw_body(pen, f, move, now, fx, fy, fz)
 		return if on then turn_body(f.o, rig.tops, middle, 0, 1, 0, side * 2 * PI * on, 0) else nil
 	end
 	local dx, _, dz = Layer.way_of(me.world, me.angle)
+	local ahead = way_from(Layer.facing(me.world, f.o) or me.angle, me.angle)
 	if me.doing == "dodge" and f.rules.dodges == "roll" then
-		local over, drop = Poses.over_in_roll(u)
+		local over, drop = Poses.over_in_roll(u, ahead)
 		return turn_body(f.o, rig.tops, middle, dz, 0, -dx, over, drop * s)
 	elseif me.doing == "down" then
-		local over, drop = Poses.over_in_fall((now - me.began) / f.rate, (me.ends - now) / f.rate)
+		local over, drop = Poses.over_in_fall((now - me.began) / f.rate, (me.ends - now) / f.rate, ahead)
 		return turn_body(f.o, rig.tops, middle, dz, 0, -dx, over, drop * s)
 	end
 	return nil

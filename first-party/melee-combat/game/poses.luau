@@ -421,10 +421,17 @@ function Poses.broken(u, seconds)
 	}
 end
 
+-- How far a body bends in a roll, in degrees, and how drawn in it is on the
+-- way through it, 0 to 1.
+local TUCK = 60
+local function tucked(u)
+	return min(1, u * 6) * (1 - ease((u - 0.7) / 0.3))
+end
+
 -- A roll: everything drawn in. The whole body is turned over by whoever
 -- draws it. A step only leans and brings the hands up.
 function Poses.dodge(u, ahead, aside, rolls)
-	local go = min(1, u * 6) * (1 - ease((u - 0.7) / 0.3))
+	local go = tucked(u)
 	if not rolls then
 		return {
 			chest = looking(aside * 24 * go, ahead * 26 * go),
@@ -433,7 +440,7 @@ function Poses.dodge(u, ahead, aside, rolls)
 		}
 	end
 	return {
-		chest = looking(0, 38 * go),
+		chest = looking(0, TUCK * go),
 		right = { 0.2, mix(1.36, 0.85, go), 0.34 },
 		left = { -0.2, mix(1.36, 0.85, go), 0.34 },
 		right_foot = { 0.12, mix(0.09, 0.5, go), mix(0.02, 0.2, go) },
@@ -441,18 +448,47 @@ function Poses.dodge(u, ahead, aside, rolls)
 	}
 end
 
--- How far the whole body is turned over (radians, towards the way it goes)
--- and how far its hips drop (metres) in a roll, a fall or getting up.
-function Poses.over_in_roll(u)
-	return 2 * PI * ease(u * 1.12), 0.52 * sin(PI * clamp(u * 1.05))
+-- How far the hips of a body turned over by `angle` come down for it to
+-- lie on the ground and not in it. `parts` are the places on it that could
+-- touch first, two numbers each: how far above its hips and how far out the
+-- way it goes, in metres.
+local HIPS = 0.95
+local function settled(angle, parts)
+	local up, along = cos(angle), sin(angle)
+	local under = 0
+	for i = 1, #parts, 2 do
+		under = max(under, parts[i + 1] * along - parts[i] * up)
+	end
+	return HIPS - under
 end
 
-function Poses.over_in_fall(since, left)
+-- How far the whole body is turned over (radians, towards the way it goes)
+-- and how far its hips drop (metres) in a roll, a fall or getting up. It
+-- faces the way it goes at `ahead` 1 and away from it at -1.
+function Poses.over_in_roll(u, ahead)
+	local over, go = 2 * PI * ease(u * 1.12), tucked(u)
+	local bent = rad(TUCK * go)
+	return over,
+		settled(over, {
+			-- Its feet, its head and its back.
+			0.41 * go - HIPS,
+			ahead * 0.2 * go + 0.1 * go,
+			0.2 + 0.6 * cos(bent),
+			ahead * 0.6 * sin(bent),
+			0.3,
+			0.13 * go,
+		})
+end
+
+function Poses.over_in_fall(since, left, ahead)
 	local lies = ease(since / 0.38)
 	if left < 0.5 then
 		lies *= ease(left / 0.5)
 	end
-	return PI / 2 * 0.97 * lies, 0.82 * lies
+	local over = PI / 2 * 0.97 * lies
+	-- It goes over on its heels or its toes, and ends flat on its back or
+	-- its front.
+	return over, settled(over, { -HIPS, 0.11 + 0.03 * ahead, 0.2, 0.12 })
 end
 
 -- The rest of a body lying down: arms out to its sides.
