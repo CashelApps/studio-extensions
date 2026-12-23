@@ -59,6 +59,12 @@ function run(input)
 	end
 	local kit = if ours then util.copy(ours) else common.blank(theirs.name)
 	kit.health = if ours then kit.health else theirs.health or kit.health
+	-- Where the game has never numbered one of its own, theirs keep their
+	-- numbers, so a code from the other game reads the same here.
+	local keeps = {}
+	for _, list in { "weapons", "parts", "finishes" } do
+		keeps[list] = common.next_number(kit, list) == 1
+	end
 	local take_over = arguments.bring_over == true
 	local added, changed, kept, bare = {}, {}, {}, 0
 	local function more_of(counts, list)
@@ -81,7 +87,11 @@ function run(input)
 			entry = util.copy(entry)
 			if list ~= "slots" and list ~= "builds" then
 				-- A number is what saves and codes keep, so the game's own stays.
-				entry.number = if now then now.number else common.next_number(kit, list)
+				if now then
+					entry.number = now.number
+				elseif not keeps[list] then
+					entry.number = common.next_number(kit, list)
+				end
 			end
 			if entry.look then
 				-- The look of another game's object means nothing here, unless

@@ -45,22 +45,62 @@ function put(role, ...shapes) {
 
 // ---- shapes ----
 
+// How far from the corner `i` of `points` its rounding begins.
+function rounding(points, i) {
+  const n = points.length;
+  const [z, y, r = 0] = points[i];
+  const [pz, py] = points[(i + n - 1) % n];
+  const [nz, ny] = points[(i + 1) % n];
+  return min(toy && r > 0 ? max(r * 1.6, 0.0085) : r, Math.hypot(pz - z, py - y) * 0.48, Math.hypot(nz - z, ny - y) * 0.48);
+}
+
 // A path round `points`, each [z, y] or [z, y, r] for a corner rounded by r.
 function trace(path, points) {
   const n = points.length;
-  points.forEach(([z, y, r = 0], i) => {
-    const [pz, py] = points[(i + n - 1) % n];
-    const [nz, ny] = points[(i + 1) % n];
-    const back = Math.hypot(pz - z, py - y);
-    const on = Math.hypot(nz - z, ny - y);
-    const t = min(toy && r > 0 ? max(r * 1.6, 0.0085) : r, back * 0.48, on * 0.48);
-    const start = [z + ((pz - z) / back) * t, y + ((py - y) / back) * t];
+  points.forEach(([z, y], i) => {
+    const t = rounding(points, i);
+    const towards = ([az, ay]) => {
+      const long = Math.hypot(az - z, ay - y);
+      return [z + ((az - z) / long) * t, y + ((ay - y) / long) * t];
+    };
+    const start = towards(points[(i + n - 1) % n]);
     if (i === 0) path.moveTo(...start);
     else path.lineTo(...start);
-    if (t > 0) path.quadraticCurveTo(z, y, z + ((nz - z) / on) * t, y + ((ny - y) / on) * t);
+    if (t > 0) path.quadraticCurveTo(z, y, ...towards(points[(i + 1) % n]));
   });
   path.closePath();
   return path;
+}
+
+// How far in an outline can be drawn before it folds over itself: an edge
+// between two corners gets shorter, a rounded corner tighter, and two edges
+// across a wall meet.
+function room(points) {
+  const n = points.length;
+  const line = points.map(([z, y], i) => {
+    const [bz, by] = points[(i + 1) % n];
+    const long = Math.hypot(bz - z, by - y) || 1e-9;
+    return [(bz - z) / long, (by - y) / long, long];
+  });
+  const round = Math.sign(points.reduce((sum, [z, y], i) => sum + z * points[(i + 1) % n][1] - points[(i + 1) % n][0] * y, 0));
+  // How much of an edge a corner takes for each metre in.
+  const takes = line.map(([bz, by], i) => {
+    const [az, ay] = line[(i + n - 1) % n];
+    return (round * (az * by - ay * bz)) / max(1 + az * bz + ay * by, 0.05);
+  });
+  let most = 1;
+  line.forEach(([, , long], i) => {
+    const taken = takes[i] + takes[(i + 1) % n];
+    if (taken > 0) most = min(most, (long * 0.9) / taken);
+    const t = rounding(points, i);
+    if (t > 0 && takes[i] > 0) most = min(most, (t * 1.4) / (takes[i] * Math.hypot(1, takes[i])));
+  });
+  points.forEach(([z, y], i) => line.forEach(([dz, dy, long], j) => {
+    if ([0, 1, 2, n - 1].includes((j - i + n + 1) % n)) return;
+    const t = max(0, min(long, (z - points[j][0]) * dz + (y - points[j][1]) * dy));
+    most = min(most, Math.hypot(z - points[j][0] - t * dz, y - points[j][1] - t * dy) * 0.45);
+  }));
+  return most;
 }
 
 // A side outline `width` across, its edges cut by `edge`, moved `x` to the side.
@@ -69,7 +109,7 @@ function side(points, width, edge = 0.003, { x = 0, holes = [], wall = 0.03 } = 
   for (const hole of holes) shape.holes.push(trace(new THREE.Path(), hole));
   // The rounding goes no further in than the outline's corners and walls let it.
   const bevel = min(edge * EDGE, width * 0.45);
-  const inward = min(bevel, wall * 0.36, toy ? 0.0085 : 0.02);
+  const inward = min(bevel, wall * 0.36, room(points), toy ? 0.0085 : 0.02);
   const g = new THREE.ExtrudeGeometry(shape, {
     depth: max(width - 2 * bevel, 0.0002),
     bevelEnabled: bevel > 0.0002,
@@ -88,12 +128,13 @@ function side(points, width, edge = 0.003, { x = 0, holes = [], wall = 0.03 } = 
 function prism(points, z0, z1, edge = 0.002) {
   const shape = trace(new THREE.Shape(), points);
   const bevel = min(edge * EDGE, (z1 - z0) * 0.45);
+  const inward = min(bevel, room(points));
   const g = new THREE.ExtrudeGeometry(shape, {
     depth: max(z1 - z0 - 2 * bevel, 0.0002),
     bevelEnabled: bevel > 0.0002,
     bevelThickness: bevel,
-    bevelSize: bevel,
-    bevelOffset: -bevel,
+    bevelSize: inward,
+    bevelOffset: -inward,
     bevelSegments: flat ? 1 : 2,
     curveSegments: flat ? 2 : 5,
   });
@@ -476,7 +517,10 @@ function launcher() {
   trigger(0.046, 0.034, { long: 0.06 });
   rail(r0 + 0.074, r1 + 0.006, rt - 0.001);
   if (!L.sighted) irons(r1, r0 + 0.085, rt + 0.005, { h: 0.026 });
-  put('soft', side([[r0 + 0.01, b - br * 1.02], [r0 + 0.1, b - br * 1.02], [r0 + 0.09, sy - 0.035, 0.014], [r0 + 0.03, sy - 0.035, 0.014]], w * 1.1, 0.008));
+  // The pad it rests on, below however thick a tube.
+  const under = b - br * 1.02;
+  const low = min(sy - 0.035, under - 0.018);
+  put('soft', side([[r0 + 0.01, under], [r0 + 0.1, under], [r0 + 0.09, low, 0.014], [r0 + 0.03, low, 0.014]], w * 1.1, 0.008));
 }
 
 // ---- the small ones ----
@@ -883,7 +927,8 @@ const parts = {
   stock() {
     const s = L.size;
     const long = 0.215 * s * L.length;
-    put('steel', tube(-0.05 * s, 0.002, 0.0165, { y: 0, n: 22 }));
+    // Thin and short enough to end inside the stock, whatever its size.
+    put('steel', tube(-0.03 * s, 0.002, 0.0145 * min(1, s), { y: 0, n: 22 }));
     if (tale || L.look2 === 'plain') {
       put('paint', side([[0.0, 0.017 * s, 0.006], [0.0, -0.018 * s, 0.008], [-long * 0.35, -0.028 * s, 0.03], [-long, -0.092 * s, 0.012], [-long - 0.004, 0.012 * s, 0.01], [-long * 0.6, 0.017 * s, 0.03]], 0.036 * s, 0.01));
     } else {
@@ -898,7 +943,7 @@ const parts = {
     const s = L.size;
     const long = 0.2 * s * L.length;
     const r = 0.0056 * s;
-    put('steel', tube(-0.03 * s, 0.002, 0.0165, { y: 0, n: 22 }));
+    put('steel', tube(-0.019 * s, 0.002, 0.0145 * min(1, s), { y: 0, n: 22 }));
     put('paint', box(0.034 * s, 0.03 * s, 0.02 * s, 0, 0, -0.026 * s, 0.005));
     put('steel', rod([0, 0.006 * s, -0.03 * s], [0, 0.009 * s, -long], r, 14), rod([0, -0.009 * s, -0.03 * s], [0, -0.03 * s, -long * 0.45], r, 14), rod([0, -0.03 * s, -long * 0.45], [0, -0.072 * s, -long], r, 14), rod([0, 0.009 * s, -long * 0.62], [0, -0.044 * s, -long * 0.66], r * 0.8, 12));
     put('paint', side([[-long + 0.004, 0.022 * s, 0.006], [-long + 0.004, -0.086 * s, 0.006], [-long - 0.012 * s, -0.09 * s, 0.008], [-long - 0.014 * s, 0.021 * s, 0.008]], 0.03 * s, 0.005));

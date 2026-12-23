@@ -18,6 +18,20 @@ function holding.player(player, settings)
 	return common.behave(player, common.KINDS.player, "workshop", settings)
 end
 
+-- The nearest a first-person view draws, in metres: a stock held against the
+-- cheek while aiming is closer than a camera's usual tenth of a metre.
+local NEAR = 0.02
+
+--- Edits that let each first-person camera see a weapon right up to the eye.
+--- One that says how near it draws is left as it is.
+function holding.eyes(edits)
+	for _, object in game.objects() do
+		if object.settings.camera == true and object.settings.near == nil and game.behaviour_of(object, "camera.first_person") then
+			table.insert(edits, common.set(object.id, "near", NEAR))
+		end
+	end
+end
+
 --- The gun built into `player`'s body: its behaviour's id and itself. It
 --- fires for the same press as one in their hand, so both would go off at
 --- once. A swing, a throw and one that is the workshop's already don't count.

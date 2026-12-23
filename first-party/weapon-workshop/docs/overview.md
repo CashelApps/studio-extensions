@@ -6,7 +6,8 @@ it:
 
 - draws the weapon and a few parts for it, or takes the weapons the game has,
 - puts a workbench near where the player starts,
-- lets the player open the workshop and aim down the sights,
+- lets the player open the workshop and aim down the sights, and lets a
+  first-person camera draw what is held right up to the eye,
 - adds the workshop's screen in the look nearest the style.
 
 After that it shows the six things a workshop needs, with a button for any

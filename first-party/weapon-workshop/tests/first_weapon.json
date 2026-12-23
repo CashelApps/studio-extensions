@@ -23,6 +23,29 @@
         "key": "player"
       },
       "value": 1
+    },
+    {
+      "edit": "create_object",
+      "object": "eyes",
+      "name": "Eyes",
+      "parent": {
+        "scene": "main"
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "eyes",
+        "key": "camera"
+      },
+      "value": true
+    },
+    {
+      "edit": "attach_behaviour",
+      "object": "eyes",
+      "behaviour": "view",
+      "kind": "camera.first_person"
     }
   ],
   "steps": [
@@ -60,7 +83,8 @@
       "arguments": {},
       "expect": {
         "changes": false,
-        "says": "Popper"
+        "says": "Popper",
+        "game_has": "near = 0.02"
       }
     },
     {

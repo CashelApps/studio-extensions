@@ -359,9 +359,10 @@ local function middle(low: number, high: number, least: number, greatest: number
 	return math.max(greatest - half, math.min((low + high) / 2, least + half))
 end
 
--- What a stage's camera sees at a metre: half as high, and half as wide in
--- the shape the scene keeps (`.ww-scene`), a little inside its edges.
-local SEES = { math.tan(math.rad(12)) * 2.2 * 0.97, math.tan(math.rad(12)) * 0.92 }
+-- What a stage's camera sees at a metre: half as wide in the shape the scene
+-- keeps (`.ww-scene`), a little inside its edges, and half as high, below the
+-- buttons over its top corner.
+local SEES = { math.tan(math.rad(12)) * 2.2 * 0.97, math.tan(math.rad(12)) * 0.78 }
 
 -- Where a weapon's camera looks and from how far, `target, metres`: near
 -- enough that the weapon takes most of the stage, and far enough that it
@@ -409,7 +410,7 @@ local function stood_back(weapon, list, measure)
 		return half * math.sqrt(1 + 1 / (sees * sees))
 	end
 	local metres = math.max(
-		fits((bare[2] - bare[1]) / 2, SEES[1]) / 0.86, fits((bare[4] - bare[3]) / 2, SEES[2]) / 0.62,
+		fits((bare[2] - bare[1]) / 2, SEES[1]) / 0.86, fits((bare[4] - bare[3]) / 2, SEES[2]) / 0.73,
 		fits(math.sqrt(((most[2] - most[1]) / 2) ^ 2 + across * across), SEES[1]), fits((most[4] - most[3]) / 2, SEES[2]), 0.05
 	)
 	local round = metres / math.sqrt(1 + 1 / (SEES[1] * SEES[1]))
@@ -1041,7 +1042,7 @@ function screen.hud(options)
 	end
 	table.insert(out, "</style>")
 	table.insert(out, '<div class="ww-hud">')
-	table.insert(out, `  <p class="ww-tip" v-if="me.workshop.bench == 1"><span class="ww-key">\{\{ settings.control_labels.workshop }}</span>Work on your weapon</p>`)
+	table.insert(out, `  <p class="ww-tip" v-if="me.workshop.bench == 1 && me.workshop.aim == 0"><span class="ww-key">\{\{ settings.control_labels.workshop }}</span>Work on your weapon</p>`)
 	table.insert(out, `  <p class="ww-tip ww-says" v-if="me.workshop.bench != 2 && me.workshop.says">\{\{ me.workshop.says }}</p>`)
 	if options.scope then
 		table.insert(out, '  <div class="ww-scope" v-if="me.workshop.scope"><svg viewBox="0 0 200 200"><circle cx="100" cy="100" r="98" fill="none" stroke="#000" stroke-width="4"></circle><path d="M100 4V92M100 108V196M4 100H92M108 100H196" stroke="#000" stroke-width="1.1" fill="none"></path><path d="M100 120h8M100 135h6M100 150h4" stroke="#000" stroke-width="0.9"></path><circle cx="100" cy="100" r="1.2" fill="#e8352b"></circle></svg></div>')

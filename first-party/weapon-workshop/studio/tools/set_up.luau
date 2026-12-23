@@ -252,6 +252,9 @@ function run(input)
 		end
 		if #players > 0 then
 			common.join(edits, common.controls(if flat then { "workshop", "workshop_here", "fire", "reload" } else { "workshop", "workshop_here", "aim", "fire", "reload" }))
+			if not flat then
+				holding.eyes(edits)
+			end
 			if before < #players then
 				table.insert(did, `The player can open the workshop{if flat then "" else " and aim down sights"}.`)
 			end
