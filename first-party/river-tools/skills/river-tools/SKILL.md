@@ -55,7 +55,7 @@ what raised the ground.
 
 The popup's Shape the bed page lets the person drag the river's width,
 depth and banks. What it shows, and the numbers they set, are in
-`read_plugin_panel`'s answer for the panel `shape`.
+`read_plugin_panels`'s answer for the panel `shape`.
 
 ## How to use it
 

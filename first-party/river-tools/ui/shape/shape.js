@@ -318,8 +318,7 @@
     if (river?.path.length >= 2) input.path = river.path;
     note("Carving.");
     try {
-      const ran = await ask("carve_river", input);
-      cashel.toast(ran.said, "good");
+      await ask("carve_river", input);
       note("Carved. To change this river, undo it first: carving again digs deeper.");
     } catch (error) {
       note(error.message, "bad");
