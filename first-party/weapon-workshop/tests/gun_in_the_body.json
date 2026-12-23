@@ -48,21 +48,25 @@
       },
       "expect": {
         "changes": true,
-        "says": "is gone, as both would fire at once",
+        "says": "a thing in its hand with the numbers it had",
         "game_has": "holds_1"
       }
     },
     {
-      "tool": "read_kit",
-      "arguments": {},
+      "tool": "rate_weapon",
+      "arguments": {
+        "w_id": "compact"
+      },
       "expect": {
         "changes": false,
-        "says": "\"damage\":17"
+        "says": "\"value\":41"
       }
     },
     {
       "tool": "set_up",
-      "arguments": {},
+      "arguments": {
+        "parts": false
+      },
       "expect": {
         "changes": false,
         "says": "set up already",
