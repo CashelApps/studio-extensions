@@ -146,6 +146,9 @@ function Worlds.use(edits: { any }, read, preset, how)
 			if made.blocks then
 				table.insert(notes, "Which ground each block is was worked out from its colour. Change any with set_rules' blocks, such as \"1 Grass, 2 Ground, 3 Rock\".")
 			end
+			if read.blocks.share < Build.SHARE then
+				table.insert(notes, `The World's call_share is now {Build.SHARE}, so a big bite or blast of blocks has the script time it needs.`)
+			end
 		end
 	end
 	local world = World.object()

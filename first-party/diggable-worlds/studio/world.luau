@@ -172,6 +172,7 @@ function World.object()
 				"block_size",
 				"block_origin",
 				"block_palette",
+				"call_share",
 			},
 			limit = 1,
 		})[1] or false
@@ -188,8 +189,10 @@ World.BLOCKS =
 	"This game's world is made of blocks, and its own scripts lay them, its caves and its ore. Say which ground each block is with set_rules' blocks."
 
 --- The blocks a 3D game's world is made of, or nil in any other game:
---- {size, origin, colours, own}. `origin` is as the digging rules write it,
---- "x y z", and `own` how many colours the game gave them itself.
+--- {size, origin, colours, own, world, share}. `origin` is as the digging
+--- rules write it, "x y z", `own` how many colours the game gave them
+--- itself, and `share` how much of a tick's script work one call may do on
+--- the World object `world`.
 function World.blocks()
 	local world = World.object()
 	if world == nil or World.flat() or world.fields.block_world ~= true then
@@ -210,6 +213,8 @@ function World.blocks()
 		origin = table.concat({ tostring(origin[1]), tostring(origin[2]), tostring(origin[3]) }, " "),
 		colours = colours,
 		own = own,
+		world = world.id,
+		share = fields.call_share or 25,
 	}
 end
 

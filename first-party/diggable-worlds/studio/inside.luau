@@ -2,6 +2,7 @@
 -- where a player who digs there will find it.
 local Core = require("game/core")
 local Grounds = require("./grounds")
+local Strata = require("./strata")
 
 local Inside = {}
 
@@ -312,6 +313,7 @@ function Inside.draw(section, colours, label)
 	-- Each layer's name at the right, where it is thick enough to hold it.
 	local last_y = -100
 	local runs, from, named = columns[across], top, {}
+	local beside = {}
 	for _, run in runs do
 		local y0, y1 = y_of(from), y_of(run[2])
 		local kind = run[1]
@@ -320,6 +322,7 @@ function Inside.draw(section, colours, label)
 		if kind > 0 and y1 - y0 >= 18 and y - last_y >= 18 and not named[kind] then
 			named[kind], last_y = true, y
 			local colour = ground(kind)
+			beside[colour] = true
 			add({
 				step = "text",
 				x = w - 14,
@@ -331,6 +334,14 @@ function Inside.draw(section, colours, label)
 			})
 		end
 	end
+	-- Everything else in it, ore most of all, has its name underneath.
+	local rest = {}
+	for _, swatch in swatches do
+		if not beside[swatch.hex] and swatch.hex ~= "#ffffff" then
+			table.insert(rest, swatch)
+		end
+	end
+	h = Strata.key(add, rest, w, h)
 	return { w = w, h = h, steps = steps }, swatches
 end
 

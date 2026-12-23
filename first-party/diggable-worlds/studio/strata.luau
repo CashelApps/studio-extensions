@@ -9,6 +9,8 @@ local Strata = {}
 -- A drawing holds at most this many points, with room kept for the last
 -- few pieces.
 local MOST_POINTS = 960
+-- The sun over the hills, and a digger's lamp under them.
+local LIGHT = "#f2b632"
 
 local function round(n)
 	return math.floor(n * 10 + 0.5) / 10
@@ -51,6 +53,32 @@ local function smooth(d, points)
 			})
 		end
 	end
+end
+
+--- Adds a key under a picture `w` wide and `h` high, for what is drawn in it
+--- with no name beside it: each of `list`, {name, hex}, is a square of its
+--- colour and its name. Answers how high the picture is with it.
+function Strata.key(add, list, w: number, h: number): number
+	if #list == 0 then
+		return h
+	end
+	local placed, x, y = {}, 14, h + 9
+	for _, entry in list do
+		local wide = 40 + (utf8.len(entry.name) or #entry.name) * 7.4
+		if x + wide > w and x > 14 then
+			x, y = 14, y + 24
+		end
+		table.insert(placed, { x, y, entry })
+		x += wide
+	end
+	local high = y + 25
+	add({ step = "rect", x = 0, y = h, w = w, h = high - h, r = 0, fill = "surface" })
+	add({ step = "line", x1 = 0, y1 = h, x2 = w, y2 = h, stroke = "border" })
+	for _, at in placed do
+		add({ step = "rect", x = round(at[1]), y = at[2], w = 15, h = 15, r = 3, fill = at[3].hex, stroke = "border", width = 1 })
+		add({ step = "text", x = round(at[1] + 22), y = at[2] + 12, text = string.sub(at[3].name, 1, 60), size = "body", align = "start", fill = "text" })
+	end
+	return high
 end
 
 -- Draws `world`: `{bands, veins, colours, label (ground -> what players
@@ -129,7 +157,7 @@ function Strata.draw(world, how)
 
 	-- The sky, with a low sun behind the hills.
 	add({ step = "rect", x = 0, y = 0, w = w, h = h, r = 0, fill = "blue-soft" })
-	add({ step = "circle", x = round(w * 0.8), y = round(top * 0.52), r = round(top * 0.26), fill = "yellow", opacity = 0.55 })
+	add({ step = "circle", x = round(w * 0.8), y = round(top * 0.52), r = round(top * 0.26), fill = LIGHT, opacity = 0.55 })
 
 	-- Each layer covers everything below its top, so the next lies over it.
 	local across = if how.words then 9 else 7
@@ -333,11 +361,11 @@ function Strata.draw(world, how)
 			table.insert(rails, { "M", round(x - half * 0.42), rung })
 			table.insert(rails, { "L", round(x + half * 0.42), rung })
 		end
-		add({ step = "path", d = rails, stroke = "yellow", width = round(math.max(1, shaft.wide * 0.055)), opacity = 0.55 }, #rails)
+		add({ step = "path", d = rails, stroke = LIGHT, width = round(math.max(1, shaft.wide * 0.055)), opacity = 0.55 }, #rails)
 		local px, tall = shaft.ends - half * 1.6, shaft.wide * 0.78
 		local feet = y + half - 1
-		add({ step = "circle", x = round(px + tall * 0.3), y = round(y), r = round(half * 1.5), fill = "yellow", opacity = 0.22 })
-		add({ step = "circle", x = round(px + tall * 0.3), y = round(y), r = round(half * 0.8), fill = "yellow", opacity = 0.3 })
+		add({ step = "circle", x = round(px + tall * 0.3), y = round(y), r = round(half * 1.5), fill = LIGHT, opacity = 0.22 })
+		add({ step = "circle", x = round(px + tall * 0.3), y = round(y), r = round(half * 0.8), fill = LIGHT, opacity = 0.3 })
 		add({
 			step = "rect",
 			x = round(px - tall * 0.17),
@@ -347,7 +375,7 @@ function Strata.draw(world, how)
 			r = round(tall * 0.15),
 			fill = "accent",
 		})
-		add({ step = "circle", x = round(px), y = round(feet - tall * 0.84), r = round(tall * 0.17), fill = "yellow" })
+		add({ step = "circle", x = round(px), y = round(feet - tall * 0.84), r = round(tall * 0.17), fill = LIGHT })
 	end
 
 	if how.words then
@@ -375,6 +403,18 @@ function Strata.draw(world, how)
 				fill = if pale then dark() else white(),
 			})
 		end
+		local ores, seen = {}, {}
+		for _, vein in veins do
+			local hex = colour(vein.ground)
+			if not seen[hex] then
+				seen[hex] = true
+				table.insert(ores, { name = say(vein.ground), hex = hex })
+			end
+		end
+		h = Strata.key(add, ores, w, h)
+	end
+	if not used[LIGHT] then
+		table.insert(swatches, { name = "Sun and lamps", hex = LIGHT })
 	end
 	return { w = w, h = h, steps = steps }, swatches
 end
@@ -384,7 +424,10 @@ end
 --- colour, own}, and only the game's own are drawn.
 function Strata.blocks(blocks, label, how)
 	local w, h = how.w, how.h
-	local steps, swatches, shown = {}, {}, {}
+	local steps, shown = {}, {}
+	-- The light on a block's top and the shade down its far side.
+	local swatches = { { name = "Light", hex = "#ffffff" }, { name = "Shade", hex = "#000000" } }
+	table.insert(steps, { step = "rect", x = 0, y = 0, w = w, h = h, r = 14, fill = "surface" })
 	for _, block in blocks do
 		if block.own and #shown < 16 then
 			table.insert(shown, block)

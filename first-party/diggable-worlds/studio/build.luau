@@ -85,6 +85,10 @@ local function in_two(text: string): (string, string)
 	return first, (string.gsub(string.sub(text, #first + 2), "^%s+", ""))
 end
 
+--- How much of a tick's script work, in percent, one call may do in a world
+--- made of blocks: a bite or a blast there changes every block it takes.
+Build.SHARE = 50
+
 --- Puts what each ground gives, the tools and the bags into the game:
 --- `texts` is {ground, tools, bags, blocks}, any of them left out to stay
 --- as they are. They live on the land, or on an object of their own in a
@@ -105,6 +109,9 @@ function Build.rules(edits: { any }, texts: { [string]: string }, host: string?,
 	local blocks = World.blocks()
 	if blocks then
 		settings.block_size, settings.block_origin = blocks.size, blocks.origin
+		if blocks.share < Build.SHARE then
+			table.insert(edits, Kit.set(blocks.world, "call_share", { int = Build.SHARE }))
+		end
 		if settings.blocks == nil and (site == nil or (site.settings.blocks or "") == "") then
 			local text = texts.ground or site and site.settings.ground or Defaults.ground
 			settings.blocks = Grounds.for_blocks(blocks.colours, blocks.own, (Core.read_ground(text, Grounds.KNOWN)), looks)
