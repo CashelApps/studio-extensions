@@ -12,7 +12,7 @@
   "reaches": {
     "reads_game": "Finds the game's weapons, player, screens and the weapon kit, to show what is set up, rate builds and find problems.",
     "changes_game": "Writes the weapon kit, puts the workshop's behaviours on weapons, parts, benches and the player, and adds the workshop's screen.",
-    "makes_assets": "Draws the models of the weapons, parts and workbenches you ask for, on this computer.",
+    "makes_assets": "Draws the models or pictures of the weapons, parts and workbenches you ask for, on this computer, and fetches the free font the workshop's screen uses.",
     "picks_files": "Reads the one weapon kit file you pick on the Share page."
   },
   "game_parts": [
@@ -120,7 +120,7 @@
       "id": "draw_missing",
       "code": "studio/tools/draw_missing.luau",
       "input": "studio/tools/draw_missing.json",
-      "description": "Draws the models of up to eight pieces the kit describes with a `shape` and the game doesn't have yet, and says how many are left. Run it again until none are."
+      "description": "Draws the models, or a flat game's pictures, of up to eight pieces the kit describes with a `shape` and the game doesn't have yet, and says how many are left. Run it again until none are."
     },
     {
       "kind": "tool",

@@ -76,9 +76,67 @@
       }
     },
     {
+      "tool": "draw_missing",
+      "arguments": {},
+      "expect": {
+        "changes": false,
+        "says": "has its picture"
+      }
+    },
+    {
+      "tool": "stand",
+      "arguments": {
+        "shows": "part",
+        "p_id": "drum"
+      },
+      "expect": {
+        "changes": true,
+        "game_has": "weapon_stand_magazine",
+        "says": "Dart popper"
+      }
+    },
+    {
+      "tool": "stand",
+      "arguments": {
+        "shows": "part",
+        "p_id": "drum",
+        "pointer": {
+          "moved": [
+            {
+              "object": "weapon_stand_magazine",
+              "position": [
+                0.4,
+                2.6
+              ]
+            }
+          ]
+        }
+      },
+      "expect": {
+        "changes": true,
+        "says": "sits there now"
+      }
+    },
+    {
+      "tool": "clear_stand",
+      "arguments": {},
+      "expect": {
+        "changes": true
+      }
+    },
+    {
       "tool": "add_screen",
       "arguments": {
         "o_look": "storybook"
+      },
+      "expect": {
+        "changes": true
+      }
+    },
+    {
+      "tool": "add_screen",
+      "arguments": {
+        "o_font": "game"
       },
       "expect": {
         "changes": true

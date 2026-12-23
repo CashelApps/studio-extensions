@@ -24,8 +24,9 @@ player, gets the player ready, adds the screen and shapes a few parts.
   "Bubble ray"}`. Kinds are pistol, compact, rifle, marksman, shotgun,
   launcher, ray, foam and crossbow. Styles are field (realistic), sci_fi,
   toy, low_poly, pixel and storybook. Match the game's own look.
-- It works in flat games too, where a blaster shoots instead of the engine's
-  3D weapon.
+- It works in flat games too. There a blaster shoots instead of the engine's
+  3D weapon, and every weapon and part is drawn as a side-on picture that the
+  bench lays together. The character's own picture doesn't change with it.
 
 Set `opens` to `anywhere` in a fast game with no quiet place for a bench, or
 to `never` when your own script or menu opens it.

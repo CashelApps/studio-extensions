@@ -89,6 +89,10 @@ shapes.SLOTS = {
 	{ id = "charm", name = "Charm" },
 }
 
+--- Slots whose parts go into a weapon rather than onto it, so that its own
+--- picture is laid over theirs in a flat game.
+shapes.INSIDE = { magazine = true, stock = true }
+
 --- The sliders a shape takes: what each starts at and how far it goes.
 shapes.SLIDERS = {
 	length = { value = 1, min = 0.6, max = 1.6 },

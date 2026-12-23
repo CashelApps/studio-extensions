@@ -1,18 +1,21 @@
--- The recipe every shape is drawn by: three.js run by the Studio's model
--- maker, with the numbers from shapes.luau put in place of __L__.
-return [==[
+-- The recipe every shape is drawn by, run by the Studio's own makers with the
+-- numbers from shapes.luau put in place of __L__: three.js for the shapes
+-- themselves, then one of two endings. A game in 3D takes the model, and a flat
+-- one takes the same shapes seen from the side as a picture (side_on.luau).
+
+local side_on = require("./side_on")
+
+local recipe = {}
+
+local SHAPES = [==[
 // A weapon or a weapon's part, drawn by the Weapon workshop from the numbers in
 // L: its kind, its style, its measures and a few choices its seed made. It faces
 // +Z with the hand that holds it at the origin; a part starts where it is
-// fitted, and a workbench stands on the ground there. Each material is one mesh: `paint` is pale so a finish's colour shows
-// true on it, and its worn edges are paler still.
+// fitted, and a workbench stands on the ground there.
 import * as THREE from 'three';
-import { mergeGeometries, mergeVertices, toCreasedNormals } from 'three/addons/utils/BufferGeometryUtils.js';
-import { surface } from 'cashel/model';
+__IMPORTS__
 
 const L = __L__;
-
-export const surfaces = false;
 
 const { PI, sin, cos, max, min } = Math;
 const flat = L.style === 'low_poly' || L.style === 'pixel';
@@ -1024,7 +1027,13 @@ const things = {
 
 const weapons = { rifle, compact, marksman, shotgun, launcher, pistol, ray, foam, crossbow };
 
-// ---- what each is made of ----
+]==]
+
+local MODEL = [==[
+// ---- the model ----
+
+// Each material is one mesh. `paint` is pale so a finish's colour shows true
+// on it, and its worn edges are paler still.
 
 const looks = {
   field: 'realistic', sci_fi: 'realistic', toy: 'toon', low_poly: 'low_poly', pixel: 'pixel', storybook: 'hand_drawn',
@@ -1080,3 +1089,35 @@ export default function build() {
   return { scene };
 }
 ]==]
+
+local MODEL_IMPORTS = [[
+import { mergeGeometries, mergeVertices, toCreasedNormals } from 'three/addons/utils/BufferGeometryUtils.js';
+import { surface } from 'cashel/model';
+
+export const surfaces = false;]]
+
+local PICTURE_IMPORTS = "import { Canvas, Sheet } from 'cashel/draw';"
+
+local function whole(imports: string, ending: string, numbers: string): string
+	local source = string.gsub(SHAPES, "__IMPORTS__", function()
+		return imports
+	end, 1)
+	source = string.gsub(source, "__L__", function()
+		return numbers
+	end, 1)
+	return source .. ending
+end
+
+--- The recipe of a model, from the numbers of a shape written as JSON.
+function recipe.model(numbers: string): string
+	return whole(MODEL_IMPORTS, MODEL, numbers)
+end
+
+--- The recipe of a flat game's picture of the same shape. Its numbers also say
+--- `tones`, the two colours it is shown in on its own, and `over` for a part
+--- that is fitted to a weapon's side.
+function recipe.picture(numbers: string): string
+	return whole(PICTURE_IMPORTS, side_on, numbers)
+end
+
+return recipe

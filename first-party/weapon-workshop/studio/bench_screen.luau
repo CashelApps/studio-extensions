@@ -8,12 +8,15 @@ local Rules = require("game/rules")
 local Bench = require("game/bench")(Rules)
 local Mounts = require("game/mounts")
 local json = require("./json")
+local shapes = require("./shapes")
 
 local screen = {
 	--- The screen's id, and its files' name.
 	ID = "weapon-workshop",
 	START = "<!-- weapon-workshop -->",
 	STOP = "<!-- /weapon-workshop -->",
+	--- The `font` option that leaves the screen in the game's own letters.
+	GAME_FONT = "inherit",
 	--- The most bytes a screen may be written with.
 	MOST = 240 * 1024,
 }
@@ -22,32 +25,34 @@ local screen = {
 -- Looks: a place to start from, never the end
 --------------------------------------------------------------------------------
 
--- Each colour a look has. `ink` and `soft` are read on `panel` over `back`,
--- `on` is read on `accent`, and `good` and `bad` on `panel`.
+-- What a look's words are set in: `family`, a free font of the library, and
+-- `font`, the plain kind that stands in for it. Each colour a look has: `ink` and `soft` are read on `panel` over `back`,
+-- `on` is read on `accent`, and `good` and `bad` on `panel`. `pool` is the light
+-- behind a flat game's pictures, so a dark weapon shows on a dark look.
 local LOOKS = {
 	field = {
-		name = "Field", font = "sans-serif", round = "0.35em", line = "1px", caps = true,
-		back = "#0d1012", glow = "#2b353b", panel = "#171c20f2", raise = "#232a2f", edge = "#ffffff24",
+		name = "Field", family = "Barlow Condensed", font = "sans-serif", round = "0.35em", line = "1px", caps = true,
+		back = "#0d1012", glow = "#2b353b", pool = "#5d6b73", panel = "#171c20f2", raise = "#232a2f", edge = "#ffffff24",
 		ink = "#f1f4f5", soft = "#aab5bb", accent = "#ffb454", on = "#1b1204", good = "#86e08f", bad = "#ff9a8a",
 	},
 	sci_fi = {
-		name = "Sci-fi", font = "sans-serif", round = "0.15em", line = "1px", caps = true,
-		back = "#040b14", glow = "#0f3350", panel = "#08182af2", raise = "#0e2740", edge = "#45e3ff4d",
+		name = "Sci-fi", family = "Chakra Petch", font = "sans-serif", round = "0.15em", line = "1px", caps = true,
+		back = "#040b14", glow = "#0f3350", pool = "#2a6288", panel = "#08182af2", raise = "#0e2740", edge = "#45e3ff4d",
 		ink = "#e3fbff", soft = "#93bfd0", accent = "#45e3ff", on = "#00222b", good = "#7dffb2", bad = "#ff8fa3",
 	},
 	toy = {
-		name = "Toy", font = "sans-serif", round = "1.1em", line = "3px", caps = false,
-		back = "#ffd98a", glow = "#fff3cf", panel = "#fffdf6fa", raise = "#fff0c9", edge = "#3a234026",
+		name = "Toy", family = "Fredoka", font = "sans-serif", round = "1.1em", line = "3px", caps = false,
+		back = "#ffd98a", glow = "#fff3cf", pool = "#fffaf0", panel = "#fffdf6fa", raise = "#fff0c9", edge = "#3a234026",
 		ink = "#3a2340", soft = "#6d5474", accent = "#d63a1e", on = "#ffffff", good = "#1d7a3c", bad = "#b3261e",
 	},
 	pixel = {
-		name = "Pixel", font = "monospace", round = "0", line = "4px", caps = true, hard = true,
-		back = "#14142b", glow = "#25254d", panel = "#1e1e3cff", raise = "#2e2e58", edge = "#f4f4e8",
+		name = "Pixel", family = "Jersey 15", font = "monospace", round = "0", line = "4px", caps = true, hard = true,
+		back = "#14142b", glow = "#25254d", pool = "#5b5b96", panel = "#1e1e3cff", raise = "#2e2e58", edge = "#f4f4e8",
 		ink = "#f4f4e8", soft = "#b9b9d6", accent = "#ffd166", on = "#14142b", good = "#7bdc7b", bad = "#ff8c8c",
 	},
 	storybook = {
-		name = "Storybook", font = "serif", round = "0.6em", line = "2px", caps = false,
-		back = "#cdb68d", glow = "#efe0bd", panel = "#f8efdbfa", raise = "#ecddb9", edge = "#8a6a3f80",
+		name = "Storybook", family = "Alegreya", font = "serif", round = "0.6em", line = "2px", caps = false,
+		back = "#cdb68d", glow = "#efe0bd", pool = "#fdf6e6", panel = "#f8efdbfa", raise = "#ecddb9", edge = "#8a6a3f80",
 		ink = "#3b2a1a", soft = "#6a523a", accent = "#8e3b1f", on = "#fff6e6", good = "#2f6b34", bad = "#a3281c",
 	},
 }
@@ -124,13 +129,49 @@ end
 -- The style
 --------------------------------------------------------------------------------
 
-local function variables(look)
+-- Families of one weight, which a bold would smear, and how much larger the
+-- small ones are set, so their words read as well as the others'.
+local FAMILIES = {
+	["Jersey 10"] = { bold = 400, size = 1.35 },
+	["Jersey 15"] = { bold = 400, size = 1.2 },
+	["Jersey 20"] = { bold = 400, size = 1.2 },
+	["Jersey 25"] = { bold = 400, size = 1.2 },
+	["VT323"] = { bold = 400, size = 1.25 },
+	["DotGothic16"] = { bold = 400 },
+	["Press Start 2P"] = { bold = 400 },
+	["Silkscreen"] = { bold = 400 },
+}
+
+-- What a screen's own words are, which a larger family makes larger without
+-- moving what is around them.
+local WORDS = {
+	"-kind", "-have", "-press", "-slot-name", "-slot-part", "-word", "-tab", "-called", "-chips", "-mark", "-bar span", "-bar b",
+	"-sum span", "-sum b", "-share span", "-share b", "-share input",
+}
+
+-- The line of style a look's family asks for after the screen's own, if any.
+local function larger(look, font: string?): string?
+	local family = FAMILIES[font or look.family]
+	if not family or not family.size then
+		return nil
+	end
+	local named = {}
+	for _, word in WORDS do
+		table.insert(named, ".ww .ww" .. word)
+	end
+	return `  {table.concat(named, ", ")} \{ font-size: {family.size}em; line-height: 1; }\n  .ww .ww-name \{ font-size: {2 * family.size}em; }`
+end
+
+local function variables(look, font: string?)
+	local family = FAMILIES[font or look.family] or {}
+	local set = if font == screen.GAME_FONT then nil else `    font-family: '{font or look.family}', {look.font};`
 	return table.concat({
 		`--ww-back: {look.back}; --ww-glow: {look.glow}; --ww-panel: {look.panel}; --ww-raise: {look.raise};`,
-		`    --ww-edge: {look.edge}; --ww-ink: {look.ink}; --ww-soft: {look.soft}; --ww-accent: {look.accent};`,
+		`    --ww-edge: {look.edge}; --ww-pool: {look.pool}; --ww-ink: {look.ink}; --ww-soft: {look.soft}; --ww-accent: {look.accent};`,
 		`    --ww-on: {look.on}; --ww-good: {look.good}; --ww-bad: {look.bad}; --ww-round: {look.round};`,
-		`    --ww-line: {look.line}; --ww-font: {look.font}; --ww-caps: {if look.caps then "uppercase" else "none"};`,
+		`    --ww-line: {look.line}; --ww-bold: {family.bold or 700}; --ww-caps: {if look.caps then "uppercase" else "none"};`,
 		`    --ww-space: {if look.caps then "0.06em" else "0"};`,
+		set,
 	}, "\n")
 end
 
@@ -139,20 +180,21 @@ local STYLE = [[
   .ww * { box-sizing: border-box; margin: 0; }
   .ww {
     position: absolute; inset: 0; padding: 5vh 5vw; display: flex; flex-direction: column; gap: 0.8em;
-    font-family: var(--ww-font); font-size: 2.45vh; line-height: 1.2; color: var(--ww-ink);
+    font-size: 2.45vh; line-height: 1.2; color: var(--ww-ink);
     background: radial-gradient(ellipse 60% 70% at 46% 38%, var(--ww-glow), var(--ww-back));
     animation: ww-in 0.22s ease-out;
   }
   @keyframes ww-in { from { opacity: 0; } to { opacity: 1; } }
   .ww button, .ww input { font: inherit; color: inherit; }
+  .ww b { font-weight: var(--ww-bold); }
   .ww-top { display: flex; align-items: flex-end; gap: 1em; }
   .ww-title { flex: 1; min-width: 0; }
-  .ww-kind { color: var(--ww-accent); font-weight: 700; text-transform: var(--ww-caps); letter-spacing: var(--ww-space); }
-  .ww-name { font-size: 2em; font-weight: 800; line-height: 1.1; }
-  .ww-have { display: flex; align-items: center; gap: 0.45em; padding: 0.4em 0.8em; font-weight: 700;
+  .ww-kind { color: var(--ww-accent); font-weight: var(--ww-bold); text-transform: var(--ww-caps); letter-spacing: var(--ww-space); }
+  .ww-name { font-size: 2em; font-weight: var(--ww-bold); line-height: 1.1; }
+  .ww-have { display: flex; align-items: center; gap: 0.45em; padding: 0.4em 0.8em; font-weight: var(--ww-bold);
     background: var(--ww-panel); border: var(--ww-line) solid var(--ww-edge); border-radius: var(--ww-round); }
   .ww-have b { color: var(--ww-accent); }
-  .ww-press { padding: 0.4em 0.9em; font-weight: 700; text-align: center; background: var(--ww-raise);
+  .ww-press { padding: 0.4em 0.9em; font-weight: var(--ww-bold); text-align: center; background: var(--ww-raise);
     border: var(--ww-line) solid var(--ww-edge); border-radius: var(--ww-round); transition: background-color 0.12s, color 0.12s; }
   .ww-press:hover, .ww-press:focus { background: var(--ww-accent); color: var(--ww-on); outline: none; }
   .ww-main { flex: 1; min-height: 0; display: flex; gap: 1em; }
@@ -162,7 +204,7 @@ local STYLE = [[
   .ww-slot { position: relative; padding: 0.35em 0.8em 0.4em 1.1em; text-align: left; background: var(--ww-panel);
     border: var(--ww-line) solid var(--ww-edge); border-radius: var(--ww-round); transition: background-color 0.12s, transform 0.12s; }
   .ww-slot-name { display: block; color: var(--ww-soft); text-transform: var(--ww-caps); letter-spacing: var(--ww-space); }
-  .ww-slot-part { display: block; font-size: 1.08em; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ww-slot-part { display: block; font-size: 1.08em; font-weight: var(--ww-bold); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .ww-slot-part .ww-none { color: var(--ww-soft); font-weight: 400; }
   .ww-slot:hover, .ww-slot:focus { background: var(--ww-raise); transform: translateX(0.25em); outline: none; }
   .ww-slot:focus { border-color: var(--ww-accent); }
@@ -172,18 +214,22 @@ local STYLE = [[
   .ww-middle { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 0.6em; }
   .ww-stage { flex: 1; min-height: 0; position: relative; }
   .ww-scene { position: absolute; inset: 0; width: 100%; height: 100%; }
-  .ww-flat { position: absolute; inset: 0; }
-  .ww-flat img { position: absolute; transform: translate(-50%, -50%); }
+  .ww-flat { position: absolute; inset: 1.6em 0 0 0; background: radial-gradient(closest-side, var(--ww-pool), transparent); }
+  .ww-own, .ww-piece { position: absolute; transform: translate(-50%, -50%); }
+  .ww-piece { overflow: hidden; }
+  .ww-piece i { position: absolute; inset: 0; }
+  .ww-piece img { position: absolute; }
+  .ww-dots img { image-rendering: pixelated; }
   .ww-turn { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 1; background:
     linear-gradient(var(--ww-edge), var(--ww-edge)) 50% 100% / 40% 0.18em no-repeat; border: none; }
   .ww-turn:focus { outline: none; background: linear-gradient(var(--ww-accent), var(--ww-accent)) 50% 100% / 40% 0.18em no-repeat; }
-  .ww-steps { position: absolute; left: 0; top: 0; display: flex; gap: 0.4em; }
-  .ww-word { min-height: 1.3em; text-align: center; font-weight: 700; }
+  .ww-steps { position: absolute; left: 0; top: 0; display: flex; gap: 0.4em; white-space: nowrap; }
+  .ww-word { min-height: 1.3em; text-align: center; font-weight: var(--ww-bold); }
   .ww-note { color: var(--ww-accent); }
 
   .ww-tray { height: 14.6em; display: flex; flex-direction: column; padding: 0.6em; gap: 0.5em; }
   .ww-tabs { display: flex; gap: 0.35em; }
-  .ww-tab { padding: 0.25em 0.9em; font-weight: 700; color: var(--ww-soft); background: transparent; border: none;
+  .ww-tab { padding: 0.25em 0.9em; font-weight: var(--ww-bold); color: var(--ww-soft); background: transparent; border: none;
     border-bottom: 0.18em solid transparent; }
   .ww-tab:hover, .ww-tab:focus { color: var(--ww-ink); outline: none; background: var(--ww-raise); }
   .ww-tab[selected] { color: var(--ww-ink); border-bottom-color: var(--ww-accent); }
@@ -195,13 +241,14 @@ local STYLE = [[
     border: none; border-radius: var(--ww-round); }
   .ww-go:focus { outline: 0.14em solid var(--ww-accent); }
   .ww-card:hover { border-color: var(--ww-soft); }
-  .ww-thumb { width: 4.2em; height: 3.4em; flex: none; object-fit: contain; }
+  .ww-thumb { position: relative; width: 4.2em; height: 3.4em; flex: none; object-fit: contain; }
+  .ww-lit { background: radial-gradient(closest-side, var(--ww-pool), transparent); }
   .ww-of { flex: 1; min-width: 0; }
-  .ww-called { font-size: 1.04em; font-weight: 700; }
+  .ww-called { font-size: 1.04em; font-weight: var(--ww-bold); }
   .ww-chips { display: flex; flex-wrap: wrap; column-gap: 0.7em; color: var(--ww-soft); }
   .ww-up { color: var(--ww-good); }
   .ww-down { color: var(--ww-bad); }
-  .ww-mark { font-weight: 700; color: var(--ww-soft); }
+  .ww-mark { font-weight: var(--ww-bold); color: var(--ww-soft); }
   .ww-card[data-s="o"] { border-color: var(--ww-accent); }
   .ww-card[data-s="o"] .ww-mark { color: var(--ww-accent); }
   .ww-buy { position: relative; margin: 0 0.6em 0.5em; overflow: hidden; }
@@ -211,8 +258,8 @@ local STYLE = [[
   .ww-swatch { flex: 0 1 8.2em; }
   .ww-dye { width: 2.6em; height: 2.6em; flex: none; border-radius: var(--ww-round); border: var(--ww-line) solid var(--ww-edge); }
 
-  .ww-facts { width: 17em; display: flex; flex-direction: column; gap: 0.6em; padding: 0.8em; overflow-y: auto; }
-  .ww-bar { display: flex; align-items: center; gap: 0.6em; height: 1.42em; }
+  .ww-facts { width: 17em; display: flex; flex-direction: column; gap: 0.5em; padding: 0.7em 0.8em; overflow-y: auto; }
+  .ww-bar { display: flex; align-items: center; gap: 0.6em; height: 1.38em; }
   .ww-bar span { width: 5.6em; color: var(--ww-soft); white-space: nowrap; }
   .ww-bar i { flex: 1; position: relative; height: 0.5em; background: var(--ww-raise); border-radius: var(--ww-round); overflow: hidden; }
   .ww-bar i u { position: absolute; top: 0; bottom: 0; left: 0; background: var(--ww-ink); transition: width 0.18s ease-out, left 0.18s ease-out; }
@@ -220,15 +267,15 @@ local STYLE = [[
   .ww-bar i u.ww-less { background: var(--ww-bad); }
   .ww-bar b { width: 1.7em; text-align: right; }
   .ww-sums { display: flex; flex-wrap: wrap; gap: 0.4em; }
-  .ww-sum { flex: 1 1 7em; padding: 0.3em 0.55em; background: var(--ww-raise); border-radius: var(--ww-round); }
+  .ww-sum { flex: 1 1 7em; padding: 0.25em 0.55em; background: var(--ww-raise); border-radius: var(--ww-round); }
   .ww-sum span { display: block; color: var(--ww-soft); }
   .ww-sum b { font-size: 1.08em; }
-  .ww-kick { flex: 1; min-height: 5em; display: flex; gap: 0.7em; }
+  .ww-kick { flex: 1; min-height: 6em; display: flex; gap: 0.7em; }
   .ww-kick svg { height: 100%; width: 7em; flex: none; background: var(--ww-raise); border-radius: var(--ww-round); }
   .ww-share { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 0.3em; }
   .ww-share span { color: var(--ww-soft); }
   .ww-share b { overflow-wrap: anywhere; }
-  .ww-share input { width: 100%; padding: 0.3em 0.5em; background: var(--ww-raise); border: var(--ww-line) solid var(--ww-edge); border-radius: var(--ww-round); }
+  .ww-share input { width: 100%; height: 2.1em; flex: none; padding: 0.3em 0.5em; background: var(--ww-raise); border: var(--ww-line) solid var(--ww-edge); border-radius: var(--ww-round); }
   .ww-share input:focus { border-color: var(--ww-accent); outline: none; }
 
   @media (orientation: portrait) {
@@ -272,7 +319,7 @@ local function hosts(book, weapon, slot, index_of, place_of, depth)
 end
 
 -- What a weapon and its parts are drawn with: one entry for each thing in
--- each place it can be, `{ thing, when, place, paint }`.
+-- each place it can be, `{ thing, when, place, paint, slot }`.
 local function pieces(book, weapon, index_of, place_of)
 	local out = {}
 	local look = weapon.look
@@ -288,7 +335,7 @@ local function pieces(book, weapon, index_of, place_of)
 					local place = Mounts.part(book, build, slot)
 					local when = table.clone(host.when)
 					table.insert(when, 1, `{letter("view", index_of[slot])} == '{place_of[part.id]}'`)
-					table.insert(out, { thing = part.look, when = when, place = place, paint = part.look.paint })
+					table.insert(out, { thing = part.look, when = when, place = place, paint = part.look.paint, slot = slot })
 				end
 			end
 		end
@@ -360,19 +407,93 @@ local function scene(book, weapon, at, index_of, place_of, look, limits)
 	return table.concat(out, "\n")
 end
 
+-- The room a flat game's stage has for a weapon with every part on, in ems.
+local STAGE = { 31, 13 }
+
+-- One thing in a flat game's stage, with its middle `x` ems right of the
+-- stage's and `y` above it. A picture the workshop drew holds a row of views
+-- (`side_on.luau`): the light and shade of the thing, laid here over where
+-- each colour of a finish goes. Those are white shapes out of sight to the
+-- left, of which only the shadow they cast, in the finish's colour, falls in
+-- view, so every finish shows from the one picture.
+local function laid(piece, x: number, y: number, scale: number)
+	local thing = piece.thing
+	local when = if #piece.when > 0 then ` v-if="{table.concat(piece.when, " && ")}"` else ""
+	local source = safe(thing.picture)
+	local wide, tall = (thing.wide or 0.3) * scale, (thing.tall or 0) * scale
+	local at = `left: calc(50% + {number(x)}em); top: calc(50% - {number(y)}em); width: {number(wide)}em`
+	if not thing.views then
+		return `        <img class="ww-own" src="{source}"{when} style="{at}" alt="">`
+	end
+	local out = { `        <div class="ww-piece"{when} style="{at}; height: {number(tall)}em">` }
+	local function view(place: number, left: number)
+		return `<img src="{source}" style="left: {number(left)}em; top: {number(-place * tall)}em; width: {number(wide)}em; height: {number(thing.views * tall)}em" alt="">`
+	end
+	for place, colour in if piece.weapon then { "main", "second" } else { thing.paint or "second" } do
+		table.insert(out, `          <i style="filter: drop-shadow({number(wide)}em 0 0 var(--ww-{colour}))">{view(place + 1, -wide)}</i>`)
+	end
+	table.insert(out, "          " .. view(1, 0))
+	table.insert(out, "        </div>")
+	return table.concat(out, "\n")
+end
+
 -- A flat game's weapon: its picture with its parts' pictures laid on it.
-local function flat(book, weapon, at, index_of, place_of)
-	local out = { `      <div class="ww-flat" v-if="me.workshop.weapon == {at}">` }
-	local wide = weapon.look and weapon.look.wide or 1
-	-- Ems for a metre, so the weapon takes a little over half the stage.
-	local scale = 15 / math.max(0.01, wide)
+local function flat(book, weapon, at, index_of, place_of, look)
+	local own = weapon.look or {}
+	local shown = {}
+	-- How far it reaches left, right, down and up from where it is held, bare
+	-- and with the longest of its parts on.
+	local bare, most = nil, { 0, 0, 0, 0 }
 	for _, piece in pieces(book, weapon, index_of, place_of) do
-		if piece.thing.picture then
-			local place = piece.place
-			local x = if place then -place.at[3] * scale else 0
-			local y = if place then place.at[2] * scale else 0
-			local width = (piece.thing.wide or wide * 0.3) * scale * (if place then place.size else 1)
-			table.insert(out, `        <img src="{safe(piece.thing.picture)}"{if #piece.when > 0 then ` v-if="{table.concat(piece.when, " && ")}"` else ""} style="left: calc(50% + {number(x)}em); top: calc(50% - {number(y)}em); width: {number(width)}em" alt="">`)
+		local thing, place = piece.thing, piece.place
+		if thing.picture then
+			local size = if place then place.size else 1
+			local mid = thing.mid or { 0, 0 }
+			local x = (if place then -place.at[3] else 0) + mid[1] * size
+			local y = (if place then place.at[2] else 0) + mid[2] * size
+			local wide, tall = (thing.wide or 0.3) * size / 2, (thing.tall or 0.3) * size / 2
+			table.insert(shown, { piece = piece, x = x, y = y, size = size })
+			if piece.weapon then
+				bare = { x - wide, x + wide, y - tall, y + tall }
+			end
+			most = { math.min(most[1], x - wide), math.max(most[2], x + wide), math.min(most[3], y - tall), math.max(most[4], y + tall) }
+		end
+	end
+	bare = bare or most
+	-- Ems for a metre: the weapon takes most of the stage, and its longest
+	-- parts still fit in it. It stands in the middle unless they need room.
+	local scale = math.min(
+		20 / math.max(0.01, bare[2] - bare[1]), 9 / math.max(0.01, bare[4] - bare[3]),
+		STAGE[1] / math.max(0.01, most[2] - most[1]), STAGE[2] / math.max(0.01, most[4] - most[3])
+	)
+	local function middle(low: number, high: number, least: number, greatest: number, room: number): number
+		local half = room / scale / 2
+		return math.max(greatest - half, math.min((low + high) / 2, least + half))
+	end
+	local cx = middle(bare[1], bare[2], most[1], most[2], STAGE[1])
+	local cy = middle(bare[3], bare[4], most[3], most[4], STAGE[2])
+	local style = shapes.style(own.shape and own.shape.style)
+	local colours = {}
+	for _, which in { "main", "second" } do
+		local worn = by_finish(book, function(finish)
+			local has = finish.colours or {}
+			return has[which] or has.main
+		end)
+		table.insert(colours, `'--ww-{which}': {if worn then worn .. " || " else ""}'{style[which]}'`)
+	end
+	local out = {
+		`      <div class="ww-flat{if look.hard or style.id == "pixel" then " ww-dots" else ""}" v-if="me.workshop.weapon == {at}" :style="\{ {table.concat(colours, ", ")} }">`,
+	}
+	local behind, front = {}, {}
+	for _, one in shown do
+		table.insert(
+			if one.piece.slot and shapes.INSIDE[one.piece.slot] then behind else front,
+			laid(one.piece, (one.x - cx) * scale, (one.y - cy) * scale, scale * one.size)
+		)
+	end
+	for _, list in { behind, front } do
+		for _, line in list do
+			table.insert(out, line)
 		end
 	end
 	table.insert(out, "      </div>")
@@ -412,6 +533,20 @@ local function needs_words(book, part)
 	return if named then `Needs {safe(named.name)}` else "Needs another part"
 end
 
+-- A flat game's picture on a card: the first of its views, the whole thing in
+-- its own colours, or all of a picture of the game's own.
+local function small(look)
+	local source = safe(look.picture)
+	if not look.views then
+		return `<img class="ww-thumb ww-lit" src="{source}" alt="">`
+	end
+	local scale = math.min(4 / look.wide, 3.2 / look.tall)
+	local wide, tall = number(look.wide * scale), look.tall * scale
+	local dots = if look.shape and look.shape.style == "pixel" then " ww-dots" else ""
+	return `<span class="ww-thumb ww-lit{dots}"><span class="ww-piece" style="left: 50%; top: 50%; width: {wide}em; height: {number(tall)}em">`
+		.. `<img src="{source}" style="left: 0; top: 0; width: {wide}em; height: {number(tall * look.views)}em" alt=""></span></span>`
+end
+
 local function part_card(book, part, at, options, limits)
 	local out = {}
 	local mark = letter("cards", at)
@@ -420,7 +555,7 @@ local function part_card(book, part, at, options, limits)
 	if part.look and part.look.object and not options.flat and limits.thumbs then
 		table.insert(out, `              <c-model class="ww-thumb" object="{safe(part.look.object)}" camera-orbit="125deg 68deg 96%"></c-model>`)
 	elseif part.look and part.look.picture and options.flat then
-		table.insert(out, `              <img class="ww-thumb" src="{safe(part.look.picture)}" alt="">`)
+		table.insert(out, "              " .. small(part.look))
 	end
 	local chips = {}
 	for k, chip in Rules.chips(part) do
@@ -533,7 +668,7 @@ function screen.find(game)
 	local colours = if type(options.colours) == "table" then options.colours else {}
 	local look = LOOKS[options.look]
 	for name in look do
-		if name ~= "name" and name ~= "font" and name ~= "caps" and name ~= "hard" then
+		if name ~= "name" and name ~= "family" and name ~= "font" and name ~= "caps" and name ~= "hard" then
 			local value = string.match(html, `%-%-ww%-{name}: ([^;\n]+);`)
 			if value and value ~= (colours[name] or look[name]) then
 				colours[name] = value
@@ -546,7 +681,8 @@ end
 
 --- The screen and its script for a kit. `options`: `look` (one of
 --- `screen.LOOKS`), `colours` (any of a look's colours to put over it),
---- `font`, `level` and `money` (what the player's object keeps them in, as
+--- `font` (a family to set it in, `screen.GAME_FONT` for the game's own, or
+--- none for the look's), `level` and `money` (what the player's object keeps them in, as
 --- `component.field`), `money_name`, and `flat` for a 2D game. Gives
 --- `{ html, script, says }`.
 function screen.make(book, options)
@@ -554,7 +690,6 @@ function screen.make(book, options)
 	for name, value in options.colours or {} do
 		look[name] = value
 	end
-	look.font = options.font or look.font
 	options = table.clone(options)
 	options.swaps = swapped(book)
 
@@ -586,9 +721,13 @@ function screen.make(book, options)
 	add("     --ww- colours here, or change it freely and leave the plugin's button alone. -->")
 	add("<style>")
 	add("  .ww {")
-	add("    " .. variables(look))
+	add("    " .. variables(look, options.font))
 	add("  }")
 	add(STYLE)
+	local more = larger(look, options.font)
+	if more then
+		add(more)
+	end
 	add("</style>")
 	add('<section class="ww" c-open-when="me.workshop.bench == 2" aria-label="Weapon workshop">')
 	add('  <i c-every="1" @every="workshop_here()" v-if="!game.paused"></i>')
@@ -633,7 +772,7 @@ function screen.make(book, options)
 	add('    <div class="ww-middle">')
 	add('      <div class="ww-stage">')
 	for at, weapon in book.weapons do
-		add(if options.flat then flat(book, weapon, at, index_of, place_of) else scene(book, weapon, at, index_of, place_of, look, limits))
+		add(if options.flat then flat(book, weapon, at, index_of, place_of, look) else scene(book, weapon, at, index_of, place_of, look, limits))
 	end
 	if not options.flat then
 		add('        <input class="ww-turn" type="range" min="-68" max="292" step="6" :value="local.turn ?? 112" @change="turn()" aria-label="Turn the weapon">')
@@ -781,16 +920,17 @@ function screen.hud(options)
 	for name, value in options.colours or {} do
 		look[name] = value
 	end
-	look.font = options.font or look.font
+	local family = FAMILIES[options.font or look.family] or {}
 	local out = {
 		screen.START,
 		"<style>",
 		"  .ww-hud {",
-		"    " .. variables(look),
-		"    position: absolute; inset: 0; font-family: var(--ww-font); font-size: 2.45vh; line-height: 1.2; color: var(--ww-ink);",
+		"    " .. variables(look, options.font),
+		`    position: absolute; inset: 0; font-size: {number(2.45 * (family.size or 1))}vh; line-height: 1.2; color: var(--ww-ink);`,
 		"  }",
 		"  .ww-tip { position: absolute; left: 50%; bottom: 22vh; transform: translateX(-50%); display: flex; gap: 0.6em; align-items: center;",
-		"    padding: 0.5em 0.9em; font-weight: 700; background: var(--ww-panel); border: var(--ww-line) solid var(--ww-edge); border-radius: var(--ww-round); }",
+		"    padding: 0.5em 0.9em; font-weight: var(--ww-bold); background: var(--ww-panel); border: var(--ww-line) solid var(--ww-edge); border-radius: var(--ww-round); }",
+		"  .ww-hud b { font-weight: var(--ww-bold); }",
 		"  .ww-key { padding: 0.1em 0.55em; background: var(--ww-accent); color: var(--ww-on); border-radius: var(--ww-round); }",
 		"  .ww-says { bottom: 30vh; }",
 	}
@@ -799,7 +939,7 @@ function screen.hud(options)
 		table.insert(out, "  .ww-scope svg { position: absolute; left: 50%; top: 50%; width: 84vh; height: 84vh; transform: translate(-50%, -50%); }")
 	end
 	if options.flat then
-		table.insert(out, "  .ww-rounds { position: absolute; right: 5vw; bottom: 5vh; padding: 0.4em 0.9em; font-weight: 800; background: var(--ww-panel);")
+		table.insert(out, "  .ww-rounds { position: absolute; right: 5vw; bottom: 5vh; padding: 0.4em 0.9em; font-weight: var(--ww-bold); background: var(--ww-panel);")
 		table.insert(out, "    border: var(--ww-line) solid var(--ww-edge); border-radius: var(--ww-round); }")
 		table.insert(out, "  .ww-rounds b { font-size: 1.7em; }")
 	end

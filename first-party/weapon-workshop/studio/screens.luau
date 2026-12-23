@@ -5,6 +5,7 @@
 local bench_screen = require("./bench_screen")
 local common = require("./common")
 local game = require("./game")
+local lettering = require("./lettering")
 
 local screens = {}
 
@@ -16,10 +17,19 @@ function screens.look_for(style: string): string
 	return LOOK[style] or "field"
 end
 
+--- The letters a screen made with `options` is set in, got before anything
+--- else is drawn, as a screen can't do without them. Goes in `screens.add`.
+function screens.letters(options)
+	options = table.clone(options)
+	local edits = {}
+	return { says = lettering.ready(options, edits), font = options.font, edits = edits }
+end
+
 --- Writes the screen of `kit` with `options` (as `bench_screen.make` takes
---- them) into the game, and its block into the HUD. `more` are edits made
---- with it. Gives what else to say.
-function screens.add(kit, options, more): { string }
+--- them) into the game with the letters it is set in, and its block into the
+--- HUD. `more` are edits made with it, and `letters` what `screens.letters`
+--- gave for the same options, when it was asked before. Gives what else to say.
+function screens.add(kit, options, more, letters): { string }
 	local book, wrong = common.book(kit)
 	if not book then
 		error(`{wrong.what} {wrong.fix}`, 0)
@@ -29,16 +39,21 @@ function screens.add(kit, options, more): { string }
 	for _, part in kit.parts do
 		options.scope = options.scope or (part.look ~= nil and part.look.overlay == true)
 	end
+	letters = letters or screens.letters(options)
+	options.font = letters.font
+	local edits = common.join(common.join({}, more or {}), letters.edits)
 	local ok, made = pcall(bench_screen.make, book, options)
 	if not ok then
 		error(tostring(made) .. "", 0)
 	end
-	local edits = common.join({}, more or {})
 	table.insert(edits, { edit = "replace_screen", screen = bench_screen.ID, source = made.html })
 	table.insert(edits, { edit = "replace_screen_script", screen = bench_screen.ID, source = made.script })
 	local hud = bench_screen.with_block(game.hud(), bench_screen.hud(options))
 	table.insert(edits, { edit = "replace_screen", screen = "hud", source = hud })
 	common.apply(edits, "Add the weapon workshop's screen")
+	if letters.says then
+		table.insert(made.says, 1, letters.says)
+	end
 	return made.says
 end
 

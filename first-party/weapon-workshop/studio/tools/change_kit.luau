@@ -103,16 +103,16 @@ function run(input)
 		end
 	end
 	common.join(more, common.save(kit, { edits = edits, reason = util.given(arguments, "reason") or "Change the weapon kit" }))
-	local bare = 0
+	local bare, flat = 0, common.flat()
 	for _, list in { "weapons", "parts" } do
 		for _, entry in kit[list] do
-			if not entry.look or not entry.look.object then
+			if not entry.look or not (if flat then entry.look.picture else entry.look.object) then
 				bare += 1
 			end
 		end
 	end
-	if bare > 0 and not common.flat() then
-		table.insert(more, `{util.count(bare, "weapon or part", "weapons and parts")} {if bare == 1 then "has" else "have"} no model: give each a look.shape and run draw_missing, or a look.object of the game's own`)
+	if bare > 0 then
+		table.insert(more, `{util.count(bare, "weapon or part", "weapons and parts")} {if bare == 1 then "has" else "have"} no {if flat then "picture" else "model"}: give each a look.shape and run draw_missing, or a {if flat then "look.picture" else "look.object"} of the game's own`)
 	end
 	local first = `The kit has {util.count(#kit.weapons, "weapon")} and {util.count(#kit.parts, "part")}.`
 	local answer = common.tell(arguments, "overview", common.say(first, more))

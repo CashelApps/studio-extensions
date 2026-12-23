@@ -26,7 +26,7 @@ for place, name in
 		"format", "id", "number", "name", "class", "about", "health", "tags", "slot", "slots", "fits", "needs", "blocks",
 		"adds", "weapon", "parts", "starts", "finish", "stats", "changes", "colours", "main", "second", "glow", "material",
 		"for_looks", "unlock", "level", "price", "find", "mounts", "point", "at", "turn", "size", "look", "object", "eye", "picture",
-		"wide", "paint", "overlay", "shape", "kind", "style", "seed", "length", "bulk", "barrel", "rake", "wear", "wood", "weapons", "finishes", "builds", "ratings", "used",
+		"wide", "tall", "mid", "views", "dots", "paint", "overlay", "shape", "kind", "style", "seed", "length", "bulk", "barrel", "rake", "wear", "wood", "weapons", "finishes", "builds", "ratings", "used",
 	}
 do
 	ORDER[name] = place

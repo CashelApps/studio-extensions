@@ -1,8 +1,9 @@
 -- Making a weapon, a part or a workbench that the game didn't have: its model
 -- drawn by the workshop's own recipe, the object that wears it, and its entry
--- in the kit with stats, places for parts and the eye it is aimed by. What it
--- was drawn from stays in the entry, so it can be drawn again with a slider
--- moved.
+-- in the kit with stats, places for parts and the eye it is aimed by. A flat
+-- game takes a picture of the same shape from the side in place of the model
+-- and the object. What it was drawn from stays in the entry, so it can be
+-- drawn again with a slider moved.
 
 local Rules = require("game/rules")
 local common = require("./common")
@@ -20,29 +21,30 @@ local shaping = {}
 -- the second.
 local PAINT = { magazine = "main", stock = "main", charm = "main" }
 
--- Models made so far in this run, for a reason worth reading when the
+-- What this run has drawn so far, for a reason worth reading when the
 -- Studio's limit on them is met, and whether a run has met it.
 local made, spent = 0, false
 
---- Whether this Studio can draw a model from a recipe.
+--- Whether this Studio can draw what this game's weapons and parts are shown
+--- by: models, or pictures in a flat game.
 function shaping.can(): boolean
-	return type(studio.make_game_model) == "function"
+	return type(if common.flat() then studio.draw_game_picture else studio.make_game_model) == "function"
 end
 
--- Draws `layout` as the model `asset` and adds it to `edits`. With `later`
--- it gives nil when the run has no time or models left for another, which
--- happens on a slow computer.
-local function draw(edits, asset: string, name: string, layout, later: boolean?)
+--- How many of the eight drawings the Studio makes in a run a weapon takes: a
+--- model for each of its colours, or one picture in a flat game.
+function shaping.cost(): number
+	return if common.flat() then 1 else 2
+end
+
+-- Runs `make`, one of the Studio's makers, on `source` to make the asset
+-- `asset`, and adds that to `edits`. With `later` it gives nil when the run
+-- has no time or drawings left for another, which happens on a slow computer.
+local function draw_by(make, edits, asset: string, name: string, source: string, seed: number, later: boolean?)
 	if spent and later then
 		return nil
 	end
-	local line = string.gsub(json.encode(layout, function(a, b)
-		return a < b
-	end), "\n%s*", "")
-	local source = string.gsub(recipe, "__L__", function()
-		return line
-	end, 1)
-	local ok, answer = pcall(studio.make_game_model, { asset = asset, name = name, recipe = source, seed = layout.seed })
+	local ok, answer = pcall(make, { asset = asset, name = name, recipe = source, seed = seed })
 	if not ok and later and made > 0 then
 		spent = true
 		return nil
@@ -53,11 +55,70 @@ local function draw(edits, asset: string, name: string, layout, later: boolean?)
 	if not answer.made and later and string.find(answer.problem or "", "time limit", 1, true) then
 		return nil
 	elseif not answer.made then
-		error(`{name} couldn't be shaped: {answer.problem or "the model maker gave no reason"}`, 0)
+		error(`{name} couldn't be shaped: {answer.problem or "the Studio gave no reason"}`, 0)
 	end
 	made += 1
-	table.insert(edits, answer.add)
+	if answer.add[1] then
+		common.join(edits, answer.add)
+	else
+		table.insert(edits, answer.add)
+	end
 	return answer
+end
+
+-- The numbers of a shape as its recipe reads them, on one line.
+local function numbers(layout): string
+	return (string.gsub(json.encode(layout, function(a, b)
+		return a < b
+	end), "\n%s*", ""))
+end
+
+-- Draws `layout` as the model `asset`. Nil as `draw_by` has it.
+local function draw(edits, asset: string, name: string, layout, later: boolean?)
+	return draw_by(studio.make_game_model, edits, asset, name, recipe.model(numbers(layout)), layout.seed, later)
+end
+
+-- Draws `layout` from the side as the picture `asset`, in `tones` where a
+-- finish would colour it. Gives what the kit says of the picture: its asset,
+-- how many metres it is across and down, where its middle is from the place it
+-- is held or fitted, how many views it holds and how many dots one is across
+-- and down. Nil as `draw_by` has it.
+local function side_view(edits, asset: string, name: string, layout, tones, later: boolean?)
+	layout.tones = tones
+	local answer = draw_by(studio.draw_game_picture, edits, asset, name, recipe.picture(numbers(layout)), layout.seed, later)
+	if not answer then
+		return nil
+	end
+	local said = {}
+	for number in string.gmatch(string.match(answer.text or "", "side on: ([%d%.%- ]+)") or "", "%S+") do
+		table.insert(said, tonumber(number))
+	end
+	if #said < 7 then
+		error(`{name} couldn't be shaped: its picture came back without its measures.`, 0)
+	end
+	local function short(value)
+		return math.floor(value * 10000 + 0.5) / 10000
+	end
+	return { picture = asset, wide = short(said[1]), tall = short(said[2]), mid = { short(said[3]), short(said[4]) }, views = said[5], dots = { said[6], said[7] } }
+end
+
+-- Puts the picture `seen` in an entry's look.
+local function show(look, seen)
+	for name, value in seen do
+		look[name] = value
+	end
+end
+
+--- Whether an entry of the kit says how it is drawn and the game has no
+--- drawing of it.
+function shaping.missing(entry): boolean
+	local look = entry.look
+	if not look or not look.shape then
+		return false
+	elseif common.flat() then
+		return not look.picture or (look.views ~= nil and not common.has_asset(look.picture))
+	end
+	return not (look.object and game.object(look.object))
 end
 
 -- What the kit remembers of a shape: only what isn't as it starts.
@@ -150,10 +211,10 @@ end
 
 --- Shapes a weapon of `options` ({ kind, style, name, seed and the sliders })
 --- into `kit`, adding its edits to `edits`. `entry` is the weapon to draw
---- again, which keeps its stats, its parts and its objects. With `drawn` false
---- it has stats and slots and no look, for a flat game. Gives the entry, and
---- whether it is drawn: with `later` in the options one the kit has already is
---- left as it was when this run can't draw another.
+--- again, which keeps its stats, its parts and its objects. Gives the entry,
+--- and whether it is drawn: with `later` in the options one the kit has already
+--- is left as it was when this run can't draw another. In a flat game whose
+--- Studio can't draw pictures it has stats and slots and no look.
 function shaping.weapon(kit, options, edits, taken, entry)
 	local kind = shapes.weapon_kind(options.kind)
 	if not kind then
@@ -183,36 +244,42 @@ function shaping.weapon(kit, options, edits, taken, entry)
 		table.insert(kit.weapons, entry)
 	end
 	with_slots(kit, shapes.slots(kind.id))
-	if options.drawn == false then
-		if fresh then
-			shaping.first_finishes(kit, options.style, options.seed)
-			entry.finish = kit.finishes[1].id
-		end
-		return entry
-	end
 	options.name = entry.name
 	local layout, places = shapes.weapon(options)
-
-	local look = entry.look or {}
-	-- A new weapon's objects take ids of their own; one drawn again keeps them.
-	look.object = look.object or common.object_id(entry.id, taken)
-	look.second = look.second or common.object_id(`{look.object}_second`, taken)
-	local body = table.clone(layout)
-	body.piece = "body"
-	local second = table.clone(layout)
-	second.piece = "second"
-	local base = string.gsub(look.object, "_", "-")
-	local before = #edits
+	local flat = common.flat()
 	local later = options.later and not fresh
-	if not (draw(edits, base, entry.name, body, later) and draw(edits, `{base}-second`, `{entry.name}, second colour`, second, later)) then
-		for at = #edits, before + 1, -1 do
-			table.remove(edits, at)
+	local look = entry.look or {}
+	if flat then
+		if shaping.can() then
+			local style = shapes.style(options.style)
+			local asset = if look.views then look.picture else common.asset_id(entry.id, taken)
+			local seen = side_view(edits, asset, entry.name, layout, { style.main, style.second }, later)
+			if not seen then
+				return entry, false
+			end
+			show(look, seen)
 		end
-		return entry, false
+	else
+		-- A new weapon's objects take ids of their own; one drawn again keeps
+		-- them.
+		look.object = look.object or common.object_id(entry.id, taken, true)
+		look.second = look.second or common.object_id(`{look.object}_second`, taken)
+		local body = table.clone(layout)
+		body.piece = "body"
+		local second = table.clone(layout)
+		second.piece = "second"
+		local base = string.gsub(look.object, "_", "-")
+		local before = #edits
+		if not (draw(edits, base, entry.name, body, later) and draw(edits, `{base}-second`, `{entry.name}, second colour`, second, later)) then
+			for at = #edits, before + 1, -1 do
+				table.remove(edits, at)
+			end
+			return entry, false
+		end
+		taken[look.object], taken[look.second] = nil, nil
+		wear(edits, taken, look.object, entry.name, base, {})
+		wear(edits, taken, look.second, `{entry.name}'s second colour`, `{base}-second`, { child = true, parent = look.object })
 	end
-	taken[look.object], taken[look.second] = nil, nil
-	wear(edits, taken, look.object, entry.name, base, {})
-	wear(edits, taken, look.second, `{entry.name}'s second colour`, `{base}-second`, { child = true, parent = look.object })
 	look.eye = places.eye
 	look.shape = remembered(options)
 	entry.look = look
@@ -225,6 +292,10 @@ function shaping.weapon(kit, options, edits, taken, entry)
 	if fresh then
 		shaping.first_finishes(kit, options.style, options.seed)
 		entry.finish = kit.finishes[1].id
+	end
+	if flat then
+		return entry, look.views ~= nil
+	elseif fresh then
 		local object = { id = look.object, behaviours = {} }
 		local settings = common.settings_of(Rules.base(entry))
 		settings.muzzle = places.muzzle
@@ -274,14 +345,27 @@ function shaping.part(kit, options, edits, taken, entry)
 		with_slots(kit, { kind.slot })
 		table.insert(kit.parts, entry)
 	end
-	if options.drawn == false then
-		return entry
-	end
 	options.name = entry.name
 	local layout, places = shapes.part(options)
 	local look = entry.look or {}
+	if common.flat() then
+		look.shape = remembered(options)
+		entry.look = look
+		if not shaping.can() then
+			return entry, false
+		end
+		local style = shapes.style(options.style)
+		look.paint = look.paint or PAINT[entry.slot] or "second"
+		layout.over = entry.slot == "side" or nil
+		local asset = if look.views then look.picture else common.asset_id(entry.id, taken)
+		local seen = side_view(edits, asset, entry.name, layout, { style[look.paint] or style.second, style.second }, options.later)
+		if seen then
+			show(look, seen)
+		end
+		return entry, seen ~= nil
+	end
 	local fresh = look.object == nil
-	local object = look.object or common.object_id(entry.id, taken)
+	local object = look.object or common.object_id(entry.id, taken, true)
 	taken[object] = nil
 	local asset = string.gsub(object, "_", "-")
 	if not draw(edits, asset, entry.name, layout, options.later) then
@@ -307,7 +391,7 @@ function shaping.left(left): string?
 	if #left == 0 then
 		return nil
 	end
-	return `{util.join(left)} {if #left == 1 then "has its" else "have their"} stats and no model yet: press Draw them on the Overview page`
+	return `{util.join(left)} {if #left == 1 then "has its" else "have their"} stats and no {if common.flat() then "picture" else "model"} yet: press Draw them on the Overview page`
 end
 
 -- A bench of plain boxes, for a Studio that draws no models or a run with no
@@ -323,25 +407,29 @@ local BOXES = {
 --- game players can work at. `count` is how many the game has, so another
 --- stands beside the last.
 function shaping.bench(kit, edits, taken, count: number, style: string?): string
-	local id = common.object_id("workshop_bench", taken)
+	local id = common.object_id("workshop_bench", taken, true)
+	local look = shapes.bench({ style = shaping.style(kit, style), seed = 1 })
+	local asset = string.gsub(id, "_", "-")
 	if common.flat() then
 		local start = placing.start()
+		local seen = shaping.can() and side_view(edits, asset, "Workshop bench", look, { look.main, look.main }, true)
 		common.join(edits, common.create({
 			id = id,
 			name = "Workshop bench",
 			settings = {
 				shape = "box",
-				size = { 1.6, 0.9 },
-				colour = "#8a6a48",
+				size = if seen then { seen.wide, seen.tall } else { 1.6, 0.9 },
+				colour = if seen then "#ffffff" else "#8a6a48",
 				position = { start[1] + 3 + 2 * count, start[2] },
 			},
 		}))
+		if seen then
+			table.insert(edits, { edit = "bind_asset", object = id, slot = "sprite", asset = asset })
+		end
 	else
 		local spot = placing.near(count)
 		local settings = { position = spot.at, rotation = { 0, spot.turn, 0 } }
-		local asset = string.gsub(id, "_", "-")
-		local drawn = shaping.can()
-			and draw(edits, asset, "Workshop bench", shapes.bench({ style = shaping.style(kit, style), seed = 1 }), true) ~= nil
+		local drawn = shaping.can() and draw(edits, asset, "Workshop bench", look, true) ~= nil
 		if drawn then
 			settings.body = "static"
 			settings.collider = "hulls"

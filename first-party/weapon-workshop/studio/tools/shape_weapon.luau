@@ -11,8 +11,8 @@ local shapes = require("../shapes")
 local shaping = require("../shaping")
 local util = require("../util")
 
--- The Studio draws eight models a run and a weapon is two of them.
-local MOST_PARTS = 6
+-- The Studio draws this many things a run.
+local MOST = 8
 
 local SLIDERS = { "length", "bulk", "barrel", "rake", "wear" }
 
@@ -40,7 +40,6 @@ function run(input)
 		name = util.given(arguments, "name"),
 		seed = tonumber(arguments.seed) or (was and was.seed) or studio.random(1, 9999),
 		wood = if arguments.wood == nil then was and was.wood else arguments.wood,
-		drawn = not flat,
 	}
 	for _, slider in SLIDERS do
 		options[slider] = arguments[slider] or (was and was[slider])
@@ -54,8 +53,9 @@ function run(input)
 	if entry then
 		parts = {}
 	end
-	if #parts > MOST_PARTS and not flat then
-		error(`The workshop draws up to {MOST_PARTS} parts with a weapon at once, and {#parts} were asked for. Shape the rest on the Parts page.`, 0)
+	local can, most = shaping.can(), MOST - shaping.cost()
+	if #parts > most and can then
+		error(`The workshop draws up to {most} parts with a weapon at once, and {#parts} were asked for. Shape the rest on the Parts page.`, 0)
 	end
 	local names, had, left = {}, {}, {}
 	for _, kind in parts do
@@ -69,8 +69,8 @@ function run(input)
 		if shape and not util.has(weapon.slots, shape.slot) then
 			table.insert(more, `{weapon.name} has no place for a {string.lower(shape.name)}, so it wasn't shaped`)
 		else
-			local part, done = shaping.part(kit, { kind = kind, style = options.style, seed = options.seed, drawn = not flat, later = true }, edits, taken)
-			if not flat and not done then
+			local part, done = shaping.part(kit, { kind = kind, style = options.style, seed = options.seed, later = true }, edits, taken)
+			if can and not done then
 				table.insert(left, part.name)
 			end
 			table.insert(names, string.lower(part.name))
@@ -82,7 +82,7 @@ function run(input)
 	end
 	common.join(more, common.save(kit, { edits = edits, reason = `Shape {weapon.name}` }))
 	local first = if entry then `{weapon.name} is drawn again.`
-		elseif flat then `{weapon.name} is in the kit. This is a flat game, so it has its stats and slots and no model.`
+		elseif not can then `{weapon.name} is in the kit. This Studio can't draw pictures, so it has its stats and slots and no picture.`
 		else `{weapon.name} is ready.`
 	table.insert(more, shaping.left(left))
 	if #had > 0 then

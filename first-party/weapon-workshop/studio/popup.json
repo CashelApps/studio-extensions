@@ -845,7 +845,6 @@
 															"children": [
 																{
 																	"astryx": "VStack",
-																	"when": {"key": "read.read_kit.flat", "is": false},
 																	"props": {"gap": 3},
 																	"children": [
 																		{
@@ -868,23 +867,6 @@
 																					"children": "Drag a part to move where it sits, then press Make it. The stand is never part of the game unless you keep it."
 																				}
 																			]
-																		}
-																	]
-																},
-																{
-																	"astryx": "VStack",
-																	"when": {"key": "read.read_kit.flat"},
-																	"props": {"gap": 3},
-																	"children": [
-																		{"astryx": "Heading", "props": {"level": 4}, "children": "A flat game"},
-																		{
-																			"astryx": "EmptyState",
-																			"props": {
-																				"title": "Drawn by your own pictures",
-																				"description": "In a flat game a weapon is its numbers, its parts and its finish colours. The workshop's screen shows the build as cards.",
-																				"icon": "image",
-																				"isCompact": true
-																			}
 																		}
 																	]
 																},
@@ -2127,7 +2109,6 @@
 															"children": [
 																{
 																	"astryx": "VStack",
-																	"when": {"key": "read.read_kit.flat", "is": false},
 																	"props": {"gap": 3},
 																	"children": [
 																		{
@@ -2150,23 +2131,6 @@
 																					"children": "Drag a part to move where it sits, then press Make it. The stand is never part of the game unless you keep it."
 																				}
 																			]
-																		}
-																	]
-																},
-																{
-																	"astryx": "VStack",
-																	"when": {"key": "read.read_kit.flat"},
-																	"props": {"gap": 3},
-																	"children": [
-																		{"astryx": "Heading", "props": {"level": 4}, "children": "A flat game"},
-																		{
-																			"astryx": "EmptyState",
-																			"props": {
-																				"title": "Drawn by your own pictures",
-																				"description": "In a flat game a weapon is its numbers, its parts and its finish colours. The workshop's screen shows the build as cards.",
-																				"icon": "image",
-																				"isCompact": true
-																			}
 																		}
 																	]
 																},
@@ -3350,7 +3314,6 @@
 															"children": [
 																{
 																	"astryx": "VStack",
-																	"when": {"key": "read.read_kit.flat", "is": false},
 																	"props": {"gap": 3},
 																	"children": [
 																		{
@@ -3373,23 +3336,6 @@
 																					"children": "Drag a part to move where it sits, then press Make it. The stand is never part of the game unless you keep it."
 																				}
 																			]
-																		}
-																	]
-																},
-																{
-																	"astryx": "VStack",
-																	"when": {"key": "read.read_kit.flat"},
-																	"props": {"gap": 3},
-																	"children": [
-																		{"astryx": "Heading", "props": {"level": 4}, "children": "A flat game"},
-																		{
-																			"astryx": "EmptyState",
-																			"props": {
-																				"title": "Drawn by your own pictures",
-																				"description": "In a flat game a weapon is its numbers, its parts and its finish colours. The workshop's screen shows the build as cards.",
-																				"icon": "image",
-																				"isCompact": true
-																			}
 																		}
 																	]
 																},
@@ -3853,7 +3799,6 @@
 															"children": [
 																{
 																	"astryx": "VStack",
-																	"when": {"key": "read.read_kit.flat", "is": false},
 																	"props": {"gap": 3},
 																	"children": [
 																		{
@@ -3876,23 +3821,6 @@
 																					"children": "Drag a part to move where it sits, then press Make it. The stand is never part of the game unless you keep it."
 																				}
 																			]
-																		}
-																	]
-																},
-																{
-																	"astryx": "VStack",
-																	"when": {"key": "read.read_kit.flat"},
-																	"props": {"gap": 3},
-																	"children": [
-																		{"astryx": "Heading", "props": {"level": 4}, "children": "A flat game"},
-																		{
-																			"astryx": "EmptyState",
-																			"props": {
-																				"title": "Drawn by your own pictures",
-																				"description": "In a flat game a weapon is its numbers, its parts and its finish colours. The workshop's screen shows the build as cards.",
-																				"icon": "image",
-																				"isCompact": true
-																			}
 																		}
 																	]
 																},
@@ -5017,6 +4945,49 @@
 														{"astryx": "Text", "props": {"color": "secondary"}, "children": "The ink on it is picked so it can be read."}
 													]
 												}
+											]
+										},
+										{
+											"astryx": "VStack",
+											"props": {"gap": 3},
+											"children": [
+												{"astryx": "Heading", "props": {"level": 4}, "children": "Its letters"},
+												{
+													"astryx": "List",
+													"props": {"density": "balanced", "hasDividers": true},
+													"children": [
+														{
+															"astryx": "ListItem",
+															"run": "add_screen",
+															"args": {"o_font": "look"},
+															"bind": {"isSelected": "read.read_kit.screen.font_look", "description": "read.read_kit.screen.font_own"},
+															"props": {"label": "The look's own"},
+															"slots": {"startContent": [{"astryx": "Icon", "props": {"icon": "sparkles", "color": "secondary"}}]}
+														},
+														{
+															"astryx": "ListItem",
+															"when": {"key": "read.read_kit.screen.font_held"},
+															"run": "add_screen",
+															"args": {"o_font": "game"},
+															"bind": {"isSelected": "read.read_kit.screen.font_game", "description": "read.read_kit.screen.font_theirs"},
+															"props": {"label": "The game's own"},
+															"slots": {"startContent": [{"astryx": "Icon", "props": {"icon": "window", "color": "secondary"}}]}
+														}
+													]
+												},
+												{
+													"astryx": "HStack",
+													"props": {"gap": 3, "vAlign": "end"},
+													"children": [
+														{
+															"astryx": "StackItem",
+															"props": {"size": "fill"},
+															"children": [{"astryx": "TextInput", "key": "x_font", "props": {"label": "Or any free family, by its name", "placeholder": "Rajdhani"}}]
+														},
+														{"astryx": "Button", "run": "add_screen", "args": {"o_font": {"bind": "x_font"}}, "props": {"label": "Use it", "variant": "secondary"}}
+													]
+												},
+												{"astryx": "Text", "when": {"key": "read.read_kit.screen.font_named"}, "bind": {"children": "read.read_kit.screen.font_words"}}
 											]
 										},
 										{

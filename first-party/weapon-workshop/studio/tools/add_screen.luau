@@ -1,11 +1,12 @@
 -- Writes the workshop's screen into the game, or changes the one it has: its
--- look, its one bright colour, and where the game keeps levels and money.
+-- look, its letters, its one bright colour, and where the game keeps levels and money.
 -- What isn't given stays as it is.
 
 local bench_screen = require("../bench_screen")
 local common = require("../common")
 local forms = require("../forms")
 local game = require("../game")
+local lettering = require("../lettering")
 local screens = require("../screens")
 local shaping = require("../shaping")
 local util = require("../util")
@@ -61,7 +62,9 @@ function run(input)
 	local arguments = input.arguments or {}
 	local kit = common.need()
 	local found = bench_screen.find(game)
-	local options = if found then util.copy(found.options) else { look = screens.look_for(shaping.style(kit, nil)) }
+	local options = if found
+		then util.copy(found.options)
+		else { look = screens.look_for(shaping.style(kit, nil)), font = if #lettering.held() > 0 then lettering.GAME else nil }
 
 	local look = util.given(arguments, "o_look")
 	if look and look ~= options.look then
@@ -69,6 +72,17 @@ function run(input)
 			error(`There is no look called {look}. Looks: {table.concat(bench_screen.LOOK_IDS, ", ")}.`, 0)
 		end
 		options.look, options.colours = look, nil
+	end
+	local font = util.given(arguments, "o_font")
+	if font == "look" then
+		options.font = nil
+	elseif font == "game" then
+		if #lettering.held() == 0 then
+			error("The game has no font of its own yet. Give a free family's name, or look for the look's own.", 0)
+		end
+		options.font = lettering.GAME
+	elseif font then
+		options.font = lettering.named(font)
 	end
 	local accent = util.given(arguments, "o_accent")
 	if accent then
@@ -124,6 +138,6 @@ function run(input)
 		arguments,
 		"screen",
 		common.say(if found then `The workshop's screen is made again in the {name} look.` else `The workshop's screen is in the game, in the {name} look.`, more),
-		{ x_level = "", x_money = "", x_money_name = "" }
+		{ x_level = "", x_money = "", x_money_name = "", x_font = "" }
 	)
 end

@@ -8,6 +8,7 @@ local checking = require("../checking")
 local common = require("../common")
 local forms = require("../forms")
 local game = require("../game")
+local lettering = require("../lettering")
 local shaping = require("../shaping")
 local standing = require("../standing")
 local util = require("../util")
@@ -78,6 +79,14 @@ local function screen()
 		money_kept = options.money ~= nil,
 		player = false,
 	}
+	local held, look = lettering.held(), bench_screen.LOOKS[options.look or "field"]
+	out.font_look = found ~= nil and options.font == nil
+	out.font_game = options.font == lettering.GAME
+	out.font_named = options.font ~= nil and not out.font_game
+	out.font_words = if out.font_named then `Set in {options.font} now` else ""
+	out.font_own = `{look.family}, a free font that goes with {look.name}`
+	out.font_held = #held > 0
+	out.font_theirs = "Whatever its other screens are set in"
 	local settings = {}
 	for _, player in game.players() do
 		local _, on = game.behaviour_of(player, common.KINDS.player)
@@ -230,17 +239,16 @@ function run(input)
 	out.stop_count = stops
 	out.sound = out.state == "ready" and #out.problems == 0
 
-	-- Models it says how to draw and the game doesn't have.
+	-- What it says how to draw and the game has no model or picture of.
 	local undrawn = 0
 	for _, list in { kit.weapons, kit.parts } do
 		for _, entry in list do
-			local look = entry.look
-			if look and look.shape and not (look.object and game.object(look.object)) then
+			if shaping.missing(entry) then
 				undrawn += 1
 			end
 		end
 	end
-	out.undrawn = if common.flat() then 0 else undrawn
+	out.undrawn = undrawn
 	out.can_shape = shaping.can()
 	out.has_stand = standing.find() ~= nil
 	local weapon, part = common.find(kit, "weapons", arguments.w_id), common.find(kit, "parts", arguments.p_id)

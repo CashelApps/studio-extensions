@@ -10,6 +10,7 @@ local common = require("../common")
 local forms = require("../forms")
 local game = require("../game")
 local holding = require("../holding")
+local lettering = require("../lettering")
 local screens = require("../screens")
 local shapes = require("../shapes")
 local shaping = require("../shaping")
@@ -91,6 +92,7 @@ function run(input)
 	common.take(arguments, parts)
 
 	-- The game's own weapons.
+	local can, drawn = shaping.can(), 0
 	local names = {}
 	for _, object in objects do
 		if game.behaviour_of(object, common.KINDS.gun) then
@@ -116,6 +118,15 @@ function run(input)
 		table.insert(kit.weapons, entry)
 		if flat then
 			holding.flat(edits, taken, object, entry)
+			if can and drawn < 2 then
+				-- A picture of it for the bench, of a kind that fires as it does.
+				local rate = entry.stats.fire_rate or 0
+				shaping.weapon(kit, {
+					kind = if rate >= 420 then "compact" elseif rate >= 150 then "rifle" else "pistol",
+					style = util.given(arguments, "style"), seed = studio.random(1, 9999), later = true,
+				}, edits, taken, entry)
+				drawn += shaping.cost()
+			end
 		else
 			if not game.behaviour_of(object, "weapon") then
 				common.join(edits, common.behave(object, "weapon", "weapon", common.settings_of(Rules.base(entry))))
@@ -133,8 +144,6 @@ function run(input)
 
 	-- Or a first one shaped for it.
 	local kind = forms.chosen(arguments.shape)
-	local drawn = 0
-	local can = not flat and shaping.can()
 	local bench_wanted = arguments.opens ~= "anywhere" and arguments.opens ~= "never" and not asked and game.count_of(common.KINDS.table) == 0
 	if bench_wanted and can then
 		drawn += 1
@@ -148,10 +157,10 @@ function run(input)
 		end
 		local weapon = shaping.weapon(kit, {
 			kind = kind, style = util.given(arguments, "style"), name = util.given(arguments, "weapon_name"),
-			seed = tonumber(arguments.seed) or studio.random(1, 9999), drawn = not flat,
+			seed = tonumber(arguments.seed) or studio.random(1, 9999),
 		}, edits, taken)
-		drawn += if flat then 0 else 2
-		table.insert(did, if flat then `{weapon.name} is in the kit.` else `{weapon.name} is shaped.`)
+		drawn += shaping.cost()
+		table.insert(did, if can then `{weapon.name} is shaped.` else `{weapon.name} is in the kit.`)
 		for _, line in holding.give(edits, weapon, flat, taken) do
 			table.insert(did, line .. ".")
 		end
@@ -166,6 +175,17 @@ function run(input)
 		shaping.bench(kit, edits, taken, 0, util.given(arguments, "style"))
 	end
 
+	-- Its letters too: a game with no font shows no words on its screens.
+	local screen, letters = nil, nil
+	if not asked and not bench_screen.find(game) then
+		screen = {
+			look = util.given(arguments, "look") or screens.look_for(shaping.style(kit, util.given(arguments, "style"))),
+			font = if #lettering.held() > 0 then lettering.GAME else nil,
+			flat = flat,
+		}
+		letters = screens.letters(screen)
+	end
+
 	-- A few parts, so there is something to put on.
 	if #kit.parts == 0 and arguments.parts ~= false and (can or flat) then
 		local open = {}
@@ -178,16 +198,16 @@ function run(input)
 		local made, left = {}, {}
 		for _, part in FIRST do
 			local shape = shapes.part_kind(part)
-			if open[shape.slot] and #made < 5 and (flat or drawn < MOST_DRAWN) then
+			if open[shape.slot] and #made < 5 and (not can or drawn < MOST_DRAWN) then
 				if first_shape and first_shape.kind == "ray" and part == "box_mag" then
 					shape = shapes.part_kind("cell")
 				end
 				local entry, done = shaping.part(kit, {
-					kind = shape.id, style = util.given(arguments, "style"), seed = studio.random(1, 9999), drawn = not flat, later = true,
+					kind = shape.id, style = util.given(arguments, "style"), seed = studio.random(1, 9999), later = true,
 				}, edits, taken)
 				drawn += 1
 				table.insert(made, string.lower(entry.name))
-				if not flat and not done then
+				if can and not done then
 					table.insert(left, entry.name)
 				end
 			end
@@ -229,11 +249,8 @@ function run(input)
 	common.join(more, common.save(kit, { edits = edits, reason = "Set up the weapon workshop" }))
 
 	-- The screen last, as it is drawn from the finished kit.
-	if not asked and not bench_screen.find(game) then
-		common.join(more, screens.add(kit, {
-			look = util.given(arguments, "look") or screens.look_for(shaping.style(kit, util.given(arguments, "style"))),
-			flat = flat,
-		}))
+	if screen then
+		common.join(more, screens.add(kit, screen, nil, letters))
 		table.insert(did, "The workshop's screen is in the game.")
 	end
 

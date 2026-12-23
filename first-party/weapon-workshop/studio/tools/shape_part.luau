@@ -57,10 +57,9 @@ function run(input)
 			wear = arguments.wear,
 			slot = util.given(arguments, "slot"),
 			fits = util.words(arguments.fits),
-			drawn = not flat,
 			later = true,
 		}, edits, taken)
-		if not flat and not done then
+		if shaping.can() and not done then
 			table.insert(left, part.name)
 		end
 		first = first or part.id

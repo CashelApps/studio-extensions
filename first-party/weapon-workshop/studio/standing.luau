@@ -9,6 +9,7 @@ local Mounts = require("game/mounts")
 local common = require("./common")
 local game = require("./game")
 local placing = require("./placing")
+local standing_flat = require("./standing_flat")
 
 local standing = {
 	--- The stand's group, and what every object on it starts with.
@@ -161,9 +162,31 @@ function standing.remove()
 	return if standing.find() then { { edit = "delete_objects", objects = { standing.ID } } } else {}
 end
 
+-- Where a flat game's stand has its middle: where it was put, or a new place.
+local function flat_middle(group)
+	local at = group and common.three(group.settings.position)
+	return if at then { at[1], at[2] } else standing_flat.spot()
+end
+
+--- `show` for a flat game, whose weapons are pictures.
+function standing.show_flat(book, build)
+	local group = standing.find()
+	local middle = flat_middle(group)
+	local shown, why, says = standing_flat.show(book, build, standing.ID, middle)
+	if not shown then
+		return nil, why
+	end
+	local edits = standing.remove()
+	common.join(edits, shown)
+	return edits, nil, says
+end
+
 --- Edits that stand `build` near where the player starts, or where the stand
 --- is now, and what couldn't be shown. Nil and why when nothing can.
 function standing.show(book, build)
+	if common.flat() then
+		return standing.show_flat(book, build)
+	end
 	local weapon = book.weapon[build.weapon]
 	local object = weapon.look and weapon.look.object and game.object(weapon.look.object)
 	if not object then
@@ -217,12 +240,18 @@ end
 --- becomes its slot's. Gives the names of the slots that have a new one.
 function standing.moved(kit, book, build, moved): { string }
 	local names = {}
+	local is_flat = common.flat()
 	for _, move in moved or {} do
 		local slot = string.match(tostring(move.object), `^{standing.ID}_(.+)$`)
 		if slot and build.parts[slot] then
 			local now = Mounts.part(book, build, slot)
 			if now and not now.point then
 				local position, rotation, scale = common.three(move.position), common.three(move.rotation), common.three(move.scale)
+				if is_flat then
+					-- Only its place: a flat game's pictures neither turn nor grow here.
+					rotation, scale = nil, nil
+					position = position and standing_flat.placed(book, build, slot, position, flat_middle(standing.find()), now)
+				end
 				local mount, holder = Mounts.to_be_at(book, build, slot, {
 					at = position or now.at,
 					turn = if rotation then standing.turn(rotation) else now.turn,

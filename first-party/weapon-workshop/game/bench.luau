@@ -13,7 +13,7 @@ return function(Rules)
 		--- How many shots of its spray a view gives.
 		SPRAY = 10,
 		--- What each of a view's facts is called, in order.
-		FACTS = { "Hit", "Rounds a minute", "Magazine", "Reload", "Aim", "Time to beat" },
+		FACTS = { "Hit", "Fire rate", "Magazine", "Reload", "Aim", "Time to beat" },
 	}
 
 	-- What a card says about its part, a finish or a ready-made build:

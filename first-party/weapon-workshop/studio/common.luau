@@ -328,16 +328,45 @@ function common.flat(): boolean
 	return false
 end
 
---- An object id made from `words` that no object of the game has, nor
---- `taken`, which it is added to.
-function common.object_id(words: string, taken): string
+-- The game's assets, by id.
+local function assets()
+	local held = game.main().assets
+	return if type(held) == "table" then held else {}
+end
+
+--- Whether the game has an asset with this id.
+function common.has_asset(id: string): boolean
+	return assets()[id] ~= nil
+end
+
+--- An id for a new object that nothing in the game and nothing in `taken`
+--- has. One that is `shaped` also names its models, so no asset has it either.
+function common.object_id(words: string, taken, shaped: boolean?): string
 	local base = util.snake(words, 48)
+	local held = if shaped then assets() else {}
 	local id, count = base, 1
-	while game.object(id) or taken[id] do
+	local function used()
+		local asset = string.gsub(id, "_", "-")
+		return game.object(id) or taken[id] or held[asset] or held[`{asset}-second`]
+	end
+	while used() do
 		count += 1
 		id = `{base}_{count}`
 	end
 	taken[id] = true
+	return id
+end
+
+--- An id for a new asset that nothing in the game and nothing in `taken` has.
+function common.asset_id(words: string, taken): string
+	local base = string.gsub(util.snake(words, 44), "_", "-")
+	local held = assets()
+	local id, count = base, 1
+	while held[id] or taken["asset " .. id] do
+		count += 1
+		id = `{base}-{count}`
+	end
+	taken["asset " .. id] = true
 	return id
 end
 

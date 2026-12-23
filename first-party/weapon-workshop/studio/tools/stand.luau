@@ -66,9 +66,6 @@ end
 
 function run(input)
 	local arguments = input.arguments or {}
-	if common.flat() then
-		error("This is a flat game, so its weapons are drawn by its own pictures and there is nothing to stand up.", 0)
-	end
 	local kit = common.need()
 	if #kit.weapons == 0 then
 		error("The kit has no weapon to show yet.", 0)

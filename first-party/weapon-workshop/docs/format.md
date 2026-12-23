@@ -122,7 +122,10 @@ line `about` it.
 | `at`, `turn`, `size` | Moves a part's model on the place it goes. |
 | `paint` | Which of the finish's colours a part takes: `main` or `second`. Left out, it keeps its own. |
 | `overlay` | True for a sight that fills the screen when aiming, as a scope does. |
-| `picture`, `wide` | In a flat game, a picture for its card, and how wide it is for its height. |
+| `picture` | In a flat game, the asset that is its side-on picture, muzzle to the right. |
+| `wide`, `tall` | How many metres the picture is across and up. |
+| `mid` | Where the picture's middle is: metres ahead of and above where it is held. |
+| `views`, `dots` | How many views stand side by side in a picture the workshop drew, and the dots across and up in each: as it looks, its light and shade, then a white shape for each colour a finish gives it. |
 | `shape` | The numbers the workshop drew it from, so it can be drawn again. |
 
 Another engine reads the rest as it is and gives `look` its own meaning.

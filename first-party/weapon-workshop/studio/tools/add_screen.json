@@ -7,6 +7,10 @@
       "description": "How it looks. The look it has, or the one nearest the weapons' style, when left out."
     },
     "o_accent": {"type": "string", "description": "Its one bright colour, as #RRGGBB."},
+    "o_font": {
+      "type": "string",
+      "description": "What its words are set in: a free family of the font library by its name, such as Rajdhani, which is added to the game; look for the look's own family; game for the fonts the game already has."
+    },
     "o_level": {
       "type": "string",
       "description": "Where the game keeps a player's level, as its shared state and the field, such as hero.level. none for no levels."
