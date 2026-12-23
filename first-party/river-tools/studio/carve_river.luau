@@ -2,18 +2,42 @@
 -- spring to its mouth, which the game fills with flowing water as it
 -- starts; paints its shores; and sets how fast it runs and how its water
 -- looks. The path comes from the caller, from what the person drew on the
--- preview, or, with neither, from the terrain's highest ground down to its
--- lowest edge. Everything is one change, which one Undo takes back.
+-- preview or with the River brush in the game window, from one of the
+-- rivers Where rivers would run finds, or, with none of them, from the
+-- terrain's highest ground down to its lowest edge. Everything is
+-- one change, which one Undo takes back. While the person drags the brush,
+-- the Studio runs it as a try-out and it answers only drawings.
 
 local river = require("./shared/river")
 
 function run(input)
 	local args = input.arguments or {}
 	local set = river.settings(input)
+	if args.pointer and args.pointer.preview then
+		-- The River brush while the person drags in the game window: show
+		-- the river's line, its banks and which way it runs, and change
+		-- nothing.
+		return { drawings = river.preview_drawings(args.pointer, set) }
+	end
 	local terrain = river.terrain(input)
 
 	local path = args.path
 	local how = "along the path given"
+	if args.river ~= nil then
+		if path ~= nil then
+			error("Give `path` or `river`, not both.", 0)
+		end
+		local rivers = river.courses(terrain)
+		local found = rivers[args.river]
+		if #rivers == 0 then
+			error("No river would run on " .. terrain.id .. ": its ground is too flat for rain to gather, so there is no river " .. tostring(args.river) .. " to carve. Shape hills first, or give a `path`.", 0)
+		end
+		if not found then
+			error(string.format("Only %d %s would run on %s, so there is no river %s to carve. Where rivers would run shows them.", #rivers, if #rivers == 1 then "river" else "rivers", terrain.id, tostring(args.river)), 0)
+		end
+		path = found.path
+		how = string.format("where the land's rain runs, from %s to %s", river.place(path[1]), river.place(path[#path]))
+	end
 	if path == nil then
 		path = river.drawn(args.pointer, terrain, math.max(2, set.width / 2))
 		how = "along the line drawn"
@@ -98,7 +122,30 @@ function run(input)
 		})
 	end
 	studio.apply_game_edits({ edits = edits })
-	studio.write_store({ key = "last_river", value = { terrain = terrain.id, path = path } })
+	-- The way the water found, with how high its ground was before the
+	-- carve (what a run reads is the ground as it was), so a check can
+	-- tell the river from the land it was cut into.
+	local course, was = {}, {}
+	local ground = river.heights(terrain, carved.course or path)
+	for i, point in ipairs(carved.course or path) do
+		if ground[i] then
+			table.insert(course, point)
+			table.insert(was, ground[i])
+		end
+	end
+	studio.write_store({
+		key = "last_river",
+		value = {
+			terrain = terrain.id,
+			path = path,
+			course = course,
+			was = was,
+			half = { terrain.half_x, terrain.half_z },
+			tall = terrain.tall,
+			width = set.width,
+			depth = set.depth,
+		},
+	})
 
 	local words = string.format(
 		"Carved a river %s, %.1f to %.1f m wide and %.1f m deep, running at %.1f m/s",
@@ -132,6 +179,8 @@ function run(input)
 		says = words,
 		terrain = terrain.id,
 		path = path,
+		course = course,
+		drawings = if args.arrows then river.flow_drawings(terrain, course, set.width) else nil,
 		foam = foam,
 		shores = painted,
 		stopped = sculpted.stopped,

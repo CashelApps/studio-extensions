@@ -11,6 +11,9 @@ from catalog import MAX_BYTES, ROOT, data, name, require, skill, unique
 from releases import inspect_pack
 
 EXTENSIONS = {".json", ".txt", ".md", ".lua", ".luau", ".py", ".glsl"}
+# A plugin's own window page, which Studio opens sealed off from the network.
+PAGES = "ui"
+PAGE_EXTENSIONS = {".html", ".css", ".js"}
 EXPECTED = {"aseprite-bridge", "behaviour-trees", "blender-bridge", "camera-kit",
             "dialogue-quests", "houdini-bridge", "project-health", "river-tools",
             "toon-looks", "zbrush-bridge"}
@@ -58,7 +61,8 @@ def inspect_source(folder):
         paths.add(rel)
         if path.is_dir():
             continue
-        require(path.suffix in EXTENSIONS and path.name.casefold() not in
+        paged = path.suffix in PAGE_EXTENSIONS and path.relative_to(folder).parts[0] == PAGES
+        require((path.suffix in EXTENSIONS or paged) and path.name.casefold() not in
                 {"seal.json", "cashel-plugin-files.json"}, f"unexpected source file: {path}")
         text = regular(path)
         if path.suffix == ".json":

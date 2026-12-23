@@ -22,6 +22,10 @@
     "pointer": {
       "type": "object",
       "description": "What the person drew on the preview: its last river stroke is the path."
+    },
+    "profile": {
+      "type": "boolean",
+      "description": "Also answers `profile`, the ground's height along the river: up to 200 [metres along, height] points, spring first. False if unset."
     }
   }
 }
