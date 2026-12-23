@@ -1,5 +1,6 @@
 -- Shapes one or more new parts, or draws one of the kit's shaped parts again
--- with other sliders.
+-- with other sliders. A kind the kit has but nothing has drawn yet is drawn,
+-- rather than put in the kit a second time.
 
 local common = require("../common")
 local forms = require("../forms")
@@ -8,6 +9,18 @@ local shaping = require("../shaping")
 local util = require("../util")
 
 local MOST = 8
+
+-- A part of the kit that is shaped as `kind`, in `style` when one is asked
+-- for, and isn't drawn yet. `done` holds what this run has drawn already.
+local function waiting(kit, kind: string, style: string?, done)
+	for _, part in kit.parts do
+		local shape = part.look and part.look.shape
+		if shape and shape.kind == kind and (style == nil or shape.style == style) and not done[part.id] and shaping.missing(part) then
+			return part
+		end
+	end
+	return nil
+end
 
 function run(input)
 	local arguments = input.arguments or {}
@@ -45,20 +58,26 @@ function run(input)
 	if #kinds > MOST then
 		error(`The workshop draws up to {MOST} parts at once, and {#kinds} were asked for.`, 0)
 	end
-	local names, left, first = {}, {}, nil
+	local names, left, first, seen = {}, {}, nil, {}
+	local style = util.given(arguments, "style")
+	-- A name, a slot or what it is made for asks for a part of its own.
+	local own = util.given(arguments, "name") or util.given(arguments, "slot") or util.words(arguments.fits)
 	for _, kind in kinds do
+		local had = not own and shaping.can() and waiting(kit, kind, style, seen) or nil
+		local was = if had then had.look.shape else {}
 		local part, done = shaping.part(kit, {
 			kind = kind,
 			name = if #kinds == 1 then util.given(arguments, "name") else nil,
-			style = util.given(arguments, "style"),
-			seed = tonumber(arguments.seed) or studio.random(1, 9999),
-			length = arguments.length,
-			size = arguments.size,
-			wear = arguments.wear,
+			style = style or was.style,
+			seed = tonumber(arguments.seed) or was.seed or studio.random(1, 9999),
+			length = arguments.length or was.length,
+			size = arguments.size or was.size,
+			wear = arguments.wear or was.wear,
 			slot = util.given(arguments, "slot"),
 			fits = util.words(arguments.fits),
 			later = true,
-		}, edits, taken)
+		}, edits, taken, had)
+		seen[part.id] = true
 		if shaping.can() and not done then
 			table.insert(left, part.name)
 		end

@@ -380,6 +380,9 @@ local function stood_back(weapon, list, measure)
 	local back = front + long
 	local bare = { front, back, own.low[2], own.high[2] }
 	local most = table.clone(bare)
+	-- How far it reaches to a side, which a crossbow's bow does as far as it
+	-- is long.
+	local across = math.max(-own.low[1], own.high[1])
 	for _, piece in list do
 		local box = not piece.weapon and piece.thing.object and piece.place and measure(piece.thing.object)
 		if box then
@@ -397,21 +400,23 @@ local function stood_back(weapon, list, measure)
 				math.min(most[1], first), math.max(most[2], last),
 				math.min(most[3], at[2] + box.low[2] * size), math.max(most[4], at[2] + box.high[2] * size),
 			}
+			across = math.max(across, math.abs(at[1]) + math.max(-box.low[1], box.high[1]) * size)
 		end
 	end
-	-- Half of a thing `half` long fits at this many metres, whichever way it
-	-- is turned: its near end looks bigger than its middle.
+	-- What reaches `half` from where the camera looks fits at this many metres,
+	-- whichever way it is turned: its near end looks bigger than its middle.
 	local function fits(half: number, sees: number): number
 		return half * math.sqrt(1 + 1 / (sees * sees))
 	end
 	local metres = math.max(
 		fits((bare[2] - bare[1]) / 2, SEES[1]) / 0.86, fits((bare[4] - bare[3]) / 2, SEES[2]) / 0.62,
-		fits((most[2] - most[1]) / 2, SEES[1]), fits((most[4] - most[3]) / 2, SEES[2]), 0.05
+		fits(math.sqrt(((most[2] - most[1]) / 2) ^ 2 + across * across), SEES[1]), fits((most[4] - most[3]) / 2, SEES[2]), 0.05
 	)
+	local round = metres / math.sqrt(1 + 1 / (SEES[1] * SEES[1]))
 	return {
 		0,
 		middle(bare[3], bare[4], most[3], most[4], 2 * metres * SEES[2]),
-		middle(bare[1], bare[2], most[1], most[2], 2 * metres / math.sqrt(1 + 1 / (SEES[1] * SEES[1]))),
+		middle(bare[1], bare[2], most[1], most[2], 2 * math.sqrt(math.max(round * round - across * across, 0))),
 	},
 		metres
 end
@@ -907,7 +912,7 @@ function screen.make(book, options)
 			local main = finish.colours and finish.colours.main or "#888888"
 			local second = finish.colours and finish.colours.second or main
 			add(`          <div class="ww-card ww-swatch" :data-s="{mark}"><button class="ww-go" id="ww-finish-{safe(finish.id)}" @click="{press("finish", finish.number)}" {rests("look_finish", finish.number)}>`)
-			add(`            <span class="ww-dye" style="background: linear-gradient(135deg, {main} 58%, {second} 58%)"></span>`)
+			add(`            <span class="ww-dye" style="background: linear-gradient(135deg, {main} 58%, {second} 58%) no-repeat"></span>`)
 			add(`            <span class="ww-of"><span class="ww-called">{safe(finish.name)}</span> {marks("marks", at - 1, finish.unlock, { on = "On" })}</span></button>`)
 			local sold = buy("marks", at - 1, "buy_finish", finish, options.money_name)
 			if sold ~= "" then

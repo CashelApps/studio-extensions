@@ -98,6 +98,40 @@
       }
     },
     {
+      "tool": "change_kit",
+      "arguments": {
+        "parts": [
+          {
+            "id": "hoop",
+            "name": "Hoop sight",
+            "slot": "sight",
+            "look": {
+              "shape": {
+                "kind": "ring",
+                "style": "toy",
+                "seed": 3
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "changes": true
+      }
+    },
+    {
+      "tool": "shape_part",
+      "arguments": {
+        "kinds": [
+          "ring"
+        ]
+      },
+      "expect": {
+        "changes": true,
+        "says": "Hoop sight is in the kit."
+      }
+    },
+    {
       "tool": "shape_weapon",
       "arguments": {
         "kind": "pistol",

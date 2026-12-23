@@ -181,7 +181,7 @@
       "id": "shape_part",
       "code": "studio/tools/shape_part.luau",
       "input": "studio/tools/shape_part.json",
-      "description": "Draws new parts and puts them in the kit with changes that suit them: sights and scopes, barrels, grips, legs, magazines, stocks, lights and charms, in the kit's style, up to eight at once. Then set what each changes with save_part or change_kit."
+      "description": "Draws new parts and puts them in the kit with changes that suit them: sights and scopes, barrels, grips, legs, magazines, stocks, lights and charms, in the kit's style, up to eight at once. A kind the kit has and nothing has drawn yet is drawn, not added again. Then set what each changes with save_part or change_kit."
     },
     {
       "kind": "tool",
