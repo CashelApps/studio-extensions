@@ -297,10 +297,11 @@ end
 
 -- The holds as a short line of text, and back, for a game to keep: four
 -- numbers a hold, in kilograms, square centimetres, centimetres and side.
+-- Kilograms keep two places, so a slow leak still adds up.
 function Damage.write(holds: { Hold }): string
 	local parts = {}
 	for i, hold in holds do
-		parts[i] = string.format("%d %d %d %d", math.floor(hold.water + 0.5), math.floor(hold.hole * 10000 + 0.5), math.floor(hold.high * 100 + 0.5), hold.side)
+		parts[i] = string.format("%.10g %.10g %d %d", math.floor(hold.water * 100 + 0.5) / 100, math.floor(hold.hole * 100000 + 0.5) / 10, math.floor(hold.high * 100 + 0.5), hold.side)
 	end
 	return table.concat(parts, ",")
 end
@@ -310,7 +311,7 @@ function Damage.read(ship: Ship, text: string): { Hold }
 	local i = 0
 	for part in string.gmatch(text, "[^,]+") do
 		i += 1
-		local water, hole, high, side = string.match(part, "^(%-?%d+) (%-?%d+) (%-?%d+) (%-?%d+)$")
+		local water, hole, high, side = string.match(part, "^([%d%.]+) ([%d%.]+) (%-?%d+) (%-?%d+)$")
 		if holds[i] and water then
 			holds[i] = { water = tonumber(water) :: number, hole = (tonumber(hole) :: number) / 10000, high = (tonumber(high) :: number) / 100, side = tonumber(side) :: number }
 		end

@@ -709,4 +709,56 @@ function Hulls.sailer(d: Design, f: Figures, high: number, lean: number?): any
 	}
 end
 
+-- What a boat needs to know of itself while it sails, worked out once: a
+-- few numbers from its design, cheap to make where the whole of
+-- `figures` isn't. `high` is how high up the mast its rig pulls.
+export type Facts = {
+	mass: number,
+	length: number,
+	beam: number,
+	depth: number,
+	volume: number,
+	spare: number, -- kilograms more it carries before it goes under
+	middle: number, -- the waterline over the middle of the hull
+	lever: number, -- how far over its grip on the water the sails pull
+	lean: number, -- the most it is sailed heeled, degrees
+	stands: number, -- the heeling moment it stands up to at that lean
+	crew: number,
+}
+
+function Hulls.facts(d: Design, high: number): Facts
+	local a = Hulls.floats(d)
+	local volume = Hulls.volume(d)
+	local at, _, wet_middle = Hulls.lean(a, 0)
+	local middle = if at then at + a.centre else d.depth / 2
+	-- Heeled until the deck is nearly wet, or as far as it stands well.
+	local dips = math.deg(math.atan2(math.max(d.depth / 2 - middle, 0), d.beam / 2))
+	local lean = clamp(dips * 0.75, 6, 26)
+	local crew = Hulls.crew_moment(d)
+	local stands = 0
+	if at then
+		for _ = 1, 4 do
+			local _, arm = Hulls.lean(a, lean)
+			stands = a.mass * GRAVITY * math.max(arm, 0) + crew
+			if arm > 0 then
+				break
+			end
+			lean *= 0.6
+		end
+	end
+	return {
+		mass = a.mass,
+		length = d.length,
+		beam = d.beam,
+		depth = d.depth,
+		volume = volume,
+		spare = volume * WATER - a.mass,
+		middle = middle,
+		lever = Hulls.sail_height(d, high) - (a.centre + wet_middle),
+		lean = lean,
+		stands = stands,
+		crew = crew,
+	}
+end
+
 return Hulls

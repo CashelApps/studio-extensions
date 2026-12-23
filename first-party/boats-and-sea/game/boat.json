@@ -1,0 +1,39 @@
+{
+  "label": "Boat",
+  "version": 1,
+  "description": "Makes the boat it goes on sail, take on water, list and sink. The game's own boat physics floats, steers and drives it; this adds the wind in its sails, the holes in its hull, the holds that fill, the crew who plug them, and the anchor. Its design says what boat it is, in the Dockyard's words.",
+  "settings": {
+    "design": {"label": "Design", "description": "The boat in words: a kind (raft, rowboat, dinghy, skiff, speedboat, sloop, cutter, catamaran, outrigger, longship, brig, trawler, tug, lifeboat, patrol or barge) and what is different about it, such as: sloop, length 12, paint #803020. The Dockyard writes this together with the boat's parts, so change it there.", "kind": {"kind": "text", "max_chars": 384}, "default": {"text": "sloop"}},
+    "sailing": {"label": "Who trims the sails", "description": "auto: the crew trims and reefs, and forward and back at the helm set more sail or less. hands: the helm also hauls the sheets in and out with the two sheet actions, nobody reefs for them, and a boat pushed too hard can go over. none: the sails are only for looks.", "kind": {"kind": "choice", "options": ["auto", "hands", "none"]}, "default": {"text": "auto"}},
+    "sheet_in": {"label": "Haul in action", "description": "With hands: the input action that hauls the sails in.", "kind": {"kind": "text", "max_chars": 64}, "default": {"text": "sheet_in"}},
+    "sheet_out": {"label": "Ease out action", "description": "With hands: the input action that lets the sails out.", "kind": {"kind": "text", "max_chars": 64}, "default": {"text": "sheet_out"}},
+    "flooding": {"label": "Takes on water", "description": "Whether holes and seas over the side fill its holds, list it and in the end sink it. Off, it can't sink.", "kind": {"kind": "bool"}, "default": {"bool": true}},
+    "toughness": {"label": "Blow its hull takes, metres a second", "description": "The hardest knock its hull takes without a hole: about 3 for planks, 5 for a cruising yacht, 9 for steel. 0 is a hull nothing can hole.", "kind": {"kind": "number", "min": 0, "max": 60, "step": 0.5}, "default": {"number": 4}},
+    "shot_hole": {"label": "Hole a shot makes, square centimetres", "description": "What a weapon's hit on the hull opens: 5 for a bullet, 400 for a cannonball, 0 for none.", "kind": {"kind": "number", "min": 0, "max": 20000, "step": 5}, "default": {"number": 60}},
+    "crew_work": {"label": "How fast people mend and bail", "description": "How fast each person aboard plugs holes and bails water while they work, where 1 is a strong pair of hands. 0 and nobody can.", "kind": {"kind": "number", "min": 0, "max": 50, "step": 0.1}, "default": {"number": 1}},
+    "moors": {"label": "Drops anchor when left", "description": "With nobody at the helm it lowers its sails and holds where it was left, instead of drifting off.", "kind": {"kind": "bool"}, "default": {"bool": true}}
+  },
+  "state": {
+    "boats_ship": {
+      "label": "Boat",
+      "fields": {
+        "phase": {"label": "How she is", "kind": {"kind": "choice", "options": ["fit", "holed", "flooding", "sinking", "sunk", "capsized"]}, "default": {"text": "fit"}},
+        "holds": {"label": "Her holds: water, hole, height and side of each", "kind": {"kind": "text", "max_chars": 192}, "default": {"text": ""}},
+        "water": {"label": "Water aboard, 0 dry to 1 full", "kind": {"kind": "number", "min": 0, "max": 1, "step": 0.0001}, "default": {"number": 0}},
+        "entering": {"label": "Water coming in, kilograms a second, less what is pumped", "kind": {"kind": "number", "min": -1000000, "max": 1000000, "step": 0.01}, "default": {"number": 0}},
+        "sinks": {"label": "Seconds until she goes under, -1 when she won't", "kind": {"kind": "number", "min": -1, "max": 36000, "step": 0.1}, "default": {"number": -1}},
+        "order": {"label": "Sail asked for, 0 to 1", "kind": {"kind": "number", "min": 0, "max": 1, "step": 0.001}, "default": {"number": 0}},
+        "set": {"label": "Sail set, 0 to 1", "kind": {"kind": "number", "min": 0, "max": 1, "step": 0.001}, "default": {"number": 0}},
+        "sheet": {"label": "Sheet let out, degrees", "kind": {"kind": "number", "min": 0, "max": 90, "step": 0.1}, "default": {"number": 40}},
+        "boom": {"label": "Boom, degrees, to starboard above 0", "kind": {"kind": "number", "min": -90, "max": 90, "step": 0.1}, "default": {"number": 0}},
+        "fill": {"label": "How full the sails are, 0 flapping to 1", "kind": {"kind": "number", "min": 0, "max": 1, "step": 0.01}, "default": {"number": 0}},
+        "trim": {"label": "How well they are trimmed, 0 to 1", "kind": {"kind": "number", "min": 0, "max": 1, "step": 0.01}, "default": {"number": 1}},
+        "wind": {"label": "Wind felt aboard, metres a second", "kind": {"kind": "number", "min": 0, "max": 200, "step": 0.01}, "default": {"number": 0}},
+        "angle": {"label": "Where it comes from, degrees off the bow, starboard above 0", "kind": {"kind": "number", "min": -180, "max": 180, "step": 0.1}, "default": {"number": 0}},
+        "heel": {"label": "Lean, degrees, to starboard above 0", "kind": {"kind": "number", "min": -180, "max": 180, "step": 0.1}, "default": {"number": 0}},
+        "speed": {"label": "Speed ahead, metres a second", "kind": {"kind": "number", "min": -200, "max": 200, "step": 0.01}, "default": {"number": 0}},
+        "anchor": {"label": "Where her anchor lies", "kind": {"kind": "text", "max_chars": 48}, "default": {"text": ""}}
+      }
+    }
+  }
+}
