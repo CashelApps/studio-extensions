@@ -496,13 +496,22 @@ end
 -- Words
 --------------------------------------------------------------------------------
 
+--- The popup's pages that say what a tool did, each under `said_` and its id.
+common.PAGES = { "overview", "weapons", "parts", "finishes", "fitting", "balance", "screen", "share" }
+
+--- `values` with `words` said on the popup's `page`, and nothing on the rest.
+function common.saying(values, page: string?, words: string)
+	for _, one in common.PAGES do
+		values["said_" .. one] = if one == page then words else ""
+	end
+	return values
+end
+
 --- A tool's answer: its words, also shown on the popup's `page` with whatever
 --- else of the popup's values it changed. A run on a copy shows nothing.
 function common.tell(arguments, page: string, words: string, shown)
 	if arguments.take_parts ~= false then
-		local values = if shown then table.clone(shown) else {}
-		values.said, values.said_page = words, page
-		util.show(values)
+		util.show(common.saying(if shown then table.clone(shown) else {}, page, words))
 	end
 	return { says = words }
 end

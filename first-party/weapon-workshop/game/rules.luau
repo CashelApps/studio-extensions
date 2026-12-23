@@ -1299,10 +1299,15 @@ function Rules.check(kit, most)
 	end
 	for _, slot in book.slots do
 		local on = bare[slot.id]
-		if on then
+		local some = false
+		for _, part in book.parts do
+			some = some or part.slot == slot.id
+		end
+		-- A slot no part is for yet only waits for its first one.
+		if on and some then
 			local whose = if #on > 3 then `{#on} weapons` else table.concat(on, " or ")
-			say("look", "empty_slot", slot.id, `Nothing goes in the {called(slot)} slot of {whose} yet, so players don't see it.`,
-				`Add a part for it, or take the slot off.`)
+			say("look", "empty_slot", slot.id, `None of the {called(slot)} parts goes on {whose}, so players don't see that slot there.`,
+				`Make one of them for it, or take the slot off.`)
 		end
 	end
 

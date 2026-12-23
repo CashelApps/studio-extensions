@@ -5,6 +5,7 @@ local Rules = require("game/rules")
 local common = require("../common")
 local forms = require("../forms")
 local rating = require("../rating")
+local util = require("../util")
 
 function run(input)
 	local arguments = input.arguments or {}
@@ -55,5 +56,9 @@ function run(input)
 		})
 	end
 	out.chip_count = #out.chips
+	out.no_chips = #out.chips == 0
+	local kept = if saved.id then forms.read_part(kit, saved, forms.part(kit, saved.id)) else part
+	out.unsaved = not util.same(kept, part)
+	out.settled = not out.unsaved
 	return out
 end

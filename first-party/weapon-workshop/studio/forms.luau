@@ -6,6 +6,7 @@
 
 local Rules = require("game/rules")
 local common = require("./common")
+local game = require("./game")
 local shapes = require("./shapes")
 local util = require("./util")
 
@@ -46,16 +47,63 @@ function forms.pick(kit, list: string, id: string?, empty: string?)
 	return { value = id, label = entry and entry.name or id }
 end
 
---- The words a part can be made for: each weapon, then the classes and tags
---- they have, as `{ value, label, detail }`.
-function forms.fits(kit)
+--- The same for one of the game's objects.
+function forms.pick_object(id: string?)
+	if not id then
+		return { value = NONE, label = "Nothing to see" }
+	end
+	local object = game.object(id)
+	return { value = id, label = if object then object.name else id }
+end
+
+-- `rows` of `{ value, label, detail }` that take each value once.
+local function once()
 	local out, seen = {}, {}
-	local function add(value, label, detail)
+	return out, function(value, label, detail)
 		if value and not seen[value] then
 			seen[value] = true
 			table.insert(out, { value = value, label = label, detail = detail })
 		end
 	end
+end
+
+local function add_parts(kit, add)
+	for _, part in kit.parts do
+		add(part.id, part.name or part.id, "This part")
+	end
+	for _, part in kit.parts do
+		for _, tag in part.tags or {} do
+			add(tag, util.capital(tag), "Any part with this tag")
+		end
+	end
+end
+
+--- What a part can need with it: another part, any part with a tag, or a
+--- weapon.
+function forms.needs(kit)
+	local out, add = once()
+	add_parts(kit, add)
+	for _, row in forms.fits(kit) do
+		add(row.value, row.label, row.detail)
+	end
+	return out
+end
+
+--- What a part can keep off: another part, every part with a tag, or whatever
+--- is in a slot.
+function forms.blocks(kit)
+	local out, add = once()
+	add_parts(kit, add)
+	for _, slot in kit.slots do
+		add(slot.id, slot.name or slot.id, "Anything in this slot")
+	end
+	return out
+end
+
+--- The words a part can be made for: each weapon, then the classes and tags
+--- they have, as `{ value, label, detail }`.
+function forms.fits(kit)
+	local out, add = once()
 	for _, weapon in kit.weapons do
 		add(weapon.id, weapon.name or weapon.id, "This weapon")
 	end
@@ -77,11 +125,11 @@ local function picks(ids, label)
 	return out
 end
 
--- What a shape was drawn from, as its sliders. Empty kind for a look the
--- workshop didn't draw.
-local function shape_fields(out, head: string, look, sliders: { string })
+-- What a shape was drawn from, as its sliders. A look the workshop didn't
+-- draw reads as `first`, since the page's choice always has one.
+local function shape_fields(out, head: string, look, first: string, sliders: { string })
 	local shape = look and look.shape
-	out[head .. "kind"] = if shape then shape.kind else ""
+	out[head .. "kind"] = if shape then shape.kind else first
 	out[head .. "style"] = if shape then shape.style else shapes.STYLES[1].id
 	out[head .. "seed"] = if shape then shape.seed or 1 else 1
 	for _, name in sliders do
@@ -131,9 +179,8 @@ function forms.weapon(kit, id: string?)
 			return forms.pick(kit, "slots", slot).label
 		end),
 		w_finish = forms.pick(kit, "finishes", weapon.finish, "As it is made"),
-		w_object = text(weapon.look and weapon.look.object),
 	}
-	shape_fields(out, "w_", weapon.look, { "length", "bulk", "barrel", "rake", "wear" })
+	shape_fields(out, "w_", weapon.look, "rifle", { "length", "bulk", "barrel", "rake", "wear" })
 	out.w_wood = weapon.look ~= nil and weapon.look.shape ~= nil and weapon.look.shape.wood == true
 	for _, stat in Rules.STATS do
 		local value = weapon.stats and weapon.stats[stat.id]
@@ -240,9 +287,14 @@ end
 function forms.part(kit, id: string?, slot: string?)
 	local part = if id then common.need_entry(kit, "parts", id) else { slot = slot }
 	local look = part.look or {}
-	local fits = {}
-	for _, row in forms.fits(kit) do
-		fits[row.value] = row.label
+	local function named(list)
+		local labels = {}
+		for _, row in list do
+			labels[row.value] = row.label
+		end
+		return function(word)
+			return labels[word]
+		end
 	end
 	local out = {
 		p_id = part.id or "",
@@ -250,20 +302,18 @@ function forms.part(kit, id: string?, slot: string?)
 		p_slot = forms.pick(kit, "slots", part.slot or (kit.slots[1] and kit.slots[1].id), "None"),
 		p_about = text(part.about),
 		p_tags = words(part.tags),
-		p_fits = picks(part.fits, function(word)
-			return fits[word]
-		end),
-		p_needs = words(part.needs),
-		p_blocks = words(part.blocks),
+		p_fits = picks(part.fits, named(forms.fits(kit))),
+		p_needs = picks(part.needs, named(forms.needs(kit))),
+		p_blocks = picks(part.blocks, named(forms.blocks(kit))),
 		p_adds = picks(part.adds, function(slot)
 			return forms.pick(kit, "slots", slot).label
 		end),
-		p_object = text(look.object),
+		p_object = forms.pick_object(look.object),
 		p_paint = look.paint or NONE,
 		p_overlay = look.overlay == true,
 		p_for_looks = part.for_looks == true,
 	}
-	shape_fields(out, "p_", look, { "length", "size", "wear" })
+	shape_fields(out, "p_", look, "dot", { "length", "size", "wear" })
 	unlock_fields(out, "p_", part.unlock)
 	local changed = forms.changed(part)
 	for row = 1, forms.CHANGES do
@@ -293,8 +343,8 @@ function forms.read_part(kit, part, arguments)
 		out.for_looks = if arguments.p_for_looks then true else nil
 	end
 	local look = out.look or {}
-	if type(arguments.p_object) == "string" then
-		look.object = util.given(arguments, "p_object")
+	if arguments.p_object ~= nil then
+		look.object = chosen(arguments.p_object)
 	end
 	if arguments.p_paint ~= nil then
 		look.paint = chosen(arguments.p_paint)

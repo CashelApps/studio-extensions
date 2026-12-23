@@ -1,5 +1,6 @@
 -- Saves the Parts page's fields to the part they are of, or as a new part
--- when they are of none yet.
+-- when they are of none yet. A new one asked for by name starts from its
+-- name, its slot and its look alone, whatever part the page has open.
 
 local common = require("../common")
 local forms = require("../forms")
@@ -9,6 +10,12 @@ local util = require("../util")
 function run(input)
 	local arguments = input.arguments or {}
 	local kit = util.copy(common.need())
+	if arguments.as == "new" then
+		arguments = {
+			take_parts = arguments.take_parts, p_name = arguments.p_name, p_slot = arguments.p_slot,
+			p_object = arguments.p_object, p_fits = arguments.p_fits,
+		}
+	end
 	local id = util.given(arguments, "p_id")
 	local part, at
 	if id then

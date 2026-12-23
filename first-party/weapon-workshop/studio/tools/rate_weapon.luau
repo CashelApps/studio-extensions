@@ -5,6 +5,7 @@ local Rules = require("game/rules")
 local common = require("../common")
 local forms = require("../forms")
 local rating = require("../rating")
+local util = require("../util")
 
 function run(input)
 	local arguments = input.arguments or {}
@@ -17,6 +18,8 @@ function run(input)
 	end
 	local stats = Rules.base(weapon)
 	local out = rating.of(book, stats, if saved then Rules.base(saved) else stats)
-	out.saved = saved ~= nil
+	-- Whether the fields hold anything the kit doesn't yet, both read alike.
+	out.unsaved = saved ~= nil and not util.same(forms.read_weapon(kit, saved, forms.weapon(kit, saved.id)), weapon)
+	out.settled = not out.unsaved
 	return out
 end

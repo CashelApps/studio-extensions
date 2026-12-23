@@ -124,6 +124,6 @@ function run(input)
 		arguments,
 		"screen",
 		common.say(if found then `The workshop's screen is made again in the {name} look.` else `The workshop's screen is in the game, in the {name} look.`, more),
-		{ o_look = "", o_accent = "", o_level = "", o_money = "", o_money_name = "", o_opens = forms.NONE, o_keeps = forms.NONE }
+		{ x_level = "", x_money = "", x_money_name = "" }
 	)
 end

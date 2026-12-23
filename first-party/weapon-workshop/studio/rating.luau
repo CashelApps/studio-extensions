@@ -49,7 +49,7 @@ function rating.of(book, stats, before)
 			name = bar.name,
 			value = bar.value,
 			change = if change == 0 then "" else `{if change > 0 then "+" else ""}{change}`,
-			color = if change > 0 then "success" elseif change < 0 then "error" else "neutral",
+			color = if change > 0 then "success" elseif change < 0 then "error" else "accent",
 			better = change > 0,
 			worse = change < 0,
 			same = change == 0,

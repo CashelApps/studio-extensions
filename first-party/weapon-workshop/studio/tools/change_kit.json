@@ -78,7 +78,11 @@
             "items": {"type": "string"},
             "description": "What it is made for: weapon ids, classes and tags. Left out, every weapon with its slot."
           },
-          "needs": {"type": "array", "items": {"type": "string"}, "description": "Parts, tags or slots that have to be on for it."},
+          "needs": {
+            "type": "array",
+            "items": {"type": "string"},
+            "description": "What has to be with it: a part, a tag some part has, or a word for the weapon."
+          },
           "blocks": {"type": "array", "items": {"type": "string"}, "description": "Parts, tags or slots it can't be on with."},
           "adds": {"type": "array", "items": {"type": "string"}, "description": "Slots it brings with it."},
           "tags": {"type": "array", "items": {"type": "string"}, "description": "Words other parts can name."},

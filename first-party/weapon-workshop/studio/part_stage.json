@@ -1,0 +1,11 @@
+{
+  "viewer": "scene",
+  "trial": {"tool": "stand", "values_of": "workshop", "args": {"shows": "part", "take_parts": false}},
+  "frame": "changed",
+  "pointer": [
+    {"handles": "move", "label": "Move a part", "about": "Drag a part to where it sits on the weapon. Every weapon like it takes the change."},
+    {"handles": "turn", "label": "Turn a part", "about": "Turn a part on its slot."},
+    {"handles": "size", "label": "Size a part", "about": "Make a part bigger or smaller on this weapon."}
+  ],
+  "about": "The part the Parts page has open, on the weapon it is tried on."
+}

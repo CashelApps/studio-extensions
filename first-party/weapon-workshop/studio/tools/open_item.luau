@@ -35,8 +35,7 @@ local function fitting(arguments, kit)
 	end
 	local shown = forms.build(kit, book, nil, build)
 	shown.b_code = ""
-	shown.said, shown.said_page = says or "", if says then "fitting" else ""
-	util.show(shown)
+	util.show(common.saying(shown, "fitting", says or ""))
 	return { says = says or `{book.weapon[build.weapon].name} is up as it starts.`, page = "fitting" }
 end
 
@@ -67,7 +66,6 @@ function run(input)
 		end
 		shown = forms.build(kit, book, entry.id)
 	end
-	shown.said, shown.said_page = "", ""
-	util.show(shown)
+	util.show(common.saying(shown, nil, ""))
 	return { says = `{entry.name or entry.id} is open.`, page = if kind == "build" then "fitting" else list }
 end

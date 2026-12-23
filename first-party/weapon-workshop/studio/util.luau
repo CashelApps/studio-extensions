@@ -107,6 +107,24 @@ function util.copy(value: any): any
 	return out
 end
 
+--- Whether `a` and `b` hold the same, all the way down.
+function util.same(a: any, b: any): boolean
+	if type(a) ~= "table" or type(b) ~= "table" then
+		return a == b
+	end
+	for key, item in a do
+		if not util.same(item, b[key]) then
+			return false
+		end
+	end
+	for key in b do
+		if a[key] == nil then
+			return false
+		end
+	end
+	return true
+end
+
 --- `words` starting with a capital.
 function util.capital(words: string): string
 	return string.upper(string.sub(words, 1, 1)) .. string.sub(words, 2)

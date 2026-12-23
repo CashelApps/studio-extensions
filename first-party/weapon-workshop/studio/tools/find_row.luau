@@ -1,7 +1,7 @@
 -- The rows of the workshop's lists to pick from, as a person opens or types
 -- in one: the kit's weapons, parts, slots and finishes, the words a part can
--- be made for, the game's materials, and the parts one slot of the build in
--- the fitting room takes. It changes nothing.
+-- be made for, need or keep off, the game's objects and materials, and the
+-- parts one slot of the build in the fitting room takes. It changes nothing.
 
 local Rules = require("game/rules")
 local common = require("../common")
@@ -47,6 +47,15 @@ local LISTS = {
 		return entries(kit.finishes)
 	end,
 	fits = forms.fits,
+	needs = forms.needs,
+	blocks = forms.blocks,
+	objects = function()
+		local out = {}
+		for _, object in game.objects() do
+			table.insert(out, { value = object.id, label = object.name, detail = object.id })
+		end
+		return out
+	end,
 	materials = function()
 		local out = {}
 		for _, id in game.materials() do

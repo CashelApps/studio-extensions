@@ -6,6 +6,7 @@ local Rules = require("game/rules")
 local Balance = require("../balance")
 local checking = require("../checking")
 local common = require("../common")
+local forms = require("../forms")
 local util = require("../util")
 
 -- Builds tried in one press, over all the weapons.
@@ -36,7 +37,7 @@ function run(input)
 	if #book.weapons == 0 then
 		error("Add a weapon first.", 0)
 	end
-	local only = util.given(arguments, "weapon")
+	local only = forms.chosen(arguments.weapon)
 	if only then
 		only = common.need_entry(kit, "weapons", only).id
 	end
@@ -93,8 +94,7 @@ function run(input)
 		balance_rows = rows,
 		balance_bars = bars,
 		balance_found = findings,
-		balance_done = "yes",
-		balance_fair = if #findings == 0 then "yes" else "",
+		balance_fair = if #findings == 0 then "Every part is worth picking for something" else "",
 	})
 	-- The assistant has no page to look at, so it is told in full.
 	answer.weapons, answer.findings = rows, findings

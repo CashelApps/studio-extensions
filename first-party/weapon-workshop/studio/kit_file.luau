@@ -357,7 +357,7 @@ function kit_file.from_text(text: string): (any, string?)
 	local fenced = string.match(text, "```%w*%s*\n(.*)\n%s*```")
 	text = fenced or text
 	local kit
-	if string.match(text, "^%s*[%{%[]") then
+	if string.match(text, "^%s*[{%[]") then
 		local ok, value = pcall(json.decode, text)
 		if not ok then
 			return nil, `it is {(string.gsub(tostring(value), "^.-:%d+: ", ""))}.`

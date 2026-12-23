@@ -30,7 +30,7 @@ local function unlock_words(unlock): string
 	return if #out > 0 then table.concat(out, ", ") else "Free from the start"
 end
 
--- What a game needs before a player can use the workshop, one row a step.
+-- What a game needs before a player can use the workshop, by step.
 local function steps(kit)
 	local gun, bench = game.count_of(common.KINDS.gun), game.count_of(common.KINDS.table)
 	local player, playable = game.count_of(common.KINDS.player), game.count_with("player>0")
@@ -54,27 +54,70 @@ local function steps(kit)
 		{ id = "screen", done = screen, name = "The workshop screen",
 			why = if screen then "Players see the bench when they open it" else "Pick a look and add it" },
 	}
-	local done = 0
+	local by_id, done = {}, 0
 	for _, row in rows do
-		row.icon = if row.done then "circleCheck" else "more"
-		row.color = if row.done then "success" else "secondary"
+		by_id[row.id] = { done = row.done, name = row.name, why = row.why, mark = if row.done then "Ready" else "To do" }
 		done += if row.done then 1 else 0
 	end
-	return rows, done
+	return by_id, done, #rows
+end
+
+-- What the workshop's screen is like in this game, and what its players can
+-- do with it, for the page that changes them.
+local function screen()
+	local found = bench_screen.find(game)
+	local options = if found then found.options else {}
+	local out = {
+		there = found ~= nil,
+		look = options.look or "",
+		look_name = if found then bench_screen.LOOKS[options.look].name else "",
+		accent = if found then options.colours and options.colours.accent or bench_screen.LOOKS[options.look].accent else "",
+		level = options.level or "No levels: nothing waits for one",
+		money = if options.money then `{options.money}, shown as {options.money_name or "money"}` else "No money: nothing costs any",
+		level_kept = options.level ~= nil,
+		money_kept = options.money ~= nil,
+		player = false,
+	}
+	local settings = {}
+	for _, player in game.players() do
+		local _, on = game.behaviour_of(player, common.KINDS.player)
+		if on and not out.player then
+			out.player, settings = true, on.settings
+		end
+	end
+	local opens, keeps = settings.opens or "bench", settings.keeps or "with_weapon"
+	for _, word in { "bench", "anywhere", "never" } do
+		out["opens_" .. word] = out.player and opens == word
+	end
+	for _, word in { "with_weapon", "with_player" } do
+		out["keeps_" .. word] = out.player and keeps == word
+	end
+	-- Each as the player's behaviour starts it when nobody set it.
+	for name, usual in { aims = true, walking = true, remembers = false } do
+		local on = settings[name]
+		if on == nil then
+			on = usual
+		end
+		out[name] = out.player and on
+		out[name .. "_off"] = out.player and not on
+	end
+	return out
 end
 
 function run(input)
 	local arguments = input.arguments or {}
 	local kit, why = common.read()
-	local rows, done = steps(kit)
+	local rows, done, all = steps(kit)
 	local out = {
 		steps = rows,
 		steps_done = done,
-		steps_all = #rows,
-		steps_left = #rows - done,
-		ready = done == #rows,
+		steps_all = all,
+		steps_left = all - done,
+		ready = done == all,
 		state = if why then "broken" elseif not kit then "none" elseif #kit.weapons == 0 then "empty" else "ready",
 		why = why or "",
+		fresh = not why and (not kit or #kit.weapons == 0),
+		going = kit ~= nil and #kit.weapons > 0,
 		flat = common.flat(),
 	}
 	kit = kit or common.blank(nil)
@@ -204,8 +247,6 @@ function run(input)
 	out.weapon_shaped = weapon ~= nil and weapon.look ~= nil and weapon.look.shape ~= nil
 	out.part_shaped = part ~= nil and part.look ~= nil and part.look.shape ~= nil
 
-	local found = bench_screen.find(game)
-	out.has_screen = found ~= nil
-	out.screen_look = if found then bench_screen.LOOKS[found.options.look].name else ""
+	out.screen = screen()
 	return out
 end

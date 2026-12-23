@@ -11,10 +11,15 @@
       "items": {"type": "string"},
       "description": "What it is made for: weapon ids, classes and tags. Empty is every weapon with its slot."
     },
-    "p_needs": {"type": "string", "description": "Parts, tags or slots that have to be on for it, with commas between."},
-    "p_blocks": {"type": "string", "description": "Parts, tags or slots it can't be on with, with commas between."},
+    "p_needs": {
+      "type": "array",
+      "items": {"type": "string"},
+      "maxItems": 8,
+      "description": "What has to be with it, up to 8: a part, a tag some part has, or a word for the weapon."
+    },
+    "p_blocks": {"type": "array", "items": {"type": "string"}, "maxItems": 8, "description": "What it can't be on with, up to 8: a part, a tag or a slot."},
     "p_adds": {"type": "array", "items": {"type": "string"}, "description": "Slots it brings with it, such as a rail with room for a light."},
-    "p_object": {"type": ["string", "null"], "description": "The game object it looks like. Left out, it keeps the one it has."},
+    "p_object": {"type": "string", "description": "The game object it looks like, by its id, or none for nothing to see. Left out, it keeps the one it has."},
     "p_paint": {"type": "string", "enum": ["none", "main", "second"], "description": "Which of a finish's colours it takes: main, second or none."},
     "p_overlay": {"type": "boolean", "description": "Whether aiming through it covers the screen, as a scope does."},
     "p_for_looks": {"type": "boolean", "description": "Whether it is only for looks and changes nothing."},
