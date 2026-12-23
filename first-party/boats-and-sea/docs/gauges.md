@@ -13,8 +13,11 @@ pixel or cartoon.
 The gauges appear only to a player at a helm or in a race, so they stay
 out of the way on land. They go in the game's own screen file, between
 two comments. The variables at the top of that block set their colours,
-font and corners, for you to match them to the game. If the game has no
-font yet, add one first: the gauges draw their words with it.
+corners, font and size, for you to match them to the game. If the game
+has no font yet, add one first: the gauges draw their words with it.
+Cinzel suits the brass look, Barlow glass, Alegreya chart,
+Pixelify Sans pixel and Fredoka cartoon, and each look uses its own font
+by itself when the game has it.
 
 ```cashel-call
 {

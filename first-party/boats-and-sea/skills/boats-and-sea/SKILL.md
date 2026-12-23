@@ -73,9 +73,12 @@ a player to take a helm.
 ## Show it
 
 `add_gauges` once there is a boat, in the `gauges_look` nearest the
-game's style. It needs a font in the game. Restyle it through the
-variables at the top of its block in the game's screen, and leave the
-block's opening and closing comments in place.
+game's style. It needs a font in the game: `add_game_font` Cinzel for
+brass, Barlow for glass, Alegreya for chart, Pixelify Sans for
+pixel or Fredoka for cartoon, unless the game has its own. Restyle it
+through the variables at the top of its block in the game's screen
+(`--bs-unit` sizes it all), and leave the block's opening and closing
+comments in place.
 
 ## Rules of the game's own
 

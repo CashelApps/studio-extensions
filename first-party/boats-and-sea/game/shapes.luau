@@ -240,6 +240,14 @@ local function along(h: Hull, t: number, y: number): number
 	return h.length * (t - 0.5 - lean * (up - 1))
 end
 
+-- Where a bowsprit ends: what a headsail and the stay from the masthead are
+-- made fast to.
+local function sprit_end(h: Hull): Point
+	local y = rail_at(h, 0.02)
+	local long = h.length * h.lines.sprit
+	return { 0, y + long * 0.24, along(h, 0, y) - long * 0.72 }
+end
+
 -- The rows of a hull's skin, bottom to top: the bottom paint to the
 -- waterline, the sides, and the stripe under the rail.
 local function skin(m: Mesh, h: Hull, at_x: number, water: number, paint: string, stripe: string, stations: number)
@@ -485,7 +493,7 @@ local function extras(m: Mesh, d: any, h: Hull, house: any)
 		local y = rail_at(h, 0.02)
 		local z = along(h, 0, y)
 		local long = d.length * l.sprit
-		bar(m, { { 0, y - 0.05, z + long * 0.28 }, { 0, y + long * 0.24, z - long * 0.72 } }, d.length * 0.011, d.length * 0.006, 6, SPAR)
+		bar(m, { { 0, y - 0.05, z + long * 0.28 }, sprit_end(h) }, d.length * 0.011, d.length * 0.006, 6, SPAR)
 	end
 	if l.ports then
 		for side = -1, 1, 2 do
@@ -616,7 +624,7 @@ local function cloth(edge: { number }, cut: { number }, colour: string): Mesh
 	local m = new()
 	local rows, cols = 8, 7
 	local across = cut[4] < 0
-	local seam = shade(colour, 0.92)
+	local seam = shade(colour, 0.965)
 	for layer = -1, 1, 2 do
 		local grid = {}
 		for r = 0, rows do
@@ -641,6 +649,16 @@ local function cloth(edge: { number }, cut: { number }, colour: string): Mesh
 	return m
 end
 
+-- The lines a boat of design `d` is drawn by.
+local function hull_of(d: any): Hull
+	local lines = LINES[d.kind]
+	if lines.wide == nil or (d.shape == "raft") then
+		lines = LINES.rowboat
+	end
+	local form = if d.shape == "vee" then "vee" elseif d.shape == "flat" then "flat" else "round"
+	return { form = form, length = d.length, beam = d.beam, depth = d.depth, lines = lines, rail = (lines.rail or 0) * clamp(d.length / 10, 0.4, 2.2) }
+end
+
 -- Every moving piece of a boat's rig.
 function Shapes.rig(d: any): { Piece }
 	local pieces: { Piece } = {}
@@ -649,6 +667,7 @@ function Shapes.rig(d: any): { Piece }
 		return pieces
 	end
 	local deck = d.depth / 2
+	local h = hull_of(d)
 	local function sail(name: string, at: Point, turn: string, lean: number, edge: { number }, cut: { number })
 		table.insert(pieces, { name = name, mesh = cloth(edge, cut, d.cloth), at = at, lean = lean, turn = turn, sail = true, drops = 0, edge = edge, cut = cut })
 	end
@@ -662,7 +681,8 @@ function Shapes.rig(d: any): { Piece }
 		local run = mast.z - stem[3]
 		local stay = math.sqrt(tall * tall + run * run)
 		local width = clamp(area * 2 / (stay * 0.95), 0.4, run * 1.15)
-		sail("jib", stem, "jib", math.deg(math.atan2(run, tall)), { 0, 0, width, 0.04 }, { stay * 0.95, width * 0.42, 0, 0.11 })
+		-- Its foot rises a little as it goes aft, however far its stay leans.
+		sail("jib", stem, "jib", math.deg(math.atan2(run, tall)), { 0, 0, width, 0.04 }, { stay * 0.95, width * (run / tall + 0.12), 0, 0.11 })
 	end
 	local thick = clamp(d.length * 0.006, 0.025, 0.2)
 	local each = d.sail / #masts
@@ -707,7 +727,8 @@ function Shapes.rig(d: any): { Piece }
 			spar("boom" .. id, at, "boom", 0, { { 0, -0.05, fore }, { 0, -0.05, fore + foot * 1.04 } }, thick, thick * 0.8, SPAR)
 			spar("gaff" .. id, at, "boom", luff, { { 0, luff + 0.04, fore - 0.05 }, { 0, luff + peak + 0.05, fore + head + 0.05 } }, thick * 0.9, thick * 0.6, SPAR)
 			if staysail then
-				jib(mast, { 0, deck + d.depth * 0.3, -d.length * 0.68 }, mast.high * 0.76, main * 0.43)
+				local bow = if h.lines.sprit then sprit_end(h) else { 0, rail_at(h, 0.04) + 0.1, -d.length * 0.47 }
+				jib(mast, { 0, bow[2] + 0.05, bow[3] + d.length * 0.02 }, deck + mast.high * 0.86 - bow[2], main * 0.43)
 			end
 		else
 			-- A three-cornered mainsail on a boom, and a jib on a sloop.
@@ -718,7 +739,6 @@ function Shapes.rig(d: any): { Piece }
 			sail("sail" .. id, at, "boom", 0, { thick * 1.6, thick * 1.6, foot, foot * 0.07 }, { luff, 0, 0, 0.1 })
 			spar("boom" .. id, at, "boom", 0, { { 0, -0.05, 0.04 }, { 0, -0.05, foot * 1.05 } }, thick * 0.9, thick * 0.8, METAL)
 			if d.rig == "sloop" and i == 1 then
-				local h: Hull = { form = "round", length = d.length, beam = d.beam, depth = d.depth, lines = LINES[d.kind], rail = 0 }
 				local low = if d.shape == "twin" or d.shape == "raft" then deck else rail_at(h, 0.04)
 				jib(mast, { 0, low + 0.1, -d.length * 0.455 }, mast.high * 0.88, each * 0.42)
 			end
@@ -728,15 +748,6 @@ function Shapes.rig(d: any): { Piece }
 end
 
 -- The whole boat ----------------------------------------------------------
-
-local function hull_of(d: any): Hull
-	local lines = LINES[d.kind]
-	if lines.wide == nil or (d.shape == "raft") then
-		lines = LINES.rowboat
-	end
-	local form = if d.shape == "vee" then "vee" elseif d.shape == "flat" then "flat" else "round"
-	return { form = form, length = d.length, beam = d.beam, depth = d.depth, lines = lines, rail = (lines.rail or 0) * clamp(d.length / 10, 0.4, 2.2) }
-end
 
 -- Everything that doesn't move, as one shape: `boxes` is hulls.luau's and
 -- `water` the waterline over the middle of the hull, where the bottom
@@ -922,15 +933,15 @@ function Shapes.boat(d: any, boxes: { any }, water: number): Mesh
 			end
 		end
 		if i == 1 and d.shape ~= "raft" then
-			local stem = -d.length * (if h.lines.sprit then 0.5 + h.lines.sprit * 0.7 else 0.47)
-			bar(m, { { 0, deck + d.depth * 0.3, stem }, { 0, high, mast.z } }, wire, wire, 3, rope)
+			local stem: Point = if h.lines.sprit then sprit_end(h) else { 0, deck + d.depth * 0.3, -d.length * 0.47 }
+			bar(m, { stem, { 0, high, mast.z } }, wire, wire, 3, rope)
 		end
 		if i == #Shapes.masts(d) and d.rig ~= "square" then
 			bar(m, { { 0, deck + h.rail, d.length * 0.48 }, { 0, deck + mast.high * 0.98, mast.z } }, wire, wire, 3, rope)
 		end
 		if d.rig == "square" and mast.high > 18 then
-			-- A top for the lookout.
-			bar(m, { { 0, deck + mast.high * 0.45, mast.z }, { 0, deck + mast.high * 0.462, mast.z } }, 1.1, 1.15, 10, SPAR)
+			-- A top for the lookout, aft of the mast so it stays clear of the sails.
+			bar(m, { { 0, deck + mast.high * 0.45, mast.z + 0.6 }, { 0, deck + mast.high * 0.462, mast.z + 0.6 } }, 0.85, 0.9, 10, SPAR)
 		end
 	end
 	return m

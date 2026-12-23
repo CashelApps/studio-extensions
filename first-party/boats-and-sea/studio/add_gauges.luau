@@ -12,27 +12,28 @@ local START = "<!-- boats-and-sea:gauges -->"
 local STOP = "<!-- /boats-and-sea:gauges -->"
 
 -- Each look: the panels' colour and edge, the dial's face, its ink, the
--- bright parts, what warns, the corners, the font and the shadow.
+-- bright parts, what warns, the corners, the font that suits it (the
+-- game's own shows when it hasn't that one) and the shadow.
 local LOOKS = {
 	brass = {
 		bg = "#101a26e0", face = "#0c1520", ink = "#f3e9d2", accent = "#e0b050", edge = "#b98a3a", warn = "#ff7a4a",
-		radius = "12px", line = "2px", font = "serif", shadow = "0 6px 20px #0007",
+		radius = "12px", line = "2px", font = "Cinzel", kind = "serif", shadow = "0 6px 20px #0007",
 	},
 	glass = {
 		bg = "#0b1720b8", face = "#0b1720d0", ink = "#eaf6ff", accent = "#5fd0ff", edge = "#ffffff2e", warn = "#ff6b5e",
-		radius = "16px", line = "1px", font = "sans-serif", shadow = "0 6px 20px #0006",
+		radius = "16px", line = "1px", font = "Barlow", kind = "sans-serif", shadow = "0 6px 20px #0006",
 	},
 	chart = {
 		bg = "#f4ead2f0", face = "#fbf4e2", ink = "#2d3a45", accent = "#a5402d", edge = "#8c7650", warn = "#b3261e",
-		radius = "6px", line = "2px", font = "serif", shadow = "0 5px 14px #3b2a1a55",
+		radius = "6px", line = "2px", font = "Alegreya", kind = "serif", shadow = "0 5px 14px #3b2a1a55",
 	},
 	pixel = {
 		bg = "#16213e", face = "#0f1730", ink = "#f4f4e8", accent = "#ffd166", edge = "#f4f4e8", warn = "#ff5d5d",
-		radius = "0px", line = "4px", font = "monospace", shadow = "4px 4px 0 #000000",
+		radius = "0px", line = "4px", font = "Pixelify Sans", kind = "monospace", shadow = "4px 4px 0 #000000",
 	},
 	cartoon = {
-		bg = "#fffdf5", face = "#d9f4ff", ink = "#1d2a38", accent = "#ff7a2f", edge = "#1d2a38", warn = "#e5304b",
-		radius = "20px", line = "4px", font = "sans-serif", shadow = "0 5px 0 #1d2a38",
+		bg = "#fffdf5", face = "#d9f4ff", ink = "#1d2a38", accent = "#d9480f", edge = "#1d2a38", warn = "#e5304b",
+		radius = "20px", line = "4px", font = "Fredoka", kind = "sans-serif", shadow = "0 5px 0 #1d2a38",
 	},
 }
 
@@ -53,49 +54,62 @@ local function slice(half: number, r: number): string
 	return string.format("M100 100L%.1f %.1fA%d %d 0 0 1 %.1f %.1fZ", 100 - math.sin(a) * r, 100 - math.cos(a) * r, r, r, 100 + math.sin(a) * r, 100 - math.cos(a) * r)
 end
 
+-- Every size below is in "u", the gauges' own unit: a hundredth of the
+-- screen's height, and never so small that the words can't be read in a
+-- little window. Changing --bs-unit makes all the gauges bigger or smaller.
+-- The smallest words are 2.42 of them, which reads on a TV across a room.
+local function sized(line: string): string
+	return (string.gsub(line, "(%d*%.?%d+)u(%f[%W])", "calc(%1 * var(--bs-unit))%2"))
+end
+
 local function styles(look, side: string, dial: boolean, race: boolean): { string }
 	local css = {
 		"<style>",
 		"  .bs-ui {",
 		`    --bs-bg: {look.bg}; --bs-face: {look.face}; --bs-ink: {look.ink}; --bs-accent: {look.accent};`,
 		`    --bs-edge: {look.edge}; --bs-warn: {look.warn}; --bs-radius: {look.radius}; --bs-line: {look.line};`,
-		`    --bs-font: {look.font}; --bs-shadow: {look.shadow};`,
+		`    --bs-font: '{look.font}', {look.kind}; --bs-shadow: {look.shadow};`,
+		"    --bs-unit: max(1vh, 5px);",
 		"    position: absolute; color: var(--bs-ink); font-family: var(--bs-font);",
 		"  }",
 		"  .bs-panel { background: var(--bs-bg); border: var(--bs-line) solid var(--bs-edge);",
 		"    border-radius: var(--bs-radius); box-shadow: var(--bs-shadow); }",
 	}
 	local function c(line: string)
-		table.insert(css, line)
+		table.insert(css, sized(line))
 	end
 	if dial then
-		c(`  .bs-helm \{ {side}: 3vw; bottom: 5vh; display: flex; flex-direction: {if side == "left" then "row-reverse" else "row"};`)
-		c("    align-items: flex-end; gap: 1.4vh; }")
-		c("  .bs-dial { width: 27vh; height: 27vh; }")
-		c("  .bs-read { display: flex; flex-direction: column; gap: 0.9vh; width: 19vh; padding: 1.4vh 1.6vh; }")
-		c("  .bs-speed { display: flex; align-items: baseline; gap: 0.7vh; font-size: 4.6vh; line-height: 1; font-weight: bold; }")
-		c("  .bs-speed small { font-size: 1.8vh; font-weight: normal; opacity: 0.8; }")
-		c("  .bs-row { display: flex; align-items: center; justify-content: space-between; gap: 1vh; font-size: 1.7vh; }")
-		c("  .bs-row b { font-size: 1.9vh; }")
-		c("  .bs-bar { width: 9vh; height: 1.1vh; background: var(--bs-face); border-radius: 1vh; overflow: hidden; }")
+		c(`  .bs-helm \{ {side}: 5vw; bottom: 5u; display: flex; flex-direction: {if side == "left" then "row-reverse" else "row"};`)
+		c("    align-items: flex-end; gap: 1.4u; }")
+		c("  .bs-dial { position: relative; width: 27u; height: 27u; box-sizing: border-box; background: var(--bs-face);")
+		c("    border: 0.6u solid var(--bs-edge); border-radius: 50%; box-shadow: var(--bs-shadow); }")
+		c("  .bs-dial svg { width: 100%; height: 100%; }")
+		c("  .bs-card, .bs-point { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }")
+		c("  .bs-point { padding-top: 3.6u; text-align: center; font-size: 2.42u; line-height: 1; font-weight: bold; box-sizing: border-box; }")
+		c("  .bs-read { display: flex; flex-direction: column; gap: 0.9u; width: 23u; padding: 1.5u 1.8u; }")
+		c("  .bs-speed { display: flex; align-items: baseline; gap: 0.8u; font-size: 5.2u; line-height: 1; font-weight: bold; }")
+		c("  .bs-speed small { font-size: 2.42u; font-weight: normal; opacity: 0.8; }")
+		c("  .bs-row { display: flex; align-items: center; justify-content: space-between; gap: 1u; font-size: 2.42u; line-height: 1.15; }")
+		c("  .bs-row b { font-size: 2.6u; }")
+		c("  .bs-bar { width: 10u; height: 1.3u; background: var(--bs-face); border-radius: min(1u, var(--bs-radius)); overflow: hidden; }")
 		c("  .bs-fill { height: 100%; background: var(--bs-accent); }")
 		c("  .bs-low .bs-fill, .bs-wet .bs-fill { background: var(--bs-warn); }")
-		c("  .bs-say { left: 0; right: 0; bottom: 36vh; display: flex; justify-content: center; }")
-		c("  .bs-alert { padding: 1.1vh 2.2vh; font-size: 2.2vh; border-color: var(--bs-warn); }")
+		c("  .bs-say { left: 0; right: 0; bottom: 36u; display: flex; justify-content: center; }")
+		c("  .bs-alert { padding: 1.1u 2.2u; font-size: 2.6u; border-color: var(--bs-warn); }")
 		c("  .bs-alert b { color: var(--bs-warn); }")
 	end
 	if race then
-		c("  .bs-race { left: 0; right: 0; top: 4vh; display: flex; justify-content: center; }")
-		c("  .bs-board { display: flex; align-items: center; gap: 2.4vh; padding: 1vh 2.4vh; }")
-		c("  .bs-place { font-size: 4.4vh; line-height: 1; font-weight: bold; color: var(--bs-accent); }")
-		c("  .bs-place small { font-size: 1.8vh; color: var(--bs-ink); font-weight: normal; }")
-		c("  .bs-next { display: flex; flex-direction: column; align-items: center; font-size: 1.7vh; width: 9vh; }")
-		c("  .bs-next svg { width: 4.4vh; height: 4.4vh; }")
-		c("  .bs-laps { display: flex; flex-direction: column; font-size: 1.7vh; width: 13vh; }")
-		c("  .bs-laps b { font-size: 2.6vh; line-height: 1.15; }")
-		c("  .bs-start { left: 0; right: 0; top: 17vh; display: flex; justify-content: center; }")
-		c("  .bs-count { padding: 1.2vh 3vh; font-size: 2.6vh; }")
-		c("  .bs-count b { font-size: 5vh; color: var(--bs-accent); }")
+		c("  .bs-race { left: 0; right: 0; top: 4u; display: flex; justify-content: center; }")
+		c("  .bs-board { display: flex; align-items: center; gap: 2.4u; padding: 1u 2.4u; }")
+		c("  .bs-place { font-size: 4.4u; line-height: 1; font-weight: bold; color: var(--bs-accent); }")
+		c("  .bs-place small { font-size: 2.42u; color: var(--bs-ink); font-weight: normal; }")
+		c("  .bs-next { display: flex; flex-direction: column; align-items: center; font-size: 2.42u; width: 10u; }")
+		c("  .bs-next svg { width: 4.4u; height: 4.4u; }")
+		c("  .bs-laps { display: flex; flex-direction: column; font-size: 2.42u; width: 16u; }")
+		c("  .bs-laps b { font-size: 3u; line-height: 1.15; }")
+		c("  .bs-start { left: 0; right: 0; top: 17u; display: flex; justify-content: center; }")
+		c("  .bs-count { padding: 1.2u 3u; font-size: 2.6u; }")
+		c("  .bs-count b { font-size: 5u; color: var(--bs-accent); }")
 	end
 	c("</style>")
 	return css
@@ -117,19 +131,23 @@ local function dials(html: { string }, work: string, enter: string)
 	h('    <div class="bs-row" v-if="me.boats_crew.sail > 0" :class="{ \'bs-low\': me.boats_crew.trim < 0.6 }"><span>Trim</span><div class="bs-bar"><div class="bs-fill" :style="{ width: me.boats_crew.trim * 100 + \'%\' }"></div></div></div>')
 	h('    <div class="bs-row bs-wet" v-if="me.boats_crew.water > 0.01"><span>Water</span><div class="bs-bar"><div class="bs-fill" :style="{ width: me.boats_crew.water * 100 + \'%\' }"></div></div></div>')
 	h("  </div>")
-	h('  <svg class="bs-dial" viewBox="0 0 200 200">')
-	h('    <circle cx="100" cy="100" r="96" fill="var(--bs-face)" stroke="var(--bs-edge)" stroke-width="5"></circle>')
+	h('  <div class="bs-dial"><svg viewBox="0 0 200 200">')
 	h(`    <g v-if="me.boats_crew.sail >= 0" :transform="'rotate(' + me.boats_crew.angle + ' 100 100)'"><path d="{slice(30, 78)}" fill="var(--bs-warn)" fill-opacity="0.22"></path></g>`)
 	h("    <g :transform=\"'rotate(' + (0 - me.boats_crew.heading) + ' 100 100)'\">")
 	h(`      <path d="{ticks()}" stroke="var(--bs-ink)" stroke-width="2" stroke-opacity="0.7" fill="none"></path>`)
-	for i, letter in { "N", "E", "S", "W" } do
-		h(`      <text x="100" y="36" text-anchor="middle" font-size="17" font-weight="bold" fill="{if i == 1 then "var(--bs-accent)" else "var(--bs-ink)"}" transform="rotate({(i - 1) * 90} 100 100)">{letter}</text>`)
-	end
 	h("    </g>")
-	h('    <path d="M100 46C116 66 119 96 114 142L86 142C81 96 84 66 100 46Z" fill="var(--bs-ink)" fill-opacity="0.16" stroke="var(--bs-ink)" stroke-width="2.5"></path>')
+	h('    <path d="M100 50C115 69 118 97 113 142L87 142C82 97 85 69 100 50Z" fill="var(--bs-ink)" fill-opacity="0.16" stroke="var(--bs-ink)" stroke-width="2.5"></path>')
 	h("    <g v-if=\"me.boats_crew.sail > 0\" :transform=\"'rotate(' + (0 - me.boats_crew.boom) + ' 100 84)'\"><path d=\"M100 84L100 136\" stroke=\"var(--bs-accent)\" stroke-width=\"5\" stroke-linecap=\"round\" fill=\"none\"></path></g>")
-	h("    <g :transform=\"'rotate(' + me.boats_crew.angle + ' 100 100)'\"><path d=\"M100 44L89 14L100 21L111 14Z\" fill=\"var(--bs-accent)\" stroke=\"var(--bs-face)\" stroke-width=\"2\"></path></g>")
+	h("    <g :transform=\"'rotate(' + me.boats_crew.angle + ' 100 100)'\"><path d=\"M100 26L89 1L100 7L111 1Z\" fill=\"var(--bs-accent)\" stroke=\"var(--bs-face)\" stroke-width=\"2\"></path></g>")
 	h("  </svg>")
+	-- The compass's letters, turning with its ring. They're boxes of their own
+	-- because a game's screen draws no words inside an <svg>.
+	h("    <div class=\"bs-card\" :style=\"{ transform: 'rotate(' + (0 - me.boats_crew.heading) + 'deg)' }\">")
+	for i, letter in { "N", "E", "S", "W" } do
+		h(`      <div class="bs-point" style="transform: rotate({(i - 1) * 90}deg){if i == 1 then "; color: var(--bs-accent)" else ""}">{letter}</div>`)
+	end
+	h("    </div>")
+	h("  </div>")
 	h("</div>")
 	-- What she needs doing, the worst first.
 	h(`<div class="bs-ui bs-say" v-if="{AFLOAT} && (me.boats_crew.hull > 0 || (me.boats_crew.sail > 0.3 && me.boats_crew.knots < 2 && abs(me.boats_crew.angle) < 25))">`)
@@ -162,10 +180,10 @@ end
 
 -- What to add when the game has no font at all: a screen draws no words
 -- until it has one, and only the person or the assistant adds one.
-local function fonts(): (string, boolean)
+local function fonts(look): (string, boolean)
 	local ok, read = pcall(studio.read_game, { screens = "hud" })
 	if ok and string.find(read.text or "", "no fonts yet", 1, true) then
-		return " The game has no font yet, so their words don't show: ask the assistant to add one that suits the game.", true
+		return ` The game has no font yet, so their words don't show: ask the assistant to add one. {look.font} suits this look.`, true
 	end
 	return "", false
 end
@@ -221,7 +239,7 @@ function run(input)
 	local block = START .. "\n" .. table.concat(html, "\n") .. "\n" .. STOP
 	local source = if ours then before .. block .. after elseif string.match(before, "%S") then string.gsub(before, "%s+$", "") .. "\n\n" .. block .. "\n" else block .. "\n"
 	if source == hud and #w.edits == 0 then
-		local missing, none = fonts()
+		local missing, none = fonts(look)
 		return { says = "The HUD already shows these gauges in this look." .. missing, no_font = none }
 	end
 	if source ~= hud then
@@ -229,7 +247,7 @@ function run(input)
 	end
 	studio.apply_game_edits({ edits = w.edits, reason = "Add the boat gauges" })
 	local what = if dial and race then "the helm's gauges and the race board" elseif dial then "the helm's gauges" else "the race board"
-	local missing, none = fonts()
+	local missing, none = fonts(look)
 	return {
 		says = `The HUD has {what} in the {name} look. They show aboard a boat{if race then " and in a race" else ""}, and the --bs- variables at the top of the block restyle them.{missing}`,
 		no_font = none,
