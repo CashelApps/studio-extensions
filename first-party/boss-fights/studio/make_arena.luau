@@ -1,5 +1,4 @@
 -- Makes the arena a fight is fought in, or makes the one it has anew.
-local Book = require("./book")
 local Game = require("./game")
 local Places = require("./places")
 local Window = require("./window")
@@ -11,19 +10,26 @@ function run(input)
 	if not look.scene then
 		error("The game has no scene yet: make one first.", 0)
 	end
+	args = Window.tried(args, "r_", Places.WORDS)
 	if args.trial == true and not Game.ready(look) then
 		error(Game.NO_PARTS, 0)
 	end
-	local found = Game.book()
-	local id = Window.fight(found.book, args.fight)
-	local fight = found.book.fights[id]
+	-- What the person changed in the window and hadn't saved goes with it.
+	local raw, was, kept = Window.drafted(input)
+	local id = Window.fight(was, args.fight)
+	local fight = was.fights[id]
 	Game.take_parts(look)
 	local edits = {}
-	local wide, was = Places.remake(edits, look, fight, id, args, handed)
-	Window.apply({ raw = Book.copy(found.raw), edits = edits, reason = "Boss Fights: arena of " .. fight.name, sel = { fight = id } })
+	local wide, old, walls = Places.remake(edits, look, fight, id, args, handed)
+	-- The window goes on with what was made.
+	local show = {}
+	for _, key in ipairs(Places.WORDS) do
+		show["r_" .. key] = args[key]
+	end
+	Window.apply({ raw = raw, edits = edits, reason = "Boss Fights: arena of " .. fight.name, sel = { fight = id }, show = show })
 	return {
-		says = `{was and "Made the arena anew" or "Made an arena"} for {fight.name}, {math.floor(wide + 0.5)} metres across. `
-			.. (args.walls ~= false and "It shuts as a player walks in and opens when the fight is won." or "It has no walls: the fight begins as a player walks in."),
+		says = Window.saved(kept) .. `{old and "Made the arena anew" or "Made an arena"} for {fight.name}, {math.floor(wide + 0.5)} metres across. `
+			.. (walls and "It shuts as a player walks in and opens when the fight is won." or "It has no walls: the fight begins as a player walks in."),
 		fight = id,
 	}
 end

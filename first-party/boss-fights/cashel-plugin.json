@@ -195,6 +195,95 @@
       "description": "Shows another fight, fighter, attack or phase in the Boss Fights window. What was changed there and not saved is saved first.",
       "faces": []
     },
-    { "kind": "panel", "id": "fights", "socket": "popup", "label": "Boss Fights", "ui": "studio/fights.json" }
+    {
+      "kind": "tool",
+      "id": "get_ready",
+      "code": "studio/get_ready.luau",
+      "input": "studio/get_ready.json",
+      "description": "Brings the plugin's parts into the game, or up to date, and gives every player what a fight needs: health and the boss bar's values. The other tools do it by themselves; this is for trying fights in the window's preview first.",
+      "faces": []
+    },
+    {
+      "kind": "tool",
+      "id": "read_fights",
+      "code": "studio/read_fights.luau",
+      "input": "studio/read_fights.json",
+      "description": "Reads the whole encounter book, or one fight or fighter of it: every fighter with its attacks and phases, every fight with its waves, what each attack does in words, what stands in the scene, what the checks found and the player they are for. Read it before changing a fight; write_fights takes the same shape.",
+      "faces": []
+    },
+    {
+      "kind": "tool",
+      "id": "write_fights",
+      "code": "studio/write_fights.luau",
+      "input": "studio/write_fights.json",
+      "description": "Writes fighters and fights of your own in one change: any mix of attacks, phases, waves and calls. It puts right attacks nobody could dodge, and makes the scene ready: a plain body to copy for whoever comes in, an arena for each new fight, who stands in it, and the boss bar. What isn't given stays as it was; a list that is given replaces the whole list. Everything can be undone.",
+      "faces": []
+    },
+    {
+      "kind": "tool",
+      "id": "attack_view",
+      "code": "studio/attack_view.luau",
+      "description": "What the Attacks page draws: the attack its fields hold now, seen from above at one moment, its moments along a line, and whether a player can get out.",
+      "faces": []
+    },
+    {
+      "kind": "tool",
+      "id": "fight_board",
+      "code": "studio/fight_board.luau",
+      "description": "What the Boss Fights window shows of the encounter book: the fights, the fighters, the attacks and phases of the one picked, and what isn't saved yet.",
+      "faces": []
+    },
+    {
+      "kind": "tool",
+      "id": "new_fight",
+      "code": "studio/new_fight.luau",
+      "description": "What the New fight page shows: the ready-made fights, and what the picked one comes to for this game's player.",
+      "faces": []
+    },
+    {
+      "kind": "tool",
+      "id": "practice_view",
+      "code": "studio/practice_view.luau",
+      "description": "What the Practice page shows: how the last practice of the picked fight went, and whether the fight has changed since.",
+      "faces": []
+    },
+    {
+      "kind": "tool",
+      "id": "check_view",
+      "code": "studio/check_view.luau",
+      "description": "What the Check page shows: everything wrong with the game's fights, worst first, and the player they are checked for.",
+      "faces": []
+    },
+    {
+      "kind": "tool",
+      "id": "trap_view",
+      "code": "studio/trap_view.luau",
+      "description": "What the Traps page shows: the ready-made traps, the ones in the scenes and the one its fields hold.",
+      "faces": []
+    },
+    { "kind": "check", "id": "check_edit", "socket": "checks.edits", "code": "studio/check_edit.luau" },
+    { "kind": "check", "id": "check_publish", "socket": "checks.publish", "code": "studio/check_publish.luau" },
+    { "kind": "panel", "id": "fights", "socket": "popup", "label": "Boss Fights", "ui": "studio/fights.json" },
+    {
+      "kind": "panel",
+      "id": "fight_stage",
+      "socket": "popup",
+      "label": "The new fight",
+      "stage": "studio/fight_stage.json"
+    },
+    {
+      "kind": "panel",
+      "id": "arena_stage",
+      "socket": "popup",
+      "label": "The arena",
+      "stage": "studio/arena_stage.json"
+    },
+    {
+      "kind": "panel",
+      "id": "trap_stage",
+      "socket": "popup",
+      "label": "The trap",
+      "stage": "studio/trap_stage.json"
+    }
   ]
 }

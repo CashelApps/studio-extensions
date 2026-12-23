@@ -6,6 +6,8 @@ local Bar = require("./bar")
 local Book = require("./book")
 local Game = require("./game")
 local Json = require("./json")
+local Places = require("./places")
+local View = require("./view")
 
 local Window = {}
 
@@ -188,6 +190,8 @@ function Window.values(book, sel)
 	Window.fill(out, "f", fighter)
 	Window.fill(out, "a", fighter.attacks[at.attack_at] or Rules.attack({}))
 	Window.fill(out, "p", fighter.phases[math.max(1, at.phase_at)])
+	-- The drawing of an attack starts with the player where it is used from.
+	out.v_far = View.usual(fighter.attacks[at.attack_at] or Rules.attack({}))
 	return out
 end
 
@@ -281,6 +285,45 @@ function Window.drafted(input)
 	return raw, #kept > 0 and Game.sound(raw) or found.book, kept
 end
 
+-- The book as it would be with everything in the window saved, for a page
+-- that looks at it: as the rules read it, and as written.
+function Window.now(state)
+	local found = Game.book()
+	local raw = Book.copy(found.raw)
+	local kept = Window.keep(raw, found.book, state)
+	return #kept > 0 and (Rules.read(raw)) or found.book, raw
+end
+
+-- What a tool says first when it saved something on its way.
+function Window.saved(kept)
+	return #kept > 0 and "Saved " .. Game.list(kept) .. ". " or ""
+end
+
+-- The words given to a tool that a page of the window makes something with.
+-- Pressed there, or tried in its preview, it takes what the page's fields
+-- hold for everything that isn't given: `keys` are the tool's words, which
+-- the window keeps with `prefix` before them.
+function Window.tried(args, prefix, keys)
+	if args.drafted ~= true and args.trial ~= true then
+		return args
+	end
+	local state, out = Game.window(), {}
+	for _, key in ipairs(keys) do
+		out[key] = state[prefix .. key]
+	end
+	for key, value in pairs(args) do
+		out[key] = value
+	end
+	return out
+end
+
+-- What the Arena page's fields hold of a fight's arena.
+function Window.arena(values, fight, known)
+	for key, value in pairs(known or Places.read(Game.look(), fight)) do
+		values["r_" .. key] = value
+	end
+end
+
 ---------------------------------------------------------------------------
 -- The player
 ---------------------------------------------------------------------------
@@ -337,7 +380,7 @@ end
 
 -- What the person has changed in the window and not saved yet stays there,
 -- field by field, where this change left that field alone.
-local function hold(values, state, before, after, saved)
+local function hold(values, state, before, after)
 	for letter in pairs(FIELDS) do
 		local was, now
 		if letter == "g" and state.fight == values.fight then
@@ -352,7 +395,7 @@ local function hold(values, state, before, after, saved)
 				was, now = was.phases[same], now.phases[same]
 			end
 		end
-		if was and now and letter ~= saved then
+		if was and now then
 			local old, new = Window.fill({}, letter, was), Window.fill({}, letter, now)
 			for key, value in pairs(old) do
 				local own = state[key]
@@ -367,9 +410,9 @@ end
 -- Makes one change of the changed book `raw` and the scene `edits`, keeps
 -- the boss bar in step with it and shows it in the window. `reason` names
 -- the change, `sel` picks what the window shows next, `show` holds other
--- values for it, and `bar_look` and `bar_place` style the bar. `saved` is
--- the letter of the draft this change saves, and `fresh` drops every draft.
--- It answers whether anything changed, and the book as the rules read it.
+-- values for it, and `bar_look` and `bar_place` style the bar. `fresh` drops
+-- every draft. It answers whether anything changed, and the book as the
+-- rules read it.
 function Window.apply(change)
 	local raw, edits = change.raw, change.edits or {}
 	local book, before = Game.sound(raw), Game.book().book
@@ -390,8 +433,12 @@ function Window.apply(change)
 		fight = sel.fight or state.fight, fighter = sel.fighter or state.fighter,
 		attack = sel.attack or state.attack, phase = sel.phase or state.phase,
 	})
+	-- The Arena page's fields follow the fight: the arena it has, or a new one.
+	if change.fresh or values.fight ~= (state.fight or "") or state.r_wide == nil then
+		Window.arena(values, values.fight)
+	end
 	if not change.fresh and Window.fits(before, state) then
-		hold(values, state, before, book, change.saved)
+		hold(values, state, before, book)
 	end
 	for key, value in pairs(change.show or {}) do
 		values[key] = value

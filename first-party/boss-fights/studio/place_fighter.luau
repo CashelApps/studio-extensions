@@ -1,6 +1,5 @@
 -- Puts a fighter of the book into the scene, or makes an object that is
 -- there already one.
-local Book = require("./book")
 local Figures = require("./figures")
 local Game = require("./game")
 local Places = require("./places")
@@ -16,15 +15,15 @@ function run(input)
 	if args.trial == true and not Game.ready(look) then
 		error(Game.NO_PARTS, 0)
 	end
-	local found = Game.book()
-	local id = Window.fighter(found.book, args.fighter)
-	local sheet = found.book.fighters[id]
+	-- What the person changed in the window and hadn't saved goes with it.
+	local raw, was, kept = Window.drafted(input)
+	local id = Window.fighter(was, args.fighter)
+	local sheet = was.fighters[id]
 	local fight = Game.given(args.fight)
 	if fight ~= nil then
-		Window.fight(found.book, fight)
+		Window.fight(was, fight)
 	end
 	Game.take_parts(look)
-	local raw = Book.copy(found.raw)
 	local edits = {}
 	local on = Game.given(args.object) or Game.given(handed.object)
 	local says
@@ -70,14 +69,14 @@ function run(input)
 		if on and not point then
 			x += 2.5
 		end
-		local new = Figures.place(edits, look, id, found.book.fighters[id], {
+		local new = Figures.place(edits, look, id, was.fighters[id], {
 			id = string.gsub(id, "_", "-"), x = x, y = y, z = z, fight = fight or "", template = args.template == true or nil,
 			stands = args.stands == true and true or nil, body = Game.given(args.body), name = sheet.name,
 		}, {})
 		if args.template == true then
 			raw.fighters[id].object = new
 		end
-		says = `Placed {sheet.name}` .. (fight and ` for {found.book.fights[fight].name}` or "") .. "."
+		says = `Placed {sheet.name}` .. (fight and ` for {was.fights[fight].name}` or "") .. "."
 	end
 	Game.templates(edits, look)
 	local gave = Game.players_ready(edits, look, false)
@@ -85,5 +84,5 @@ function run(input)
 	if gave > 0 then
 		says ..= " The player had no health, so they were given 100."
 	end
-	return { says = says, fighter = id }
+	return { says = Window.saved(kept) .. says, fighter = id }
 end

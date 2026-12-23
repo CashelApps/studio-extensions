@@ -1,6 +1,5 @@
 -- Sets how many of a fighter come in one wave of a fight, and makes the
 -- object they are copies of where there is none.
-local Book = require("./book")
 local Figures = require("./figures")
 local Game = require("./game")
 local Rules = require("../game/rules")
@@ -9,13 +8,13 @@ local Window = require("./window")
 function run(input)
 	local args = input.arguments or {}
 	local look = Game.look()
-	local found = Game.book()
-	local id = Window.fight(found.book, args.fight)
-	local raw = Book.copy(found.raw)
+	-- What the person changed in the window and hadn't saved goes with it.
+	local raw, was, kept = Window.drafted(input)
+	local id = Window.fight(was, args.fight)
 	local fight = raw.fights[id]
 	fight.waves = type(fight.waves) == "table" and fight.waves or {}
 	local waves = fight.waves
-	local n = math.floor(tonumber(args.wave) or #waves + 1)
+	local n = math.floor(tonumber(args.wave) or (args.join == true and math.max(1, #waves)) or #waves + 1)
 	if args.remove == true then
 		if not waves[n] then
 			error("There is no wave " .. n .. ".", 0)
@@ -26,7 +25,7 @@ function run(input)
 			error(#waves >= Rules.MOST_WAVES and "A fight holds at most " .. Rules.MOST_WAVES .. " waves."
 				or "The next wave is " .. #waves + 1 .. ".", 0)
 		end
-		local who = Window.fighter(found.book, args.fighter)
+		local who = Window.fighter(was, type(args.row) == "table" and args.row.id or args.fighter)
 		waves[n] = waves[n] or {}
 		local at
 		for i, call in ipairs(waves[n]) do
@@ -60,14 +59,14 @@ function run(input)
 	end
 	Game.take_parts(look)
 	Figures.needed(edits, look, raw, who, id)
-	local _, book = Window.apply({ raw = raw, edits = edits, reason = "Boss Fights: waves of " .. found.book.fights[id].name, sel = { fight = id } })
+	local _, book = Window.apply({ raw = raw, edits = edits, reason = "Boss Fights: waves of " .. was.fights[id].name, sel = { fight = id } })
 	local many = #book.fights[id].waves
 	local said = many == 0 and `{book.fights[id].name} has no waves now: whoever stands in its arena fights.`
 		or `{book.fights[id].name} comes in {many} {many == 1 and "wave" or "waves"} now.`
 	if many > 0 then
 		if not Game.arena(id) then
-			said ..= " Waves come in through an arena: make one with make_arena."
+			said ..= " Waves come in through an arena: make it one."
 		end
 	end
-	return { says = said, fight = id }
+	return { says = Window.saved(kept) .. said, fight = id }
 end

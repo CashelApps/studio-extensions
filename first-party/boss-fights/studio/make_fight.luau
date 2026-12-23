@@ -2,7 +2,6 @@
 -- in the book, set for this game's player, bodies for them in the scene, an
 -- arena round them and the boss bar on the HUD. One change, one Undo.
 local Bar = require("./bar")
-local Book = require("./book")
 local Figures = require("./figures")
 local Game = require("./game")
 local Places = require("./places")
@@ -15,8 +14,11 @@ local function spot(look, x, y, z, n, many, apart)
 	return x + off, y, z
 end
 
+-- What the New fight page's fields say, by this tool's own words.
+local WORDS = { "recipe", "name", "difficulty", "size", "arena", "round", "walls", "colour", "bar", "bar_look", "look" }
+
 function run(input)
-	local args = input.arguments or {}
+	local args = Window.tried(input.arguments or {}, "n_", WORDS)
 	local handed = input.handed or {}
 	local recipe = Game.given(args.recipe) or "guardian"
 	local plan = Recipes.FIGHTS[recipe]
@@ -28,12 +30,12 @@ function run(input)
 		error("The game has no scene yet: make one first.", 0)
 	end
 	if args.trial == true and not Game.ready(look) then
-		error("Make this fight brings the plugin's parts into the game. After that you can try others here first.", 0)
+		error(Game.NO_PARTS, 0)
 	end
 	Game.take_parts(look)
 
-	local found = Game.book()
-	local raw = Book.copy(found.raw)
+	-- What the person changed in the window and hadn't saved goes with it.
+	local raw, was, kept = Window.drafted(input)
 	local player, theirs = Window.player(look)
 	local size = math.max(0.4, math.min(2.5, tonumber(args.size) or 1))
 	local people, waves, fight = Recipes.fit(recipe, player, args.difficulty, size)
@@ -65,7 +67,9 @@ function run(input)
 
 	-- Where it is fought.
 	local wide = (plan.wide or 24) * size
-	local half = wide / 2
+	local half, deep = wide / 2, look.world == "side" and 10 * size or wide
+	local colour = Game.given(args.colour)
+	colour = colour and string.sub(colour, 1, 7)
 	local given = { object = Game.given(args.object) or Game.given(handed.object), x = args.x, y = args.y, z = args.z }
 	local picked = type(args.pointer) == "table" and type(args.pointer.picked) == "table" and args.pointer.picked
 	local last = picked and picked[#picked]
@@ -135,8 +139,7 @@ function run(input)
 	if with_arena then
 		Places.arena(edits, look, {
 			id = Game.new_id(string.gsub(fight_id, "_", "-") .. "-arena", taken), name = name .. ": arena", fight = fight_id,
-			x = x, y = y, z = z, wide = wide, deep = look.world == "side" and 10 * size or wide, round = args.round ~= false,
-			walls = args.walls ~= false, colour = Game.given(args.colour),
+			x = x, y = y, z = z, wide = wide, deep = deep, round = args.round ~= false, walls = args.walls ~= false, colour = colour,
 		})
 	end
 
@@ -144,8 +147,14 @@ function run(input)
 		raw.fighters[ids[i]] = Window.sheet(one.raw)
 	end
 	raw.fights[fight_id] = Window.lean("g", fight)
+	-- The Arena page goes on with the arena made here.
+	local show = { n_name = "" }
+	if with_arena then
+		show.r_wide, show.r_deep, show.r_round, show.r_walls = wide, deep, args.round ~= false, args.walls ~= false
+		show.r_colour, show.r_starts, show.r_again = string.upper(colour or Places.COLOUR), "enter", false
+	end
 	local _, book = Window.apply({
-		raw = raw, edits = edits, reason = "Boss Fights: make " .. name,
+		raw = raw, edits = edits, reason = "Boss Fights: make " .. name, show = show,
 		sel = { fight = fight_id, fighter = ids[1], attack = "", phase = "1" },
 		bar_look = with_bar and (Game.given(args.bar_look) or Bar.of(Game.hud()) or "plain") or nil,
 		bar_place = with_bar and Game.given(args.bar_place) or nil,
@@ -167,5 +176,5 @@ function run(input)
 	elseif not theirs.speed and args.trial ~= true then
 		said[#said + 1] = "Its warnings are timed for a player who walks 5 metres a second: tell the Check page how fast yours is."
 	end
-	return { says = table.concat(said, " "), fight = fight_id, fighter = ids[1], page = args.trial ~= true and "fights" or nil }
+	return { says = Window.saved(kept) .. table.concat(said, " "), fight = fight_id, fighter = ids[1], page = args.trial ~= true and "fights" or nil }
 end

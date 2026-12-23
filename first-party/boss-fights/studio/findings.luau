@@ -162,6 +162,24 @@ function Findings.list(look, found, state)
 	return out
 end
 
+-- The findings of some levels as the Studio's own checks tell them.
+function Findings.brief(levels)
+	local ok, found = pcall(Game.book)
+	if not ok then
+		return { { rule = "book", cause = "The encounter book can't be read.", suggestion = "Put modules/encounters right, or undo the last change to it." } }
+	end
+	local out = {}
+	if not found.there then
+		return out
+	end
+	for _, one in ipairs(Findings.list(Game.look(), found, {})) do
+		if levels[one.level] and #out < 8 then
+			out[#out + 1] = { rule = one.rule, cause = string.sub(one.title .. ": " .. one.what, 1, 300), suggestion = string.sub(one.fix ~= "" and one.fix or "Open Boss Fights and look at its Check page.", 1, 300) }
+		end
+	end
+	return out
+end
+
 -- How many there are of each level.
 function Findings.count(list)
 	local n = { unfair = 0, warn = 0, tip = 0 }

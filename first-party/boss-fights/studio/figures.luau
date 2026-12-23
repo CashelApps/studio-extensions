@@ -242,7 +242,7 @@ end
 
 -- Makes sure waves and calls have an object to copy for a fighter, and that
 -- its sheet names it. It answers whether it made one.
-local function template(edits, look, sheet, raw, x, y, z, taken)
+local function template(edits, look, sheet, raw, x, y, z, taken, body)
 	local named = raw.object ~= nil and raw.object ~= "" and Game.object(raw.object, {})
 	if named or (raw.object and taken[raw.object]) then
 		return false
@@ -253,14 +253,16 @@ local function template(edits, look, sheet, raw, x, y, z, taken)
 		return false
 	end
 	raw.object = Figures.place(edits, look, sheet, raw, {
-		id = string.gsub(sheet, "_", "-") .. "-copy", x = x, y = y, z = z, template = true,
+		id = string.gsub(sheet, "_", "-") .. "-copy", x = x, y = y, z = z, template = true, body = body,
 	}, taken)
 	return true
 end
 
 -- The same for every fighter of `who`, made beside the arena of `fight`.
-function Figures.needed(edits, look, raw, who, fight)
-	local ids, taken, made = {}, {}, 0
+-- `bodies` names the plain body of those that should have one of their own.
+function Figures.needed(edits, look, raw, who, fight, bodies, taken)
+	local ids, made = {}, 0
+	taken = taken or {}
 	for id in pairs(who) do
 		ids[#ids + 1] = id
 	end
@@ -269,7 +271,7 @@ function Figures.needed(edits, look, raw, who, fight)
 		local sheet = raw.fighters[id]
 		if type(sheet) == "table" then
 			local x, y, z = Places.aside(look, fight, made + 1)
-			if template(edits, look, id, sheet, x, y, z, taken) then
+			if template(edits, look, id, sheet, x, y, z, taken, bodies and bodies[id]) then
 				made += 1
 			end
 		end

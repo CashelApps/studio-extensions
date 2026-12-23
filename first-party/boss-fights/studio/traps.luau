@@ -126,6 +126,12 @@ function Traps.settings(trap, keys)
 	return out
 end
 
+-- Which way a new trap faces: up out of the floor for flames seen from the
+-- side, else right.
+function Traps.faces(look, shape)
+	return look.world == "side" and shape == "cone" and 90 or 0
+end
+
 -- Which way a trap faces now, as its object is turned.
 function Traps.facing(look, one)
 	local settings, node = one.settings, one.node
@@ -137,6 +143,26 @@ function Traps.facing(look, one)
 		return own
 	end
 	return own
+end
+
+-- What the Traps page's fields hold of a trap, by the words of `make_trap`.
+Traps.FIELDS = { "from", "name", "facing", "count" }
+for _, n in ipairs(Traps.NUMBERS) do
+	Traps.FIELDS[#Traps.FIELDS + 1] = n[1]
+end
+for key in pairs(Traps.WORDS) do
+	Traps.FIELDS[#Traps.FIELDS + 1] = key
+end
+function Traps.window(trap, one)
+	local out = { t_id = one.id, t_name = one.name, t_from = one.from, t_facing = math.floor(one.facing + 0.5), t_count = 1 }
+	for _, n in ipairs(Traps.NUMBERS) do
+		out["t_" .. n[1]] = trap[n[1]]
+	end
+	for key in pairs(Traps.WORDS) do
+		out["t_" .. key] = trap[key]
+	end
+	out.t_colour = string.upper(string.sub(trap.colour, 1, 7))
+	return out
 end
 
 -- One line about a trap.

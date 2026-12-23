@@ -197,7 +197,7 @@ function Game.ready(look)
 	return has.fighter and has.mark and has.arena and has.bar and ((has.shader and has.barrier) or not look.three_d)
 end
 
-Game.NO_PARTS = "This game doesn't have the Boss Fights parts yet. Press Take its parts in the Boss Fights window first, then try again."
+Game.NO_PARTS = "This game doesn't have the Boss Fights parts yet. Press Get this game ready in the Boss Fights window first."
 
 -- Brings the plugin's game parts in when some are missing.
 function Game.take_parts(look)

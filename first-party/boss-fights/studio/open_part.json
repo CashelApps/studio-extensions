@@ -4,13 +4,16 @@
     "page": {
       "type": "string",
       "enum": [
+        "new",
         "fights",
         "fighters",
         "attacks",
         "phases",
         "arena",
+        "traps",
         "bar",
         "check",
+        "practice",
         "guide"
       ],
       "description": "The page to open. Absent, the one that is open."
@@ -38,6 +41,38 @@
     "fresh": {
       "type": "boolean",
       "description": "Drops what was changed and not saved instead of saving it."
+    },
+    "recipe": {
+      "type": "string",
+      "enum": [
+        "guardian",
+        "beast",
+        "caster",
+        "engine",
+        "duelist",
+        "summoner",
+        "twins",
+        "patrol",
+        "swarm"
+      ],
+      "description": "The ready-made fight the New fight page starts from."
+    },
+    "trap": {
+      "type": "string",
+      "enum": [
+        "spikes",
+        "flames",
+        "beam",
+        "pulse",
+        "cross",
+        "mine"
+      ],
+      "description": "The ready-made trap the Traps page starts from."
+    },
+    "object": {
+      "type": "string",
+      "maxLength": 64,
+      "description": "A trap in the scene for the Traps page to change."
     }
   },
   "additionalProperties": false

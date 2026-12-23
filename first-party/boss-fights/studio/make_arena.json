@@ -44,6 +44,10 @@
       "type": "boolean",
       "description": "Whether it can be fought again once it is won."
     },
+    "drafted": {
+      "type": "boolean",
+      "description": "True from the window's Arena page: whatever isn't given is as its fields say."
+    },
     "object": {
       "type": "string",
       "maxLength": 64,

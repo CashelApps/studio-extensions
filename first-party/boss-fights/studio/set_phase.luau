@@ -1,6 +1,5 @@
 -- Adds, changes or removes a phase of a fighter, and keeps the attacks that
 -- belong to phases with them.
-local Book = require("./book")
 local Figures = require("./figures")
 local Game = require("./game")
 local Rules = require("../game/rules")
@@ -8,10 +7,10 @@ local Window = require("./window")
 
 function run(input)
 	local args = input.arguments or {}
-	local found = Game.book()
-	local raw = Book.copy(found.raw)
-	local id = Window.fighter(found.book, args.fighter)
-	local sheet, theirs = found.book.fighters[id], raw.fighters[id]
+	-- What the person changed in the window and hadn't saved goes with it.
+	local raw, was, kept = Window.drafted(input)
+	local id = Window.fighter(was, args.fighter)
+	local sheet, theirs = was.fighters[id], raw.fighters[id]
 	theirs.phases = type(theirs.phases) == "table" and theirs.phases or {}
 	if #theirs.phases == 0 then
 		theirs.phases[1] = { name = "First" }
@@ -19,6 +18,10 @@ function run(input)
 	local phases = theirs.phases
 	if type(args.at_percent) == "number" then
 		args.at = args.at_percent / 100
+	end
+	if type(args.row) == "table" then
+		-- A row of the window's list of who can be called in.
+		args.call = args.row.id
 	end
 	local at, what
 	if args.new == true then
@@ -43,7 +46,7 @@ function run(input)
 		end
 		what = `{sheet.name} changes at {math.floor((phase.at or 1) * 100 + 0.5)}% health now.`
 	else
-		at = math.floor(tonumber(args.phase) or tonumber(Window.picked(found.book, Game.window()).phase) or 1)
+		at = math.floor(tonumber(args.phase) or tonumber(Window.picked(was, Game.window()).phase) or 1)
 		if not phases[at] then
 			error(sheet.name .. " has " .. #phases .. (#phases == 1 and " phase." or " phases."), 0)
 		end
@@ -109,7 +112,7 @@ function run(input)
 		phases[at].count = nil
 	end
 	local _, book = Window.apply({
-		raw = raw, edits = edits, reason = "Boss Fights: phases of " .. sheet.name, sel = { fighter = id, phase = tostring(at) }, saved = input.caller == "person" and "p" or nil,
+		raw = raw, edits = edits, reason = "Boss Fights: phases of " .. sheet.name, sel = { fighter = id, phase = tostring(at) },
 	})
-	return { says = what, fighter = id, phase = at, phases = #book.fighters[id].phases, page = "phases" }
+	return { says = Window.saved(kept) .. what, fighter = id, phase = at, phases = #book.fighters[id].phases, page = "phases" }
 end

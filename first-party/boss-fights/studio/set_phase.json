@@ -27,6 +27,10 @@
       "maximum": 100,
       "description": "The health it starts at, as a percentage. Use this or at."
     },
+    "row": {
+      "type": "object",
+      "description": "The row of the window's table that was pressed: the fighter the phase calls in."
+    },
     "name": {
       "type": "string",
       "maxLength": 40,

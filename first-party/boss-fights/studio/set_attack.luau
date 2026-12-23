@@ -44,10 +44,10 @@ end
 
 function run(input)
 	local args = input.arguments or {}
-	local found = Game.book()
-	local raw = Book.copy(found.raw)
-	local id = Window.fighter(found.book, args.fighter)
-	local sheet, theirs = found.book.fighters[id], raw.fighters[id]
+	-- What the person changed in the window and hadn't saved goes with it.
+	local raw, was, kept = Window.drafted(input)
+	local id = Window.fighter(was, args.fighter)
+	local sheet, theirs = was.fighters[id], raw.fighters[id]
 	theirs.attacks = type(theirs.attacks) == "table" and theirs.attacks or {}
 	local attacks = theirs.attacks
 	-- The ids as the rules read them, where the book left one out.
@@ -55,7 +55,7 @@ function run(input)
 		one.id = sheet.attacks[i] and sheet.attacks[i].id or one.id
 	end
 	local function done(what, attack, reason)
-		local _, book = Window.apply({ raw = raw, reason = "Boss Fights: " .. reason, sel = { fighter = id, attack = attack }, saved = input.caller == "person" and "a" or nil })
+		local _, book = Window.apply({ raw = raw, reason = "Boss Fights: " .. reason, sel = { fighter = id, attack = attack } })
 		local now = book.fighters[id].attacks[Window.index(book.fighters[id], attack) or 0]
 		local says = what
 		if now then
@@ -67,7 +67,7 @@ function run(input)
 				end
 			end
 		end
-		return { says = says, fighter = id, attack = attack, page = "attacks" }
+		return { says = Window.saved(kept) .. says, fighter = id, attack = attack, page = "attacks" }
 	end
 
 	local from = Game.given(args.from)
@@ -85,8 +85,12 @@ function run(input)
 		return done(`{sheet.name} has {attack.name} now.`, attack.id, "add " .. attack.name .. " to " .. sheet.name)
 	end
 
+	-- A row of the window's list of a phase's attacks says which one.
 	local named = Game.given(args.attack)
-	local at = Window.index(sheet, named or Window.picked(found.book, Game.window()).attack)
+	if args.toggle_phase and type(args.row) == "table" then
+		named = Game.given(args.row.id)
+	end
+	local at = Window.index(sheet, named or Window.picked(was, Game.window()).attack)
 	if not at then
 		local ids = {}
 		for i, one in ipairs(sheet.attacks) do
@@ -96,6 +100,31 @@ function run(input)
 	end
 	local name = sheet.attacks[at].name
 	local own = sheet.attacks[at].id
+	if args.toggle_phase then
+		-- Used in that phase or not, told as the whole list of its phases.
+		local n, used, list = math.floor(tonumber(args.toggle_phase) or 0), {}, {}
+		if n < 1 or n > #sheet.phases then
+			error("This fighter has no phase " .. tostring(args.toggle_phase) .. ".", 0)
+		end
+		for i = 1, #sheet.phases do
+			used[i] = Rules.used_in(sheet.attacks[at], i)
+		end
+		used[n] = not used[n]
+		for i = 1, #sheet.phases do
+			if used[i] then
+				list[#list + 1] = i
+			end
+		end
+		if #list == 0 then
+			error("An attack is used in one phase at least. Remove it from " .. sheet.name .. " if it shouldn't be used at all.", 0)
+		end
+		attacks[at] = put({ phases = list }, attacks[at], #sheet.phases)
+		Window.apply({ raw = raw, reason = "Boss Fights: phases of " .. name, sel = { fighter = id } })
+		return {
+			says = Window.saved(kept) .. `{name} is {used[n] and "used" or "not used"} in {sheet.phases[n].name ~= "" and sheet.phases[n].name or "phase " .. n} now.`,
+			fighter = id, attack = own,
+		}
+	end
 	if args.remove == true then
 		table.remove(attacks, at)
 		for _, one in ipairs(attacks) do
@@ -105,7 +134,7 @@ function run(input)
 		end
 		local next_one = attacks[math.min(at, #attacks)]
 		Window.apply({ raw = raw, reason = "Boss Fights: take " .. name .. " from " .. sheet.name, sel = { fighter = id, attack = next_one and next_one.id or "" } })
-		return { says = `Took {name} from {sheet.name}. It has {#attacks} left.`, fighter = id, page = "attacks" }
+		return { says = Window.saved(kept) .. `Took {name} from {sheet.name}. It has {#attacks} left.`, fighter = id, page = "attacks" }
 	elseif args.copy == true then
 		if #attacks >= Rules.MOST_ATTACKS then
 			error(sheet.name .. " has " .. Rules.MOST_ATTACKS .. " attacks, the most a fighter holds.", 0)
@@ -115,6 +144,10 @@ function run(input)
 		copy.id = free(attacks, own)
 		table.insert(attacks, at + 1, copy)
 		return done(`Made {copy.name}.`, copy.id, "copy " .. name)
+	end
+	if type(args.row) == "table" and type(args.row.id) == "string" and not args.toggle_phase then
+		-- A row of the window's list of what can follow.
+		args.next = args.row.id ~= own and args.row.id or ""
 	end
 	attacks[at] = put(args, attacks[at], #sheet.phases)
 	return done(`Saved {attacks[at].name or name}.`, own, "change " .. name .. " of " .. sheet.name)

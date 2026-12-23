@@ -34,8 +34,8 @@ end
 
 function run(input)
 	local args = input.arguments or {}
-	local found = Game.book()
-	local raw = Book.copy(found.raw)
+	-- What the person changed in the window and hadn't saved goes with it.
+	local raw, was, kept = Window.drafted(input)
 
 	if args.new == true then
 		local from = Game.given(args.from) or "soldier"
@@ -48,13 +48,13 @@ function run(input)
 		raw.fighters[id] = sheet
 		local _, book = Window.apply({ raw = raw, reason = "Boss Fights: add " .. sheet.name, sel = { fighter = id, attack = "", phase = "1" } })
 		return {
-			says = `Added {sheet.name} with {#book.fighters[id].attacks} {#book.fighters[id].attacks == 1 and "attack" or "attacks"}. Put it in the scene with place_fighter, or in a wave with set_wave.`,
+			says = Window.saved(kept) .. `Added {sheet.name} with {#book.fighters[id].attacks} {#book.fighters[id].attacks == 1 and "attack" or "attacks"}. Place it in the scene, or bring it in with a wave.`,
 			fighter = id, page = "fighters",
 		}
 	end
 
-	local id = Window.fighter(found.book, args.fighter)
-	local name = found.book.fighters[id].name
+	local id = Window.fighter(was, args.fighter)
+	local name = was.fighters[id].name
 	if args.copy == true then
 		local sheet = Book.copy(raw.fighters[id])
 		sheet.name = Game.given(args.name) or string.sub(name, 1, 34) .. " copy"
@@ -62,7 +62,7 @@ function run(input)
 		local new = Game.free_word(raw.fighters, Game.word(sheet.name, "fighter"))
 		raw.fighters[new] = sheet
 		Window.apply({ raw = raw, reason = "Boss Fights: copy " .. name, sel = { fighter = new, attack = "", phase = "1" } })
-		return { says = `Made {sheet.name}, a copy of {name} with its attacks and phases.`, fighter = new, page = "fighters" }
+		return { says = Window.saved(kept) .. `Made {sheet.name}, a copy of {name} with its attacks and phases.`, fighter = new, page = "fighters" }
 	elseif args.remove == true then
 		raw.fighters[id] = nil
 		forget(raw, id)
@@ -79,12 +79,12 @@ function run(input)
 		end
 		Window.apply({ raw = raw, edits = edits, reason = "Boss Fights: remove " .. name, sel = { fighter = "", attack = "", phase = "1" } })
 		return {
-			says = `Removed {name}` .. (#objects > 0 and ` and {#objects} of it in the scene.` or "."), page = "fighters",
+			says = Window.saved(kept) .. `Removed {name}` .. (#objects > 0 and ` and {#objects} of it in the scene.` or "."), page = "fighters",
 		}
 	end
 
 	raw.fighters[id] = Window.merge("f", args, raw.fighters[id])
-	local changed, book = Window.apply({ raw = raw, reason = "Boss Fights: change " .. name, sel = { fighter = id }, saved = input.caller == "person" and "f" or nil })
+	local changed, book = Window.apply({ raw = raw, reason = "Boss Fights: change " .. name, sel = { fighter = id } })
 	local sheet = book.fighters[id]
 	return {
 		says = changed and `Saved {sheet.name}: {sheet.health} health, walks {Rules.tidy(sheet.speed)} metres a second.`

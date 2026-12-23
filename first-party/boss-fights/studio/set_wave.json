@@ -29,9 +29,17 @@
       "maximum": 12,
       "description": "Adds this many to the count, or takes them off when it is below 0."
     },
+    "join": {
+      "type": "boolean",
+      "description": "With no wave, joins the last wave rather than a new one."
+    },
     "remove": {
       "type": "boolean",
       "description": "Takes the whole wave out."
+    },
+    "row": {
+      "type": "object",
+      "description": "The row of the window's table that was pressed: the fighter that comes."
     }
   },
   "additionalProperties": false

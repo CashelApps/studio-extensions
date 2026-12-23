@@ -165,6 +165,10 @@
       "maximum": 100,
       "description": "Metres between two of a row. Absent, side by side."
     },
+    "drafted": {
+      "type": "boolean",
+      "description": "True from the window's Traps page: whatever isn't given is as its fields say."
+    },
     "x": {
       "type": "number",
       "minimum": -100000,

@@ -1,5 +1,4 @@
 -- Makes, changes or removes a fight in the book.
-local Book = require("./book")
 local Game = require("./game")
 local Window = require("./window")
 
@@ -73,30 +72,30 @@ end
 
 function run(input)
 	local args = input.arguments or {}
-	local found = Game.book()
-	local raw = Book.copy(found.raw)
+	-- What the person changed in the window and hadn't saved goes with it.
+	local raw, was, kept = Window.drafted(input)
 	if args.new == true then
 		local name = Game.given(args.name) or "New fight"
 		local id = Game.free_word(raw.fights, Game.word(name, "fight"))
 		raw.fights[id] = Window.merge("g", args, { name = name })
 		raw.fights[id].name = name
 		Window.apply({ raw = raw, reason = "Boss Fights: add " .. name, sel = { fight = id } })
-		return { says = `Added {name}. Give it waves with set_wave, or place its fighters, and an arena.`, fight = id, page = "fights" }
+		return { says = Window.saved(kept) .. `Added {name}. Bring its fighters in with waves or place them, and make it an arena.`, fight = id, page = "fights" }
 	end
-	local id = Window.fight(found.book, args.fight)
-	local name = found.book.fights[id].name
+	local id = Window.fight(was, args.fight)
+	local name = was.fights[id].name
 	if args.remove == true then
-		local objects = args.scene ~= false and clear(raw, found.book, id) or {}
+		local objects = args.scene ~= false and clear(raw, was, id) or {}
 		raw.fights[id] = nil
 		local edits = {}
 		if #objects > 0 then
 			edits[1] = { edit = "delete_objects", objects = objects }
 		end
 		Window.apply({ raw = raw, edits = edits, reason = "Boss Fights: remove " .. name, sel = { fight = "", fighter = "", attack = "", phase = "1" } })
-		return { says = `Removed {name}` .. (#objects > 0 and " with its arena and its fighters." or "."), page = "fights" }
+		return { says = Window.saved(kept) .. `Removed {name}` .. (#objects > 0 and " with its arena and its fighters." or "."), page = "fights" }
 	end
 	raw.fights[id] = Window.merge("g", args, raw.fights[id])
-	local changed, book = Window.apply({ raw = raw, reason = "Boss Fights: change " .. name, sel = { fight = id }, saved = input.caller == "person" and "g" or nil })
+	local changed, book = Window.apply({ raw = raw, reason = "Boss Fights: change " .. name, sel = { fight = id } })
 	local fight = book.fights[id]
 	if not changed then
 		return { says = `{fight.name} says that already.`, fight = id }

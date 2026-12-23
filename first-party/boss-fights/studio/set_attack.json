@@ -43,6 +43,16 @@
       },
       "description": "The phases it is used in, 1 first. An empty list means every phase."
     },
+    "toggle_phase": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 6,
+      "description": "Turns the use of the attack in this phase on or off, 1 for the first. Its other phases stay as they are."
+    },
+    "row": {
+      "type": "object",
+      "description": "The row of the window's table that was pressed: the attack that follows this one, or with toggle_phase the attack to turn on or off."
+    },
     "name": {
       "type": "string",
       "maxLength": 40,

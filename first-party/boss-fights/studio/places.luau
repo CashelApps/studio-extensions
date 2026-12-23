@@ -5,6 +5,7 @@ local Game = require("./game")
 local Places = {}
 
 local pi = math.pi
+Places.COLOUR = "#FF7A3D"
 
 -- One solid piece of an arena.
 local function piece(edits, look, id, name, x, y, z, wide, tall, deep, turn, colour)
@@ -43,7 +44,7 @@ function Places.arena(edits, look, one)
 	local x, y, z = one.x, one.y, one.z
 	local wide, deep = one.wide, one.deep
 	local hx, hz = wide / 2, deep / 2
-	local walls, colour = {}, one.colour or "#ff7a3d"
+	local walls, colour = {}, string.lower(one.colour or Places.COLOUR)
 	local stone = "#4a4a55ff"
 	local tall = look.world == "side" and math.max(8, deep) or 9
 
@@ -187,6 +188,12 @@ function Places.find(look, given, ahead)
 	return x, ground, z
 end
 
+-- The colour an arena was made with: its lamps', or its walls' in 2D.
+local function lit(look, arena)
+	local one = Game.node(Game.object(arena.id .. (look.three_d and "-post-1-lamp" or "-wall-1"), {}))
+	return one and type(one.colour) == "string" and string.find(one.colour, "^#%x%x%x%x%x%x") and string.sub(one.colour, 1, 7) or nil
+end
+
 -- How big an arena is across and deep, from its object.
 function Places.size(look, arena)
 	local size = arena.node and (look.three_d and arena.node.scale or arena.node.size)
@@ -194,6 +201,23 @@ function Places.size(look, arena)
 		return 20, 20
 	end
 	return tonumber(size[1]) or 20, tonumber(look.three_d and size[3] or size[2]) or 20
+end
+
+-- What the window's fields hold of a fight's arena, by the words of
+-- `make_arena`: the one it has, or what a new one starts as.
+Places.WORDS = { "wide", "deep", "round", "walls", "colour", "starts", "again" }
+function Places.read(look, fight)
+	local arena = fight ~= "" and Game.arena(fight)
+	if not arena then
+		return { wide = 24, deep = look.world == "side" and 10 or 24, round = true, walls = true, colour = Places.COLOUR, starts = "enter", again = false }
+	end
+	local wide, deep = Places.size(look, arena)
+	local settings = arena.settings
+	return {
+		wide = math.floor(wide * 10 + 0.5) / 10, deep = math.floor(deep * 10 + 0.5) / 10, round = settings.round == true,
+		walls = (settings.gates or "") ~= "", colour = string.upper(lit(look, arena) or Places.COLOUR),
+		starts = Game.given(settings.starts) or "enter", again = settings.again == true,
+	}
 end
 
 -- Where the nth object that is only copied waits: beside the fight's arena,
@@ -216,8 +240,8 @@ end
 
 -- Makes a fight's arena, or the one it has anew: where it stood, round who
 -- waits there for the fight, or before the first player, unless `args` say
--- where. It answers how wide it is, whether there was one, and its middle on
--- the ground.
+-- where. It answers how wide it is, whether there was one, whether it has
+-- walls, and its middle on the ground.
 function Places.remake(edits, look, fight, id, args, handed)
 	local old = Game.arena(id)
 
@@ -255,20 +279,19 @@ function Places.remake(edits, look, fight, id, args, handed)
 			x, z = leads.x or 0, leads.z or 0
 			y = look.world == "top" and (leads.y or 0) or Game.ground(look, x, leads.y or 0, z, leads.id) or leads.y or 0
 		else
-			x, y, z = Places.find(look, { object = on, x = args.x, y = args.y, z = args.z }, wide / 2 + 5)
+			x, y, z = Places.find(look, { object = on, x = args.x, y = args.y, z = args.z }, tonumber(args.ahead) or wide / 2 + 5)
 		end
 	end
 
 	local settings = old and old.settings or {}
 	local taken = {}
-	local colour = Game.given(args.colour) and string.sub(args.colour, 1, 7)
-	if old and not colour then
-		-- The colour it was made with is its lamps', or its walls' in 2D.
-		local lit = Game.node(Game.object(old.id .. (look.three_d and "-post-1-lamp" or "-wall-1"), {}))
-		colour = lit and type(lit.colour) == "string" and string.find(lit.colour, "^#%x%x%x%x%x%x") and string.sub(lit.colour, 1, 7)
-	end
+	local colour = Game.given(args.colour) and string.sub(args.colour, 1, 7) or old and lit(look, old)
 	if old then
 		edits[#edits + 1] = { edit = "delete_objects", objects = Game.pieces(old) }
+	end
+	local walls = args.walls
+	if walls == nil then
+		walls = old == nil or (settings.gates or "") ~= ""
 	end
 	local arena_id = old and old.id or Game.new_id(string.gsub(id, "_", "-") .. "-arena", taken)
 	local round = args.round
@@ -277,10 +300,10 @@ function Places.remake(edits, look, fight, id, args, handed)
 	end
 	Places.arena(edits, look, {
 		id = arena_id, name = fight.name .. ": arena", fight = id, x = x, y = y, z = z, wide = wide, deep = deep, round = round,
-		walls = args.walls ~= false, colour = colour or nil,
+		walls = walls, colour = colour,
 		starts = Game.given(args.starts) or settings.starts, again = args.again == true or args.again == nil and settings.again == true,
 	})
-	return wide, old ~= nil, x, y, z
+	return wide, old ~= nil, walls, x, y, z
 end
 
 return Places
