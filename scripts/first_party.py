@@ -11,14 +11,15 @@ from catalog import MAX_BYTES, ROOT, data, name, require, skill, unique
 from releases import inspect_pack
 
 EXTENSIONS = {".json", ".txt", ".md", ".lua", ".luau", ".py", ".glsl"}
-EXPECTED = {"aseprite-bridge", "behaviour-trees", "blender-bridge", "boss-fights",
-            "camera-kit", "dialogue-quests", "houdini-bridge", "project-health", "river-tools",
-            "toon-looks", "zbrush-bridge"}
+EXPECTED = {"aseprite-bridge", "behaviour-trees", "blender-bridge", "boats-and-sea",
+            "boss-fights", "camera-kit", "dialogue-quests", "houdini-bridge",
+            "project-health", "river-tools", "toon-looks", "zbrush-bridge"}
 # Changes to existing notices need explicit review, including the MIT component.
 NOTICES = {
     "aseprite-bridge": "4bc142e0e9777733ff44e441d7f1b43b85647b241c174a0554ca6ab7320df65c",
     "behaviour-trees": "0ae514493f2f4cd4ebc9f8f181a29bac1972237884bff0646e56d7006e908f4a",
     "blender-bridge": "8e64b4d7808736c74fd3e3894c89eaeeb0ca017958f54f92410460a09ba8feb1",
+    "boats-and-sea": "10869363b05a11442359aa6126fca23f23a32d0924f7bc65a5fbfb6fa6cce5e8",
     "boss-fights": "91d2d48d931520e629a4f02d5a1db0eb578270c90853f0c63c6fafa7265db543",
     "camera-kit": "5b613e4b352e821abf375e29eb3cfd831926c7bb7ae20884e74c853a4dad9a3c",
     "dialogue-quests": "8417e0959722cbe1badb1e5d22372139ff3dbb6c6d4674a48307513ef38c41ff",

@@ -1,0 +1,40 @@
+{
+  "about": "A game with no water, a boat nobody can sail and nothing to mend it with, put right",
+  "space": "3d",
+  "start": [
+    {"edit": "create_scene", "scene": "sea", "name": "Sea"}
+  ],
+  "steps": [
+    {
+      "tool": "build_boat",
+      "arguments": {"design": "raft"},
+      "expect": {"stops": "needs water to float on"}
+    },
+    {
+      "tool": "fix_boats",
+      "arguments": {"fix": "sea"},
+      "expect": {"says": "Added a sea", "changes": true, "game_has": "ocean"}
+    },
+    {
+      "tool": "build_boat",
+      "arguments": {"design": "raft", "name": "Drift"},
+      "expect": {"says": "Drift", "changes": true}
+    },
+    {
+      "tool": "read_fleet",
+      "expect": {"says": "Nobody plays", "changes": false}
+    },
+    {
+      "tool": "fix_boats",
+      "expect": {"says": "Put a sailor aboard Drift", "changes": true}
+    },
+    {
+      "tool": "read_fleet",
+      "expect": {"says": "1 boat: Drift", "changes": false}
+    },
+    {
+      "tool": "add_sea",
+      "expect": {"says": "The game has water already", "changes": false}
+    }
+  ]
+}
