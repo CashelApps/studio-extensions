@@ -237,7 +237,7 @@ function shaping.weapon(kit, options, edits, taken, entry)
 	options.seed = math.floor(tonumber(options.seed) or 1)
 	local fresh = entry == nil
 	if not entry then
-		local name = options.name or kind.name
+		local name = options.name or common.new_name(kit, "weapons", kind.name)
 		local id = common.new_id(kit, "weapons", name)
 		entry = {
 			id = id,
@@ -351,7 +351,7 @@ function shaping.part(kit, options, edits, taken, entry)
 	options.style = shaping.style(kit, options.style)
 	options.seed = math.floor(tonumber(options.seed) or 1)
 	if not entry then
-		local name = options.name or kind.name
+		local name = options.name or common.new_name(kit, "parts", kind.name)
 		entry = {
 			id = common.new_id(kit, "parts", name),
 			number = common.next_number(kit, "parts"),

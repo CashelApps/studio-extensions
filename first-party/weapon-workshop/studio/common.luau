@@ -150,6 +150,21 @@ function common.new_id(kit, list: string, name: string): string
 	return id
 end
 
+--- `name`, or with a number after it when `list` has that name already, so
+--- two scopes drawn one after the other aren't both just Scope to a player.
+function common.new_name(kit, list: string, name: string): string
+	local had = {}
+	for _, entry in kit[list] or {} do
+		had[entry.name] = true
+	end
+	local new, count = name, 1
+	while had[new] do
+		count += 1
+		new = `{name} {count}`
+	end
+	return new
+end
+
 --------------------------------------------------------------------------------
 -- Changing it
 --------------------------------------------------------------------------------
