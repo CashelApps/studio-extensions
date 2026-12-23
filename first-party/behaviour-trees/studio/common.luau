@@ -105,8 +105,10 @@ function Common.brain_of(object)
 	if not path then
 		error(unreadable, 0)
 	end
-	local ok, node = pcall(studio.read_game_json, { path = path, part = object })
-	if not ok or type(node) ~= "table" or node.id ~= object or type(node.behaviours) ~= "table" then
+	-- Its own node comes first, then what it holds.
+	local ok, objects = pcall(studio.read_game_json, { path = path, part = object, flat = true })
+	local node = if ok then objects[1] else nil
+	if type(node) ~= "table" or node.id ~= object or type(node.behaviours) ~= "table" then
 		error(unreadable, 0)
 	end
 	for id, behaviour in node.behaviours do

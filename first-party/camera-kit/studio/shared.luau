@@ -71,11 +71,9 @@ function kit.object(found)
 	if not found.file or not found.id then
 		return nil
 	end
-	local ok, object = pcall(studio.read_game_json, { path = found.file, part = found.id })
-	if ok and type(object) == "table" then
-		return object
-	end
-	return nil
+	-- Its own node comes first, then what it holds.
+	local ok, objects = pcall(studio.read_game_json, { path = found.file, part = found.id, flat = true })
+	return if ok then objects[1] else nil
 end
 
 -- The attached behaviour of kind `kind` on `object` (a decoded object):

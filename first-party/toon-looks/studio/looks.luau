@@ -366,8 +366,8 @@ function looks.read_game()
 		stuck = {},
 		scripted = 0,
 	}
-	local function walk(nodes)
-		for _, node in nodes or {} do
+	local function look_at(nodes)
+		for _, node in nodes do
 			if node.world == true then
 				table.insert(read.worlds, node)
 			elseif type(node.screen_effect) == "string" and node.screen_effect ~= "" then
@@ -395,13 +395,12 @@ function looks.read_game()
 			elseif node.script ~= nil and type(node.shape) == "string" and node.shape ~= "none" and node.material == nil then
 				read.scripted += 1
 			end
-			walk(node.children)
 		end
 	end
 	for _, scene in game.scenes or {} do
 		local file = "scenes/" .. scene .. ".json"
 		if files[file] then
-			walk(studio.read_game_json({ path = file }).children)
+			look_at(studio.read_game_json({ path = file, flat = true }))
 		end
 	end
 	return read
