@@ -1,0 +1,52 @@
+{
+  "type": "object",
+  "properties": {
+    "land": {
+      "type": "string",
+      "maxLength": 64,
+      "description": "Which land, by name or id. Left out, the one that already has layers, else the biggest."
+    },
+    "from": {
+      "type": "string",
+      "enum": [
+        "game",
+        "page"
+      ],
+      "description": "game draws what the game has, page what the popup's lists say before they are put in the game. game when left out."
+    },
+    "layer_list": {
+      "type": "array",
+      "maxItems": 12,
+      "items": {
+        "type": "object"
+      },
+      "description": "The popup's list of layers."
+    },
+    "ore_list": {
+      "type": "array",
+      "maxItems": 24,
+      "items": {
+        "type": "object"
+      },
+      "description": "The popup's list of ores."
+    },
+    "surface_name": {
+      "type": "string",
+      "maxLength": 40,
+      "description": "The ground on top."
+    },
+    "top_thick": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1000,
+      "description": "How thick the top ground is, in metres."
+    },
+    "layers_wander": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 100,
+      "description": "How far the layers wander up and down, in metres."
+    }
+  },
+  "additionalProperties": false
+}

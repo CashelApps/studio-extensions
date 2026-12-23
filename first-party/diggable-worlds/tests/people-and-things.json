@@ -1,0 +1,243 @@
+{
+  "about": "Diggers, shops, charges and rocks made from what a game has",
+  "space": "3d",
+  "start": [
+    {
+      "edit": "create_scene",
+      "scene": "main",
+      "name": "Main"
+    },
+    {
+      "edit": "create_object",
+      "object": "hero",
+      "name": "Hero",
+      "parent": {
+        "scene": "main"
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "hero",
+        "key": "player"
+      },
+      "value": 1
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "hero",
+        "key": "position"
+      },
+      "value": {
+        "vector3": [
+          0.0,
+          1.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "edit": "create_object",
+      "object": "land",
+      "name": "Land",
+      "parent": {
+        "scene": "main"
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "land",
+        "key": "shape"
+      },
+      "value": {
+        "text": "plane"
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "land",
+        "key": "scale"
+      },
+      "value": {
+        "vector3": [
+          120.0,
+          1.0,
+          120.0
+        ]
+      }
+    },
+    {
+      "edit": "create_object",
+      "object": "mole",
+      "name": "Mole",
+      "parent": {
+        "scene": "main"
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "mole",
+        "key": "position"
+      },
+      "value": {
+        "vector3": [
+          6.0,
+          1.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "edit": "create_object",
+      "object": "truck",
+      "name": "Truck",
+      "parent": {
+        "scene": "main"
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "truck",
+        "key": "position"
+      },
+      "value": {
+        "vector3": [
+          -6.0,
+          1.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "edit": "create_object",
+      "object": "crystal",
+      "name": "Crystal",
+      "parent": {
+        "scene": "main"
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "crystal",
+        "key": "position"
+      },
+      "value": {
+        "vector3": [
+          0.0,
+          1.0,
+          6.0
+        ]
+      }
+    }
+  ],
+  "steps": [
+    {
+      "tool": "set_ground",
+      "arguments": {
+        "layers": "Grass 0.4, Ground 3, Rock"
+      },
+      "expect": {
+        "changes": true
+      }
+    },
+    {
+      "tool": "make_digger",
+      "arguments": {},
+      "expect": {
+        "says": "Hero digs where the camera looks",
+        "changes": true,
+        "game_has": "cashel.diggable_worlds.digger"
+      }
+    },
+    {
+      "tool": "make_digger",
+      "arguments": {
+        "digger": "Mole",
+        "aim": "forward",
+        "always": true,
+        "own_tool": "power 3, bite 0.9, reach 2"
+      },
+      "expect": {
+        "says": "Mole digs",
+        "changes": true
+      }
+    },
+    {
+      "tool": "make_shop",
+      "arguments": {
+        "object": "truck"
+      },
+      "handed": {
+        "object": "truck"
+      },
+      "socket": "tab.objects.item",
+      "expect": {
+        "says": "Truck buys what players",
+        "changes": true,
+        "game_has": "cashel.diggable_worlds.depot"
+      }
+    },
+    {
+      "tool": "make_ore_rocks",
+      "arguments": {
+        "object": "crystal",
+        "rock_ground": "Glacier",
+        "rock_bites": 3,
+        "rock_returns": 30
+      },
+      "handed": {
+        "object": "crystal"
+      },
+      "socket": "tab.objects.item",
+      "expect": {
+        "says": "Crystal is dug up in 3 bites",
+        "changes": true,
+        "game_has": "cashel.diggable_worlds.deposit"
+      }
+    },
+    {
+      "tool": "make_ore_rocks",
+      "arguments": {
+        "rock_ground": "Rock",
+        "rock_count": 6
+      },
+      "expect": {
+        "says": "Added 6",
+        "changes": true
+      }
+    },
+    {
+      "tool": "make_charge",
+      "arguments": {},
+      "expect": {
+        "says": "Hero throws",
+        "changes": true,
+        "game_has": "cashel.diggable_worlds.charge"
+      }
+    },
+    {
+      "tool": "make_charge",
+      "arguments": {
+        "charge_way": "barrel",
+        "charges": 2
+      },
+      "expect": {
+        "says": "2 blast barrels",
+        "changes": true
+      }
+    }
+  ]
+}

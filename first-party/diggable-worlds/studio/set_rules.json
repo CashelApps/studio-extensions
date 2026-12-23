@@ -1,0 +1,58 @@
+{
+  "type": "object",
+  "properties": {
+    "land": {
+      "type": "string",
+      "maxLength": 64,
+      "description": "Which land, by name or id. Left out, the one that already has layers, else the biggest."
+    },
+    "ground": {
+      "type": "string",
+      "maxLength": 1900,
+      "description": "What each ground is to dig, each entry a ground and its words, such as \"Grass: hard 0.4, gives Dirt, worth 0.1; Rock: hard 2, gives Stone, worth 0.4; Brick: hard 3, tier 1, gives Iron 4, worth 8, called Iron ore, ore, colour #b5653a; all: hard 1\". hard is the seconds one bite takes with a tool of power 1 (or never), tier the lowest tool tier that digs it, gives the item and how many a cubic metre, worth the money for one, called the name players read, ore marks it for the detector, and all covers every ground not named."
+    },
+    "tools": {
+      "type": "string",
+      "maxLength": 800,
+      "description": "The tools from the first to the best, such as \"Shovel: power 1, bite 0.9, reach 3.5; Pick: power 2, bite 1, reach 3.5, tier 1, price 60\". power is how many times faster it digs, bite its reach each way in metres, reach how far away it digs, tier the hardest ground it digs, and shape is ball, block or cylinder. At most 8."
+    },
+    "bags": {
+      "type": "string",
+      "maxLength": 400,
+      "description": "The bags from the first to the biggest, such as \"Pouch: room 40; Satchel: room 100, price 50\". At most 8."
+    },
+    "rule_list": {
+      "type": "array",
+      "maxItems": 32,
+      "items": {
+        "type": "object"
+      },
+      "description": "The popup's list of grounds. Use ground instead."
+    },
+    "name_list": {
+      "type": "array",
+      "maxItems": 32,
+      "items": {
+        "type": "object"
+      },
+      "description": "The popup's list of what players see of each ground. Use ground instead."
+    },
+    "tool_list": {
+      "type": "array",
+      "maxItems": 12,
+      "items": {
+        "type": "object"
+      },
+      "description": "The popup's list of tools. Use tools instead."
+    },
+    "bag_list": {
+      "type": "array",
+      "maxItems": 12,
+      "items": {
+        "type": "object"
+      },
+      "description": "The popup's list of bags. Use bags instead."
+    }
+  },
+  "additionalProperties": false
+}

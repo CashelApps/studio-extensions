@@ -1,0 +1,180 @@
+{
+  "label": "Dig charge",
+  "version": 1,
+  "description": "Burns down, then blasts away the ground and the rocks round it: dynamite, a bomb, a barrel or a grenade. One blast sets off the charges near it.",
+  "settings": {
+    "world": {
+      "label": "World",
+      "kind": {
+        "kind": "choice",
+        "options": [
+          "auto",
+          "two_d",
+          "three_d"
+        ]
+      },
+      "default": {
+        "text": "auto"
+      },
+      "description": "Whether its game is flat (two_d) or not (three_d). The tools set it from the game; auto takes something standing at depth 0 to be in a flat game."
+    },
+    "fuse": {
+      "label": "Fuse",
+      "kind": {
+        "kind": "number",
+        "min": 0,
+        "max": 600
+      },
+      "default": {
+        "number": 2
+      },
+      "description": "Seconds from its start to its blast."
+    },
+    "waits": {
+      "label": "Waits to be lit",
+      "kind": {
+        "kind": "bool"
+      },
+      "default": {
+        "bool": false
+      },
+      "description": "It stays until another blast reaches it, or until something sets its fuse going, as a barrel does."
+    },
+    "radius": {
+      "label": "Blast radius",
+      "kind": {
+        "kind": "number",
+        "min": 0.3,
+        "max": 64
+      },
+      "default": {
+        "number": 3
+      },
+      "description": "How far round it the ground goes."
+    },
+    "tier": {
+      "label": "Tier",
+      "kind": {
+        "kind": "int",
+        "min": 0,
+        "max": 9
+      },
+      "default": {
+        "int": 3
+      },
+      "description": "How hard an ore it blasts, as a tool's tier. A harder ore is left standing in the hole."
+    },
+    "throws": {
+      "label": "Throws rubble",
+      "kind": {
+        "kind": "number",
+        "min": 0,
+        "max": 40
+      },
+      "default": {
+        "number": 8
+      },
+      "description": "How hard loose pieces fly out. 0 throws none."
+    },
+    "pressure": {
+      "label": "Push",
+      "kind": {
+        "kind": "number",
+        "min": 0,
+        "max": 100000
+      },
+      "default": {
+        "number": 120
+      },
+      "description": "How hard it pushes what stands near."
+    },
+    "damage": {
+      "label": "Damage",
+      "kind": {
+        "kind": "number",
+        "min": 0,
+        "max": 1000000
+      },
+      "default": {
+        "number": 60
+      },
+      "description": "What it takes from the health of whatever stands in it."
+    },
+    "harm_radius": {
+      "label": "Damage radius",
+      "kind": {
+        "kind": "number",
+        "min": 0,
+        "max": 200
+      },
+      "default": {
+        "number": 4
+      },
+      "description": "How far its damage reaches."
+    },
+    "share": {
+      "label": "Share kept",
+      "kind": {
+        "kind": "number",
+        "min": 0,
+        "max": 1
+      },
+      "default": {
+        "number": 0.5
+      },
+      "description": "How much of what it dug goes into the nearest bag, from 0 to 1."
+    },
+    "bag_reach": {
+      "label": "Bag reach",
+      "kind": {
+        "kind": "number",
+        "min": 0,
+        "max": 1000
+      },
+      "default": {
+        "number": 12
+      },
+      "description": "How near that bag must be."
+    },
+    "burst": {
+      "label": "Burst",
+      "kind": {
+        "kind": "object"
+      },
+      "description": "The object whose particles fly from the blast."
+    },
+    "sound_fuse": {
+      "label": "Fuse sound",
+      "kind": {
+        "kind": "asset"
+      },
+      "description": "The sound as it is lit. None unless set."
+    },
+    "sound_blast": {
+      "label": "Blast sound",
+      "kind": {
+        "kind": "asset"
+      },
+      "description": "The sound of the blast. None unless set."
+    }
+  },
+  "state": {
+    "dig_charge": {
+      "label": "Dig charge",
+      "fields": {
+        "left": {
+          "label": "Fuse left",
+          "kind": {
+            "kind": "number",
+            "min": -1,
+            "max": 600,
+            "step": 0.001
+          },
+          "default": {
+            "number": -1
+          }
+        }
+      }
+    }
+  }
+}

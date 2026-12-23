@@ -1,0 +1,469 @@
+{
+  "id": "cashel.diggable-worlds",
+  "name": "Diggable Worlds",
+  "version": "1.0.0",
+  "maker": "Cashel",
+  "licence": "Proprietary",
+  "category": "plugin",
+  "description": "Ground players dig, tunnel, blast and mine while they play, in 3D and flat games: lay it in layers with ore and caves, choose what each ground is worth and which tool digs it, and add the player, the shop and the digging screen, from nine ready worlds or your own.",
+  "needs": {
+    "studio_tools": 6,
+    "sockets": 12,
+    "script_api": 238
+  },
+  "docs": "docs",
+  "skill": "skills/diggable-worlds",
+  "reaches": {
+    "reads_game": "Reads the game's land, objects, controls and screens to find what digs, what is under the ground, and what stops the digging working.",
+    "changes_game": "Shapes and lays the land you ask for, sets the digging rules, and adds the player's digging, the shop, charges, ore rocks, flat mines and the digging screen.",
+    "plays_tests": "See inside and Carve caves measure the land as the game draws it, to show the layers, ore and caves really there."
+  },
+  "game_parts": [
+    {
+      "kind": "module",
+      "id": "core",
+      "about": "The digging rules on their own: hardness, tools, bags, ore, prices and balance. Knows nothing of the game it runs in.",
+      "code": "game/core.luau"
+    },
+    {
+      "kind": "module",
+      "id": "digs",
+      "about": "What the digging behaviours share: what a digger points at, taking a bite, filling bags and drawing the marks.",
+      "code": "game/digs.luau"
+    },
+    {
+      "kind": "module",
+      "id": "digging",
+      "about": "What other plugins and the game's scripts call: how much of an ore somebody carries, giving and taking some, and lighting a charge.",
+      "code": "game/digging.luau"
+    },
+    {
+      "kind": "behaviour",
+      "id": "digger",
+      "about": "Digs what it points at, with the game's tools: a player, a drill truck, a mole or a mining drone.",
+      "declaration": "game/digger.json",
+      "code": "game/digger.luau"
+    },
+    {
+      "kind": "behaviour",
+      "id": "bag",
+      "about": "Carries what is dug, up to its room, and the money it sells for.",
+      "declaration": "game/bag.json",
+      "code": "game/bag.luau"
+    },
+    {
+      "kind": "behaviour",
+      "id": "depot",
+      "about": "Buys what the bags near it hold and sells better tools, bigger bags and charges.",
+      "declaration": "game/depot.json",
+      "code": "game/depot.luau"
+    },
+    {
+      "kind": "behaviour",
+      "id": "dig_site",
+      "about": "The game's rules for digging: how hard each ground is, what it gives, the tools and the bags.",
+      "declaration": "game/dig_site.json",
+      "code": "game/dig_site.luau"
+    },
+    {
+      "kind": "behaviour",
+      "id": "charge",
+      "about": "Burns down, then blasts away the ground and rocks round it.",
+      "declaration": "game/charge.json",
+      "code": "game/charge.luau"
+    },
+    {
+      "kind": "behaviour",
+      "id": "deposit",
+      "about": "Something dug a bite at a time: an ore rock, a crystal, a wreck, or a block of a flat game's mine.",
+      "declaration": "game/deposit.json",
+      "code": "game/deposit.luau"
+    },
+    {
+      "kind": "behaviour",
+      "id": "flat_mine",
+      "about": "A mine for a flat game: blocks in layers with ore and caves in them.",
+      "declaration": "game/flat_mine.json",
+      "code": "game/flat_mine.luau"
+    }
+  ],
+  "studio_parts": [
+    {
+      "kind": "tool",
+      "id": "check_digging",
+      "code": "studio/check_digging.luau",
+      "input": "studio/check_digging.json",
+      "description": "Says how far the open game's digging has got and what is wrong with it: ore no tool can dig, an ore that starts too deep, a bag too small for one bite, tools nobody can pay for, a shop out of reach, or a screen that shows old prices. Each problem says how to fix it. Changes nothing. Use it first, and again when done.",
+      "faces": [
+        {
+          "socket": "assistant.commands",
+          "label": "Check the digging"
+        },
+        {
+          "socket": "palette",
+          "label": "Check the digging"
+        }
+      ]
+    },
+    {
+      "kind": "tool",
+      "id": "set_up",
+      "code": "studio/set_up.luau",
+      "input": "studio/set_up.json",
+      "description": "Turns the open game into one about digging, in one change: land if it has none, a ready-made world's layers and ore under it, a player who digs, carries and finds ore, a shop that buys and sells upgrades, and the digging screen. Worlds: Gold rush hills, The deep mine, Ice caverns, Desert tombs, Candy planet, Volcano island, Moon base, Crystal deep or Free digging. Works in 3D and flat (2D) games. Everything it makes can be changed with the other tools. Start here for a new digging game.",
+      "faces": [
+        {
+          "socket": "assistant.commands",
+          "label": "Set up digging"
+        }
+      ]
+    },
+    {
+      "kind": "tool",
+      "id": "use_world",
+      "code": "studio/use_world.luau",
+      "input": "studio/use_world.json",
+      "description": "Puts another ready-made world under the land: its layers and ore, how each ground looks, and what each is worth with the tools and bags to match. Worlds: Gold rush hills, The deep mine, Ice caverns, Desert tombs, Candy planet, Volcano island, Moon base, Crystal deep or Free digging. The land keeps its shape, and the player, the shop and the screen stay."
+    },
+    {
+      "kind": "tool",
+      "id": "shape_land",
+      "code": "studio/shape_land.luau",
+      "input": "studio/shape_land.json",
+      "description": "Shapes the ground on top: flat, rolling hills, mountains, or a flat-topped hill around the middle. Adds a piece of land when the game has none, or when add is true. For 3D games. Layers and ore follow the new shape. Shape the land before you put things on it."
+    },
+    {
+      "kind": "tool",
+      "id": "set_ground",
+      "code": "studio/set_ground.luau",
+      "input": "studio/set_ground.json",
+      "description": "Lays what is under the land, or in a flat game's mine: its layers and the ore in them. Holes, caves and cliffs show them as they are cut. Give only what should change."
+    },
+    {
+      "kind": "tool",
+      "id": "set_rules",
+      "code": "studio/set_rules.luau",
+      "input": "studio/set_rules.json",
+      "description": "Sets what players dig with and what they get: how hard each ground is, what it gives and is worth, the tools players start with and buy, and their bags. The digging screen's names and prices follow. Give only what should change, and use balance afterwards to see how long each upgrade takes to earn."
+    },
+    {
+      "kind": "tool",
+      "id": "draw_ground",
+      "code": "studio/draw_ground.luau",
+      "input": "studio/draw_ground.json",
+      "description": "Draws the ground cut open in the popup, in the colours the game draws it: layers, ore and how deep each lies, with a person for scale. Says the same in words. Changes nothing in the game."
+    },
+    {
+      "kind": "tool",
+      "id": "carve_caves",
+      "code": "studio/carve_caves.luau",
+      "input": "studio/carve_caves.json",
+      "description": "Carves caves into the open game's land: rooms joined by winding tunnels, broken pockets and cracks, or long halls worn by water, with ways in from the surface. Their walls show the layers and ore they cut through. For 3D games. A different caves_seed gives different caves; undo takes them away."
+    },
+    {
+      "kind": "tool",
+      "id": "see_inside",
+      "code": "studio/see_inside.luau",
+      "input": "studio/see_inside.json",
+      "description": "Cuts the open game's land open along a line and draws what is really there, caves and dug holes too, in the popup. Says how much of it is each ground and how much is open. Changes nothing in the game. Use it to see whether caves came out and whether ore lies where players will dig. For 3D games."
+    },
+    {
+      "kind": "tool",
+      "id": "make_digger",
+      "code": "studio/make_digger.luau",
+      "input": "studio/make_digger.json",
+      "description": "Makes someone dig: the player when no object is named, or a mining car, a drill or a creature. A player gets controls on keys nothing else uses, on a keyboard and a controller, and a bag for what comes out. Something nobody plays digs by itself.",
+      "faces": [
+        {
+          "socket": "tab.objects.item",
+          "label": "Make it dig"
+        }
+      ]
+    },
+    {
+      "kind": "tool",
+      "id": "make_shop",
+      "code": "studio/make_shop.luau",
+      "input": "studio/make_shop.json",
+      "description": "Makes somewhere players sell what they dig and buy better tools and bags. Name an object to make it the shop: a stall, a person, a truck. Without one it adds a stall near the player.",
+      "faces": [
+        {
+          "socket": "tab.objects.item",
+          "label": "Buy what players dig"
+        }
+      ]
+    },
+    {
+      "kind": "tool",
+      "id": "make_charge",
+      "code": "studio/make_charge.luau",
+      "input": "studio/make_charge.json",
+      "description": "Adds blasting: charges players throw, or barrels that go off when another blast reaches them. A blast digs a round hole, leaves ore too hard for it standing, pushes and hurts what is near, and puts part of what it dug in the bag."
+    },
+    {
+      "kind": "tool",
+      "id": "make_ore_rocks",
+      "code": "studio/make_ore_rocks.luau",
+      "input": "studio/make_ore_rocks.json",
+      "description": "Scatters rocks to dig up near the player, or makes something the game has into one: an ore vein, a crystal, a wreck, a tree stump. They break in a few bites, give what their ground gives, and can grow back. Works on any object, in 3D and flat games.",
+      "faces": [
+        {
+          "socket": "tab.objects.item",
+          "label": "Make it something to dig up"
+        }
+      ]
+    },
+    {
+      "kind": "tool",
+      "id": "make_flat_mine",
+      "code": "studio/make_flat_mine.luau",
+      "input": "studio/make_flat_mine.json",
+      "description": "Makes the mine of a flat (2D) game, seen from the side: a grid of blocks with layers, ore and caves, which players dig block by block. Calling it again changes the mine the game has."
+    },
+    {
+      "kind": "tool",
+      "id": "add_dig_hud",
+      "code": "studio/add_dig_hud.luau",
+      "input": "studio/add_dig_hud.json",
+      "description": "Puts digging on the game's screen in one of six looks, or changes the one it has: money, the bag, tools, depth, the bite's progress, the ore detector and the shop. The rest of the screen stays as it is.",
+      "faces": [
+        {
+          "socket": "tab.screens",
+          "label": "Digging on screen"
+        }
+      ]
+    },
+    {
+      "kind": "tool",
+      "id": "balance",
+      "code": "studio/balance.luau",
+      "input": "studio/balance.json",
+      "description": "Works out how the game's digging plays, before anyone plays it: which tool digs what, how many minutes of digging each tool and bag takes to earn, and how deep it pays to dig with each. Changes nothing. Use it after set_rules or set_ground."
+    },
+    {
+      "kind": "panel",
+      "id": "kit",
+      "socket": "popup",
+      "label": "Diggable Worlds",
+      "ui": "studio/popup.json"
+    }
+  ],
+  "tune": [
+    {
+      "key": "throws",
+      "trades": "Loose pieces that fly out of a bite: more look livelier, and each costs physics and drawing time while it lies there",
+      "try": [
+        6,
+        3,
+        0
+      ]
+    },
+    {
+      "key": "sheer",
+      "trades": "Upright walls, overhangs and side tunnels where players dig, for more ground to draw round every hole",
+      "try": [
+        true,
+        false
+      ]
+    },
+    {
+      "key": "caves_open",
+      "trades": "How much of the ground is caves: more to explore, for more ground to draw",
+      "try": [
+        50,
+        30,
+        15
+      ]
+    }
+  ],
+  "provides": {
+    "digging": {
+      "version": 1,
+      "about": "What happens as players dig, sell and blast, and what they carry, for quests, achievements, crafting, sounds and statistics.",
+      "module": "digging",
+      "events": {
+        "dug": {
+          "about": "A digger took a bite. Aimed at the digger.",
+          "data": [
+            {
+              "name": "volume",
+              "kind": "number",
+              "about": "How much ground came out, in cubic metres."
+            },
+            {
+              "name": "depth",
+              "kind": "number",
+              "about": "How far below the top of the land, in metres."
+            },
+            {
+              "name": "item",
+              "kind": "text",
+              "about": "The dearest thing it gave, or empty for nothing."
+            },
+            {
+              "name": "amount",
+              "kind": "number",
+              "about": "How many of it."
+            },
+            {
+              "name": "ore",
+              "kind": "bool",
+              "about": "Whether that is an ore."
+            }
+          ]
+        },
+        "full": {
+          "about": "A bag was too full to take what was dug. Aimed at the digger."
+        },
+        "too_hard": {
+          "about": "The digger's tool can't dig what it points at. Aimed at the digger."
+        },
+        "ping": {
+          "about": "A detector found ore. Aimed at the digger."
+        },
+        "sold": {
+          "about": "A shop bought what somebody carried. Aimed at them.",
+          "data": [
+            {
+              "name": "money",
+              "kind": "number",
+              "about": "What it paid."
+            },
+            {
+              "name": "amount",
+              "kind": "number",
+              "about": "How many things it bought."
+            }
+          ]
+        },
+        "upgraded": {
+          "about": "Somebody bought a tool, a bag or a charge. Aimed at them.",
+          "data": [
+            {
+              "name": "what",
+              "kind": "text",
+              "about": "tool, bag or charge."
+            },
+            {
+              "name": "name",
+              "kind": "text",
+              "about": "What it is called."
+            }
+          ]
+        },
+        "too_dear": {
+          "about": "Somebody can't pay for the next one yet. Aimed at them.",
+          "data": [
+            {
+              "name": "what",
+              "kind": "text",
+              "about": "tool, bag or charge."
+            },
+            {
+              "name": "name",
+              "kind": "text",
+              "about": "What it is called."
+            },
+            {
+              "name": "short",
+              "kind": "number",
+              "about": "How much more money it takes."
+            }
+          ]
+        },
+        "blast": {
+          "about": "A charge went off. Aimed at the charge.",
+          "data": [
+            {
+              "name": "volume",
+              "kind": "number",
+              "about": "How much ground it blasted, in cubic metres."
+            },
+            {
+              "name": "radius",
+              "kind": "number",
+              "about": "How far it reached, in metres."
+            }
+          ]
+        },
+        "returned": {
+          "about": "Something that was dug up grew back. Aimed at it."
+        },
+        "nothing_to_place": {
+          "about": "Somebody tried to put ground back with none in the bag. Aimed at the digger."
+        }
+      },
+      "functions": {
+        "holds": {
+          "about": "How many of an item somebody carries. 0 for one they never dug.",
+          "takes": [
+            {
+              "name": "who",
+              "kind": "object",
+              "about": "The player, or whatever carries a bag or digs."
+            },
+            {
+              "name": "item",
+              "kind": "text",
+              "about": "What players call it, such as Iron ore."
+            }
+          ],
+          "gives": "number"
+        },
+        "give": {
+          "about": "Puts an item in somebody's bag, and answers how many fitted.",
+          "takes": [
+            {
+              "name": "who",
+              "kind": "object",
+              "about": "The player, or whatever carries a bag or digs."
+            },
+            {
+              "name": "item",
+              "kind": "text",
+              "about": "What players call it, such as Iron ore."
+            },
+            {
+              "name": "amount",
+              "kind": "number",
+              "about": "How many."
+            }
+          ],
+          "gives": "number"
+        },
+        "take": {
+          "about": "Takes an item out of somebody's bag, or none when they carry fewer. Answers whether it took them.",
+          "takes": [
+            {
+              "name": "who",
+              "kind": "object",
+              "about": "The player, or whatever carries a bag or digs."
+            },
+            {
+              "name": "item",
+              "kind": "text",
+              "about": "What players call it, such as Iron ore."
+            },
+            {
+              "name": "amount",
+              "kind": "number",
+              "about": "How many."
+            }
+          ],
+          "gives": "bool"
+        },
+        "light": {
+          "about": "Lights a charge that waits. Answers whether there was one to light.",
+          "takes": [
+            {
+              "name": "charge",
+              "kind": "object",
+              "about": "The charge."
+            }
+          ],
+          "gives": "bool"
+        }
+      }
+    }
+  }
+}

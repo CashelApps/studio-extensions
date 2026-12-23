@@ -1,0 +1,123 @@
+{
+  "about": "What a tool says when it is asked for something it cannot do, changing nothing",
+  "space": "3d",
+  "start": [
+    {
+      "edit": "create_scene",
+      "scene": "main",
+      "name": "Main"
+    }
+  ],
+  "steps": [
+    {
+      "tool": "set_ground",
+      "arguments": {
+        "layers": "Grass 0.4, Rock"
+      },
+      "expect": {
+        "stops": "no land yet"
+      }
+    },
+    {
+      "tool": "carve_caves",
+      "arguments": {},
+      "expect": {
+        "stops": "no land yet"
+      }
+    },
+    {
+      "tool": "use_world",
+      "arguments": {},
+      "expect": {
+        "stops": "Say which world"
+      }
+    },
+    {
+      "tool": "set_up",
+      "arguments": {
+        "world": "Cheese"
+      },
+      "expect": {
+        "stops": "no ready-made world called Cheese"
+      }
+    },
+    {
+      "tool": "make_digger",
+      "arguments": {},
+      "expect": {
+        "stops": "no player yet"
+      }
+    },
+    {
+      "tool": "set_rules",
+      "arguments": {},
+      "expect": {
+        "stops": "Give the ground's rules"
+      }
+    },
+    {
+      "tool": "shape_land",
+      "arguments": {
+        "land_size": 80,
+        "land_deep": 30
+      },
+      "expect": {
+        "says": "80 m across",
+        "changes": true
+      }
+    },
+    {
+      "tool": "set_ground",
+      "arguments": {
+        "layers": "Grass 0.4, Cheese 2, Rock"
+      },
+      "expect": {
+        "stops": "no kind of ground"
+      }
+    },
+    {
+      "tool": "set_rules",
+      "arguments": {
+        "tools": "Spade: power fast"
+      },
+      "expect": {
+        "stops": "can't be read"
+      }
+    },
+    {
+      "tool": "set_ground",
+      "arguments": {
+        "layers": "Grass 0.4, Rock",
+        "land": "Atlantis"
+      },
+      "expect": {
+        "stops": "no land called Atlantis"
+      }
+    },
+    {
+      "tool": "make_flat_mine",
+      "arguments": {},
+      "expect": {
+        "stops": "3D game"
+      }
+    },
+    {
+      "tool": "make_ore_rocks",
+      "arguments": {
+        "rock_ground": "Cheese"
+      },
+      "expect": {
+        "stops": "no kind of ground called Cheese"
+      }
+    },
+    {
+      "tool": "add_dig_hud",
+      "arguments": {
+        "hud_parts": "money, hats"
+      },
+      "expect": {
+        "stops": "no part called hats"
+      }
+    }
+  ]
+}

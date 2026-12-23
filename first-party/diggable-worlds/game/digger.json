@@ -1,0 +1,520 @@
+{
+  "label": "Digger",
+  "version": 1,
+  "description": "Digs what it points at, with the game's tools: a player with a pick, a drill truck someone drives, a mole or a mining drone. Says what it points at, how far the bite is and why it can't dig.",
+  "settings": {
+    "aim": {
+      "label": "Aims by",
+      "kind": {
+        "kind": "choice",
+        "options": [
+          "camera",
+          "pointer",
+          "forward",
+          "down",
+          "steer"
+        ]
+      },
+      "default": {
+        "text": "camera"
+      },
+      "description": "What it digs: where the camera looks, where the pointer points, straight ahead, straight down, or the way it is steered (for flat games and drill trucks)."
+    },
+    "world": {
+      "label": "World",
+      "kind": {
+        "kind": "choice",
+        "options": [
+          "auto",
+          "two_d",
+          "three_d"
+        ]
+      },
+      "default": {
+        "text": "auto"
+      },
+      "description": "Whether its game is flat (two_d) or not (three_d). The tools set it from the game; auto takes something standing at depth 0 to be in a flat game."
+    },
+    "dig_action": {
+      "label": "Dig action",
+      "kind": {
+        "kind": "text",
+        "max_chars": 64
+      },
+      "default": {
+        "text": "dig"
+      },
+      "description": "The input action that digs while it is held."
+    },
+    "next_action": {
+      "label": "Next tool action",
+      "kind": {
+        "kind": "text",
+        "max_chars": 64
+      },
+      "default": {
+        "text": "next_tool"
+      },
+      "description": "The input action that swaps to the next tool it owns."
+    },
+    "place_action": {
+      "label": "Put ground back action",
+      "kind": {
+        "kind": "text",
+        "max_chars": 64
+      },
+      "default": {
+        "text": "place_ground"
+      },
+      "description": "The input action that puts ground from the bag where it points."
+    },
+    "detect_action": {
+      "label": "Detect action",
+      "kind": {
+        "kind": "text",
+        "max_chars": 64
+      },
+      "default": {
+        "text": "detect"
+      },
+      "description": "The input action that listens for ore while it is held."
+    },
+    "charge_action": {
+      "label": "Throw a charge action",
+      "kind": {
+        "kind": "text",
+        "max_chars": 64
+      },
+      "default": {
+        "text": "throw_charge"
+      },
+      "description": "The input action that throws a charge where it points."
+    },
+    "steer_actions": {
+      "label": "Steering actions",
+      "kind": {
+        "kind": "text",
+        "max_chars": 64
+      },
+      "default": {
+        "text": "left right down up"
+      },
+      "description": "The actions for left, right, down and up, for a digger that digs the way it is steered."
+    },
+    "always": {
+      "label": "Digs all the time",
+      "kind": {
+        "kind": "bool"
+      },
+      "default": {
+        "bool": false
+      },
+      "description": "It digs with nobody pressing anything, as a machine or a creature does."
+    },
+    "always_detects": {
+      "label": "Detects all the time",
+      "kind": {
+        "kind": "bool"
+      },
+      "default": {
+        "bool": false
+      },
+      "description": "Its detector is always on."
+    },
+    "own_tool": {
+      "label": "Own tool",
+      "kind": {
+        "kind": "text",
+        "max_chars": 160
+      },
+      "default": {
+        "text": ""
+      },
+      "description": "A tool of its own in place of the game's, such as power 6, bite 1.6, reach 4, tier 2. For drill trucks, creatures and machines."
+    },
+    "seat": {
+      "label": "Seat",
+      "kind": {
+        "kind": "object"
+      },
+      "description": "The seat whose rider works it, for a vehicle that digs. Of several copies, the nearest."
+    },
+    "bag": {
+      "label": "Bag",
+      "kind": {
+        "kind": "object"
+      },
+      "description": "The object its haul goes into, such as a cart with the Dig bag behaviour. Its own bag unless set."
+    },
+    "when_full": {
+      "label": "When the bag is full",
+      "kind": {
+        "kind": "choice",
+        "options": [
+          "stops",
+          "digs_on"
+        ]
+      },
+      "default": {
+        "text": "stops"
+      },
+      "description": "Whether it stops, or digs on and loses what doesn't fit."
+    },
+    "places": {
+      "label": "Puts back",
+      "kind": {
+        "kind": "text",
+        "max_chars": 64
+      },
+      "default": {
+        "text": ""
+      },
+      "description": "The one ground it puts back, such as Rock. Empty for whichever plain ground its bag holds most of."
+    },
+    "eye_height": {
+      "label": "Eye height",
+      "kind": {
+        "kind": "number",
+        "min": -100,
+        "max": 100
+      },
+      "default": {
+        "number": 1.6
+      },
+      "description": "How far above its own place it looks from, in metres."
+    },
+    "power_times": {
+      "label": "Speed",
+      "kind": {
+        "kind": "number",
+        "min": 0.01,
+        "max": 100
+      },
+      "default": {
+        "number": 1
+      },
+      "description": "How many times as fast it digs."
+    },
+    "throws": {
+      "label": "Throws rubble",
+      "kind": {
+        "kind": "number",
+        "min": 0,
+        "max": 20
+      },
+      "default": {
+        "number": 0
+      },
+      "description": "How hard loose pieces fly out of each bite. 0 throws none."
+    },
+    "detect_reach": {
+      "label": "Detector reach",
+      "kind": {
+        "kind": "number",
+        "min": 1,
+        "max": 64
+      },
+      "default": {
+        "number": 24
+      },
+      "description": "How far its detector hears ore, in metres."
+    },
+    "detects": {
+      "label": "Detects",
+      "kind": {
+        "kind": "text",
+        "max_chars": 200
+      },
+      "default": {
+        "text": ""
+      },
+      "description": "The only ores its detector hears, such as CrackedLava, Glacier. Empty for every ore."
+    },
+    "charge": {
+      "label": "Charge",
+      "kind": {
+        "kind": "object"
+      },
+      "description": "The object it throws copies of as a charge. It carries the Charge behaviour."
+    },
+    "shop_reach": {
+      "label": "Depot reach",
+      "kind": {
+        "kind": "number",
+        "min": 0,
+        "max": 1000
+      },
+      "default": {
+        "number": 6
+      },
+      "description": "How near a depot it must be for the screens to offer selling and buying."
+    },
+    "marker": {
+      "label": "Marks the bite",
+      "kind": {
+        "kind": "bool"
+      },
+      "default": {
+        "bool": true
+      },
+      "description": "Shows a ring round what it would dig, which closes as the bite goes on: white when it can dig it, red when it needs a better tool, amber when the bag is full."
+    },
+    "dust": {
+      "label": "Dust",
+      "kind": {
+        "kind": "object"
+      },
+      "description": "The object whose particles fly from each bite."
+    },
+    "shake": {
+      "label": "Shake",
+      "kind": {
+        "kind": "number",
+        "min": 0,
+        "max": 3
+      },
+      "default": {
+        "number": 0.35
+      },
+      "description": "How much the camera shakes with each bite."
+    },
+    "sound_dig": {
+      "label": "Digging sound",
+      "kind": {
+        "kind": "asset"
+      },
+      "description": "The sound of the tool at work. None unless set."
+    },
+    "sound_break": {
+      "label": "Bite sound",
+      "kind": {
+        "kind": "asset"
+      },
+      "description": "The sound of a bite coming loose. None unless set."
+    },
+    "sound_ore": {
+      "label": "Ore sound",
+      "kind": {
+        "kind": "asset"
+      },
+      "description": "The sound of an ore coming loose. None unless set."
+    },
+    "sound_no": {
+      "label": "Can't sound",
+      "kind": {
+        "kind": "asset"
+      },
+      "description": "The sound when it can't dig what it points at. None unless set."
+    },
+    "sound_ping": {
+      "label": "Detector sound",
+      "kind": {
+        "kind": "asset"
+      },
+      "description": "The sound of the detector, faster and louder the nearer the ore. None unless set."
+    },
+    "sound_place": {
+      "label": "Put back sound",
+      "kind": {
+        "kind": "asset"
+      },
+      "description": "The sound of ground being put back. None unless set."
+    }
+  },
+  "state": {
+    "digger": {
+      "label": "Digger",
+      "fields": {
+        "tool": {
+          "label": "Tool in hand",
+          "kind": {
+            "kind": "int",
+            "min": 1,
+            "max": 8
+          },
+          "default": {
+            "int": 1
+          }
+        },
+        "owned": {
+          "label": "Tools owned",
+          "kind": {
+            "kind": "int",
+            "min": 1,
+            "max": 8
+          },
+          "default": {
+            "int": 1
+          }
+        },
+        "digging": {
+          "label": "Digging",
+          "kind": {
+            "kind": "bool"
+          },
+          "default": {
+            "bool": false
+          }
+        },
+        "progress": {
+          "label": "Bite so far",
+          "kind": {
+            "kind": "number",
+            "min": 0,
+            "max": 1,
+            "step": 0.0001
+          },
+          "default": {
+            "number": 0
+          }
+        },
+        "rate": {
+          "label": "Bite a second",
+          "kind": {
+            "kind": "number",
+            "min": 0,
+            "max": 1000,
+            "step": 0.001
+          },
+          "default": {
+            "number": 0
+          }
+        },
+        "aim": {
+          "label": "Points at (1 can dig, 2 too hard, 3 never, 4 bag full, 5 far)",
+          "kind": {
+            "kind": "int",
+            "min": 0,
+            "max": 5
+          },
+          "default": {
+            "int": 0
+          }
+        },
+        "on": {
+          "label": "Ground it points at, by number",
+          "kind": {
+            "kind": "int",
+            "min": 0,
+            "max": 255
+          },
+          "default": {
+            "int": 0
+          }
+        },
+        "depth": {
+          "label": "How deep that lies",
+          "kind": {
+            "kind": "number",
+            "min": 0,
+            "max": 100000,
+            "step": 0.01
+          },
+          "default": {
+            "number": 0
+          }
+        },
+        "at": {
+          "label": "Where it points",
+          "kind": {
+            "kind": "vector",
+            "min": -1000000,
+            "max": 1000000,
+            "step": 0.01
+          },
+          "default": {
+            "vector": [
+              0,
+              0
+            ]
+          }
+        },
+        "at_height": {
+          "label": "How high that is",
+          "kind": {
+            "kind": "number",
+            "min": -1000000,
+            "max": 1000000,
+            "step": 0.01
+          },
+          "default": {
+            "number": 0
+          }
+        },
+        "face": {
+          "label": "The way that faces, as angles",
+          "kind": {
+            "kind": "vector",
+            "min": -4,
+            "max": 4,
+            "step": 0.001
+          },
+          "default": {
+            "vector": [
+              0,
+              0
+            ]
+          }
+        },
+        "ping": {
+          "label": "Ore its detector hears, by number",
+          "kind": {
+            "kind": "int",
+            "min": 0,
+            "max": 255
+          },
+          "default": {
+            "int": 0
+          }
+        },
+        "ping_far": {
+          "label": "How far that is",
+          "kind": {
+            "kind": "number",
+            "min": 0,
+            "max": 1000,
+            "step": 0.1
+          },
+          "default": {
+            "number": 0
+          }
+        },
+        "ping_way": {
+          "label": "The way to it, as angles",
+          "kind": {
+            "kind": "vector",
+            "min": -4,
+            "max": 4,
+            "step": 0.001
+          },
+          "default": {
+            "vector": [
+              0,
+              0
+            ]
+          }
+        },
+        "charges": {
+          "label": "Charges left",
+          "kind": {
+            "kind": "int",
+            "min": 0,
+            "max": 999
+          },
+          "default": {
+            "int": 3
+          }
+        },
+        "shop": {
+          "label": "By a depot",
+          "kind": {
+            "kind": "bool"
+          },
+          "default": {
+            "bool": false
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,49 @@
+-- Works out how the digging plays: what each tool earns and where, how
+-- long until the next one, and what digs each ore. Changes nothing.
+local Figures = require("./figures")
+local Kit = require("./kit")
+local World = require("./world")
+
+function run(input)
+	local read = World.read(Kit.given(input.arguments or {}, "land"))
+	if read.site == nil and read.layers == "" and read.veins == "" then
+		return { says = "There's nothing to balance yet: put a world in the game with use_world, or lay its ground with set_ground.", empty = true }
+	end
+	local figures = Figures.of(read)
+	local climb = Figures.climb(figures)
+	local ores = Figures.ores(figures)
+	local lines = {}
+	for _, row in climb.rows do
+		if row.pace == "Earns nothing" then
+			table.insert(lines, `{row.tool} earns nothing: no ground it digs is worth money.`)
+		else
+			table.insert(
+				lines,
+				`{row.tool} earns most at {row.depth}, about {Kit.figure(row.earns)} a minute`
+					.. (if row.after ~= "" then `; {row.after} takes {row.wait}.` else ".")
+			)
+		end
+	end
+	if climb.whole > 0 then
+		table.insert(lines, `Every tool and bag: about {Kit.minutes(climb.whole)} of digging, on top of the walking.`)
+	end
+	for _, ore in ores do
+		table.insert(
+			lines,
+			`{ore.ore}: {ore.from} to {ore.to}, gives {ore.gives} worth {Kit.figure(ore.worth)}, dug by {ore.tool}`
+				.. (if ore.state == "Found" then ` in {Kit.figure(ore.seconds)} s a bite.` else ".")
+		)
+	end
+	return {
+		says = table.concat(lines, "\n"),
+		empty = false,
+		climb = climb.rows,
+		waits = climb.waits,
+		depths = climb.depths,
+		whole = if climb.whole > 0 then Kit.minutes(climb.whole) else "no money to earn",
+		ores = ores,
+		has_ores = #ores > 0,
+		sells = climb.whole > 0,
+		deepest = Figures.metres(figures.deepest),
+	}
+end

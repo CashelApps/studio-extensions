@@ -1,0 +1,57 @@
+{
+  "type": "object",
+  "properties": {
+    "object": {
+      "type": "string",
+      "maxLength": 64,
+      "description": "The object's id; the Objects tab's row hands it."
+    },
+    "rock": {
+      "type": "string",
+      "maxLength": 64,
+      "description": "The object to make into one, by name or id. New rocks when left out."
+    },
+    "rock_ground": {
+      "type": "string",
+      "maxLength": 40,
+      "description": "What it is made of: a ground, or the name players read, such as Gold ore. The first ore when left out."
+    },
+    "rock_bites": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 1000,
+      "description": "Bites it takes. 4 when left out."
+    },
+    "rock_volume": {
+      "type": "number",
+      "minimum": 0.01,
+      "maximum": 10000,
+      "description": "How much ground it stands for, in cubic metres. 1 when left out."
+    },
+    "rock_returns": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1000000,
+      "description": "Seconds until it grows back. 0 never does."
+    },
+    "rock_count": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 60,
+      "description": "How many new rocks. 8 when left out."
+    },
+    "rock_across": {
+      "type": "number",
+      "minimum": 2,
+      "maximum": 400,
+      "description": "How far across they are scattered, in metres. 40 when left out."
+    },
+    "rock_seed": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 1000000,
+      "description": "A different number scatters them differently."
+    }
+  },
+  "additionalProperties": false
+}

@@ -1,0 +1,52 @@
+{
+  "type": "object",
+  "properties": {
+    "mine_wide": {
+      "type": "integer",
+      "minimum": 3,
+      "maximum": 400,
+      "description": "How many blocks wide."
+    },
+    "mine_deep": {
+      "type": "integer",
+      "minimum": 3,
+      "maximum": 5000,
+      "description": "How many blocks deep."
+    },
+    "mine_cell": {
+      "type": "number",
+      "minimum": 0.01,
+      "maximum": 10000,
+      "description": "How big one block is drawn, in the game's own units."
+    },
+    "mine_cell_metres": {
+      "type": "number",
+      "minimum": 0.01,
+      "maximum": 1000,
+      "description": "How many metres one block counts as, for its layers and what it gives."
+    },
+    "mine_caves": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 30,
+      "description": "How much of it is open caves, in percent."
+    },
+    "mine_seed": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 65535,
+      "description": "A different number gives a different mine."
+    },
+    "layers": {
+      "type": "string",
+      "maxLength": 1000,
+      "description": "Its layers from the top down, such as \"Grass 1, Ground 6, Sandstone 14, Rock\", as set_ground takes them."
+    },
+    "veins": {
+      "type": "string",
+      "maxLength": 1000,
+      "description": "The ore in them, as set_ground takes it."
+    }
+  },
+  "additionalProperties": false
+}

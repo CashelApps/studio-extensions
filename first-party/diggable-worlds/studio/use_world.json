@@ -1,0 +1,34 @@
+{
+  "type": "object",
+  "properties": {
+    "world": {
+      "type": "string",
+      "maxLength": 40,
+      "description": "Which world: Gold rush hills, The deep mine, Ice caverns, Desert tombs, Candy planet, Volcano island, Moon base, Crystal deep or Free digging."
+    },
+    "card": {
+      "type": "string",
+      "maxLength": 40,
+      "description": "The world's id, which the Worlds page's button sends. Use world instead."
+    },
+    "land": {
+      "type": "string",
+      "maxLength": 64,
+      "description": "Which land, by name or id. Left out, the one that already has layers, else the biggest."
+    },
+    "cover": {
+      "type": "string",
+      "enum": [
+        "auto",
+        "all",
+        "keep"
+      ],
+      "description": "What happens to the ground on top: all covers the land in the world's own ground, keep leaves it, auto (the default) covers land that is all one ground and leaves painted land."
+    },
+    "with_rules": {
+      "type": "boolean",
+      "description": "Also take the world's prices, tools and bags. On when left out; false keeps the game's own."
+    }
+  },
+  "additionalProperties": false
+}

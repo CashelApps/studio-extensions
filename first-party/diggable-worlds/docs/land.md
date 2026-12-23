@@ -1,0 +1,377 @@
+# Land and caves
+
+## The land on top
+
+Shapes the ground: flat, rolling hills, mountains, or a flat-topped hill. The
+layers and ore follow the new shape. Do this before you put houses and trees
+on it. A game with no land gets a piece to dig, as deep as you say.
+
+```cashel-call
+{
+  "space": "3d",
+  "start": [
+    {
+      "edit": "create_scene",
+      "scene": "main",
+      "name": "Main"
+    },
+    {
+      "edit": "create_object",
+      "object": "hero",
+      "name": "Hero",
+      "parent": {
+        "scene": "main"
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "hero",
+        "key": "player"
+      },
+      "value": 1
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "hero",
+        "key": "position"
+      },
+      "value": {
+        "vector3": [
+          0.0,
+          1.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "edit": "create_object",
+      "object": "land",
+      "name": "Land",
+      "parent": {
+        "scene": "main"
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "land",
+        "key": "shape"
+      },
+      "value": {
+        "text": "plane"
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "land",
+        "key": "scale"
+      },
+      "value": {
+        "vector3": [
+          120.0,
+          1.0,
+          120.0
+        ]
+      }
+    }
+  ],
+  "tool": "shape_land",
+  "arguments": {
+    "shape": "hills",
+    "shape_height": 8,
+    "shape_size": 40
+  },
+  "expect": {
+    "says": "hills, up to 8 m high",
+    "changes": true
+  }
+}
+```
+
+## Caves
+
+Carves caves under the land, or under and around something you pick:
+
+- **Rooms and tunnels**: rooms joined by winding tunnels.
+- **Broken ground**: cracks and hollows close together.
+- **Worn by water**: long halls, as water leaves them.
+
+**Ways in** is how many openings reach the surface. Players can also dig
+their own way into a cave with none. Another **Pattern** gives other caves,
+and one Undo fills them in.
+
+```cashel-call
+{
+  "space": "3d",
+  "start": [
+    {
+      "edit": "create_scene",
+      "scene": "main",
+      "name": "Main"
+    },
+    {
+      "edit": "create_object",
+      "object": "hero",
+      "name": "Hero",
+      "parent": {
+        "scene": "main"
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "hero",
+        "key": "player"
+      },
+      "value": 1
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "hero",
+        "key": "position"
+      },
+      "value": {
+        "vector3": [
+          0.0,
+          1.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "edit": "create_object",
+      "object": "land",
+      "name": "Land",
+      "parent": {
+        "scene": "main"
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "land",
+        "key": "shape"
+      },
+      "value": {
+        "text": "plane"
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "land",
+        "key": "scale"
+      },
+      "value": {
+        "vector3": [
+          120.0,
+          1.0,
+          120.0
+        ]
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "land",
+        "key": "dig_layers"
+      },
+      "value": {
+        "text": "Grass 0.4, Ground 2.5, Rock"
+      }
+    }
+  ],
+  "tool": "carve_caves",
+  "arguments": {
+    "caves_across": 60,
+    "caves_deep": 20,
+    "caves_seed": 3
+  },
+  "expect": {
+    "says": "Carved",
+    "changes": true
+  }
+}
+```
+
+## Look inside
+
+Cuts the land open along a line and draws what is really there, with its
+caves and dug holes. It says how much is each ground and how much is hollow.
+
+```cashel-call
+{
+  "space": "3d",
+  "start": [
+    {
+      "edit": "create_scene",
+      "scene": "main",
+      "name": "Main"
+    },
+    {
+      "edit": "create_object",
+      "object": "hero",
+      "name": "Hero",
+      "parent": {
+        "scene": "main"
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "hero",
+        "key": "player"
+      },
+      "value": 1
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "hero",
+        "key": "position"
+      },
+      "value": {
+        "vector3": [
+          0.0,
+          1.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "edit": "create_object",
+      "object": "land",
+      "name": "Land",
+      "parent": {
+        "scene": "main"
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "land",
+        "key": "shape"
+      },
+      "value": {
+        "text": "plane"
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "land",
+        "key": "scale"
+      },
+      "value": {
+        "vector3": [
+          120.0,
+          1.0,
+          120.0
+        ]
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "land",
+        "key": "dig_layers"
+      },
+      "value": {
+        "text": "Grass 0.4, Ground 2.5, Rock"
+      }
+    }
+  ],
+  "tool": "see_inside",
+  "arguments": {
+    "cut_wide": 60
+  },
+  "expect": {
+    "says": "Cut Land open",
+    "changes": false
+  }
+}
+```
+
+## A mine for a flat game
+
+A flat (2D) game digs a mine made of blocks, seen from the side. It has the
+same layers, ore, tools and prices as land. Its block is one object, called
+Mine cell: give that a picture and every block wears it, in its ground's
+colour.
+
+A game drawn in pixels, where a block is 16 or 32 across, says how long a metre
+is with the `metre` setting of its digging rules. Reaches, blasts and shops
+measure by it. **Set up digging** works it out from the game's tiles or its
+player.
+
+```cashel-call
+{
+  "space": "2d",
+  "start": [
+    {
+      "edit": "create_scene",
+      "scene": "main",
+      "name": "Main"
+    },
+    {
+      "edit": "create_object",
+      "object": "hero",
+      "name": "Hero",
+      "parent": {
+        "scene": "main"
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "hero",
+        "key": "player"
+      },
+      "value": 1
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "hero",
+        "key": "position"
+      },
+      "value": {
+        "vector": [
+          0.0,
+          1.0
+        ]
+      }
+    }
+  ],
+  "tool": "make_flat_mine",
+  "arguments": {
+    "mine_wide": 20,
+    "mine_deep": 30
+  },
+  "expect": {
+    "says": "20 blocks wide",
+    "changes": true,
+    "game_has": "flat_mine"
+  }
+}
+```

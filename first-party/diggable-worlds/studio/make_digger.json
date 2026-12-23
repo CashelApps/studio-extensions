@@ -1,0 +1,67 @@
+{
+  "type": "object",
+  "properties": {
+    "object": {
+      "type": "string",
+      "maxLength": 64,
+      "description": "The object's id; the Objects tab's row hands it."
+    },
+    "digger": {
+      "type": "string",
+      "maxLength": 64,
+      "description": "Who digs, by name or id. Every player when left out."
+    },
+    "aim": {
+      "type": "string",
+      "enum": [
+        "camera",
+        "pointer",
+        "forward",
+        "down",
+        "steer"
+      ],
+      "description": "Where it digs: camera (where the camera looks, for 3D), pointer (at the mouse or right stick, for flat games), forward (straight ahead of it), down, or steer (the way it is steered, for drill cars)."
+    },
+    "own_tool": {
+      "type": "string",
+      "maxLength": 120,
+      "description": "A tool of its own in place of the game's, such as \"power 6, bite 1.6, reach 4, tier 2\"."
+    },
+    "seat": {
+      "type": "string",
+      "maxLength": 64,
+      "description": "The seat whose rider works it, by name or id, for a vehicle that digs."
+    },
+    "always": {
+      "type": "boolean",
+      "description": "It digs with nobody pressing anything."
+    },
+    "puts_back": {
+      "type": "boolean",
+      "description": "Players can put ground back from their bag."
+    },
+    "detects": {
+      "type": "boolean",
+      "description": "Players can send out a ping that finds the nearest ore. On when left out."
+    },
+    "power_times": {
+      "type": "number",
+      "minimum": 0.01,
+      "maximum": 100,
+      "description": "How many times as fast it digs."
+    },
+    "throws": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 6,
+      "description": "How many loose pieces fly out of a bite."
+    },
+    "detect_reach": {
+      "type": "number",
+      "minimum": 1,
+      "maximum": 64,
+      "description": "How far a ping finds ore, in metres."
+    }
+  },
+  "additionalProperties": false
+}

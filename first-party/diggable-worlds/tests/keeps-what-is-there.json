@@ -1,0 +1,152 @@
+{
+  "about": "Set up in a game that has land, money and a screen of its own",
+  "space": "3d",
+  "start": [
+    {
+      "edit": "create_scene",
+      "scene": "main",
+      "name": "Main"
+    },
+    {
+      "edit": "create_object",
+      "object": "hero",
+      "name": "Hero",
+      "parent": {
+        "scene": "main"
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "hero",
+        "key": "player"
+      },
+      "value": 1
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "hero",
+        "key": "position"
+      },
+      "value": {
+        "vector3": [
+          0.0,
+          1.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "edit": "create_object",
+      "object": "land",
+      "name": "Land",
+      "parent": {
+        "scene": "main"
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "land",
+        "key": "shape"
+      },
+      "value": {
+        "text": "plane"
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "land",
+        "key": "scale"
+      },
+      "value": {
+        "vector3": [
+          120.0,
+          1.0,
+          120.0
+        ]
+      }
+    },
+    {
+      "edit": "declare_state",
+      "component": "wallet",
+      "declaration": {
+        "label": "Wallet",
+        "fields": {
+          "coins": {
+            "label": "Coins",
+            "kind": {
+              "kind": "int",
+              "min": 0,
+              "max": 1000000
+            },
+            "default": {
+              "int": 10
+            }
+          }
+        }
+      }
+    },
+    {
+      "edit": "attach_state",
+      "object": "hero",
+      "component": "wallet"
+    },
+    {
+      "edit": "replace_screen",
+      "screen": "hud",
+      "source": "<template><div class=\"mine\">Lives 3</div></template>\n"
+    }
+  ],
+  "steps": [
+    {
+      "tool": "shape_land",
+      "arguments": {
+        "shape": "hills",
+        "shape_height": 6,
+        "shape_size": 40
+      },
+      "expect": {
+        "says": "hills, up to 6 m high",
+        "changes": true
+      }
+    },
+    {
+      "tool": "set_up",
+      "arguments": {
+        "world": "Gold rush hills"
+      },
+      "expect": {
+        "says": "Set up Gold rush hills",
+        "changes": true,
+        "game_has": "Lives 3"
+      }
+    },
+    {
+      "tool": "make_shop",
+      "arguments": {
+        "shop": "Dig depot",
+        "money": "wallet.coins"
+      },
+      "expect": {
+        "changes": true,
+        "game_has": "wallet.coins"
+      }
+    },
+    {
+      "tool": "set_up",
+      "arguments": {
+        "world": "Gold rush hills"
+      },
+      "expect": {
+        "game_has": "Lives 3"
+      }
+    }
+  ]
+}

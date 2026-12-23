@@ -9,6 +9,7 @@ These are the plugins made by Cashel. Each folder contains a Studio plugin manif
 | [Blender Bridge](blender-bridge/docs/index.md) | Edit a model, simplify or retopologise it, unwrap UVs, rig, bake or use a reviewed add-on operation. | A copy of a static model |
 | [Camera Kit](camera-kit/docs/index.md) | Frame a target, follow a path or switch cameras by priority. | Two shots with different priorities |
 | [Dialogue and Quests](dialogue-quests/docs/index.md) | Give characters conversations and link them to quest objectives. | A short conversation with two choices |
+| [Diggable Worlds](diggable-worlds/docs/index.md) | Dig, tunnel, blast and mine ground made of layers, ore and caves, in 3D and flat games. | A flat test level, set up in one press |
 | [Houdini Bridge](houdini-bridge/docs/index.md) | Inspect a trusted Houdini Digital Asset and generate a model from its settings. | A local building generator and a copy of a model |
 | [Project Health](project-health/docs/index.md) | Check a game and explain which problems to fix first. | A quick check on a saved game |
 | [River Tools](river-tools/docs/index.md) | Carve and inspect flowing rivers on terrain. | A downhill path on a test terrain |
