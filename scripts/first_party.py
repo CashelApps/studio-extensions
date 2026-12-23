@@ -13,7 +13,8 @@ from releases import inspect_pack
 EXTENSIONS = {".json", ".txt", ".md", ".lua", ".luau", ".py", ".glsl"}
 EXPECTED = {"aseprite-bridge", "behaviour-trees", "blender-bridge", "boats-and-sea",
             "boss-fights", "camera-kit", "dialogue-quests", "houdini-bridge",
-            "project-health", "river-tools", "toon-looks", "zbrush-bridge"}
+            "melee-combat", "project-health", "river-tools", "toon-looks",
+            "zbrush-bridge"}
 # Changes to existing notices need explicit review, including the MIT component.
 NOTICES = {
     "aseprite-bridge": "4bc142e0e9777733ff44e441d7f1b43b85647b241c174a0554ca6ab7320df65c",
@@ -24,6 +25,7 @@ NOTICES = {
     "camera-kit": "5b613e4b352e821abf375e29eb3cfd831926c7bb7ae20884e74c853a4dad9a3c",
     "dialogue-quests": "8417e0959722cbe1badb1e5d22372139ff3dbb6c6d4674a48307513ef38c41ff",
     "houdini-bridge": "79a9b4f46b55262c401763384cd32f968de293e133e3bc1e51f47ee0c78e38b3",
+    "melee-combat": "18a734c56d040bf134d975a4cc64044078c6caa0641e23a52365ee1c675e031c",
     "zbrush-bridge": "a109567b4f2d2d97fcaccd56c60fa37a76762df6467877efa25395cab9805aba",
 }
 
