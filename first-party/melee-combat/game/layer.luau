@@ -105,17 +105,50 @@ local function rules_of(o, rate)
 	})
 end
 
+-- Its moves: its own text's, or its style's.
+local function moves_of(f)
+	if f.set == nil then
+		f.set = Core.set_for(f.rules.style, f.rules.moves)
+	end
+	return f.set
+end
+
+-- What the blow it is making has met, so one swing hits a thing once: up
+-- to six, by the last sixteen bits of their handles, three to a number.
+local MOST_STRUCK = 6
+local function mark_of(t)
+	return t % 65535 + 1
+end
+
+local function unpack_struck(a, b)
+	local list = {}
+	for _, three in ipairs({ a, b }) do
+		while three > 0 do
+			list[#list + 1] = three % 65536
+			three = floor(three / 65536)
+		end
+	end
+	return list
+end
+
+local function pack_struck(list)
+	return (list[1] or 0) + (list[2] or 0) * 65536 + (list[3] or 0) * 4294967296,
+		(list[4] or 0) + (list[5] or 0) * 65536 + (list[6] or 0) * 4294967296
+end
+
 local function load(f)
 	local o = f.o
 	local me = {
-		doing = game.get(o, "melee.doing"),
-		move = game.get_value(o, "melee.move"),
+		doing = Core.DOING[game.get(o, "melee.doing") + 1],
 		stamina = game.get(o, "melee.stamina"),
 		balance = game.get(o, "melee.balance"),
 		combo = game.get(o, "melee.combo"),
 		target = game.get(o, "melee.target"),
-		struck = game.get_value(o, "melee.struck"),
 	}
+	-- A move is kept as its place in the set, which reads its text once.
+	local at = game.get(o, "melee.move")
+	me.move = if at > 0 then moves_of(f).order[at] or "" else ""
+	me.struck = unpack_struck(game.get(o, "melee.struck"))
 	me.began, me.ends = game.get(o, "melee.when")
 	me.freeze, me.chain = game.get(o, "melee.hold")
 	me.open, me.open_until = game.get(o, "melee.open")
@@ -165,16 +198,18 @@ local function save(f)
 			game.set(o, field, me[key])
 		end
 	end
-	one("melee.doing", "doing")
+	if me.doing ~= was.doing then
+		game.set(o, "melee.doing", Core.DOES[me.doing])
+	end
 	one("melee.stamina", "stamina")
 	one("melee.balance", "balance")
 	one("melee.combo", "combo")
 	one("melee.target", "target")
 	if me.move ~= was.move then
-		game.set_value(o, "melee.move", me.move)
+		game.set(o, "melee.move", if me.move == "" then 0 else moves_of(f).at[me.move] or 0)
 	end
 	if me.struck ~= was.struck then
-		game.set_value(o, "melee.struck", me.struck)
+		game.set(o, "melee.struck", pack_struck(me.struck))
 	end
 	pair("melee.when", "began", "ends")
 	pair("melee.hold", "freeze", "chain")
@@ -204,16 +239,13 @@ local function fighter(o, now, rate)
 	return f
 end
 
--- Its moves: its own text's, or its style's.
-local function moves_of(f)
-	if f.set == nil then
-		f.set = Core.set_for(f.rules.style, f.rules.moves)
-	end
-	return f.set
-end
-
 local function is_fighter(o)
 	return game.has(o, "melee")
+end
+
+-- What a fighter is doing, by name, without reading all of it.
+local function does(o)
+	return Core.DOING[game.get(o, "melee.doing") + 1]
 end
 
 -- What another part of the game may read of a fighter, or nil.
@@ -407,7 +439,7 @@ local function sees(f, t)
 	local seen = {}
 	local look = facing(world, t)
 	if is_fighter(t) then
-		local doing = game.get(t, "melee.doing")
+		local doing = does(t)
 		seen.stunned = doing == "hurt" or doing == "broken"
 		seen.down = doing == "down"
 		if look == nil then
@@ -632,6 +664,15 @@ local function turn_to(f, a, most)
 	end
 end
 
+-- The engine leaves a character that no player or script walks standing
+-- where it is, so one that is thrown or steps is asked to walk to where it
+-- already stands. That also lets go of wherever a brain was sending it.
+local function awake(o, x, z)
+	if game.player(o) == nil then
+		pcall(game.walk_toward, o, x, z)
+	end
+end
+
 -- Moves it along `me.angle` at so many metres a second for a person's
 -- size, keeping how fast it rises or falls. A walking character's mover
 -- pulls it towards what is held before it next steps, so that is taken off
@@ -651,6 +692,8 @@ local function drive(f, speed, hang)
 	local vx, vy, vz = game.velocity_xyz(o)
 	local wx, wz = dx * speed, dz * speed
 	if mover_of(f) == "character.move" then
+		stand(f)
+		awake(o, f.x, f.z)
 		if not in_air(f) then
 			local way = held_way(f)
 			local pull = game.setting(o, "acceleration", "character.move") / f.rate
@@ -712,6 +755,12 @@ local function throw_back(world, o, way, push, up, scale)
 		rise = up * sqrt(scale * (if down < 0 then -down else 9.8) / 9.8)
 	end
 	if world == DEEP then
+		local x, _, z = game.world_position_xyz(o)
+		awake(o, x, z)
+		local pull = game.setting(o, "acceleration", "character.move")
+		if pull and not is_fighter(o) then
+			push = sqrt(pull * 0.28 * push) -- its own feet stop it, so it goes as far
+		end
 		local _, vy = game.velocity_xyz(o)
 		return (pcall(game.set_velocity_xyz, o, dx * push, max(vy, rise), dz * push))
 	end
@@ -799,15 +848,18 @@ end
 
 -- A BLOW LANDING -------------------------------------------------------
 
+-- Past what the list holds, whatever was just hurt by anything counts.
 local function struck(me, t)
-	return string.find(me.struck, "," .. t .. ",", 1, true) ~= nil
+	if #me.struck >= MOST_STRUCK and (get(t, PART.safe) or 0) > 0 then
+		return true
+	end
+	return table.find(me.struck, mark_of(t)) ~= nil
 end
 
 local function strike_off(me, t)
-	local list = if me.struck == "" then "," else me.struck
-	list ..= t .. ","
-	if #list <= 96 then
-		me.struck = list
+	if #me.struck < MOST_STRUCK then
+		me.struck = table.clone(me.struck)
+		me.struck[#me.struck + 1] = mark_of(t)
 	end
 end
 
@@ -1037,7 +1089,7 @@ local function lie(f)
 	if me.doing ~= "down" or me.ends - now < GONE / 2 then
 		local speed, angle = me.speed, me.angle
 		me.want, me.button, me.charge, me.combo, me.open, me.chain, me.at = 0, 0, 0, 0, 0, 0, 0
-		me.move, me.struck, me.target, me.locked = "", "", 0, 0
+		me.move, me.struck, me.target, me.locked = "", {}, 0, 0
 		me.doing, me.began, me.ends = "down", now, now + GONE
 		me.speed, me.angle = speed, angle
 	end
@@ -1098,7 +1150,7 @@ local function threatened(f, t, far)
 	if not is_fighter(t) then
 		return false
 	end
-	local doing = game.get(t, "melee.doing")
+	local doing = does(t)
 	local _, ends = game.get(t, "melee.when")
 	if doing == "wind_up" then
 		return ends - f.now <= f.rules.parry * f.rate * 0.6 and far < 3.2
@@ -1135,12 +1187,7 @@ local function play(f, steps, input)
 	local walks = world == DEEP and mover_of(f) == "character.move"
 	if doing and doing.what == "come" and not input.come then
 		-- It is there: it stops where it stands.
-		stand(f)
-		if walks then
-			pcall(game.walk_toward, o, f.x, f.z)
-		else
-			drive(f, 0)
-		end
+		drive(f, 0)
 	end
 	if me.target == 0 then
 		return
@@ -1436,7 +1483,7 @@ function Layer.stagger(o, seconds)
 	local f = fighter(o, now, rate)
 	local me = f.me
 	me.doing, me.began, me.ends = "broken", now, now + Core.ticks(f.rules, tonumber(seconds) or 1)
-	me.move, me.struck, me.want, me.chain, me.charge, me.speed = "", "", 0, 0, 0, 0
+	me.move, me.struck, me.want, me.chain, me.charge, me.speed = "", {}, 0, 0, 0, 0
 	save(f)
 	return true
 end
@@ -1444,10 +1491,10 @@ end
 -- A shot, a trap or another behaviour's hit that met a raised guard: the
 -- guard gives back its share, and all of it in the moment that parries.
 local function guarded(o, by, lost)
-	if by == nil or lost <= 0 or game.get(o, "melee.doing") ~= "guard" then
+	if by == nil or lost <= 0 or does(o) ~= "guard" then
 		return
 	end
-	if game.exists(by) and is_fighter(by) and string.find(game.get_value(by, "melee.struck"), "," .. o .. ",", 1, true) then
+	if game.exists(by) and is_fighter(by) and table.find(unpack_struck(game.get(by, "melee.struck")), mark_of(o)) then
 		return -- one of this plugin's own blows, blocked already
 	end
 	local now, rate = game.tick(), game.tick_rate()

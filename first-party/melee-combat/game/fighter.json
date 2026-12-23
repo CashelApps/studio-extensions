@@ -402,33 +402,25 @@
       "label": "Melee fighter",
       "fields": {
         "doing": {
-          "label": "Doing",
+          "label": "Doing: 0 ready, 1 winding up, 2 striking, 3 recovering, 4 guard",
           "kind": {
-            "kind": "choice",
-            "options": [
-              "ready",
-              "wind_up",
-              "strike",
-              "recover",
-              "guard",
-              "dodge",
-              "hurt",
-              "broken",
-              "down"
-            ]
+            "kind": "int",
+            "min": 0,
+            "max": 8
           },
           "default": {
-            "text": "ready"
+            "int": 0
           }
         },
         "move": {
-          "label": "Move",
+          "label": "Move, by its place in the set",
           "kind": {
-            "kind": "text",
-            "max_chars": 24
+            "kind": "int",
+            "min": 0,
+            "max": 48
           },
           "default": {
-            "text": ""
+            "int": 0
           }
         },
         "when": {
@@ -600,11 +592,16 @@
         "struck": {
           "label": "Struck already",
           "kind": {
-            "kind": "text",
-            "max_chars": 96
+            "kind": "vector",
+            "min": 0,
+            "max": 281474976710656,
+            "step": 1
           },
           "default": {
-            "text": ""
+            "vector": [
+              0,
+              0
+            ]
           }
         },
         "step": {

@@ -5,7 +5,7 @@
   "maker": "Cashel",
   "licence": "Proprietary",
   "description": "Hand-to-hand fights for any 2D or 3D game: combos, blocks, parries, dodges, hit reactions, lock-on and stamina, with ten fighting styles and a combo editor to draw your own.",
-  "needs": { "script_api": 176, "sockets": 7, "studio_tools": 3 },
+  "needs": { "script_api": 204, "sockets": 7, "studio_tools": 3 },
   "reaches": {
     "reads_game": "Finds the fighters, their health and how the game is seen, and reads their moves.",
     "changes_game": "Turns objects into fighters and sets their moves, buttons and looks."

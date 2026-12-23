@@ -25,7 +25,13 @@ Core.BUTTONS = BUTTONS
 Core.ATTACKS = { "light", "heavy", "special" }
 
 -- What a fighter is doing, as its state names it.
-Core.DOING = { "ready", "wind_up", "strike", "recover", "guard", "dodge", "hurt", "broken", "down" }
+local DOING = { "ready", "wind_up", "strike", "recover", "guard", "dodge", "hurt", "broken", "down" }
+Core.DOING = DOING
+-- The same, by the number a game's state keeps: ready is 0.
+Core.DOES = {}
+for i, doing in ipairs(DOING) do
+	Core.DOES[doing] = i - 1
+end
 
 -- The short chances a fighter can have, by number: after a parry, after a
 -- dodge just in time, after any dodge, and the moment it can't be hit
@@ -354,7 +360,7 @@ end
 -- words, tone }`, red for something wrong and yellow for something worth a
 -- look.
 function Core.read(text)
-	local set = { start = {}, moves = {}, order = {} }
+	local set = { start = {}, moves = {}, order = {}, at = {} }
 	local problems = {}
 	local function wrong(move, words, tone)
 		if #problems < 40 then
@@ -392,6 +398,7 @@ function Core.read(text)
 					end
 					set.moves[name] = move
 					set.order[#set.order + 1] = name
+					set.at[name] = #set.order
 				end
 			end
 		end
@@ -429,16 +436,17 @@ function Core.open(text)
 			return "\1" .. #quoted
 		end)
 	end
-	local bodies, count, first = {}, 0, nil
+	local bodies, order, at, first = {}, {}, {}, nil
 	for _, entry in ipairs(string.split(string.gsub(text, "\n", ";"), ";")) do
 		local name, body = string.match(entry, "^%s*([^:]-)%s*:(.*)$")
 		if name then
 			name = string.lower(name)
 			if name == "start" then
 				first = body
-			elseif bodies[name] == nil and count < MOST_MOVES and is_name(name) then
+			elseif bodies[name] == nil and #order < MOST_MOVES and is_name(name) then
 				bodies[name] = body
-				count += 1
+				order[#order + 1] = name
+				at[name] = #order
 			end
 		end
 	end
@@ -464,7 +472,7 @@ function Core.open(text)
 			return move
 		end,
 	})
-	return { start = links(first or "", "start"), moves = moves }
+	return { start = links(first or "", "start"), moves = moves, order = order, at = at }
 end
 
 local function plain(value)
@@ -807,7 +815,7 @@ function Core.fresh(rules)
 		speed = 0,
 		strikes = 0,
 		landed = 0,
-		struck = "",
+		struck = {},
 		taken = 0,
 		angle = 0,
 	}
@@ -915,7 +923,7 @@ local function throw(me, name, button, set, rules, now, news)
 	local move = set.moves[name]
 	me.move = name
 	me.button = button
-	me.charge, me.landed, me.strikes, me.struck = 0, 0, 0, ""
+	me.charge, me.landed, me.strikes, me.struck = 0, 0, 0, {}
 	me.want, me.open, me.chain, me.speed = 0, 0, 0, 0
 	enter(me, "wind_up", now, ticks(rules, move.wind / rules.pace))
 	spend(me, rules, move.stamina, now)
@@ -943,12 +951,12 @@ local function advance(me, input, set, rules, now, news)
 				me.ends = now
 			end
 			enter(me, "strike", me.ends, ticks(rules, move.hit / rules.pace))
-			me.strikes, me.struck = 0, ""
+			me.strikes, me.struck = 0, {}
 			news[#news + 1] = { what = "strike", move = me.move, charge = me.charge }
 		elseif doing == "strike" and move then
 			local more = if me.landed == 2 then Core.BLOCK_MORE else 0
 			enter(me, "recover", me.ends, ticks(rules, move.rest / rules.pace + more))
-			me.struck = ""
+			me.struck = {}
 		elseif doing == "recover" and move then
 			me.chain = me.ends + ticks(rules, move.chain)
 			enter(me, "ready", me.ends, 0)
@@ -1013,7 +1021,7 @@ function Core.step(me, input, set, rules, now)
 	local doing = me.doing
 	if doing == "ready" and me.move ~= "" and now > me.chain then
 		-- Nothing can follow its last move any more.
-		me.move, me.struck = "", ""
+		me.move, me.struck = "", {}
 		me.button, me.landed, me.strikes, me.charge = 0, 0, 0, 0
 	end
 	if me.open ~= 0 and now > me.open_until then
@@ -1095,7 +1103,7 @@ function Core.striking(me, set, now)
 		local each = max(1, (me.ends - me.began) / move.hits)
 		local at = min(move.hits - 1, floor((now - me.began) / each))
 		if at ~= me.strikes then
-			me.strikes, me.struck = at, ""
+			me.strikes, me.struck = at, {}
 		end
 	end
 	return move
@@ -1273,7 +1281,7 @@ function Core.take(him, set, rules, hit, now)
 	local stun = move.stun * (1 + (hit.charge or 0) * 0.4) * rules.tough * Core.less(him.taken)
 	him.angle, him.speed = hit.way, push * rules.tough
 	him.want, him.chain, him.charge, him.open = 0, 0, 0, 0
-	him.move, him.struck = "", ""
+	him.move, him.struck = "", {}
 	if move.down and rules.tough > 0 then
 		enter(him, "down", now, ticks(rules, GROUNDED))
 	elseif stun > 0.02 then
@@ -1293,7 +1301,7 @@ function Core.landed(me, set, rules, how, now)
 		return
 	end
 	if how == "parried" then
-		me.combo, me.landed, me.struck = 0, 0, ""
+		me.combo, me.landed, me.struck = 0, 0, {}
 		me.want, me.chain, me.charge, me.speed = 0, 0, 0, 0
 		me.move = ""
 		enter(me, "broken", now, ticks(rules, STAGGERED))
