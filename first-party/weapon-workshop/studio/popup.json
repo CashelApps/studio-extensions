@@ -5205,20 +5205,20 @@
 											"astryx": "Stepper",
 											"props": {"activeStep": 0, "orientation": "vertical"},
 											"children": [
-												{"astryx": "Step", "props": {"step": 1, "label": "Walk up to a bench", "description": "A light comes on. Press Work on your weapon: B, or up on a pad."}},
+												{"astryx": "Step", "props": {"step": 0, "label": "Walk up to a bench", "description": "A light comes on. Press Work on your weapon: B, or up on a pad."}},
 												{
 													"astryx": "Step",
 													"props": {
-														"step": 2,
+														"step": 1,
 														"label": "Take the weapon apart",
 														"description": "It turns on the bench with a mark at each slot. Pick one and see every part that goes there, and what each would change."
 													}
 												},
-												{"astryx": "Step", "props": {"step": 3, "label": "Colour it", "description": "Finishes go on all of it at once. What isn't owned yet says how to get it."}},
+												{"astryx": "Step", "props": {"step": 2, "label": "Colour it", "description": "Finishes go on all of it at once. What isn't owned yet says how to get it."}},
 												{
 													"astryx": "Step",
 													"props": {
-														"step": 4,
+														"step": 3,
 														"label": "Go and use it",
 														"description": "The build is on the weapon in their hands: its sights come up to the eye, and it kicks, sways and reaches as built."
 													}
