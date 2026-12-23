@@ -5,7 +5,8 @@ something working. A **Tip** is a matter of taste.
 
 It finds things such as ore no tool can dig, a bag too small for one bite, a
 tool nobody could pay for, an ore that starts below the bottom of the land, and
-a screen that still shows old prices. The number beside its name counts them.
+a screen that still shows old prices. Out of reach ore is measured by how deep
+your own land or mine goes.
 
 ```cashel-call
 {

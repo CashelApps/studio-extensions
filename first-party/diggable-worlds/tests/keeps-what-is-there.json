@@ -147,6 +147,64 @@
       "expect": {
         "game_has": "Lives 3"
       }
+    },
+    {
+      "tool": "make_charge",
+      "arguments": {
+        "charges": 5,
+        "charge_radius": 4
+      },
+      "expect": {
+        "says": "8 m",
+        "changes": true
+      }
+    },
+    {
+      "tool": "make_charge",
+      "arguments": {
+        "charges": 5
+      },
+      "expect": {
+        "says": "8 m",
+        "changes": false
+      }
+    },
+    {
+      "tool": "make_digger",
+      "arguments": {
+        "detects": false
+      },
+      "expect": {
+        "changes": true
+      }
+    },
+    {
+      "tool": "make_digger",
+      "arguments": {},
+      "expect": {
+        "changes": false
+      }
+    },
+    {
+      "tool": "add_dig_hud",
+      "arguments": {
+        "hud_parts": [
+          "money",
+          "bag"
+        ]
+      },
+      "expect": {
+        "says": "money and bag",
+        "changes": true
+      }
+    },
+    {
+      "tool": "add_dig_hud",
+      "arguments": {},
+      "expect": {
+        "says": "money and bag",
+        "changes": false
+      }
     }
   ]
 }

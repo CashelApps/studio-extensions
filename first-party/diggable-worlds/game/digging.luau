@@ -8,7 +8,7 @@ local Digging = {}
 
 -- The bag somebody carries, and which of the game's items `name` is.
 local function look_up(who, name)
-	local bag = game.has(who, "dig_bag") and who or (game.has(who, "digger") and Digs.bag_of(who)) or nil
+	local bag = Digs.bag_of(who)
 	local sheet = Digs.sheet(Digs.site())
 	return bag, sheet and Digs.Core.sheet_item(sheet, tostring(name))
 end

@@ -33,6 +33,18 @@
     },
     {
       "kind": "module",
+      "id": "blasts",
+      "about": "What a charge does when it goes off: the hole, the rocks round it and the thrower's share.",
+      "code": "game/blasts.luau"
+    },
+    {
+      "kind": "module",
+      "id": "mines",
+      "about": "A flat game's mine: which blocks are there, which have been seen, and what each is made of.",
+      "code": "game/mines.luau"
+    },
+    {
+      "kind": "module",
       "id": "digging",
       "about": "What other plugins and the game's scripts call: how much of an ore somebody carries, giving and taking some, and lighting a charge.",
       "code": "game/digging.luau"

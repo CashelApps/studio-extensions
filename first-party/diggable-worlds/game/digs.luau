@@ -21,6 +21,7 @@ Digs.GROUNDS = {
 	"WoodPlanks",
 }
 local KNOWN = Core.names(Digs.GROUNDS)
+Digs.KNOWN = KNOWN
 
 local BEHAVIOURS = {}
 for _, name in { "bag", "charge", "deposit", "depot", "dig_site", "digger", "flat_mine" } do
@@ -49,10 +50,22 @@ function Digs.site()
 	return game.objects("dig_site")[1]
 end
 
--- What a setting's words were last read as, or nil before they first are.
-local function reading(object, behaviour, key)
-	return game.kept(`{MINE}{behaviour}.{key}.{object}`)
+-- What the plugin keeps between calls starts with this.
+local KEEP = "dig_kit."
+Digs.KEEP = KEEP
+
+-- What is kept about a setting goes by the kind of object it is on, as every
+-- copy of one has the same settings: a thousand diggers that come and go
+-- keep no more than the first did.
+local function kept_name(object, key)
+	return `{KEEP}{Core.short_name(game.kind(object) or "")}.{key}`
 end
+
+-- What a setting's words were last read as, or nil before they first are.
+local function reading(object, key)
+	return game.kept(kept_name(object, key))
+end
+Digs.reading = reading
 
 -- Reads a setting's words a few entries at a time, `most` a call, so no
 -- call ever has a whole page of rules to read: `read` adds them to the text
@@ -61,7 +74,7 @@ end
 -- it gave. What they were read as before holds until then. Says whether there
 -- was nothing left to read. The words are read again when they change.
 local function read_on(object, behaviour, key, most, read)
-	local name = `{MINE}{behaviour}.{key}.{object}`
+	local name = kept_name(object, key)
 	local at = game.kept(`{name}.at`)
 	if at == "" and game.tick() % 20 ~= 0 then
 		return true
@@ -87,6 +100,7 @@ local function read_on(object, behaviour, key, most, read)
 	end
 	return false
 end
+Digs.read_on = read_on
 
 -- `more` lines after the ones in `text`, up to `most` in all when it says.
 local function join(text, more, most)
@@ -96,15 +110,16 @@ local function join(text, more, most)
 	local all = string.split(`{text}\n{more}`, "\n")
 	return table.concat(all, "\n", 1, math.min(#all, most or #all))
 end
+Digs.join = join
 
 -- Where the sheet of the game's rules for its ground is kept, and the one
 -- a game with no site goes by, which never changes.
 local SHEET = {
 	get = function(name)
-		return game.kept(`{MINE}{name}`)
+		return game.kept(`{KEEP}{name}`)
 	end,
 	set = function(name, text)
-		game.keep(`{MINE}{name}`, text)
+		game.keep(`{KEEP}{name}`, text)
 	end,
 }
 local PLAIN_SHEET = Core.new_sheet()
@@ -140,9 +155,20 @@ local SITE_READS = {
 -- Reads them one after another, as fast as a game may. Once all are read it
 -- only looks for a change, at one of them every third of a second.
 local function read_rules(self)
-	local name = `{MINE}dig_site.read`
-	local tick = game.tick()
+	local name, of = `{KEEP}read`, `{KEEP}site`
+	local tick, mine = game.tick(), kept_name(self, "ground.at")
 	local reads = SITE_READS
+	-- The sheet holds one site's rules. A game that comes back to a scene
+	-- with another site reads that one's again.
+	local held = game.kept(of)
+	if held ~= mine then
+		if held then
+			game.keep(held, nil)
+		end
+		game.keep(mine, nil)
+		game.keep(name, nil)
+		game.keep(of, mine)
+	end
 	if game.kept(name) then
 		if tick % 20 ~= 0 then
 			return
@@ -165,14 +191,14 @@ function Digs.sheet(site)
 	if site == nil then
 		return PLAIN_SHEET
 	end
-	return if game.kept(`{MINE}dig_site.ground.{site}.at`) == "" then SHEET else nil
+	return if reading(site, "ground.at") == "" then SHEET else nil
 end
 
 -- The game's tools and bags, a line each: nil until they are read.
 local HANDS = Core.tool_lines((Core.read_tools("Hands: power 1")))
 
 local function tool_text(site)
-	local text = if site then reading(site, "dig_site", "tools") else HANDS
+	local text = if site then reading(site, "tools") else HANDS
 	return if text == "" then HANDS else text
 end
 
@@ -182,7 +208,7 @@ function Digs.tools(site)
 end
 
 function Digs.bags(site)
-	local text = if site then reading(site, "dig_site", "bags") else ""
+	local text = if site then reading(site, "bags") else ""
 	return text and (if text ~= "" then string.split(text, "\n") else {})
 end
 
@@ -200,7 +226,8 @@ end
 -- How long a metre is: a flat game may be drawn in pixels, and its rules
 -- say how many of them make one.
 function Digs.metre(flat)
-	return flat and setting(Digs.site(), "dig_site", "metre") or 1
+	local site = flat and Digs.site()
+	return site and setting(site, "dig_site", "metre") or 1
 end
 
 -- The objects carrying `component` within `reach` of a place.
@@ -230,6 +257,7 @@ local function pointed_to(object, behaviour, key)
 	end
 	return best
 end
+Digs.pointed_to = pointed_to
 
 -- Plays a sound one of `object`'s settings names, if it names one.
 function Digs.play(object, behaviour, key, volume)
@@ -307,13 +335,6 @@ function Digs.recount(bag)
 	game.set(bag, "dig_bag.used", all)
 end
 
-function Digs.empty(bag)
-	for _, field in COUNTS do
-		game.set(bag, field, 0)
-	end
-	game.set(bag, "dig_bag.used", 0)
-end
-
 -- How much more a bag takes.
 function Digs.room(bag)
 	return math.max((game.get(bag, "dig_bag.room") or 0) - (game.get(bag, "dig_bag.used") or 0), 0)
@@ -340,6 +361,7 @@ end
 local function length(x, y, z)
 	return math.sqrt(x * x + y * y + z * z)
 end
+Digs.length = length
 
 local function every(seconds)
 	return game.tick() % math.max(game.ticks(seconds), 1) == 0
@@ -351,7 +373,7 @@ end
 -- for one it has, so each is asked once and then again every two seconds,
 -- one a tick.
 local function known_actions(object, what, count, named, hands)
-	local name = `{MINE}actions.{what}.{object}`
+	local name = kept_name(object, what)
 	local text = game.kept(name)
 	local known = if text then string.split(text, "\t") else {}
 	local turn = if #known < count then #known + 1 else (game.tick() + object) % game.ticks(2) + 1
@@ -375,7 +397,7 @@ end
 
 -- The way a player pushes, for a digger that digs where it is steered.
 local function steered(self, hands)
-	local ways = known_actions(self, "steer", 4, function(place)
+	local ways = known_actions(self, "steers", 4, function(place)
 		return string.split(setting(self, "digger", "steer_actions") or "", " ")[place]
 	end, hands)
 	local x, y = 0, 0
@@ -512,6 +534,7 @@ local function block_cells(site)
 	local from = string.split(setting(site, "dig_site", "block_origin") or "", " ")
 	return size, tonumber(from[1]) or 0, tonumber(from[2]) or 0, tonumber(from[3]) or 0
 end
+Digs.block_cells = block_cells
 
 -- Which ground a block's number stands for, as the site's `blocks` says:
 -- `1 Ground, 2 Rock, 3 Basalt`.
@@ -522,14 +545,10 @@ local function block_grounds(site)
 	end
 	return out
 end
+Digs.block_grounds = block_grounds
 
 -- A world of blocks is kept, and paid for, in chunks of so many a side.
-local CHUNK = 32
-
--- How many blocks a blast looks at in one go, in a game of 120 ticks a
--- second (a slower one has more time for each), and how many looks digging a
--- box of them costs.
-local BLOCKS_AT_ONCE, BOX_COSTS = 170, 42
+Digs.CHUNK = 32
 
 -- The number of the block at a cell, or 0 where there is none. No cell
 -- lies past the world's near sides.
@@ -537,31 +556,76 @@ local function block_in(cx, cy, cz)
 	return if cx < 0 or cz < 0 then 0 else game.block_at(cx, cy, cz) or 0
 end
 
+-- Where the boxes of blocks dug this tick are listed. A dug block is still
+-- there to be read until the tick ends, and nobody is given one twice.
+local BOXES = `{KEEP}boxes`
+
+local function dug_boxes()
+	local out, tick = {}, game.tick()
+	local lines = string.split(game.kept(BOXES) or "", ";")
+	if tonumber(lines[1]) ~= tick then
+		game.keep(BOXES, tostring(tick))
+		return out
+	end
+	for i = 2, #lines do
+		local box = string.split(lines[i], " ")
+		for side = 1, 6 do
+			box[side] = tonumber(box[side])
+		end
+		out[i - 1] = box
+	end
+	return out
+end
+Digs.dug_boxes = dug_boxes
+
+local function in_boxes(boxes, x, y, z)
+	for _, box in boxes do
+		if x >= box[1] and x <= box[4] and y >= box[2] and y <= box[5] and z >= box[3] and z <= box[6] then
+			return true
+		end
+	end
+	return false
+end
+
 -- Digs a box of blocks round the cell `from`, or as much of it as holds
--- none of the grounds in `leaves`. It adds what it took to `dug`, in cubic
--- metres by ground, and gives how much that was.
-local function dig_blocks(box, from, size, grounds, leaves, dug)
+-- none of the grounds in `leaves`, but for what `before` says others dug this
+-- tick. It adds what it took to `dug`, in cubic metres by ground, and gives
+-- how much that was.
+local function dig_blocks(box, from, size, grounds, leaves, dug, before)
 	box[1], box[3] = math.max(box[1], 0), math.max(box[3], 0)
+	local shared = {}
+	for _, other in before do
+		if
+			other[1] <= box[4] and other[4] >= box[1]
+			and other[2] <= box[5] and other[5] >= box[2]
+			and other[3] <= box[6] and other[6] >= box[3]
+		then
+			table.insert(shared, other)
+		end
+	end
 	local blocks, n = {}, 0
 	for cx = box[1], box[4] do
 		for cy = box[2], box[5] do
 			for cz = box[3], box[6] do
 				n += 1
-				blocks[n] = game.block_at(cx, cy, cz) or 0
+				blocks[n] = if shared[1] and in_boxes(shared, cx, cy, cz) then 0 else game.block_at(cx, cy, cz) or 0
 			end
 		end
 	end
 	local left, count = Core.dig_box(box, from, blocks, grounds, leaves)
-	local volume = 0
+	local each, all = size * size * size, 0
 	for ground, many in count or {} do
-		dug[ground] = (dug[ground] or 0) + many * size * size * size
-		volume += many * size * size * size
+		dug[ground] = (dug[ground] or 0) + many * each
+		all += many
 	end
-	if volume > 0 then
+	local volume = all * each
+	if all > 0 then
 		game.fill_blocks(left[1], left[2], left[3], left[4], left[5], left[6], 0)
+		game.keep(BOXES, `{game.kept(BOXES)};{table.concat(left, " ", 1, 6)}`)
 	end
 	return volume
 end
+Digs.dig_blocks = dig_blocks
 
 -- What a deposit is made of: what it was given in play, else its setting.
 function Digs.deposit_ground(object)
@@ -579,7 +643,12 @@ function Digs.made_of(site, aim)
 		if game.get(aim.object, "dig_deposit.wall") == true then
 			return "Rock", 0, "wall"
 		end
-		return Digs.deposit_ground(aim.object), 0, "deposit"
+		-- A mine's cell lies as deep as its row says.
+		local mine, depth = game.get(aim.object, "dig_deposit.mine") or 0, 0
+		if mine ~= 0 and game.has(mine, "flat_mine") then
+			depth = (game.get(aim.object, "dig_deposit.row") - 0.5) * (setting(mine, "flat_mine", "cell_metres") or 1)
+		end
+		return Digs.deposit_ground(aim.object), depth, "deposit"
 	end
 	local size, bx, by, bz = block_cells(site)
 	if size then
@@ -627,6 +696,7 @@ local function left_by(sheet, tool)
 	end
 	return out
 end
+Digs.left_by = left_by
 
 -- Takes one bite where `aim` points: cubic metres by ground, and in all.
 function Digs.bite(site, sheet, aim, kind, tool, throws)
@@ -647,11 +717,11 @@ function Digs.bite(site, sheet, aim, kind, tool, throws)
 		local box, from = {}, {}
 		for axis = 1, 3 do
 			from[axis] = math.floor(m[axis])
-			local edge = from[axis] // CHUNK * CHUNK
+			local edge = from[axis] // Digs.CHUNK * Digs.CHUNK
 			box[axis] = math.max(math.floor(m[axis] - r), edge)
-			box[axis + 3] = math.min(math.floor(m[axis] + r), edge + CHUNK - 1)
+			box[axis + 3] = math.min(math.floor(m[axis] + r), edge + Digs.CHUNK - 1)
 		end
-		return dug, dig_blocks(box, from, size, block_grounds(site), left_by(sheet, tool), dug)
+		return dug, dig_blocks(box, from, size, block_grounds(site), left_by(sheet, tool), dug, dug_boxes())
 	end
 	local leaves = Core.sheet_leaves(sheet, tool)
 	local r = tool.bite
@@ -714,7 +784,7 @@ end
 function Digs.tool_of(self, site)
 	local own = setting(self, "digger", "own_tool")
 	if type(own) == "string" and own ~= "" then
-		local line = reading(self, "digger", "own_tool") or ""
+		local line = reading(self, "own_tool") or ""
 		return if line ~= "" then Core.line_tool(line) else nil
 	end
 	local tools = tool_text(site)
@@ -748,6 +818,17 @@ local function point_at(self, state, ground, depth, aim)
 	end
 end
 
+-- Points at nothing in reach. In a wide cave or on its way up a shaft it is
+-- still as deep as it stands: the top of the ground is where it was, over
+-- the last place it pointed at.
+local function point_at_nothing(self, state)
+	local _, y = game.position_xyz(self)
+	local metre = Digs.metre(Digs.flat(self, "digger"))
+	local top = game.get(self, "digger.at_height") + game.get(self, "digger.depth") * metre
+	game.set(self, "digger.at_height", y)
+	point_at(self, state, nil, (top - y) / metre, nil)
+end
+
 -- The most deposits a detector tells apart in one go.
 local MOST_HEARD = 60
 
@@ -769,7 +850,7 @@ local function detect(self, site, now)
 		return Core.sheet_ores(sheet, some)
 	end)
 	local x, y, z = game.position_xyz(self)
-	local ores = reading(self, "digger", "detects") or ""
+	local ores = reading(self, "detects") or ""
 	local flat = Digs.flat(self, "digger")
 	local px, py, pz, ground, far
 	if ores ~= "" and not flat then
@@ -805,42 +886,129 @@ local function detect(self, site, now)
 	return true
 end
 
--- Puts ground back where `aim` points, out of the bag: the most common
--- plain ground it holds, or the one `places` names.
-local function put_back(self, sheet, aim, kind, tool)
-	if kind ~= "ground" then
+-- What `self` puts back out of a bag with these `counts`: the thing it
+-- costs, what a cubic metre of it takes, and the ground it is put back as.
+-- That is the ground its `places` names, else the plain one it holds most of.
+local function to_place(self, sheet, counts)
+	local named = setting(self, "digger", "places") or ""
+	if named ~= "" then
+		local gives = Core.sheet_gives(sheet, named)
+		if gives and counts[gives.place] > 0 then
+			return gives, gives.per, named
+		end
+		return nil
+	end
+	local item
+	for _, one in Core.sheet_items(sheet, counts) do
+		if not one.ore and (item == nil or counts[one.place] > counts[item.place]) then
+			item = one
+		end
+	end
+	if item == nil then
+		return nil
+	end
+	local ground = Core.sheet_ground(sheet, item.from, Digs.GROUNDS)
+	return item, Core.sheet_gives(sheet, ground).per, ground
+end
+
+local function pay_with(bag, item, counts, cost)
+	game.set(bag, COUNTS[item.place], math.max(counts[item.place] - cost, 0))
+	Digs.recount(bag)
+end
+
+-- Whether something put `half` a side round a place would bury `self` or
+-- anybody else who carries a bag.
+local function buries(self, x, y, z, half)
+	local others = game.nearby_xyz(x, y, z, half * 1.8 + 2, "dig_bag")
+	table.insert(others, self)
+	for _, other in others do
+		local ox, oy, oz = game.position_xyz(other)
+		if math.abs(ox - x) < half + 0.4 and math.abs(oz - z) < half + 0.4 and y + half > oy - 1 and y - half < oy + 1.9 then
+			return true
+		end
+	end
+	return false
+end
+
+-- Sets one block against the face `aim` points at: of the ground it puts
+-- back, or of another that gives the same.
+local function block_back(self, site, sheet, aim)
+	local size, bx, by, bz = block_cells(site)
+	local bag = Digs.bag_of(self)
+	local counts = bag and Digs.counts(bag)
+	local item, per, ground
+	if bag then
+		item, per, ground = to_place(self, sheet, counts)
+	else
+		ground = setting(self, "digger", "places") or ""
+	end
+	local number, exact
+	for block, name in block_grounds(site) do
+		local same = ground == "" or (ground ~= nil and Core.plain(name) == Core.plain(ground))
+		local gives = item and not same and Core.sheet_gives(sheet, name)
+		if same or (gives and gives.place == item.place and not gives.ore) then
+			if number == nil or (same and not exact) or (same == exact and block < number) then
+				number, exact = block, same
+			end
+		end
+	end
+	local cost = size * size * size * (per or 0)
+	if number == nil or (bag and counts[item.place] + 1e-6 < cost) then
+		game.emit("digging_nothing_to_place", self)
 		return
 	end
-	local x, y, z = game.position_xyz(self)
-	local r = math.min(tool.bite, 1.5)
-	-- Never on top of whoever does it.
-	if length(aim.x - x, aim.y - y, aim.z - z) < r + 0.6 then
+	local cx = math.floor((aim.x + aim.nx * 0.05 - bx) / size)
+	local cy = math.floor((aim.y + aim.ny * 0.05 - by) / size)
+	local cz = math.floor((aim.z + aim.nz * 0.05 - bz) / size)
+	local half = size / 2
+	local x, y, z = bx + cx * size + half, by + cy * size + half, bz + cz * size + half
+	if cx < 0 or cz < 0 or block_in(cx, cy, cz) ~= 0 or buries(self, x, y, z, half) then
 		Digs.play(self, "digger", "sound_no")
 		return
 	end
-	local bag = Digs.bag_of(self)
-	local named = setting(self, "digger", "places") or ""
-	local ground = named ~= "" and named or nil
 	if bag then
-		local counts = Digs.counts(bag)
-		local item
-		for _, one in Core.sheet_items(sheet, counts) do
-			local fits = if ground then Core.plain(one.from) == Core.plain(ground) else not one.ore
-			if fits and (item == nil or counts[one.place] > counts[item.place]) then
-				item = one
-			end
+		pay_with(bag, item, counts, cost)
+	end
+	game.set_block(cx, cy, cz, number)
+	Digs.play(self, "digger", "sound_place")
+end
+
+-- Puts ground back where `aim` points, out of the bag: a heap as big as
+-- the tool's bite, or as the bag has enough for.
+local function put_back(self, site, sheet, aim, kind, tool)
+	if kind == "block" then
+		block_back(self, site, sheet, aim)
+	end
+	if kind ~= "ground" then
+		return
+	end
+	local r = math.min(tool.bite, 1.5)
+	local bag = Digs.bag_of(self)
+	local ground, item, counts, cost = setting(self, "digger", "places") or "", nil, nil, 0
+	if bag then
+		local per
+		counts = Digs.counts(bag)
+		item, per, ground = to_place(self, sheet, counts)
+		-- It pays for the whole ball, though some of it lies in the ground.
+		local ball = 4 / 3 * math.pi * (per or 1)
+		while item and r > 0.4 and ball * r * r * r > counts[item.place] do
+			r *= 0.9
 		end
-		local gives = item and Core.sheet_gives(sheet, item.from)
-		local cost = gives and 4 / 3 * math.pi * r * r * r / 2 * gives.per
-		if item == nil or counts[item.place] < cost then
+		if item == nil or r <= 0.4 then
 			game.emit("digging_nothing_to_place", self)
 			return
 		end
-		ground = item.from
-		game.set(bag, COUNTS[item.place], counts[item.place] - cost)
-		Digs.recount(bag)
+		cost = ball * r * r * r
 	end
-	game.fill_ball(aim.x + aim.nx * r * 0.2, aim.y + aim.ny * r * 0.2, aim.z + aim.nz * r * 0.2, r, ground or "Ground")
+	local x, y, z = aim.x + aim.nx * r * 0.2, aim.y + aim.ny * r * 0.2, aim.z + aim.nz * r * 0.2
+	if buries(self, x, y, z, r) then
+		Digs.play(self, "digger", "sound_no")
+		return
+	end
+	if bag then
+		pay_with(bag, item, counts, cost)
+	end
+	game.fill_ball(x, y, z, r, if ground ~= "" then ground else "Ground")
 	Digs.play(self, "digger", "sound_place")
 end
 
@@ -852,12 +1020,14 @@ local function throw_charge(self, aim)
 	if kind == nil or left < 1 then
 		return
 	end
-	if aim then
+	local x, y, z = game.position_xyz(self)
+	if aim and not aim.far then
 		local out = 0.2 * Digs.metre(Digs.flat(self, "digger"))
-		game.spawn_xyz(kind, aim.x + aim.nx * out, aim.y + aim.ny * out, aim.z + aim.nz * out)
-	else
-		game.spawn_xyz(kind, game.position_xyz(self))
+		x, y, z = aim.x + aim.nx * out, aim.y + aim.ny * out, aim.z + aim.nz * out
 	end
+	local thrown = game.spawn_xyz(kind, x, y, z)
+	-- What it blasts out goes in the bag of whoever threw it.
+	pcall(game.set, thrown, "dig_charge.by", self)
 	game.set(self, "digger.charges", left - 1)
 end
 
@@ -871,19 +1041,41 @@ end
 
 -- A bite lands the tick after it is done, so no tick both looks at the
 -- ground and digs it. `digger.progress` is 1 until then. It lands where the
--- digger's state says it points, and this is what is kept of what is there.
-local function bite_name(self)
-	return `{MINE}bite.{self}`
+-- digger's state says it points, and what is there waits on one list for all
+-- diggers: `;digger kind object` for each.
+local BITES = `{KEEP}bites`
+
+local function bite_of(self)
+	local waiting = game.kept(BITES) or ""
+	local from, to = string.find(waiting, `;{self} `, 1, true)
+	if from == nil then
+		return nil
+	end
+	local stop = string.find(waiting, ";", to, true) or #waiting + 1
+	local at = string.split(string.sub(waiting, to + 1, stop - 1), " ")
+	local rest = string.sub(waiting, 1, from - 1) .. string.sub(waiting, stop)
+	game.keep(BITES, if rest ~= "" then rest else nil)
+	return at[1], tonumber(at[2])
+end
+
+local function bite_waits(self, kind, object)
+	bite_of(self)
+	local waiting = game.kept(BITES) or ""
+	-- A digger that leaves the game in that tick never comes for its bite.
+	if #waiting > 8000 then
+		waiting = string.sub(waiting, (string.find(waiting, ";", 4000, true)))
+	end
+	game.keep(BITES, `{waiting};{self} {kind} {object or 0}`)
 end
 
 -- One bite, from what it takes out of the world to what everyone hears.
 local function take_bite(self, hands, site)
-	local at = string.split(game.kept(bite_name(self)) or "", " ")
+	local kind, object = bite_of(self)
 	local tool, sheet = Digs.tool_of(self, site), Digs.sheet(site)
-	if #at < 2 or tool == nil or sheet == nil then
+	if kind == nil or tool == nil or sheet == nil then
 		return
 	end
-	local kind, depth, aim = at[1], game.get(self, "digger.depth"), { object = tonumber(at[2]) }
+	local depth, aim = game.get(self, "digger.depth"), { object = object }
 	aim.x, aim.y, aim.z = pointed_at(self)
 	aim.nx, aim.ny, aim.nz = way(self, "digger.face")
 	if kind == "deposit" and not game.exists(aim.object) then
@@ -908,7 +1100,7 @@ function Digs.digger_tick(self, dt)
 	local tick = game.tick()
 	local hands = Digs.hands(self)
 	local site = Digs.site()
-	local actions = known_actions(self, "digger", #DIGGER_ACTIONS, function(place)
+	local actions = known_actions(self, "acts", #DIGGER_ACTIONS, function(place)
 		return setting(self, "digger", DIGGER_ACTIONS[place])
 	end, hands)
 
@@ -945,16 +1137,14 @@ function Digs.digger_tick(self, dt)
 		end
 	end
 	if (tick + self) % 6 == 0 then
-		local x, y, z = game.position_xyz(self)
-		local flat = Digs.flat(self, "digger")
-		local reach = (setting(self, "digger", "shop_reach") or 6) * Digs.metre(flat)
-		game.set(self, "digger.shop", #Digs.near(flat, x, y, z, reach, "dig_depot") > 0)
+		local bag = Digs.bag_of(self)
+		game.set(self, "digger.shop", bag ~= nil and Digs.depot_of(bag) ~= nil)
 	end
 
 	local own = setting(self, "digger", "own_tool")
 	if own and own ~= "" then
 		read_on(self, "digger", "own_tool", 1, function(_, some)
-			return Core.tool_lines((Core.read_tools("Own tool: " .. some)))
+			return Core.tool_lines((Core.read_own_tool(some)))
 		end)
 	end
 	if swaps and (own == nil or own == "") then
@@ -976,7 +1166,7 @@ function Digs.digger_tick(self, dt)
 		throw_charge(self, aim)
 	end
 	if ground == nil then
-		point_at(self, if aim and aim.far then "far" else "nothing", nil, 0, nil)
+		point_at_nothing(self, if aim and aim.far then "far" else "nothing")
 		game.set(self, "digger.progress", 0)
 		game.set(self, "digger.rate", 0)
 		game.set(self, "digger.digging", false)
@@ -997,7 +1187,7 @@ function Digs.digger_tick(self, dt)
 		end
 	end
 	if places then
-		put_back(self, sheet, aim, kind, tool)
+		put_back(self, site, sheet, aim, kind, tool)
 	end
 	if progress >= 1 then
 		return
@@ -1027,7 +1217,7 @@ function Digs.digger_tick(self, dt)
 	game.set(self, "digger.rate", if finished then 0 else math.min(1 / seconds, 1000))
 	if finished then
 		point_at(self, state, ground, depth or 0, aim)
-		game.keep(bite_name(self), `{kind} {aim.object or 0}`)
+		bite_waits(self, kind, aim.object)
 	elseif tick % 12 < 3 then
 		Digs.play(self, "digger", "sound_dig", 0.7)
 		dust(self, aim, 4)
@@ -1045,7 +1235,7 @@ local function back_list(tick)
 end
 
 local function back_name(list)
-	return `{MINE}back.{list}`
+	return `{KEEP}back.{list}`
 end
 
 local function comes_back(object, tick)
@@ -1073,7 +1263,8 @@ local function bring_back(list, tick)
 		end
 		waiting = string.sub(waiting, rest)
 		local object = tonumber(id)
-		local back = if game.exists(object) then game.get(object, "dig_deposit.back") else 0
+		-- One that left the game, or that another scene has something else for.
+		local back = if game.has(object, "dig_deposit") then game.get(object, "dig_deposit.back") else 0
 		if back > tick then
 			waiting ..= `{id};`
 		elseif back > 0 then
@@ -1119,14 +1310,30 @@ function Digs.bag_tick(self)
 	end
 end
 
+-- The depot whose reach a bag is in, the nearest of them, or nil. Each has
+-- a reach of its own, and only the nearest one serves.
+function Digs.depot_of(bag)
+	local x, y, z = game.position_xyz(bag)
+	local best, near
+	for _, depot in game.objects("dig_depot") do
+		local flat = Digs.flat(depot, "depot")
+		local ox, oy, oz = game.position_xyz(depot)
+		local away = length(ox - x, oy - y, if flat then 0 else oz - z)
+		if away <= (setting(depot, "depot", "reach") or 4) * Digs.metre(flat) and (near == nil or away < near) then
+			best, near = depot, away
+		end
+	end
+	return best
+end
+
 -- Where a customer's money is kept: the game's own field when the depot
 -- names one, such as `wallet.coins`, else its bag's.
 local function purse(depot, customer)
 	local named = setting(depot, "depot", "money") or ""
 	if named ~= "" then
 		-- Nobody has a wallet in a game that knows of none.
-		local known, has = pcall(game.has, customer, string.split(named, ".")[1])
-		if known and has then
+		local known, money = pcall(game.get, customer, named)
+		if known and type(money) == "number" then
 			return named
 		end
 	end
@@ -1139,10 +1346,22 @@ local function sell(depot, customer, site)
 	if sheet == nil or all <= 0 then
 		return
 	end
-	local paid = Core.price(Core.sheet_items(sheet, counts), counts, setting(depot, "depot", "price_times") or 1)
+	-- Only whole coins change hands: what falls short of one stays in the bag.
+	local paid, stays = Core.sale(Core.sheet_items(sheet, counts), counts, setting(depot, "depot", "price_times") or 1)
+	local left = 0
+	for place in counts do
+		left += stays[place] or 0
+	end
+	if all - left < 0.01 then
+		return
+	end
+	for place in counts do
+		game.set(customer, COUNTS[place], stays[place] or 0)
+	end
+	game.set(customer, "dig_bag.used", left)
+	all -= left
 	local field = purse(depot, customer)
 	game.set(customer, field, (game.get(customer, field) or 0) + paid)
-	Digs.empty(customer)
 	game.set(depot, "dig_depot.sold", (game.get(depot, "dig_depot.sold") or 0) + paid)
 	game.set(depot, "dig_depot.last", paid)
 	game.set(depot, "dig_depot.last_at", game.tick())
@@ -1151,8 +1370,9 @@ local function sell(depot, customer, site)
 end
 
 -- Sells the next one of `list` past `level`, when the customer can pay. A
--- game that has just started may not have its list yet.
--- `read` makes one of its lines into what it says.
+-- game that has just started may not have its list yet, and somebody whose
+-- tool or bag is their own is sold none. `read` makes one of its lines into
+-- what it says.
 local function upgrade(depot, customer, list, level, read, what)
 	if list == nil or list[level + 1] == nil then
 		return nil
@@ -1173,46 +1393,71 @@ end
 
 local DEPOT_ACTIONS = { "sell_action", "tool_action", "bag_action", "refill_action" }
 
+-- What each of them sells.
+local function sell_tool(depot, customer, site)
+	if not game.has(customer, "digger") or (setting(customer, "digger", "own_tool") or "") ~= "" then
+		return
+	end
+	local level = upgrade(depot, customer, Digs.tools(site), game.get(customer, "digger.owned") or 1, Core.line_tool, "tool")
+	if level then
+		game.set(customer, "digger.owned", level)
+		game.set(customer, "digger.tool", level)
+	end
+end
+
+local function sell_bag(depot, customer, site)
+	if (setting(customer, "bag", "room") or 0) > 0 then
+		return
+	end
+	local bags = Digs.bags(site)
+	local level = upgrade(depot, customer, bags, game.get(customer, "dig_bag.level") or 1, Core.line_bag, "bag")
+	if level then
+		game.set(customer, "dig_bag.level", level)
+		game.set(customer, "dig_bag.room", Core.line_bag(bags[level]).room)
+	end
+end
+
+-- The most charges a digger carries, as many as its state counts.
+local MOST_CHARGES = 999
+
+local function sell_charge(depot, customer)
+	local price = setting(depot, "depot", "charge_price") or 0
+	if price <= 0 or not game.has(customer, "digger") or setting(customer, "digger", "charge") == nil then
+		return
+	end
+	local has = game.get(customer, "digger.charges") or 0
+	local field = purse(depot, customer)
+	local money = game.get(customer, field) or 0
+	if has >= MOST_CHARGES then
+		Digs.play(depot, "depot", "sound_no")
+	elseif money >= price then
+		game.set(customer, field, money - price)
+		game.set(customer, "digger.charges", has + 1)
+		Digs.play(depot, "depot", "sound_bought")
+		game.emit_with("digging_upgraded", { what = "charge", name = "Charge" }, customer)
+	else
+		Digs.play(depot, "depot", "sound_no")
+		game.emit_with("digging_too_dear", { what = "charge", name = "Charge", short = price - money }, customer)
+	end
+end
+
+local DEALS = { sell, sell_tool, sell_bag, sell_charge }
+
 function Digs.depot_tick(self)
 	local x, y, z = game.position_xyz(self)
-	local site
 	local flat = Digs.flat(self, "depot")
+	local sells = setting(self, "depot", "sells_itself") == true and every(0.25)
 	for _, customer in Digs.near(flat, x, y, z, (setting(self, "depot", "reach") or 4) * Digs.metre(flat), "dig_bag") do
 		local hands = Digs.hands(customer)
-		local actions = known_actions(self, "depot", #DEPOT_ACTIONS, function(place)
+		local actions = known_actions(self, "deals", #DEPOT_ACTIONS, function(place)
 			return setting(self, "depot", DEPOT_ACTIONS[place])
 		end, hands)
-		if asked(game.pressed, hands, actions[1]) or (setting(self, "depot", "sells_itself") == true and every(0.25)) then
-			site = site or Digs.site()
-			sell(self, customer, site)
-		end
-		if asked(game.pressed, hands, actions[2]) and game.has(customer, "digger") then
-			site = site or Digs.site()
-			local level = upgrade(self, customer, Digs.tools(site), game.get(customer, "digger.owned") or 1, Core.line_tool, "tool")
-			if level then
-				game.set(customer, "digger.owned", level)
-				game.set(customer, "digger.tool", level)
-			end
-		end
-		if asked(game.pressed, hands, actions[3]) then
-			site = site or Digs.site()
-			local level = upgrade(self, customer, Digs.bags(site), game.get(customer, "dig_bag.level") or 1, Core.line_bag, "bag")
-			if level then
-				game.set(customer, "dig_bag.level", level)
-				game.set(customer, "dig_bag.room", Core.line_bag(Digs.bags(site)[level]).room)
-			end
-		end
-		if asked(game.pressed, hands, actions[4]) and game.has(customer, "digger") then
-			local price = setting(self, "depot", "charge_price") or 0
-			local field = purse(self, customer)
-			local money = game.get(customer, field) or 0
-			if price > 0 and money >= price then
-				game.set(customer, field, money - price)
-				game.set(customer, "digger.charges", (game.get(customer, "digger.charges") or 0) + 1)
-				Digs.play(self, "depot", "sound_bought")
-				game.emit_with("digging_upgraded", { what = "charge", name = "Charge" }, customer)
-			elseif price > 0 then
-				game.emit_with("digging_too_dear", { what = "charge", name = "Charge", short = price - money }, customer)
+		for place, deal in DEALS do
+			if (place == 1 and sells) or asked(game.pressed, hands, actions[place]) then
+				-- Of two depots in reach, the nearer one serves.
+				if Digs.depot_of(customer) == self then
+					deal(self, customer, Digs.site())
+				end
 			end
 		end
 	end
@@ -1231,12 +1476,14 @@ function Digs.show_deposit(object)
 		bx, by, bz = game.size(object)
 		game.set_value(object, "dig_deposit.base", bx, by)
 		game.set(object, "dig_deposit.base_deep", bz)
+		game.set(object, "dig_deposit.solid", game.collides(object))
 	end
 	local away = game.get(object, "dig_deposit.away") == true
 	local left = 1 - (game.get(object, "dig_deposit.taken") or 0) / math.max(setting(object, "deposit", "bites") or 1, 1)
 	local share = if away then 0.001 elseif setting(object, "deposit", "shrinks") == true then 0.55 + 0.45 * left else 1
 	game.set_size(object, bx * share, by * share, bz * share)
-	game.set_collides(object, not away)
+	-- One that players walk through, such as a crystal, stays so.
+	game.set_collides(object, not away and game.get(object, "dig_deposit.solid") == true)
 end
 
 -- What a deposit does as a bite is taken out of it.
@@ -1259,370 +1506,6 @@ function Digs.deposit_hit(self)
 	else
 		game.despawn(self)
 	end
-end
-
----------------------------------------------------------------------------
--- Blasts
----------------------------------------------------------------------------
-
--- What a blast does to everything round it but the ground.
-local function blast_out(self, flat, metre, radius, x, y, z)
-	-- One charge sets off the next.
-	for _, other in Digs.near(flat, x, y, z, radius * 1.5 * metre, "dig_charge") do
-		if other ~= self then
-			local left = game.get(other, "dig_charge.left") or -1
-			if left < 0 or left > 0.12 then
-				game.set(other, "dig_charge.left", 0.12)
-			end
-		end
-	end
-	local harm, reach = setting(self, "charge", "damage") or 0, (setting(self, "charge", "harm_radius") or 0) * metre
-	if harm > 0 and reach > 0 then
-		-- A game where nothing can be hurt knows no health to look for.
-		local known, hurt = pcall(Digs.near, flat, x, y, z, reach, "health")
-		for _, object in if known then hurt else {} do
-			local ox, oy, oz = game.position_xyz(object)
-			local far = length(ox - x, oy - y, if flat then 0 else oz - z)
-			game.damage(object, harm * math.clamp(1.25 - far / reach, 0.25, 1), self)
-		end
-	end
-	local pressure = setting(self, "charge", "pressure") or 0
-	if pressure > 0 and not flat then
-		game.explode(x, y, z, radius * 1.6, pressure)
-	end
-	for _, digger in game.objects("digger") do
-		local player = game.player(digger)
-		if player then
-			local ox, oy, oz = game.position_xyz(digger)
-			local near = 1 - length(ox - x, oy - y, oz - z) / (radius * 8 * metre)
-			if near > 0 then
-				game.shake_camera(player, near, 0.5)
-			end
-		end
-	end
-	local burst = pointed_to(self, "charge", "burst")
-	if burst then
-		game.set_position_xyz(burst, x, y, z)
-		game.emit_particles(burst, 60)
-	end
-	Digs.play(self, "charge", "sound_blast")
-	-- What is left of the blast works from here, unseen.
-	game.set_size(self, 0.001, 0.001, 0.001)
-end
-
--- The most deposits a blast takes in one tick.
-local MOST_BLASTED = 12
-
--- Blasts the deposits round a place away: cubic metres by ground, and
--- whether there may be more of them.
-local function blast_deposits(sheet, tool, near)
-	local dug, can, hit = {}, {}, 0
-	for _, object in near do
-		if game.get(object, "dig_deposit.away") ~= true then
-			local ground = Digs.deposit_ground(object)
-			if can[ground] == nil then
-				can[ground] = Core.can(Core.sheet_rule(sheet, ground), tool) == "ok"
-			end
-			local amount = if can[ground] then Digs.chip(object, 1000000) else 0
-			if amount > 0 then
-				dug[ground] = (dug[ground] or 0) + amount
-				hit += 1
-				if hit == MOST_BLASTED then
-					return dug, true
-				end
-			end
-		end
-	end
-	return dug, false
-end
-
--- A blast takes a few ticks, so a big one never holds the game up: first
--- the bang and all it does to what stands near, then the hole, which
--- spreads from its middle, then the rocks round it, then what it all came
--- to. Says whether it is over.
-local function blast(self, site, sheet, x, y, z)
-	local name = `{MINE}blast.{self}`
-	local step = tonumber(game.kept(`{name}.step`) or "0")
-	local radius = setting(self, "charge", "radius") or 3
-	local flat = Digs.flat(self, "charge")
-	local metre = Digs.metre(flat)
-	if step == 0 then
-		blast_out(self, flat, metre, radius, x, y, z)
-		game.keep(`{name}.step`, "1")
-		return false
-	end
-
-	local dug, volume = {}, 0
-	for ground, amount in string.gmatch(game.kept(`{name}.dug`) or "", "(%a+) ([%d%.e-]+);") do
-		dug[ground] = tonumber(amount)
-		volume += dug[ground]
-	end
-	local tool = { tier = setting(self, "charge", "tier") or 3, bite = radius, shape = "ball" }
-	-- `step` counts the crater's balls, and `at` the boxes of blocks of one
-	-- that are dug already.
-	local size, bx, by, bz = block_cells(site)
-	local at = tonumber(game.kept(`{name}.at`) or "") or 0
-	local balls = if flat then {} elseif size then Core.crater(radius / size, 1.5) else Core.crater(radius)
-	local ball = balls[step]
-	local more, again, on = nil, false, 0
-	if ball and size then
-		local boxes = Core.ball_boxes(ball, (x - bx) / size, (y - by) / size, (z - bz) / size, CHUNK)
-		local room = BLOCKS_AT_ONCE * math.max(120 / game.tick_rate(), 1)
-		local grounds, leaves = block_grounds(site), left_by(sheet, tool)
-		on = at + Core.boxes_at_once(boxes, at + 1, room, BOX_COSTS)
-		more, again = {}, on < #boxes
-		for i = at + 1, on do
-			local box = boxes[i]
-			dig_blocks(box, { (box[1] + box[4]) // 2, (box[2] + box[5]) // 2, (box[3] + box[6]) // 2 }, size, grounds, leaves, more)
-		end
-	elseif ball then
-		tool.bite = ball[4]
-		local aim = { x = x + ball[1], y = y + ball[2], z = z + ball[3], nx = 0, ny = 0, nz = 0 }
-		more = Digs.bite(site, sheet, aim, "ground", tool, setting(self, "charge", "throws") or 0)
-	elseif step == #balls + 1 then
-		more, again = blast_deposits(sheet, tool, Digs.near(flat, x, y, z, radius * metre, "dig_deposit"))
-	end
-	if more then
-		local out = ""
-		for ground, amount in more do
-			dug[ground] = (dug[ground] or 0) + amount
-		end
-		for ground, amount in dug do
-			out ..= `{ground} {amount};`
-		end
-		game.keep(`{name}.dug`, out)
-		game.keep(`{name}.step`, tostring(if again then step else step + 1))
-		game.keep(`{name}.at`, if again and on > 0 then tostring(on) else nil)
-		return false
-	end
-
-	-- A share of what it dug goes to the nearest bag; the rest is lost.
-	local share, away = setting(self, "charge", "share") or 0, setting(self, "charge", "bag_reach") or 0
-	if share > 0 and away > 0 and volume > 0 then
-		local bag = Digs.near(flat, x, y, z, away * metre, "dig_bag")[1]
-		if bag then
-			Digs.collect(bag, site, sheet, dug, volume, 0, share)
-		end
-	end
-	game.emit_with("digging_blast", { volume = volume, radius = radius }, self)
-	game.keep(`{name}.dug`, nil)
-	game.keep(`{name}.step`, nil)
-	return true
-end
-
--- A charge burns down and goes off. One that waits is lit by another's
--- blast, by a script or by whatever sets its `left`, which is 0 from its
--- bang until it is gone.
-function Digs.charge_tick(self, dt)
-	local left = game.get(self, "dig_charge.left") or -1
-	if left < 0 then
-		if setting(self, "charge", "waits") == true then
-			return
-		end
-		left = setting(self, "charge", "fuse") or 2
-		Digs.play(self, "charge", "sound_fuse")
-	end
-	if left > 0 then
-		left = math.max(left - dt, 0)
-		game.set(self, "dig_charge.left", left)
-		if left > 0 then
-			return
-		end
-	end
-	local site = Digs.site()
-	local sheet = Digs.sheet(site)
-	if sheet and blast(self, site, sheet, game.position_xyz(self)) then
-		game.despawn(self)
-	end
-end
-
----------------------------------------------------------------------------
--- A flat game's mine
----------------------------------------------------------------------------
-
--- A mine remembers which of its cells have been seen, a mark for each. A
--- patch of 24 by 16 cells is one kept text of 64 letters, six cells to a
--- letter, so a shaft a mile deep still fits in what a game may keep.
-local PATCH_WIDE, PATCH_DEEP = 24, 16
-local NONE_SEEN = string.rep("0", PATCH_WIDE // 6 * PATCH_DEEP)
-
--- Marks a cell as seen, and says whether it was new.
-local function see_cell(self, column, row)
-	local key = `{MINE}mine.{self}.{column // PATCH_WIDE}.{row // PATCH_DEEP}`
-	local seen = game.kept(key) or NONE_SEEN
-	local across = column % PATCH_WIDE
-	local at = row % PATCH_DEEP * (PATCH_WIDE // 6) + across // 6 + 1
-	local six, mark = string.byte(seen, at) - 48, bit32.lshift(1, across % 6)
-	if bit32.band(six, mark) ~= 0 then
-		return false
-	end
-	game.keep(key, string.sub(seen, 1, at - 1) .. string.char(48 + six + mark) .. string.sub(seen, at + 1))
-	return true
-end
-
-local function hex(colour)
-	local r, g, b = string.match(colour or "", "^#?(%x%x)(%x%x)(%x%x)$")
-	if r == nil then
-		return nil
-	end
-	return tonumber(r, 16) / 255, tonumber(g, 16) / 255, tonumber(b, 16) / 255
-end
-
--- The words of a mine's layers and veins as they were read, or nil while
--- they are being read.
-local function read_mine(self)
-	local whole = read_on(self, "flat_mine", "layers", 1, function(text, some)
-		-- A flat mine is one stack of layers, the first.
-		if text ~= "" or some == "" then
-			return text
-		end
-		local stacks = Core.read_layers(some, KNOWN)
-		local surface = Core.covering(stacks) or "Grass"
-		return Core.band_lines(Core.bands(Core.stack_under(stacks, surface), surface, 0))
-	end)
-	whole = whole and read_on(self, "flat_mine", "veins", 1, function(text, some)
-		return join(text, Core.vein_lines((Core.read_veins(some, KNOWN))))
-	end)
-	if whole then
-		return reading(self, "flat_mine", "layers"), reading(self, "flat_mine", "veins")
-	end
-	return nil
-end
-
--- The most cells a mine looks at in one tick, and the most veins it looks
--- for: a wide one is laid over a few ticks, breaking into a big cave never
--- holds the game up, and with many veins a cell takes a tick for each few.
-local CELLS_A_TICK, VEINS_A_TICK = 3, 5
-
--- The cells still to show, `column row;` for each.
-local function waiting_cells(self)
-	return game.kept(`{MINE}mine.{self}.next`) or ""
-end
-
-local function keep_waiting(self, cells)
-	game.keep(`{MINE}mine.{self}.next`, if cells ~= "" then cells else nil)
-end
-
--- The cells round one, but for those already seen and those past the mine's
--- walls. The top row is there from the start.
-local function round_cell(self, column, row)
-	local wide, deep = setting(self, "flat_mine", "wide") or 40, setting(self, "flat_mine", "deep") or 100
-	local out = ""
-	for _, step in { { 1, 0 }, { -1, 0 }, { 0, 1 }, { 0, -1 } } do
-		local c, r = column + step[1], row + step[2]
-		if r > 1 and c >= 0 and c <= wide + 1 and r <= deep + 1 and see_cell(self, c, r) then
-			out ..= `{c} {r};`
-		end
-	end
-	return out
-end
-
--- Shows the first of the `waiting` cells, and past any that turn out to be
--- open, the cells round those. The rest wait for the next tick.
-local function show_cells(self, waiting)
-	local sheet = Digs.sheet(Digs.site())
-	local bands, veins = nil, nil
-	if sheet then
-		bands, veins = read_mine(self)
-	end
-	if bands == nil or veins == nil then
-		return
-	end
-	local _, count = string.gsub(veins, "\n", "")
-	local cells, first, last, at = {}, math.huge, 0, 1
-	for _ = 1, math.clamp(9 // (count + 1), 1, CELLS_A_TICK) do
-		local to = string.find(waiting, ";", at, true)
-		if to == nil then
-			break
-		end
-		local cell = string.split(string.sub(waiting, at, to - 1), " ")
-		local column, row = tonumber(cell[1]), tonumber(cell[2])
-		table.insert(cells, { column, row })
-		first, last, at = math.min(first, row), math.max(last, row), to + 1
-	end
-	local others = string.sub(waiting, at)
-	-- Which vein the first of them has got to, and the share still left.
-	local got = `{MINE}flat_mine.got.{self}`
-	local from, left = string.match(game.kept(got) or "", "^(%d+) (.+)$")
-
-	-- Depths are in metres: how many one cell is deep.
-	local metres = setting(self, "flat_mine", "cell_metres") or 1
-	local near, further = Core.lines_veins(veins, (first - 1) * metres, last * metres, tonumber(from), VEINS_A_TICK)
-	local mine = {
-		bands = Core.lines_bands(bands),
-		veins = near,
-		left = tonumber(left),
-		caves = setting(self, "flat_mine", "caves") or 0,
-		seed = setting(self, "flat_mine", "seed") or 1,
-		size = metres,
-	}
-	local wide, deep = setting(self, "flat_mine", "wide") or 40, setting(self, "flat_mine", "deep") or 100
-	local size = setting(self, "flat_mine", "cell_size") or 1
-	local plain = setting(self, "flat_mine", "cell")
-	local ore = setting(self, "flat_mine", "ore_cell") or plain
-	local x, y = game.position(self)
-	local colours = {}
-	for _, cell in cells do
-		local column, row = cell[1], cell[2]
-		local wall = column == 0 or column == wide + 1 or row == deep + 1
-		local ground, rich = nil, false
-		if not wall then
-			local still
-			ground, rich, still = Core.cell(mine, column, row)
-			if ground == nil then
-				others ..= round_cell(self, column, row)
-				continue
-			elseif further and not rich then
-				game.keep(got, `{further} {still}`)
-				return
-			end
-		end
-		local copy = game.spawn(if rich then ore else plain, x + (column - (wide + 1) / 2) * size, y - (row - 0.5) * size)
-		game.set(copy, "dig_deposit.mine", self)
-		game.set(copy, "dig_deposit.column", column)
-		game.set(copy, "dig_deposit.row", row)
-		if wall then
-			game.set(copy, "dig_deposit.wall", true)
-			game.set_colour(copy, 0.16, 0.16, 0.18)
-		else
-			game.set(copy, "dig_deposit.ground", Core.number_of(ground))
-			local colour = colours[ground] or { hex(Core.sheet_rule(sheet, ground).colour or Core.colour(ground)) }
-			colours[ground] = colour
-			if colour[1] then
-				game.set_colour(copy, colour[1], colour[2], colour[3])
-			end
-		end
-	end
-	if from then
-		game.keep(got, nil)
-	end
-	keep_waiting(self, others)
-end
-
--- Lays the mine's top row, once, and shows what waits to be shown.
-function Digs.mine_tick(self)
-	if setting(self, "flat_mine", "cell") == nil then
-		return
-	end
-	if game.get(self, "flat_mine.laid") ~= true then
-		game.set(self, "flat_mine.laid", true)
-		local row = {}
-		for column = 0, (setting(self, "flat_mine", "wide") or 40) + 1 do
-			table.insert(row, `{column} 1;`)
-		end
-		keep_waiting(self, table.concat(row))
-		return
-	end
-	local waiting = waiting_cells(self)
-	if waiting ~= "" then
-		show_cells(self, waiting)
-	end
-end
-
--- Shows the cells round one that was dug away, `column row`, next tick.
-function Digs.mine_opened(self, cell)
-	local at = string.split(cell, " ")
-	keep_waiting(self, round_cell(self, tonumber(at[1]), tonumber(at[2])) .. waiting_cells(self))
 end
 
 ---------------------------------------------------------------------------

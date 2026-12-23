@@ -11,13 +11,15 @@ mine goes beside or under the player, in room cut out of the tiles. Where the
 game takes a life for falling, or its camera stops at the floor, that moves
 down to the bottom of the ground. One Undo takes it all back.
 
-- **The ground on top**: the world can cover your land in its own ground, or
-  leave it as you painted it. Left alone, land that is all one ground is
-  covered, and painted land is kept.
+- **World**: the layers, ore, prices, tools and bags to start with. Land that
+  is all one ground is covered in the world's own, and painted land is kept.
+  [Worlds](worlds.md) has the choice when you want the other.
 - **Blasting charges**: players also carry charges to throw, and the shop
   sells more.
-- **A shop**: a stall near the player that buys what they dig. Switch it off
-  for a game that isn't about money.
+
+A stall that buys what players dig comes with every world but Free digging. For a
+game that isn't about money, delete the stall, or ask the assistant to set
+digging up with no shop.
 
 ```cashel-call
 {

@@ -57,8 +57,9 @@ function run(input)
 	end
 
 	local edits = {}
+	local deeper
 	if read.flat then
-		after.mine = Build.mine(edits, { layers = after.layers, veins = after.veins })
+		after.mine, deeper = Build.mine(edits, { layers = after.layers, veins = after.veins })
 	else
 		local never
 		if leaves then
@@ -83,9 +84,10 @@ function run(input)
 	local figures = Figures.of(after)
 	Dress.again(edits, figures)
 	local down = Place.reach_down(edits, Place.bottom(after))
-	Kit.apply(edits, "Change the layers and ore")
+	local changed = World.apply(edits, "Change the layers and ore")
 	Show.world(after, figures)
 	local lines = { `Under {if read.flat then "the mine" else read.land.name}: {Figures.layers(figures)}.` }
+	table.insert(lines, deeper)
 	table.insert(lines, down)
 	local found = {}
 	for _, ore in Figures.ores(figures) do
@@ -100,5 +102,5 @@ function run(input)
 			table.insert(lines, `Fix: {row.says}`)
 		end
 	end
-	return { says = table.concat(lines, "\n"), problems = #problems }
+	return { says = Kit.said(changed or #problems > 0, table.concat(lines, "\n")), problems = #problems }
 end

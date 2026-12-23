@@ -5,15 +5,21 @@ a shop.
 
 A tool has:
 
-- **Power**: how many times faster it digs than power 1.
+- **Speed**: how many times faster it digs than speed 1. In words, that is
+  `power`.
 - **Bite**: how far one bite reaches each way, in metres. Bigger bites dig
   wider tunnels. A player fits through a bite of about 0.9.
 - **Reach**: how far away it digs.
-- **Tool tier**: the hardest ground it digs.
-- **Shape**: round, block or drill. A block bite leaves square rooms.
-- **Price**: what the shop asks. The first one is free.
+- **Tier**: the hardest ground it digs. It digs every ground that asks for this
+  tier or less.
+- **Bite shape**: round, square or an upright shaft. A square bite leaves
+  square rooms.
+- **Price**: what the shop asks. Players start with the first tool, whatever its
+  price says.
 
-A bag has **room** for so many things and a **price**.
+A bag has **room** for so many things and a **price**. In words, the two lists are
+`Shovel: power 1, bite 0.9, reach 3.5; Drill: power 4, bite 1.2, reach 4, tier 2, price 600, shape cylinder`
+and `Pouch: room 40; Backpack: room 120, price 150`.
 
 A good rule is to make each tool about twice as fast as the last, and let it
 reach one ore the last one couldn't. Then every upgrade opens something new.

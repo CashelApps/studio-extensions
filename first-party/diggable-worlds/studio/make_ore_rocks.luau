@@ -40,26 +40,35 @@ function run(input)
 	elseif figures.veins[1] then
 		ground = figures.veins[1].ground
 	end
+	-- What one that is a rock already keeps, unless it is told otherwise.
+	local one = Kit.object(input, "rock")
+	local thing, has = one and World.thing(one), nil
+	for _, part in if thing then World.parts("deposit") else {} do
+		has = if part.object == thing.id then part else has
+	end
+	local kept = if has then has.settings else {}
+	if word == nil and kept.ground then
+		ground = kept.ground
+	end
 	local settings = {
 		ground = ground,
-		bites = Kit.whole(arguments, "rock_bites", 1, 1000) or 4,
-		volume = Kit.number(arguments, "rock_volume", 0.01, 10000) or 1,
-		returns = Kit.number(arguments, "rock_returns", 0, 1000000) or 0,
+		bites = Kit.whole(arguments, "rock_bites", 1, 1000) or kept.bites or 4,
+		volume = Kit.number(arguments, "rock_volume", 0.01, 10000) or kept.volume or 1,
+		returns = Kit.number(arguments, "rock_returns", 0, 1000000) or kept.returns or 0,
 	}
 	local label = figures.label(ground)
 	local rule = Core.rule(figures.rules, ground)
 	local gives = if rule.gives then `{Kit.figure(rule.per * settings.volume)} {rule.gives}` else "nothing: give this ground a rule with set_rules"
 	local back = if settings.returns > 0 then ` and grows back after {Kit.figure(settings.returns)} seconds` else ""
 	local edits = {}
-	local one = Kit.object(input, "rock")
-	if one then
-		local thing, has = World.thing(one), nil
-		for _, part in World.parts("deposit") do
-			has = if part.object == thing.id then part else has
-		end
+	local rules = Build.first_rules(edits, read)
+	rules = if rules then "\n" .. rules else ""
+	if thing then
 		Kit.add(edits, Kit.give(thing.id, "deposit", settings, has))
-		Kit.apply(edits, `Make {thing.name} something to dig up`)
-		return { says = `{thing.name} is dug up in {Kit.count(settings.bites, "bite")} as {label}, and gives {gives}{back}.` }
+		local changed = World.apply(edits, `Make {thing.name} something to dig up`)
+		return {
+			says = Kit.said(changed, `{thing.name} is dug up in {Kit.count(settings.bites, "bite")} as {label}, and gives {gives}{back}.{rules}`),
+		}
 	end
 
 	local many = Kit.whole(arguments, "rock_count", 1, 60) or 8
@@ -138,8 +147,8 @@ function run(input)
 			Kit.add(edits, Kit.give(id, "deposit", settings, nil))
 		end
 	end
-	Kit.apply(edits, `Scatter {string.lower(label)} rocks`)
+	World.apply(edits, `Scatter {string.lower(label)} rocks`)
 	return {
-		says = `Added {Kit.count(#spots, `{string.lower(label)} rock`)} near the player. Each takes {Kit.count(settings.bites, "bite")} and gives {gives}{back}. To use your own model, put it in the game and call this tool on it.`,
+		says = `Added {Kit.count(#spots, `{string.lower(label)} rock`)} near the player. Each takes {Kit.count(settings.bites, "bite")} and gives {gives}{back}. To use your own model, put it in the game and call this tool on it.{rules}`,
 	}
 end

@@ -1,9 +1,9 @@
 # Diggable Worlds
 
 Ground players dig, tunnel, blast and mine while they play, in 3D games,
-worlds made of blocks and flat games. Lay it in layers with ore and caves, choose what each ground is worth
-and which tool digs it, and add the player, the shop and the digging screen,
-from nine ready-made worlds or your own.
+worlds made of blocks and flat games. Lay it in layers with ore and caves,
+choose what each ground is worth and which tool digs it, and add the player,
+the shop and the digging screen, from nine ready-made worlds or your own.
 
 Requires Studio tools 6, sockets 12 and game script API 238 or later. See
 `NOTICE-cashel.diggable-worlds.txt` for credit and licence terms.
@@ -13,7 +13,7 @@ Requires Studio tools 6, sockets 12 and game script API 238 or later. See
 - `studio/popup.json`: the kit's popup. Start, Worlds, Layers and ore, and
   Land and caves make the place. Grounds and prices, Tools and bags, and
   Balance decide how it plays. Player and shop, On screen and Check finish
-  it. Check's count of problems shows beside its name.
+  it.
 - `studio/set_up.luau`: a whole digging game in one change, from a world in
   `studio/presets.luau`.
 - `studio/set_ground.luau`, `studio/shape_land.luau`,
@@ -35,8 +35,10 @@ Requires Studio tools 6, sockets 12 and game script API 238 or later. See
   prices and balance, as plain tables and numbers. It calls nothing of the
   game it runs in, so the tools and the game share one copy of them, and
   another engine could too.
-- `game/digs.luau`: the only part that touches the game: what a digger
-  points at, taking a bite, filling bags and drawing the marks.
+- `game/digs.luau`, `game/blasts.luau` and `game/mines.luau`: the only parts
+  that touch the game. The first holds what a digger points at, taking a bite,
+  filling bags, shops and drawing the marks; the others hold blasting and flat
+  mines.
 - `game/digging.luau`: what other plugins and scripts call to count, give
   and take what players dig. `cashel-plugin.json` lists it with its events
   under `provides`.

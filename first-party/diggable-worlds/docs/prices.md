@@ -4,8 +4,8 @@ What each ground is to dig:
 
 - **Gives**: the item that goes in the bag. Two grounds can give the same one.
 - **Sells for**: what the shop pays for one. 0 is worth nothing.
-- **Hardness**: seconds one bite takes with a tool of power 1. A tool of
-  power 2 takes half as long. Soft earth is about 0.5 and hard rock 2 to 5.
+- **Hardness**: seconds one bite takes with a tool of speed 1. A tool of
+  speed 2 takes half as long. Soft earth is about 0.5 and hard rock 2 to 5.
 - **Tool tier**: the lowest tool that digs it at all. 0 is any tool. Use it to
   keep the best ore for players who have bought a better one.
 - **Ore**: the detector finds it.

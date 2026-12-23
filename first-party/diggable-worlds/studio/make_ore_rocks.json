@@ -20,19 +20,19 @@
       "type": "integer",
       "minimum": 1,
       "maximum": 1000,
-      "description": "Bites it takes. 4 when left out."
+      "description": "Bites it takes. 4 for new rocks when left out; a rock that is one already keeps its own."
     },
     "rock_volume": {
       "type": "number",
       "minimum": 0.01,
       "maximum": 10000,
-      "description": "How much ground it stands for, in cubic metres. 1 when left out."
+      "description": "How much ground it stands for, in cubic metres, which sets how much it gives. 1 for new rocks when left out."
     },
     "rock_returns": {
       "type": "number",
       "minimum": 0,
       "maximum": 1000000,
-      "description": "Seconds until it grows back. 0 never does."
+      "description": "Seconds until it grows back. 0 never does, as new rocks don't when it is left out."
     },
     "rock_count": {
       "type": "integer",

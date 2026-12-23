@@ -54,7 +54,13 @@ function run(input)
 		wants_shop = preset.free ~= true
 	end
 	local depot, shop_name
-	if wants_shop and #World.parts("depot") == 0 then
+	local shop = World.parts("depot")[1]
+	if shop and charge and (shop.settings.charge_price or 0) <= 0 then
+		depot = { charge_price = 25 }
+		Build.depot(edits, shop.object, depot)
+		table.insert(lines, `{shop.name} sells more charges, for 25 each.`)
+	end
+	if wants_shop and not shop then
 		local x, y, z = Build.near(after.land, 6, 4, 4.4, 3.4)
 		local id = Build.stall(edits, x, y, z)
 		shop_name = "Dig depot"
@@ -74,9 +80,9 @@ function run(input)
 		shop_name = shop_name,
 		detects = #players > 0,
 	})
-	local sells = wants_shop or #World.parts("depot") > 0
+	local sells = wants_shop or shop ~= nil
 	table.insert(lines, `The {string.gsub(look, "_", "-")} look shows the bag, the tools{if sells then ", the depth and the shop" else " and the depth"} on screen.`)
-	Kit.apply(edits, `Set up {preset.name}`)
+	local changed = World.apply(edits, `Set up {preset.name}`)
 	Show.world(after, figures, { world_name = preset.name })
 	table.insert(
 		lines,
@@ -89,5 +95,5 @@ function run(input)
 			hud = true,
 		}))
 	)
-	return { says = table.concat(lines, "\n"), world = preset.id }
+	return { says = Kit.said(changed, table.concat(lines, "\n")), world = preset.id }
 end

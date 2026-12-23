@@ -556,6 +556,13 @@ function Core.read_tools(text)
 	return read_rows(text, TOOL, TOOL_WORDS, start, Core.MOST_TOOLS, "tools")
 end
 
+-- A digger's own tool, written with a name of its own ("Drill: power 6")
+-- or without one ("power 6, bite 1.6"), as `Core.read_tools` gives tools.
+function Core.read_own_tool(text)
+	local named = string.find(text, ":", 1, true) ~= nil
+	return Core.read_tools(if named then text else `Own tool: {text}`)
+end
+
 function Core.write_tools(tools)
 	local out = {}
 	for _, tool in tools do
@@ -626,6 +633,21 @@ function Core.next_entries(text, at, most)
 		to = math.min(stop, string.find(text, "\n", to, true) or stop) + 1
 	end
 	return string.sub(text, at, to - 1), to
+end
+
+-- A name short enough to keep things under. One that is cut short ends in
+-- a number made of all of it, so no two come out alike.
+local SHORT = 24
+
+function Core.short_name(name)
+	if #name <= SHORT then
+		return name
+	end
+	local sum = 7
+	for i = 1, #name do
+		sum = (sum * 31 + string.byte(name, i)) % 4294967291
+	end
+	return string.format("%s~%08x", string.sub(name, 1, SHORT - 9), sum)
 end
 
 -- One line of a text by its place, or its last when it has fewer.
@@ -841,6 +863,22 @@ function Core.sheet_items(sheet, counts)
 		end
 	end
 	return out
+end
+
+-- A ground to put back something that came from the ground `from`. What
+-- comes from every ground with no rule of its own goes back as one of those.
+function Core.sheet_ground(sheet, from, grounds)
+	if from ~= "all" then
+		return from
+	end
+	for _, list in { { "Rock", "Ground" }, grounds } do
+		for _, name in list do
+			if sheet.get(`rule.{name}`) == nil then
+				return name
+			end
+		end
+	end
+	return "Rock"
 end
 
 -- The grounds a tool's bite leaves standing, with commas between them.
@@ -1204,15 +1242,37 @@ function Core.haul(sheet, dug, room)
 	return out, hundredths(took), hundredths(lost)
 end
 
--- What a bag's `counts` sell for, at `times` the price each is worth.
-function Core.price(items, counts, times)
-	local money = 0
+-- What a bag's `counts` sell for, at `times` the price each is worth: the
+-- whole coins they come to, and how much of each thing stays in the bag as it
+-- falls short of another. The cheapest stays. A thing worth nothing goes with
+-- the rest, so it never fills a bag for good.
+function Core.sale(items, counts, times)
+	local order, money = {}, 0
 	for place, item in items do
-		money += (counts[place] or 0) * item.worth
+		local worth = item.worth * (times or 1)
+		if worth > 0 and (counts[place] or 0) > 0 then
+			table.insert(order, { place = place, worth = worth, count = counts[place] })
+			money += worth * counts[place]
+		end
 	end
-	money *= times or 1
-	-- Something worth anything never goes for nothing.
-	return if money > 0 then math.max(math.floor(money + 0.5), 1) else 0
+	table.sort(order, function(a, b)
+		if a.worth ~= b.worth then
+			return a.worth < b.worth
+		end
+		return a.place < b.place
+	end)
+	-- A little over, as sums of hundredths fall just short of what they are.
+	local paid = math.floor(money + 1e-6)
+	local short, stays = money - paid, {}
+	for _, one in order do
+		if short * 100 < one.worth then
+			break
+		end
+		local some = math.min(math.floor(short / one.worth * 100 + 1e-6) / 100, one.count)
+		stays[one.place] = some
+		short -= some * one.worth
+	end
+	return paid, stays
 end
 
 -- How many seconds a detector waits between two pings `distance` away of
@@ -1647,7 +1707,8 @@ end
 
 -- How a player goes up through the tools: for each, the depth it earns
 -- the most at down to `deepest`, what it earns there in a minute, and how
--- many minutes of play buy the next one. The bags come one with each tool.
+-- many minutes of play buy what comes `after`: the next tool with the next
+-- bag, or every bag that is left once it has the last tool.
 function Core.climb(rules, tools, bags, veins, bands, deepest)
 	local out = {}
 	for i, tool in tools do
@@ -1660,16 +1721,34 @@ function Core.climb(rules, tools, bags, veins, bands, deepest)
 				best, at = earned, depth
 			end
 		end
-		local after = tools[i + 1]
+		local after, price = Core.next_buys(tools, bags, i)
 		table.insert(out, {
 			tool = tool.name,
 			depth = at,
 			a_minute = best * 60,
-			minutes = if after and best > 0 then after.price / (best * 60) else nil,
-			after = after and after.name,
+			minutes = if after and best > 0 then price / (best * 60) else nil,
+			after = after,
 		})
 	end
 	return out
+end
+
+-- What a player with the tool at `place` saves up for, in words, and what
+-- it costs in all. Nil once there is nothing left to buy.
+function Core.next_buys(tools, bags, place)
+	local names, price = {}, 0
+	local tool = tools[place + 1]
+	if tool then
+		names[1], price = tool.name, tool.price
+	end
+	for n = place + 1, if tool then math.min(place + 1, #bags) else #bags do
+		table.insert(names, bags[n].name)
+		price += bags[n].price
+	end
+	if #names == 0 then
+		return nil, 0
+	end
+	return listed(names), price
 end
 
 ---------------------------------------------------------------------------
@@ -1767,14 +1846,14 @@ function Core.check(world)
 	end
 	-- Money only matters where there is something to buy with it.
 	if world.bands and (#tools > 1 or #world.bags > 1) then
-		local climb = Core.climb(rules, tools, world.bags, veins, world.bands, world.room or world.deepest or 60)
+		local climb = Core.climb(rules, tools, world.bags, veins, world.bands, math.min(world.room or math.huge, world.deepest or 60))
 		local top = true
 		for _, step in climb do
 			top = top and step.depth <= 1
 			if step.a_minute <= 0 then
 				say(true, `{step.tool} finds nothing it can dig that is worth money, so its owner can never buy more: give a ground it digs a worth.`)
 			elseif step.minutes and step.minutes > 30 then
-				say(false, `{step.after} takes about {short(math.ceil(step.minutes))} minutes of digging with {step.tool} to buy: lower its price, or make the ore worth more.`)
+				say(false, `Saving up for {step.after} takes about {short(math.ceil(step.minutes))} minutes of digging with {step.tool}: lower the price, or make the ore worth more.`)
 			end
 		end
 		if top and #veins > 0 then

@@ -72,6 +72,14 @@
       }
     },
     {
+      "tool": "make_flat_mine",
+      "arguments": {},
+      "expect": {
+        "says": "30 blocks wide and 60 deep",
+        "changes": false
+      }
+    },
+    {
       "tool": "set_ground",
       "arguments": {
         "layers": "Grass 1, Ground 5, Rock"

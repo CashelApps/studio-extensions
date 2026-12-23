@@ -175,6 +175,15 @@
           "default": {
             "bool": false
           }
+        },
+        "solid": {
+          "label": "Stops players",
+          "kind": {
+            "kind": "bool"
+          },
+          "default": {
+            "bool": true
+          }
         }
       }
     }

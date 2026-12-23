@@ -18,8 +18,12 @@
       "description": "How near players must come, in metres."
     },
     "sells_itself": {
-      "type": "boolean",
-      "description": "Buys a bag's haul as soon as it is near, with no button."
+      "type": [
+        "boolean",
+        "string"
+      ],
+      "description": "Buys a bag's haul as soon as it is near, with no button.",
+      "maxLength": 5
     },
     "price_times": {
       "type": "number",
@@ -31,7 +35,7 @@
       "type": "number",
       "minimum": 0,
       "maximum": 1000000000,
-      "description": "What one blasting charge costs. 0 sells none."
+      "description": "What one blasting charge costs, for players who throw them. 0 sells none."
     },
     "money": {
       "type": "string",

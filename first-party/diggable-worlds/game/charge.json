@@ -122,7 +122,7 @@
       "default": {
         "number": 0.5
       },
-      "description": "How much of what it dug goes into the nearest bag, from 0 to 1."
+      "description": "How much of what it dug goes into the bag of whoever threw it, or the nearest bag, from 0 to 1."
     },
     "bag_reach": {
       "label": "Bag reach",
@@ -172,6 +172,39 @@
           },
           "default": {
             "number": -1
+          }
+        },
+        "by": {
+          "label": "Whoever threw it",
+          "kind": {
+            "kind": "int",
+            "min": 0,
+            "max": 2147483647
+          },
+          "default": {
+            "int": 0
+          }
+        },
+        "step": {
+          "label": "How far its blast is",
+          "kind": {
+            "kind": "int",
+            "min": 0,
+            "max": 100000
+          },
+          "default": {
+            "int": 0
+          }
+        },
+        "box": {
+          "label": "Blocks of that step blasted",
+          "kind": {
+            "kind": "int",
+            "min": 0,
+            "max": 100000
+          },
+          "default": {
+            "int": 0
           }
         }
       }

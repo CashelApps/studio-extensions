@@ -139,6 +139,19 @@ function Build.rules(edits: { any }, texts: { [string]: string }, host: string?,
 	return settings
 end
 
+--- Gives a game with no rules yet the ones to start with, so what its
+--- diggers, shops and rocks go by is there to change. `read` is what
+--- `World.read` answers. Answers what to say, or nil when it has some.
+function Build.first_rules(edits: { any }, read): string?
+	if read.site then
+		return nil
+	end
+	local land = read.land
+	local host = if read.flat then read.mine and read.mine.object elseif land and not land.endless then land.id else nil
+	Build.rules(edits, { ground = read.ground, tools = read.tools, bags = read.bags }, host)
+	return "Your game had no digging rules, so it starts with plain ones: change what each ground gives, the tools and the bags with set_rules."
+end
+
 ---------------------------------------------------------------------------
 -- Land
 ---------------------------------------------------------------------------
@@ -203,6 +216,22 @@ function Build.under(edits: { any }, land: string, layers: string?, veins: strin
 			table.insert(edits, Kit.set(land, "dig_leaves", { text = table.concat(never, ", ") }))
 		end
 	end
+end
+
+--- What the land `leaves` standing once its rules go from `before` to
+--- `after`: the grounds nothing digs now, and the ones the game chose to
+--- keep itself, which no rule had asked for. `before` is nil for land with
+--- no rules yet.
+function Build.leaves(leaves: string?, before: string?, after: string): { string }
+	local out = Build.never(after)
+	local asked = if before then Build.never(before) else {}
+	for word in string.gmatch(leaves or "", "[^,;]+") do
+		local name = Grounds.named(word)
+		if name and not table.find(asked, name) and not table.find(out, name) then
+			table.insert(out, name)
+		end
+	end
+	return out
 end
 
 --- Every ground the rules `text` say nothing digs.
@@ -395,8 +424,9 @@ function Build.aims(): string
 end
 
 --- Makes `object` dig, carry and, when `how` says so, put ground back,
---- hear ore and throw charges.
-function Build.digger(edits: { any }, object: string, how: { [string]: any })
+--- hear ore and throw charges. What `how` leaves out stays as it is.
+--- Answers all its digger's settings.
+function Build.digger(edits: { any }, object: string, how: { [string]: any }): { [string]: any }
 	local has, bag
 	for _, part in World.parts() do
 		if part.object == object then
@@ -412,6 +442,15 @@ function Build.digger(edits: { any }, object: string, how: { [string]: any })
 	for _, key in { "own_tool", "seat", "always", "eye_height", "power_times", "throws", "when_full", "detect_reach", "charge" } do
 		if how[key] ~= nil then
 			settings[key] = how[key]
+		end
+	end
+	-- An action with no name is one it can't do.
+	for key, action in { puts_back = "place_action", detects = "detect_action" } do
+		local now = has and has.settings[action]
+		if how[key] == false then
+			settings[action] = ""
+		elseif how[key] and now == "" then
+			settings[action] = if key == "detects" then "detect" else "place_ground"
 		end
 	end
 	Kit.add(edits, Kit.give(object, "digger", settings, has))
@@ -437,11 +476,17 @@ function Build.digger(edits: { any }, object: string, how: { [string]: any })
 		end
 		Build.controls(edits, ids)
 	end
+	local all = if has then table.clone(has.settings) else {}
+	for key, value in settings do
+		all[key] = value
+	end
+	return all
 end
 
 --- A charge diggers throw: a stick with a fuse, kept out of play, which
---- the game makes copies of. Answers its id and its name.
-function Build.charge(edits: { any }, settings: { [string]: any }): (string, string)
+--- the game makes copies of. Answers its id, its name and the settings it
+--- had before, none for a new one.
+function Build.charge(edits: { any }, settings: { [string]: any }): (string, string, { [string]: any })
 	local has
 	for _, part in World.parts("charge") do
 		has = has or (part.template and part or nil)
@@ -450,7 +495,7 @@ function Build.charge(edits: { any }, settings: { [string]: any }): (string, str
 	settings.burst = if has and has.settings.burst then has.settings.burst else Build.puff(edits, "burst")
 	if has then
 		Kit.add(edits, Kit.give(has.object, "charge", settings, has))
-		return has.object, has.name
+		return has.object, has.name, has.settings
 	end
 	local look
 	if World.flat() then
@@ -471,7 +516,7 @@ function Build.charge(edits: { any }, settings: { [string]: any }): (string, str
 		Build.object(edits, "dig-charge-fuse", "Fuse", round(0.1, 1.15, 0, 0.2, 0.6, "#e9c46a"), id)
 	end
 	Kit.add(edits, Kit.give(id, "charge", settings, nil))
-	return id, "Dig charge"
+	return id, "Dig charge", {}
 end
 
 --- A barrel that waits for another blast, or for whatever lights it,
@@ -605,8 +650,20 @@ end
 -- A flat game's mine
 ---------------------------------------------------------------------------
 
+-- How many cells down a mine with the ore `veins` goes, each `metres` deep:
+-- past where its lowest ore starts to be common, and 100 at the least.
+local function deep_enough(veins: string?, metres: number): number
+	local lowest = 0
+	for _, vein in (Core.read_veins(veins or "", Grounds.KNOWN)) do
+		local to = if vein.to and vein.to < 1000 then vein.to else vein.from + 20
+		lowest = math.max(lowest, to)
+	end
+	return math.clamp(math.ceil((lowest + 5) / metres), 100, 5000)
+end
+
 --- Makes or changes the mine of a flat game. `how` is {layers, veins, wide,
---- deep, cell, caves, seed}. Answers the mine, as `World.parts` lists one,
+--- deep, cell, caves, seed}. New ore makes it deeper when it lies lower than
+--- the mine goes. Answers the mine, as `World.parts` lists one,
 --- and what to say about the floor it took room from.
 function Build.mine(edits: { any }, how: { [string]: any })
 	local mine = World.parts("flat_mine")[1]
@@ -631,8 +688,16 @@ function Build.mine(edits: { any }, how: { [string]: any })
 		end
 	end
 	local object, note, made_at
+	local metres = settings.cell_metres or mine and mine.settings.cell_metres or 1
+	local wants = deep_enough(settings.veins or mine and mine.settings.veins or Defaults.mine_veins, metres)
+	if settings.deep == nil and (mine == nil or settings.veins) and wants > (mine and mine.settings.deep or 0) then
+		settings.deep = wants
+	end
 	if mine then
 		object, made_at = mine.object, mine.position
+		if settings.deep and settings.deep > (mine.settings.deep or 100) and how.deep == nil then
+			note = `{mine.name} goes {settings.deep} blocks down now, to where its lowest ore lies.`
+		end
 	else
 		local place = Place.mine(settings.wide, settings.cell_size)
 		settings.wide, settings.cell_size = place.wide, place.cell

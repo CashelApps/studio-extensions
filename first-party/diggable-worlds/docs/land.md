@@ -4,7 +4,8 @@
 
 Shapes the ground: flat, rolling hills, mountains, or a flat-topped hill. The
 layers and ore follow the new shape. Do this before you put houses and trees
-on it. A game with no land gets a piece to dig, as deep as you say.
+on it. A game with no land gets a piece to dig, as deep as you say. **Flat**
+levels the hills you have, so leave the page alone to keep them.
 
 ```cashel-call
 {
@@ -315,7 +316,8 @@ caves and dug holes. It says how much is each ground and how much is hollow.
 A flat (2D) game digs a mine made of blocks, seen from the side. It has the
 same layers, ore, tools and prices as land. Its block is one object, called
 Mine cell: give that a picture and every block wears it, in its ground's
-colour.
+colour. A new mine reaches down to its lowest ore, and a box you leave empty
+keeps what the mine has.
 
 A game drawn in pixels, where a block is 16 or 32 across, says how long a metre
 is with the `metre` setting of its digging rules. Reaches, blasts and shops
@@ -396,7 +398,8 @@ blocks: "1 Grass, 2 Ground, 3 Rock, 4 Gold ore"
 
 Ore and caves come from the script that fills the world: lay a block of gold
 where you want gold. `check_digging` says which ores no block is yet. A bite
-takes whole blocks, up to four across, and a blast takes a ball of them. Both
+takes whole blocks, up to four across, and a blast takes a ball of them. Someone
+who puts ground back lays the block it came from. Both
 do more work in one go than they do on land, so the World's `call_share` is
 raised to 50 when it is lower.
 

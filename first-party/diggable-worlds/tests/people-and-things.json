@@ -176,6 +176,17 @@
       }
     },
     {
+      "tool": "make_digger",
+      "arguments": {
+        "digger": "Mole",
+        "own_tool": "none"
+      },
+      "expect": {
+        "says": "Mole digs",
+        "changes": true
+      }
+    },
+    {
       "tool": "make_shop",
       "arguments": {
         "object": "truck"

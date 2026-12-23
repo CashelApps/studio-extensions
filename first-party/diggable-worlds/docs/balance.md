@@ -2,16 +2,18 @@
 
 Works out how the digging plays before anyone plays it: what each tool digs,
 how deep it pays to dig with it, and how many minutes of digging each tool and
-bag takes to earn. The chart shows what a minute earns at each depth.
+bag takes to earn. One chart shows how long each upgrade takes, and the other
+how deep each tool earns the most.
 
 What to look for:
 
 - The first upgrade within two or three minutes.
 - Each one after it a little longer than the last.
-- A line for each tool that is highest deeper than the one before, so a new
-  tool sends players down.
+- Each tool earning most deeper than the one before, so a new tool sends
+  players down.
 
-The minutes count digging only. Walking back to sell comes on top, so a bigger
+It reckons that players buy each tool as soon as they can and the next bag with
+it, so the minutes count both prices. They count digging only. Walking back to sell comes on top, so a bigger
 bag is worth more in a deep mine.
 
 ```cashel-call

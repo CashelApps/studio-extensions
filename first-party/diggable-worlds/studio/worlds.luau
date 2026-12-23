@@ -76,8 +76,8 @@ function Worlds.use(edits: { any }, read, preset, how)
 		host = after.mine.object
 		if not read.mine then
 			table.insert(notes, "Made a mine for it to lie in, under the player's feet.")
-			table.insert(notes, note)
 		end
+		table.insert(notes, note)
 	elseif read.blocks then
 		-- The game's own scripts lay its blocks, so what lies where is
 		-- theirs: only what each block is comes from the world.
@@ -134,7 +134,7 @@ function Worlds.use(edits: { any }, read, preset, how)
 				end
 			end
 		end
-		Build.under(edits, land.id, after.layers, after.veins, Build.never(after.ground))
+		Build.under(edits, land.id, after.layers, after.veins, Build.leaves(read.leaves, read.site and read.ground, after.ground))
 		after.sheer = true
 	end
 	if rules then

@@ -27,10 +27,11 @@ function run(input)
 		charge_price = Kit.number(arguments, "charge_price", 0, 1e9),
 		money = Kit.given(arguments, "money"),
 	}
+	local rules = Build.first_rules(edits, read)
 	Build.depot(edits, object, how)
 	local figures = Figures.of(read)
 	Dress.again(edits, figures, { depot = how, shop_name = name })
-	Kit.apply(edits, `Make {name} buy what players dig`)
+	local changed = World.apply(edits, `Make {name} buy what players dig`)
 	local worth = 0
 	for _, item in figures.items do
 		worth += if item.worth > 0 then 1 else 0
@@ -41,6 +42,16 @@ function run(input)
 	if worth == 0 then
 		table.insert(lines, "Nothing players dig is worth money yet: give the ground a worth with set_rules.")
 	end
-	table.insert(lines, Steps.words(Steps.of(read, { shop = true })))
-	return { says = table.concat(lines, "\n"), shop = object }
+	if (how.charge_price or 0) > 0 then
+		local thrown = false
+		for _, digger in World.parts("digger") do
+			thrown = thrown or digger.settings.charge ~= nil
+		end
+		if not thrown then
+			table.insert(lines, "Nobody throws charges yet, so it sells none: add them with make_charge.")
+		end
+	end
+	table.insert(lines, rules)
+	table.insert(lines, Steps.words(Steps.of(read, { shop = true, rules = true })))
+	return { says = Kit.said(changed, table.concat(lines, "\n")), shop = object }
 end

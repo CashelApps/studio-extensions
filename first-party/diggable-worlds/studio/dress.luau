@@ -29,6 +29,7 @@ function Dress.how(look: string?, parts: { [string]: boolean }?, over)
 	over = over or {}
 	local depot, sells = part("depot", over.depot)
 	local _, digs = part("digger", over.digger)
+	local _, bag = part("bag")
 	local shown = {}
 	for _, name in Hud.PARTS do
 		shown[name] = parts == nil or parts[name] == true
@@ -41,6 +42,7 @@ function Dress.how(look: string?, parts: { [string]: boolean }?, over)
 		depot = sells,
 		shop_name = over.shop_name or (depot and depot.name),
 		digger = digs,
+		bag = bag,
 		detects = over.detects == true or digs.always_detects == true or World.controls()[digs.detect_action or "detect"] ~= nil,
 		charges = digs.charge ~= nil,
 		shops = depot ~= nil,

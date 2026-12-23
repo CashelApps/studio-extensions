@@ -8,6 +8,17 @@ local Strata = require("./strata")
 
 local Figures = {}
 
+--- How many metres of ground lie under the top of `read`, where that is
+--- known: a flat game's mine and a piece of land both have a bottom.
+function Figures.room(read): number?
+	if read.flat then
+		local settings = read.mine and read.mine.settings
+		return settings and (settings.deep or 100) * (settings.cell_metres or 1)
+	end
+	local land = read.land
+	return if land and not land.endless and (land.low or 0) < 0 then -land.low else nil
+end
+
 --- Reads `read`, what `World.read` answers or the same texts from
 --- elsewhere: {ground, tools, bags, layers, veins, surface, sheer,
 --- spacing, surfaces}.
@@ -27,6 +38,7 @@ function Figures.of(read)
 	out.stack = Core.stack_under(out.stacks, out.surface)
 	out.bands = Core.bands(out.stack, out.surface, read.height or 0)
 	out.deepest = Strata.deepest(out.bands, out.veins)
+	out.room = Figures.room(read)
 	out.colours = Grounds.colours(read.surfaces or "")
 	if read.flat then
 		-- A flat game draws its blocks in the colours of its rules.
@@ -103,6 +115,7 @@ function Figures.check(figures)
 		spacing = figures.spacing,
 		sheer = figures.sheer,
 		deepest = figures.deepest,
+		room = figures.room,
 	})
 	if figures.blocks then
 		Kit.add(rows, blocks_say(figures))
@@ -172,14 +185,14 @@ local function blocks_climb(figures)
 				end
 			end
 		end
-		local after = figures.tools[i + 1]
+		local after, price = Core.next_buys(figures.tools, figures.bags, i)
 		table.insert(out, {
 			tool = tool.name,
 			depth = 0,
 			on = on,
 			a_minute = best * 60,
-			minutes = if after and best > 0 then after.price / (best * 60) else nil,
-			after = after and after.name,
+			minutes = if after and best > 0 then price / (best * 60) else nil,
+			after = after,
 		})
 	end
 	return out
@@ -190,7 +203,7 @@ end
 function Figures.climb(figures)
 	local climb = if figures.blocks
 		then blocks_climb(figures)
-		else Core.climb(figures.rules, figures.tools, figures.bags, figures.veins, figures.bands, figures.deepest)
+		else Core.climb(figures.rules, figures.tools, figures.bags, figures.veins, figures.bands, math.min(figures.room or math.huge, figures.deepest))
 	local rows, waits, depths = {}, {}, {}
 	local whole = 0
 	for i, step in climb do
@@ -257,7 +270,7 @@ function Figures.ores(figures)
 			lies = if to == "" then from else `{from} to {to}`,
 			tool = if digs then digs.name else "no tool",
 			seconds = if digs then math.floor(Core.seconds(rule, digs) * 10 + 0.5) / 10 else 0,
-			state = if digs and rule.gives then "Found" else "Out of reach",
+			state = if digs and rule.gives and not (figures.room and vein.from and vein.from >= figures.room) then "Found" else "Out of reach",
 		})
 	end
 	return rows

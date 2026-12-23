@@ -225,6 +225,7 @@ local function styles(look, parts, how): string
 		c(".dw-mark b { color: var(--dw-accent); font-size: 1.15em; line-height: 1.15; } .dw-mark small { font-size: 0.78em; opacity: 0.85; }")
 	end
 	if parts.aim then
+		c(".dw-ring { stroke: var(--dw-accent); }")
 		if how.centre then
 			c(".dw-aim { left: 50%; top: 50%; width: 0; height: 0; }")
 			c(".dw-aim svg { position: absolute; left: -1.4em; top: -1.4em; width: 2.8em; height: 2.8em; }")
@@ -315,7 +316,9 @@ function Hud.block(figures, how): string
 			table.insert(worths, `me.dig_bag.c{i} * {n(item.worth * times)}`)
 		end
 	end
-	local worth = if #worths > 0 then table.concat(worths, " + ") else "0"
+	-- Shops pay in whole coins and leave the rest in the bag. A little over,
+	-- as sums of hundredths fall just short of what they are.
+	local worth = if #worths > 0 then `floor({table.concat(worths, " + ")} + 0.0001)` else "0"
 
 	if parts.money then
 		h('<div class="dw-ui dw-panel dw-money" v-if="me.dig_bag">{{ money(' .. money .. ") }}</div>")
@@ -414,9 +417,7 @@ function Hud.block(figures, how): string
 	if parts.aim then
 		h('<div class="dw-ui dw-aim" v-if="me.digger">')
 		h(
-			'  <svg viewBox="0 0 48 48" v-if="me.digger.digging && me.digger.aim == ' .. Core.AIMS.ok .. '"><circle cx="24" cy="24" r="20" fill="none" stroke="#00000080" stroke-width="5"/><circle cx="24" cy="24" r="20" fill="none" stroke="'
-				.. look.accent
-				.. '" stroke-width="4" transform="rotate(-90 24 24)" :stroke-dasharray="me.digger.progress * 125.7 + \' 126\'"/></svg>'
+			'  <svg viewBox="0 0 48 48" v-if="me.digger.digging && me.digger.aim == ' .. Core.AIMS.ok .. '"><circle cx="24" cy="24" r="20" fill="none" stroke="#00000080" stroke-width="5"/><circle class="dw-ring" cx="24" cy="24" r="20" fill="none" stroke-width="4" transform="rotate(-90 24 24)" :stroke-dasharray="me.digger.progress * 125.7 + \' 126\'"/></svg>'
 		)
 		local other = `me.digger.aim == {Core.AIMS.hard}`
 		for _, row in figures.rules.rows do
@@ -465,17 +466,20 @@ function Hud.block(figures, how): string
 		if worth ~= "0" and not depot.sells_itself then
 			local sell = action(depot.sell_action, "sell")
 			h(
-				`  <button class="dw-buy" v-if="me.dig_bag.used >= 0.01" @click="press('{sell}')"><span>Sell everything<small>`
+				`  <button class="dw-buy" v-if="{worth} >= 1" @click="press('{sell}')"><span>Sell everything<small>`
 					.. "{{ number(round(me.dig_bag.used)) }} in the bag</small></span><b>{{ money("
 					.. worth
 					.. ") }}</b><i class=\"dw-key\">"
 					.. key(sell, sell)
 					.. "</i></button>"
 			)
-			h('  <div class="dw-done" v-if="me.dig_bag.used < 0.01">Your bag is empty.</div>')
+			h(`  <div class="dw-done" v-if="{worth} < 1">Nothing in your bag is worth a coin yet.</div>`)
 		end
 		local buy = action(depot.tool_action, "buy_tool")
-		for i, tool in figures.tools do
+		-- Someone with a tool or a bag of their own buys none of the game's.
+		local tools = if (digger.own_tool or "") == "" then figures.tools else {}
+		local bags = if ((how.bag or {}).room or 0) <= 0 then figures.bags else {}
+		for i, tool in tools do
 			if i > 1 then
 				h(
 					`  <button class="dw-buy" v-if="me.digger.owned == {i - 1}" :class="\{ 'dw-dear': {money} < {n(tool.price)} }" @click="press('{buy}')">{drawn(picture(tool.name))}<span>{safe(tool.name)}<small>{better(figures, i)}</small></span><b>`
@@ -487,11 +491,11 @@ function Hud.block(figures, how): string
 				)
 			end
 		end
-		if #figures.tools > 1 then
+		if #tools > 1 then
 			h(`  <div class="dw-done" v-if="me.digger.owned >= {#figures.tools}">You have every tool.</div>`)
 		end
 		local pack = action(depot.bag_action, "buy_bag")
-		for i, bag in figures.bags do
+		for i, bag in bags do
 			if i > 1 then
 				h(
 					`  <button class="dw-buy" v-if="me.dig_bag.level == {i - 1}" :class="\{ 'dw-dear': {money} < {n(bag.price)} }" @click="press('{pack}')"><span>{safe(bag.name)}<small>Holds {n(bag.room)}</small></span><b>`

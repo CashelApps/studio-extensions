@@ -85,6 +85,16 @@
       }
     },
     {
+      "tool": "make_digger",
+      "arguments": {
+        "digger": "Land",
+        "own_tool": "power fast"
+      },
+      "expect": {
+        "stops": "can't be read"
+      }
+    },
+    {
       "tool": "set_ground",
       "arguments": {
         "layers": "Grass 0.4, Rock",

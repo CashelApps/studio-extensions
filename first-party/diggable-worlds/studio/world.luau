@@ -674,4 +674,83 @@ function World.control(id: string, label: string, keys: { string }, pads: { stri
 	return { { edit = "set_input", action = id, definition = { label = label, bindings = bindings } } }
 end
 
+-- Whether two values are the same, in the form the game keeps them in.
+local function alike(a, b): boolean
+	if type(a) == "number" and type(b) == "number" then
+		return math.abs(a - b) <= 1e-6 * math.max(1, math.abs(a))
+	elseif type(a) ~= "table" or type(b) ~= "table" then
+		return a == b
+	end
+	for key, value in a do
+		if not alike(value, b[key]) then
+			return false
+		end
+	end
+	for key in b do
+		if a[key] == nil then
+			return false
+		end
+	end
+	return true
+end
+
+-- What the objects of the game hold in each setting that `edits` set.
+local function held(edits: { any })
+	local keys, out = {}, {}
+	for _, edit in edits do
+		local on = edit.target
+		if edit.edit == "set_setting" and on.on == "object" and not made[on.object] then
+			keys[on.object] = keys[on.object] or {}
+			table.insert(keys[on.object], on.key)
+		end
+	end
+	for object, fields in keys do
+		for _, row in every({ name = object, limit = 100, fields = fields }) do
+			if row.id == object then
+				out[object] = row.given or {}
+			end
+		end
+	end
+	return out
+end
+
+-- Whether the game is as `edit` would make it.
+local function done(edit, now): boolean
+	local on = edit.target
+	if edit.edit == "replace_screen" then
+		return edit.screen == "hud" and edit.source == World.hud()
+	elseif edit.edit ~= "set_setting" or made[on.object] then
+		return false
+	elseif on.on == "object" then
+		return now[on.object] ~= nil and alike(now[on.object][on.key], edit.value)
+	end
+	local _, value = next(edit.value)
+	local ok, rows = pcall(every, { name = on.object, limit = 100, settings = { `{on.component}.{on.field} = {value}` } })
+	for _, row in if ok then rows else {} do
+		if row.id == on.object then
+			return true
+		end
+	end
+	return false
+end
+
+--- Takes the kit's own parts into the game and makes `edits`, as one
+--- change with `reason`, but for those the game needs no more. False when
+--- it needs none, as when a button is pressed twice.
+function World.apply(edits: { any }, reason: string): boolean
+	if type(studio.take_own_parts) == "function" then
+		studio.take_own_parts(studio.object())
+	end
+	local now, needed = held(edits), {}
+	for _, edit in edits do
+		if not done(edit, now) then
+			table.insert(needed, edit)
+		end
+	end
+	if #needed > 0 then
+		studio.apply_game_edits({ edits = needed, reason = reason })
+	end
+	return #needed > 0
+end
+
 return World

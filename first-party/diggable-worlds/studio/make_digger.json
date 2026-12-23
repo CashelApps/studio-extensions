@@ -25,7 +25,7 @@
     "own_tool": {
       "type": "string",
       "maxLength": 120,
-      "description": "A tool of its own in place of the game's, such as \"power 6, bite 1.6, reach 4, tier 2\"."
+      "description": "A tool of its own in place of the game's, such as \"power 6, bite 1.6, reach 4, tier 2\" or \"Drill: power 6\". \"none\" goes back to the game's tools."
     },
     "seat": {
       "type": "string",
@@ -33,16 +33,28 @@
       "description": "The seat whose rider works it, by name or id, for a vehicle that digs."
     },
     "always": {
-      "type": "boolean",
-      "description": "It digs with nobody pressing anything."
+      "type": [
+        "boolean",
+        "string"
+      ],
+      "description": "true for a thing that digs with nobody pressing anything. On for a new digger nobody plays; one that digs already stays as it is.",
+      "maxLength": 5
     },
     "puts_back": {
-      "type": "boolean",
-      "description": "Players can put ground back from their bag."
+      "type": [
+        "boolean",
+        "string"
+      ],
+      "description": "Players can put ground back from their bag. false takes that away, and left out it stays as it is.",
+      "maxLength": 5
     },
     "detects": {
-      "type": "boolean",
-      "description": "Players can send out a ping that finds the nearest ore. On when left out."
+      "type": [
+        "boolean",
+        "string"
+      ],
+      "description": "Players can send out a ping that finds the nearest ore. On for a new digger; false takes it away, and left out it stays as it is.",
+      "maxLength": 5
     },
     "power_times": {
       "type": "number",

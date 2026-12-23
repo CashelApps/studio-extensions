@@ -62,10 +62,30 @@ function Kit.whole(arguments, name: string, low: number, high: number): number?
 	return value and math.floor(value + 0.5)
 end
 
---- The argument `name` as yes or no, or nil when none was given.
+local YES = { yes = true, on = true, ["true"] = true, no = false, off = false, ["false"] = false }
+
+--- The argument `name` as yes or no, or nil when none was given: true or
+--- false, or the "on" and "off" of a list in the popup, which can also be
+--- left alone.
 function Kit.yes(arguments, name: string): boolean?
 	local value = arguments[name]
-	return if type(value) == "boolean" then value else nil
+	if type(value) == "boolean" then
+		return value
+	end
+	return if type(value) == "string" then YES[string.lower(Core.trim(value))] else nil
+end
+
+--- The argument `name` as words, from a list or from one line with commas
+--- between them. Nil when there are none.
+function Kit.words(arguments, name: string): { string }?
+	local value, out = arguments[name], {}
+	if type(value) == "table" then
+		value = table.concat(value, ",")
+	end
+	for word in string.gmatch(if type(value) == "string" then string.lower(value) else "", "[%a_]+") do
+		table.insert(out, word)
+	end
+	return if #out > 0 then out else nil
 end
 
 --- The argument `name` as one of `choices`, `start` when none was given,
@@ -145,6 +165,11 @@ function Kit.clear(object: string, key: string): any
 	return { edit = "set_setting", target = { on = "object", object = object, key = key } }
 end
 
+--- An edit that sets what `object`'s `field` of its state `part` starts at.
+function Kit.start(object: string, part: string, field: string, value: { [string]: any }): any
+	return { edit = "set_setting", target = { on = "state", object = object, component = part, field = field }, value = value }
+end
+
 -- The settings that count whole things, which the game keeps apart from
 -- other numbers.
 local WHOLE = { wide = true, deep = true, seed = true, bites = true, tier = true }
@@ -197,15 +222,10 @@ function Kit.add(edits: { any }, more: { any })
 	end
 end
 
---- Takes the kit's own parts into the game and makes `edits`, as one
---- change with `reason`.
-function Kit.apply(edits: { any }, reason: string)
-	if type(studio.take_own_parts) == "function" then
-		studio.take_own_parts(studio.object())
-	end
-	if #edits > 0 then
-		studio.apply_game_edits({ edits = edits, reason = reason })
-	end
+--- What a tool answers: `says`, after a word that there was nothing to
+--- change when `World.apply` said so.
+function Kit.said(changed: boolean, says: string): string
+	return if changed then says else `Nothing to change: your game is this way already. {says}`
 end
 
 return Kit

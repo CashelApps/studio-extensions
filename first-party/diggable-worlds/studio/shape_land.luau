@@ -88,7 +88,7 @@ function run(input)
 		local deep = Kit.number(arguments, "land_deep", 5, 500) or 40
 		local edits = {}
 		local made, note = Build.land(edits, size, deep)
-		Kit.apply(edits, "Add land to dig")
+		World.apply(edits, "Add land to dig")
 		return {
 			says = `Added {made.name} ({made.id}), {Kit.figure(size)} m across and flat, under where the player stands.`
 				.. (if note then " " .. note else "")

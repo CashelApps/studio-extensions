@@ -9,7 +9,10 @@ left bumper to listen for ore.
 
 Anything else can dig too. A drill truck digs where it is steered while
 somebody sits in it. A mole or a mining machine digs by itself. Give it a tool
-of its own if the game's are too weak.
+of its own if the game's are too weak, and `none` to go back to the game's.
+
+On all of this page, a box left empty keeps what the game has. Pick somebody who
+digs already, change one thing, and the rest stays.
 
 ```cashel-call
 {
@@ -115,6 +118,9 @@ person, a truck, a machine. It buys what players carry and sells the next tool
 and bag. If the game keeps money already, name it, such as `wallet.coins`, and
 the shop pays into it.
 
+Shops pay in whole coins. What is too little for one stays in the bag until there
+is more of it.
+
 ```cashel-call
 {
   "space": "3d",
@@ -218,7 +224,8 @@ Charges players throw, or barrels that go off when another blast reaches them.
 A thrown charge lands where the player aims, or at their feet when nothing is
 in reach.
 A blast digs a round hole, leaves ore that is too hard for it, pushes and
-hurts what is near, and puts part of what it dug in the thrower's bag.
+hurts what is near, and puts part of what it dug in the thrower's bag. Barrels
+give theirs to whoever threw the charge that set them off.
 
 ```cashel-call
 {

@@ -27,7 +27,7 @@
     },
     "with_charges": {
       "type": "boolean",
-      "description": "Players also throw blasting charges, and the shop sells more."
+      "description": "Players also throw blasting charges, and the shop sells more for 25 each."
     },
     "with_shop": {
       "type": "boolean",

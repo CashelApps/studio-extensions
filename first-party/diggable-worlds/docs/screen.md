@@ -3,8 +3,9 @@
 Puts digging on the game's screen in one of six looks: plain, sci-fi, pixel,
 industrial, cartoon or storybook. The rest of your screen stays as it is.
 
-Choose which parts show: money, the bag, the tools, depth, the bite's
-progress, the ore detector and the shop. They scale to the player's screen
+**Show only** picks which parts show: money, the bag, the tools, depth, the
+bite's progress, the ore detector and the shop. The line above it says what
+shows now, and picking nothing leaves that as it is. They scale to the player's screen
 and leave the middle clear.
 
 The kit keeps its part of the screen between two marks,

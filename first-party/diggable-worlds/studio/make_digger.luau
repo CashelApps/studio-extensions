@@ -1,6 +1,7 @@
 -- Makes someone dig: the player, a mining car, a drill or a creature. A
 -- player gets controls on keys nothing else uses.
 local Build = require("./build")
+local Core = require("game/core")
 local Dress = require("./dress")
 local Figures = require("./figures")
 local Kit = require("./kit")
@@ -30,8 +31,17 @@ function run(input)
 			Kit.stop("The game has no player yet. Add one, or say which object digs.")
 		end
 	end
+	local tool = Kit.given(arguments, "own_tool")
+	if tool and (string.lower(tool) == "none" or string.lower(tool) == "off") then
+		tool = ""
+	elseif tool then
+		local _, wrong = Core.read_own_tool(tool)
+		if #wrong > 0 then
+			Kit.stop(`The tool can't be read. {table.concat(wrong, ". ")}.`)
+		end
+	end
 	local how = {
-		own_tool = Kit.given(arguments, "own_tool"),
+		own_tool = tool,
 		always = Kit.yes(arguments, "always"),
 		puts_back = Kit.yes(arguments, "puts_back"),
 		detects = Kit.yes(arguments, "detects"),
@@ -45,28 +55,35 @@ function run(input)
 	if Kit.given(arguments, "aim") then
 		how.aim = Kit.pick(arguments, "aim", AIMS, "camera")
 	end
-	if how.detects == nil then
-		how.detects = true
+	local read = World.read()
+	local edits, names, first = {}, {}, nil
+	local rules = Build.first_rules(edits, read)
+	local diggers = {}
+	for _, part in World.parts("digger") do
+		diggers[part.object] = part
 	end
-	local edits, names = {}, {}
 	for _, object in who do
 		local fields = object.fields or {}
 		local own = table.clone(how)
+		-- Someone new hears ore. Someone who digs already stays as they are.
+		if own.detects == nil and not diggers[object.id] then
+			own.detects = true
+		end
 		-- Something nobody plays needs no controls, and one with a seat
 		-- takes those of whoever sits in it.
 		own.player = (type(fields.player) == "number" and fields.player > 0) or how.seat ~= nil or word == nil
-		if not own.player and own.always == nil then
+		if not own.player and own.always == nil and not diggers[object.id] then
 			own.always = true
 			own.aim = own.aim or "forward"
 		end
-		Build.digger(edits, object.id, own)
+		local settings = Build.digger(edits, object.id, own)
+		first = first or settings
 		table.insert(names, object.name)
 	end
-	local read = World.read()
 	local figures = Figures.of(read)
-	Dress.again(edits, figures, { digger = { aim = how.aim }, detects = how.detects })
-	Kit.apply(edits, `Make {Kit.join(names)} dig`)
-	local aim = how.aim or (if World.flat() then "pointer" else "camera")
+	Dress.again(edits, figures, { digger = first, detects = how.detects })
+	local changed = World.apply(edits, `Make {Kit.join(names)} dig`)
+	local aim = first.aim
 	local lines = { `{Kit.join(names)} {if #names == 1 then "digs" else "dig"} {DIGS[aim]}, with a bag to carry what comes out.` }
 	local controls = {}
 	for _, id in { "dig", "next_tool", "place_ground", "detect", "throw_charge" } do
@@ -82,6 +99,7 @@ function run(input)
 	if #controls > 0 then
 		table.insert(lines, table.concat(controls, "; ") .. ".")
 	end
-	table.insert(lines, Steps.words(Steps.of(read, { digger = true })))
-	return { says = table.concat(lines, "\n") }
+	table.insert(lines, rules)
+	table.insert(lines, Steps.words(Steps.of(read, { digger = true, rules = true })))
+	return { says = Kit.said(changed, table.concat(lines, "\n")) }
 end

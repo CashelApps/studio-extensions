@@ -61,7 +61,7 @@ function run(input)
 	end
 	-- What nothing digs is left standing by blasts and by other scripts too.
 	if texts.ground and read.land and not read.land.endless then
-		local never = Build.never(texts.ground)
+		local never = Build.leaves(read.leaves, read.site and read.ground, texts.ground)
 		table.insert(
 			edits,
 			if #never == 0
@@ -71,7 +71,7 @@ function run(input)
 	end
 	local figures = Figures.of(after)
 	local dressed = Dress.again(edits, figures)
-	Kit.apply(edits, "Change what digging gives")
+	local changed = World.apply(edits, "Change what digging gives")
 	Show.world(after, figures)
 	local names = {}
 	for _, tool in figures.tools do
@@ -92,5 +92,5 @@ function run(input)
 	for _, row in Figures.check(figures) do
 		table.insert(lines, `{if row.bad then "Fix" else "Tip"}: {row.says}`)
 	end
-	return { says = table.concat(lines, "\n"), problems = #problems }
+	return { says = Kit.said(changed or #problems > 0, table.concat(lines, "\n")), problems = #problems }
 end

@@ -237,18 +237,6 @@
       },
       "description": "The object it throws copies of as a charge. It carries the Charge behaviour."
     },
-    "shop_reach": {
-      "label": "Depot reach",
-      "kind": {
-        "kind": "number",
-        "min": 0,
-        "max": 1000
-      },
-      "default": {
-        "number": 6
-      },
-      "description": "How near a depot it must be for the screens to offer selling and buying."
-    },
     "marker": {
       "label": "Marks the bite",
       "kind": {

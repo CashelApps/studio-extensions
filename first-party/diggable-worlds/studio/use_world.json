@@ -27,7 +27,7 @@
     },
     "with_rules": {
       "type": "boolean",
-      "description": "Also take the world's prices, tools and bags. On when left out; false keeps the game's own."
+      "description": "Also take the world's prices, tools and bags. On when left out; false keeps the game's own. A world made of blocks takes nothing else, so there it stays on."
     }
   },
   "additionalProperties": false

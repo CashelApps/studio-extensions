@@ -19,29 +19,18 @@ function run(input)
 			look = Kit.pick(arguments, key, Hud.LOOKS, "plain")
 		end
 	end
-	-- The parts are words for an assistant and a switch each for a person.
-	local parts
-	local words = Kit.given(arguments, "hud_parts")
+	-- With none named, a screen keeps the parts it has and a new one gets
+	-- them all.
+	local parts = kept and kept.parts
+	local words = Kit.words(arguments, "hud_parts")
 	if words then
 		parts = {}
-		for word in string.gmatch(string.lower(words), "[%a_]+") do
+		for _, word in words do
 			if not table.find(Hud.PARTS, word) then
 				Kit.stop(`The screen has no part called {word}. It has {Kit.join(Hud.PARTS)}.`)
 			end
 			parts[word] = true
 		end
-	else
-		local any = false
-		local chosen = if kept then table.clone(kept.parts) else {}
-		for _, part in Hud.PARTS do
-			local value = Kit.yes(arguments, `hud_{part}`)
-			if value ~= nil then
-				chosen[part], any = value, true
-			elseif not kept then
-				chosen[part] = true
-			end
-		end
-		parts = if any or kept then chosen else nil
 	end
 	local edits = {}
 	Dress.put(edits, figures, look or (kept and kept.look) or "plain", parts, nil)
@@ -50,7 +39,7 @@ function run(input)
 	if seconds and world then
 		table.insert(edits, Kit.set(world.id, "autosave_seconds", { int = seconds }))
 	end
-	Kit.apply(edits, "Show digging on screen")
+	local changed = World.apply(edits, "Show digging on screen")
 	local shown = {}
 	for _, part in Hud.PARTS do
 		if parts == nil or parts[part] then
@@ -67,5 +56,5 @@ function run(input)
 		table.insert(lines, if world then `The game saves itself every {Kit.count(seconds, "second")}, holes and all.` else "The game has no world object to keep the autosave on.")
 	end
 	table.insert(lines, Steps.words(Steps.of(read, { hud = true })))
-	return { says = table.concat(lines, "\n") }
+	return { says = Kit.said(changed, table.concat(lines, "\n")) }
 end

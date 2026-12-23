@@ -2,10 +2,22 @@
 -- what to do next. Changes nothing.
 local Dress = require("./dress")
 local Figures = require("./figures")
+local Hud = require("./hud")
 local Kit = require("./kit")
 local Place = require("./place")
 local Steps = require("./steps")
 local World = require("./world")
+
+-- The parts of the screen, as the page's list names them.
+local PART_NAMES = {
+	money = "money",
+	bag = "the bag",
+	tools = "the tools",
+	depth = "the depth",
+	aim = "the bite",
+	detector = "the ore detector",
+	shop = "the shop",
+}
 
 -- What the game's parts say about each other: a digger with no charge to
 -- throw, a mine with nothing to make, a screen behind the rules.
@@ -40,11 +52,8 @@ function run(input)
 	local steps = Steps.of(read)
 	local figures = Figures.of(read)
 	local begun = read.site ~= nil or read.layers ~= "" or read.veins ~= ""
-	local problems, bad = {}, 0
+	local problems = {}
 	local function add(is_bad, says)
-		if is_bad then
-			bad += 1
-		end
 		table.insert(problems, {
 			id = tostring(#problems + 1),
 			kind = if is_bad then "Fix" else "Tip",
@@ -109,6 +118,13 @@ function run(input)
 	table.insert(lines, Steps.words(steps))
 
 	local next_step = Steps.next(steps)
+	local shown = {}
+	local kept = Hud.kept(World.hud())
+	for _, part in Hud.PARTS do
+		if kept and kept.parts[part] then
+			table.insert(shown, PART_NAMES[part])
+		end
+	end
 	local ready = {}
 	for _, step in steps do
 		ready[step.id] = step.done
@@ -125,7 +141,7 @@ function run(input)
 		place = place,
 		layers = if begun then Figures.layers(figures) else "",
 		problems = problems,
-		problem_count = bad,
+		on_screen = if #shown > 0 then `On screen now: {Kit.join(shown)}.` else "",
 		clear = #problems == 0,
 	}
 end

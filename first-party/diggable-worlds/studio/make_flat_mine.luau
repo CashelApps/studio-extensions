@@ -50,16 +50,16 @@ function run(input)
 	local figures = Figures.of(after)
 	Dress.again(edits, figures)
 	local down = Place.reach_down(edits, Place.bottom(after))
-	Kit.apply(edits, if fresh then "Make a flat mine" else "Change the flat mine")
+	local changed = World.apply(edits, if fresh then "Make a flat mine" else "Change the flat mine")
 	Show.world(after, figures)
 	local wide, deep = mine.settings.wide or 40, mine.settings.deep or 100
 	note = (if note then " " .. note else "") .. (if down then " " .. down else "")
 	return {
-		says = `The mine is {wide} blocks wide and {deep} deep: {Figures.layers(figures)}.`
+		says = Kit.said(changed, `The mine is {wide} blocks wide and {deep} deep: {Figures.layers(figures)}.`
 			.. (if fresh then " Its top is under the player's feet, and its block is the object Mine cell: give that a picture to change how blocks look." else "")
 			.. note
 			.. "\n"
-			.. Steps.words(Steps.of(read, { land = true, ground = true, rules = true })),
+			.. Steps.words(Steps.of(read, { land = true, ground = true, rules = true }))),
 		mine = mine.object,
 	}
 end

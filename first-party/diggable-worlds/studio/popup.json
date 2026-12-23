@@ -933,6 +933,7 @@
             },
             {
               "astryx": "Section",
+              "when": {"key": "read.check_digging.blocks", "not": true},
               "props": {"title": "When you use one", "kind": "Controls", "padding": 4},
               "children": [
                 {
@@ -941,6 +942,10 @@
                   "children": [
                     {
                       "astryx": "Selector",
+                      "when": {
+                        "key": "read.check_digging.land",
+                        "is": true
+                      },
                       "key": "cover",
                       "default": "auto",
                       "props": {
@@ -1502,7 +1507,7 @@
                             "min": 3,
                             "max": 400,
                             "whole": true,
-                            "default": 40
+                            "about": "Empty keeps it. A new mine fits the room."
                           }
                         },
                         {
@@ -1513,7 +1518,7 @@
                             "min": 3,
                             "max": 5000,
                             "whole": true,
-                            "default": 100
+                            "about": "Empty keeps it. A new mine reaches its lowest ore."
                           }
                         },
                         {
@@ -1539,14 +1544,14 @@
                         },
                         {
                           "field": {
-                            "kind": "slider",
+                            "kind": "number",
                             "key": "mine_caves",
                             "label": "Open caves",
                             "min": 0,
                             "max": 30,
-                            "step": 1,
-                            "default": 4,
-                            "unit": "%"
+                            "unit": "%",
+                            "about": "How much of it is hollow. Empty keeps it.",
+                            "whole": true
                           }
                         },
                         {
@@ -1554,11 +1559,10 @@
                             "kind": "number",
                             "key": "mine_seed",
                             "label": "Pattern",
-                            "about": "Another number gives another mine.",
+                            "about": "Another number gives another mine. Empty keeps it.",
                             "min": 0,
                             "max": 65535,
-                            "whole": true,
-                            "default": 1
+                            "whole": true
                           }
                         }
                       ]
@@ -2640,17 +2644,50 @@
                       }
                     },
                     {
-                      "field": {"kind": "switch", "key": "detects", "label": "Finds ore with a ping", "default": true}
-                    },
-                    {
-                      "field": {"kind": "slider", "key": "detect_reach", "label": "How far a ping reaches", "min": 1, "max": 64, "step": 1, "default": 24, "unit": "m"}
+                      "astryx": "Selector",
+                      "key": "detects",
+                      "props": {
+                        "label": "Finds ore with a ping",
+                        "options": [
+                          {
+                            "value": "on",
+                            "label": "Yes"
+                          },
+                          {
+                            "value": "off",
+                            "label": "No"
+                          }
+                        ],
+                        "placeholder": "As it is, or yes"
+                      }
                     },
                     {
                       "field": {
-                        "kind": "switch",
-                        "key": "puts_back",
+                        "kind": "number",
+                        "key": "detect_reach",
+                        "label": "How far a ping reaches",
+                        "min": 1,
+                        "max": 64,
+                        "unit": "m",
+                        "about": "Empty keeps it, or 24 m for someone new."
+                      }
+                    },
+                    {
+                      "astryx": "Selector",
+                      "key": "puts_back",
+                      "props": {
                         "label": "Puts ground back from the bag",
-                        "default": false
+                        "options": [
+                          {
+                            "value": "on",
+                            "label": "Yes"
+                          },
+                          {
+                            "value": "off",
+                            "label": "No"
+                          }
+                        ],
+                        "placeholder": "As it is, or no"
                       }
                     },
                     {
@@ -2671,7 +2708,7 @@
                                 "kind": "text",
                                 "key": "own_tool",
                                 "label": "A tool of its own",
-                                "about": "Such as \"power 6, bite 1.6, reach 4, tier 2\"."
+                                "about": "Such as \"power 6, bite 1.6, reach 4, tier 2\". \"none\" goes back to the game's tools."
                               }
                             },
                             {
@@ -2683,7 +2720,23 @@
                               }
                             },
                             {
-                              "field": {"kind": "switch", "key": "always", "label": "Digs by itself", "default": false}
+                              "astryx": "Selector",
+                              "key": "always",
+                              "props": {
+                                "label": "Digs by itself",
+                                "description": "With nobody pressing anything.",
+                                "options": [
+                                  {
+                                    "value": "on",
+                                    "label": "Yes"
+                                  },
+                                  {
+                                    "value": "off",
+                                    "label": "No"
+                                  }
+                                ],
+                                "placeholder": "As it is, or no"
+                              }
                             },
                             {
                               "field": {"kind": "number", "key": "power_times", "label": "Times as fast", "min": 0.01, "max": 100, "step": 0.1}
@@ -2739,19 +2792,46 @@
                       }
                     },
                     {
-                      "field": {"kind": "slider", "key": "shop_reach", "label": "How near players come", "min": 1, "max": 20, "step": 0.5, "default": 4, "unit": "m"}
-                    },
-                    {
                       "field": {
-                        "kind": "switch",
-                        "key": "sells_itself",
-                        "label": "Buys the haul by itself",
-                        "about": "With no button to press.",
-                        "default": false
+                        "kind": "number",
+                        "key": "shop_reach",
+                        "label": "How near players come",
+                        "min": 1,
+                        "max": 20,
+                        "unit": "m",
+                        "about": "Empty keeps it, or 5 m for a new stall."
                       }
                     },
                     {
-                      "field": {"kind": "slider", "key": "price_times", "label": "Pays", "about": "How many times an item's worth.", "min": 0, "max": 5, "step": 0.1, "default": 1, "unit": "x"}
+                      "astryx": "Selector",
+                      "key": "sells_itself",
+                      "props": {
+                        "label": "Buys the haul by itself",
+                        "description": "With no button to press.",
+                        "options": [
+                          {
+                            "value": "on",
+                            "label": "Yes"
+                          },
+                          {
+                            "value": "off",
+                            "label": "No"
+                          }
+                        ],
+                        "placeholder": "As it is, or no"
+                      }
+                    },
+                    {
+                      "field": {
+                        "kind": "number",
+                        "key": "price_times",
+                        "label": "Pays",
+                        "about": "How many times an item's worth. Empty keeps it, or 1.",
+                        "min": 0,
+                        "max": 5,
+                        "step": 0.1,
+                        "unit": "x"
+                      }
                     },
                     {
                       "field": {
@@ -2806,20 +2886,43 @@
                         "kind": "number",
                         "key": "charges",
                         "label": "How many",
-                        "about": "What players start with, or how many barrels.",
+                        "about": "What players start with, or how many barrels. Empty keeps it, or 1 barrel.",
                         "min": 1,
                         "max": 20,
-                        "whole": true,
-                        "default": 3
+                        "whole": true
                       }
                     },
                     {
-                      "field": {"kind": "slider", "key": "charge_radius", "label": "Hole", "about": "How far it reaches each way.", "min": 0.5, "max": 16, "step": 0.5, "default": 3, "unit": "m"}
+                      "field": {
+                        "kind": "number",
+                        "key": "charge_radius",
+                        "label": "Hole",
+                        "about": "How far it reaches each way. Empty keeps it, or 3 m.",
+                        "min": 0.5,
+                        "max": 16,
+                        "unit": "m"
+                      }
                     },
                     {
-                      "field": {"kind": "slider", "key": "charge_fuse", "label": "Fuse", "min": 0, "max": 10, "step": 0.5, "default": 2, "unit": "s"}
+                      "when": {
+                        "key": "charge_way",
+                        "is": "thrown"
+                      },
+                      "field": {
+                        "kind": "number",
+                        "key": "charge_fuse",
+                        "label": "Fuse",
+                        "min": 0,
+                        "max": 10,
+                        "unit": "s",
+                        "about": "Empty keeps it, or 2 s."
+                      }
                     },
                     {
+                      "when": {
+                        "key": "charge_way",
+                        "is": "thrown"
+                      },
                       "field": {
                         "kind": "number",
                         "key": "charge_price",
@@ -2942,7 +3045,7 @@
                         "min": 1,
                         "max": 1000,
                         "whole": true,
-                        "default": 4
+                        "about": "Empty keeps it, or 4 for new ones."
                       }
                     },
                     {
@@ -2950,10 +3053,9 @@
                         "kind": "number",
                         "key": "rock_returns",
                         "label": "Grows back after",
-                        "about": "0 never does.",
+                        "about": "0 never does. Empty keeps it.",
                         "min": 0,
                         "max": 1000000,
-                        "default": 0,
                         "unit": "s"
                       }
                     },
@@ -3422,62 +3524,66 @@
                   "props": {"gap": 3},
                   "children": [
                     {
+                      "astryx": "Text",
+                      "when": {
+                        "key": "read.check_digging.on_screen"
+                      },
+                      "bind": {
+                        "children": "read.check_digging.on_screen"
+                      },
+                      "props": {
+                        "type": "supporting"
+                      },
+                      "children": "On screen now"
+                    },
+                    {
                       "astryx": "Grid",
                       "props": {"columns": {"minWidth": 260, "max": 2}, "gap": 3},
                       "children": [
-                        {"field": {"kind": "switch", "key": "hud_money", "label": "Money", "default": true}},
                         {
-                          "field": {
-                            "kind": "switch",
-                            "key": "hud_bag",
-                            "label": "Bag",
-                            "about": "What it holds and how full it is.",
-                            "default": true
-                          }
-                        },
-                        {
-                          "field": {
-                            "kind": "switch",
-                            "key": "hud_tools",
-                            "label": "Tools",
-                            "about": "And how to buy the next.",
-                            "default": true
-                          }
-                        },
-                        {
-                          "field": {
-                            "kind": "switch",
-                            "key": "hud_depth",
-                            "label": "Depth",
-                            "about": "And the layer they are in.",
-                            "default": true
-                          }
-                        },
-                        {
-                          "field": {
-                            "kind": "switch",
-                            "key": "hud_aim",
-                            "label": "The bite",
-                            "about": "How far it is, and when a ground is too hard.",
-                            "default": true
-                          }
-                        },
-                        {
-                          "field": {
-                            "kind": "switch",
-                            "key": "hud_detector",
-                            "label": "Ore detector",
-                            "about": "Which way, and how far.",
-                            "default": true
-                          }
-                        },
-                        {
-                          "field": {
-                            "kind": "switch",
-                            "key": "hud_shop",
-                            "label": "Shop",
-                            "about": "Shown while they stand at it.",
-                            "default": true
+                          "astryx": "MultiSelector",
+                          "key": "hud_parts",
+                          "props": {
+                            "label": "Show only",
+                            "description": "None picked keeps what shows now.",
+                            "options": [
+                              {
+                                "value": "money",
+                                "label": "Money"
+                              },
+                              {
+                                "value": "bag",
+                                "label": "Bag",
+                                "description": "What it holds and how full it is"
+                              },
+                              {
+                                "value": "tools",
+                                "label": "Tools",
+                                "description": "And how to buy the next"
+                              },
+                              {
+                                "value": "depth",
+                                "label": "Depth",
+                                "description": "And the layer they are in"
+                              },
+                              {
+                                "value": "aim",
+                                "label": "The bite",
+                                "description": "How far it is, and when a ground is too hard"
+                              },
+                              {
+                                "value": "detector",
+                                "label": "Ore detector",
+                                "description": "Which way, and how far"
+                              },
+                              {
+                                "value": "shop",
+                                "label": "Shop",
+                                "description": "Shown while they stand at it"
+                              }
+                            ],
+                            "placeholder": "What shows now",
+                            "hasSelectAll": true
                           }
                         },
                         {

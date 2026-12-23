@@ -22,17 +22,21 @@ function run(input)
 			local x, y, z = Build.near(read.land, 5 + (n - 1) % 5 * 1.6, 8 + (n - 1) // 5 * 1.6, 1, 1)
 			Build.barrel(edits, x, y, z, table.clone(settings))
 		end
-		Kit.apply(edits, "Add blast barrels")
+		World.apply(edits, "Add blast barrels")
 		return {
-			says = `Added {Kit.count(many, "blast barrel")} near the player. Each goes off when a blast reaches it, digs {Kit.figure(settings.radius or 3)} m around it, and sets off the next. Copy it to where you want more.`,
+			says = `Added {Kit.count(many, "blast barrel")} near the player. {if many == 1 then "It" else "Each"} goes off when a blast reaches it, digs {Kit.figure(settings.radius or 3)} m around it, and sets off the next. Copy it to where you want more.`,
 		}
 	end
 	settings.fuse = Kit.number(arguments, "charge_fuse", 0, 60)
-	local charge, name = Build.charge(edits, settings)
+	local charge, name, has = Build.charge(edits, settings)
+	local many = Kit.whole(arguments, "charges", 1, 20)
 	local diggers, holds = World.parts("digger"), nil
 	for _, digger in diggers do
 		if not digger.template then
 			Kit.add(edits, Kit.give(digger.object, "digger", { charge = charge }, digger))
+			if many then
+				table.insert(edits, Kit.start(digger.object, "digger", "charges", { int = many }))
+			end
 			holds = holds or digger
 		end
 	end
@@ -47,14 +51,27 @@ function run(input)
 		digger = { charge = charge },
 		depot = if shop and price then { charge_price = price } else nil,
 	})
-	Kit.apply(edits, "Add charges to throw")
+	local changed = World.apply(edits, "Add charges to throw")
+	local sells = price or shop and shop.settings.charge_price or 0
+	local function now(key: string, start: number): number
+		return settings[key] or has[key] or start
+	end
+	local fuse = now("fuse", 2)
 	local key = World.controls().throw_charge
 	local binding = key and type(key.bindings) == "table" and key.bindings[1]
 	return {
-		says = `{if holds then holds.name else "A digger"} throws {name}, which blows a hole {Kit.figure((settings.radius or 3) * 2)} m across`
-			.. (if settings.fuse == 0 then " the moment it lands." else ` after {Kit.figure(settings.fuse or 2)} seconds.`)
-			.. (if type(binding) == "string" then ` The key is {binding}.` else "")
-			.. (if price and price > 0 and shop then ` {shop.name} sells more for {Kit.figure(price)} each.` else "")
-			.. (if not holds then " Nobody digs yet: use make_digger next." else ""),
+		says = Kit.said(
+			changed,
+			`{if holds then holds.name else "A digger"} throws {name}, which blows a hole {Kit.figure(now("radius", 3) * 2)} m across`
+				.. (if fuse == 0 then " the moment it lands." else ` after {Kit.figure(fuse)} seconds.`)
+				.. (if many and holds then ` Players start with {many}.` else "")
+				.. (if type(binding) == "string" then ` The key is {binding}.` else "")
+				.. (if shop and sells > 0
+					then ` {shop.name} sells more for {Kit.figure(sells)} each.`
+					elseif shop then ` {shop.name} sells no more of them: give charge_price to sell them there.`
+					elseif price then " There's no shop to sell more yet: use make_shop next, with the same charge_price."
+					else "")
+				.. (if not holds then " Nobody digs yet: use make_digger next." else "")
+		),
 	}
 end

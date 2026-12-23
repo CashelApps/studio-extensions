@@ -13,13 +13,13 @@
       "type": "integer",
       "minimum": 1,
       "maximum": 20,
-      "description": "How many players start with, or how many barrels."
+      "description": "How many players start with (3 until you say), or how many barrels (1 when left out)."
     },
     "charge_radius": {
       "type": "number",
       "minimum": 0.5,
       "maximum": 16,
-      "description": "How far the hole reaches, in metres. 3 when left out."
+      "description": "How far the hole reaches, in metres. 3 for a new charge when left out."
     },
     "charge_tier": {
       "type": "integer",
@@ -43,13 +43,13 @@
       "type": "number",
       "minimum": 0,
       "maximum": 60,
-      "description": "Seconds from the throw to the blast."
+      "description": "Seconds from the throw to the blast. Barrels have none: they go off when a blast reaches them."
     },
     "charge_price": {
       "type": "number",
       "minimum": 0,
       "maximum": 1000000000,
-      "description": "What the shop asks for one. 0 sells none."
+      "description": "What the shop asks for one more to throw. 0 sells none."
     }
   },
   "additionalProperties": false

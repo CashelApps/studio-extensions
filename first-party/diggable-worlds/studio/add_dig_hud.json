@@ -19,37 +19,17 @@
       "description": "The look's id, which the On screen page's button sends. Use hud_look instead."
     },
     "hud_parts": {
-      "type": "string",
+      "type": [
+        "string",
+        "array"
+      ],
       "maxLength": 120,
-      "description": "Which parts show, such as \"money, bag, depth\": money, bag, tools, depth, aim, detector and shop. Parts not named are left off."
-    },
-    "hud_money": {
-      "type": "boolean",
-      "description": "Show the player's money."
-    },
-    "hud_bag": {
-      "type": "boolean",
-      "description": "Show what the bag holds and how full it is."
-    },
-    "hud_tools": {
-      "type": "boolean",
-      "description": "Show the tools and how to buy the next."
-    },
-    "hud_depth": {
-      "type": "boolean",
-      "description": "Show how deep the player is and in which layer."
-    },
-    "hud_aim": {
-      "type": "boolean",
-      "description": "Show how far the bite is, and when a ground is too hard."
-    },
-    "hud_detector": {
-      "type": "boolean",
-      "description": "Show where the nearest ore lies."
-    },
-    "hud_shop": {
-      "type": "boolean",
-      "description": "Show the shop's prices."
+      "maxItems": 7,
+      "items": {
+        "type": "string",
+        "maxLength": 12
+      },
+      "description": "Which parts show, such as \"money, bag, depth\": money, bag, tools, depth, aim, detector and shop. Parts not named are left off. Left out, the screen keeps the ones it has, and a new one shows them all."
     },
     "autosave": {
       "type": "integer",
