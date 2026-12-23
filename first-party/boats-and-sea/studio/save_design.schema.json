@@ -152,7 +152,7 @@
       "type": "number",
       "minimum": 0,
       "maximum": 400,
-      "description": "How far the keel reaches below the hull, as a percentage of the hull's depth."
+      "description": "How far the keel reaches below the hull, as a percentage of what this kind of boat has at this size: 100 is usual."
     },
     "sail_share": {
       "type": "number",

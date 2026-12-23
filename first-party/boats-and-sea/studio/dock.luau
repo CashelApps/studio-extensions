@@ -33,7 +33,7 @@ end
 
 -- The sliders in the order a design is worked out: each one's usual number
 -- follows from those before it.
-local SHARES = { "beam", "depth", "weight", "sail", "mast", "power", "rudder", "pump", "planing" }
+local SHARES = { "beam", "depth", "keel", "weight", "sail", "mast", "power", "rudder", "pump", "planing" }
 local PLAIN = { "ballast", "crew", "walls", "cabin_at" }
 local PICKED = { "shape", "top", "rig", "motor", "paint", "stripe", "deck", "cloth" }
 local LEAST, MOST = 25, 400
@@ -45,6 +45,8 @@ local function usual(kind, said, key)
 	local n = d[key]
 	if key == "pump" and n <= 0 then
 		n = math.max(d.weight * 0.0004, 0.1)
+	elseif key == "keel" and n <= 0 then
+		n = d.depth * 0.5
 	end
 	return n
 end
@@ -66,17 +68,12 @@ function Dock.design(v)
 		said.length = round(base.length * v.size / 100, 2)
 	end
 	for _, key in SHARES do
-		local share = v[key .. "_share"] or 100
-		if math.abs(share - 100) > 0.005 or (key == "pump" and base.pump <= 0) then
+		local share = v[key .. "_share"]
+		if share and (math.abs(share - 100) > 0.005 or ((key == "pump" or key == "keel") and base[key] <= 0)) then
 			said[key] = usual(kind, said, key) * share / 100
 		end
 	end
-	local d = Hulls.make(kind, said)
-	if v.keel_share then
-		said.keel = d.depth * v.keel_share / 100
-		d = Hulls.make(kind, said)
-	end
-	return d
+	return Hulls.make(kind, said)
 end
 
 -- The panel's values for a design, and the sizes the sliders can't reach.
@@ -105,21 +102,21 @@ function Dock.values(d)
 		share(key, key .. "_share", d[key], usual(d.kind, said, key))
 		said[key] = d[key]
 	end
-	share("keel", "keel_share", d.keel, d.depth)
 	return v, over
 end
 
 -- Words -------------------------------------------------------------------
 
 local function knots(speed)
-	local n = math.floor(Sea.knots(speed) + 0.5)
+	local n = Sea.knots(speed)
+	n = if n < 20 then round(n, 1) else math.floor(n + 0.5)
 	return if n == 1 then "1 knot" else `{n} knots`
 end
 Dock.knots = knots
 
 -- A length, weight or rate as people say it.
 local function metres(x)
-	return if x < 1 then `{math.floor(x * 100 + 0.5)} cm` else `{Hulls.tidy(round(x, if x < 10 then 1 else 0))} m`
+	return if x < 0.995 then `{math.floor(x * 100 + 0.5)} cm` else `{Hulls.tidy(round(x, if x < 10 then 1 else 0))} m`
 end
 Dock.metres = metres
 
@@ -224,7 +221,7 @@ function Dock.verdicts(k)
 	if side < 0.12 and d.shape ~= "raft" then
 		say("warning", "Sits very low", `Only {metres(f.side)} of side shows, so waves come aboard. Make it lighter or deeper.`)
 	elseif side < 0.12 then
-		say("info", "Awash in waves", "A raft lies low, and waves wash over it. It can't fill, so that does no harm.")
+		say("accent", "Awash in waves", "A raft lies low, and waves wash over it. It can't fill, so that does no harm.")
 	else
 		say("success", "Floats well", `{metres(f.side)} of side shows over the water, and it carries {kilograms(f.spare)} more before it goes under.`)
 	end
@@ -235,7 +232,7 @@ function Dock.verdicts(k)
 	elseif f.vanishes >= 105 then
 		say("success", "Hard to capsize", `It comes back up from a lean of {math.floor(f.vanishes)}°.`)
 	elseif f.vanishes >= 62 then
-		say("info", "Can be capsized", `It comes back up from a lean of {math.floor(f.vanishes)}°. Past that it goes over and stays there until put back.`)
+		say("accent", "Can be capsized", `It comes back up from a lean of {math.floor(f.vanishes)}°. Past that it goes over and stays there until put back.`)
 	else
 		say("warning", "Easy to tip over", `Past a lean of {math.floor(f.vanishes)}° it goes over. More beam or more weight in the keel helps.`)
 	end
@@ -248,7 +245,7 @@ function Dock.verdicts(k)
 		if to < 3 then
 			say("warning", "Too much sail", "It has to reef in anything over a light breeze. Take some sail off, or give it more beam or keel weight.")
 		elseif to >= 8 then
-			say("info", "Could carry more sail", `It keeps all its sail up in a {Sea.word(math.min(to, 12))}, so it is slow in light winds.`)
+			say("accent", "Could carry more sail", `It keeps all its sail up in a {Sea.word(math.min(to, 12))}, so it is slow in light winds.`)
 		else
 			say("success", "Well matched sails", `It carries all its sail up to a {Sea.word(to)}, then reefs by itself.`)
 		end
@@ -272,12 +269,12 @@ function Dock.verdicts(k)
 		if middle.state ~= "sinks" and bow.state ~= "sinks" then
 			say("success", "Survives a bad hole", if d.holds >= 2 then "Holed low down and left alone, one hold fills and its walls keep the rest dry." else "Holed low down and left alone, it settles but stays up.")
 		elseif middle.state ~= "sinks" then
-			say("info", "Survives a hole amidships", `Holed low in the bow and left alone, it goes down by the head and sinks in about {lasting(bow.seconds)}.{waves}`)
+			say("accent", "Survives a hole amidships", `Holed low in the bow and left alone, it goes down by the head and sinks in about {lasting(bow.seconds)}.{waves}`)
 		else
-			say("info", if d.holds >= 2 then "Floods hold by hold" else "One open hull", `A bad hole low down sinks it in about {lasting(middle.seconds)} unless someone mends it.{waves}`)
+			say("accent", if d.holds >= 2 then "Floods hold by hold" else "One open hull", `A bad hole low down sinks it in about {lasting(middle.seconds)} unless someone mends it.{waves}`)
 		end
 	end
-	local order = { error = 1, warning = 2, info = 3, success = 4 }
+	local order = { error = 1, warning = 2, accent = 3, success = 4 }
 	table.sort(out, function(a, b)
 		return order[a.tone] < order[b.tone]
 	end)

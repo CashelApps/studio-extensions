@@ -6,17 +6,26 @@
 The Dockyard is one form of about fifty controls that a dozen tools read, so
 each control is written once here and goes into the page and into the input
 of every tool that takes it. `facts.json` holds what comes from the plugin's
-own rules; `facts.luau` beside this file prints it again when they change.
+own rules. When they change, `facts.luau` beside this file prints it again and
+`--facts` keeps what it prints:
+
+    luau first-party/boats-and-sea scripts/boats_dockyard/facts.luau | python scripts/boats_dockyard/make.py --facts
 """
 
 from __future__ import annotations
 
 import json
+import re
 import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 PLUGIN = HERE.parents[1] / "first-party" / "boats-and-sea"
+if "--facts" in sys.argv:
+    printed = json.dumps(json.load(sys.stdin), indent=1, ensure_ascii=False, sort_keys=True)
+    # A row of numbers reads better on one line.
+    printed = re.sub(r"\[[-\d.,\s]+\]", lambda row: re.sub(r"\s+", " ", row[0]).replace("[ ", "[").replace(" ]", "]"), printed)
+    (HERE / "facts.json").write_text(printed + "\n")
 FACTS = json.loads((HERE / "facts.json").read_text())
 START = FACTS["start"]
 KINDS = [kind["name"] for kind in FACTS["kinds"]]
@@ -155,7 +164,7 @@ def share(key, label, what, says, high=300, **rest):
     return slider(
         f"{key}_share",
         label,
-        25 if key not in ("sail", "rudder", "pump") else 0,
+        25 if key not in ("sail", "rudder", "pump", "keel") else 0,
         high,
         100,
         f"{what}, as a percentage of what this kind of boat has at this size: 100 is usual.",
@@ -525,7 +534,7 @@ def design_page():
             share("beam", "Beam", "How wide it is", "beam"),
             share("depth", "Hull depth", "How deep the hull is from deck to keel line", "depth"),
             share("weight", "Weight", "How heavy it is", "weight"),
-            slider("keel_share", "Keel", 0, 300, START["keel_share"], "How far the keel reaches below the hull, as a percentage of the hull's depth.", says=f"{D}.sizes.keel", input_high=400),
+            share("keel", "Keel", "How far the keel reaches below the hull", "keel"),
             slider("ballast", "Weight in the keel", 0, 70, START["ballast"], "How much of the boat's weight sits low in its keel, as a percentage. More stands it up straighter.", says=f"{D}.sizes.ballast"),
             share("rudder", "Rudder", "The rudder's area", "rudder"),
             is_open=True,
@@ -687,34 +696,44 @@ def sailing_page():
                                 {"kind": "line", "label": "Speed across the wind", "x": "force", "unit": "kn", "xLabel": "Force of wind", "series": [{"field": "knots", "label": "Speed"}], "height": 180},
                                 bind={"rows": f"{S}.forces"},
                             ),
-                            part(
-                                "Chart",
-                                {"kind": "line", "label": "Lean across the wind", "x": "force", "unit": "°", "xLabel": "Force of wind", "series": [{"field": "heel", "label": "Lean"}], "height": 150},
-                                bind={"rows": f"{S}.forces"},
-                            ),
                         ),
                         gap=4,
                     ),
                 ],
                 when=under_sail,
             ),
-            section(
-                "Under power",
-                words(bind=f"{S}.engine_words", kind="label"),
-                part(
-                    "Chart",
-                    {
-                        "kind": "line",
-                        "label": "What pushes and what holds back",
-                        "x": "knots",
-                        "xLabel": "Knots",
-                        "series": [{"field": "push", "label": "Push"}, {"field": "drag", "label": "Water's drag"}],
-                        "description": "She goes as fast as where the two lines cross.",
-                        "height": 220,
-                    },
-                    bind={"rows": f"{S}.push", "unit": f"{S}.unit"},
-                ),
-                when=power,
+            part(
+                "Grid",
+                {"columns": {"minWidth": 340, "max": 2}, "gap": 4},
+                [
+                    section(
+                        None,
+                        part(
+                            "Chart",
+                            {"kind": "line", "label": "Lean across the wind", "x": "force", "unit": "°", "xLabel": "Force of wind", "series": [{"field": "heel", "label": "Lean"}], "height": 260},
+                            bind={"rows": f"{S}.forces"},
+                        ),
+                        when=under_sail,
+                    ),
+                    section(
+                        "Under power",
+                        words(bind=f"{S}.engine_words", kind="label"),
+                        part(
+                            "Chart",
+                            {
+                                "kind": "line",
+                                "label": "What pushes and what holds back",
+                                "x": "knots",
+                                "xLabel": "Knots",
+                                "series": [{"field": "push", "label": "Push"}, {"field": "drag", "label": "Water's drag"}],
+                                "description": "She goes as fast as where the two lines cross.",
+                                "height": 220,
+                            },
+                            bind={"rows": f"{S}.push", "unit": f"{S}.unit"},
+                        ),
+                        when=power,
+                    ),
+                ],
             ),
             gap=4,
         )
@@ -895,21 +914,23 @@ def weather_page():
                                     ),
                                     when=on(f"{W}.any"),
                                 ),
-                                part(
-                                    "Table",
-                                    {
-                                        "columns": [
-                                            {"key": "starts", "header": "At", "width": 76},
-                                            {"key": "weather", "header": "Weather"},
-                                            {"key": "tone", "header": "Sailing", "kind": "badge", "tones": {"Easy": "success", "Lively": "warning", "Rough": "error"}, "width": 90},
-                                            {"key": "wind", "header": "Wind", "width": 130},
-                                            {"key": "seas", "header": "Waves", "width": 74},
-                                            {"key": "sky", "header": "Sky", "width": 120},
-                                        ],
-                                        "density": "compact",
-                                        "dividers": "rows",
-                                    },
-                                    bind={"data": f"{W}.steps"},
+                                section(
+                                    None,
+                                    part(
+                                        "Table",
+                                        {
+                                            "columns": [
+                                                {"key": "starts", "header": "At", "width": 72},
+                                                {"key": "what", "header": "Weather"},
+                                                {"key": "tone", "header": "Sailing", "kind": "badge", "tones": {"Easy": "success", "Lively": "warning", "Rough": "error"}, "width": 80},
+                                                {"key": "wind", "header": "Wind", "width": 114},
+                                                {"key": "seas", "header": "Waves", "width": 76},
+                                            ],
+                                            "density": "compact",
+                                            "dividers": "rows",
+                                        },
+                                        bind={"data": f"{W}.steps"},
+                                    ),
                                     when=on(f"{W}.any"),
                                 ),
                                 part("EmptyState", {"title": "No weather on the page yet", "icon": "cloud", "description": "Pick a ready-made weather above, or add one to the plan."}, when=on(f"{W}.empty")),

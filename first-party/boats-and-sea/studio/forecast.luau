@@ -19,7 +19,7 @@ Forecast.SAME = "as it was"
 Forecast.WAYS = { Forecast.SAME, "north", "north-east", "east", "south-east", "south", "south-west", "west", "north-west" }
 
 -- What a row brings with its wind.
-Forecast.BRINGS = { "its usual sky", "rain", "thunder and rain", "thunder", "a dry sky", "fog" }
+Forecast.BRINGS = { "its usual sky", "rain", "thunder, rain", "thunder", "a dry sky", "fog" }
 
 -- Ready-made weathers: a name, what it is like to sail in, and its plan.
 Forecast.READY = {
@@ -46,12 +46,12 @@ end
 local function step(row)
 	local force = tonumber(string.match(tostring(row.weather or ""), "^%s*([%d%.]+)")) or Sea.read_force(tostring(row.weather or "")) or 4
 	local brings = row.brings or Forecast.BRINGS[1]
-	local wet = brings == "rain" or brings == "thunder and rain"
+	local wet = brings == "rain" or brings == "thunder, rain"
 	return {
 		force = math.clamp(force, 0, 12),
 		seconds = math.clamp(math.floor((tonumber(row.minutes) or 2) * 60 + 0.5), 1, 36000),
 		from = if row.from == nil or row.from == Forecast.SAME then nil else Sea.read_direction(row.from),
-		lightning = brings == "thunder" or brings == "thunder and rain",
+		lightning = brings == "thunder" or brings == "thunder, rain",
 		rain = if wet then math.max(0.4, Sea.at_force(force, "rain")) elseif brings == "a dry sky" then 0 else nil,
 		fog = brings == "fog",
 	}
@@ -94,7 +94,7 @@ function Forecast.rows(plan)
 		if one.fog then
 			brings = "fog"
 		elseif one.lightning then
-			brings = if one.rain and one.rain > 0 then "thunder and rain" else "thunder"
+			brings = if one.rain and one.rain > 0 then "thunder, rain" else "thunder"
 		elseif one.rain then
 			brings = if one.rain > 0 then "rain" else "a dry sky"
 		end
@@ -156,6 +156,7 @@ function Forecast.told(plan, from, waves)
 			starts = if at < 90 then `{math.floor(at + 0.5)} s` else `{round(at / 60, 10)} min`,
 			wind = `{knots} kn from {string.upper(Sea.compass(blows, true))}`,
 			seas = if high < 0.05 then "flat" else `{high} m`,
+			what = if #sky > 0 then `{string.upper(string.sub(word, 1, 1))}{string.sub(word, 2)}, {table.concat(sky, " and ")}` else string.upper(string.sub(word, 1, 1)) .. string.sub(word, 2),
 			sky = if #sky > 0 then table.concat(sky, ", ") elseif Sea.at_force(one.force, "cloud") > 0.6 then "overcast" else "fair",
 			tone = if one.force >= 8 then "Rough" elseif one.force >= 6 then "Lively" else "Easy",
 		})
