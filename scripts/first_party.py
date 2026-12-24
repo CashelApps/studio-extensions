@@ -11,9 +11,11 @@ from catalog import MAX_BYTES, ROOT, data, name, require, skill, unique
 from releases import inspect_pack
 
 EXTENSIONS = {".json", ".txt", ".md", ".lua", ".luau", ".py", ".glsl"}
+# The small pictures a plugin's own pages draw, kept in its `pictures` folder.
+PICTURES = {".png", ".webp"}
 EXPECTED = {"aseprite-bridge", "behaviour-trees", "blender-bridge", "camera-kit",
-            "dialogue-quests", "houdini-bridge", "project-health", "river-tools",
-            "toon-looks", "zbrush-bridge"}
+            "dialogue-quests", "houdini-bridge", "huge-battles", "project-health",
+            "river-tools", "toon-looks", "zbrush-bridge"}
 # Changes to existing notices need explicit review, including the MIT component.
 NOTICES = {
     "aseprite-bridge": "4bc142e0e9777733ff44e441d7f1b43b85647b241c174a0554ca6ab7320df65c",
@@ -22,6 +24,7 @@ NOTICES = {
     "camera-kit": "5b613e4b352e821abf375e29eb3cfd831926c7bb7ae20884e74c853a4dad9a3c",
     "dialogue-quests": "8417e0959722cbe1badb1e5d22372139ff3dbb6c6d4674a48307513ef38c41ff",
     "houdini-bridge": "79a9b4f46b55262c401763384cd32f968de293e133e3bc1e51f47ee0c78e38b3",
+    "huge-battles": "3e55c8fbae13952285fda7c27e1924ea12eebf1c513215c25d35a2056a943025",
     "zbrush-bridge": "a109567b4f2d2d97fcaccd56c60fa37a76762df6467877efa25395cab9805aba",
 }
 
@@ -46,6 +49,31 @@ def regular(path):
     return text
 
 
+def picture(path):
+    """A still PNG or WebP that holds its picture and nothing beside it."""
+    require(not linked(path) and path.is_file() and path.stat().st_size <= 256 * 1024,
+            f"expected a picture of at most 256 KiB: {path}")
+    raw = path.read_bytes()
+    parts, ends = [], False
+    if path.suffix == ".png":
+        at, kept = 8, {b"IHDR", b"PLTE", b"tRNS", b"sRGB", b"gAMA", b"cHRM", b"pHYs", b"IDAT", b"IEND"}
+        good = raw.startswith(b"\x89PNG\r\n\x1a\n")
+        while good and at + 12 <= len(raw):
+            parts.append(raw[at + 4:at + 8])
+            at += 12 + int.from_bytes(raw[at:at + 4], "big")
+        ends = parts[:1] == [b"IHDR"] and parts[-1:] == [b"IEND"] and parts.count(b"IEND") == 1
+    else:
+        at, kept = 12, {b"VP8 ", b"VP8L", b"VP8X", b"ALPH"}
+        good = raw[:4] == b"RIFF" and raw[8:12] == b"WEBP"
+        while good and at + 8 <= len(raw):
+            size = int.from_bytes(raw[at + 4:at + 8], "little")
+            parts.append(raw[at:at + 4])
+            at += 8 + size + size % 2
+        ends = bool(parts) and int.from_bytes(raw[4:8], "little") + 8 == len(raw)
+    require(good and ends and at == len(raw) and set(parts) <= kept,
+            f"save this picture again as a plain PNG or WebP: {path}")
+
+
 def inspect_source(folder):
     slug = folder.name
     name(slug, 64)
@@ -57,6 +85,9 @@ def inspect_source(folder):
                 f"unsafe, hidden or duplicate path: {path}")
         paths.add(rel)
         if path.is_dir():
+            continue
+        if path.suffix in PICTURES and path.parent == folder / "pictures":
+            picture(path)
             continue
         require(path.suffix in EXTENSIONS and path.name.casefold() not in
                 {"seal.json", "cashel-plugin-files.json"}, f"unexpected source file: {path}")

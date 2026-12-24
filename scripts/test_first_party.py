@@ -72,6 +72,28 @@ class FirstParty(unittest.TestCase):
                     first_party.inspect_source(root)
                 extra.unlink()
 
+    def test_pictures_are_plain_small_and_in_their_own_folder(self):
+        with tempfile.TemporaryDirectory() as scratch:
+            root = Path(scratch) / "huge-battles"
+            copytree(ROOT / "first-party" / "huge-battles", root)
+            first_party.inspect_source(root)
+            for kept in (next((root / "pictures").glob("*.png")), next((root / "pictures").glob("*.webp"))):
+                body = kept.read_bytes()
+                note = b"\0\0\0\x02tEXthi\0\0\0\0"
+                for wrong in (b"#!/bin/sh", body[:-1], body + b"more", body[:33] + note + body[33:],
+                              body + bytes(256 * 1024)):
+                    with self.subTest(kept=kept.name, size=len(wrong)):
+                        kept.write_bytes(wrong)
+                        with self.assertRaisesRegex(ValueError, "picture"):
+                            first_party.inspect_source(root)
+                kept.write_bytes(body)
+                stray = root / "studio" / kept.name
+                stray.write_bytes(body)
+                with self.assertRaisesRegex(ValueError, "unexpected source file"):
+                    first_party.inspect_source(root)
+                stray.unlink()
+            first_party.inspect_source(root)
+
     def test_notice_and_component_licence_require_review(self):
         for slug in ("blender-bridge", "houdini-bridge", "zbrush-bridge"):
             with self.subTest(slug=slug), tempfile.TemporaryDirectory() as scratch:
