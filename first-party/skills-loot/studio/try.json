@@ -159,7 +159,8 @@
             {
              "astryx": "Thumbnail",
              "bind": {
-              "picture": "item.picture"
+              "picture": "item.picture",
+              "alt": "item.name"
              },
              "props": {
               "size": "sm"
@@ -454,7 +455,8 @@
                 {
                  "astryx": "Thumbnail",
                  "bind": {
-                  "picture": "item.picture"
+                  "picture": "item.picture",
+                  "alt": "item.name"
                  },
                  "props": {
                   "size": "sm"
