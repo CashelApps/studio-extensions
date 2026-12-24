@@ -184,7 +184,8 @@
       "tool": "suggest_finishes",
       "arguments": {
         "count": 2,
-        "lights": true
+        "lights": true,
+        "seed": 8
       },
       "expect": {
         "changes": true,
