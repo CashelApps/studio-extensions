@@ -20,6 +20,11 @@ If a game runs slowly, use fewer kinds of person first: six kinds cost less
 than thirty, and colours and sizes vary at no cost. Then lower how many
 real characters come to life up close.
 
+Games people play together online are fine too. **Real up close** and
+**Traffic** look after a few people and cars at a time, so eight players with
+64 real people and 200 cars round them stay well inside what an online
+game's scripts may do.
+
 ```cashel-call
 {
   "space": "3d",
