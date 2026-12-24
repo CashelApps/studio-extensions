@@ -92,9 +92,9 @@ local function shown(model, field, tally)
 	if best.wins == 0 then
 		title = "Nobody wins it"
 	elseif second and best.wins - second.wins <= plays * 0.12 and best.side ~= second.side then
-		title = `It could go either way: {name(best.army)} wins {share(best.wins)}`
+		title = `It could go either way: {name(best.army)} won {share(best.wins)}`
 	else
-		title = `{name(best.army)} wins {share(best.wins)}`
+		title = `{name(best.army)} won {share(best.wins)}`
 	end
 	return {
 		fc_title = title,

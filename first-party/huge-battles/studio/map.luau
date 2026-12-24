@@ -305,6 +305,34 @@ function Map.kept()
 	return if type(map) == "table" and type(map.across) == "table" and type(map.down) == "table" and type(map.tall) == "number" then map else nil
 end
 
+-- What the map calls each patch of ground, by its place in the list: the
+-- first patch of a stretch speaks for all of it, and the rest have none. A
+-- patch joins the stretch of one before it that it touches and that slows
+-- soldiers and stops shots as much.
+local function stretches(grounds)
+	local of, many = {}, {}
+	for i, ground in grounds do
+		of[i] = i
+		for before = 1, i - 1 do
+			local other = grounds[before]
+			local far = math.sqrt((ground.x - other.x) ^ 2 + (ground.z - other.z) ^ 2)
+			if ground.s.going == other.s.going and ground.s.cover == other.s.cover and far < ground.s.radius + other.s.radius then
+				of[i] = of[before]
+				break
+			end
+		end
+		many[of[i]] = (many[of[i]] or 0) + 1
+	end
+	local names = {}
+	for first, count in many do
+		local name = grounds[first].name
+		-- "River 1" is "River" once it speaks for the whole of it.
+		local plain = string.gsub(name, "%s*%d+$", "")
+		names[first] = if count > 1 and plain ~= "" then plain else name
+	end
+	return names
+end
+
 -- Draws the board from the battle as `model` has it: the values the window
 -- keeps for it. `state` is what the window kept before.
 function Map.draw(model, state, mark: string)
@@ -347,8 +375,10 @@ function Map.draw(model, state, mark: string)
 	local places = places_of(state)
 	local cards, items, long, frames = {}, {}, studio.object(), {}
 
-	-- The ground first, under everything.
-	for _, ground in model.grounds do
+	-- The ground first, under everything. Patches of one feel that touch, as
+	-- a river's do, are one stretch of ground, and say what it does once.
+	local said = stretches(model.grounds)
+	for i, ground in model.grounds do
 		local x, y = at(ground.x, ground.z)
 		local x1, y1 = at(ground.x - ground.s.radius, ground.z - ground.s.radius)
 		local x2, y2 = at(ground.x + ground.s.radius, ground.z + ground.s.radius)
@@ -358,7 +388,7 @@ function Map.draw(model, state, mark: string)
 			id = Say.cut(`ground-{card_id(ground.object)}`, 48), kind = "shape", shape = "ellipse",
 			x = math.max(0, math.floor(x - w / 2)), y = math.max(0, math.floor(y - h / 2)), w = w, h = h,
 			tone = if slow then "grey" else "green",
-			text = Say.cut(`{ground.name}: speed {Book.number(ground.s.going)}, shots {Book.number(ground.s.cover)}`, 60),
+			text = if said[i] then Say.cut(`{said[i]}: speed {Book.number(ground.s.going)}, shots {Book.number(ground.s.cover)}`, 60) else nil,
 		})
 	end
 

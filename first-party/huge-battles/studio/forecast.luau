@@ -486,7 +486,7 @@ function Forecast.advice(field, tally, name)
 	elseif chance >= 0.85 and tally.plays < 8 then
 		say("Too few battles to say", "Press Play it out again: each press plays more of them and adds them up.", "info")
 	elseif chance >= 0.85 then
-		say("Hardly a fight", `{who} wins nearly every time. For a closer battle, give the enemy more regiments or a better plan.`, "info")
+		say("Hardly a fight", `{who} won nearly every time. For a closer battle, give the enemy more regiments or a better plan.`, "info")
 	end
 	if riders > 0 and brace == 0 then
 		say("Nothing stops their riders", `They have {Say.some(riders, "regiment")} that charge, and {who} has no spears. Spearmen, pikemen or a shield wall stop a charge dead.`, "warning")
