@@ -8,7 +8,7 @@ run from a blast with no script. A town can have people of its own, each with
 a home, a job, a name and a day to get through. Passers-by become real
 characters up close, and cars keep the roads busy.
 
-The plugin needs Studio tools 5, sockets 12 and game script API 239.
+The plugin needs Studio tools 5, sockets 12 and game script API 246.
 
 ## What is in it
 

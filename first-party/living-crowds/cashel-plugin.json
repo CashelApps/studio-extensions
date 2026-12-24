@@ -9,7 +9,7 @@
   "needs": {
     "studio_tools": 5,
     "sockets": 12,
-    "script_api": 239
+    "script_api": 246
   },
   "docs": "docs",
   "skill": "skills/living-crowds",

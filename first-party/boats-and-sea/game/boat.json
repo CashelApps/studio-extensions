@@ -1,0 +1,36 @@
+{
+  "label": "Boat",
+  "version": 1,
+  "description": "Makes a boat sail and draws it: the wind fills its sails, drives it and leans it over, the crew trim and reef, and left alone it lies to its anchor or its berth. The game's own boat physics floats, steers and drives it. Its design says what boat it is, in the Dockyard's words. Add Hull for holes and sinking.",
+  "settings": {
+    "design": {"label": "Design", "description": "The boat in words: a kind (raft, rowboat, dinghy, skiff, speedboat, sloop, cutter, catamaran, outrigger, longship, brig, trawler, tug, lifeboat, patrol or barge) and what is different about it, such as: sloop, length 12, paint #803020. The Dockyard writes this together with the boat's parts, so change it there.", "kind": {"kind": "text", "max_chars": 384}, "default": {"text": "sloop"}},
+    "sailing": {"label": "Who trims the sails", "description": "auto: the crew trims and reefs, and forward and back at the helm set more sail or less. hands: the helm also hauls the sheets in and out with the two sheet actions, nobody reefs for them, and a boat pushed too hard can go over. none: the sails are only for looks.", "kind": {"kind": "choice", "options": ["auto", "hands", "none"]}, "default": {"text": "auto"}},
+    "sheet_in": {"label": "Haul in action", "description": "With hands: the input action that hauls the sails in.", "kind": {"kind": "text", "max_chars": 64}, "default": {"text": "sheet_in"}},
+    "sheet_out": {"label": "Ease out action", "description": "With hands: the input action that lets the sails out.", "kind": {"kind": "text", "max_chars": 64}, "default": {"text": "sheet_out"}},
+    "engine_helps": {"label": "Engine helps the sails", "description": "Off, a boat with sails sails: at a player's helm her engine runs only in a calm, astern, or to bring her bow round when she is caught head to wind. On, it runs whenever the helm presses ahead.", "kind": {"kind": "bool"}, "default": {"bool": false}},
+    "moors": {"label": "Moors when left", "description": "With nobody at the helm it lowers its sails and stays where it was left, instead of drifting off: made fast beside a jetty or a quay, and lying to its anchor anywhere else.", "kind": {"kind": "bool"}, "default": {"bool": true}}
+  },
+  "state": {
+    "boats_ship": {
+      "label": "Boat",
+      "fields": {
+        "stands": {"label": "Height of her sails' pull, m, and the lean she stands up to, N m", "kind": {"kind": "vector", "min": -1000000000, "max": 1000000000000, "step": 0.001}, "default": {"vector": [0, 0]}},
+        "makes": {"label": "Sail area, square metres, and what her crew hold, N m", "kind": {"kind": "vector", "min": 0, "max": 1000000000, "step": 0.001}, "default": {"vector": [0, 0]}},
+        "goes": {"label": "Planing speed, m/s, and her rig by its place in the list", "kind": {"kind": "vector", "min": 0, "max": 1000, "step": 0.001}, "default": {"vector": [0, 0]}},
+        "hung": {"label": "Pieces of her look hung so far, 1000 for all, 1001 crewed", "kind": {"kind": "int", "min": 0, "max": 1001}, "default": {"int": 0}},
+        "order": {"label": "Sail asked for, 0 to 1", "kind": {"kind": "number", "min": 0, "max": 1, "step": 0.001}, "default": {"number": 0}},
+        "set": {"label": "Sail set, 0 to 1", "kind": {"kind": "number", "min": 0, "max": 1, "step": 0.001}, "default": {"number": 0}},
+        "sheet": {"label": "Sheet let out, degrees", "kind": {"kind": "number", "min": 0, "max": 90, "step": 0.1}, "default": {"number": 40}},
+        "boom": {"label": "Boom, degrees, to starboard above 0", "kind": {"kind": "number", "min": -90, "max": 90, "step": 0.1}, "default": {"number": 0}},
+        "fill": {"label": "How full the sails are, 0 flapping to 1", "kind": {"kind": "number", "min": 0, "max": 1, "step": 0.01}, "default": {"number": 0}},
+        "trim": {"label": "How well they are trimmed, 0 to 1", "kind": {"kind": "number", "min": 0, "max": 1, "step": 0.01}, "default": {"number": 1}},
+        "wind": {"label": "Wind felt aboard, metres a second", "kind": {"kind": "number", "min": 0, "max": 200, "step": 0.01}, "default": {"number": 0}},
+        "angle": {"label": "Where it comes from, degrees off the bow, starboard above 0", "kind": {"kind": "number", "min": -180, "max": 180, "step": 0.1}, "default": {"number": 0}},
+        "heel": {"label": "Lean, degrees, to starboard above 0", "kind": {"kind": "number", "min": -180, "max": 180, "step": 0.1}, "default": {"number": 0}},
+        "speed": {"label": "Speed ahead, metres a second", "kind": {"kind": "number", "min": -200, "max": 200, "step": 0.01}, "default": {"number": 0}},
+        "moored": {"label": "Free 0, anchored 1 or made fast 2, and her heading then", "kind": {"kind": "vector", "min": 0, "max": 360, "step": 0.1}, "default": {"vector": [0, 0]}},
+        "anchor": {"label": "Where her anchor lies, x and z", "kind": {"kind": "vector", "min": -1000000, "max": 1000000, "step": 0.01}, "default": {"vector": [0, 0]}}
+      }
+    }
+  }
+}

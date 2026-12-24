@@ -42,7 +42,8 @@ class FirstParty(unittest.TestCase):
         files = {path.relative_to(plugin).as_posix(): path.read_bytes()
                  for path in plugin.rglob("*") if path.is_file()}
         manifest = json.loads(files["cashel-plugin.json"])
-        files.update({"NOTICE": b"test", "docs/REFERENCE.md": b"example"})
+        files.update({"NOTICE": b"test", "docs/REFERENCE.md": b"example",
+                      "cashel-credits.json": b"{}", "cashel-fingerprints.json": b"{}"})
         with tempfile.TemporaryDirectory() as scratch:
             path = Path(scratch) / "fixture.zip"
             for change in (False, True):
@@ -81,7 +82,7 @@ class FirstParty(unittest.TestCase):
                 body = kept.read_bytes()
                 note = b"\0\0\0\x02tEXthi\0\0\0\0"
                 for wrong in (b"#!/bin/sh", body[:-1], body + b"more", body[:33] + note + body[33:],
-                              body + bytes(256 * 1024)):
+                              body + bytes(first_party.PICTURE_BYTES)):
                     with self.subTest(kept=kept.name, size=len(wrong)):
                         kept.write_bytes(wrong)
                         with self.assertRaisesRegex(ValueError, "picture"):
@@ -93,6 +94,31 @@ class FirstParty(unittest.TestCase):
                     first_party.inspect_source(root)
                 stray.unlink()
             first_party.inspect_source(root)
+
+    def test_preview_pictures_are_small_and_in_their_own_folder(self):
+        with tempfile.TemporaryDirectory() as scratch:
+            root = Path(scratch) / "camera-kit"
+            copytree(ROOT / "first-party" / "camera-kit", root)
+            folder = root / "pictures"
+            folder.mkdir()
+            def webp(size):
+                return (b"RIFF" + (size + 12).to_bytes(4, "little") + b"WEBPVP8L"
+                        + size.to_bytes(4, "little") + bytes(size))
+            good = folder / "look.webp"
+            good.write_bytes(webp(64))
+            first_party.inspect_source(root)
+            for where, body in (
+                (good, b"GIF89a"), (good, webp(64) + b"PK"),
+                (good, webp(first_party.PICTURE_BYTES)), (folder / "look.png", webp(64)),
+                (root / "studio" / "look.webp", webp(64)),
+            ):
+                with self.subTest(where=where.name, bytes=len(body)):
+                    kept = good.read_bytes()
+                    where.write_bytes(body)
+                    with self.assertRaises(ValueError):
+                        first_party.inspect_source(root)
+                    where.unlink()
+                    good.write_bytes(kept)
 
     def test_notice_and_component_licence_require_review(self):
         for slug in ("blender-bridge", "houdini-bridge", "zbrush-bridge"):

@@ -1,0 +1,12 @@
+{
+  "type": "object",
+  "properties": {
+    "object": { "type": "string", "description": "The character. Absent, the one that has parkour." },
+    "at": { "type": "array", "minItems": 3, "maxItems": 3, "items": { "type": "number" }, "description": "The middle of the part of the scene to show, x, y and z. Absent, round the character." },
+    "wide": { "type": "number", "minimum": 4, "maximum": 400, "description": "How wide a square to show, in metres. Absent, all that stands near the character." },
+    "walk": { "type": "boolean", "description": "Whether to colour the ground it walks on too. True if absent." },
+    "start": { "type": "string", "description": "The id of an object to set out from, such as a checkpoint or a platform. Absent, where the character starts." },
+    "who": { "type": "string", "description": "The character the plugin's own window shows. Leave it out and use object." }
+  },
+  "additionalProperties": false
+}
