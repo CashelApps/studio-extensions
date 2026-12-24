@@ -22,7 +22,7 @@ NOTICES = {
     "camera-kit": "5b613e4b352e821abf375e29eb3cfd831926c7bb7ae20884e74c853a4dad9a3c",
     "dialogue-quests": "8417e0959722cbe1badb1e5d22372139ff3dbb6c6d4674a48307513ef38c41ff",
     "houdini-bridge": "79a9b4f46b55262c401763384cd32f968de293e133e3bc1e51f47ee0c78e38b3",
-    "melee-combat": "18a734c56d040bf134d975a4cc64044078c6caa0641e23a52365ee1c675e031c",
+    "melee-combat": "4c4ada42557ceb5ab76918b22b981b61f215768f41ec344f95316c1546794fd5",
     "zbrush-bridge": "a109567b4f2d2d97fcaccd56c60fa37a76762df6467877efa25395cab9805aba",
 }
 
@@ -118,8 +118,11 @@ def compare_pack(slug, path, root=ROOT):
     inspect_pack(path, data(folder / "cashel-plugin.json"))
     sources = {p.relative_to(folder).as_posix(): p for p in folder.rglob("*") if p.is_file()}
     generated = {"NOTICE", "cashel-plugin-files.json", "docs/REFERENCE.md"}
+    # Packing with --marketplace also writes the credits and the file measurements.
+    marketplace = {"cashel-credits.json", "cashel-fingerprints.json"}
     with ZipFile(path) as pack:
-        require(set(pack.namelist()) == set(sources) | generated, f"unexpected package contents for {slug}")
+        names = set(pack.namelist()) - (marketplace - set(sources))
+        require(names == set(sources) | generated, f"unexpected package contents for {slug}")
         for key, file in sources.items():
             require(pack.read(key) == file.read_bytes(), f"package differs from source at {slug}/{key}")
 

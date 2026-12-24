@@ -42,7 +42,8 @@ class FirstParty(unittest.TestCase):
         files = {path.relative_to(plugin).as_posix(): path.read_bytes()
                  for path in plugin.rglob("*") if path.is_file()}
         manifest = json.loads(files["cashel-plugin.json"])
-        files.update({"NOTICE": b"test", "docs/REFERENCE.md": b"example"})
+        files.update({"NOTICE": b"test", "docs/REFERENCE.md": b"example",
+                      "cashel-credits.json": b"{}", "cashel-fingerprints.json": b"{}"})
         with tempfile.TemporaryDirectory() as scratch:
             path = Path(scratch) / "fixture.zip"
             for change in (False, True):
