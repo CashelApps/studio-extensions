@@ -13,6 +13,22 @@ local PI = math.pi
 local SIDE, TOP, DEEP = Layer.SIDE, Layer.TOP, Layer.DEEP
 local EFFECT = Layer.EFFECT
 local FIGHTER = "cashel.melee_combat.fighter"
+-- What the looks keep, and what they read of the fight, by name: a game may
+-- have fighters and none of their looks.
+local FX = {
+	at = "melee_fx.at",
+	deep = "melee_fx.deep",
+	when = "melee_fx.when",
+	under = "melee_fx.under",
+	rig = "melee_fx.rig",
+	bones = "melee_fx.bones",
+	tops = "melee_fx.tops",
+	was = "melee_fx.was",
+	health = "melee_fx.health",
+	stamina = "melee_fx.stamina",
+	rival = "melee_fx.rival",
+}
+local FIGHT = Layer.FIGHT
 -- The colour of a swing whose looks say none.
 local SWING = { 0.5, 0.74, 1 }
 
@@ -64,14 +80,14 @@ local function read_rig(o)
 		local number = (i - 1) // 6 + 1
 		kept[number] += (table.find(names, bone) or 0) * 256 ^ ((i - 1) % 6)
 	end
-	game.set(o, "melee_fx.bones", kept[1], kept[2])
-	game.set(o, "melee_fx.tops", kept[3], kept[4])
+	game.set(o, FX.bones, kept[1], kept[2])
+	game.set(o, FX.tops, kept[3], kept[4])
 	return true
 end
 
 local function kept_rig(o)
-	local a, b = game.get(o, "melee_fx.bones")
-	local c, d = game.get(o, "melee_fx.tops")
+	local a, b = game.get(o, FX.bones)
+	local c, d = game.get(o, FX.tops)
 	local rig, i = { tops = {} }, 0
 	for _, number in ipairs({ a, b, c, d }) do
 		for _ = 1, 6 do
@@ -285,7 +301,7 @@ local function pose_for(f, move, shows, since, turned)
 	elseif shows == "struck" then
 		-- Rocked the way the blow went, on its feet. Hands that were down stay
 		-- down.
-		local _, went = game.get(f.o, "melee_fx.when")
+		local _, went = game.get(f.o, FX.when)
 		local ahead, aside = way_from(Layer.facing(me.world, f.o) or me.angle, went / 1000 - 4)
 		local pose = Poses.hurt(since / STRUCK, ahead, aside, 1)
 		if me.target == 0 and (me.began == 0 or now - me.began > STANCE * f.rate) then
@@ -319,11 +335,11 @@ local function bar(o, field, value)
 end
 
 local function tell_bars(o)
-	local most, left = game.setting(o, "stamina", FIGHTER), game.get(o, "melee.stamina")
-	local target = game.get(o, "melee.target")
-	bar(o, "melee_fx.health", Layer.health_share(o))
-	bar(o, "melee_fx.stamina", if most <= 0 then -1 elseif left < 0 then 1 else min(1, left / most))
-	bar(o, "melee_fx.rival", if target ~= 0 then Layer.health_share(target) else -1)
+	local most, left = game.setting(o, "stamina", FIGHTER), game.get(o, FIGHT.stamina)
+	local target = game.get(o, FIGHT.target)
+	bar(o, FX.health, Layer.health_share(o))
+	bar(o, FX.stamina, if most <= 0 then -1 elseif left < 0 then 1 else min(1, left / most))
+	bar(o, FX.rival, if target ~= 0 then Layer.health_share(target) else -1)
 end
 
 -- How far below their places a fighter's feet are, and those of whoever it
@@ -334,11 +350,11 @@ local function feet_of(o)
 end
 
 local function tell_feet(o)
-	local target = game.get(o, "melee.target")
+	local target = game.get(o, FIGHT.target)
 	local own, theirs = feet_of(o), if target ~= 0 then feet_of(target) else 0
-	local was_own, was_theirs = game.get(o, "melee_fx.under")
+	local was_own, was_theirs = game.get(o, FX.under)
 	if abs(own - was_own) > 0.005 or abs(theirs - was_theirs) > 0.005 then
-		game.set(o, "melee_fx.under", own, theirs)
+		game.set(o, FX.under, own, theirs)
 	end
 end
 
@@ -358,7 +374,7 @@ local function ready_for_more(f)
 end
 
 function on_tick(self, dt)
-	local ok, doing = pcall(game.get, self, "melee.doing")
+	local ok, doing = pcall(game.get, self, FIGHT.doing)
 	if not ok or doing == nil then
 		return
 	end
@@ -366,10 +382,10 @@ function on_tick(self, dt)
 	if played then
 		tell_bars(self)
 	end
-	local was = game.get(self, "melee_fx.was")
+	local was = game.get(self, FX.was)
 	local now = game.tick()
-	local at = game.get(self, "melee_fx.when")
-	if doing == 0 and was == 0 and now - at > 30 and game.get(self, "melee.target") == 0 then
+	local at = game.get(self, FX.when)
+	if doing == 0 and was == 0 and now - at > 30 and game.get(self, FIGHT.target) == 0 then
 		if played then
 			tell_feet(self)
 		end
@@ -391,7 +407,7 @@ function on_tick(self, dt)
 	-- does a blow that didn't stagger whoever it hit.
 	local shows, since = nil, (now - at) / f.rate
 	if at > 0 and (me.doing == "guard" or me.doing == "ready") then
-		local _, kind = game.get(self, "melee_fx.deep")
+		local _, kind = game.get(self, FX.deep)
 		if kind == EFFECT.blocked and since < 0.22 and me.doing == "guard" then
 			shows = "blocked"
 		elseif kind == EFFECT.parried and since < 0.4 then
@@ -416,7 +432,7 @@ function on_tick(self, dt)
 		how = if how == POSED then POSED else 0
 		if poses ~= "worked_out" and mark ~= 0 and play_clip(f, looks, me.doing, move, shows) then
 			if how == POSED then
-				local rig = rig_of(game.get(self, "melee_fx.rig"), self)
+				local rig = rig_of(game.get(self, FX.rig), self)
 				strike_pose(f, rig, {}, 0)
 			end
 			how = PLAYED
@@ -424,17 +440,17 @@ function on_tick(self, dt)
 	end
 
 	if how ~= PLAYED and me.world == DEEP and poses ~= "clips" then
-		local at_rig = game.get(self, "melee_fx.rig")
+		local at_rig = game.get(self, FX.rig)
 		if at_rig == 0 then
 			at_rig = find_rig(self)
-			game.set(self, "melee_fx.rig", at_rig)
+			game.set(self, FX.rig, at_rig)
 		end
 		local rig = rig_of(at_rig, self)
 		if rig then
 			local turned = pcall(game.bone_world, self, rig.tops[1])
 			local pose = pose_for(f, move, shows, since, turned)
 			if pose or how == POSED then
-				strike_pose(f, rig, pose or {}, (game.get(self, "melee_fx.under")))
+				strike_pose(f, rig, pose or {}, (game.get(self, FX.under)))
 			end
 			how = if pose then POSED else 0
 		end
@@ -444,7 +460,7 @@ function on_tick(self, dt)
 		shown = 0
 	end
 	if shown ~= was then
-		game.set(self, "melee_fx.was", shown)
+		game.set(self, FX.was, shown)
 	end
 end
 
@@ -855,7 +871,7 @@ local function draw_weapon(pen, looks, f, move, now, turned, fx, fy, fz)
 	if weapon == nil or (pen.world ~= DEEP and not fights) or game.seat_of(f.o) ~= nil then
 		return false
 	end
-	local shown = game.get(f.o, "melee_fx.was")
+	local shown = game.get(f.o, FX.was)
 	local how, shows = floor(shown / HOW), SHOWS[floor(shown / 1024) % 8]
 	if looks.weapon == "auto" then
 		-- Its own weapon, or clips that show one, come first.
@@ -872,18 +888,18 @@ local function draw_weapon(pen, looks, f, move, now, turned, fx, fy, fz)
 	end
 	local u = through(me, now)
 	if part == "parry" then
-		u = min(1, (now - game.get(f.o, "melee_fx.when")) / f.rate / 0.4)
+		u = min(1, (now - game.get(f.o, FX.when)) / f.rate / 0.4)
 	end
 	local a = if fights or part == "dodge" then me.angle else Layer.facing(me.world, f.o) or me.angle
 	if part == "hurt" or part == "broken" or part == "down" or part == "dodge" then
 		a = Layer.facing(me.world, f.o) or me.angle
 	end
-	local rig = rig_of(game.get(f.o, "melee_fx.rig"), f.o)
+	local rig = rig_of(game.get(f.o, FX.rig), f.o)
 	-- `game.bone_world` leaves out what a pose asks of the arms, so while one
 	-- is on the hands are where the pose puts them.
 	local pose = nil
 	if how == POSED or fights then
-		pose = pose_for(f, move, shows, (now - game.get(f.o, "melee_fx.when")) / f.rate, rig ~= nil)
+		pose = pose_for(f, move, shows, (now - game.get(f.o, FX.when)) / f.rate, rig ~= nil)
 	end
 	local face = if how == POSED then Layer.facing(me.world, f.o) or a else a
 	local sr, sg, sb = read_colour(looks.weapon_colour, 0.74, 0.79, 0.86)
@@ -992,8 +1008,8 @@ end
 
 local function draw_body(pen, f, move, now, fx, fy, fz)
 	local me = f.me
-	local rig = rig_of(game.get(f.o, "melee_fx.rig"), f.o)
-	if rig == nil or floor(game.get(f.o, "melee_fx.was") / HOW) ~= POSED then
+	local rig = rig_of(game.get(f.o, FX.rig), f.o)
+	if rig == nil or floor(game.get(f.o, FX.was) / HOW) ~= POSED then
 		return nil
 	end
 	local s = pen.scale
@@ -1017,7 +1033,7 @@ local function draw_body(pen, f, move, now, fx, fy, fz)
 end
 
 local function show(o, now, seconds, pen, glows)
-	local at = game.get(o, "melee_fx.when")
+	local at = game.get(o, FX.when)
 	local f = Layer.see(o)
 	local looks = looks_of(o)
 	local tick = game.tick()
@@ -1039,7 +1055,7 @@ local function show(o, now, seconds, pen, glows)
 	pen.glow = looks.glow or "box"
 	pen.spark, pen.haze = looks.spark or "sphere", looks.haze or pen.glow
 	pen.shape = pen.glow
-	local own, theirs = game.get(o, "melee_fx.under")
+	local own, theirs = game.get(o, FX.under)
 	local fx, fy, fz
 	if me.world == DEEP then
 		fx, fy, fz = game.world_position_xyz(o)
@@ -1055,9 +1071,9 @@ local function show(o, now, seconds, pen, glows)
 	local turned = draw_body(pen, f, move, now, fx, fy, fz)
 	local drawn = armed and draw_weapon(pen, looks, f, move, now, turned, fx, fy, fz)
 	if move and looks.swings then
-		local how = floor(game.get(o, "melee_fx.was") / HOW)
+		local how = floor(game.get(o, FX.was) / HOW)
 		local follows = how == POSED or (drawn and how ~= PLAYED)
-		local rigged = rig_of(game.get(o, "melee_fx.rig"), o) ~= nil
+		local rigged = rig_of(game.get(o, FX.rig), o) ~= nil
 		if me.doing == "wind_up" or me.doing == "strike" then
 			local on = Poses.along(move.path, me.doing, through(me, now), Core.LEAD)
 			if on then
@@ -1070,8 +1086,8 @@ local function show(o, now, seconds, pen, glows)
 			end
 		end
 	end
-	local x, y = game.get(o, "melee_fx.at")
-	local z, kind = game.get(o, "melee_fx.deep")
+	local x, y = game.get(o, FX.at)
+	local z, kind = game.get(o, FX.deep)
 	kind = floor(kind + 0.5)
 	if looks.guard and me.doing == "guard" then
 		local raised = (now - me.began) / f.rate

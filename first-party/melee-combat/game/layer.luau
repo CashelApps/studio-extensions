@@ -36,6 +36,29 @@ local PART = {
 	fx_deep = "melee_fx.deep",
 	fx_when = "melee_fx.when",
 }
+-- A fighter's own state, by name. A game has it only once something in it
+-- fights, and a call that writes out a name the game doesn't have stops its
+-- scripts from loading, so every call takes the name from here.
+local FIGHT = {
+	kind = "melee",
+	doing = "melee.doing",
+	move = "melee.move",
+	when = "melee.when",
+	hold = "melee.hold",
+	open = "melee.open",
+	stamina = "melee.stamina",
+	balance = "melee.balance",
+	combo = "melee.combo",
+	last = "melee.last",
+	hurt = "melee.hurt",
+	wants = "melee.wants",
+	target = "melee.target",
+	aim = "melee.aim",
+	drive = "melee.drive",
+	struck = "melee.struck",
+	step = "melee.step",
+}
+Layer.FIGHT = FIGHT
 -- What hits, blocks and the rest are to the looks, by number.
 local EFFECT = { hit = 1, heavy = 2, blocked = 3, parried = 4, broken = 5 }
 Layer.EFFECT = EFFECT
@@ -171,13 +194,13 @@ end
 
 local function load(f)
 	local o = f.o
-	local wants, want_at = game.get(o, "melee.wants")
+	local wants, want_at = game.get(o, FIGHT.wants)
 	local me = {
-		doing = Core.DOING[game.get(o, "melee.doing") + 1],
-		stamina = game.get(o, "melee.stamina"),
-		balance = game.get(o, "melee.balance"),
-		combo = game.get(o, "melee.combo"),
-		target = game.get(o, "melee.target"),
+		doing = Core.DOING[game.get(o, FIGHT.doing) + 1],
+		stamina = game.get(o, FIGHT.stamina),
+		balance = game.get(o, FIGHT.balance),
+		combo = game.get(o, FIGHT.combo),
+		target = game.get(o, FIGHT.target),
 		want = wants % 8,
 		button = floor(wants / 8) % 8,
 		held = floor(wants / 64) % 64,
@@ -189,18 +212,18 @@ local function load(f)
 		take_in_hand(f)
 	end
 	-- A move is kept as its place in the set, which reads its text once.
-	local at = game.get(o, "melee.move")
+	local at = game.get(o, FIGHT.move)
 	me.move = if at > 0 then moves_of(f).order[at] or "" else ""
-	me.struck = unpack_struck(game.get(o, "melee.struck"))
-	me.began, me.ends = game.get(o, "melee.when")
-	me.freeze, me.chain = game.get(o, "melee.hold")
-	me.open, me.open_until = game.get(o, "melee.open")
-	me.combo_at, me.spent_at = game.get(o, "melee.last")
-	me.hurt_at, me.guard_at = game.get(o, "melee.hurt")
-	me.angle, me.charge = game.get(o, "melee.aim")
-	me.at, me.since = game.get(o, "melee.step")
+	me.struck = unpack_struck(game.get(o, FIGHT.struck))
+	me.began, me.ends = game.get(o, FIGHT.when)
+	me.freeze, me.chain = game.get(o, FIGHT.hold)
+	me.open, me.open_until = game.get(o, FIGHT.open)
+	me.combo_at, me.spent_at = game.get(o, FIGHT.last)
+	me.hurt_at, me.guard_at = game.get(o, FIGHT.hurt)
+	me.angle, me.charge = game.get(o, FIGHT.aim)
+	me.at, me.since = game.get(o, FIGHT.step)
 	local bits
-	me.speed, bits = game.get(o, "melee.drive")
+	me.speed, bits = game.get(o, FIGHT.drive)
 	me.strikes = bit32.extract(bits, 0, 4)
 	me.landed = bit32.extract(bits, 4, 2)
 	me.locked = bit32.extract(bits, 6, 1)
@@ -228,7 +251,8 @@ local function at_rest(me, rules, now)
 end
 
 local function is_fighter(o)
-	return game.has(o, "melee")
+	local ok, has = pcall(game.has, o, FIGHT.kind)
+	return ok and has
 end
 
 local function near(world, x, y, z, far, part)
@@ -280,28 +304,28 @@ local function save(f)
 		end
 	end
 	if me.doing ~= was.doing then
-		game.set(o, "melee.doing", Core.DOES[me.doing])
+		game.set(o, FIGHT.doing, Core.DOES[me.doing])
 	end
-	one("melee.stamina", "stamina")
-	one("melee.balance", "balance")
-	one("melee.combo", "combo")
-	one("melee.target", "target")
+	one(FIGHT.stamina, "stamina")
+	one(FIGHT.balance, "balance")
+	one(FIGHT.combo, "combo")
+	one(FIGHT.target, "target")
 	if me.move ~= was.move then
-		game.set(o, "melee.move", if me.move == "" then 0 else moves_of(f).at[me.move] or 0)
+		game.set(o, FIGHT.move, if me.move == "" then 0 else moves_of(f).at[me.move] or 0)
 	end
 	if me.struck ~= was.struck then
-		game.set(o, "melee.struck", pack_struck(me.struck))
+		game.set(o, FIGHT.struck, pack_struck(me.struck))
 	end
-	pair("melee.when", "began", "ends")
-	pair("melee.hold", "freeze", "chain")
-	pair("melee.open", "open", "open_until")
-	pair("melee.last", "combo_at", "spent_at")
-	pair("melee.hurt", "hurt_at", "guard_at")
-	pair("melee.aim", "angle", "charge")
-	pair("melee.step", "at", "since")
+	pair(FIGHT.when, "began", "ends")
+	pair(FIGHT.hold, "freeze", "chain")
+	pair(FIGHT.open, "open", "open_until")
+	pair(FIGHT.last, "combo_at", "spent_at")
+	pair(FIGHT.hurt, "hurt_at", "guard_at")
+	pair(FIGHT.aim, "angle", "charge")
+	pair(FIGHT.step, "at", "since")
 	local wants = pack_wants(me)
 	if wants ~= pack_wants(was) or me.want_at ~= was.want_at then
-		game.set(o, "melee.wants", wants, me.want_at)
+		game.set(o, FIGHT.wants, wants, me.want_at)
 	end
 	local bits = me.strikes
 		+ me.landed * 16
@@ -311,7 +335,7 @@ local function save(f)
 		+ me.world * 65536
 		+ min(16383, floor(me.tall * 100 + 0.5)) * 262144
 	if me.speed ~= was.speed or bits ~= f.bits then
-		game.set(o, "melee.drive", me.speed, bits)
+		game.set(o, FIGHT.drive, me.speed, bits)
 	end
 end
 
@@ -323,7 +347,7 @@ end
 
 -- What a fighter is doing, by name, without reading all of it.
 local function does(o)
-	return Core.DOING[game.get(o, "melee.doing") + 1]
+	return Core.DOING[game.get(o, FIGHT.doing) + 1]
 end
 
 -- A fighter as its looks see it, with its moves, or nil.
@@ -591,7 +615,7 @@ local function sees(f, t)
 		seen.stunned = doing == "hurt" or doing == "broken"
 		seen.down = doing == "down"
 		if look == nil then
-			look = game.get(t, "melee.aim")
+			look = game.get(t, FIGHT.aim)
 		end
 	else
 		local state = game.walker_state(t)
@@ -1334,7 +1358,7 @@ local function threatened(f, t, far)
 		return false
 	end
 	local doing = does(t)
-	local _, ends = game.get(t, "melee.when")
+	local _, ends = game.get(t, FIGHT.when)
 	if doing == "wind_up" then
 		return ends - f.now <= f.rules.parry * f.rate * 0.6 and far < 3.2
 	end
@@ -1529,7 +1553,7 @@ function Layer.tick(o, dt)
 	local now = game.tick()
 	local rate = floor(1 / dt + 0.5)
 	local rules = rules_of(o, rate)
-	local _, bits = game.get(o, "melee.drive")
+	local _, bits = game.get(o, FIGHT.drive)
 	local input = buttons(o, rules)
 	local points = get(o, PART.points)
 	if input == nil and bit32.btest(bits, REST) and (points == nil or points > 0) and (get(o, PART.locked) or 0) == 0 then

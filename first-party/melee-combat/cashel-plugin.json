@@ -1,7 +1,7 @@
 {
   "id": "cashel.melee-combat",
   "name": "Melee combat",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "maker": "Cashel",
   "licence": "Proprietary",
   "description": "Hand-to-hand fights for any 2D or 3D game: combos, blocks, parries, dodges, hit reactions, lock-on and stamina, with eleven fighting styles and a combo editor to draw your own.",
