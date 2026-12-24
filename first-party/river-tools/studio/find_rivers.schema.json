@@ -1,0 +1,15 @@
+{
+  "type": "object",
+  "properties": {
+    "terrain": {
+      "type": "string",
+      "description": "The terrain to look over: a 3D plane object's id. The chosen object, or the game's only terrain, when left out. A 2D game's tile maps have no hills, so it finds none there."
+    },
+    "width": {
+      "type": "number",
+      "minimum": 1,
+      "maximum": 60,
+      "description": "How wide the rivers would be, in metres, which spaces the arrows; 6 if unset."
+    }
+  }
+}

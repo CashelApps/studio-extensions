@@ -14,6 +14,9 @@ EXTENSIONS = {".json", ".txt", ".md", ".lua", ".luau", ".py", ".glsl"}
 # A popup's own preview pictures, kept in one folder and small enough to review.
 PICTURES = "pictures"
 PICTURE_BYTES = 128 * 1024
+# A plugin's own window page, which Studio opens sealed off from the network.
+PAGES = "ui"
+PAGE_EXTENSIONS = {".html", ".css", ".js"}
 EXPECTED = {"aseprite-bridge", "behaviour-trees", "blender-bridge", "boats-and-sea",
             "boss-fights", "camera-kit", "dialogue-quests", "diggable-worlds",
             "houdini-bridge", "melee-combat", "parkour", "project-health", "river-tools",
@@ -79,7 +82,8 @@ def inspect_source(folder):
         if path.suffix == ".webp" and path.parent == folder / PICTURES:
             picture(path)
             continue
-        require(path.suffix in EXTENSIONS and path.name.casefold() not in
+        paged = path.suffix in PAGE_EXTENSIONS and path.relative_to(folder).parts[0] == PAGES
+        require((path.suffix in EXTENSIONS or paged) and path.name.casefold() not in
                 {"seal.json", "cashel-plugin-files.json"}, f"unexpected source file: {path}")
         text = regular(path)
         if path.suffix == ".json":
