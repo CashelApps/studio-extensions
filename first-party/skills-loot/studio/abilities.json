@@ -92,7 +92,8 @@
            {
             "astryx": "Thumbnail",
             "bind": {
-             "picture": "item.picture"
+             "picture": "item.picture",
+             "alt": "item.name"
             },
             "props": {
              "size": "sm"
@@ -155,7 +156,8 @@
            {
             "astryx": "Thumbnail",
             "bind": {
-             "picture": "item.picture"
+             "picture": "item.picture",
+             "alt": "item.name"
             },
             "props": {
              "size": "sm"
@@ -206,7 +208,8 @@
           {
            "astryx": "Thumbnail",
            "bind": {
-            "picture": "read.window.ability.picture"
+            "picture": "read.window.ability.picture",
+            "alt": "ability_title"
            },
            "props": {
             "size": "md"
@@ -1230,7 +1233,8 @@
           {
            "astryx": "Thumbnail",
            "bind": {
-            "picture": "read.window.buff.picture"
+            "picture": "read.window.buff.picture",
+            "alt": "buff_title"
            },
            "props": {
             "size": "md"

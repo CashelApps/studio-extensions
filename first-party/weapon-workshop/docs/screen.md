@@ -1,11 +1,15 @@
 # Workshop screen
 
 The screen players see at the bench, in one of five looks: Field, Sci-fi, Toy,
-Pixel and Storybook. The weapon turns in the middle with a mark at each slot.
-Picking a slot shows every part that goes there, what each would change, and
-how to get the ones that aren't theirs yet. It works with a mouse, a pad and
-touch. In a flat game the build is laid out in its own side-on pictures, in the
-finish the player picked.
+Pixel and Storybook. The weapon fills the screen, turns under a drag and wears
+the build. Its slots run along underneath with what is on each. Picking a slot
+shows every part that goes there, what each would change, and how to get the
+ones that aren't theirs yet. Resting on a part tries it: the numbers show what
+they were beside what they would be, and the bars and the recoil pattern move
+with them. **Finishes** shows the weapon in each colour, and **Builds** holds the
+ready-made ones with a code to share. It works with a mouse, a pad and touch. In
+a flat game the build is laid out in its own side-on pictures, in the finish the
+player picked.
 
 ```cashel-call
 {

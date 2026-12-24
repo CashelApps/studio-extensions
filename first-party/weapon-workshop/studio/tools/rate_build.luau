@@ -6,6 +6,7 @@ local Rules = require("game/rules")
 local common = require("../common")
 local forms = require("../forms")
 local rating = require("../rating")
+local util = require("../util")
 
 function run(input)
 	local arguments = input.arguments or {}
@@ -19,6 +20,9 @@ function run(input)
 	local start = Rules.start(book, weapon.id)
 	local out = rating.of(book, Rules.stats(book, build), Rules.stats(book, start))
 	out.weapon = weapon.name
+	-- What the page is headed: the ready-made build being looked at, or the
+	-- weapon as it starts.
+	out.title = util.given(arguments, "b_id") and util.given(arguments, "b_name") or weapon.name
 	out.code = Rules.code(book, build)
 
 	local open = {}

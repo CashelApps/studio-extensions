@@ -337,7 +337,11 @@ function common.scene(): string
 		return first.id
 	end
 	local path = game.paths("scenes/")[1]
-	return if path then string.match(path, "^scenes/(.-)%.json$") or "main" else "main"
+	local name = path and string.match(path, "^scenes/(.-)%.json$")
+	if not name then
+		error("This game has no level to put weapons in yet. Ask for some ground and a player first, then try again.", 0)
+	end
+	return name
 end
 
 --- Whether the game is flat.

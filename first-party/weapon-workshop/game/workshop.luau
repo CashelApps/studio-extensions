@@ -978,7 +978,10 @@ function Workshop.shut(body)
 	game.keep(key(player, "bench"), nil)
 	game.keep(key(player, "due"), nil)
 	put(body, ME.bench, CLOSED)
-	blank(body)
+	-- The bench's screen looks a few times a second whether it is still open,
+	-- so it keeps what it shows until it has gone: opening clears it. `says`
+	-- also shows on the game's own screen, so it goes now.
+	put(body, ME.says, "")
 end
 
 --- Opens the bench for a player, for the weapon in their hand: it is laid

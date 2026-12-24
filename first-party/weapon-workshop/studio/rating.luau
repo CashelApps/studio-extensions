@@ -43,6 +43,20 @@ local function widest(shots): number
 	return most
 end
 
+--- The figures a weapon is told by, in words, from its `figures` and `stats`.
+function rating.words(figures, stats)
+	return {
+		kill = seconds(figures.kill_time),
+		hits = if figures.kill_shots then `{figures.kill_shots} {if figures.kill_shots == 1 then "hit" else "hits"}` else "Never",
+		a_second = about(figures.damage_a_second),
+		kept_up = about(figures.kept_up),
+		reach = about(figures.reach) .. " m",
+		aim = seconds(stats.aim_time),
+		reload = seconds(stats.reload_time),
+		rounds = if stats.magazine == 0 then "Never reloads" else short(stats.magazine),
+	}
+end
+
 --- What a page shows for `stats` beside `before`, which may be the same.
 function rating.of(book, stats, before)
 	before = before or stats
@@ -86,26 +100,18 @@ function rating.of(book, stats, before)
 		})
 	end
 
-	return {
-		ready = true,
-		score = math.floor(Balance.overall(now) + 0.5),
-		bars = bars,
-		changes = changes,
-		changed = #changes > 0,
-		spray = drawn(spray, most),
-		spray_was = drawn(spray_was, most),
-		spray_words = `{about(widest(spray))}° over {rating.SHOTS} shots`,
-		damage = rows,
-		kill = seconds(figures.kill_time),
-		kill_was = seconds(old.kill_time),
-		hits = if figures.kill_shots then `{figures.kill_shots} {if figures.kill_shots == 1 then "hit" else "hits"}` else "Never",
-		a_second = about(figures.damage_a_second),
-		kept_up = about(figures.kept_up),
-		reach = about(figures.reach) .. " m",
-		aim = seconds(stats.aim_time),
-		reload = seconds(stats.reload_time),
-		rounds = if stats.magazine == 0 then "Never reloads" else short(stats.magazine),
-	}
+	local out = rating.words(figures, stats)
+	out.ready = true
+	out.score = math.floor(Balance.overall(now) + 0.5)
+	out.bars = bars
+	out.changes = changes
+	out.changed = #changes > 0
+	out.spray = drawn(spray, most)
+	out.spray_was = drawn(spray_was, most)
+	out.spray_words = `{about(widest(spray))}° over {rating.SHOTS} shots`
+	out.damage = rows
+	out.kill_was = seconds(old.kill_time)
+	return out
 end
 
 return rating

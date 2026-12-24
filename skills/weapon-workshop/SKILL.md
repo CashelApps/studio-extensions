@@ -57,11 +57,12 @@ with the numbers it had, as both would fire at once.
 
 A shaped weapon gets a flash, a streak or a flying bolt, a spent case and a
 mark, as template objects named `shot_<piece>_<style>` that its style shares.
-To suit the game, recolour a streak, a case or a mark, or bind a model of your
-own to any of them: front along -z, a mark lying flat with its top out. The
-flash is a model of glowing flames, so its colour is in the model. They have no sound, so bind one
-to the flash with `play_on` `start`. `look.flash` in the kit is the flash's
-size on the bare weapon; the workshop follows the build's loudness from there.
+To suit the game, recolour a streak or a mark, change the brass cases'
+material `shot_brass`, or bind a model of your own to any of them: front along
+-z, a mark lying flat with its top out. The flash is a model of glowing flames, so
+its colour is in the model. They have no sound, so bind one to the flash with
+`play_on` `start`. `look.flash` in the kit is the flash's size on the bare
+weapon; the workshop follows the build's loudness from there.
 
 ## Write a kit from a description
 

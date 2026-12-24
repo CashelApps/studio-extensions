@@ -385,7 +385,9 @@ function shapes.weapon(options)
 		{ "muzzle", muzzle },
 		{ "offHand", d.front },
 		{ "sight", eye },
-		{ "eject", { -d.w / 2, d.b + 0.01, 0.06 }, { -1, 0.3, 0 } },
+		-- On its right side and faced the way it fires: the engine throws a case
+		-- out to the right of that.
+		{ "eject", { -d.w / 2, d.b + 0.01, 0.06 } },
 		-- Where its other piece and its parts hang.
 		{ "workshop", { 0, 0, 0 } },
 	}

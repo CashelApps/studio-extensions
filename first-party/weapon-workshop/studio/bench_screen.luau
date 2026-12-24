@@ -9,58 +9,21 @@ local Bench = require("game/bench")(Rules)
 local Mounts = require("game/mounts")
 local json = require("./json")
 local shapes = require("./shapes")
+local style = require("./bench_style")
 
 local screen = {
 	--- The screen's id, and its files' name.
 	ID = "weapon-workshop",
 	START = "<!-- weapon-workshop -->",
 	STOP = "<!-- /weapon-workshop -->",
-	--- The `font` option that leaves the screen in the game's own letters.
-	GAME_FONT = "inherit",
+	GAME_FONT = style.GAME_FONT,
+	LOOKS = style.LOOKS,
+	LOOK_IDS = style.LOOK_IDS,
 	--- The most bytes a screen may be written with.
 	MOST = 240 * 1024,
 }
 
---------------------------------------------------------------------------------
--- Looks: a place to start from, never the end
---------------------------------------------------------------------------------
-
--- What a look's words are set in: `family`, a free font of the library, and
--- `font`, the plain kind that stands in for it. Each colour a look has: `ink` and `soft` are read on `panel` over `back`,
--- `on` is read on `accent`, and `good` and `bad` on `panel`. `pool` is the light
--- behind a flat game's pictures, so a dark weapon shows on a dark look, and
--- `floor` the pad a weapon turns over, its `edge` when it names none.
-local LOOKS = {
-	field = {
-		name = "Field", family = "Barlow Condensed", font = "sans-serif", round = "0.35em", line = "1px", caps = true,
-		back = "#0d1012", glow = "#2b353b", pool = "#5d6b73", panel = "#171c20f2", raise = "#232a2f", edge = "#ffffff24",
-		ink = "#f1f4f5", soft = "#aab5bb", accent = "#ffb454", on = "#1b1204", good = "#86e08f", bad = "#ff9a8a",
-	},
-	sci_fi = {
-		name = "Sci-fi", family = "Chakra Petch", font = "sans-serif", round = "0.15em", line = "1px", caps = true,
-		back = "#040b14", glow = "#0f3350", pool = "#2a6288", panel = "#08182af2", raise = "#0e2740", edge = "#45e3ff4d",
-		ink = "#e3fbff", soft = "#93bfd0", accent = "#45e3ff", on = "#00222b", good = "#7dffb2", bad = "#ff8fa3",
-	},
-	toy = {
-		name = "Toy", family = "Fredoka", font = "sans-serif", round = "1.1em", line = "3px", caps = false,
-		back = "#ffd98a", glow = "#fff3cf", pool = "#fffaf0", panel = "#fffdf6fa", raise = "#fff0c9", edge = "#3a234026",
-		ink = "#3a2340", soft = "#6d5474", accent = "#d63a1e", on = "#ffffff", good = "#1d7a3c", bad = "#b3261e",
-	},
-	pixel = {
-		name = "Pixel", family = "Jersey 15", font = "monospace", round = "0", line = "4px", caps = true, hard = true,
-		back = "#14142b", glow = "#25254d", pool = "#5b5b96", panel = "#1e1e3cff", raise = "#2e2e58", edge = "#f4f4e8", floor = "#8a8ac8a0",
-		ink = "#f4f4e8", soft = "#b9b9d6", accent = "#ffd166", on = "#14142b", good = "#7bdc7b", bad = "#ff8c8c",
-	},
-	storybook = {
-		name = "Storybook", family = "Alegreya", font = "serif", round = "0.6em", line = "2px", caps = false,
-		back = "#cdb68d", glow = "#efe0bd", pool = "#fdf6e6", panel = "#f8efdbfa", raise = "#ecddb9", edge = "#8a6a3f80",
-		ink = "#3b2a1a", soft = "#6a523a", accent = "#8e3b1f", on = "#fff6e6", good = "#2f6b34", bad = "#a3281c",
-	},
-}
-screen.LOOKS = LOOKS
-
---- The looks' ids, in the order they are offered.
-screen.LOOK_IDS = { "field", "sci_fi", "toy", "pixel", "storybook" }
+local LOOKS = style.LOOKS
 
 --------------------------------------------------------------------------------
 -- Writing HTML
@@ -82,6 +45,12 @@ end
 
 local function three(list)
 	return `{number(list[1])} {number(list[2])} {number(list[3])}`
+end
+
+-- How bright a look draws what is made of its weapons and parts, where that
+-- isn't as they are.
+local function lit(look): string
+	return if look and look.bright and look.bright ~= 1 then ` exposure="{number(look.bright)}"` else ""
 end
 
 -- A press the game's script reads as `workshop` with these words.
@@ -125,176 +94,6 @@ local function by_finish(book, read)
 	end
 	return if #out > 0 then `\{ {table.concat(out, ", ")} }[{letter("view", 0)}]` else nil
 end
-
---------------------------------------------------------------------------------
--- The style
---------------------------------------------------------------------------------
-
--- Families of one weight, which a bold would smear, and how much larger the
--- small ones are set, so their words read as well as the others'.
-local FAMILIES = {
-	["Jersey 10"] = { bold = 400, size = 1.35 },
-	["Jersey 15"] = { bold = 400, size = 1.2 },
-	["Jersey 20"] = { bold = 400, size = 1.2 },
-	["Jersey 25"] = { bold = 400, size = 1.2 },
-	["VT323"] = { bold = 400, size = 1.25 },
-	["DotGothic16"] = { bold = 400 },
-	["Press Start 2P"] = { bold = 400 },
-	["Silkscreen"] = { bold = 400 },
-}
-
--- What a screen's own words are, which a larger family makes larger without
--- moving what is around them.
-local WORDS = {
-	"-kind", "-have", "-press", "-slot-name", "-slot-part", "-word", "-tab", "-called", "-chips", "-mark", "-bar span", "-bar b",
-	"-sum span", "-sum b", "-share span", "-share b", "-share input",
-}
-
--- The line of style a look's family asks for after the screen's own, if any.
-local function larger(look, font: string?): string?
-	local family = FAMILIES[font or look.family]
-	if not family or not family.size then
-		return nil
-	end
-	local named = {}
-	for _, word in WORDS do
-		table.insert(named, ".ww .ww" .. word)
-	end
-	return `  {table.concat(named, ", ")} \{ font-size: {family.size}em; line-height: 1; }\n  .ww .ww-name \{ font-size: {2 * family.size}em; }`
-end
-
-local function variables(look, font: string?)
-	local family = FAMILIES[font or look.family] or {}
-	local set = if font == screen.GAME_FONT then nil else `    font-family: '{font or look.family}', {look.font};`
-	return table.concat({
-		`--ww-back: {look.back}; --ww-glow: {look.glow}; --ww-panel: {look.panel}; --ww-raise: {look.raise};`,
-		`    --ww-edge: {look.edge}; --ww-floor: {look.floor or look.edge}; --ww-pool: {look.pool}; --ww-ink: {look.ink}; --ww-soft: {look.soft}; --ww-accent: {look.accent};`,
-		`    --ww-on: {look.on}; --ww-good: {look.good}; --ww-bad: {look.bad}; --ww-round: {look.round};`,
-		`    --ww-line: {look.line}; --ww-bold: {family.bold or 700}; --ww-caps: {if look.caps then "uppercase" else "none"};`,
-		`    --ww-space: {if look.caps then "0.06em" else "0"};`,
-		set,
-	}, "\n")
-end
-
--- One em is the smallest text on the screen, which reads from a sofa.
-local STYLE = [[
-  .ww * { box-sizing: border-box; margin: 0; }
-  .ww {
-    position: absolute; inset: 0; padding: 5vh 5vw; display: flex; flex-direction: column; gap: 0.8em;
-    font-size: min(2.45vh, 1.85vw); line-height: 1.2; color: var(--ww-ink);
-    background: radial-gradient(ellipse 60% 70% at 46% 38%, var(--ww-glow), var(--ww-back));
-    animation: ww-in 0.22s ease-out;
-  }
-  @keyframes ww-in { from { opacity: 0; } to { opacity: 1; } }
-  .ww button, .ww input { font: inherit; color: inherit; }
-  .ww b { font-weight: var(--ww-bold); }
-  .ww-top { display: flex; align-items: flex-end; gap: 1em; }
-  .ww-title { flex: 1; min-width: 0; }
-  .ww-kind { color: var(--ww-accent); font-weight: var(--ww-bold); text-transform: var(--ww-caps); letter-spacing: var(--ww-space); }
-  .ww-name { font-size: 2em; font-weight: var(--ww-bold); line-height: 1.1; }
-  .ww-have { display: flex; align-items: center; gap: 0.45em; padding: 0.4em 0.8em; font-weight: var(--ww-bold);
-    background: var(--ww-panel); border: var(--ww-line) solid var(--ww-edge); border-radius: var(--ww-round); }
-  .ww-have b { color: var(--ww-accent); }
-  .ww-press { padding: 0.4em 0.9em; font-weight: var(--ww-bold); text-align: center; background: var(--ww-raise);
-    border: var(--ww-line) solid var(--ww-edge); border-radius: var(--ww-round); transition: background-color 0.12s, color 0.12s; }
-  .ww-press:hover, .ww-press:focus { background: var(--ww-accent); color: var(--ww-on); outline: none; }
-  .ww-main { flex: 1; min-height: 0; display: flex; gap: 1em; }
-  .ww-panel { background: var(--ww-panel); border: var(--ww-line) solid var(--ww-edge); border-radius: var(--ww-round); }
-
-  .ww-slots { width: 14.5em; display: flex; flex-direction: column; gap: 0.4em; overflow-y: auto; }
-  .ww-slot { position: relative; padding: 0.35em 0.8em 0.4em 1.1em; text-align: left; background: var(--ww-panel);
-    border: var(--ww-line) solid var(--ww-edge); border-radius: var(--ww-round); transition: background-color 0.12s, transform 0.12s; }
-  .ww-slot-name { display: block; color: var(--ww-soft); text-transform: var(--ww-caps); letter-spacing: var(--ww-space); }
-  .ww-slot-part { display: block; font-size: 1.08em; font-weight: var(--ww-bold); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .ww-slot-part .ww-none { color: var(--ww-soft); font-weight: 400; }
-  .ww-slot:hover, .ww-slot:focus { background: var(--ww-raise); transform: translateX(0.25em); outline: none; }
-  .ww-slot:focus { border-color: var(--ww-accent); }
-  .ww-slot.ww-now { background: var(--ww-accent); border-color: var(--ww-accent); }
-  .ww-slot.ww-now, .ww-slot.ww-now .ww-slot-name, .ww-slot.ww-now .ww-none { color: var(--ww-on); }
-
-  .ww-middle { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 0.6em; }
-  .ww-stage { flex: 1; min-height: 0; position: relative; }
-  .ww-scene { position: absolute; inset: 0; margin: auto; width: 100%; max-height: 100%; aspect-ratio: 2.2;
-    background: radial-gradient(closest-side, var(--ww-pool), transparent); }
-  .ww-flat { position: absolute; inset: 1.6em 0 0 0; background: radial-gradient(closest-side, var(--ww-pool), transparent); }
-  .ww-own, .ww-piece { position: absolute; transform: translate(-50%, -50%); }
-  .ww-piece { overflow: hidden; }
-  .ww-piece i { position: absolute; inset: 0; }
-  .ww-piece img { position: absolute; }
-  .ww-dots img { image-rendering: pixelated; }
-  .ww-turn { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 1; border: none;
-    background: radial-gradient(closest-side, var(--ww-floor), transparent) 50% 100% / 52% 1.9em no-repeat; }
-  .ww-turn:focus { outline: none; background: radial-gradient(closest-side, var(--ww-accent), transparent) 50% 100% / 52% 1.9em no-repeat; }
-  .ww-steps { position: absolute; left: 0; top: 0; display: flex; gap: 0.4em; white-space: nowrap; }
-  .ww-word { min-height: 1.3em; text-align: center; font-weight: var(--ww-bold); }
-  .ww-note { color: var(--ww-accent); }
-
-  .ww-tray { height: 14.6em; display: flex; flex-direction: column; padding: 0.6em; gap: 0.5em; }
-  .ww-tabs { display: flex; gap: 0.35em; }
-  .ww .ww-tab { padding: 0.25em 0.9em 0.4em; font-weight: var(--ww-bold); color: var(--ww-soft); background: transparent; border: none; }
-  .ww .ww-tab:hover, .ww .ww-tab:focus { color: var(--ww-ink); outline: none; background: var(--ww-raise); }
-  .ww .ww-tab[selected] { color: var(--ww-ink); background: linear-gradient(var(--ww-accent), var(--ww-accent)) 0 100% / 100% 0.2em no-repeat; }
-  .ww-shelf { flex: 1; min-height: 0; overflow-y: auto; }
-  .ww-cards { display: flex; flex-wrap: wrap; gap: 0.5em; align-content: flex-start; }
-  .ww-card { flex: 1 1 13em; min-width: 0; display: flex; flex-direction: column; background: var(--ww-raise);
-    border: var(--ww-line) solid transparent; border-radius: var(--ww-round); transition: border-color 0.12s; }
-  .ww-go { flex: 1; display: flex; align-items: center; gap: 0.6em; padding: 0.45em 0.6em; text-align: left; background: transparent;
-    border: none; border-radius: var(--ww-round); }
-  .ww-go:focus { outline: 0.14em solid var(--ww-accent); }
-  .ww-card:hover { border-color: var(--ww-soft); }
-  .ww-thumb { position: relative; width: 5.2em; height: 4.2em; flex: none; object-fit: contain; }
-  .ww-lit { background: radial-gradient(closest-side, var(--ww-pool), transparent); }
-  .ww-of { flex: 1; min-width: 0; }
-  .ww-called { font-size: 1.04em; font-weight: var(--ww-bold); }
-  .ww-chips { display: flex; flex-wrap: wrap; column-gap: 0.7em; color: var(--ww-soft); }
-  .ww-up { color: var(--ww-good); }
-  .ww-down { color: var(--ww-bad); }
-  .ww-mark { font-weight: var(--ww-bold); color: var(--ww-soft); }
-  .ww-card[data-s="o"] { border-color: var(--ww-accent); }
-  .ww-card[data-s="o"] .ww-mark { color: var(--ww-accent); }
-  .ww-buy { position: relative; margin: 0 0.6em 0.5em; overflow: hidden; }
-  .ww-buy::after { content: ""; position: absolute; left: 0; bottom: 0; height: 0.2em; width: calc(var(--c-hold, 0) * 100%); background: var(--ww-ink); }
-
-  .ww-swatches { display: flex; flex-wrap: wrap; gap: 0.5em; }
-  .ww-swatch { flex: 0 1 calc((100% - 1em) / 3); }
-  .ww-swatch .ww-go { flex-direction: column; align-items: stretch; gap: 0.3em; }
-  .ww-swatch .ww-of { display: flex; flex-wrap: wrap; justify-content: space-between; column-gap: 0.5em; }
-  .ww-swatch .ww-called { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .ww-dye { height: 1.6em; flex: none; border-radius: var(--ww-round); border: var(--ww-line) solid var(--ww-edge); }
-
-  .ww-facts { width: 17em; display: flex; flex-direction: column; gap: 0.5em; padding: 0.7em 0.8em; overflow-y: auto; }
-  .ww-bar { display: flex; align-items: center; gap: 0.6em; height: 1.38em; }
-  .ww-bar span { width: 5.6em; color: var(--ww-soft); white-space: nowrap; }
-  .ww-bar i { flex: 1; position: relative; height: 0.5em; background: var(--ww-raise); border-radius: var(--ww-round); overflow: hidden; }
-  .ww-bar i u { position: absolute; top: 0; bottom: 0; left: 0; background: var(--ww-ink); transition: width 0.18s ease-out, left 0.18s ease-out; }
-  .ww-bar i u.ww-more { background: var(--ww-good); }
-  .ww-bar i u.ww-less { background: var(--ww-bad); }
-  .ww-bar b { width: 1.7em; text-align: right; }
-  .ww-sums { display: flex; flex-wrap: wrap; gap: 0.4em; }
-  .ww-sum { flex: 1 1 7em; padding: 0.25em 0.55em; background: var(--ww-raise); border-radius: var(--ww-round); }
-  .ww-sum span { display: block; color: var(--ww-soft); }
-  .ww-sum b { font-size: 1.08em; }
-  .ww-sum b i { font-style: normal; font-weight: 400; color: var(--ww-soft); }
-  .ww-kick { flex: 1; min-height: 6em; display: flex; gap: 0.7em; }
-  .ww-kick svg { height: 100%; width: 7em; flex: none; background: var(--ww-raise); border-radius: var(--ww-round); }
-  .ww-share { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 0.3em; }
-  .ww-share span { color: var(--ww-soft); }
-  .ww-share input { width: 100%; height: 2.1em; flex: none; padding: 0.3em 0.5em; background: var(--ww-raise); border: var(--ww-line) solid var(--ww-edge); border-radius: var(--ww-round); }
-  .ww-share input:focus { border-color: var(--ww-accent); outline: none; }
-
-  @media (orientation: portrait) {
-    .ww { font-size: min(2.9vw, 1.42vh); }
-    .ww-main { flex-direction: column; }
-    .ww-slots { width: 100%; flex-direction: row; flex-wrap: wrap; overflow: visible; }
-    .ww-slot { flex: 0 0 calc(25% - 0.35em); min-width: 0; padding: 0.35em 0.6em 0.4em; overflow: hidden; }
-    .ww-slot:hover, .ww-slot:focus { transform: none; }
-    .ww-tray { height: 13em; }
-    .ww-facts { width: 100%; }
-    .ww-bars { display: flex; flex-wrap: wrap; column-gap: 1.6em; }
-    .ww-bar { flex: 0 0 calc(50% - 0.85em); }
-    .ww-kick { flex: none; height: 6.4em; }
-  }
-]]
 
 --------------------------------------------------------------------------------
 -- The parts of the screen
@@ -365,9 +164,9 @@ end
 local FACING = 248
 
 -- What a stage's camera sees at a metre: half as wide in the shape the scene
--- keeps (`.ww-scene`), a little inside its edges, and half as high, below the
--- buttons over its top corner.
-local SEES = { math.tan(math.rad(12)) * 2.2 * 0.97, math.tan(math.rad(12)) * 0.78 }
+-- keeps (`.ww-scene`), a little inside its edges, and half as high, clear of
+-- the weapon's name above it and the line of words below.
+local SEES = { math.tan(math.rad(12)) * 2.8 * 0.97, math.tan(math.rad(12)) * 0.82 }
 
 -- Where a weapon's camera looks and from how far, `target, metres`: near
 -- enough that the weapon takes most of the stage, and far enough that it
@@ -495,10 +294,10 @@ local function scene(book, weapon, at, index_of, place_of, look, limits, options
 				`<c-mesh geometry="sphere" silhouette="{look.accent}" scale="0.014" position="{three(mount.at)}" v-if="me.workshop.slot == {index} && {letter("view", index)} == '0'"></c-mesh>`)
 		end
 	end
-	table.insert(out, `      <c-scene class="ww-scene" v-if="me.workshop.weapon == {at}" :camera-orbit="(local.turn ?? {FACING}) + 'deg 77deg {metres or "72%"}'"{if target then ` camera-target="{target}"` else ""} field-of-view="24deg"{if look.hard then ' style="image-rendering: pixelated"' else ""}>`)
+	table.insert(out, `      <c-scene class="ww-scene" v-if="me.workshop.weapon == {at}" :camera-orbit="(local.turn ?? {FACING}) + 'deg 77deg {metres or "72%"}'"{if target then ` camera-target="{target}"` else ""} field-of-view="24deg"{lit(look)}{if look.hard then ' style="image-rendering: pixelated"' else ""}>`)
 	table.insert(out, `        <c-hemisphere-light sky-colour="#e8f0f7" ground-colour="#4a443c" intensity="0.6"></c-hemisphere-light>`)
 	table.insert(out, `        <c-directional-light position="-3 4 2" intensity="1"></c-directional-light>`)
-	table.insert(out, `        <c-directional-light position="3 1.5 -3" colour="{look.accent}" intensity="0.45"></c-directional-light>`)
+	table.insert(out, `        <c-directional-light position="3 1.5 -3" colour="{look.accent}" intensity="{number(look.rim)}"></c-directional-light>`)
 	for _, which in { "main", "second", "own" } do
 		if #groups[which] > 0 then
 			local tint = tint_of(book, which)
@@ -513,8 +312,9 @@ local function scene(book, weapon, at, index_of, place_of, look, limits, options
 	return table.concat(out, "\n")
 end
 
--- The room a flat game's stage has for a weapon with every part on, in ems.
-local STAGE = { 31, 13 }
+-- The room a flat game's stage has for a weapon with every part on, in its own
+-- ems (`.ww-flat`).
+local STAGE = { 31, 12 }
 
 -- One thing in a flat game's stage, with its middle `x` ems right of the
 -- stage's and `y` above it. A picture the workshop drew holds a row of views
@@ -529,7 +329,7 @@ local function laid(piece, x: number, y: number, scale: number)
 	local wide, tall = (thing.wide or 0.3) * scale, (thing.tall or 0) * scale
 	local at = `left: calc(50% + {number(x)}em); top: calc(50% - {number(y)}em); width: {number(wide)}em`
 	if not thing.views then
-		return `        <img class="ww-own" src="{source}"{when} style="{at}" alt="">`
+		return `        <img class="ww-whole" src="{source}"{when} style="{at}" alt="">`
 	end
 	local out = { `        <div class="ww-piece"{when} style="{at}; height: {number(tall)}em">` }
 	local function view(place: number, left: number)
@@ -574,17 +374,17 @@ local function flat(book, weapon, at, index_of, place_of, look)
 	)
 	local cx = middle(bare[1], bare[2], most[1], most[2], STAGE[1] / scale)
 	local cy = middle(bare[3], bare[4], most[3], most[4], STAGE[2] / scale)
-	local style = shapes.style(own.shape and own.shape.style)
+	local drawn = shapes.style(own.shape and own.shape.style)
 	local colours = {}
 	for _, which in { "main", "second" } do
 		local worn = by_finish(book, function(finish)
 			local has = finish.colours or {}
 			return has[which] or has.main
 		end)
-		table.insert(colours, `'--ww-{which}': {if worn then worn .. " || " else ""}'{style[which]}'`)
+		table.insert(colours, `'--ww-{which}': {if worn then worn .. " || " else ""}'{drawn[which]}'`)
 	end
 	local out = {
-		`      <div class="ww-flat{if look.hard or style.id == "pixel" then " ww-dots" else ""}" v-if="me.workshop.weapon == {at}" :style="\{ {table.concat(colours, ", ")} }">`,
+		`      <div class="ww-flat{if look.hard or drawn.id == "pixel" then " ww-dots" else ""}" v-if="me.workshop.weapon == {at}" :style="\{ {table.concat(colours, ", ")} }">`,
 	}
 	local behind, front = {}, {}
 	for _, one in shown do
@@ -602,10 +402,15 @@ local function flat(book, weapon, at, index_of, place_of, look)
 	return table.concat(out, "\n")
 end
 
--- The words under a card's name for each thing its letter can say.
+-- What says a card is the one in use, beside its name.
+local function worn(field, at, words: string)
+	return `<span class="ww-worn" v-if="{letter(field, at)} == 'o'">{words}</span>`
+end
+
+-- The words under a card's name for each other thing its letter can say.
 local function marks(field, at, unlock, words)
 	local mark = letter(field, at)
-	local out = { `<span class="ww-mark" v-if="{mark} == 'o'">{words.on}</span>` }
+	local out = {}
 	if words.swaps then
 		table.insert(out, `<span class="ww-mark" v-if="{mark} == 's'">Takes another part off</span>`)
 	end
@@ -640,40 +445,67 @@ end
 local function small(look)
 	local source = safe(look.picture)
 	if not look.views then
-		return `<img class="ww-thumb ww-lit" src="{source}" alt="">`
+		return `<img class="ww-thumb" src="{source}" alt="">`
 	end
-	local scale = math.min(4.9 / look.wide, 3.9 / look.tall)
+	local scale = math.min(4.4 / look.wide, 3.3 / look.tall)
 	local wide, tall = number(look.wide * scale), look.tall * scale
 	local dots = if look.shape and look.shape.style == "pixel" then " ww-dots" else ""
-	return `<span class="ww-thumb ww-lit{dots}"><span class="ww-piece" style="left: 50%; top: 50%; width: {wide}em; height: {number(tall)}em">`
+	return `<span class="ww-thumb{dots}"><span class="ww-piece" style="left: 50%; top: 50%; width: {wide}em; height: {number(tall)}em">`
 		.. `<img src="{source}" style="left: 0; top: 0; width: {wide}em; height: {number(tall * look.views)}em" alt=""></span></span>`
 end
+
+-- The changes a card has room to say, two lines of them: what helps and what
+-- costs by turns, so no card shows a part's good side alone.
+local function few(chips)
+	local helps, costs = {}, {}
+	for _, chip in chips do
+		table.insert(if chip.helps < 0 then costs else helps, chip)
+	end
+	local turns = {}
+	for k = 1, math.max(#helps, #costs) do
+		table.insert(turns, helps[k])
+		table.insert(turns, costs[k])
+	end
+	local kept, lines, used = {}, 1, 0
+	for _, chip in turns do
+		local long = utf8.len(chip.text) or #chip.text
+		local more = if used > 0 and used + 2 + long > 24 then 1 else 0
+		if lines + more <= 2 or #kept == 0 then
+			lines, used = lines + more, if more == 1 or used == 0 then long else used + 2 + long
+			table.insert(kept, chip)
+		end
+	end
+	return kept
+end
+
+-- What stands between a number as it is and as it would be.
+local ARROW = '<svg viewBox="0 0 12 10" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 5h10M7.6 1.8L11 5 7.6 8.2"></path></svg>'
 
 local function part_card(book, part, at, options, limits)
 	local out = {}
 	local mark = letter("cards", at)
 	table.insert(out, `          <div class="ww-card" v-if="{mark} != 'z'" :data-s="{mark}">`)
-	table.insert(out, `            <button class="ww-go" id="ww-part-{safe(part.id)}" @click="{press("fit", part.number)}" {rests("look", part.number)}>`)
-	if part.look and part.look.object and not options.flat and limits.thumbs then
+	local solid = part.look and part.look.object and not options.flat and limits.thumbs
+	local drawn = part.look and part.look.picture and options.flat
+	table.insert(out, `            <button class="ww-go{if solid or drawn then "" else " ww-plain"}" id="ww-part-{safe(part.id)}" @click="{press("fit", part.number)}" {rests("look", part.number)}>`)
+	if solid then
 		local tint = tint_of(book, part.look.paint)
-		table.insert(out, `              <c-model class="ww-thumb ww-lit" object="{safe(part.look.object)}" camera-orbit="235deg 68deg 96%"{if tint then ` :tint="{tint}"` else ""}></c-model>`)
-	elseif part.look and part.look.picture and options.flat then
+		table.insert(out, `              <c-model class="ww-thumb" object="{safe(part.look.object)}" camera-orbit="235deg 68deg 96%"{lit(LOOKS[options.look])}{if tint then ` :tint="{tint}"` else ""}></c-model>`)
+	elseif drawn then
 		table.insert(out, "              " .. small(part.look))
 	end
 	local chips = {}
-	for k, chip in Rules.chips(part) do
-		if k <= 4 then
-			table.insert(chips, `<span{if chip.helps > 0 then ' class="ww-up"' elseif chip.helps < 0 then ' class="ww-down"' else ""}>{safe(chip.text)}</span>`)
-		end
+	for _, chip in few(Rules.chips(part)) do
+		table.insert(chips, `<span{if chip.helps > 0 then ' class="ww-up"' elseif chip.helps < 0 then ' class="ww-down"' else ""}>{safe(chip.text)}</span>`)
 	end
-	table.insert(out, `              <span class="ww-of"><span class="ww-called">{safe(part.name)}</span>`)
+	table.insert(out, `              <span class="ww-of"><span class="ww-line"><span class="ww-called">{safe(part.name)}</span>{worn("cards", at, "On")}</span>`)
 	if #chips > 0 then
 		table.insert(out, `                <span class="ww-chips">{table.concat(chips)}</span>`)
 	elseif part.about then
 		table.insert(out, `                <span class="ww-chips">{safe(part.about)}</span>`)
 	end
 	table.insert(out, "                " .. marks("cards", at, part.unlock, {
-		on = "On", swaps = part.blocks ~= nil or options.swaps[part.id], needs = part.needs and needs_words(book, part) or "Can't go on now",
+		swaps = part.blocks ~= nil or options.swaps[part.id], needs = part.needs and needs_words(book, part) or "Can't go on now",
 	}))
 	table.insert(out, "              </span></button>")
 	local sold = buy("cards", at, "buy", part, options.money_name)
@@ -682,6 +514,52 @@ local function part_card(book, part, at, options, limits)
 	end
 	table.insert(out, "          </div>")
 	return table.concat(out, "\n")
+end
+
+-- A finish's card shows the weapon being worked on in it: the bare weapon in
+-- its two colours, still. A kit with more of them than a screen draws at once,
+-- or a weapon with nothing to draw, shows the two colours alone.
+local function worn_in(book, finish, options, limits)
+	local colours = finish.colours or {}
+	local main = colours.main or "#888888"
+	local second = colours.second or main
+	local out = {}
+	local plain = `<span class="ww-block" style="background: linear-gradient(135deg, {main} 58%, {second} 58%) no-repeat"></span>`
+	if not limits.worn then
+		return { plain }
+	end
+	local bare = {}
+	for at, weapon in book.weapons do
+		local look = weapon.look or {}
+		if options.flat and look.picture and look.wide and look.tall then
+			local scale = math.min(6 / look.wide, 3.2 / look.tall)
+			local dots = if look.shape and look.shape.style == "pixel" then " ww-dots" else ""
+			table.insert(out, `<div class="ww-thumb ww-wide{dots}" v-if="me.workshop.weapon == {at}" style="--ww-main: {main}; --ww-second: {second}">`)
+			table.insert(out, laid({ thing = look, when = {}, weapon = true }, 0, 0, scale))
+			table.insert(out, "</div>")
+		elseif not options.flat and look.object then
+			table.insert(bare, `  <c-group v-if="me.workshop.weapon == {at}">`)
+			local paint = weapon.paint or look.paint or "main"
+			local tint = if paint == "main" then ` tint="{main}"` elseif paint == "second" then ` tint="{second}"` else ""
+			table.insert(bare, `    <c-mesh object="{safe(look.object)}" frame{tint}{if look.second then ' children="none"' else ""}></c-mesh>`)
+			if look.second then
+				table.insert(bare, `    <c-mesh object="{safe(look.second)}" frame tint="{second}"></c-mesh>`)
+			end
+			table.insert(bare, "  </c-group>")
+		else
+			table.insert(out, (string.gsub(plain, "<span", `<span v-if="me.workshop.weapon == {at}"`, 1)))
+		end
+	end
+	if #bare > 0 then
+		table.insert(out, `<c-scene class="ww-thumb ww-wide" camera-orbit="{FACING}deg 77deg 58%" field-of-view="24deg"{lit(LOOKS[options.look])}>`)
+		table.insert(out, '  <c-hemisphere-light sky-colour="#e8f0f7" ground-colour="#4a443c" intensity="0.8"></c-hemisphere-light>')
+		table.insert(out, '  <c-directional-light position="-3 4 2" intensity="1"></c-directional-light>')
+		for _, line in bare do
+			table.insert(out, line)
+		end
+		table.insert(out, "</c-scene>")
+	end
+	return out
 end
 
 -- The parts something else in the kit can't sit with.
@@ -766,7 +644,7 @@ function screen.find(game)
 	local colours = if type(options.colours) == "table" then options.colours else {}
 	local look = LOOKS[options.look]
 	for name in look do
-		if name ~= "name" and name ~= "family" and name ~= "font" and name ~= "caps" and name ~= "hard" then
+		if not style.WORDS[name] then
 			local value = string.match(html, `%-%-ww%-{name}: ([^;\n]+);`)
 			if value and value ~= (colours[name] or look[name]) then
 				colours[name] = value
@@ -810,6 +688,7 @@ function screen.make(book, options)
 	-- A screen draws 32 pictures of 3D things at once, and small ones are
 	-- drawn for each part on the shelf.
 	limits.thumbs = shown <= 24
+	limits.worn = #book.finishes <= 24 and #book.finishes * #book.weapons <= 160
 
 	local out = {}
 	local function add(line)
@@ -822,10 +701,10 @@ function screen.make(book, options)
 	add("     --ww- colours here, or change it freely and leave the plugin's button alone. -->")
 	add("<style>")
 	add("  .ww {")
-	add("    " .. variables(look, options.font))
+	add("    " .. style.variables(look, options.font))
 	add("  }")
-	add(STYLE)
-	local more = larger(look, options.font)
+	add(style.STYLE)
+	local more = style.larger(look, options.font)
 	if more then
 		add(more)
 	end
@@ -838,68 +717,79 @@ function screen.make(book, options)
 	add('  <header class="ww-top">')
 	add('    <div class="ww-title">')
 	for at, weapon in book.weapons do
-		add(`      <div v-if="me.workshop.weapon == {at}"><p class="ww-kind">{safe(weapon.about or weapon.class or "Weapon")}</p><h1 class="ww-name">{safe(weapon.name)}</h1></div>`)
+		local about = weapon.about or weapon.class
+		add(`      <div v-if="me.workshop.weapon == {at}"><h1 class="ww-name">{safe(weapon.name)}</h1>{if about then `<p class="ww-about">{safe(about)}</p>` else ""}</div>`)
 	end
 	add("    </div>")
+	add('    <div class="ww-own">')
 	if options.level then
-		add(`    <p class="ww-have">Level <b>\{\{ number(me.{options.level}) }}</b></p>`)
+		add(`      <p class="ww-have">Level <b>\{\{ number(me.{options.level}) }}</b></p>`)
 	end
 	if options.money then
-		add(`    <p class="ww-have"><b>\{\{ number(me.{options.money}) }}</b>{if options.money_name ~= "" then " " .. safe(options.money_name) else ""}</p>`)
+		add(`      <p class="ww-have"><b>\{\{ number(me.{options.money}) }}</b>{if options.money_name ~= "" then " " .. safe(options.money_name) else ""}</p>`)
 	end
-	add(`    <button class="ww-press" @click="{press("close")}">Done</button>`)
+	add(`      <button class="ww-press" @click="{press("close")}">Done</button>`)
+	add("    </div>")
 	add("  </header>")
 
-	add('  <div class="ww-main">')
-	-- Left: the slots and what is on each.
-	add('    <nav class="ww-slots" c-focus-group aria-label="Slots">')
-	for index, slot in book.slots do
-		local fit = letter("fit", index)
-		add(`      <button class="ww-slot" id="ww-slot-{safe(slot.id)}" v-if="{fit} != '-'" :class="\{ 'ww-now': me.workshop.slot == {index} }" @click="{press("slot", index)}">`)
-		add(`        <span class="ww-slot-name">{safe(slot.name)}</span>`)
-		add('        <span class="ww-slot-part">')
-		add(`          <span class="ww-none" v-if="{fit} == '0'">Empty</span>`)
-		for _, part in book.parts do
-			if part.slot == slot.id then
-				add(`          <span v-if="{fit} == '{place_of[part.id]}'">{safe(part.name)}</span>`)
-			end
-		end
-		add("        </span>")
-		add("      </button>")
-	end
-	add("    </nav>")
-
-	-- The middle: the weapon, and the shelf under it.
-	add('    <div class="ww-middle">')
-	add('      <div class="ww-stage">')
+	-- The weapon, and what it does in numbers.
+	add('  <div class="ww-hero">')
+	add('    <div class="ww-stage">')
 	for at, weapon in book.weapons do
 		add(if options.flat then flat(book, weapon, at, index_of, place_of, look) else scene(book, weapon, at, index_of, place_of, look, limits, options))
 	end
 	if not options.flat then
-		add(`        <input class="ww-turn" type="range" min="{FACING - 180}" max="{FACING + 180}" step="6" :value="local.turn ?? {FACING}" @change="turn()" aria-label="Turn the weapon">`)
+		add(`      <input class="ww-turn" type="range" min="{FACING - 180}" max="{FACING + 180}" step="6" :value="local.turn ?? {FACING}" @change="turn()" aria-label="Turn the weapon">`)
 	end
-	add('        <div class="ww-steps">')
-	add(`          <button class="ww-press" @click="{press("undo")}">Undo</button>`)
-	add(`          <button class="ww-press" @click="{press("reset")}">As it came</button>`)
-	add("        </div>")
-	add("      </div>")
 	add('      <p class="ww-word"><span class="ww-note" v-if="me.workshop.note">{{ me.workshop.note }}</span><span v-if="!me.workshop.note">{{ me.workshop.says }}</span></p>')
-	add('      <div class="ww-tray ww-panel" c-tabs="shelf">')
-	add('        <div class="ww-tabs">')
-	add('          <button class="ww-tab" c-tab="parts">Parts</button>')
-	if #book.finishes > 0 then
-		add('          <button class="ww-tab" c-tab="finishes">Finishes</button>')
+	add("    </div>")
+	add('    <div class="ww-sums">')
+	for k, name in Bench.FACTS do
+		local at = (k - 1) * 11
+		local sign = letter("facts", at)
+		add(`      <p class="ww-sum"><b :class="\{ 'ww-up': {sign} == '+', 'ww-down': {sign} == '-' }"><span class="ww-was" v-if="{sign} != '='">\{\{ {run_of("facts", at + 1, 5)} }}{ARROW}</span>\{\{ {run_of("facts", at + 6, 5)} }}</b>{if Bench.COUNTED[k] == "" then "" else `<i v-if="{sign} == '='">{Bench.COUNTED[k]}</i>`}<span>{safe(name)}</span></p>`)
 	end
-	if #book.builds > 0 then
-		add('          <button class="ww-tab" c-tab="builds">Ready-made</button>')
-	end
-	add("        </div>")
-	add('        <div class="ww-shelf" c-tab-panel="parts" c-focus-group>')
+	add("    </div>")
+	add("  </div>")
+
+	-- The slots, and what is on each.
+	add('  <nav class="ww-slots" c-focus-group aria-label="Slots">')
 	for index, slot in book.slots do
-		add(`          <div class="ww-cards" v-if="me.workshop.slot == {index}">`)
-		if empties(book, slot) then
-			add(`          <div class="ww-card" v-if="{letter("fit", index)} != '0'"><button class="ww-go" id="ww-empty-{safe(slot.id)}" @click="{press("clear", index)}" {rests("look_off", index)}><span class="ww-of"><span class="ww-called">Leave empty</span><span class="ww-chips">Nothing on the {safe(string.lower(slot.name))}</span></span></button></div>`)
+		local fit = letter("fit", index)
+		add(`    <button class="ww-slot" id="ww-slot-{safe(slot.id)}" v-if="{fit} != '-'" :class="\{ 'ww-now': me.workshop.slot == {index} }" @click="{press("slot", index)}">`)
+		add(`      <span class="ww-slot-top"><span class="ww-slot-name">{safe(slot.name)}</span>{style.drawing(slot)}</span>`)
+		add('      <span class="ww-slot-part">')
+		add(`        <span class="ww-none" v-if="{fit} == '0'">Empty</span>`)
+		for _, part in book.parts do
+			if part.slot == slot.id then
+				add(`        <span v-if="{fit} == '{place_of[part.id]}'">{safe(part.name)}</span>`)
+			end
 		end
+		add("      </span>")
+		add("    </button>")
+	end
+	add("  </nav>")
+
+	-- What can go on: the slot's parts, the finishes and whole builds.
+	add('  <div class="ww-tray" c-tabs="shelf">')
+	add('    <div class="ww-bar-top">')
+	add('      <button class="ww-tab" c-tab="parts">Parts</button>')
+	if #book.finishes > 0 then
+		add('      <button class="ww-tab" c-tab="finishes">Finishes</button>')
+	end
+	add('      <button class="ww-tab" c-tab="builds">Builds</button>')
+	add('      <i class="ww-gap"></i>')
+	for index, slot in book.slots do
+		if empties(book, slot) then
+			add(`      <button class="ww-do" id="ww-empty-{safe(slot.id)}" v-if="me.workshop.slot == {index} && {letter("fit", index)} != '0'" @click="{press("clear", index)}" {rests("look_off", index)}>Take off</button>`)
+		end
+	end
+	add(`      <button class="ww-do" @click="{press("undo")}">Undo</button>`)
+	add(`      <button class="ww-do" @click="{press("reset")}">As it came</button>`)
+	add("    </div>")
+	add('    <div class="ww-shelf" c-tab-panel="parts" c-focus-group>')
+	for index, slot in book.slots do
+		add(`      <div class="ww-cards" v-if="me.workshop.slot == {index}">`)
 		local at = 0
 		for _, part in book.parts do
 			if part.slot == slot.id then
@@ -907,67 +797,64 @@ function screen.make(book, options)
 				at += 1
 			end
 		end
-		add("          </div>")
+		add("      </div>")
 	end
-	add("        </div>")
+	add("    </div>")
 	if #book.finishes > 0 then
-		add('        <div class="ww-shelf" c-tab-panel="finishes" c-focus-group>')
-		add('          <div class="ww-cards">')
+		add('    <div class="ww-shelf" c-tab-panel="finishes" c-focus-group>')
+		add('      <div class="ww-cards">')
 		for at, finish in book.finishes do
 			local mark = letter("marks", at - 1)
-			local main = finish.colours and finish.colours.main or "#888888"
-			local second = finish.colours and finish.colours.second or main
-			add(`          <div class="ww-card ww-swatch" :data-s="{mark}"><button class="ww-go" id="ww-finish-{safe(finish.id)}" @click="{press("finish", finish.number)}" {rests("look_finish", finish.number)}>`)
-			add(`            <span class="ww-dye" style="background: linear-gradient(135deg, {main} 58%, {second} 58%) no-repeat"></span>`)
-			add(`            <span class="ww-of"><span class="ww-called">{safe(finish.name)}</span> {marks("marks", at - 1, finish.unlock, { on = "On" })}</span></button>`)
+			add(`      <div class="ww-card" :data-s="{mark}"><button class="ww-go" id="ww-finish-{safe(finish.id)}" @click="{press("finish", finish.number)}" {rests("look_finish", finish.number)}>`)
+			for _, line in worn_in(book, finish, options, limits) do
+				add("        " .. line)
+			end
+			add(`        <span class="ww-of"><span class="ww-line"><span class="ww-called">{safe(finish.name)}</span>{worn("marks", at - 1, "On")}</span>`)
+			add(`        {marks("marks", at - 1, finish.unlock, {})}</span></button>`)
 			local sold = buy("marks", at - 1, "buy_finish", finish, options.money_name)
 			if sold ~= "" then
-				add("            " .. sold)
+				add("        " .. sold)
 			end
-			add("          </div>")
+			add("      </div>")
 		end
-		add("          </div>")
-		add("        </div>")
+		add("      </div>")
+		add("    </div>")
 	end
-	if #book.builds > 0 then
-		add('        <div class="ww-shelf" c-tab-panel="builds" c-focus-group>')
-		add('          <div class="ww-cards">')
-		for at, build in book.builds do
-			local mark = letter("marks", #book.finishes + at - 1)
-			local names = {}
-			for _, slot in book.slots do
-				local part = build.parts and book.part[build.parts[slot.id]]
-				if part then
-					table.insert(names, part.name)
-				end
+	add('    <div class="ww-shelf" c-tab-panel="builds" c-focus-group>')
+	add('      <div class="ww-cards">')
+	for at, build in book.builds do
+		local mark = letter("marks", #book.finishes + at - 1)
+		local names = {}
+		for _, slot in book.slots do
+			local part = build.parts and book.part[build.parts[slot.id]]
+			if part then
+				table.insert(names, part.name)
 			end
-			add(`          <div class="ww-card" v-if="{mark} != 'z'" :data-s="{mark}"><button class="ww-go" id="ww-build-{safe(build.id)}" @click="{press("build", at)}" {rests("look_build", at)}>`)
-			add(`            <span class="ww-of"><span class="ww-called">{safe(build.name)}</span><span class="ww-chips">{safe(build.about or table.concat(names, ", "))}</span>`)
-			add(`            <span class="ww-mark" v-if="{mark} == 'o'">On</span><span class="ww-mark" v-if="{mark} == 'l' || {mark} == 'p' || {mark} == 'k'">Has a part you don't own yet</span></span></button></div>`)
 		end
-		add("          </div>")
-		add("        </div>")
+		add(`      <div class="ww-card" v-if="{mark} != 'z'" :data-s="{mark}"><button class="ww-go ww-plain" id="ww-build-{safe(build.id)}" @click="{press("build", at)}" {rests("look_build", at)}>`)
+		add(`        <span class="ww-of"><span class="ww-line"><span class="ww-called">{safe(build.name)}</span>{worn("marks", #book.finishes + at - 1, "On")}</span><span class="ww-chips">{safe(build.about or table.concat(names, ", "))}</span>`)
+		add(`        <span class="ww-mark" v-if="{mark} == 'l' || {mark} == 'p' || {mark} == 'k'">Has a part you don't own yet</span></span></button></div>`)
 	end
+	add('        <div class="ww-card ww-code"><span>This build\'s code</span><b>{{ me.workshop.code }}</b>')
+	add(`          <input c-text="workshopcode" maxlength="40" placeholder="Try a friend's code" @submit="workshop('code', local.text.workshopcode)" aria-label="Try a code"></div>`)
 	add("      </div>")
 	add("    </div>")
+	add("  </div>")
 
 	-- Right: how it shoots, now and with what the player is looking at.
-	add('    <aside class="ww-facts ww-panel" aria-label="How it handles">')
-	add('      <div class="ww-bars">')
+	add('  <aside class="ww-facts ww-panel" aria-label="How it handles">')
+	add('    <h2 class="ww-head">Performance</h2>')
+	add('    <div class="ww-bars">')
 	local rated = #book.ratings
 	for k, rating in book.ratings do
 		local now, next_one = two("bars", (k - 1) * 2), two("bars", (rated + k - 1) * 2)
-		add(`      <div class="ww-bar"><span>{safe(rating.name)}</span><i><u :style="\{ width: min({now}, {next_one}) + '%' }"></u><u :class="\{ 'ww-more': {next_one} > {now}, 'ww-less': {next_one} < {now} }" :style="\{ left: min({now}, {next_one}) + '%', width: abs(({next_one}) - ({now})) + '%' }"></u></i><b>\{\{ {next_one} }}</b></div>`)
+		add(`    <div class="ww-bar"><span>{safe(rating.name)}</span><i><u :style="\{ width: min({now}, {next_one}) + '%' }"></u><u :class="\{ 'ww-more': {next_one} > {now}, 'ww-less': {next_one} < {now} }" :style="\{ left: min({now}, {next_one}) + '%', width: abs(({next_one}) - ({now})) + '%' }"></u></i><b>\{\{ {next_one} }}</b>`)
+		add(`      <em><span v-if="{next_one} > {now}" class="ww-up">+\{\{ ({next_one}) - ({now}) }}</span><span v-if="{next_one} < {now}" class="ww-down">\{\{ ({next_one}) - ({now}) }}</span></em></div>`)
 	end
-	add("      </div>")
-	add('      <div class="ww-sums">')
-	for k, name in Bench.FACTS do
-		local at = (k - 1) * 11
-		local sign = letter("facts", at)
-		add(`        <p class="ww-sum"><span>{safe(name)}</span><b :class="\{ 'ww-up': {sign} == '+', 'ww-down': {sign} == '-' }">\{\{ {run_of("facts", at + 6, 5)} }}{if Bench.COUNTED[k] == "" then "" else `<i>{Bench.COUNTED[k]}</i>`}</b></p>`)
-	end
-	add("      </div>")
-	add('      <div class="ww-kick">')
+	add("    </div>")
+	add("  </aside>")
+	add('  <div class="ww-kick ww-panel">')
+	add('    <p class="ww-line"><span class="ww-head">Recoil</span><span class="ww-mark">Ten shots</span></p>')
 	local points, dots = {}, {}
 	for shot = 1, Bench.SPRAY do
 		local at = 2 + (shot - 1) * 4
@@ -975,16 +862,14 @@ function screen.make(book, options)
 		table.insert(points, `({x}) + ',' + ({y})`)
 		table.insert(dots, `<circle :cx="{x}" :cy="{y}" r="{if shot == 1 then "4.4" else "3"}" fill="{if shot == 1 then "var(--ww-accent)" else "var(--ww-ink)"}"></circle>`)
 	end
-	add('        <svg viewBox="0 0 100 100" aria-label="Where ten shots climb to">')
-	add(`          <polyline :points="{table.concat(points, " + ' ' + ")}" fill="none" stroke="var(--ww-soft)" stroke-width="1.6"></polyline>`)
+	add('    <svg viewBox="-42 0 184 100" aria-label="Where ten shots climb to">')
+	add('      <path d="M-42 25H142M-42 50H142M-42 75H142M-25 0V100M0 0V100M25 0V100M75 0V100M100 0V100M125 0V100" fill="none" stroke="var(--ww-edge)" stroke-width="0.7"></path>')
+	add('      <path d="M-42 94H142M50 0V100" fill="none" stroke="var(--ww-edge)" stroke-width="1.6"></path>')
+	add(`      <polyline :points="{table.concat(points, " + ' ' + ")}" fill="none" stroke="var(--ww-soft)" stroke-width="1.6"></polyline>`)
 	for _, dot in dots do
-		add("          " .. dot)
+		add("      " .. dot)
 	end
-	add("        </svg>")
-	add('        <div class="ww-share"><span>Its code</span><b>{{ me.workshop.code }}</b>')
-	add(`          <input c-text="workshopcode" maxlength="40" placeholder="Try a code" @submit="workshop('code', local.text.workshopcode)" aria-label="Try a code"></div>`)
-	add("      </div>")
-	add("    </aside>")
+	add("    </svg>")
 	add("  </div>")
 	add("</section>")
 
@@ -1022,13 +907,12 @@ function screen.hud(options)
 	for name, value in options.colours or {} do
 		look[name] = value
 	end
-	local family = FAMILIES[options.font or look.family] or {}
 	local out = {
 		screen.START,
 		"<style>",
 		"  .ww-hud {",
-		"    " .. variables(look, options.font),
-		`    position: absolute; inset: 0; font-size: {number(2.45 * (family.size or 1))}vh; line-height: 1.2; color: var(--ww-ink);`,
+		"    " .. style.variables(look, options.font),
+		`    position: absolute; inset: 0; font-size: {number(2.45 * style.size(look, options.font))}vh; line-height: 1.2; color: var(--ww-ink);`,
 		"  }",
 		"  .ww-tip { position: absolute; left: 50%; bottom: 22vh; transform: translateX(-50%); display: flex; gap: 0.6em; align-items: center;",
 		"    padding: 0.5em 0.9em; font-weight: var(--ww-bold); background: var(--ww-panel); border: var(--ww-line) solid var(--ww-edge); border-radius: var(--ww-round); }",
