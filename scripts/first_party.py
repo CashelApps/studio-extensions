@@ -28,13 +28,13 @@ NOTICES = {
     "behaviour-trees": "0ae514493f2f4cd4ebc9f8f181a29bac1972237884bff0646e56d7006e908f4a",
     "blender-bridge": "8e64b4d7808736c74fd3e3894c89eaeeb0ca017958f54f92410460a09ba8feb1",
     "boats-and-sea": "10869363b05a11442359aa6126fca23f23a32d0924f7bc65a5fbfb6fa6cce5e8",
-    "boss-fights": "91d2d48d931520e629a4f02d5a1db0eb578270c90853f0c63c6fafa7265db543",
+    "boss-fights": "59e047d9a852538d2b77c45fabce2a7ee1e429ea99ba4891bd21bc3e326b9849",
     "camera-kit": "5b613e4b352e821abf375e29eb3cfd831926c7bb7ae20884e74c853a4dad9a3c",
     "dialogue-quests": "8417e0959722cbe1badb1e5d22372139ff3dbb6c6d4674a48307513ef38c41ff",
     "diggable-worlds": "202b71bb6b7dc3a7f7ffec7aead6af11a797d439fa4593658dca5fe988a56d17",
     "houdini-bridge": "79a9b4f46b55262c401763384cd32f968de293e133e3bc1e51f47ee0c78e38b3",
     "melee-combat": "4c4ada42557ceb5ab76918b22b981b61f215768f41ec344f95316c1546794fd5",
-    "skills-loot": "fe547f375f8619ff6ab85240e80deefaf48e86a3f7be5a39e9477c469d4abdb7",
+    "skills-loot": "31b56248aee9822aba816a324570ed5a12f1c9c11b106e2d7578528b405a964e",
     "zbrush-bridge": "a109567b4f2d2d97fcaccd56c60fa37a76762df6467877efa25395cab9805aba",
 }
 
