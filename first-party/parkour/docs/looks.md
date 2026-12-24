@@ -13,6 +13,9 @@ and legs, and needs no clips.
   height to finish the turn. **sometimes** is about half of those jumps, and
   **always** is every one. The realistic style never flips unless you ask.
 - **Pose strength** at 1 is the whole pose. Less keeps some of the clip.
+- **Full hands** come before looking round. A character that turns its back
+  towards where it looks faces the way it goes while it holds a rope, a
+  handle or a ledge, and looks round again after.
 - **Arms** at 1 lift as far as each move takes them. If a coat or a pair of
   sleeves stretches as they lift, try 0.5: its arms stay nearer its side, and
   it hangs from a zipline's handle by two straps.
