@@ -8,7 +8,7 @@ the middle of it as a hero. The planner shows the field from above, plays
 the battle out many times to say who would win, makes the two sides fair,
 and lets a game write its own soldiers, formations and rules.
 
-Requires Studio tools 4, sockets 12 and game script API 239 or later.
+Requires Studio tools 4, sockets 12 and game script API 246 or later.
 Everything here is Cashel's own work. See
 `NOTICE-cashel.huge-battles.txt` for the licence terms.
 
