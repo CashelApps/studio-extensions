@@ -1,0 +1,228 @@
+{
+  "about": "People on the pavements of a road, and the words that say what is missing",
+  "space": "3d",
+  "start": [
+    {
+      "edit": "create_scene",
+      "scene": "main",
+      "name": "Main"
+    },
+    {
+      "edit": "create_object",
+      "object": "world",
+      "name": "World",
+      "parent": {
+        "scene": "main"
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "world",
+        "key": "world"
+      },
+      "value": {
+        "bool": true
+      }
+    },
+    {
+      "edit": "create_object",
+      "object": "ground",
+      "name": "Ground",
+      "parent": {
+        "scene": "main"
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "ground",
+        "key": "shape"
+      },
+      "value": {
+        "text": "box"
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "ground",
+        "key": "scale"
+      },
+      "value": {
+        "vector3": [
+          400.0,
+          1.0,
+          400.0
+        ]
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "ground",
+        "key": "position"
+      },
+      "value": {
+        "vector3": [
+          0.0,
+          -0.5,
+          0.0
+        ]
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "ground",
+        "key": "body"
+      },
+      "value": {
+        "text": "static"
+      }
+    },
+    {
+      "edit": "create_object",
+      "object": "ann",
+      "name": "Ann",
+      "parent": {
+        "scene": "main"
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "ann",
+        "key": "template"
+      },
+      "value": {
+        "bool": true
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "ann",
+        "key": "shape"
+      },
+      "value": {
+        "text": "capsule"
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "ann",
+        "key": "scale"
+      },
+      "value": {
+        "vector3": [
+          0.5,
+          0.9,
+          0.5
+        ]
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "ann",
+        "key": "position"
+      },
+      "value": {
+        "vector3": [
+          0.0,
+          -20.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "edit": "create_object",
+      "object": "bob",
+      "name": "Bob",
+      "parent": {
+        "scene": "main"
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "bob",
+        "key": "template"
+      },
+      "value": {
+        "bool": true
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "bob",
+        "key": "shape"
+      },
+      "value": {
+        "text": "box"
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "bob",
+        "key": "scale"
+      },
+      "value": {
+        "vector3": [
+          0.4,
+          1.6,
+          0.4
+        ]
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "bob",
+        "key": "position"
+      },
+      "value": {
+        "vector3": [
+          2.0,
+          -20.0,
+          0.0
+        ]
+      }
+    }
+  ],
+  "steps": [
+    {
+      "tool": "add_crowd",
+      "arguments": {
+        "kind": "street"
+      },
+      "expect": {
+        "stops": "There are no roads"
+      }
+    },
+    {
+      "tool": "add_traffic",
+      "arguments": {},
+      "expect": {
+        "stops": "There are no roads"
+      }
+    }
+  ]
+}

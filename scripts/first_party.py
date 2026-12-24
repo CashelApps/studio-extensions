@@ -14,8 +14,8 @@ EXTENSIONS = {".json", ".txt", ".md", ".lua", ".luau", ".py", ".glsl"}
 # The small pictures a plugin's own pages draw, kept in its `pictures` folder.
 PICTURES = {".png", ".webp"}
 EXPECTED = {"aseprite-bridge", "behaviour-trees", "blender-bridge", "camera-kit",
-            "dialogue-quests", "houdini-bridge", "huge-battles", "project-health",
-            "river-tools", "toon-looks", "zbrush-bridge"}
+            "dialogue-quests", "houdini-bridge", "huge-battles", "living-crowds",
+            "project-health", "river-tools", "toon-looks", "zbrush-bridge"}
 # Changes to existing notices need explicit review, including the MIT component.
 NOTICES = {
     "aseprite-bridge": "4bc142e0e9777733ff44e441d7f1b43b85647b241c174a0554ca6ab7320df65c",
@@ -25,6 +25,7 @@ NOTICES = {
     "dialogue-quests": "8417e0959722cbe1badb1e5d22372139ff3dbb6c6d4674a48307513ef38c41ff",
     "houdini-bridge": "79a9b4f46b55262c401763384cd32f968de293e133e3bc1e51f47ee0c78e38b3",
     "huge-battles": "3e55c8fbae13952285fda7c27e1924ea12eebf1c513215c25d35a2056a943025",
+    "living-crowds": "c2cf93e601da8f3da544f5123722a5cddcd95ed9ec829f615ba7ec63ad72f966",
     "zbrush-bridge": "a109567b4f2d2d97fcaccd56c60fa37a76762df6467877efa25395cab9805aba",
 }
 
