@@ -25,9 +25,12 @@ Field.strike(x, z, 12, 25, 30, 1)
 | `Field.begin()` | Starts a battle that waits. |
 | `Field.set_pace(percent)` | How fast it runs. 0 stops it, and orders still go through. |
 
-A regiment's shared state can be read and shown anywhere: `regiment.men` is
-the soldiers left, `regiment.heart` its nerve out of 100, and
-`battle.winner` the side that won.
+A regiment's shared state can be read and shown anywhere. `regiment.men`
+holds two numbers, the soldiers left and how many it began with, and
+`regiment.heart` holds its nerve and its tiredness, each out of 100:
+`local left, began = game.get(regiment, "regiment.men")`. A screen reads the
+first as `regiment.men[0]`. `battle.winner` is the side that won, and
+`battle.phase` is 2 once the battle is over.
 
 ## Events
 
