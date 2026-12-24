@@ -1,7 +1,8 @@
 # Zipline
 
 The character takes hold of a line above it, rides it down and jumps off
-with the line's speed.
+with the line's speed. One whose arms are too short for the bar hangs from
+two loops instead, so its hands always hold something.
 
 - **Speed** is how fast it rides, when the line names no speed of its own.
 - **Takes hold** chooses between a touch, for lines it only has to jump
