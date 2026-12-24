@@ -1029,6 +1029,7 @@
                 {
                   "astryx": "HStack",
                   "props": { "gap": 2, "vAlign": "center", "wrap": "wrap" },
+                  "when": { "key": "map_cards" },
                   "children": [
                     {
                       "astryx": "Text",
@@ -1038,7 +1039,6 @@
                     {
                       "astryx": "Button",
                       "props": { "label": "Draw it again", "icon": "restart", "size": "sm", "variant": "secondary" },
-                      "when": { "key": "map_cards" },
                       "run": "draw_map"
                     }
                   ]
@@ -1050,7 +1050,7 @@
                     "description": "Every crowd's place, with the roads and the biggest buildings round it.",
                     "icon": "map"
                   },
-                  "when": { "key": "map_cards", "not": true },
+                  "when": { "key": "map_cards", "is": [] },
                   "slots": {
                     "actions": [
                       {
@@ -1078,8 +1078,7 @@
                     { "label": "Change its day", "icon": "sun", "run": "choose_crowd", "args": {"page": "day"} },
                     { "label": "Paint it", "icon": "brush", "run": "choose_crowd", "args": {"page": "paint"} },
                     { "label": "Take it away", "icon": "trash", "run": "take_away" }
-                  ],
-                  "buttons": [{"label": "Open", "icon": "users", "run": "choose_crowd", "args": {"page": "people"}}]
+                  ]
                 }
               ]
             }
@@ -1456,6 +1455,7 @@
                                 "kind": "vector",
                                 "key": "size",
                                 "label": "Exact size",
+                                "axes": ["Wide", "Tall", "Deep"],
                                 "min": 0,
                                 "max": 2000,
                                 "step": 1
@@ -2838,15 +2838,17 @@
                                     "kind": "curve",
                                     "key": "pick_curve",
                                     "label": "How full, hour by hour",
+                                    "x": { "label": "Hour of the day", "min": 0, "max": 24, "step": 0.25 },
+                                    "y": { "label": "How full", "min": 0, "max": 100, "step": 1, "unit": "%" },
                                     "default": {
                                       "points": [
                                         { "x": 0, "y": 0 },
-                                        { "x": 0.25, "y": 0.05 },
-                                        { "x": 0.38, "y": 0.8 },
-                                        { "x": 0.52, "y": 1 },
-                                        { "x": 0.75, "y": 0.7 },
-                                        { "x": 0.95, "y": 0.05 },
-                                        { "x": 1, "y": 0 }
+                                        { "x": 6, "y": 5 },
+                                        { "x": 9, "y": 80 },
+                                        { "x": 12.5, "y": 100 },
+                                        { "x": 18, "y": 70 },
+                                        { "x": 23, "y": 5 },
+                                        { "x": 24, "y": 0 }
                                       ]
                                     }
                                   }

@@ -210,7 +210,6 @@
   "steps": [
     {
       "tool": "add_crowd",
-      "socket": "popup",
       "arguments": {
         "kind": "street"
       },
@@ -220,7 +219,6 @@
     },
     {
       "tool": "add_traffic",
-      "socket": "popup",
       "arguments": {},
       "expect": {
         "stops": "There are no roads"

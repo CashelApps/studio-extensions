@@ -308,7 +308,6 @@
   "steps": [
     {
       "tool": "add_crowd",
-      "socket": "popup",
       "arguments": {
         "kind": "street",
         "how_many": 300
@@ -321,7 +320,6 @@
     },
     {
       "tool": "paint_crowd",
-      "socket": "popup",
       "arguments": {
         "strokes": [
           {
@@ -348,7 +346,6 @@
     },
     {
       "tool": "paint_crowd",
-      "socket": "popup",
       "arguments": {
         "clear": true
       },
@@ -359,7 +356,6 @@
     },
     {
       "tool": "change_crowd",
-      "socket": "popup",
       "arguments": {
         "people": 120,
         "on_noise": "flee"
@@ -372,7 +368,6 @@
     },
     {
       "tool": "add_traffic",
-      "socket": "popup",
       "arguments": {},
       "expect": {
         "stops": "no car"

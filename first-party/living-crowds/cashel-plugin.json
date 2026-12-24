@@ -49,10 +49,6 @@
       "description": "Fills a place with people: `kind` is a street, market, square, stadium, concert, rally, queue, stroll, parade, race, park or station. Say where with `at` and `size`, a `path` for a route, or `on` an object. It works out how many fit, their day and how they behave. One change, one Undo.",
       "faces": [
         {
-          "socket": "popup",
-          "label": "Add a crowd"
-        },
-        {
           "socket": "tab.objects.item",
           "label": "Fill this with people"
         },
@@ -71,26 +67,14 @@
       "id": "change_crowd",
       "code": "studio/change_crowd.luau",
       "input": "studio/change_crowd.schema.json",
-      "description": "Changes a crowd, or every crowd: how full it is, the hours it keeps, who is in it, its colours, its pace and what it does about a loud noise. Only what is given changes.",
-      "faces": [
-        {
-          "socket": "popup",
-          "label": "Change a crowd"
-        }
-      ]
+      "description": "Changes a crowd, or every crowd: how full it is, the hours it keeps, who is in it, its colours, its pace and what it does about a loud noise. Only what is given changes."
     },
     {
       "kind": "tool",
       "id": "paint_crowd",
       "code": "studio/paint_crowd.luau",
       "input": "studio/paint_crowd.schema.json",
-      "description": "Makes parts of a street or an open place busier, quieter or as they were, along strokes given as points or painted on the stage.",
-      "faces": [
-        {
-          "socket": "popup",
-          "label": "Paint a crowd"
-        }
-      ]
+      "description": "Makes parts of a street or an open place busier, quieter or as they were, along strokes given as points or painted on the stage."
     },
     {
       "kind": "tool",
@@ -99,10 +83,6 @@
       "input": "studio/make_people.schema.json",
       "description": "Builds up to 12 different people out of plain shapes as templates, in a style and clothes that suit the game, and makes a crowd of them. They stand in until the game has people of its own.",
       "faces": [
-        {
-          "socket": "popup",
-          "label": "Make people"
-        },
         {
           "socket": "palette",
           "label": "Make people for the crowds"
@@ -117,10 +97,6 @@
       "description": "Makes a stall, a busker, a shop window or a bench somewhere that people of the crowds round it stop for a while.",
       "faces": [
         {
-          "socket": "popup",
-          "label": "Make people stop here"
-        },
-        {
           "socket": "tab.objects.item",
           "label": "Make people stop here"
         }
@@ -133,10 +109,6 @@
       "input": "studio/add_reaction.schema.json",
       "description": "Makes a crowd cheer, do the wave, clap, gather, look, duck, calm down or run when something happens, with no script to write: an event such as goal, somebody coming near, an hour or a steady beat.",
       "faces": [
-        {
-          "socket": "popup",
-          "label": "Add a reaction"
-        },
         {
           "socket": "tab.objects.item",
           "label": "Make a crowd react to this"
@@ -151,10 +123,6 @@
       "description": "Turns the few people of a crowd nearest a player into real characters that can be bumped into, talked to or hurt, and melts them back once the player has gone.",
       "faces": [
         {
-          "socket": "popup",
-          "label": "Real up close"
-        },
-        {
           "socket": "tab.objects.item",
           "label": "Bring its people to life"
         }
@@ -167,10 +135,6 @@
       "input": "studio/add_traffic.schema.json",
       "description": "Keeps cars on the roads round every player, made from the game's own car templates: more in the rush hours, fewer at night.",
       "faces": [
-        {
-          "socket": "popup",
-          "label": "Add traffic"
-        },
         {
           "socket": "palette",
           "label": "Add traffic to the roads"
@@ -186,26 +150,14 @@
       "id": "set_limits",
       "code": "studio/set_limits.luau",
       "input": "studio/set_limits.schema.json",
-      "description": "Sets how many of a game's crowds are drawn at once and how far away they are seen. Past the most, some may not show.",
-      "faces": [
-        {
-          "socket": "popup",
-          "label": "Set limits"
-        }
-      ]
+      "description": "Sets how many of a game's crowds are drawn at once and how far away they are seen. Past the most, some may not show."
     },
     {
       "kind": "tool",
       "id": "take_away",
       "code": "studio/take_away.luau",
       "input": "studio/take_away.schema.json",
-      "description": "Takes a crowd, a reaction or the traffic out of the game. Undo brings it back.",
-      "faces": [
-        {
-          "socket": "popup",
-          "label": "Take away"
-        }
-      ]
+      "description": "Takes a crowd, a reaction or the traffic out of the game. Undo brings it back."
     },
     {
       "kind": "tool",
@@ -214,10 +166,6 @@
       "input": "studio/make_town.schema.json",
       "description": "Gives the game's houses and shops the people who live and work in them: each has a home, a job, a name and a day of their own, and walks to work, to lunch and out in the evening. It finds the places by what they are called, or takes object ids. Changes the town it made when asked again.",
       "faces": [
-        {
-          "socket": "popup",
-          "label": "Bring the town to life"
-        },
         {
           "socket": "palette",
           "label": "Bring the town to life"
@@ -236,10 +184,6 @@
       "description": "Says what one object is to the town, whatever it is called: a home, a workplace, somewhere to go, somewhere to eat, or nothing. A town that has its people settles them again.",
       "faces": [
         {
-          "socket": "popup",
-          "label": "Give a place its part in the town"
-        },
-        {
           "socket": "tab.objects.item",
           "label": "Give it a part in the town"
         }
@@ -253,10 +197,6 @@
       "description": "Tells who one of the town's people is: their name, home, job, who they live with, their day and what they would say of their life. It changes nothing.",
       "faces": [
         {
-          "socket": "popup",
-          "label": "Meet somebody"
-        },
-        {
           "socket": "palette",
           "label": "Meet somebody in the town"
         }
@@ -267,13 +207,7 @@
       "id": "read_town",
       "code": "studio/read_town.luau",
       "input": "studio/read_town.schema.json",
-      "description": "Reads the town as the page would make it: the homes, workplaces and other places it finds, who does what at each hour, and what is missing. It changes nothing.",
-      "faces": [
-        {
-          "socket": "popup",
-          "label": "Read the town"
-        }
-      ]
+      "description": "Reads the town as the page would make it: the homes, workplaces and other places it finds, who does what at each hour, and what is missing. It changes nothing."
     },
     {
       "kind": "tool",
@@ -282,10 +216,6 @@
       "input": "studio/read_crowds.schema.json",
       "description": "Reads every crowd: who is about at each hour, what is wrong and how to put it right, its people, the reactions, the cars and the limits. It changes nothing.",
       "faces": [
-        {
-          "socket": "popup",
-          "label": "Read the crowds"
-        },
         {
           "socket": "palette",
           "label": "Check the crowds"
@@ -297,26 +227,14 @@
       "id": "draw_map",
       "code": "studio/draw_map.luau",
       "input": "studio/draw_map.schema.json",
-      "description": "Draws the town from above on the Town map page: every crowd's place with the roads and the biggest buildings round it.",
-      "faces": [
-        {
-          "socket": "popup",
-          "label": "Draw the map"
-        }
-      ]
+      "description": "Draws the town from above on the Town map page: every crowd's place with the roads and the biggest buildings round it."
     },
     {
       "kind": "tool",
       "id": "choose_crowd",
       "code": "studio/choose_crowd.luau",
       "input": "studio/choose_crowd.schema.json",
-      "description": "Opens one of the plugin's pages with a crowd chosen on it, or the page that starts a new one of a `start` kind.",
-      "faces": [
-        {
-          "socket": "popup",
-          "label": "Choose a crowd"
-        }
-      ]
+      "description": "Opens one of the plugin's pages with a crowd chosen on it, or the page that starts a new one of a `start` kind."
     },
     {
       "kind": "panel",

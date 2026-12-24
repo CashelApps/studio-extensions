@@ -107,17 +107,18 @@ function days.read(text)
 	return hours
 end
 
--- The points of a curve drawn from 0 to 1 both ways, as hours and shares.
+-- The points of a curve drawn over the hours, 0 to 24 across and 0 to 100
+-- per cent up, as hours and shares.
 function days.from_curve(points)
 	local hours = {}
 	for i, point in ipairs(points) do
 		-- Two points at one hour are a step: the second a moment later.
-		local hour = math.clamp(point.x, 0, 1) * 24
+		local hour = math.clamp(point.x, 0, 24)
 		if i > 1 and hour <= hours[#hours][1] then
 			hour = hours[#hours][1] + 0.01
 		end
 		if hour <= 24 and #hours < 48 then
-			table.insert(hours, { hour, math.clamp(point.y, 0, 1) })
+			table.insert(hours, { hour, math.clamp(point.y, 0, 100) / 100 })
 		end
 	end
 	return hours
@@ -127,6 +128,42 @@ end
 function days.clock(hour)
 	local minutes = math.floor((hour % 24) * 60 + 0.5) % 1440
 	return string.format("%02d:%02d", math.floor(minutes / 60), minutes % 60)
+end
+
+-- The hours in words: "Busiest at 11:00. Nobody from 18:00 to 06:30."
+function days.say(hours)
+	if #hours == 0 then
+		return "Everyone is there, day and night."
+	end
+	local most, least = 0, 1
+	for _, point in ipairs(hours) do
+		most, least = math.max(most, point[2]), math.min(least, point[2])
+	end
+	if most == least then
+		return string.format("%g in 100 are there, day and night.", math.floor(most * 100 + 0.5))
+	end
+	-- The longest stretch of the day that stays at `share`.
+	local function stretch(share)
+		local from, long
+		for i, point in ipairs(hours) do
+			if point[2] == share then
+				local on = 0
+				while on < #hours - 1 and hours[(i + on) % #hours + 1][2] == share do
+					on += 1
+				end
+				local last = hours[(i + on - 1) % #hours + 1]
+				local lasts = (last[1] - point[1]) % 24
+				if long == nil or lasts > long then
+					from, long = point[1], lasts
+				end
+			end
+		end
+		if long < 0.05 then
+			return "at " .. days.clock(from)
+		end
+		return string.format("from %s to %s", days.clock(from), days.clock(from + long))
+	end
+	return string.format("Busiest %s. %s %s.", stretch(most), if least == 0 then "Nobody" else "Quietest", stretch(least))
 end
 
 return days

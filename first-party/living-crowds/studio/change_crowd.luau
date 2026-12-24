@@ -58,7 +58,7 @@ function run(input)
 	end
 
 	local change = game.changes()
-	local did = {}
+	local did, fuller = {}, {}
 	local function note(words)
 		if not table.find(did, words) then
 			table.insert(did, words)
@@ -72,6 +72,9 @@ function run(input)
 		if people then
 			change:field(crowd.id, "people", people)
 			note(string.format("has %d people", people))
+			if people > crowd.people and game.SEEN_WHOLE[crowd.place] then
+				fuller[crowd.id] = people
+			end
 		end
 		if hours then
 			change:hours(crowd.id, hours)
@@ -150,7 +153,15 @@ function run(input)
 	if #change.list == 0 then
 		error("Nothing to change: give `people`, `how_full`, `keeps`, `hours`, `add_look`, `tints` or another setting.", 0)
 	end
+	local whole = ""
+	if next(fuller) then
+		local crowds = game.crowds()
+		for _, crowd in ipairs(crowds) do
+			crowd.people = fuller[crowd.id] or crowd.people
+		end
+		whole = change:show_whole(crowds)
+	end
 	change:apply("Living Crowds changes " .. (if #chosen == 1 then chosen[1].name else "every crowd"))
 	local who = if #chosen == 1 then "“" .. chosen[1].name .. "”" else "Every crowd"
-	return { says = who .. " " .. table.concat(did, " and ") .. ".", crowd = chosen[1].id }
+	return { says = who .. " " .. table.concat(did, " and ") .. "." .. whole, crowd = chosen[1].id }
 end

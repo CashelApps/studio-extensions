@@ -136,7 +136,11 @@ function run(input)
 		met = string.format(" The game had nobody to fill it with, so it also has %d people made of plain shapes: swap them for your own under People.", #persons)
 	end
 	local id = change:crowd(made, scene)
+	table.insert(crowds, made)
+	local whole = if game.SEEN_WHOLE[made.place] then change:show_whole(crowds) else ""
 	change:apply("Living Crowds adds " .. made.name)
+	-- The pages about one crowd open on the newest.
+	game.show({ crowd = id })
 
 	local where = {
 		streets = if made.size then "along the streets drawn round" else "along the pavements of every street",
@@ -145,7 +149,7 @@ function run(input)
 		stand = made.size and string.format("in a stand %.0f metres wide", made.size[1]) or "",
 	}
 	return {
-		says = string.format("%s has %d people %s.%s", made.name, made.people, where[made.place], met),
+		says = string.format("%s has %d people %s.%s%s", made.name, made.people, where[made.place], met, whole),
 		crowd = id,
 		people = made.people,
 	}

@@ -270,7 +270,6 @@
   "steps": [
     {
       "tool": "add_reaction",
-      "socket": "popup",
       "arguments": {
         "reaction": "cheer"
       },
@@ -280,7 +279,6 @@
     },
     {
       "tool": "add_crowd",
-      "socket": "popup",
       "arguments": {
         "kind": "stadium",
         "name": "North stand",
@@ -305,7 +303,6 @@
     },
     {
       "tool": "add_reaction",
-      "socket": "popup",
       "arguments": {
         "reaction": "cheer",
         "when": "event",
@@ -319,7 +316,6 @@
     },
     {
       "tool": "add_reaction",
-      "socket": "popup",
       "arguments": {
         "reaction": "wave",
         "when": "every",
@@ -332,7 +328,6 @@
     },
     {
       "tool": "add_reaction",
-      "socket": "popup",
       "arguments": {
         "reaction": "Salute Slow",
         "event": "won"
@@ -345,7 +340,6 @@
     },
     {
       "tool": "add_reaction",
-      "socket": "popup",
       "arguments": {
         "reaction": "sit, stand"
       },
@@ -355,7 +349,6 @@
     },
     {
       "tool": "add_reaction",
-      "socket": "popup",
       "arguments": {
         "reaction": "cheer",
         "event": "two words"
@@ -366,7 +359,6 @@
     },
     {
       "tool": "paint_crowd",
-      "socket": "popup",
       "arguments": {
         "clear": true
       },

@@ -245,6 +245,9 @@ function game.object(id, fields)
 	return nil
 end
 
+-- The most people a game can be set to draw at once.
+game.MOST_DRAWN = 32768
+
 -- What the game's world says: the hour it starts at and how many people it
 -- draws at most.
 function game.world()
@@ -438,6 +441,10 @@ local function group_id(n)
 	return "townspeople-" .. n
 end
 
+-- What the game calls each role a place has in people's lives. They say
+-- it of themselves, as in "My haunt is the tavern."
+local ROLES = { home = "home", work = "work", out = "haunt" }
+
 -- The town this plugin made, or nil: how many people and groups it has,
 -- and the ids of its people's looks and places by role.
 function game.town()
@@ -461,8 +468,8 @@ function game.town()
 				return ids
 			end
 			found.looks = list("looks")
-			for _, role in ipairs({ "home", "work", "out" }) do
-				found.places[role] = list(role)
+			for role, called in pairs(ROLES) do
+				found.places[role] = list(called)
 			end
 		end
 	end
@@ -480,7 +487,11 @@ function game.townsperson(n)
 	local sheet = person.sheet
 	local at = {}
 	for _, place in ipairs(sheet.places or {}) do
-		at[place.role] = place.place
+		for role, called in pairs(ROLES) do
+			if place.role == called then
+				at[role] = place.place
+			end
+		end
 	end
 	local with = {}
 	for _, mate in ipairs(sheet.household and sheet.household.named or {}) do
@@ -868,16 +879,16 @@ function edits:town(made, scene, was)
 			table.insert(plan, {
 				from = town.clock(block.from),
 				doing = block.doing,
-				role = if block.role ~= "eat" then block.role else nil,
+				role = ROLES[block.role],
 				need = if block.role == "eat" then town.MEAL else nil,
 			})
 		end
 		local places = {}
-		for _, role in ipairs({ "home", "work", "out" }) do
+		for role, called in pairs(ROLES) do
 			if #made.places[role] > 0 then
-				places[role] = {}
+				places[called] = {}
 				for _, place in ipairs(made.places[role]) do
-					table.insert(places[role], place.id)
+					table.insert(places[called], place.id)
 				end
 			end
 		end
@@ -909,6 +920,29 @@ function edits:town(made, scene, was)
 		table.insert(self.list, { edit = "remove_ai_player", player = group_id(n) })
 		self:delete(had[n])
 	end
+end
+
+-- The places seen whole, with everybody in view at once. A street's people
+-- and a route's are spread out, so only some of them ever are.
+game.SEEN_WHOLE = { stand = true, area = true }
+
+-- Lets the places seen whole show everybody: raises the most people drawn at
+-- once to hold them all. `crowds` are the game's crowds as they will be.
+-- Gives the words that say so, or "" when they fit already.
+function edits:show_whole(crowds)
+	local people = 0
+	for _, crowd in ipairs(crowds) do
+		if game.SEEN_WHOLE[crowd.place] then
+			people += crowd.people
+		end
+	end
+	local world = game.world()
+	local most = math.min(math.ceil(people / 1000) * 1000, game.MOST_DRAWN)
+	if world.id == nil or world.flat or most <= world.figures then
+		return ""
+	end
+	self:set(world.id, "crowd_figures", "int", most)
+	return string.format(" So that everyone shows, the game now draws up to %d people at once: lower it under Speed if it runs slowly.", most)
 end
 
 -- Has somewhere serve meals, to `room` people at once, each taking

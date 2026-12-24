@@ -3,7 +3,8 @@
 A crowd costs by how many people are in view, not by how many it has.
 
 - **People drawn at once** is the most the game ever draws. Past it some may
-  not show, so keep it above what your widest view needs.
+  not show, so keep it above what your widest view needs. A stand or square
+  that holds more than it shows raises it, and says so.
 - **How far they are seen** hides people beyond that many metres.
 
 A game with a flat (orthographic) camera, one that shows another camera's
@@ -11,9 +12,13 @@ view on a screen in its world, or one in an older browser shows about 800
 people at once at the most, whatever you choose here, and about 250 in a
 browser. Fill such a game with smaller crowds.
 
+The same goes for people you give a material that is toon, flat-shaded,
+glowing or see-through. For a full stadium, use plain lit materials, as the
+stand-ins have.
+
 If a game runs slowly, use fewer kinds of person first: six kinds cost less
-than thirty, and colours and sizes vary at no cost. Then lower how many real characters come to life up
-close.
+than thirty, and colours and sizes vary at no cost. Then lower how many
+real characters come to life up close.
 
 ```cashel-call
 {

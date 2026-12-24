@@ -55,7 +55,7 @@
     },
     "curve": {
       "type": "object",
-      "description": "Hours of its own as a drawn curve: midnight to midnight from 0 to 1 across, nobody to everyone from 0 to 1 up.",
+      "description": "Hours of its own as a drawn curve: the hour from 0 to 24 across, and how full it is then from 0 to 100 up.",
       "properties": {
         "points": {
           "type": "array",
@@ -65,11 +65,11 @@
             "properties": {
               "x": {
                 "type": "number",
-                "description": "The part of the day gone."
+                "description": "The hour, 0 to 24."
               },
               "y": {
                 "type": "number",
-                "description": "The share about."
+                "description": "How full it is then, 0 to 100."
               }
             },
             "required": [

@@ -140,7 +140,7 @@ function run(input)
 			id = chosen.id,
 			name = chosen.name,
 			words = string.format("%s %s", people(chosen.people), WHERE[chosen.place]),
-			hours = if #chosen.hours == 0 then "Everyone is there, day and night." else "Hours: " .. days.text(chosen.hours),
+			hours = days.say(chosen.hours),
 			paints = chosen.place == "streets" or chosen.place == "area",
 		},
 		unchosen = chosen == nil,

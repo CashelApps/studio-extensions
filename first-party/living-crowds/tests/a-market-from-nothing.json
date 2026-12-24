@@ -150,7 +150,6 @@
   "steps": [
     {
       "tool": "read_crowds",
-      "socket": "popup",
       "expect": {
         "says": null,
         "changes": false
@@ -158,7 +157,6 @@
     },
     {
       "tool": "add_crowd",
-      "socket": "popup",
       "arguments": {
         "kind": "market",
         "name": "Fruit market",
@@ -197,7 +195,6 @@
     },
     {
       "tool": "change_crowd",
-      "socket": "popup",
       "arguments": {
         "keeps": "shops",
         "opens": 8,
@@ -211,7 +208,6 @@
     },
     {
       "tool": "draw_map",
-      "socket": "popup",
       "arguments": {},
       "expect": {
         "says": "1 crowds and 1 places",
@@ -220,7 +216,6 @@
     },
     {
       "tool": "read_crowds",
-      "socket": "popup",
       "expect": {
         "changes": false
       }

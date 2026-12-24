@@ -270,7 +270,6 @@
   "steps": [
     {
       "tool": "add_crowd",
-      "socket": "popup",
       "arguments": {
         "kind": "parade",
         "path": [
@@ -313,7 +312,6 @@
     },
     {
       "tool": "change_crowd",
-      "socket": "popup",
       "arguments": {
         "people": 10
       },
@@ -323,7 +321,6 @@
     },
     {
       "tool": "change_crowd",
-      "socket": "popup",
       "arguments": {
         "crowd": "all",
         "use_looks": [
@@ -337,7 +334,6 @@
     },
     {
       "tool": "change_crowd",
-      "socket": "popup",
       "arguments": {
         "crowd": "all",
         "use_looks": [
@@ -351,7 +347,6 @@
     },
     {
       "tool": "add_crowd",
-      "socket": "popup",
       "arguments": {
         "kind": "square",
         "name": "Town",
@@ -368,7 +363,6 @@
     },
     {
       "tool": "take_away",
-      "socket": "popup",
       "arguments": {
         "what": "town"
       },

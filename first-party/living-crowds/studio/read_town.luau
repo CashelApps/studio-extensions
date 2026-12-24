@@ -79,7 +79,7 @@ function run(input)
 		rhythm = rhythm.about,
 		day = town.hours(groups),
 		finding = first and { status = first.level, title = first.title, words = first.words },
-		more = if #more > 0 then table.concat(more, " ") else nil,
+		more = table.concat(more, " "),
 		some_more = #more > 0,
 		day_takes = if world.day == nil then "No clock"
 			elseif world.day == 0 then "The clock stands still until the town is made"
