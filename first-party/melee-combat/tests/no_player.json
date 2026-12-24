@@ -1,0 +1,11 @@
+{
+  "about": "It says what is missing instead of guessing",
+  "steps": [
+    {
+      "tool": "make_fighter",
+      "expect": {
+        "stops": "no scene"
+      }
+    }
+  ]
+}

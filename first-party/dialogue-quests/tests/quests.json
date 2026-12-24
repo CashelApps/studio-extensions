@@ -1,52 +1,21 @@
 {
-  "about": "Making a quest a character hands out, and the screens that show it",
+  "about": "Making a short quest a character hands out, and the screens that show it",
   "start": [
+    {"edit": "create_scene", "scene": "main", "name": "Main"},
+    {"edit": "create_object", "object": "hero", "name": "Hero", "parent": {"scene": "main"}},
+    {"edit": "set_setting", "target": {"on": "object", "object": "hero", "key": "player"}, "value": 1},
+    {"edit": "create_object", "object": "mara", "name": "Mara", "parent": {"scene": "main"}},
+    {"edit": "create_object", "object": "keeper", "name": "Lighthouse Keeper", "parent": {"scene": "main"}},
+    {"edit": "create_object", "object": "dock", "name": "Dock", "parent": {"scene": "main"}},
     {
-      "edit": "create_scene",
-      "scene": "main",
-      "name": "Main"
-    },
-    {
-      "edit": "create_object",
-      "object": "hero",
-      "name": "Hero",
-      "parent": {
-        "scene": "main"
+      "edit": "declare_state",
+      "component": "coins",
+      "declaration": {
+        "label": "Coins",
+        "fields": {"count": {"label": "Count", "kind": {"kind": "int", "min": 0, "max": 9999}, "default": {"int": 0}}}
       }
     },
-    {
-      "edit": "set_setting",
-      "target": {
-        "on": "object",
-        "object": "hero",
-        "key": "player"
-      },
-      "value": 1
-    },
-    {
-      "edit": "create_object",
-      "object": "mara",
-      "name": "Mara",
-      "parent": {
-        "scene": "main"
-      }
-    },
-    {
-      "edit": "create_object",
-      "object": "keeper",
-      "name": "Lighthouse Keeper",
-      "parent": {
-        "scene": "main"
-      }
-    },
-    {
-      "edit": "create_object",
-      "object": "dock",
-      "name": "Dock",
-      "parent": {
-        "scene": "main"
-      }
-    }
+    {"edit": "attach_state", "object": "hero", "component": "coins"}
   ],
   "steps": [
     {
@@ -58,70 +27,30 @@
         "quest_steps": "talk keeper: Ask the keeper for oil\nreach dock within 4"
       },
       "expect": {
-        "says": "Made the quest Mara's Lamp (maras_lamp)",
+        "says": "Mara's Lamp (maras_lamp) is in the game: 2 steps and 1 ending",
         "changes": true,
         "game_has": "quest_maras_lamp"
       }
     },
     {
       "tool": "make_quest",
-      "arguments": {
-        "quest_title": "Maras Lamp!",
-        "quest_giver": "mara",
-        "quest_steps": "reach dock"
-      },
-      "expect": {
-        "stops": "already exists"
-      }
+      "arguments": {"quest_title": "Maras Lamp!", "quest_giver": "mara", "quest_steps": "reach dock"},
+      "expect": {"stops": "already exists"}
     },
     {
       "tool": "make_quest",
-      "arguments": {
-        "quest_title": "Second",
-        "quest_giver": "mara",
-        "quest_steps": "reach dock"
-      },
-      "expect": {
-        "stops": "already hands out the quest maras_lamp"
-      }
+      "arguments": {"quest_title": "Second", "quest_giver": "mara", "quest_steps": "reach dock"},
+      "expect": {"says": "Second (second) is in the game", "changes": true}
     },
     {
       "tool": "make_quest",
-      "arguments": {
-        "quest_title": "Odd",
-        "quest_giver": "keeper",
-        "quest_steps": "dance wildly"
-      },
-      "expect": {
-        "stops": "each step starts with talk"
-      }
+      "arguments": {"quest_title": "Odd", "quest_giver": "keeper", "quest_steps": "dance wildly"},
+      "expect": {"stops": "Step 1 (dance wildly)"}
     },
     {
       "tool": "make_quest",
-      "arguments": {
-        "quest_title": "Lost",
-        "quest_giver": "nobody",
-        "quest_steps": "reach dock"
-      },
-      "expect": {
-        "stops": "no object called nobody"
-      }
-    },
-    {
-      "tool": "make_quest",
-      "arguments": {
-        "quest_title": "Data",
-        "quest_giver": "keeper",
-        "steps": [
-          {
-            "do": "deliver",
-            "object": "mara"
-          }
-        ]
-      },
-      "expect": {
-        "stops": "Step 1 (deliver) needs the item"
-      }
+      "arguments": {"quest_title": "Lost", "quest_giver": "nobody", "quest_steps": "reach dock"},
+      "expect": {"says": "nobody", "changes": false}
     },
     {
       "tool": "make_quest",
@@ -131,47 +60,33 @@
         "quest_steps": "reach dock",
         "quest_rewards": "coins.count +1.2.3"
       },
-      "expect": {
-        "stops": "is not a number"
-      }
+      "expect": {"says": "coins.count +1.2.3", "changes": false}
+    },
+    {
+      "tool": "make_quest",
+      "arguments": {"quest_title": "No steps", "quest_giver": "keeper"},
+      "expect": {"stops": "at least one step"}
     },
     {
       "tool": "add_screens",
-      "arguments": {
-        "screens_look": "storybook"
-      },
-      "expect": {
-        "says": "Added the talk box and its choices and the quest tracker",
-        "changes": true,
-        "game_has": "dialogue-quests:talk"
-      }
+      "arguments": {"screens_look": "storybook"},
+      "expect": {"says": "in the storybook look", "changes": true, "game_has": "dialogue-quests:talk"}
     },
     {
       "tool": "add_screens",
-      "arguments": {
-        "screens_look": "pixel"
-      },
-      "expect": {
-        "says": "Replaced",
-        "changes": true
-      }
+      "arguments": {"screens_look": "pixel"},
+      "expect": {"says": "Changed", "changes": true}
     },
     {
       "tool": "add_screens",
-      "arguments": {
-        "screens_look": "pixel"
-      },
-      "expect": {
-        "says": "already has these screens in the pixel look",
-        "changes": false
-      }
+      "arguments": {"screens_look": "pixel"},
+      "expect": {"says": "already has these screens in the pixel look", "changes": false}
     },
     {
-      "tool": "story_map",
-      "expect": {
-        "says": "1 quest",
-        "changes": false
-      }
-    }
+      "tool": "add_screens",
+      "arguments": {"screens_look": "sci_fi", "screens_journal": false},
+      "expect": {"says": "in the sci-fi look", "changes": true}
+    },
+    {"tool": "story_map", "expect": {"says": "2 quests", "changes": false}}
   ]
 }

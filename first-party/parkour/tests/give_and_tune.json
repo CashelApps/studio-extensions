@@ -1,0 +1,308 @@
+{
+  "about": "A character gets the moves in one change, changes style, and each number goes where it belongs",
+  "space": "3d",
+  "start": [
+    {
+      "edit": "create_scene",
+      "scene": "level",
+      "name": "Level"
+    },
+    {
+      "edit": "create_object",
+      "object": "ground",
+      "name": "Ground",
+      "parent": {
+        "scene": "level"
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "ground",
+        "key": "shape"
+      },
+      "value": {
+        "text": "box"
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "ground",
+        "key": "body"
+      },
+      "value": {
+        "text": "static"
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "ground",
+        "key": "position"
+      },
+      "value": {
+        "vector3": [
+          0,
+          -0.5,
+          0
+        ]
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "ground",
+        "key": "scale"
+      },
+      "value": {
+        "vector3": [
+          80,
+          1,
+          80
+        ]
+      }
+    },
+    {
+      "edit": "create_object",
+      "object": "hero",
+      "name": "Hero",
+      "parent": {
+        "scene": "level"
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "hero",
+        "key": "body"
+      },
+      "value": {
+        "text": "kinematic"
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "hero",
+        "key": "collider"
+      },
+      "value": {
+        "text": "capsule"
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "hero",
+        "key": "position"
+      },
+      "value": {
+        "vector3": [
+          0,
+          1.05,
+          20
+        ]
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "hero",
+        "key": "player"
+      },
+      "value": {
+        "int": 1
+      }
+    },
+    {
+      "edit": "attach_behaviour",
+      "object": "hero",
+      "behaviour": "move",
+      "kind": "character.move"
+    }
+  ],
+  "steps": [
+    {
+      "tool": "give_parkour",
+      "arguments": {
+        "style": "spiky"
+      },
+      "socket": "palette",
+      "expect": {
+        "stops": "arcade",
+        "changes": false
+      }
+    },
+    {
+      "tool": "give_parkour",
+      "arguments": {
+        "without": [
+          "flying"
+        ]
+      },
+      "socket": "palette",
+      "expect": {
+        "stops": "`without.0` should be one of",
+        "changes": false
+      }
+    },
+    {
+      "tool": "give_parkour",
+      "arguments": {
+        "object": "nobody"
+      },
+      "socket": "palette",
+      "expect": {
+        "stops": "nobody",
+        "changes": false
+      }
+    },
+    {
+      "tool": "give_parkour",
+      "arguments": {},
+      "socket": "palette",
+      "expect": {
+        "says": "moves in the arcade style",
+        "changes": true,
+        "game_has": "cashel.parkour.runner"
+      }
+    },
+    {
+      "tool": "list_parkour",
+      "arguments": {},
+      "expect": {
+        "says": "does parkour in the arcade style",
+        "changes": false,
+        "game_has": "cashel.parkour.looks"
+      }
+    },
+    {
+      "tool": "tune_moves",
+      "arguments": {
+        "object": "hero"
+      },
+      "expect": {
+        "stops": "Say what to change",
+        "changes": false
+      }
+    },
+    {
+      "tool": "tune_moves",
+      "arguments": {
+        "settings": {
+          "wall_tme": 2
+        }
+      },
+      "expect": {
+        "stops": "wall_time",
+        "changes": false
+      }
+    },
+    {
+      "tool": "tune_moves",
+      "arguments": {
+        "settings": {
+          "wall_time": "long"
+        }
+      },
+      "expect": {
+        "stops": "wall_time is a number",
+        "changes": false
+      }
+    },
+    {
+      "tool": "tune_moves",
+      "arguments": {
+        "settings": {
+          "grapple_way": "fly"
+        }
+      },
+      "expect": {
+        "stops": "pull or swing",
+        "changes": false
+      }
+    },
+    {
+      "tool": "tune_moves",
+      "arguments": {
+        "settings": {
+          "wall_time": 2.5,
+          "slide_top": 2.6
+        }
+      },
+      "expect": {
+        "says": "wall_time 2.5",
+        "changes": true,
+        "game_has": "slide_top=2.6"
+      }
+    },
+    {
+      "tool": "tune_moves",
+      "arguments": {
+        "off": [
+          "dash"
+        ],
+        "on": [
+          "rail"
+        ]
+      },
+      "expect": {
+        "says": "dash off",
+        "changes": true
+      }
+    },
+    {
+      "tool": "tune_moves",
+      "arguments": {
+        "reset": [
+          "wall_run"
+        ]
+      },
+      "expect": {
+        "says": "back to its style's own numbers",
+        "changes": true
+      }
+    },
+    {
+      "tool": "tune_moves",
+      "arguments": {
+        "reset": [
+          "everything"
+        ]
+      },
+      "expect": {
+        "stops": "`reset.0` should be one of",
+        "changes": false
+      }
+    },
+    {
+      "tool": "give_parkour",
+      "arguments": {
+        "object": "hero",
+        "style": "realistic"
+      },
+      "socket": "palette",
+      "expect": {
+        "says": "moves in the realistic style",
+        "changes": true
+      }
+    },
+    {
+      "tool": "list_parkour",
+      "arguments": {},
+      "expect": {
+        "says": "realistic style",
+        "changes": false
+      }
+    }
+  ]
+}

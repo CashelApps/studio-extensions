@@ -11,18 +11,25 @@ from catalog import MAX_BYTES, ROOT, data, name, require, skill, unique
 from releases import inspect_pack
 
 EXTENSIONS = {".json", ".txt", ".md", ".lua", ".luau", ".py", ".glsl"}
-EXPECTED = {"aseprite-bridge", "behaviour-trees", "blender-bridge", "camera-kit",
-            "dialogue-quests", "houdini-bridge", "living-crowds", "project-health",
-            "river-tools", "toon-looks", "zbrush-bridge"}
+# A popup's own preview pictures, kept in one folder and small enough to review.
+PICTURES = "pictures"
+PICTURE_BYTES = 128 * 1024
+EXPECTED = {"aseprite-bridge", "behaviour-trees", "blender-bridge", "boats-and-sea",
+            "boss-fights", "camera-kit", "dialogue-quests", "houdini-bridge",
+            "living-crowds", "melee-combat", "parkour", "project-health", "river-tools",
+            "toon-looks", "zbrush-bridge"}
 # Changes to existing notices need explicit review, including the MIT component.
 NOTICES = {
     "aseprite-bridge": "4bc142e0e9777733ff44e441d7f1b43b85647b241c174a0554ca6ab7320df65c",
     "behaviour-trees": "0ae514493f2f4cd4ebc9f8f181a29bac1972237884bff0646e56d7006e908f4a",
     "blender-bridge": "8e64b4d7808736c74fd3e3894c89eaeeb0ca017958f54f92410460a09ba8feb1",
+    "boats-and-sea": "10869363b05a11442359aa6126fca23f23a32d0924f7bc65a5fbfb6fa6cce5e8",
+    "boss-fights": "91d2d48d931520e629a4f02d5a1db0eb578270c90853f0c63c6fafa7265db543",
     "camera-kit": "5b613e4b352e821abf375e29eb3cfd831926c7bb7ae20884e74c853a4dad9a3c",
     "dialogue-quests": "8417e0959722cbe1badb1e5d22372139ff3dbb6c6d4674a48307513ef38c41ff",
     "houdini-bridge": "79a9b4f46b55262c401763384cd32f968de293e133e3bc1e51f47ee0c78e38b3",
     "living-crowds": "c2cf93e601da8f3da544f5123722a5cddcd95ed9ec829f615ba7ec63ad72f966",
+    "melee-combat": "4c4ada42557ceb5ab76918b22b981b61f215768f41ec344f95316c1546794fd5",
     "zbrush-bridge": "a109567b4f2d2d97fcaccd56c60fa37a76762df6467877efa25395cab9805aba",
 }
 
@@ -47,6 +54,15 @@ def regular(path):
     return text
 
 
+def picture(path):
+    """A small WebP file with nothing after the picture, so no other file can hide in it."""
+    require(not linked(path) and path.is_file() and path.stat().st_size <= PICTURE_BYTES,
+            f"expected a picture of at most {PICTURE_BYTES // 1024} KiB: {path}")
+    raw = path.read_bytes()
+    require(raw[:4] == b"RIFF" and raw[8:12] == b"WEBP"
+            and int.from_bytes(raw[4:8], "little") + 8 == len(raw), f"expected one WebP picture: {path}")
+
+
 def inspect_source(folder):
     slug = folder.name
     name(slug, 64)
@@ -58,6 +74,9 @@ def inspect_source(folder):
                 f"unsafe, hidden or duplicate path: {path}")
         paths.add(rel)
         if path.is_dir():
+            continue
+        if path.suffix == ".webp" and path.parent == folder / PICTURES:
+            picture(path)
             continue
         require(path.suffix in EXTENSIONS and path.name.casefold() not in
                 {"seal.json", "cashel-plugin-files.json"}, f"unexpected source file: {path}")
@@ -118,8 +137,11 @@ def compare_pack(slug, path, root=ROOT):
     inspect_pack(path, data(folder / "cashel-plugin.json"))
     sources = {p.relative_to(folder).as_posix(): p for p in folder.rglob("*") if p.is_file()}
     generated = {"NOTICE", "cashel-plugin-files.json", "docs/REFERENCE.md"}
+    # Packing with --marketplace also writes the credits and the file measurements.
+    marketplace = {"cashel-credits.json", "cashel-fingerprints.json"}
     with ZipFile(path) as pack:
-        require(set(pack.namelist()) == set(sources) | generated, f"unexpected package contents for {slug}")
+        names = set(pack.namelist()) - (marketplace - set(sources))
+        require(names == set(sources) | generated, f"unexpected package contents for {slug}")
         for key, file in sources.items():
             require(pack.read(key) == file.read_bytes(), f"package differs from source at {slug}/{key}")
 

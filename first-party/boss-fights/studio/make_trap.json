@@ -1,0 +1,200 @@
+{
+  "type": "object",
+  "properties": {
+    "from": {
+      "type": "string",
+      "enum": [
+        "spikes",
+        "flames",
+        "beam",
+        "pulse",
+        "cross",
+        "mine"
+      ],
+      "description": "The ready-made trap to start from. Spikes if absent."
+    },
+    "object": {
+      "type": "string",
+      "maxLength": 64,
+      "description": "The id of an object to put it on. Absent or empty, the object chosen in the Studio, or a place before the first player."
+    },
+    "new": {
+      "type": "boolean",
+      "description": "Makes a new trap even while one is chosen."
+    },
+    "remove": {
+      "type": "boolean",
+      "description": "Takes the trap out."
+    },
+    "name": {
+      "type": "string",
+      "maxLength": 40,
+      "description": "What it is called in the scene."
+    },
+    "shape": {
+      "type": "string",
+      "enum": [
+        "circle",
+        "ring",
+        "cone",
+        "line",
+        "cross"
+      ],
+      "description": "Its shape."
+    },
+    "radius": {
+      "type": "number",
+      "minimum": 0.1,
+      "maximum": 60,
+      "description": "How far a circle, ring or cone reaches, metres."
+    },
+    "inner": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 59,
+      "description": "The safe middle of a ring, metres."
+    },
+    "angle": {
+      "type": "number",
+      "minimum": 5,
+      "maximum": 360,
+      "description": "How wide a cone opens, degrees."
+    },
+    "length": {
+      "type": "number",
+      "minimum": 0.2,
+      "maximum": 200,
+      "description": "How long a line or each arm of a cross is, metres."
+    },
+    "width": {
+      "type": "number",
+      "minimum": 0.1,
+      "maximum": 60,
+      "description": "How wide a line or cross is, metres."
+    },
+    "tall": {
+      "type": "number",
+      "minimum": 0.1,
+      "maximum": 100,
+      "description": "How far above the ground it still hits, metres."
+    },
+    "facing": {
+      "type": "number",
+      "minimum": -360,
+      "maximum": 360,
+      "description": "Which way it points, in degrees anticlockwise from right."
+    },
+    "warn": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 60,
+      "description": "Seconds it warns before it strikes."
+    },
+    "strike": {
+      "type": "number",
+      "minimum": 0.02,
+      "maximum": 60,
+      "description": "Seconds its strike can hit."
+    },
+    "rest": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 600,
+      "description": "Seconds it rests after."
+    },
+    "wait": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 600,
+      "description": "Seconds before its first warning."
+    },
+    "damage": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 9999,
+      "description": "Points of health it takes."
+    },
+    "push": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 100,
+      "description": "How hard it pushes away, metres a second."
+    },
+    "hurts": {
+      "type": "string",
+      "enum": [
+        "players",
+        "other_teams",
+        "everyone"
+      ],
+      "description": "Who it strikes."
+    },
+    "starts": {
+      "type": "string",
+      "enum": [
+        "always",
+        "near",
+        "asked"
+      ],
+      "description": "always (over and over), near (once somebody comes within reach) or asked (when a script raises boss_mark_go at it)."
+    },
+    "look": {
+      "type": "string",
+      "enum": [
+        "clean",
+        "runes",
+        "stripes",
+        "pixels"
+      ],
+      "description": "How it is drawn."
+    },
+    "colour": {
+      "type": "string",
+      "maxLength": 9,
+      "description": "Its colour, as #rrggbb."
+    },
+    "count": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 12,
+      "description": "How many to put in a row; they take turns. 1 if absent."
+    },
+    "apart": {
+      "type": "number",
+      "minimum": 0.2,
+      "maximum": 100,
+      "description": "Metres between two of a row. Absent, side by side."
+    },
+    "drafted": {
+      "type": "boolean",
+      "description": "True from the window's Traps page: whatever isn't given is as its fields say."
+    },
+    "x": {
+      "type": "number",
+      "minimum": -100000,
+      "maximum": 100000,
+      "description": "Where, in the game's own metres. Give x and z in a 3D game, x and y in a 2D one."
+    },
+    "y": {
+      "type": "number",
+      "minimum": -100000,
+      "maximum": 100000,
+      "description": "See x. In a 3D game it finds the ground by itself."
+    },
+    "z": {
+      "type": "number",
+      "minimum": -100000,
+      "maximum": 100000,
+      "description": "See x."
+    },
+    "pointer": {
+      "type": "object",
+      "description": "Where the person clicked in the window's preview. The Studio fills it in."
+    },
+    "trial": {
+      "type": "boolean",
+      "description": "True while the window tries it on a copy. The Studio fills it in."
+    }
+  },
+  "additionalProperties": false
+}

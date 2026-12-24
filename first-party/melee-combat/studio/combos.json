@@ -1,0 +1,1138 @@
+{
+  "noun": "move set",
+  "types": [{"id": "move", "label": "Move", "tone": "grey"}],
+  "kinds": [
+    {
+      "id": "start",
+      "label": "Start",
+      "tone": "green",
+      "about": "What each button starts with. Words for when go first, such as run light, block heavy or air light.",
+      "settings": [
+        {
+          "kind": "list",
+          "key": "links",
+          "label": "Openings",
+          "about": "What is pressed next, and any words for when before it, such as hit heavy, parry light or back special. Of those that fit, the one with the most words before it is taken.",
+          "item": [
+            {
+              "kind": "text",
+              "key": "on",
+              "label": "Press",
+              "about": "light, heavy or special, after any of: run, air, forward, back, side, block, dodge, perfect, parry, hit, blocked, behind, stunned, down, low."
+            }
+          ]
+        }
+      ],
+      "rows": {"list": "links", "label": "on", "type": "move", "many": false},
+      "most": 1,
+      "width": 200
+    },
+    {
+      "id": "punch",
+      "label": "Punch",
+      "tone": "yellow",
+      "about": "A blow with the hands or arms.",
+      "ins": [{"id": "in", "type": "move", "many": true}],
+      "settings": [
+        {
+          "kind": "text",
+          "key": "name",
+          "label": "Name",
+          "about": "Small letters, numbers and _. Each move needs a name of its own."
+        },
+        {
+          "kind": "choice",
+          "key": "shape",
+          "label": "Shape",
+          "options": ["jab", "cross", "hook", "uppercut", "elbow", "flurry"],
+          "default": "jab",
+          "about": "The way it goes. It sets how it looks and every number left blank."
+        },
+        {
+          "kind": "list",
+          "key": "links",
+          "label": "Follow-ups",
+          "about": "What is pressed next, and any words for when before it, such as hit heavy, parry light or back special. Of those that fit, the one with the most words before it is taken.",
+          "item": [
+            {
+              "kind": "text",
+              "key": "on",
+              "label": "Press",
+              "about": "light, heavy or special, after any of: run, air, forward, back, side, block, dodge, perfect, parry, hit, blocked, behind, stunned, down, low."
+            }
+          ]
+        },
+        {
+          "kind": "group",
+          "label": "Time",
+          "folded": false,
+          "controls": [
+            {
+              "kind": "number",
+              "key": "wind",
+              "label": "Wind-up",
+              "about": "Seconds before it can hit. Blank: the shape's own.",
+              "min": 0,
+              "max": 3,
+              "step": 0.01
+            },
+            {
+              "kind": "number",
+              "key": "hit",
+              "label": "Hitting",
+              "about": "Seconds it can hit for. Blank: the shape's own.",
+              "min": 0.02,
+              "max": 3,
+              "step": 0.01
+            },
+            {
+              "kind": "number",
+              "key": "rest",
+              "label": "Recovery",
+              "about": "Seconds before it is ready again. A follow-up, a dodge or a block cuts it short. Blank: the shape's own.",
+              "min": 0,
+              "max": 3,
+              "step": 0.01
+            },
+            {
+              "kind": "number",
+              "key": "chain",
+              "label": "Chain",
+              "about": "Seconds after it ends in which a follow-up still counts. Blank: the shape's own.",
+              "min": 0,
+              "max": 3,
+              "step": 0.01
+            },
+            {
+              "kind": "number",
+              "key": "charge",
+              "label": "Charge",
+              "about": "Seconds it can be held for, up to twice the damage. 0: it can't. Blank: the shape's own.",
+              "min": 0,
+              "max": 5,
+              "step": 0.01
+            }
+          ]
+        },
+        {
+          "kind": "group",
+          "label": "What it does",
+          "folded": true,
+          "controls": [
+            {
+              "kind": "number",
+              "key": "damage",
+              "label": "Damage",
+              "about": "Points it takes from something with 100 health. Blank: the shape's own.",
+              "min": 0,
+              "max": 999,
+              "step": 1
+            },
+            {
+              "kind": "number",
+              "key": "balance",
+              "label": "Balance",
+              "about": "How hard it is to stay standing through it. Blank: the shape's own.",
+              "min": 0,
+              "max": 999,
+              "step": 1
+            },
+            {
+              "kind": "number",
+              "key": "stun",
+              "label": "Stun",
+              "about": "Seconds what it hits can't act for. Blank: the shape's own.",
+              "min": 0,
+              "max": 5,
+              "step": 0.01
+            },
+            {
+              "kind": "number",
+              "key": "push",
+              "label": "Push",
+              "about": "How fast it throws back what it hits, in metres a second. Blank: the shape's own.",
+              "min": 0,
+              "max": 60,
+              "step": 0.1
+            },
+            {
+              "kind": "number",
+              "key": "lift",
+              "label": "Lift",
+              "about": "How fast it throws up what it hits, in metres a second. Blank: the shape's own.",
+              "min": 0,
+              "max": 40,
+              "step": 0.1
+            },
+            {
+              "kind": "number",
+              "key": "hits",
+              "label": "Hits",
+              "about": "How many times it can hit the same thing. Blank: the shape's own.",
+              "min": 1,
+              "max": 12,
+              "whole": true
+            },
+            {
+              "kind": "number",
+              "key": "guard",
+              "label": "Guard cost",
+              "about": "Stamina it takes to block it. Blank: the shape's own.",
+              "min": 0,
+              "max": 999,
+              "step": 1
+            }
+          ]
+        },
+        {
+          "kind": "group",
+          "label": "Where it lands",
+          "folded": true,
+          "controls": [
+            {
+              "kind": "number",
+              "key": "reach",
+              "label": "Reach",
+              "about": "How far it reaches, in metres for a person's size. Blank: the shape's own.",
+              "min": 0.1,
+              "max": 30,
+              "step": 0.1
+            },
+            {
+              "kind": "number",
+              "key": "arc",
+              "label": "Arc",
+              "about": "How wide it sweeps, in degrees. Blank: the shape's own.",
+              "min": 5,
+              "max": 360,
+              "step": 1
+            },
+            {
+              "kind": "number",
+              "key": "step",
+              "label": "Step",
+              "about": "How far it carries the fighter forward, in metres. Below 0 steps back. Blank: the shape's own.",
+              "min": -10,
+              "max": 20,
+              "step": 0.1
+            }
+          ]
+        },
+        {
+          "kind": "group",
+          "label": "What it costs and stops",
+          "folded": true,
+          "controls": [
+            {
+              "kind": "number",
+              "key": "stamina",
+              "label": "Stamina",
+              "about": "What it costs to throw. Blank: the shape's own.",
+              "min": 0,
+              "max": 999,
+              "step": 1
+            },
+            {
+              "kind": "number",
+              "key": "stop",
+              "label": "Hit stop",
+              "about": "Seconds both freeze for as it lands. Blank: the shape's own.",
+              "min": 0,
+              "max": 0.5,
+              "step": 0.01
+            }
+          ]
+        },
+        {
+          "kind": "group",
+          "label": "Marks",
+          "folded": true,
+          "controls": [
+            {
+              "kind": "flags",
+              "key": "adds",
+              "label": "It also",
+              "options": [
+                "Armour",
+                "Unblockable",
+                "Breaks guard",
+                "Knocks down",
+                "Hits the ground",
+                "Can be cancelled",
+                "Doesn't turn"
+              ],
+              "about": "Armour: hits don't stop it once it has started. Unblockable: it goes through a block and can't be parried. Breaks guard: blocking it breaks the guard. It can still be parried. Knocks down: it knocks what it hits to the ground. Hits the ground: it can hit a fighter lying on the ground. Can be cancelled: a dodge or a block stops it before it hits. Doesn't turn: it keeps the way it started in, so it can be walked round."
+            },
+            {
+              "kind": "flags",
+              "key": "drops",
+              "label": "It no longer",
+              "options": [
+                "Armour",
+                "Unblockable",
+                "Breaks guard",
+                "Knocks down",
+                "Hits the ground",
+                "Can be cancelled",
+                "Doesn't turn"
+              ],
+              "about": "Takes a mark away that the shape has."
+            }
+          ]
+        },
+        {
+          "kind": "group",
+          "label": "Clip and sound",
+          "folded": true,
+          "controls": [
+            {
+              "kind": "text",
+              "key": "clip",
+              "label": "Animation clip",
+              "about": "A clip of the fighter's model or sprite to play instead of the drawn pose."
+            },
+            {"kind": "text", "key": "sound", "label": "Sound", "about": "A sound of the game's to play as it swings."}
+          ]
+        }
+      ],
+      "title": "name",
+      "body": "shape",
+      "rows": {"list": "links", "label": "on", "type": "move", "many": false},
+      "width": 200
+    },
+    {
+      "id": "kick",
+      "label": "Kick",
+      "tone": "blue",
+      "about": "A blow with the legs.",
+      "ins": [{"id": "in", "type": "move", "many": true}],
+      "settings": [
+        {
+          "kind": "text",
+          "key": "name",
+          "label": "Name",
+          "about": "Small letters, numbers and _. Each move needs a name of its own."
+        },
+        {
+          "kind": "choice",
+          "key": "shape",
+          "label": "Shape",
+          "options": ["kick", "roundhouse", "knee", "sweep", "stomp", "dive"],
+          "default": "kick",
+          "about": "The way it goes. It sets how it looks and every number left blank."
+        },
+        {
+          "kind": "list",
+          "key": "links",
+          "label": "Follow-ups",
+          "about": "What is pressed next, and any words for when before it, such as hit heavy, parry light or back special. Of those that fit, the one with the most words before it is taken.",
+          "item": [
+            {
+              "kind": "text",
+              "key": "on",
+              "label": "Press",
+              "about": "light, heavy or special, after any of: run, air, forward, back, side, block, dodge, perfect, parry, hit, blocked, behind, stunned, down, low."
+            }
+          ]
+        },
+        {
+          "kind": "group",
+          "label": "Time",
+          "folded": false,
+          "controls": [
+            {
+              "kind": "number",
+              "key": "wind",
+              "label": "Wind-up",
+              "about": "Seconds before it can hit. Blank: the shape's own.",
+              "min": 0,
+              "max": 3,
+              "step": 0.01
+            },
+            {
+              "kind": "number",
+              "key": "hit",
+              "label": "Hitting",
+              "about": "Seconds it can hit for. Blank: the shape's own.",
+              "min": 0.02,
+              "max": 3,
+              "step": 0.01
+            },
+            {
+              "kind": "number",
+              "key": "rest",
+              "label": "Recovery",
+              "about": "Seconds before it is ready again. A follow-up, a dodge or a block cuts it short. Blank: the shape's own.",
+              "min": 0,
+              "max": 3,
+              "step": 0.01
+            },
+            {
+              "kind": "number",
+              "key": "chain",
+              "label": "Chain",
+              "about": "Seconds after it ends in which a follow-up still counts. Blank: the shape's own.",
+              "min": 0,
+              "max": 3,
+              "step": 0.01
+            },
+            {
+              "kind": "number",
+              "key": "charge",
+              "label": "Charge",
+              "about": "Seconds it can be held for, up to twice the damage. 0: it can't. Blank: the shape's own.",
+              "min": 0,
+              "max": 5,
+              "step": 0.01
+            }
+          ]
+        },
+        {
+          "kind": "group",
+          "label": "What it does",
+          "folded": true,
+          "controls": [
+            {
+              "kind": "number",
+              "key": "damage",
+              "label": "Damage",
+              "about": "Points it takes from something with 100 health. Blank: the shape's own.",
+              "min": 0,
+              "max": 999,
+              "step": 1
+            },
+            {
+              "kind": "number",
+              "key": "balance",
+              "label": "Balance",
+              "about": "How hard it is to stay standing through it. Blank: the shape's own.",
+              "min": 0,
+              "max": 999,
+              "step": 1
+            },
+            {
+              "kind": "number",
+              "key": "stun",
+              "label": "Stun",
+              "about": "Seconds what it hits can't act for. Blank: the shape's own.",
+              "min": 0,
+              "max": 5,
+              "step": 0.01
+            },
+            {
+              "kind": "number",
+              "key": "push",
+              "label": "Push",
+              "about": "How fast it throws back what it hits, in metres a second. Blank: the shape's own.",
+              "min": 0,
+              "max": 60,
+              "step": 0.1
+            },
+            {
+              "kind": "number",
+              "key": "lift",
+              "label": "Lift",
+              "about": "How fast it throws up what it hits, in metres a second. Blank: the shape's own.",
+              "min": 0,
+              "max": 40,
+              "step": 0.1
+            },
+            {
+              "kind": "number",
+              "key": "hits",
+              "label": "Hits",
+              "about": "How many times it can hit the same thing. Blank: the shape's own.",
+              "min": 1,
+              "max": 12,
+              "whole": true
+            },
+            {
+              "kind": "number",
+              "key": "guard",
+              "label": "Guard cost",
+              "about": "Stamina it takes to block it. Blank: the shape's own.",
+              "min": 0,
+              "max": 999,
+              "step": 1
+            }
+          ]
+        },
+        {
+          "kind": "group",
+          "label": "Where it lands",
+          "folded": true,
+          "controls": [
+            {
+              "kind": "number",
+              "key": "reach",
+              "label": "Reach",
+              "about": "How far it reaches, in metres for a person's size. Blank: the shape's own.",
+              "min": 0.1,
+              "max": 30,
+              "step": 0.1
+            },
+            {
+              "kind": "number",
+              "key": "arc",
+              "label": "Arc",
+              "about": "How wide it sweeps, in degrees. Blank: the shape's own.",
+              "min": 5,
+              "max": 360,
+              "step": 1
+            },
+            {
+              "kind": "number",
+              "key": "step",
+              "label": "Step",
+              "about": "How far it carries the fighter forward, in metres. Below 0 steps back. Blank: the shape's own.",
+              "min": -10,
+              "max": 20,
+              "step": 0.1
+            }
+          ]
+        },
+        {
+          "kind": "group",
+          "label": "What it costs and stops",
+          "folded": true,
+          "controls": [
+            {
+              "kind": "number",
+              "key": "stamina",
+              "label": "Stamina",
+              "about": "What it costs to throw. Blank: the shape's own.",
+              "min": 0,
+              "max": 999,
+              "step": 1
+            },
+            {
+              "kind": "number",
+              "key": "stop",
+              "label": "Hit stop",
+              "about": "Seconds both freeze for as it lands. Blank: the shape's own.",
+              "min": 0,
+              "max": 0.5,
+              "step": 0.01
+            }
+          ]
+        },
+        {
+          "kind": "group",
+          "label": "Marks",
+          "folded": true,
+          "controls": [
+            {
+              "kind": "flags",
+              "key": "adds",
+              "label": "It also",
+              "options": [
+                "Armour",
+                "Unblockable",
+                "Breaks guard",
+                "Knocks down",
+                "Hits the ground",
+                "Can be cancelled",
+                "Doesn't turn"
+              ],
+              "about": "Armour: hits don't stop it once it has started. Unblockable: it goes through a block and can't be parried. Breaks guard: blocking it breaks the guard. It can still be parried. Knocks down: it knocks what it hits to the ground. Hits the ground: it can hit a fighter lying on the ground. Can be cancelled: a dodge or a block stops it before it hits. Doesn't turn: it keeps the way it started in, so it can be walked round."
+            },
+            {
+              "kind": "flags",
+              "key": "drops",
+              "label": "It no longer",
+              "options": [
+                "Armour",
+                "Unblockable",
+                "Breaks guard",
+                "Knocks down",
+                "Hits the ground",
+                "Can be cancelled",
+                "Doesn't turn"
+              ],
+              "about": "Takes a mark away that the shape has."
+            }
+          ]
+        },
+        {
+          "kind": "group",
+          "label": "Clip and sound",
+          "folded": true,
+          "controls": [
+            {
+              "kind": "text",
+              "key": "clip",
+              "label": "Animation clip",
+              "about": "A clip of the fighter's model or sprite to play instead of the drawn pose."
+            },
+            {"kind": "text", "key": "sound", "label": "Sound", "about": "A sound of the game's to play as it swings."}
+          ]
+        }
+      ],
+      "title": "name",
+      "body": "shape",
+      "rows": {"list": "links", "label": "on", "type": "move", "many": false},
+      "width": 200
+    },
+    {
+      "id": "weapon",
+      "label": "Weapon",
+      "tone": "red",
+      "about": "A blow with whatever is in the hands.",
+      "ins": [{"id": "in", "type": "move", "many": true}],
+      "settings": [
+        {
+          "kind": "text",
+          "key": "name",
+          "label": "Name",
+          "about": "Small letters, numbers and _. Each move needs a name of its own."
+        },
+        {
+          "kind": "choice",
+          "key": "shape",
+          "label": "Shape",
+          "options": ["slash", "backslash", "rising", "overhead", "thrust", "spin", "slam"],
+          "default": "slash",
+          "about": "The way it goes. It sets how it looks and every number left blank."
+        },
+        {
+          "kind": "list",
+          "key": "links",
+          "label": "Follow-ups",
+          "about": "What is pressed next, and any words for when before it, such as hit heavy, parry light or back special. Of those that fit, the one with the most words before it is taken.",
+          "item": [
+            {
+              "kind": "text",
+              "key": "on",
+              "label": "Press",
+              "about": "light, heavy or special, after any of: run, air, forward, back, side, block, dodge, perfect, parry, hit, blocked, behind, stunned, down, low."
+            }
+          ]
+        },
+        {
+          "kind": "group",
+          "label": "Time",
+          "folded": false,
+          "controls": [
+            {
+              "kind": "number",
+              "key": "wind",
+              "label": "Wind-up",
+              "about": "Seconds before it can hit. Blank: the shape's own.",
+              "min": 0,
+              "max": 3,
+              "step": 0.01
+            },
+            {
+              "kind": "number",
+              "key": "hit",
+              "label": "Hitting",
+              "about": "Seconds it can hit for. Blank: the shape's own.",
+              "min": 0.02,
+              "max": 3,
+              "step": 0.01
+            },
+            {
+              "kind": "number",
+              "key": "rest",
+              "label": "Recovery",
+              "about": "Seconds before it is ready again. A follow-up, a dodge or a block cuts it short. Blank: the shape's own.",
+              "min": 0,
+              "max": 3,
+              "step": 0.01
+            },
+            {
+              "kind": "number",
+              "key": "chain",
+              "label": "Chain",
+              "about": "Seconds after it ends in which a follow-up still counts. Blank: the shape's own.",
+              "min": 0,
+              "max": 3,
+              "step": 0.01
+            },
+            {
+              "kind": "number",
+              "key": "charge",
+              "label": "Charge",
+              "about": "Seconds it can be held for, up to twice the damage. 0: it can't. Blank: the shape's own.",
+              "min": 0,
+              "max": 5,
+              "step": 0.01
+            }
+          ]
+        },
+        {
+          "kind": "group",
+          "label": "What it does",
+          "folded": true,
+          "controls": [
+            {
+              "kind": "number",
+              "key": "damage",
+              "label": "Damage",
+              "about": "Points it takes from something with 100 health. Blank: the shape's own.",
+              "min": 0,
+              "max": 999,
+              "step": 1
+            },
+            {
+              "kind": "number",
+              "key": "balance",
+              "label": "Balance",
+              "about": "How hard it is to stay standing through it. Blank: the shape's own.",
+              "min": 0,
+              "max": 999,
+              "step": 1
+            },
+            {
+              "kind": "number",
+              "key": "stun",
+              "label": "Stun",
+              "about": "Seconds what it hits can't act for. Blank: the shape's own.",
+              "min": 0,
+              "max": 5,
+              "step": 0.01
+            },
+            {
+              "kind": "number",
+              "key": "push",
+              "label": "Push",
+              "about": "How fast it throws back what it hits, in metres a second. Blank: the shape's own.",
+              "min": 0,
+              "max": 60,
+              "step": 0.1
+            },
+            {
+              "kind": "number",
+              "key": "lift",
+              "label": "Lift",
+              "about": "How fast it throws up what it hits, in metres a second. Blank: the shape's own.",
+              "min": 0,
+              "max": 40,
+              "step": 0.1
+            },
+            {
+              "kind": "number",
+              "key": "hits",
+              "label": "Hits",
+              "about": "How many times it can hit the same thing. Blank: the shape's own.",
+              "min": 1,
+              "max": 12,
+              "whole": true
+            },
+            {
+              "kind": "number",
+              "key": "guard",
+              "label": "Guard cost",
+              "about": "Stamina it takes to block it. Blank: the shape's own.",
+              "min": 0,
+              "max": 999,
+              "step": 1
+            }
+          ]
+        },
+        {
+          "kind": "group",
+          "label": "Where it lands",
+          "folded": true,
+          "controls": [
+            {
+              "kind": "number",
+              "key": "reach",
+              "label": "Reach",
+              "about": "How far it reaches, in metres for a person's size. Blank: the shape's own.",
+              "min": 0.1,
+              "max": 30,
+              "step": 0.1
+            },
+            {
+              "kind": "number",
+              "key": "arc",
+              "label": "Arc",
+              "about": "How wide it sweeps, in degrees. Blank: the shape's own.",
+              "min": 5,
+              "max": 360,
+              "step": 1
+            },
+            {
+              "kind": "number",
+              "key": "step",
+              "label": "Step",
+              "about": "How far it carries the fighter forward, in metres. Below 0 steps back. Blank: the shape's own.",
+              "min": -10,
+              "max": 20,
+              "step": 0.1
+            }
+          ]
+        },
+        {
+          "kind": "group",
+          "label": "What it costs and stops",
+          "folded": true,
+          "controls": [
+            {
+              "kind": "number",
+              "key": "stamina",
+              "label": "Stamina",
+              "about": "What it costs to throw. Blank: the shape's own.",
+              "min": 0,
+              "max": 999,
+              "step": 1
+            },
+            {
+              "kind": "number",
+              "key": "stop",
+              "label": "Hit stop",
+              "about": "Seconds both freeze for as it lands. Blank: the shape's own.",
+              "min": 0,
+              "max": 0.5,
+              "step": 0.01
+            }
+          ]
+        },
+        {
+          "kind": "group",
+          "label": "Marks",
+          "folded": true,
+          "controls": [
+            {
+              "kind": "flags",
+              "key": "adds",
+              "label": "It also",
+              "options": [
+                "Armour",
+                "Unblockable",
+                "Breaks guard",
+                "Knocks down",
+                "Hits the ground",
+                "Can be cancelled",
+                "Doesn't turn"
+              ],
+              "about": "Armour: hits don't stop it once it has started. Unblockable: it goes through a block and can't be parried. Breaks guard: blocking it breaks the guard. It can still be parried. Knocks down: it knocks what it hits to the ground. Hits the ground: it can hit a fighter lying on the ground. Can be cancelled: a dodge or a block stops it before it hits. Doesn't turn: it keeps the way it started in, so it can be walked round."
+            },
+            {
+              "kind": "flags",
+              "key": "drops",
+              "label": "It no longer",
+              "options": [
+                "Armour",
+                "Unblockable",
+                "Breaks guard",
+                "Knocks down",
+                "Hits the ground",
+                "Can be cancelled",
+                "Doesn't turn"
+              ],
+              "about": "Takes a mark away that the shape has."
+            }
+          ]
+        },
+        {
+          "kind": "group",
+          "label": "Clip and sound",
+          "folded": true,
+          "controls": [
+            {
+              "kind": "text",
+              "key": "clip",
+              "label": "Animation clip",
+              "about": "A clip of the fighter's model or sprite to play instead of the drawn pose."
+            },
+            {"kind": "text", "key": "sound", "label": "Sound", "about": "A sound of the game's to play as it swings."}
+          ]
+        }
+      ],
+      "title": "name",
+      "body": "shape",
+      "rows": {"list": "links", "label": "on", "type": "move", "many": false},
+      "width": 200
+    },
+    {
+      "id": "body",
+      "label": "Body or beast",
+      "tone": "purple",
+      "about": "The whole body, or a beast's jaws and claws.",
+      "ins": [{"id": "in", "type": "move", "many": true}],
+      "settings": [
+        {
+          "kind": "text",
+          "key": "name",
+          "label": "Name",
+          "about": "Small letters, numbers and _. Each move needs a name of its own."
+        },
+        {
+          "kind": "choice",
+          "key": "shape",
+          "label": "Shape",
+          "options": ["bash", "tackle", "swipe", "bite", "pounce"],
+          "default": "bash",
+          "about": "The way it goes. It sets how it looks and every number left blank."
+        },
+        {
+          "kind": "list",
+          "key": "links",
+          "label": "Follow-ups",
+          "about": "What is pressed next, and any words for when before it, such as hit heavy, parry light or back special. Of those that fit, the one with the most words before it is taken.",
+          "item": [
+            {
+              "kind": "text",
+              "key": "on",
+              "label": "Press",
+              "about": "light, heavy or special, after any of: run, air, forward, back, side, block, dodge, perfect, parry, hit, blocked, behind, stunned, down, low."
+            }
+          ]
+        },
+        {
+          "kind": "group",
+          "label": "Time",
+          "folded": false,
+          "controls": [
+            {
+              "kind": "number",
+              "key": "wind",
+              "label": "Wind-up",
+              "about": "Seconds before it can hit. Blank: the shape's own.",
+              "min": 0,
+              "max": 3,
+              "step": 0.01
+            },
+            {
+              "kind": "number",
+              "key": "hit",
+              "label": "Hitting",
+              "about": "Seconds it can hit for. Blank: the shape's own.",
+              "min": 0.02,
+              "max": 3,
+              "step": 0.01
+            },
+            {
+              "kind": "number",
+              "key": "rest",
+              "label": "Recovery",
+              "about": "Seconds before it is ready again. A follow-up, a dodge or a block cuts it short. Blank: the shape's own.",
+              "min": 0,
+              "max": 3,
+              "step": 0.01
+            },
+            {
+              "kind": "number",
+              "key": "chain",
+              "label": "Chain",
+              "about": "Seconds after it ends in which a follow-up still counts. Blank: the shape's own.",
+              "min": 0,
+              "max": 3,
+              "step": 0.01
+            },
+            {
+              "kind": "number",
+              "key": "charge",
+              "label": "Charge",
+              "about": "Seconds it can be held for, up to twice the damage. 0: it can't. Blank: the shape's own.",
+              "min": 0,
+              "max": 5,
+              "step": 0.01
+            }
+          ]
+        },
+        {
+          "kind": "group",
+          "label": "What it does",
+          "folded": true,
+          "controls": [
+            {
+              "kind": "number",
+              "key": "damage",
+              "label": "Damage",
+              "about": "Points it takes from something with 100 health. Blank: the shape's own.",
+              "min": 0,
+              "max": 999,
+              "step": 1
+            },
+            {
+              "kind": "number",
+              "key": "balance",
+              "label": "Balance",
+              "about": "How hard it is to stay standing through it. Blank: the shape's own.",
+              "min": 0,
+              "max": 999,
+              "step": 1
+            },
+            {
+              "kind": "number",
+              "key": "stun",
+              "label": "Stun",
+              "about": "Seconds what it hits can't act for. Blank: the shape's own.",
+              "min": 0,
+              "max": 5,
+              "step": 0.01
+            },
+            {
+              "kind": "number",
+              "key": "push",
+              "label": "Push",
+              "about": "How fast it throws back what it hits, in metres a second. Blank: the shape's own.",
+              "min": 0,
+              "max": 60,
+              "step": 0.1
+            },
+            {
+              "kind": "number",
+              "key": "lift",
+              "label": "Lift",
+              "about": "How fast it throws up what it hits, in metres a second. Blank: the shape's own.",
+              "min": 0,
+              "max": 40,
+              "step": 0.1
+            },
+            {
+              "kind": "number",
+              "key": "hits",
+              "label": "Hits",
+              "about": "How many times it can hit the same thing. Blank: the shape's own.",
+              "min": 1,
+              "max": 12,
+              "whole": true
+            },
+            {
+              "kind": "number",
+              "key": "guard",
+              "label": "Guard cost",
+              "about": "Stamina it takes to block it. Blank: the shape's own.",
+              "min": 0,
+              "max": 999,
+              "step": 1
+            }
+          ]
+        },
+        {
+          "kind": "group",
+          "label": "Where it lands",
+          "folded": true,
+          "controls": [
+            {
+              "kind": "number",
+              "key": "reach",
+              "label": "Reach",
+              "about": "How far it reaches, in metres for a person's size. Blank: the shape's own.",
+              "min": 0.1,
+              "max": 30,
+              "step": 0.1
+            },
+            {
+              "kind": "number",
+              "key": "arc",
+              "label": "Arc",
+              "about": "How wide it sweeps, in degrees. Blank: the shape's own.",
+              "min": 5,
+              "max": 360,
+              "step": 1
+            },
+            {
+              "kind": "number",
+              "key": "step",
+              "label": "Step",
+              "about": "How far it carries the fighter forward, in metres. Below 0 steps back. Blank: the shape's own.",
+              "min": -10,
+              "max": 20,
+              "step": 0.1
+            }
+          ]
+        },
+        {
+          "kind": "group",
+          "label": "What it costs and stops",
+          "folded": true,
+          "controls": [
+            {
+              "kind": "number",
+              "key": "stamina",
+              "label": "Stamina",
+              "about": "What it costs to throw. Blank: the shape's own.",
+              "min": 0,
+              "max": 999,
+              "step": 1
+            },
+            {
+              "kind": "number",
+              "key": "stop",
+              "label": "Hit stop",
+              "about": "Seconds both freeze for as it lands. Blank: the shape's own.",
+              "min": 0,
+              "max": 0.5,
+              "step": 0.01
+            }
+          ]
+        },
+        {
+          "kind": "group",
+          "label": "Marks",
+          "folded": true,
+          "controls": [
+            {
+              "kind": "flags",
+              "key": "adds",
+              "label": "It also",
+              "options": [
+                "Armour",
+                "Unblockable",
+                "Breaks guard",
+                "Knocks down",
+                "Hits the ground",
+                "Can be cancelled",
+                "Doesn't turn"
+              ],
+              "about": "Armour: hits don't stop it once it has started. Unblockable: it goes through a block and can't be parried. Breaks guard: blocking it breaks the guard. It can still be parried. Knocks down: it knocks what it hits to the ground. Hits the ground: it can hit a fighter lying on the ground. Can be cancelled: a dodge or a block stops it before it hits. Doesn't turn: it keeps the way it started in, so it can be walked round."
+            },
+            {
+              "kind": "flags",
+              "key": "drops",
+              "label": "It no longer",
+              "options": [
+                "Armour",
+                "Unblockable",
+                "Breaks guard",
+                "Knocks down",
+                "Hits the ground",
+                "Can be cancelled",
+                "Doesn't turn"
+              ],
+              "about": "Takes a mark away that the shape has."
+            }
+          ]
+        },
+        {
+          "kind": "group",
+          "label": "Clip and sound",
+          "folded": true,
+          "controls": [
+            {
+              "kind": "text",
+              "key": "clip",
+              "label": "Animation clip",
+              "about": "A clip of the fighter's model or sprite to play instead of the drawn pose."
+            },
+            {"kind": "text", "key": "sound", "label": "Sound", "about": "A sound of the game's to play as it swings."}
+          ]
+        }
+      ],
+      "title": "name",
+      "body": "shape",
+      "rows": {"list": "links", "label": "on", "type": "move", "many": false},
+      "width": 200
+    }
+  ],
+  "buttons": [
+    {
+      "kind": "button",
+      "label": "Check and play",
+      "tool": "check_moves",
+      "about": "Reads the drawing, marks what is wrong and plays it in the practice below."
+    },
+    {
+      "kind": "button",
+      "label": "Give to the fighter",
+      "tool": "save_moves",
+      "about": "Gives these moves to the fighter they came from, or the one picked above."
+    }
+  ],
+  "most_nodes": 120
+}
