@@ -1,5 +1,7 @@
 -- Reads the open game's digging: what is there, what is wrong with it and
 -- what to do next. Changes nothing.
+local Build = require("./build")
+local Core = require("game/core")
 local Dress = require("./dress")
 local Figures = require("./figures")
 local Hud = require("./hud")
@@ -21,12 +23,22 @@ local PART_NAMES = {
 
 -- What the game's parts say about each other: a digger with no charge to
 -- throw, a mine with nothing to make, a screen behind the rules.
-local function parts_say(figures, add)
-	local templates = {}
+local function parts_say(read, figures, add)
+	local known = read.site and read.site.settings.detail or 0
+	known = if known > 0 then known else Core.DETAIL
+	if read.site and read.spacing and read.spacing < known * 0.9 then
+		add(true, "The land is finer than the digging rules know, so a wide blast may stop before its hole is dug: save the layers again on the Layers and ore page.")
+	end
+	local templates, widest = {}, 0
 	for _, part in World.parts("charge") do
+		widest = math.max(widest, part.settings.radius or 3)
 		if part.template then
 			templates[part.object] = true
 		end
+	end
+	local slow = Build.slow_blast(widest, read)
+	if slow then
+		add(false, slow)
 	end
 	for _, digger in World.parts("digger") do
 		local charge = digger.settings.charge
@@ -41,6 +53,11 @@ local function parts_say(figures, add)
 		if mine.settings.cell == nil then
 			add(true, `{mine.name} has no cell to make its ground from: make the mine again.`)
 		end
+	end
+	local kept = Hud.kept(World.hud())
+	local wordless = kept and Dress.wordless(kept.look)
+	if wordless then
+		add(true, wordless)
 	end
 	if World.hud() and Dress.stale(figures) then
 		add(true, "The digging on screen shows older tools or prices than the game has: put it on the screen again on the On screen page.")
@@ -65,7 +82,7 @@ function run(input)
 		for _, row in Figures.check(figures) do
 			add(row.bad == true, row.says)
 		end
-		parts_say(figures, add)
+		parts_say(read, figures, add)
 		if read.site then
 			for _, says in Place.short(Place.bottom(read)) do
 				add(true, says)

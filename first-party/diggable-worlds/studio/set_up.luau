@@ -82,6 +82,10 @@ function run(input)
 	})
 	local sells = wants_shop or shop ~= nil
 	table.insert(lines, `The {string.gsub(look, "_", "-")} look shows the bag, the tools{if sells then ", the depth and the shop" else " and the depth"} on screen.`)
+	local wordless = Dress.wordless(look)
+	if wordless then
+		table.insert(lines, wordless)
+	end
 	local changed = World.apply(edits, `Set up {preset.name}`)
 	Show.world(after, figures, { world_name = preset.name })
 	table.insert(

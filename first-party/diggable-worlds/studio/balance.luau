@@ -20,7 +20,7 @@ function run(input)
 			table.insert(
 				lines,
 				(if figures.blocks then `{row.tool} earns at least {Kit.figure(row.earns)} a minute, on {row.depth}` else `{row.tool} earns most at {row.depth}, about {Kit.figure(row.earns)} a minute`)
-					.. (if row.after ~= "" then `; {row.after} takes {row.wait}.` else ".")
+					.. (if row.after ~= "" then `; {row.wait} of that buys {row.after}.` else ".")
 			)
 		end
 	end

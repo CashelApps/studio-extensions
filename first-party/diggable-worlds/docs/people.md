@@ -227,9 +227,12 @@ how fast.
 A blast digs a round hole, leaves ore that is too hard for it, pushes and
 hurts what is near, and puts part of what it dug in the thrower's bag. Barrels
 give theirs to whoever threw the charge that set them off.
-A wide hole is dug over a few ticks. In an online game keep `charge_radius` to
-8 or less, or to 4 when the game runs 120 ticks a second, because a wider blast
-needs more script time than a tick there has.
+A wide hole opens outward from its middle, a piece at a time, so the game never
+stops for it. How long that takes depends on how fine the land is. On land you
+start digging in, a blast of 3 m takes less than half a second and one of 8 m
+about four. Once hills or a painting set the land's samples further apart, both
+are quicker. When a blast is slow on your land, `make_charge` and
+`check_digging` say how long it takes.
 
 ```cashel-call
 {

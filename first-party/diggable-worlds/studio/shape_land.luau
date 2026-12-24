@@ -111,10 +111,16 @@ function run(input)
 		reason = `Shape {land.name}: {WORDS[shape]}`,
 		strokes = strokes,
 	})
-	for i, stroke in answer.strokes or {} do
-		if stroke.status ~= "applied" and stroke.status ~= "unchanged" then
-			Kit.stop(`The land couldn't be shaped: step {i} was {stroke.status}.`)
-		end
+	if answer.stopped then
+		Kit.stop(`The land couldn't be shaped: {answer.stopped}`)
+	end
+	if answer.held == 0 then
+		return { says = `{land.name} already is {WORDS[shape]}, so nothing changed.`, land = land.id }
+	end
+	local edits = {}
+	Build.detail(edits, World.closest(answer.spacing))
+	if #edits > 0 then
+		World.apply(edits, "Tell the digging rules how fine the land is")
 	end
 	return {
 		says = `{land.name} is now {WORDS[shape]}`

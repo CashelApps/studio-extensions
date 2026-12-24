@@ -109,6 +109,7 @@ function Figures.check(figures)
 		tools = figures.tools,
 		bags = figures.bags,
 		stacks = figures.stacks,
+		surface = figures.surface,
 		-- Nobody can tell how often ore turns up among a game's own blocks.
 		bands = if figures.blocks then nil else figures.bands,
 		veins = figures.veins,

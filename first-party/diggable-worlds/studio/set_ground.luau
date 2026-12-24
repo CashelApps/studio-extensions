@@ -77,6 +77,7 @@ function run(input)
 			after.sheer = sheer
 			table.insert(edits, Kit.set(read.land.id, "dig_sheer", { bool = sheer }))
 		end
+		Build.detail(edits, read.spacing)
 	end
 	if read.flat or read.bare then
 		after.surface = World.covering(after.layers) or read.surface

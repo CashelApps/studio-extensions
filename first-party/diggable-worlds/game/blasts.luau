@@ -14,11 +14,6 @@ local Blasts = {}
 -- box of them costs.
 local BLOCKS_AT_ONCE, BOX_COSTS = 170, 42
 
--- The widest ball of ground a blast digs in one go, in metres from its
--- middle, in a game of up to 60 ticks a second. A faster one has less time
--- for each tick, so its balls are smaller.
-local GROUND_AT_ONCE = 3.6
-
 -- What a blast does to everything round it but the ground.
 local function blast_out(self, flat, metre, radius, x, y, z)
 	-- One charge sets off the next, the nearest first, and whoever threw the
@@ -128,8 +123,19 @@ local function blast(self, site, sheet, x, y, z)
 	-- that are dug already.
 	local size, bx, by, bz = block_cells(site)
 	local at = game.get(self, "dig_charge.box") or 0
-	local balls = if flat then {} elseif size then Core.crater(radius / size, 1.5) else Core.crater(radius, GROUND_AT_ONCE * math.min(60 / game.tick_rate(), 1))
-	local ball = balls[step]
+	local shells, balls = {}, 0
+	if size then
+		shells, balls = Core.crater(radius / size, math.max(radius / size * 0.45, 1.5))
+	elseif not flat then
+		shells, balls = Core.crater(radius, Core.blast_ball(Digs.detail(site), game.tick_rate()))
+	end
+	local ball = Core.crater_ball(shells, step)
+	if ball then
+		local cost = if size then Core.dig_room(game.tick_rate()) * 0.66 else Core.dig_cost(ball[4], Digs.detail(site))
+		if game.tick() % Core.BLAST_RESTS == 0 or not Digs.has_room(cost) then
+			return false
+		end
+	end
 	local more, again, on = nil, false, 0
 	if ball and size then
 		local boxes = Core.ball_boxes(ball, (x - bx) / size, (y - by) / size, (z - bz) / size, Digs.CHUNK)
@@ -145,7 +151,7 @@ local function blast(self, site, sheet, x, y, z)
 		tool.bite = ball[4]
 		local aim = { x = x + ball[1], y = y + ball[2], z = z + ball[3], nx = 0, ny = 0, nz = 0 }
 		more = Digs.bite(site, sheet, aim, "ground", tool, setting(self, "charge", "throws") or 0)
-	elseif step == #balls + 1 then
+	elseif step == balls + 1 then
 		more, again = blast_deposits(sheet, tool, Digs.near(flat, x, y, z, radius * metre, "dig_deposit"))
 	end
 	if more then

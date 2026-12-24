@@ -50,6 +50,10 @@ function run(input)
 	local lines = {
 		`The {string.gsub(look or (kept and kept.look) or "plain", "_", "-")} look shows {Kit.join(shown)}. The rest of the game's screen is as it was.`,
 	}
+	local wordless = Dress.wordless(look or (kept and kept.look))
+	if wordless then
+		table.insert(lines, wordless)
+	end
 	if #World.parts("digger") == 0 then
 		table.insert(lines, "Nobody digs yet, so it stays hidden until someone does.")
 	end

@@ -36,6 +36,7 @@ function Dress.how(look: string?, parts: { [string]: boolean }?, over)
 	end
 	return {
 		look = look or "plain",
+		wordless = World.wordless(),
 		parts = shown,
 		centre = not World.flat() and (digs.aim == nil or digs.aim == "camera"),
 		reach = digs.detect_reach,
@@ -47,6 +48,12 @@ function Dress.how(look: string?, parts: { [string]: boolean }?, over)
 		charges = digs.charge ~= nil,
 		shops = depot ~= nil,
 	}
+end
+
+--- What to add to an answer about the screen in `look` when none of its
+--- words show yet, or nil.
+function Dress.wordless(look: string?): string?
+	return if World.wordless() then Hud.wordless(look) else nil
 end
 
 -- The HUD with the block for `figures` in it.

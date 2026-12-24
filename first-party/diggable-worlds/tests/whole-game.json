@@ -110,6 +110,16 @@
         "layers": "Sand 2, Sandstone 6, Rock"
       },
       "expect": {
+        "says": "its layers only lie under Sand, so nothing lies under it",
+        "changes": true
+      }
+    },
+    {
+      "tool": "set_ground",
+      "arguments": {
+        "layers": "Salt 2, Sandstone 6, Rock"
+      },
+      "expect": {
         "says": "Sandstone to 8 m",
         "changes": true
       }
@@ -117,7 +127,7 @@
     {
       "tool": "set_ground",
       "arguments": {
-        "layers": "Sand 2, Sandstone 6, Rock"
+        "layers": "Salt 2, Sandstone 6, Rock"
       },
       "expect": {
         "says": "Nothing to change",

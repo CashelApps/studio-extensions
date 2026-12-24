@@ -71,6 +71,17 @@ function World.hud(): string?
 	return cache.hud or nil
 end
 
+--- Whether the game has no font, so its screens draw no words.
+function World.wordless(): boolean
+	if cache.wordless == nil then
+		local ok, answer = pcall(studio.query_game, { ask = "overview" })
+		local counts = ok and type(answer) == "table" and answer.counts
+		local assets = type(counts) == "table" and counts.assets
+		cache.wordless = type(assets) == "table" and (tonumber(assets.font) or 0) == 0
+	end
+	return cache.wordless
+end
+
 --- game.json, read as JSON.
 function World.main()
 	if not cache.main then
@@ -387,6 +398,16 @@ function World.players()
 	return cache.players
 end
 
+--- The closer of the two ways a land's places are apart, in metres, from
+--- what the Studio's tools say of its `spacing`: along x and along z.
+function World.closest(spacing): number?
+	local x, z = nil, nil
+	if type(spacing) == "table" then
+		x, z = tonumber(spacing[1]), tonumber(spacing[2])
+	end
+	return x and z and x > 0 and z > 0 and math.min(x, z) or nil
+end
+
 -- Whether a flat piece of ground has land on it, and what its top is: 49
 -- places across it are asked for their ground.
 local function survey(plane)
@@ -423,12 +444,11 @@ local function survey(plane)
 			top, most = name, counts[name]
 		end
 	end
-	return { surface = top, kinds = kinds, low = low, high = high }
+	return { surface = top, kinds = kinds, low = low, high = high, spacing = World.closest(answer.spacing) }
 end
 
 local LAND = {
 	"land",
-	"height_map",
 	"min_height",
 	"max_height",
 	"dig_layers",
@@ -444,8 +464,11 @@ local LAND = {
 --- size, endless, layers, veins, sheer, leaves}, the biggest first.
 function World.planes()
 	if not cache.planes then
-		local out = {}
+		local out, bare = {}, {}
 		if not World.flat() then
+			for _, row in every({ settings = { 'shape = "plane"', "!height_map" } }) do
+				bare[row.id] = true
+			end
 			for _, row in every({ settings = { 'shape = "plane"' }, fields = LAND }) do
 				local fields = row.fields
 				-- A lake or a sea is a plane too.
@@ -458,7 +481,7 @@ function World.planes()
 						size = { math.abs(row.scale[1]), math.abs(row.scale[3]) },
 						-- Land nobody has shaped or laid yet: the Studio covers
 						-- it in the first ground its layers name.
-						bare = fields.height_map == nil,
+						bare = bare[row.id] == true,
 						endless = type(fields.land) == "string" and Core.trim(fields.land) ~= "",
 						layers = fields.dig_layers or "",
 						veins = fields.dig_veins or "",
@@ -496,13 +519,24 @@ function World.heights(plane, points: { { number } }): { [number]: number }
 	return out
 end
 
---- What the land `plane` is like: {surface, kinds, low, high}, or nil
---- when it has no ground to dig yet.
+--- What the land `plane` is like: {surface, kinds, low, high, spacing}, or
+--- nil when it has no ground to dig yet. `spacing` is how far apart, in
+--- metres, the places are that it keeps its height at.
 function World.survey(plane)
 	if plane.read == nil then
 		plane.read = survey(plane) or false
 	end
 	return plane.read or nil
+end
+
+--- How far apart, in metres, the places are that the land `plane` keeps its
+--- height at, or nil when it has no ground yet or nobody can tell.
+function World.spacing(plane): number?
+	if plane == nil or plane.endless or plane.bare then
+		return nil
+	end
+	local read = World.survey(plane)
+	return read and read.spacing
 end
 
 --- The land the kit works on: the one `asked` names, else the one with
@@ -616,6 +650,7 @@ function World.read(asked: string?)
 		out.surface = out.bare and World.covering(out.layers) or read and read.surface or "Grass"
 		out.shaped = read ~= nil and read ~= false
 		out.surveyed = read or nil
+		out.spacing = World.spacing(land)
 	end
 	local world = World.object()
 	out.surfaces = world and world.fields.ground_surfaces or ""

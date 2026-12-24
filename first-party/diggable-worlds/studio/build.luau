@@ -131,6 +131,7 @@ function Build.rules(edits: { any }, texts: { [string]: string }, host: string?,
 	if site == nil and Place.metre() ~= 1 then
 		settings.metre = Place.metre()
 	end
+	settings.detail = if World.flat() then nil else World.spacing(World.land())
 	settings.blocks = texts.blocks
 	local blocks = World.blocks()
 	if blocks then
@@ -160,6 +161,31 @@ function Build.rules(edits: { any }, texts: { [string]: string }, host: string?,
 	end
 	Kit.add(edits, Kit.give(object, "dig_site", settings, site))
 	return settings, share_time(edits)
+end
+
+--- Tells the game's digging rules how far apart the places are that its
+--- land keeps its height at, `spacing` metres, where they have it wrong: a
+--- blast digs its hole in pieces that go by it. None when nobody can tell.
+function Build.detail(edits: { any }, spacing: number?)
+	local site = World.site()
+	local known = site and site.settings.detail or 0
+	if site and spacing and math.abs((if known > 0 then known else Core.DETAIL) - spacing) > 0.001 then
+		Kit.add(edits, Kit.give(site.object, "dig_site", { detail = spacing }, site))
+	end
+end
+
+--- What to say of a blast `radius` metres wide that takes a while to dig its
+--- hole, as wide ones do on fine land, or nil. `read` is what `World.read`
+--- answers.
+function Build.slow_blast(radius: number, read): string?
+	if read.flat or read.blocks then
+		return nil
+	end
+	local seconds = Core.blast_seconds(radius, read.spacing or Core.DETAIL, 60)
+	if seconds < 1.5 then
+		return nil
+	end
+	return `A blast of {Kit.figure(radius)} m takes about {Kit.count(math.floor(seconds + 0.5), "second")} to dig its whole hole, as this land is so fine. A smaller blast is quicker, and so is land with its samples further apart.`
 end
 
 --- Gives a game with no rules yet the ones to start with, so what its

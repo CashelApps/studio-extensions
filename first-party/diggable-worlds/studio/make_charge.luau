@@ -6,6 +6,12 @@ local Figures = require("./figures")
 local Kit = require("./kit")
 local World = require("./world")
 
+-- What to add about a blast that takes a while to dig its hole.
+local function slow_words(radius: number, read): string
+	local slow = Build.slow_blast(radius, read)
+	return if slow then ` {slow}` else ""
+end
+
 function run(input)
 	local arguments = input.arguments or {}
 	local read = World.read()
@@ -16,6 +22,7 @@ function run(input)
 		harm_radius = Kit.number(arguments, "charge_harm", 0, 100),
 	}
 	local edits = {}
+	Build.detail(edits, read.spacing)
 	if Kit.pick(arguments, "charge_way", { "thrown", "barrel" }, "thrown") == "barrel" then
 		local many = Kit.whole(arguments, "charges", 1, 20) or 1
 		for n = 1, many do
@@ -24,7 +31,8 @@ function run(input)
 		end
 		World.apply(edits, "Add blast barrels")
 		return {
-			says = `Added {Kit.count(many, "blast barrel")} near the player. {if many == 1 then "It" else "Each"} goes off when a blast reaches it, digs {Kit.figure(settings.radius or 3)} m around it, and sets off the next. Copy it to where you want more.`,
+			says = `Added {Kit.count(many, "blast barrel")} near the player. {if many == 1 then "It" else "Each"} goes off when a blast reaches it, digs {Kit.figure(settings.radius or 3)} m around it, and sets off the next. Copy it to where you want more.`
+				.. slow_words(settings.radius or 3, read),
 		}
 	end
 	settings.fuse = Kit.number(arguments, "charge_fuse", 0, 60)
@@ -72,6 +80,7 @@ function run(input)
 					elseif price then " There's no shop to sell more yet: use make_shop next, with the same charge_price."
 					else "")
 				.. (if not holds then " Nobody digs yet: use make_digger next." else "")
+				.. slow_words(now("radius", 3), read)
 		),
 	}
 end

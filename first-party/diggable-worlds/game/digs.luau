@@ -628,6 +628,36 @@ local function dig_blocks(box, from, size, grounds, leaves, dug, before)
 end
 Digs.dig_blocks = dig_blocks
 
+-- Where what this tick's digs have asked of it is kept.
+local TURNS = `{KEEP}turns`
+
+-- How finely the game's land keeps its shape, in metres.
+function Digs.detail(site)
+	local detail = setting(site, "dig_site", "detail") or 0
+	return if detail > 0 then detail else Core.DETAIL
+end
+
+-- How far a bite of `tool` reaches each way into a terrain: what the tool
+-- says, or as far as one tick has the time for on very fine land.
+local function reach_of(site, tool)
+	return math.min(tool.bite, Core.widest_bite(Digs.detail(site), game.tick_rate()))
+end
+
+-- Whether this tick has room for one more dig that asks `cost` of it, as
+-- `Core.dig_cost` counts that. The first always has, and whoever is told no
+-- asks again the tick after, so a chain of blasts or a crowd of players
+-- digging at once never holds the game up.
+function Digs.has_room(cost)
+	local tick = game.tick()
+	local kept = string.split(game.kept(TURNS) or "", " ")
+	local spent = if tonumber(kept[1]) == tick then tonumber(kept[2]) or 0 else 0
+	if spent > 0 and spent + cost > Core.dig_room(game.tick_rate()) then
+		return false
+	end
+	game.keep(TURNS, `{tick} {spent + cost}`)
+	return true
+end
+
 -- What a deposit is made of: what it was given in play, else its setting.
 function Digs.deposit_ground(object)
 	local own = Core.ground_of(game.get(object, "dig_deposit.ground") or 0)
@@ -725,7 +755,7 @@ function Digs.bite(site, sheet, aim, kind, tool, throws)
 		return dug, dig_blocks(box, from, size, block_grounds(site), left_by(sheet, tool), dug, dug_boxes())
 	end
 	local leaves = Core.sheet_leaves(sheet, tool)
-	local r = tool.bite
+	local r = reach_of(site, tool)
 	-- The middle of the bite lies a little way in, so each one opens a way
 	-- on rather than grazing the face.
 	local x, y, z = aim.x - aim.nx * r * 0.3, aim.y - aim.ny * r * 0.3, aim.z - aim.nz * r * 0.3
@@ -1014,6 +1044,7 @@ local function put_back(self, site, sheet, aim, kind, tool)
 	if bag then
 		pay_with(bag, item, counts, cost)
 	end
+	Digs.has_room(Core.dig_cost(r, Digs.detail(site)))
 	game.fill_ball(x, y, z, r, if ground ~= "" then ground else "Ground")
 	Digs.play(self, "digger", "sound_place")
 end
@@ -1083,7 +1114,11 @@ end
 -- diggers: `;digger kind object` for each.
 local BITES = `{KEEP}bites`
 
-local function bite_of(self)
+-- What a bite out of a world of blocks asks of one tick.
+local BLOCK_BITE = 0.4
+
+-- What waits for `self`, as its kind and object, and the list without it.
+local function waiting_bite(self)
 	local waiting = game.kept(BITES) or ""
 	local from, to = string.find(waiting, `;{self} `, 1, true)
 	if from == nil then
@@ -1091,9 +1126,25 @@ local function bite_of(self)
 	end
 	local stop = string.find(waiting, ";", to, true) or #waiting + 1
 	local at = string.split(string.sub(waiting, to + 1, stop - 1), " ")
-	local rest = string.sub(waiting, 1, from - 1) .. string.sub(waiting, stop)
-	game.keep(BITES, if rest ~= "" then rest else nil)
-	return at[1], tonumber(at[2])
+	return at[1], tonumber(at[2]), string.sub(waiting, 1, from - 1) .. string.sub(waiting, stop)
+end
+
+local function bite_of(self)
+	local kind, object, rest = waiting_bite(self)
+	if kind then
+		game.keep(BITES, if rest ~= "" then rest else nil)
+	end
+	return kind, object
+end
+
+-- Whether this tick has room for the bite that waits for it.
+local function bite_fits(self, site)
+	local kind = waiting_bite(self)
+	local tool = Digs.tool_of(self, site)
+	if tool == nil or (kind ~= "ground" and kind ~= "block") then
+		return true
+	end
+	return Digs.has_room(if kind == "ground" then Core.dig_cost(reach_of(site, tool), Digs.detail(site)) else BLOCK_BITE)
 end
 
 local function bite_waits(self, kind, object)
@@ -1158,6 +1209,9 @@ function Digs.digger_tick(self, dt)
 	local rate = game.get(self, "digger.rate") or 0
 	if not acts then
 		if progress >= 1 and not listened then
+			if not bite_fits(self, site) then
+				return
+			end
 			game.set(self, "digger.progress", 0)
 			game.set(self, "digger.rate", 0)
 			take_bite(self, hands, site)
@@ -1561,6 +1615,20 @@ local function shown_box(x, y, z, size, colour)
 	game.show_piece("box", x, y, z, 0, 0, 0, 1, size, size, size, colour[1], colour[2], colour[3])
 end
 
+-- How wide a bite of the tool in `self`'s hands is. A script that only draws
+-- can't look up what the game keeps, so this reads the tool's own words.
+local function bite_of(self)
+	local own, site = setting(self, "digger", "own_tool"), Digs.site()
+	local tool
+	if type(own) == "string" and own ~= "" then
+		tool = Core.read_own_tool((Core.next_entries(own, 1, 1)))[1]
+	else
+		tool = site and Core.tool_at(words_of(site, "dig_site", "tools"), game.get(self, "digger.tool") or 1)
+	end
+	tool = tool or Core.line_tool(HANDS)
+	return if site and not block_cells(site) then reach_of(site, tool) else tool.bite
+end
+
 -- A ring of small marks round the bite, closing in as it is dug: white
 -- when it can be dug, red when the tool is too weak, amber when the bag
 -- is full. A trail of marks points to what a detector hears.
@@ -1568,8 +1636,7 @@ function Digs.show(objects)
 	local time = game.time()
 	for _, self in objects do
 		local colour = MARKS[game.get(self, "digger.aim")]
-		local tool = colour and setting(self, "digger", "marker") == true and not Digs.flat(self, "digger") and Digs.tool_of(self, Digs.site())
-		if tool then
+		if colour and setting(self, "digger", "marker") == true and not Digs.flat(self, "digger") then
 			local x, y, z = pointed_at(self)
 			local nx, ny, nz = way(self, "digger.face")
 			-- Two ways across the face, square to it and to each other.
@@ -1581,7 +1648,7 @@ function Digs.show(objects)
 			ux, uy, uz = ux / long, uy / long, uz / long
 			local vx, vy, vz = ny * uz - nz * uy, nz * ux - nx * uz, nx * uy - ny * ux
 			local progress = game.get(self, "digger.progress") or 0
-			local r = tool.bite * (1 - 0.7 * progress)
+			local r = bite_of(self) * (1 - 0.7 * progress)
 			for i = 0, 11 do
 				local turn = (i / 12 + time * 0.06) * 2 * math.pi
 				local c, s = math.cos(turn) * r, math.sin(turn) * r

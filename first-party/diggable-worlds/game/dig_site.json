@@ -81,6 +81,18 @@
       },
       "description": "Where the corner of block 0 0 0 stands, as x y z."
     },
+    "detail": {
+      "label": "Land detail",
+      "kind": {
+        "kind": "number",
+        "min": 0,
+        "max": 100
+      },
+      "default": {
+        "number": 0
+      },
+      "description": "How far apart, in metres, the places are that the land keeps its height at. A wide blast digs its hole in smaller pieces on finer land, so the game stays smooth. The popup fills it in. 0 when nobody has said."
+    },
     "metre": {
       "label": "Metre",
       "kind": {

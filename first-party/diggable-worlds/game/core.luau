@@ -203,6 +203,16 @@ local function listed(names)
 	return table.concat(names, " ")
 end
 
+-- Names as a sentence says them: "Coal, Iron ore and Gold ore".
+local function spoken(names)
+	local said = {}
+	for n, name in names do
+		said[n] = Core.said(name)
+	end
+	local last = table.remove(said)
+	return if #said > 0 then `{table.concat(said, ", ")} and {last}` else last or ""
+end
+
 ---------------------------------------------------------------------------
 -- What each ground is
 ---------------------------------------------------------------------------
@@ -561,6 +571,21 @@ end
 function Core.read_own_tool(text)
 	local named = string.find(text, ":", 1, true) ~= nil
 	return Core.read_tools(if named then text else `Own tool: {text}`)
+end
+
+-- The tool at `place` in a game's tools, read without the rest of them: the
+-- last when there are fewer, or nil when there are none.
+function Core.tool_at(text, place)
+	local at, left, found = 1, place, nil
+	while at and left > 0 do
+		local entry
+		entry, at = Core.next_entries(text, at, 1)
+		-- Only one with a name before its colon is a tool.
+		if string.find(entry, "^%s*[^%s:;]") then
+			found, left = entry, left - 1
+		end
+	end
+	return found and Core.read_tools(found)[1]
 end
 
 function Core.write_tools(tools)
@@ -1047,21 +1072,97 @@ for _, a in { 0.5257, -0.5257 } do
 	end
 end
 
--- The balls a blast's crater is dug as, each its middle from the blast's
--- and its radius: one when that is no more than `most`, else one in the
--- middle and twelve round it, which reach as far. Those are no wider than
--- `most` either, unless the blast is so wide that they would leave gaps.
+-- The balls a blast's crater is dug as, from its middle outward, in shells
+-- of `many` balls of radius `ball` whose middles all lie `far` from the
+-- blast's. One ball is enough up to `most`. A crater up to about twice as
+-- wide is one ball in the middle and twelve round it. A wider one has as
+-- many shells of balls of `most` as leave no gap between them, up to
+-- sixteen times as wide, which takes half a minute or more to dig. The last
+-- number is how many balls that is in all.
 function Core.crater(radius, most)
+	radius = math.min(radius, most * 16)
 	if radius <= most then
-		return { { 0, 0, 0, radius } }
+		return { { many = 1, far = 0, ball = radius } }, 1
 	end
-	local ball = math.max(radius * 0.45, math.min(most, radius * 0.7))
-	local out = { { 0, 0, 0, ball } }
-	for _, way in OUTWARD do
-		local far = radius - ball
-		table.insert(out, { way[1] * far, way[2] * far, way[3] * far, ball })
+	if radius * 0.45 <= most then
+		local ball = math.max(radius * 0.45, math.min(most, radius * 0.7))
+		return { { many = 1, far = 0, ball = ball }, { many = 12, far = radius - ball, ball = ball } }, 13
 	end
-	return out
+	-- Two balls of a shell leave the deepest dent halfway between them, and
+	-- the closer the balls, the shallower it is.
+	local far = radius - most
+	local apart = math.asin(most * 0.85 / far)
+	local many = math.ceil((2.7 / apart) ^ 2)
+	-- How far from the middle the shell leaves something for the next one in,
+	-- which reaches past that by as deep as its own dents are.
+	local inside = far * math.cos(apart) - most * 0.526
+	if inside > most then
+		inside += if inside * 0.6 <= most
+			then inside * 0.33
+			else most * 0.474 + (most * 0.85) ^ 2 / 2 / (inside - most * 0.526)
+	end
+	local shells, all = Core.crater(inside, most)
+	table.insert(shells, { many = many, far = far, ball = most })
+	return shells, all + many
+end
+
+-- The ball at `at` of a crater's shells: its middle from the blast's and its
+-- radius, or nil past the last. The balls of a shell wind round it from its
+-- top to its foot, each as far from its neighbours as the next.
+function Core.crater_ball(shells, at)
+	for _, shell in shells do
+		if at <= shell.many then
+			local way = OUTWARD[at]
+			if shell.many ~= 12 then
+				local up = if shell.many == 1 then 0 else 1 - (2 * at - 1) / shell.many
+				local out, turn = math.sqrt(math.max(1 - up * up, 0)), at * 2.399963
+				way = { math.cos(turn) * out, up, math.sin(turn) * out }
+			end
+			return { way[1] * shell.far, way[2] * shell.far, way[3] * shell.far, shell.ball }
+		end
+		at -= shell.many
+	end
+	return nil
+end
+
+-- How finely new land keeps its shape where nobody has said, in metres.
+Core.DETAIL = 0.5
+
+-- What digging a hole that reaches `reach` metres each way asks of one tick,
+-- where land keeps its shape every `detail` metres. One tick has 1 to give
+-- in a game of 120 ticks a second, and more in a slower one.
+function Core.dig_cost(reach, detail)
+	return 0.31 + 0.016 * (reach / detail + 1) ^ 3
+end
+
+-- How many digs one tick has room for, as `Core.dig_cost` counts them.
+function Core.dig_room(rate)
+	return math.max(120 / rate, 1)
+end
+
+-- How far a dig that asks `share` of all one tick has room for reaches each
+-- way on land of that `detail`.
+local function widest(share, detail, rate)
+	return detail * (((Core.dig_room(rate) * share - 0.31) / 0.016) ^ (1 / 3) - 1)
+end
+
+-- The widest bite of a tool, which has its bag to fill in the same tick.
+function Core.widest_bite(detail, rate)
+	return widest(0.82, detail, rate)
+end
+
+-- The widest ball a blast digs in one go.
+function Core.blast_ball(detail, rate)
+	return widest(1, detail, rate)
+end
+
+-- A blast leaves one tick in so many to whoever else is digging.
+Core.BLAST_RESTS = 4
+
+-- How many seconds a blast of `radius` metres takes to dig its hole.
+function Core.blast_seconds(radius, detail, rate)
+	local _, balls = Core.crater(radius, Core.blast_ball(detail, rate))
+	return balls / rate * Core.BLAST_RESTS / (Core.BLAST_RESTS - 1)
 end
 
 -- Cuts the cells from `a` to `b` where they cross into the next `chunk` of
@@ -1749,7 +1850,7 @@ function Core.next_buys(tools, bags, place)
 	if #names == 0 then
 		return nil, 0
 	end
-	return listed(names), price
+	return spoken(names), price
 end
 
 ---------------------------------------------------------------------------
@@ -1758,8 +1859,9 @@ end
 
 -- Looks a whole world of digging over. `world` holds `rules`, `tools`,
 -- `bags`, `stacks`, `veins`, and what the land is, where it is known:
--- `spacing` (metres between the places its height is kept), `room`
--- (metres of ground under the player's feet) and `sheer`. Gives a list of
+-- `surface` (the ground most of it is covered in), `spacing` (metres between
+-- the places its height is kept), `room` (metres of ground under the
+-- player's feet) and `sheer`. Gives a list of
 -- `{bad, says}`: bad ones stop a player, the rest are worth a look.
 function Core.check(world)
 	local out = {}
@@ -1779,6 +1881,9 @@ function Core.check(world)
 		best = math.max(best, tool.tier)
 		if world.spacing and tool.bite < world.spacing * 0.9 then
 			say(false, `{tool.name} bites {short(tool.bite)} m on ground kept every {short(world.spacing)} m, so its holes come out soft: bite at least {short(math.ceil(world.spacing * 9) / 10)} m, or bring the ground's samples closer.`)
+		elseif world.spacing and tool.bite > Core.widest_bite(world.spacing, 60) then
+			local most = math.floor(Core.widest_bite(world.spacing, 60) * 10) / 10
+			say(false, `{tool.name} bites {short(tool.bite)} m, and on ground kept every {short(world.spacing)} m one bite reaches {short(most)} m at most: put the ground's samples further apart for wider ones.`)
 		end
 	end
 	for i = 2, #tools do
@@ -1791,6 +1896,18 @@ function Core.check(world)
 		for _, layer in stack.layers do
 			in_layers[plain(layer.ground)] = true
 		end
+	end
+	if world.surface and #world.stacks > 0 and Core.stack_under(world.stacks, world.surface) == nil then
+		local covered = {}
+		for _, stack in world.stacks do
+			for _, name in stack.under do
+				table.insert(covered, name)
+			end
+		end
+		say(
+			true,
+			`The land is covered in {Core.label(rules, world.surface)}, and its layers only lie under {spoken(covered)}, so nothing lies under it: start them with {world.surface}, or with "all" to lie under any ground.`
+		)
 	end
 	for _, vein in veins do
 		local label = Core.said(vein.ground)
@@ -1823,7 +1940,7 @@ function Core.check(world)
 				met = met or in_layers[plain(name)] == true
 			end
 			if not met and #world.stacks > 0 and not (#vein.within == 1 and plain(vein.within[1]) == "rock") then
-				say(true, `{label} runs through {listed(vein.within)}, which no layer is made of, so there is none: name a layer it can lie in.`)
+				say(true, `{label} runs through {spoken(vein.within)}, which no layer is made of, so there is none: name a layer it can lie in.`)
 			end
 		end
 	end

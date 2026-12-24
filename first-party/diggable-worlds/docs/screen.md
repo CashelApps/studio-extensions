@@ -8,6 +8,11 @@ bite's progress, the ore detector and the shop. The line above it says what
 shows now, and picking nothing leaves that as it is. They scale to the player's screen
 and leave the middle clear.
 
+Words show in your game's own font. A game with no font shows no words on any
+screen, so give it one first: Inter suits the plain look, Orbitron sci-fi,
+Pixelify Sans pixel, Barlow Condensed industrial, Fredoka cartoon and Lora
+storybook. All six are free, and Screens in the Studio adds them.
+
 The kit keeps its part of the screen between two marks,
 `<!-- diggable-worlds:hud -->` and `<!-- /diggable-worlds:hud -->`. Putting
 it on screen again writes that part anew, so keep your own changes outside the

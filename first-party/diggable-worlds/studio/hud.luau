@@ -91,6 +91,16 @@ local LOOKS = {
 		strip = "repeating-linear-gradient(135deg, #ffb81c 0 10px, #17181b 10px 20px)",
 	},
 }
+-- The free font each look is drawn for. A game that has fonts keeps to its
+-- own: a look only names one for a game that has none.
+local FONTS = {
+	plain = "Inter",
+	pixel = "Pixelify Sans",
+	storybook = "Lora",
+	sci_fi = "Orbitron",
+	cartoon = "Fredoka",
+	industrial = "Barlow Condensed",
+}
 -- The parts of a look a game can change in its own HUD, which stay as they
 -- are when the block is written again.
 local OWN = { "bg", "ink", "accent", "warn", "edge", "radius", "font", "line", "shadow", "strip" }
@@ -105,6 +115,12 @@ function Hud.look(word: string?): string?
 		end
 	end
 	return nil
+end
+
+--- What to say of a screen in the look `word` in a game with no font, which
+--- draws no words at all.
+function Hud.wordless(word: string?): string
+	return `The game has no font yet, so its screens show no words. Add {FONTS[word or "plain"] or FONTS.plain}, which suits this look, in Screens or with add_game_font.`
 end
 
 -- Pictures of what a player digs with, drawn as lines 24 across.
@@ -292,10 +308,14 @@ end
 --- (a set), centre: whether the player aims with the middle of the
 --- screen, reach: how far the detector hears, depot: the stall's
 --- settings, shop_name: what the stall is called, digger: the player's
---- settings, detects: whether there's a detector, own: the look's colours,
---- corners and font as the game has changed them}.
+--- settings, detects: whether there's a detector, wordless: whether the
+--- game has no font, own: the look's colours, corners and font as the game
+--- has changed them}.
 function Hud.block(figures, how): string
 	local look = table.clone(LOOKS[how.look or "plain"])
+	if how.wordless then
+		look.font = `"{FONTS[how.look or "plain"]}", {look.font}`
+	end
 	for key, value in how.own or {} do
 		look[key] = value
 	end
