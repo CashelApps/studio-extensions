@@ -83,6 +83,19 @@ class FirstParty(unittest.TestCase):
                 return b"RIFF" + (size + 4).to_bytes(4, "little") + b"WEBP" + bytes(size)
             good = folder / "look.webp"
             good.write_bytes(webp(64))
+            rights = root / first_party.RIGHTS
+            digest = "sha256:" + sha256(good.read_bytes()).hexdigest()
+            ours = {"licence": "OwnOriginal", "creator": "Cashel"}
+            for declared, says in (
+                (None, "say who made pictures/look.webp"),
+                ({digest: ours, "sha256:" + "0" * 64: ours}, "isn't there"),
+                ({digest: ours | {"licence": "CC-BY-4.0"}}, "didn't make"),
+            ):
+                if declared is not None:
+                    rights.write_text(json.dumps(declared), encoding="utf-8")
+                with self.subTest(says), self.assertRaisesRegex(ValueError, says):
+                    first_party.inspect_source(root)
+            rights.write_text(json.dumps({digest: ours}), encoding="utf-8")
             first_party.inspect_source(root)
             for where, body in (
                 (good, b"GIF89a"), (good, webp(64) + b"PK"),
@@ -92,7 +105,7 @@ class FirstParty(unittest.TestCase):
                 with self.subTest(where=where.name, bytes=len(body)):
                     kept = good.read_bytes()
                     where.write_bytes(body)
-                    with self.assertRaises(ValueError):
+                    with self.assertRaisesRegex(ValueError, "expected"):
                         first_party.inspect_source(root)
                     where.unlink()
                     good.write_bytes(kept)

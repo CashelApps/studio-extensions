@@ -14,6 +14,7 @@ EXTENSIONS = {".json", ".txt", ".md", ".lua", ".luau", ".py", ".glsl"}
 # A popup's own preview pictures, kept in one folder and small enough to review.
 PICTURES = "pictures"
 PICTURE_BYTES = 128 * 1024
+RIGHTS = "cashel-rights.json"
 # A plugin's own window page, which Studio opens sealed off from the network.
 PAGES = "ui"
 PAGE_EXTENSIONS = {".html", ".css", ".js"}
@@ -66,6 +67,18 @@ def picture(path):
     raw = path.read_bytes()
     require(raw[:4] == b"RIFF" and raw[8:12] == b"WEBP"
             and int.from_bytes(raw[4:8], "little") + 8 == len(raw), f"expected one WebP picture: {path}")
+    return "sha256:" + hashlib.sha256(raw).hexdigest()
+
+
+def rights(folder, pictures):
+    """Who made each picture. Studio packs no picture for the Marketplace without it."""
+    path = folder / RIGHTS
+    declared = data(path) if path.exists() else {}
+    for file, digest in pictures.items():
+        require(digest in declared, f"say who made {file} in {folder.name}/{RIGHTS}, under {digest}")
+    require(set(declared) == set(pictures.values()), f"{folder.name}/{RIGHTS} names a picture that isn't there")
+    require(all(row == {"licence": "OwnOriginal", "creator": "Cashel"} for row in declared.values()),
+            f"review a picture that Cashel didn't make in {folder.name}/{RIGHTS}")
 
 
 def inspect_source(folder):
@@ -73,6 +86,7 @@ def inspect_source(folder):
     name(slug, 64)
     require(not linked(folder) and folder.is_dir(), f"expected a plugin folder: {slug}")
     paths = set()
+    pictures = {}
     for path in folder.rglob("*"):
         rel = path.relative_to(folder).as_posix().casefold()
         require(not linked(path) and not path.name.startswith(".") and rel not in paths,
@@ -81,7 +95,7 @@ def inspect_source(folder):
         if path.is_dir():
             continue
         if path.suffix == ".webp" and path.parent == folder / PICTURES:
-            picture(path)
+            pictures[path.relative_to(folder).as_posix()] = picture(path)
             continue
         paged = path.suffix in PAGE_EXTENSIONS and path.relative_to(folder).parts[0] == PAGES
         require((path.suffix in EXTENSIONS or paged) and path.name.casefold() not in
@@ -89,6 +103,7 @@ def inspect_source(folder):
         text = regular(path)
         if path.suffix == ".json":
             json.loads(text, object_pairs_hook=unique)
+    rights(folder, pictures)
     manifest = data(folder / "cashel-plugin.json")
     licence = ("Proprietary, with its Blender scripts under the MIT licence"
                if slug in {"blender-bridge", "zbrush-bridge"} else "Proprietary")
