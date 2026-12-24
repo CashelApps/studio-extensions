@@ -5,7 +5,7 @@
   "maker": "Cashel",
   "licence": "Proprietary",
   "category": "plugin",
-  "description": "Sliding, vaulting, wall runs, ziplines, grappling, rail grinding, rolls and dashes for any 3D character, in three styles. Tune each move and see what it does as you drag, and see on a map everywhere a player can get to, what is just out of reach and how to fix it.",
+  "description": "Sliding, vaulting, wall runs, ziplines, grappling, rail grinding, rolls and dashes for any 3D character, in three styles. Tune each move and see it drawn at its new reach, and see on a map everywhere a player can get to, what is just out of reach and how to fix it.",
   "needs": {
     "engines": {
       "cashel": "0.1.0"
