@@ -11,6 +11,10 @@ from catalog import MAX_BYTES, ROOT, data, name, require, skill, unique
 from releases import inspect_pack
 
 EXTENSIONS = {".json", ".txt", ".md", ".lua", ".luau", ".py", ".glsl"}
+# A popup's own preview pictures, kept in one folder and small enough to review.
+PICTURES = "pictures"
+PICTURE_BYTES = 128 * 1024
+RIGHTS = "cashel-rights.json"
 EXPECTED = {"aseprite-bridge", "behaviour-trees", "blender-bridge", "camera-kit",
             "dialogue-quests", "houdini-bridge", "project-health", "river-tools",
             "toon-looks", "weapon-workshop", "zbrush-bridge"}
@@ -46,11 +50,33 @@ def regular(path):
     return text
 
 
+def picture(path):
+    """A small WebP file with nothing after the picture, so no other file can hide in it."""
+    require(not linked(path) and path.is_file() and path.stat().st_size <= PICTURE_BYTES,
+            f"expected a picture of at most {PICTURE_BYTES // 1024} KiB: {path}")
+    raw = path.read_bytes()
+    require(raw[:4] == b"RIFF" and raw[8:12] == b"WEBP"
+            and int.from_bytes(raw[4:8], "little") + 8 == len(raw), f"expected one WebP picture: {path}")
+    return "sha256:" + hashlib.sha256(raw).hexdigest()
+
+
+def rights(folder, pictures):
+    """Who made each picture. Studio packs no picture for the Marketplace without it."""
+    path = folder / RIGHTS
+    declared = data(path) if path.exists() else {}
+    for file, digest in pictures.items():
+        require(digest in declared, f"say who made {file} in {folder.name}/{RIGHTS}, under {digest}")
+    require(set(declared) == set(pictures.values()), f"{folder.name}/{RIGHTS} names a picture that isn't there")
+    require(all(row == {"licence": "OwnOriginal", "creator": "Cashel"} for row in declared.values()),
+            f"review a picture that Cashel didn't make in {folder.name}/{RIGHTS}")
+
+
 def inspect_source(folder):
     slug = folder.name
     name(slug, 64)
     require(not linked(folder) and folder.is_dir(), f"expected a plugin folder: {slug}")
     paths = set()
+    pictures = {}
     for path in folder.rglob("*"):
         rel = path.relative_to(folder).as_posix().casefold()
         require(not linked(path) and not path.name.startswith(".") and rel not in paths,
@@ -58,11 +84,15 @@ def inspect_source(folder):
         paths.add(rel)
         if path.is_dir():
             continue
+        if path.suffix == ".webp" and path.parent == folder / PICTURES:
+            pictures[path.relative_to(folder).as_posix()] = picture(path)
+            continue
         require(path.suffix in EXTENSIONS and path.name.casefold() not in
                 {"seal.json", "cashel-plugin-files.json"}, f"unexpected source file: {path}")
         text = regular(path)
         if path.suffix == ".json":
             json.loads(text, object_pairs_hook=unique)
+    rights(folder, pictures)
     manifest = data(folder / "cashel-plugin.json")
     licence = ("Proprietary, with its Blender scripts under the MIT licence"
                if slug in {"blender-bridge", "zbrush-bridge"} else "Proprietary")

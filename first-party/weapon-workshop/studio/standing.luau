@@ -19,7 +19,15 @@ local standing = {
 
 -- How high the weapon's own place is over the ground, and how many objects
 -- one look may be made of.
-local HIGH, MOST = 0.62, 60
+local HIGH, MOST = 0.36, 60
+
+-- What the weapon stands on: a low plate, and a stem behind the weapon's
+-- middle that holds it up. It is kept close to the weapon, so the pages'
+-- pictures, which frame everything on the stand, come in close too.
+local BASE = {
+	{ id = "base", name = "Plate", colour = "#1f2428", position = { 0, 0.01, 0 }, scale = { 0.42, 0.02, 0.2 } },
+	{ id = "base_stem", name = "Stem", colour = "#3b434a", position = { 0, 0.22, 0.05 }, scale = { 0.03, 0.4, 0.014 } },
+}
 
 -- The settings that say how an object looks.
 local LOOKS = {
@@ -182,6 +190,17 @@ function standing.show_flat(book, build)
 	return edits, nil, says
 end
 
+-- How far in front of the weapon's own place its middle is, by the places its
+-- slots have on it.
+local function middle_of(weapon): number
+	local front, back = 0, 0
+	for _, mount in weapon.mounts or {} do
+		local along = type(mount) == "table" and type(mount.at) == "table" and tonumber(mount.at[3]) or 0
+		front, back = math.min(front, along), math.max(back, along)
+	end
+	return -(front + back) / 2
+end
+
 --- Edits that stand `build` near where the player starts, or where the stand
 --- is now, and what couldn't be shown. Nil and why when nothing can.
 function standing.show(book, build)
@@ -197,9 +216,12 @@ function standing.show(book, build)
 	local group = standing.find()
 	if group then
 		-- Its place and its base stay as they were put.
-		local gone = {}
+		local gone, base = {}, {}
+		for _, piece in BASE do
+			base[`{standing.ID}_{piece.id}`] = true
+		end
 		for _, one in game.objects() do
-			if one.parent == standing.ID and one.id ~= `{standing.ID}_base` then
+			if one.parent == standing.ID and not base[one.id] then
 				table.insert(gone, one.id)
 			end
 		end
@@ -209,17 +231,20 @@ function standing.show(book, build)
 	else
 		local spot = placing.near(1)
 		common.join(edits, common.create({ id = standing.ID, name = "Weapon stand", settings = { position = spot.at, rotation = { 0, spot.turn, 0 } } }))
-		common.join(edits, common.create({
-			id = `{standing.ID}_base`,
-			name = "Stand",
-			parent = standing.ID,
-			settings = { shape = "box", position = { 0, 0.15, 0 }, scale = { 0.9, 0.3, 0.36 }, colour = "#2c3136", body = "static", collider = "box" },
-		}))
+		for _, piece in BASE do
+			common.join(edits, common.create({
+				id = `{standing.ID}_{piece.id}`,
+				name = piece.name,
+				parent = standing.ID,
+				settings = { shape = "box", position = piece.position, scale = piece.scale, colour = piece.colour, body = "static", collider = "box" },
+			}))
+		end
 	end
-	-- Its side is turned to whoever looks at the stand, muzzle to their left.
+	-- Its side is turned to whoever looks at the stand, muzzle to their left,
+	-- its middle over the stand's.
 	local finish = book.finish[build.finish or ""]
 	local held = `{standing.ID}_weapon`
-	local count = copy(edits, object, held, weapon.name, standing.ID, { at = { 0, HIGH, 0 }, turn = standing.turn({ 0, 90, 0 }), size = 1 }, finish, "main", 0)
+	local count = copy(edits, object, held, weapon.name, standing.ID, { at = { -middle_of(weapon), HIGH, 0 }, turn = standing.turn({ 0, -90, 0 }), size = 1 }, finish, "main", 0)
 	for _, slot in Rules.open_slots(book, build) do
 		local part = book.part[build.parts[slot.id] or ""]
 		if part then

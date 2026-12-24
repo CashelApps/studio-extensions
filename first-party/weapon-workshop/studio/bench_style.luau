@@ -16,37 +16,45 @@ local bench_style = {
 -- `accent`, and `good` and `bad` on `panel`. `pool` is the light behind the
 -- weapon, so a dark one shows on a dark look, `floor` the pad it turns over,
 -- `grid` the faint lines over the whole screen, and `lift` the shadow that
--- raises a card or a button from what it lies on.
+-- raises a card or a button from what it lies on. `bright` is how bright the
+-- weapon and the parts' pictures are drawn, and `rim` the light along a
+-- weapon's far edge: more of both where the screen is dark, so black metal
+-- still shows its shape.
 local LOOKS = {
 	field = {
 		name = "Field", family = "Barlow Condensed", font = "sans-serif", round = "0.25em", line = "1px", caps = true,
-		back = "#0b0e10", glow = "#20282d", pool = "#56656e", panel = "#14191ceb", raise = "#1f262b", edge = "#ffffff1f",
+		back = "#0b0e10", glow = "#20282d", pool = "#64757e", panel = "#14191ceb", raise = "#1f262b", edge = "#ffffff1f",
 		ink = "#f3f5f6", soft = "#a5b0b6", accent = "#ffb454", on = "#1b1204", good = "#86e08f", bad = "#ff9a8a",
 		floor = "#ffffff1c", grid = "#ffffff09", lift = "0 0 0 #0000",
+		bright = 1.9, rim = 1.6,
 	},
 	sci_fi = {
 		name = "Sci-fi", family = "Chakra Petch", font = "sans-serif", round = "0.12em", line = "1px", caps = true,
 		back = "#030912", glow = "#0a2740", pool = "#2a6288", panel = "#071524e6", raise = "#0c2238", edge = "#45e3ff3d",
 		ink = "#e3fbff", soft = "#8fbccd", accent = "#45e3ff", on = "#00222b", good = "#7dffb2", bad = "#ff8fa3",
 		floor = "#45e3ff52", grid = "#45e3ff12", lift = "0 0 0 #0000",
+		bright = 1.8, rim = 1.6,
 	},
 	toy = {
 		name = "Toy", family = "Fredoka", font = "sans-serif", round = "0.9em", line = "0", caps = false,
 		back = "#ffd183", glow = "#fff0c8", pool = "#fffaf0", panel = "#fffcf5", raise = "#ffefc9", edge = "#3a234033",
 		ink = "#3a2340", soft = "#6d5474", accent = "#d63a1e", on = "#ffffff", good = "#1d7a3c", bad = "#b3261e",
 		floor = "#3a234033", grid = "#0000", lift = "0 0.18em 0 #3a234026",
+		bright = 1.35, rim = 0.6,
 	},
 	pixel = {
 		name = "Pixel", family = "Jersey 15", font = "monospace", round = "0", line = "3px", caps = true, hard = true,
 		back = "#12122a", glow = "#25254d", pool = "#5b5b96", panel = "#1c1c3a", raise = "#2b2b55", edge = "#5a5a94",
 		ink = "#f4f4e8", soft = "#b9b9d6", accent = "#ffd166", on = "#14142b", good = "#7bdc7b", bad = "#ff8c8c",
 		floor = "#8a8ac8a0", grid = "#0000", lift = "0.16em 0.16em 0 #0a0a1c",
+		bright = 1.3, rim = 1,
 	},
 	storybook = {
 		name = "Storybook", family = "Alegreya", font = "serif", round = "0.35em", line = "1.5px", caps = false,
 		back = "#cbb286", glow = "#f1e4c4", pool = "#fdf6e6", panel = "#f9f1df", raise = "#eee0be", edge = "#8a6a3f75",
 		ink = "#3b2a1a", soft = "#664e36", accent = "#8e3b1f", on = "#fff6e6", good = "#2c6531", bad = "#a3281c",
 		floor = "#5a40204d", grid = "#0000", lift = "0 0.1em 0.3em #5a402024",
+		bright = 1.15, rim = 0.45,
 	},
 }
 bench_style.LOOKS = LOOKS
@@ -55,7 +63,7 @@ bench_style.LOOKS = LOOKS
 bench_style.LOOK_IDS = { "field", "sci_fi", "toy", "pixel", "storybook" }
 
 --- What a look says of itself that is not one of its `--ww-` values.
-bench_style.WORDS = { name = true, family = true, font = true, caps = true, hard = true }
+bench_style.WORDS = { name = true, family = true, font = true, caps = true, hard = true, bright = true, rim = true }
 
 --------------------------------------------------------------------------------
 -- Letters
@@ -111,6 +119,8 @@ function bench_style.variables(look, font: string?): string
 		`    --ww-edge: {look.edge}; --ww-floor: {look.floor}; --ww-pool: {look.pool}; --ww-grid: {look.grid};`,
 		`    --ww-ink: {look.ink}; --ww-soft: {look.soft}; --ww-accent: {look.accent}; --ww-on: {look.on};`,
 		`    --ww-good: {look.good}; --ww-bad: {look.bad}; --ww-round: {look.round}; --ww-line: {look.line}; --ww-lift: {look.lift};`,
+		-- Keeps the words over the weapon readable whatever turns behind them.
+		`    --ww-halo: 0 0 0.3em {look.back}, 0 0 0.3em {look.back};`,
 		`    --ww-bold: {family.bold or 700}; --ww-caps: {if look.caps then "uppercase" else "none"}; --ww-space: {if look.caps then "0.06em" else "0"};`,
 		set,
 	}, "\n")
@@ -139,7 +149,7 @@ bench_style.STYLE = [[
   .ww-head { font-size: 1em; font-weight: var(--ww-bold); text-transform: var(--ww-caps); letter-spacing: var(--ww-space); }
 
   .ww-top { grid-area: 1 / 1 / 2 / 3; position: relative; z-index: 1; height: 3.7em; display: flex; align-items: flex-start; justify-content: space-between; gap: 1em; pointer-events: none; }
-  .ww-title { min-width: 0; padding-left: 0.8em; border-left: 0.2em solid var(--ww-accent); }
+  .ww-title { min-width: 0; padding-left: 1em; text-shadow: var(--ww-halo); background: linear-gradient(var(--ww-accent), var(--ww-accent)) 0 0 / 0.2em 100% no-repeat; }
   .ww-name { font-size: 2.3em; font-weight: var(--ww-bold); line-height: 1; }
   .ww-about { max-width: 17em; margin-top: 0.2em; color: var(--ww-soft); }
   .ww-own { display: flex; align-items: center; justify-content: flex-end; gap: 1.1em; pointer-events: auto; }
@@ -162,11 +172,11 @@ bench_style.STYLE = [[
   .ww-turn { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 1; border: none;
     background: radial-gradient(closest-side, var(--ww-floor), #0000) 50% 100% / 46% 1.7em no-repeat; }
   .ww-turn:focus { outline: none; background: radial-gradient(closest-side, var(--ww-accent), #0000) 50% 100% / 46% 1.7em no-repeat; }
-  .ww-word { position: absolute; left: 0; right: 0; bottom: 0.25em; text-align: center; font-weight: var(--ww-bold); pointer-events: none; }
+  .ww-word { position: absolute; left: 0; right: 0; bottom: 0.25em; text-align: center; font-weight: var(--ww-bold); text-shadow: var(--ww-halo); pointer-events: none; }
   .ww-note { color: var(--ww-accent); }
-  .ww-sums { display: grid; grid-template-columns: repeat(auto-fit, minmax(16vh, 1fr)); row-gap: 0.35em; border-top: 1px solid var(--ww-edge); padding-top: 0.45em; }
-  .ww-sum { min-width: 0; padding: 0 0 0 0.7em; border-left: 1px solid var(--ww-edge); white-space: nowrap; }
-  .ww-sum:first-child { border-left: none; }
+  .ww-sums { display: grid; grid-template-columns: repeat(auto-fit, minmax(16vh, 1fr)); row-gap: 0.35em; padding-top: 0.45em; background: linear-gradient(var(--ww-edge), var(--ww-edge)) 0 0 / 100% 1px no-repeat; }
+  .ww-sum { min-width: 0; padding: 0 0 0 0.7em; background: linear-gradient(var(--ww-edge), var(--ww-edge)) 0 0 / 1px 100% no-repeat; white-space: nowrap; }
+  .ww-sum:first-child { background: none; }
   .ww-sum span { display: block; color: var(--ww-soft); }
   .ww-sum b { font-size: 1.25em; line-height: 1.1; }
   .ww-sum i { font-style: normal; color: var(--ww-soft); }
@@ -187,7 +197,7 @@ bench_style.STYLE = [[
   .ww-slot.ww-now .ww-slot-top { color: var(--ww-accent); }
 
   .ww-tray { grid-area: 4 / 1 / 5 / 2; min-width: 0; height: 11.8em; display: flex; flex-direction: column; gap: 0.55em; }
-  .ww-bar-top { display: flex; align-items: center; gap: 0.3em; border-bottom: 1px solid var(--ww-edge); }
+  .ww-bar-top { display: flex; align-items: center; gap: 0.3em; background: linear-gradient(var(--ww-edge), var(--ww-edge)) 0 100% / 100% 1px no-repeat; }
   .ww .ww-tab { padding: 0.15em 0.9em 0.4em; font-weight: var(--ww-bold); color: var(--ww-soft); background: transparent; border: none; border-radius: 0; }
   .ww .ww-tab:hover, .ww .ww-tab:focus { color: var(--ww-ink); outline: none; background: linear-gradient(var(--ww-soft), var(--ww-soft)) 0 100% / 100% 0.14em no-repeat; }
   .ww .ww-tab[selected] { color: var(--ww-ink); background: linear-gradient(var(--ww-accent), var(--ww-accent)) 0 100% / 100% 0.18em no-repeat; }

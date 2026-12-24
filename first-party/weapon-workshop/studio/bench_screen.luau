@@ -47,6 +47,12 @@ local function three(list)
 	return `{number(list[1])} {number(list[2])} {number(list[3])}`
 end
 
+-- How bright a look draws what is made of its weapons and parts, where that
+-- isn't as they are.
+local function lit(look): string
+	return if look and look.bright and look.bright ~= 1 then ` exposure="{number(look.bright)}"` else ""
+end
+
 -- A press the game's script reads as `workshop` with these words.
 local function press(word, value)
 	return if value == nil then `workshop('{word}')` else `workshop('{word}', {value})`
@@ -288,10 +294,10 @@ local function scene(book, weapon, at, index_of, place_of, look, limits, options
 				`<c-mesh geometry="sphere" silhouette="{look.accent}" scale="0.014" position="{three(mount.at)}" v-if="me.workshop.slot == {index} && {letter("view", index)} == '0'"></c-mesh>`)
 		end
 	end
-	table.insert(out, `      <c-scene class="ww-scene" v-if="me.workshop.weapon == {at}" :camera-orbit="(local.turn ?? {FACING}) + 'deg 77deg {metres or "72%"}'"{if target then ` camera-target="{target}"` else ""} field-of-view="24deg"{if look.hard then ' style="image-rendering: pixelated"' else ""}>`)
+	table.insert(out, `      <c-scene class="ww-scene" v-if="me.workshop.weapon == {at}" :camera-orbit="(local.turn ?? {FACING}) + 'deg 77deg {metres or "72%"}'"{if target then ` camera-target="{target}"` else ""} field-of-view="24deg"{lit(look)}{if look.hard then ' style="image-rendering: pixelated"' else ""}>`)
 	table.insert(out, `        <c-hemisphere-light sky-colour="#e8f0f7" ground-colour="#4a443c" intensity="0.6"></c-hemisphere-light>`)
 	table.insert(out, `        <c-directional-light position="-3 4 2" intensity="1"></c-directional-light>`)
-	table.insert(out, `        <c-directional-light position="3 1.5 -3" colour="{look.accent}" intensity="0.45"></c-directional-light>`)
+	table.insert(out, `        <c-directional-light position="3 1.5 -3" colour="{look.accent}" intensity="{number(look.rim)}"></c-directional-light>`)
 	for _, which in { "main", "second", "own" } do
 		if #groups[which] > 0 then
 			local tint = tint_of(book, which)
@@ -484,7 +490,7 @@ local function part_card(book, part, at, options, limits)
 	table.insert(out, `            <button class="ww-go{if solid or drawn then "" else " ww-plain"}" id="ww-part-{safe(part.id)}" @click="{press("fit", part.number)}" {rests("look", part.number)}>`)
 	if solid then
 		local tint = tint_of(book, part.look.paint)
-		table.insert(out, `              <c-model class="ww-thumb" object="{safe(part.look.object)}" camera-orbit="235deg 68deg 96%"{if tint then ` :tint="{tint}"` else ""}></c-model>`)
+		table.insert(out, `              <c-model class="ww-thumb" object="{safe(part.look.object)}" camera-orbit="235deg 68deg 96%"{lit(LOOKS[options.look])}{if tint then ` :tint="{tint}"` else ""}></c-model>`)
 	elseif drawn then
 		table.insert(out, "              " .. small(part.look))
 	end
@@ -545,7 +551,7 @@ local function worn_in(book, finish, options, limits)
 		end
 	end
 	if #bare > 0 then
-		table.insert(out, `<c-scene class="ww-thumb ww-wide" camera-orbit="{FACING}deg 77deg 58%" field-of-view="24deg">`)
+		table.insert(out, `<c-scene class="ww-thumb ww-wide" camera-orbit="{FACING}deg 77deg 58%" field-of-view="24deg"{lit(LOOKS[options.look])}>`)
 		table.insert(out, '  <c-hemisphere-light sky-colour="#e8f0f7" ground-colour="#4a443c" intensity="0.8"></c-hemisphere-light>')
 		table.insert(out, '  <c-directional-light position="-3 4 2" intensity="1"></c-directional-light>')
 		for _, line in bare do

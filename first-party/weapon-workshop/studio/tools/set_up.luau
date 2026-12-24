@@ -79,11 +79,14 @@ end
 function run(input)
 	local arguments = input.arguments or {}
 	local flat = common.flat()
+	-- A game with no level says so before anything is made.
+	common.scene()
 	local kit, why = common.read()
 	if why then
 		error(`The weapon kit can't be read: {why}`, 0)
 	end
 	kit = if kit then util.copy(kit) else common.blank(util.given(arguments, "name"))
+	local first = #kit.weapons == 0
 	local objects, asked = chosen_objects(input, arguments, flat)
 	-- Whether to get the rest of the game ready: the player, a bench and the
 	-- screen.
@@ -302,5 +305,20 @@ function run(input)
 	if #did == 0 then
 		return common.tell(arguments, "overview", common.say("Everything was set up already.", more))
 	end
-	return common.tell(arguments, "overview", common.say(table.concat(did, " "), more), forms.weapon(kit, kit.weapons[#kit.weapons].id))
+	local shown = forms.weapon(kit, kit.weapons[#kit.weapons].id)
+	local book = first and common.book(kit)
+	if book then
+		-- The first time, no page opens empty: a part, a finish and the weapon
+		-- as it starts are up on theirs.
+		for _, fields in {
+			kit.parts[1] and forms.part(kit, kit.parts[1].id) or {},
+			kit.finishes[1] and forms.finish(kit, kit.finishes[1].id) or {},
+			forms.build(kit, book, nil, Rules.start(book, shown.w_id)),
+		} do
+			for key, value in fields do
+				shown[key] = value
+			end
+		end
+	end
+	return common.tell(arguments, "overview", common.say(table.concat(did, " "), more), shown)
 end

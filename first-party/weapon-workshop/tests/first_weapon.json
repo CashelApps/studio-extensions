@@ -213,6 +213,17 @@
       }
     },
     {
+      "tool": "stand",
+      "arguments": {
+        "shows": "finish",
+        "f_id": "ember",
+        "f_on": "popper"
+      },
+      "expect": {
+        "changes": true
+      }
+    },
+    {
       "tool": "clear_stand",
       "arguments": {},
       "expect": {
