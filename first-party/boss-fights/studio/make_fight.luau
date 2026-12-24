@@ -171,9 +171,6 @@ function run(input)
 	if gave > 0 then
 		said[#said + 1] = "The player had no health, so they were given 100."
 	end
-	if with_bar and args.trial ~= true and not Game.lettered() then
-		said[#said + 1] = Game.NO_FONT
-	end
 	if #look.players == 0 then
 		said[#said + 1] = "The game has no player yet: it needs one to fight."
 	elseif not theirs.speed and args.trial ~= true then

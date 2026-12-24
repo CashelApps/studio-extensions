@@ -7,9 +7,9 @@ game's HUD: plain, carved, pixel, sci-fi or cartoon. It is a part of the
 HUD like any other, so everything else on the HUD stays as it was, and
 **Take it off** takes only the bar out.
 
-The bar writes its names in your game's own font. A new game has none, and
-its screens show no words until it does: add a font in Screens, or ask the
-assistant for one that suits the bar.
+The bar writes its names in your game's own font. For one that suits its
+look, add a font in Screens, or ask the assistant for one. The
+[Check](check.md) page says so if the game has no font at all.
 
 **Warnings on the ground** have four looks: clean, runes, stripes, or
 squares for pixel art. One colour is used for all of them, and an attack

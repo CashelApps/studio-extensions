@@ -1,5 +1,5 @@
 {
-  "about": "Every ready-made fight is made in a 3D game and leaves nothing for the check to find but the font a new game needs",
+  "about": "Every ready-made fight is made in a 3D game that has a font and leaves nothing for the check to find",
   "space": "3d",
   "start": [
     {
@@ -24,6 +24,17 @@
       },
       "value": {
         "int": 1
+      }
+    },
+    {
+      "edit": "set_asset",
+      "asset": "words",
+      "record": {
+        "kind": "font",
+        "name": "Words",
+        "provenance": {
+          "source": "own_file"
+        }
       }
     }
   ],
@@ -132,7 +143,7 @@
       "arguments": {},
       "expect": {
         "changes": false,
-        "says": "One thing is left for you: The game has no font yet"
+        "says": "Nothing needs fixing."
       }
     },
     {
@@ -140,7 +151,7 @@
       "arguments": {},
       "expect": {
         "changes": false,
-        "says": "found 1 thing, the worst first: The game has no font yet"
+        "says": "The checks found nothing wrong."
       }
     }
   ]

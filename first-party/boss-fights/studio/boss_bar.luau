@@ -34,8 +34,7 @@ function run(input)
 	end
 	return {
 		says = (changed and (has and "The boss bar is " or "Added a boss bar, ") or "The boss bar is already ") .. `{string.gsub(style, "_", "-")}, at the {place}.`
-			.. (leads and "" or " It shows bosses and elites, and the book has none yet.")
-			.. (Game.lettered() and "" or " " .. Game.NO_FONT),
+			.. (leads and "" or " It shows bosses and elites, and the book has none yet."),
 		look = style, place = place,
 	}
 end
