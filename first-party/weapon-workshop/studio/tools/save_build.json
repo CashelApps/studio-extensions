@@ -1,0 +1,28 @@
+{
+  "type": "object",
+  "properties": {
+    "as": {
+      "type": "string",
+      "enum": ["new", "update", "start"],
+      "description": "new keeps it as a new ready-made build, update saves it over b_id, and start makes the weapon start like this."
+    },
+    "b_id": {"type": "string", "description": "The ready-made build to save over."},
+    "b_name": {"type": "string", "description": "What players see the build called."},
+    "b_about": {"type": "string", "description": "A line about it."},
+    "code": {"type": "string", "description": "A share code to keep, in place of the slots below."},
+    "b_weapon": {"type": "string", "description": "The weapon's id."},
+    "b_1": {
+      "type": "string",
+      "description": "A part on it, by its id, or none. It goes in its own slot. With no parts named at all, the weapon has what it starts with."
+    },
+    "b_2": {"type": "string", "description": "Another part on it, or none."},
+    "b_3": {"type": "string", "description": "Another part on it, or none."},
+    "b_4": {"type": "string", "description": "Another part on it, or none."},
+    "b_5": {"type": "string", "description": "Another part on it, or none."},
+    "b_6": {"type": "string", "description": "Another part on it, or none."},
+    "b_7": {"type": "string", "description": "Another part on it, or none."},
+    "b_8": {"type": "string", "description": "Another part on it, or none."},
+    "b_finish": {"type": "string", "description": "The finish it wears, by its id, or none."}
+  },
+  "additionalProperties": false
+}

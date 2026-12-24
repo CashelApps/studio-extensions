@@ -1,0 +1,79 @@
+{
+  "about": "A screen somebody wrote by hand is left alone, and joins a HUD the game has",
+  "start": [
+    {
+      "edit": "create_scene",
+      "scene": "main",
+      "name": "Main"
+    },
+    {
+      "edit": "create_object",
+      "object": "hero",
+      "name": "Hero",
+      "parent": {
+        "scene": "main"
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "hero",
+        "key": "player"
+      },
+      "value": 1
+    },
+    {
+      "edit": "replace_screen",
+      "screen": "rpg_chest",
+      "source": "<p>A chest page of my own</p>"
+    },
+    {
+      "edit": "replace_screen",
+      "screen": "hud",
+      "source": "<p>The score so far</p>"
+    }
+  ],
+  "steps": [
+    {
+      "tool": "start",
+      "arguments": {
+        "hero": "hero"
+      },
+      "expect": {
+        "changes": true,
+        "says": "1 screen somebody changed by hand was left alone",
+        "game_has": "A chest page of my own"
+      }
+    },
+    {
+      "tool": "add_screens",
+      "arguments": {
+        "look": "pixel"
+      },
+      "expect": {
+        "changes": true,
+        "says": "Somebody changed the chest screen by hand",
+        "game_has": "The score so far"
+      }
+    },
+    {
+      "tool": "add_screens",
+      "arguments": {
+        "redo": true
+      },
+      "expect": {
+        "changes": true,
+        "game_has": "The score so far"
+      }
+    },
+    {
+      "tool": "add_screens",
+      "arguments": {},
+      "expect": {
+        "changes": false,
+        "says": "up to date"
+      }
+    }
+  ]
+}

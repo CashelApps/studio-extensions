@@ -29,7 +29,7 @@
                     {
                       "astryx": "Text",
                       "props": {"type": "supporting"},
-                      "children": "Pick the terrain, then drag a line over the ground from where the river rises to where it ends. The preview shows the river beside the land as it is; press Make it to keep it."
+                      "children": "Pick the terrain, then drag a line over the ground from where the river rises to where it ends. The preview shows the river beside the land as it is; press Make it to keep it. In a 2D or tile game, use Draw in tiles."
                     },
                     {"stage": "preview", "height": 420}
                   ]
@@ -256,6 +256,75 @@
           ]
         }
       ]
+    },
+    {
+      "id": "tiles",
+      "title": "Draw in tiles",
+      "icon": "grid",
+      "group": "River",
+      "panels": ["tiles_preview", "tiles"]
+    },
+    {
+      "id": "find",
+      "title": "Find rivers",
+      "icon": "map",
+      "group": "River",
+      "ui": [
+        {
+          "astryx": "Section",
+          "props": {
+            "title": "Where rivers would run",
+            "kind": "Stage",
+            "note": "The biggest first",
+            "padding": 4
+          },
+          "children": [
+            {
+              "astryx": "VStack",
+              "props": {"gap": 3},
+              "children": [
+                {
+                  "astryx": "Text",
+                  "props": {"type": "supporting"},
+                  "children": "Reads the land and follows its rain down to the edge. Up to three rivers show as arrows over the scene, and carving one uses the settings on Draw a river."
+                },
+                {"stage": "survey", "height": 420},
+                {
+                  "astryx": "HStack",
+                  "props": {"gap": 2, "wrap": "wrap"},
+                  "children": [
+                    {
+                      "astryx": "Button",
+                      "run": "carve_river",
+                      "args": {"river": 1},
+                      "props": {"label": "Carve river 1", "variant": "primary", "icon": "waves"}
+                    },
+                    {
+                      "astryx": "Button",
+                      "run": "carve_river",
+                      "args": {"river": 2},
+                      "props": {"label": "Carve river 2", "variant": "secondary", "icon": "waves"}
+                    },
+                    {
+                      "astryx": "Button",
+                      "run": "carve_river",
+                      "args": {"river": 3},
+                      "props": {"label": "Carve river 3", "variant": "secondary", "icon": "waves"}
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "shape",
+      "title": "Shape the bed",
+      "icon": "tune",
+      "group": "River",
+      "panels": ["shape"]
     },
     {
       "id": "check",

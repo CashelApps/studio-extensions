@@ -1,0 +1,238 @@
+{
+  "label": "Workshop player",
+  "version": 1,
+  "description": "Lets a player open the workshop for the weapon in their hand, keep and buy parts, and aim down its sights: the view closes in, the weapon comes up to the eye, and spread, sway and walking follow its build. Put it on the player's character.",
+  "settings": {
+    "opens": {
+      "label": "Opens",
+      "description": "Where they can open the workshop: near a workshop bench, anywhere, or never, for a game that only uses the aiming.",
+      "kind": {
+        "kind": "choice",
+        "options": [
+          "bench",
+          "anywhere",
+          "never"
+        ]
+      },
+      "default": {
+        "text": "bench"
+      }
+    },
+    "aims": {
+      "label": "Aims down sights",
+      "description": "Holding the aim control brings the weapon's sights up.",
+      "kind": {
+        "kind": "bool"
+      },
+      "default": {
+        "bool": true
+      }
+    },
+    "aim_control": {
+      "label": "Aim control",
+      "description": "The control held to aim. Give the weapon the same one.",
+      "kind": {
+        "kind": "text",
+        "max_chars": 48
+      },
+      "default": {
+        "text": "aim"
+      }
+    },
+    "eye_distance": {
+      "label": "Eye to sights",
+      "description": "How far the eye is behind the sights in a first-person view, in metres.",
+      "kind": {
+        "kind": "number",
+        "min": 0,
+        "max": 1,
+        "step": 0.01
+      },
+      "default": {
+        "number": 0.2
+      }
+    },
+    "walking": {
+      "label": "Walks at the weapon's pace",
+      "description": "A heavy build walks slower, and aiming slower still.",
+      "kind": {
+        "kind": "bool"
+      },
+      "default": {
+        "bool": true
+      }
+    },
+    "level_from": {
+      "label": "Level is kept in",
+      "description": "The shared state that holds the player's level, such as `hero.level`. Empty and levels lock nothing.",
+      "kind": {
+        "kind": "text",
+        "max_chars": 64
+      },
+      "default": {
+        "text": ""
+      }
+    },
+    "money_from": {
+      "label": "Money is kept in",
+      "description": "The shared state that holds the player's money, such as `purse.coins`. Empty and everything with a price is free.",
+      "kind": {
+        "kind": "text",
+        "max_chars": 64
+      },
+      "default": {
+        "text": ""
+      }
+    },
+    "keeps": {
+      "label": "Builds stay",
+      "description": "With the weapon, or with the player, who then has their own build on every weapon of that kind they pick up.",
+      "kind": {
+        "kind": "choice",
+        "options": [
+          "with_weapon",
+          "with_player"
+        ]
+      },
+      "default": {
+        "text": "with_weapon"
+      }
+    },
+    "remembers": {
+      "label": "Remembered next time",
+      "description": "Parts owned and builds are saved on the player's device. An online match saves nothing.",
+      "kind": {
+        "kind": "bool"
+      },
+      "default": {
+        "bool": false
+      }
+    }
+  },
+  "state": {
+    "workshop": {
+      "label": "Workshop",
+      "fields": {
+        "bench": {
+          "label": "0 away from a bench, 1 near one, 2 at work, 3 as it is laid out",
+          "kind": {
+            "kind": "int",
+            "min": 0,
+            "max": 3
+          },
+          "default": {
+            "int": 0
+          }
+        },
+        "weapon": {
+          "label": "The weapon's place in the kit",
+          "kind": {
+            "kind": "int",
+            "min": 0,
+            "max": 64
+          },
+          "default": {
+            "int": 0
+          }
+        },
+        "slot": {
+          "label": "The open slot",
+          "kind": {
+            "kind": "int",
+            "min": 0,
+            "max": 64
+          },
+          "default": {
+            "int": 0
+          }
+        },
+        "aim": {
+          "label": "How far the sights are up",
+          "kind": {
+            "kind": "number",
+            "min": 0,
+            "max": 1,
+            "step": 0.001
+          },
+          "default": {
+            "number": 0
+          }
+        },
+        "scope": {
+          "label": "Looks through a scope",
+          "kind": {
+            "kind": "bool"
+          },
+          "default": {
+            "bool": false
+          }
+        },
+        "ready": {
+          "label": "Has begun",
+          "kind": {
+            "kind": "bool"
+          },
+          "default": {
+            "bool": false
+          }
+        },
+        "gun": {
+          "label": "The number of the weapon it last had in hand",
+          "kind": {
+            "kind": "int",
+            "min": 0,
+            "max": 1000000000
+          },
+          "default": {
+            "int": 0
+          }
+        },
+        "heard": {
+          "label": "The tick its open screen was last heard",
+          "kind": {
+            "kind": "int",
+            "min": 0,
+            "max": 2000000000
+          },
+          "default": {
+            "int": 0
+          }
+        },
+        "quiet": {
+          "label": "The tick a message goes",
+          "kind": {
+            "kind": "int",
+            "min": 0,
+            "max": 2000000000
+          },
+          "default": {
+            "int": 0
+          }
+        },
+        "pace": {
+          "label": "Walking pace it was given, in percent",
+          "kind": {
+            "kind": "number",
+            "min": 0,
+            "max": 500,
+            "step": 0.1
+          },
+          "default": {
+            "number": 100
+          }
+        },
+        "can": {
+          "label": "What the game lets it do: 1 to aim, 2 to look round, 3 both",
+          "kind": {
+            "kind": "int",
+            "min": 0,
+            "max": 3
+          },
+          "default": {
+            "int": 0
+          }
+        }
+      }
+    }
+  }
+}

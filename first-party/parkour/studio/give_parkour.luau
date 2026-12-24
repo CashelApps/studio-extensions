@@ -224,8 +224,10 @@ function run(input)
 		local look = { dust = { object = "parkour-dust" }, sparks = { object = "parkour-sparks" } }
 		if now.style == "realistic" then
 			look.streaks, look.marks, look.shake = { bool = false }, { bool = false }, { number = 0.2 }
+			look.flips = { text = "never" }
 		elseif looks and style then
 			look.streaks, look.marks, look.shake = { bool = true }, { bool = true }, { number = 0.35 }
+			look.flips = { text = "sometimes" }
 		end
 		kit.behave(edits, id, kit.LOOKS, "parkour-looks", look, looks)
 	end

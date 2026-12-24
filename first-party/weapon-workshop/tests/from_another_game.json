@@ -1,0 +1,40 @@
+{
+  "about": "In a game with no kit what is brought keeps its numbers, so a code from the other game works here",
+  "space": "3d",
+  "start": [
+    {
+      "edit": "create_scene",
+      "scene": "main",
+      "name": "Main"
+    },
+    {
+      "edit": "create_object",
+      "object": "hero",
+      "name": "Hero",
+      "parent": {
+        "scene": "main"
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "hero",
+        "key": "player"
+      },
+      "value": 1
+    }
+  ],
+  "steps": [
+    {
+      "tool": "bring_kit",
+      "arguments": {
+        "bring_text": "{\"format\":1,\"slots\":[{\"id\":\"sight\",\"name\":\"Sight\"}],\"parts\":[{\"id\":\"star\",\"number\":70,\"name\":\"Star sight\",\"slot\":\"sight\",\"changes\":{\"zoom\":\"+0.5\"}}]}"
+      },
+      "expect": {
+        "changes": true,
+        "game_has": "number = 70"
+      }
+    }
+  ]
+}

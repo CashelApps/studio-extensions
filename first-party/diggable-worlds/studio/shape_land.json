@@ -1,0 +1,55 @@
+{
+  "type": "object",
+  "properties": {
+    "land": {
+      "type": "string",
+      "maxLength": 64,
+      "description": "Which land, by name or id. Left out, the one that already has layers, else the biggest."
+    },
+    "shape": {
+      "type": "string",
+      "enum": [
+        "flat",
+        "hills",
+        "mountains",
+        "plateau"
+      ],
+      "description": "Its shape. flat when left out."
+    },
+    "shape_height": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 500,
+      "description": "How high it rises, in metres."
+    },
+    "shape_size": {
+      "type": "number",
+      "minimum": 4,
+      "maximum": 1000,
+      "description": "How wide one hill or mountain is, in metres."
+    },
+    "shape_seed": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 1000000,
+      "description": "A different number gives different hills."
+    },
+    "land_size": {
+      "type": "number",
+      "minimum": 10,
+      "maximum": 2000,
+      "description": "How far new land goes each way, in metres. 200 when left out."
+    },
+    "land_deep": {
+      "type": "number",
+      "minimum": 5,
+      "maximum": 500,
+      "description": "How deep players can dig new land, in metres. 40 when left out."
+    },
+    "add": {
+      "type": "boolean",
+      "description": "Add another piece of land even if the game has one."
+    }
+  },
+  "additionalProperties": false
+}
