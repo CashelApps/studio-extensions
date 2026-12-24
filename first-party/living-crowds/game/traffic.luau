@@ -4,14 +4,56 @@
 -- themselves with the engine's drivers; this only decides how many there
 -- are, puts new ones on a lane out of sight, and takes away the ones left
 -- far behind.
+--
+-- The work is spread out, so it fits a game with many players too. Every
+-- `every` ticks it sees to a few of the cars, and a tick later it puts out
+-- one more if there is room.
 
 local Players = game:GetService("Players")
 
+-- How many of the cars it sees to at each look.
+local TENDS = 12
 -- How many places it tries for a new car at each look.
 local TRIES = 4
--- Lanes are looked for this far above and below the player too, for
+-- Every other place it tries is this far above or below the player, for
 -- towns on hills.
-local HEIGHTS = { 0, 8, -8, 18, -18 }
+local HEIGHTS = { 8, -8, 18, -18 }
+-- How far ahead of a new car and behind it the lane is to be empty.
+local ROOM = 9
+
+-- Long lists are remembered as text, two characters for each number, and
+-- used as queues: a few numbers are taken off the front at each look, and
+-- those still wanted go on the end. Keeping them as tables and reading them
+-- all every time would cost many times as much.
+local HALF = 65536
+-- The first of the characters it uses, past those no text may hold.
+local FIRST = 0xE000
+
+local function packed(numbers)
+	local characters = {}
+	for i, number in ipairs(numbers) do
+		characters[i * 2 - 1] = FIRST + number // HALF
+		characters[i * 2] = FIRST + number % HALF
+	end
+	return utf8.char(table.unpack(characters))
+end
+
+-- The first `many` numbers of a remembered list, and the rest of it.
+local function front(text, many)
+	local cut = utf8.offset(text, many * 2 + 1) or #text + 1
+	local numbers = {}
+	if cut > 1 then
+		local characters = { utf8.codepoint(text, 1, cut - 1) }
+		for i = 1, #characters, 2 do
+			table.insert(numbers, (characters[i] - FIRST) * HALF + characters[i + 1] - FIRST)
+		end
+	end
+	return numbers, string.sub(text, cut)
+end
+
+local function count(text)
+	return utf8.len(text) // 2
+end
 
 local function players()
 	local places = {}
@@ -70,114 +112,124 @@ local function share_at(text, hour)
 	return before[2] + (after[2] - before[2]) * (hour - from) / (to - from)
 end
 
-function on_tick(self, dt)
-	local key = "traffic " .. self
-	local cars = game.kept(key) or {}
-	local look = (game.tick() + self) % game.setting(self, "every") == 0
-	local changed = false
-
-	-- A copy has a handle that lasts from the tick after it is made.
-	for _, car in ipairs(cars) do
-		if car.at then
-			local best = 4
-			for _, found in ipairs(game.find_all(car.kind)) do
-				local taken = false
-				for _, other in ipairs(cars) do
-					taken = taken or other.object == found
-				end
-				local x, y, z = game.position_xyz(found)
-				local away = math.sqrt((x - car.at[1]) ^ 2 + (y - car.at[2]) ^ 2 + (z - car.at[3]) ^ 2)
-				if not taken and away < best then
-					car.object, best = found, away
-				end
-			end
-			car.at = nil
-			changed = true
+-- A copy has a handle that lasts from the tick after it is made: it is the
+-- newest of its kind beside where it was put. Nil when the game has taken
+-- it away again already.
+local function made_as(new)
+	local all = game.find_all(new.kind)
+	for i = #all, 1, -1 do
+		local x, y, z = game.position_xyz(all[i])
+		if (x - new.x) ^ 2 + (y - new.y) ^ 2 + (z - new.z) ^ 2 < 4 ^ 2 then
+			return all[i]
 		end
 	end
-	if not look then
-		if changed then
-			game.keep(key, cars)
-		end
-		return
-	end
+	return nil
+end
 
-	local places = players()
-	if #places == 0 then
-		-- Nobody has a body, as in a game seen from above: round this object.
-		places = { { game.position_xyz(self) } }
-	end
-	local near = game.setting(self, "near")
-	local far = math.max(game.setting(self, "far"), near + 20)
+-- Takes away whichever of the first few cars every player has left behind,
+-- and gives the cars still out. A car somebody took is beside them, so it
+-- stays.
+local function look_after(cars, places, far)
+	local some, rest = front(cars, TENDS)
 	local staying = {}
-	for _, car in ipairs(cars) do
-		if car.object and game.exists(car.object) then
-			local x, _, z = game.position_xyz(car.object)
-			-- A car somebody took is beside them, so it stays.
-			if nearest(places, x, z) > far * 1.25 then
-				game.despawn(car.object)
-				changed = true
+	for _, car in ipairs(some) do
+		if game.exists(car) then
+			local x, _, z = game.position_xyz(car)
+			if nearest(places, x, z) > far then
+				game.despawn(car)
 			else
 				table.insert(staying, car)
 			end
-		else
-			changed = true
 		end
 	end
+	return rest .. packed(staying)
+end
 
-	local kinds, all = cars_of(game.setting(self, "cars"))
-	local share = math.clamp(share_at(game.setting(self, "hours"), game.lighting("clock_time")), 0, 1)
-	local want = math.floor(game.setting(self, "most") * share + 0.5)
-	if #kinds > 0 and #staying < want then
-		for _ = 1, TRIES do
-			local at = places[game.random(#places)]
-			local turn = game.random() * 2 * math.pi
-			local away = near + game.random() * (far - near)
-			local x, z = at[1] + math.cos(turn) * away, at[3] + math.sin(turn) * away
-			local lane, along
-			for _, up in ipairs(HEIGHTS) do
-				lane, along = game.lane_at(x, at[2] + up, z, nil, nil, nil, 45, "cars")
-				if lane then
-					break
+-- Where the players are, or this object where nobody has a body, as in a
+-- game seen from above.
+local function middles(self)
+	local places = players()
+	if #places == 0 then
+		places = { { game.position_xyz(self) } }
+	end
+	return places
+end
+
+-- Whether the lane is empty round the place `along` it.
+local function empty(lane, along)
+	local x, y, z = game.lane_point(lane, along - ROOM)
+	local to_x, to_y, to_z = game.lane_point(lane, along + ROOM)
+	return game.cast_ray(x, y + 0.8, z, to_x - x, to_y - y, to_z - z) == nil
+end
+
+-- One of the kinds of car, each as often as its share.
+local function any_of(kinds, all)
+	local pick = game.random() * all
+	for _, one in ipairs(kinds) do
+		if pick <= one.up_to then
+			return one.id
+		end
+	end
+	return kinds[#kinds].id
+end
+
+-- Puts a car on a lane out of every player's sight, and gives what was
+-- made: nil when none of the places it tried will do.
+local function put_out(self, kinds, all, near, far)
+	local places = middles(self)
+	for try = 1, TRIES do
+		local at = places[game.random(#places)]
+		local turn = game.random() * 2 * math.pi
+		local away = near + game.random() * (far - near)
+		local up = if try % 2 == 0 then HEIGHTS[game.random(#HEIGHTS)] else 0
+		local lane, along =
+			game.lane_at(at[1] + math.cos(turn) * away, at[2] + up, at[3] + math.sin(turn) * away, nil, nil, nil, 45, "cars")
+		if lane then
+			local x, y, z, dx, _, dz = game.lane_point(lane, along)
+			if nearest(places, x, z) >= near and empty(lane, along) then
+				local kind = any_of(kinds, all)
+				-- The turn about up that points -z, the way cars face, down
+				-- the lane.
+				local half = math.atan2(-dx, -dz) / 2
+				local copy = game.spawn_xyz(kind, x, y + 0.6, z, 0, math.sin(half), 0, math.cos(half))
+				local speed = game.setting(self, "speed")
+				if speed > 0 then
+					game.set_velocity_xyz(copy, dx * speed, 0, dz * speed)
 				end
-			end
-			if lane then
-				local px, py, pz, dx, _, dz = game.lane_point(lane, along)
-				local clear = nearest(places, px, pz) >= near
-				for _, car in ipairs(staying) do
-					local cx, _, cz
-					if car.at then
-						cx, cz = car.at[1], car.at[3]
-					else
-						cx, _, cz = game.position_xyz(car.object)
-					end
-					clear = clear and (cx - px) ^ 2 + (cz - pz) ^ 2 > 144
-				end
-				if clear then
-					local pick = game.random() * all
-					local kind = kinds[#kinds].id
-					for _, one in ipairs(kinds) do
-						if pick <= one.up_to then
-							kind = one.id
-							break
-						end
-					end
-					-- The turn about up that points -z, the way cars face, down
-					-- the lane.
-					local half = math.atan2(-dx, -dz) / 2
-					local copy = game.spawn_xyz(kind, px, py + 0.6, pz, 0, math.sin(half), 0, math.cos(half))
-					local speed = game.setting(self, "speed")
-					if speed > 0 then
-						game.set_velocity_xyz(copy, dx * speed, 0, dz * speed)
-					end
-					table.insert(staying, { kind = kind, at = { px, py + 0.6, pz } })
-					changed = true
-					break
-				end
+				return { kind = kind, x = x, y = y + 0.6, z = z }
 			end
 		end
 	end
-	if changed then
-		game.keep(key, staying)
+	return nil
+end
+
+function on_tick(self, dt)
+	local key = "traffic " .. self
+	local turn = (game.tick() + self) % game.setting(self, "every")
+	local new = game.kept(key .. " new")
+	if turn > 1 and not new then
+		return
 	end
+	local near = game.setting(self, "near")
+	local far = math.max(game.setting(self, "far"), near + 20)
+	local cars = game.kept(key) or ""
+	if turn == 1 then
+		local kinds, all = cars_of(game.setting(self, "cars"))
+		local share = math.clamp(share_at(game.setting(self, "hours"), game.lighting("clock_time")), 0, 1)
+		if #kinds > 0 and count(cars) < math.floor(game.setting(self, "most") * share + 0.5) then
+			local made = put_out(self, kinds, all, near, far)
+			if made then
+				game.keep(key .. " new", made)
+			end
+		end
+		return
+	end
+	if new then
+		cars ..= packed({ made_as(new) })
+		game.keep(key .. " new", nil)
+	end
+	if turn == 0 then
+		cars = look_after(cars, middles(self), far * 1.25)
+	end
+	game.keep(key, cars)
 end
