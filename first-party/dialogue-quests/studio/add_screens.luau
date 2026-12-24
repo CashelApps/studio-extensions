@@ -61,10 +61,13 @@ function run(input)
 	end
 	local wanted, any = screens.fonts_wanted(game, name)
 	if #wanted > 0 then
+		-- A Studio can bring a look's fonts itself into a game that has none,
+		-- and says so in its own answer: this has to be right either way.
 		says ..= " This look is drawn for "
 			.. util.join(wanted)
-			.. (if any then ", which the game hasn't got yet" else ", and the game has no font yet, so no words show")
-			.. ": add "
+			.. (if any
+				then ", which the game hasn't got yet: add "
+				else ". If the words don't show, or show in a plain font, add ")
 			.. (if #wanted == 1 then "it" else "them")
 			.. " from the font library, in the Screens tab or with add_game_font."
 	end

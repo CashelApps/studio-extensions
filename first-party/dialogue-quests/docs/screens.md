@@ -18,8 +18,9 @@ Only what the player has seen is there, so it gives nothing away.
 
 Pick one of seven looks, plain, minimal, fantasy, storybook, pixel,
 sci-fi or cartoon, and which parts to show. Pressing again changes them.
-Each look is drawn for fonts of the open font library. If the game hasn't
-got them, the kit says which to add.
+Each look is drawn for fonts of the open font library. The kit names any
+the game hasn't got. If the words don't show, or show in a plain font, add
+those in the Screens tab.
 
 The colours, corners and fonts are the `--dq-` variables in the game's
 theme, so changing them there restyles every part at once. The kit
