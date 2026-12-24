@@ -107,9 +107,10 @@ launcher rounds that fall as they go. A quiet barrel hides most of the flash
 and a loud one grows it.
 
 They are plain objects in the **Weapon models** group, one of each for a style,
-such as **Muzzle flash**: recolour a streak, a case or a mark, or give any of
-them a model of your own, and every weapon of that style follows. A weapon that
-already had its own keeps them.
+such as **Muzzle flash**: recolour a streak or a mark, or give any of them a
+model of your own, and every weapon of that style follows. A brass case takes
+its colour from the **Case brass** material. A weapon that already had its own
+keeps them.
 
 ## The stand
 

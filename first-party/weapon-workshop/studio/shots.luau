@@ -35,6 +35,19 @@ local function lit(settings, colour: string, brightness: number)
 	return settings
 end
 
+-- The brass a spent case is made of, one material for every style.
+local BRASS = "shot_brass"
+local BRASS_LOOK = { name = "Case brass", colour = "#eeae46", metalness = 0.15, roughness = 0.35 }
+
+-- The shape and size of a case `wide` across and `long`, standing up: it tumbles
+-- end over end as it flies.
+local function cased(soft: string, wide: number, long: number)
+	if soft == "box" then
+		return { shape = "box", scale = { wide, long, wide } }
+	end
+	return { shape = "capsule", scale = { wide, long / 2, wide } }
+end
+
 -- Every piece: its name and how it is built in a style, with `shape` for the
 -- numbers of one that is drawn. All face forward along -z, and a mark lies flat
 -- with its top facing out of what it is on.
@@ -77,14 +90,18 @@ local PIECES = {
 		name = "Spent case",
 		build = function(style, soft)
 			local wide = if style.id == "field" or style.id == "sci_fi" then 0.007 else 0.011
-			return { shape = soft, scale = { wide, wide, wide * 4 }, colour = "#b98a35" }
+			local settings = cased(soft, wide, wide * 4)
+			settings.material = BRASS
+			return settings
 		end,
 	},
 	shell = {
 		name = "Spent shell",
 		build = function(style, soft)
 			local wide = if style.id == "field" or style.id == "sci_fi" then 0.014 else 0.017
-			return { shape = soft, scale = { wide, wide, wide * 3 }, colour = "#b9402f" }
+			local settings = cased(soft, wide, wide * 3)
+			settings.colour = "#b9402f"
+			return settings
 		end,
 	},
 	mark = {
@@ -166,6 +183,10 @@ local function object_for(edits, taken, piece: string, style, draw): string
 		settings.body = "dynamic"
 		settings.sensor = true
 		settings.gravity_scale = made.falls
+	end
+	if settings.material == BRASS and not taken[BRASS] and not game.has_material(BRASS) then
+		taken[BRASS] = true
+		table.insert(edits, { edit = "set_material", material = BRASS, definition = BRASS_LOOK })
 	end
 	common.join(edits, common.create({ id = id, name = made.name, parent = common.models(edits, taken), settings = settings }))
 	if drawn then
