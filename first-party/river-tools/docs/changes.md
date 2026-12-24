@@ -1,5 +1,14 @@
 # Changes
 
+## 1.4.0
+
+- Rivers in 2D and tile games: draw one over a tile map, or let the assistant give its path, and it is laid in the game's own water tiles with its shore beside it, as one change one Undo takes back.
+- Its water and shore tiles can join up at their edges, from a tile set of 16 or 47 tiles.
+- Its current follows the river's bends, carries what swims, and can be read by the game's scripts.
+- It works seen from above, and from the side, where solid ground is dug out and the water stays level.
+- A new page in the popup, Draw in tiles, with its own preview, and a check for where the river is dry, blocked, hidden, past the map's edge or spilling.
+- A new behaviour, Floats along, carries a leaf, a log or an empty boat down a 2D river.
+
 ## 1.3.0
 
 - A new page in the popup, Find rivers: the whole scene with an arrow along each river the land would make, and a button to carve each.

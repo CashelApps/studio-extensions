@@ -3,9 +3,12 @@
 -- drops steeply enough to fall, and how far it runs. The path is the one
 -- given, the one drawn on the preview, or the river this plugin last
 -- carved. Asked with `profile`, it also answers the ground's height all
--- along it, which the popup's Shape page draws. It changes nothing.
+-- along it, which the popup's Shape page draws. In a 2D game it reads the
+-- tile map instead, and says where the river is dry, blocked, hidden, off
+-- the map or spilling. It changes nothing.
 
 local river = require("./shared/river")
+local tiles = require("./shared/tiles")
 
 -- A drop steeper than this, metres down for each metre along, is a fall.
 local FALL = 0.6
@@ -25,52 +28,13 @@ local function profile_of(points, heights)
 	return profile, far
 end
 
--- `words` cut to at most `most` characters, whole characters only.
-local function clip(words: string, most: number): string
-	local cut = utf8.offset(words, most + 1)
-	if cut == nil or cut > #words then
-		return words
-	end
-	return string.sub(words, 1, cut - 1)
-end
-
--- What each finding's rule is called in the popup's table.
-local RULE_WORDS = { runs_uphill = "Runs uphill", falls = "Falls" }
-
--- Shows the check in the popup: a banner and a row for each finding. The
--- panel's whole state is written at once, so the person's settings are
--- read first and kept.
-local function show(status: string, title: string, more: string, findings)
-	local state = {}
-	local ok, kept = pcall(studio.read_panel, { part = "river" })
-	if ok and type(kept) == "table" then
-		for key, value in pairs(kept.state or kept) do
-			state[key] = value
-		end
-	end
-	local rows = {}
-	for i, finding in ipairs(findings) do
-		if i > 64 then
-			break
-		end
-		table.insert(rows, {
-			what = RULE_WORDS[finding.rule] or finding.rule,
-			at = river.place(finding.at),
-			message = clip(finding.message, 400),
-		})
-	end
-	state.check_status = status
-	state.check_title = clip(title, 200)
-	-- Past 64 findings the table says how many it leaves out.
-	local left = #findings > 64 and (" The table shows the first 64 of " .. #findings .. ".") or ""
-	state.check_more = clip(more, 300 - #left) .. left
-	state.check_rows = rows
-	state.check_count = math.min(#findings, 9999)
-	pcall(studio.write_panel, { part = "river", state = state })
-end
-
 function run(input)
 	local args = input.arguments or {}
+	if tiles.flat() then
+		local checked = tiles.check(input)
+		river.show_check("tiles", checked.status, checked.title, checked.more, checked.answer.findings)
+		return checked.answer
+	end
 	local terrain = river.terrain(input)
 	local path = args.path
 	local from = "the path given"
@@ -88,7 +52,7 @@ function run(input)
 	end
 	if path == nil then
 		local says = "Give a path, draw one on the preview, or carve a river first: there is no river to check yet."
-		show("info", "No river to check yet", "Draw one on the preview, or carve a river first.", {})
+		river.show_check("river", "info", "No river to check yet", "Draw one on the preview, or carve a river first.", {})
 		return { says = says, findings = {} }
 	end
 
@@ -109,14 +73,14 @@ function run(input)
 	local off = #all - #points
 	if #points < 2 then
 		local says = "The river's path lies off " .. terrain.id .. ": give one over the terrain's ground, in metres from its middle."
-		show("warning", "The river lies off the ground", says, {})
+		river.show_check("river", "warning", "The river lies off the ground", says, {})
 		return { says = says, findings = {} }
 	end
 	if off > 0 then
 		-- Comparing the samples either side of a gap invents a slope
 		-- between unrelated stretches and can report a false waterfall.
 		local says = string.format("Couldn't check the whole river. %d of %d sampled points lie off the terrain or have no height. Move the line inside the terrain and check again.", off, #all)
-		show("warning", "Part of the path couldn't be checked", says, {})
+		river.show_check("river", "warning", "Part of the path couldn't be checked", says, {})
 		return { says = says, findings = {}, length = total }
 	end
 
@@ -170,7 +134,7 @@ function run(input)
 	if #findings > 0 then
 		title = string.format("%d %s to look at", #findings, if #findings == 1 then "place" else "places")
 	end
-	show(if #findings == 0 then "success" else "warning", title, summary, findings)
+	river.show_check("river", if #findings == 0 then "success" else "warning", title, summary, findings)
 	return {
 		says = words,
 		summary = title .. ". " .. summary,

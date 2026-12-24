@@ -31,6 +31,7 @@ river.RANGES = {
 	flow_speed = { 0, 6 },
 	shore_width = { 0, 30 },
 }
+river.MOUTH_RANGE = { 1, 120 }
 
 -- The shores a river may have painted, by their ground type.
 river.SHORES = { Sand = true, Mud = true, Ground = true, Rock = true, Grass = true, Snow = true, none = true }
@@ -51,15 +52,29 @@ function river.has_foam()
 	return false
 end
 
+-- The values the person keeps on the panel `part`.
+function river.panel(part)
+	local ok, kept = pcall(studio.read_panel, { part = part })
+	if ok and type(kept) == "table" then
+		return kept.state or kept
+	end
+	return {}
+end
+
+-- Raises plain words unless `value`, the setting `key`, is a number in
+-- `range`. The Studio checks only which arguments are given, so each is
+-- held to the schema's range here, in words the caller can act on.
+function river.in_range(key, value, range)
+	if type(value) ~= "number" or value ~= value or value < range[1] or value > range[2] then
+		error(string.format("`%s` is a number from %g to %g, not %s.", key, range[1], range[2], tostring(value)), 0)
+	end
+end
+
 -- The tool's settings: its arguments, then the panel's kept values, then
 -- the defaults.
 function river.settings(input)
 	local given = input.arguments or {}
-	local panel = {}
-	local ok, kept = pcall(studio.read_panel, { part = "river" })
-	if ok and type(kept) == "table" then
-		panel = kept.state or kept
-	end
+	local panel = river.panel("river")
 	local out = {}
 	for key, default in pairs(river.DEFAULTS) do
 		local value = given[key]
@@ -71,13 +86,8 @@ function river.settings(input)
 		end
 		out[key] = value
 	end
-	-- The Studio checks only which arguments are given, so each is held
-	-- to the schema's range here, in words the caller can act on.
 	for key, range in pairs(river.RANGES) do
-		local value = out[key]
-		if type(value) ~= "number" or value ~= value or value < range[1] or value > range[2] then
-			error(string.format("`%s` is a number from %g to %g, not %s.", key, range[1], range[2], tostring(value)))
-		end
+		river.in_range(key, out[key], range)
 	end
 	for _, key in ipairs({ "follow_valleys", "foam" }) do
 		if type(out[key]) ~= "boolean" then
@@ -94,28 +104,28 @@ function river.settings(input)
 	if out.mouth_width == nil then
 		out.mouth_width = math.min(120, out.width * 2)
 	end
-	local mouth = out.mouth_width
-	if type(mouth) ~= "number" or mouth ~= mouth or mouth < 1 or mouth > 120 then
-		error("`mouth_width` is a number from 1 to 120, not " .. tostring(mouth) .. ".")
-	end
+	river.in_range("mouth_width", out.mouth_width, river.MOUTH_RANGE)
 	return out
 end
 
+-- Whether `n` is a number a place can have.
 local function coordinate(n)
 	return type(n) == "number" and n == n and math.abs(n) <= 3.4e38
 end
 
 -- Check caller input, drawn lines and saved paths before any sampling or
 -- editing. A click in one place cannot define a direction for the current.
-function river.check_path(path)
+-- `flat` words it for a 2D game, whose points are x and y.
+function river.check_path(path, flat)
+	local point_words = if flat then "[x, y]" else "[x, z]"
 	if type(path) ~= "table" or #path < 2 or #path > river.MOST_POINTS then
-		error("Give the river 2 to 64 [x, z] points from its spring to its mouth.", 0)
+		error("Give the river 2 to 64 " .. point_words .. " points from its spring to its mouth.", 0)
 	end
 	local moved = false
 	for i = 1, #path do
 		local point = path[i]
 		if type(point) ~= "table" or #point ~= 2 or not coordinate(point[1]) or not coordinate(point[2]) then
-			error("River point " .. i .. " needs two finite coordinates, [x, z] in metres.", 0)
+			error("River point " .. i .. " needs two finite coordinates, " .. point_words .. " in " .. (if flat then "the game's tiles" else "metres") .. ".", 0)
 		end
 		moved = moved or point[1] ~= path[1][1] or point[2] ~= path[1][2]
 	end
@@ -126,12 +136,12 @@ end
 
 -- Both the terrain and the line come from the same stroke. Ignore clicks
 -- and strokes from a different brush when the stage shares a pointer.
-local function last_stroke(pointer)
+function river.last_stroke(pointer)
 	if pointer == nil then
 		return nil
 	end
 	if type(pointer) ~= "table" or (pointer.strokes ~= nil and type(pointer.strokes) ~= "table") then
-		error("Draw the river again or give its path as [x, z] points.", 0)
+		error("Draw the river again or give its path as points.", 0)
 	end
 	local strokes = pointer.strokes or {}
 	for i = #strokes, 1, -1 do
@@ -146,7 +156,7 @@ local function last_stroke(pointer)
 			if type(stroke.points) == "table" and #stroke.points >= 2 then
 				return stroke
 			elseif type(stroke["local"]) == "table" and #stroke["local"] >= 2 then
-				error("Draw the river over the terrain in the live view or give its path as [x, z] points.", 0)
+				error("Draw the river over the ground in the live view or give its path as points.", 0)
 			end
 		end
 	end
@@ -200,7 +210,7 @@ function river.terrain(input)
 	end
 	local args = input.arguments or {}
 	local given = args.terrain
-	local stroke = args.path == nil and last_stroke(args.pointer)
+	local stroke = args.path == nil and river.last_stroke(args.pointer)
 	if stroke and stroke.object and (not by_id[stroke.object] or (given and given ~= stroke.object)) then
 		error("The last line is on a different object. Choose the terrain and draw the river on it again.", 0)
 	end
@@ -259,13 +269,37 @@ function river.in_world(terrain, point, height)
 	return { terrain.x + x, terrain.y + height, terrain.z + z }
 end
 
+-- A drawn line's `drawn` points kept `gap` apart, its last one always, and
+-- at most 64, evenly spread, when there are more.
+function river.thinned(drawn, gap)
+	local points = {}
+	for _, point in ipairs(drawn) do
+		if #points == 0 or far(points[#points], point, gap) then
+			table.insert(points, point)
+		end
+	end
+	local final = drawn[#drawn]
+	if #points < 2 or far(points[#points], final, 0.01) then
+		table.insert(points, final)
+	end
+	if #points <= river.MOST_POINTS then
+		return points
+	end
+	local spread = {}
+	for i = 1, river.MOST_POINTS do
+		local at = 1 + math.floor((i - 1) * (#points - 1) / (river.MOST_POINTS - 1) + 0.5)
+		table.insert(spread, points[at])
+	end
+	return spread
+end
+
 -- The path the person drew on the preview: the last stroke of its river
 -- brush, in metres from the terrain's middle, its points kept `gap`
 -- metres apart and at most 64. Nil when nothing was drawn; a stroke with
 -- only the model's own points, which the quick model view gives, raises
 -- plain words, since a terrain is drawn on in the live view.
 function river.drawn(pointer, terrain, gap)
-	local stroke = last_stroke(pointer)
+	local stroke = river.last_stroke(pointer)
 	if not stroke then
 		return nil
 	end
@@ -274,29 +308,9 @@ function river.drawn(pointer, terrain, gap)
 		if type(at) ~= "table" or not coordinate(at[1]) or not coordinate(at[3]) then
 			error("The line needs points on the ground. Draw the river again in the live view.", 0)
 		end
-		local point = river.on_terrain(terrain, at[1], at[3])
-		if #points == 0 or far(points[#points], point, gap) then
-			table.insert(points, point)
-		end
+		table.insert(points, river.on_terrain(terrain, at[1], at[3]))
 	end
-	local last = stroke.points[#stroke.points]
-	local final = river.on_terrain(terrain, last[1], last[3])
-	if #points < 2 or far(points[#points], final, 0.01) then
-		table.insert(points, final)
-	end
-	-- Keep evenly spread points when there are too many.
-	if #points > river.MOST_POINTS then
-		local thinned = {}
-		for i = 1, river.MOST_POINTS do
-			local at = 1 + math.floor((i - 1) * (#points - 1) / (river.MOST_POINTS - 1) + 0.5)
-			table.insert(thinned, points[at])
-		end
-		points = thinned
-	end
-	if #points < 2 then
-		return nil
-	end
-	return points
+	return river.thinned(points, gap)
 end
 
 -- The most drawings one preview answers (the Studio shows at most 256).
@@ -778,6 +792,55 @@ end
 -- Where `points` come from, for the tool's words.
 function river.place(point)
 	return string.format("(%.0f, %.0f)", point[1], point[2])
+end
+
+-- `words` cut to at most `most` characters, whole characters only.
+local function clip(words: string, most: number): string
+	local cut = utf8.offset(words, most + 1)
+	if cut == nil or cut > #words then
+		return words
+	end
+	return string.sub(words, 1, cut - 1)
+end
+
+-- What each finding's rule is called in the popup's tables.
+local RULE_WORDS = {
+	runs_uphill = "Runs uphill",
+	falls = "Falls",
+	off_map = "Off the map",
+	blocked = "Blocked",
+	hidden = "Hidden",
+	dry = "Dry",
+	spills = "Spills",
+}
+
+-- Shows a check on the popup's panel `part`: a banner and a row for each
+-- finding. The panel's whole state is written at once, so the person's
+-- settings are read first and kept.
+function river.show_check(part: string, status: string, title: string, more: string, findings)
+	local state = {}
+	for key, value in pairs(river.panel(part)) do
+		state[key] = value
+	end
+	local rows = {}
+	for i, finding in ipairs(findings) do
+		if i > 64 then
+			break
+		end
+		table.insert(rows, {
+			what = RULE_WORDS[finding.rule] or finding.rule,
+			at = finding.place or river.place(finding.at),
+			message = clip(finding.message, 400),
+		})
+	end
+	state.check_status = status
+	state.check_title = clip(title, 200)
+	-- Past 64 findings the table says how many it leaves out.
+	local left = #findings > 64 and (" The table shows the first 64 of " .. #findings .. ".") or ""
+	state.check_more = clip(more, 300 - #left) .. left
+	state.check_rows = rows
+	state.check_count = math.min(#findings, 9999)
+	pcall(studio.write_panel, { part = part, state = state })
 end
 
 return river

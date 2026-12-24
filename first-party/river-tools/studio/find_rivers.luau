@@ -2,11 +2,20 @@
 -- would make, the biggest first, each from its spring to the terrain's
 -- edge. The popup's Find rivers page tries it out over the whole scene,
 -- where each one shows as arrows the way it runs, and Carve river's
--- `river` carves one of them. It changes nothing.
+-- `river` carves one of them. A tile map has no hills, so a 2D game has none
+-- to find. It changes nothing.
 
 local river = require("./shared/river")
+local tiles = require("./shared/tiles")
 
 function run(input)
+	if tiles.flat() then
+		return {
+			says = "A tile map has no hills for rain to run down, so there are no rivers to find in a 2D game. Draw the river where you want it, or give carve_river its path.",
+			rivers = {},
+			drawings = {},
+		}
+	end
 	local terrain = river.terrain(input)
 	local set = river.settings(input)
 	local rivers = river.courses(terrain)

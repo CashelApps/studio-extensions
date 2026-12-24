@@ -6,11 +6,16 @@
 -- rivers Where rivers would run finds, or, with none of them, from the
 -- terrain's highest ground down to its lowest edge. Everything is
 -- one change, which one Undo takes back. While the person drags the brush,
--- the Studio runs it as a try-out and it answers only drawings.
+-- the Studio runs it as a try-out and it answers only drawings. In a 2D
+-- game the river is laid in a tile map instead, with the game's own tiles.
 
 local river = require("./shared/river")
+local tiles = require("./shared/tiles")
 
 function run(input)
+	if tiles.flat() then
+		return tiles.carve(input)
+	end
 	local args = input.arguments or {}
 	local set = river.settings(input)
 	if args.pointer and args.pointer.preview then

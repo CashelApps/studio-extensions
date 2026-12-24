@@ -15,6 +15,9 @@ a river over 1,200 m long it looks only at 64 places along the way, so
 something narrow between them can be missed. A river taken back with Undo
 is no longer checked, and your own changes never start a check.
 
+In a 2D or tile game the same check says where the river is dry, blocked,
+hidden, past the map's edge or spilling. See [Draw in tiles](tiles.md).
+
 An incomplete path gives a warning. A gap between samples can hide a hill
 or a drop, so move the line inside the terrain and check again. A flat
 route can pass the check. It needs a positive flow speed for a current.
