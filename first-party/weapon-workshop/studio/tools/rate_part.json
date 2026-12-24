@@ -1,0 +1,48 @@
+{
+  "type": "object",
+  "properties": {
+    "p_id": {"type": "string", "description": "The part's id."},
+    "p_name": {"type": "string", "description": "What players see it called."},
+    "p_slot": {"type": "string", "description": "The id of the slot it goes in."},
+    "p_about": {"type": "string", "description": "A line about it, for players."},
+    "p_tags": {"type": "string", "description": "Words other parts can name to need it or keep it off, with commas between."},
+    "p_fits": {
+      "type": "array",
+      "items": {"type": "string"},
+      "description": "What it is made for: weapon ids, classes and tags. Empty is every weapon with its slot."
+    },
+    "p_needs": {
+      "type": "array",
+      "items": {"type": "string"},
+      "maxItems": 8,
+      "description": "What has to be with it, up to 8: a part, a tag some part has, or a word for the weapon."
+    },
+    "p_blocks": {"type": "array", "items": {"type": "string"}, "maxItems": 8, "description": "What it can't be on with, up to 8: a part, a tag or a slot."},
+    "p_adds": {"type": "array", "items": {"type": "string"}, "description": "Slots it brings with it, such as a rail with room for a light."},
+    "p_object": {"type": "string", "description": "The game object it looks like, by its id, or none for nothing to see. Left out, it keeps the one it has."},
+    "p_paint": {"type": "string", "enum": ["none", "main", "second"], "description": "Which of a finish's colours it takes: main, second or none."},
+    "p_overlay": {"type": "boolean", "description": "Whether aiming through it covers the screen, as a scope does."},
+    "p_for_looks": {"type": "boolean", "description": "Whether it is only for looks and changes nothing."},
+    "p_level": {"type": "integer", "minimum": 0, "maximum": 999, "description": "The level a player needs for it; 0 for none."},
+    "p_price": {"type": "integer", "minimum": 0, "maximum": 9999999, "description": "What it costs in the game's money; 0 for nothing."},
+    "p_find": {"type": "boolean", "description": "Whether a player has to find it in the world first."},
+    "p_stat1": {"type": "string", "description": "A stat it changes, by its id, or none."},
+    "p_change1": {"type": "string", "description": "How: +5, -10%, x2, =4, or on or off."},
+    "p_stat2": {"type": "string", "description": "Another, or none."},
+    "p_change2": {"type": "string", "description": "How it changes that one."},
+    "p_stat3": {"type": "string", "description": "Another, or none."},
+    "p_change3": {"type": "string", "description": "How it changes that one."},
+    "p_stat4": {"type": "string", "description": "Another, or none."},
+    "p_change4": {"type": "string", "description": "How it changes that one."},
+    "p_stat5": {"type": "string", "description": "Another, or none."},
+    "p_change5": {"type": "string", "description": "How it changes that one."},
+    "p_stat6": {"type": "string", "description": "Another, or none."},
+    "p_change6": {"type": "string", "description": "How it changes that one."},
+    "p_stat7": {"type": "string", "description": "Another, or none."},
+    "p_change7": {"type": "string", "description": "How it changes that one."},
+    "p_stat8": {"type": "string", "description": "Another, or none."},
+    "p_change8": {"type": "string", "description": "How it changes that one."},
+    "p_try": {"type": "string", "description": "The weapon to try it on, by its id; the first it is made for when left out."}
+  },
+  "additionalProperties": false
+}

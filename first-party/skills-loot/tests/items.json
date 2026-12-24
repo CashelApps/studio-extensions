@@ -1,0 +1,104 @@
+{
+  "about": "A new item gets an object to pick up, and an effect one that does it",
+  "space": "3d",
+  "start": [
+    {
+      "edit": "create_scene",
+      "scene": "main",
+      "name": "Main"
+    },
+    {
+      "edit": "create_object",
+      "object": "hero",
+      "name": "Hero",
+      "parent": {
+        "scene": "main"
+      }
+    }
+  ],
+  "steps": [
+    {
+      "tool": "start",
+      "arguments": {
+        "book": "empty",
+        "screens": false
+      },
+      "expect": {
+        "changes": true
+      }
+    },
+    {
+      "tool": "write_book",
+      "arguments": {
+        "stats": [
+          {
+            "id": "health",
+            "name": "Health",
+            "start": 50,
+            "drives": "max_health"
+          }
+        ],
+        "items": [
+          {
+            "id": "soup",
+            "name": "Hot soup",
+            "kind": "food"
+          }
+        ],
+        "makes": {
+          "soup": {
+            "use": "food",
+            "health": 20,
+            "colour": "#c06030"
+          }
+        }
+      },
+      "expect": {
+        "changes": true,
+        "game_has": "Hot soup"
+      }
+    },
+    {
+      "tool": "write_book",
+      "arguments": {
+        "stats": [
+          {
+            "id": "swift",
+            "name": "Swiftness",
+            "start": 100,
+            "drives": "speed"
+          }
+        ],
+        "buffs": [
+          {
+            "id": "second_wind",
+            "name": "Second wind",
+            "gives": [
+              {
+                "stat": "swift",
+                "percent": 20
+              }
+            ]
+          }
+        ],
+        "makes": {
+          "second_wind": {
+            "lasts": 6
+          }
+        }
+      },
+      "expect": {
+        "changes": true,
+        "game_has": "second_wind"
+      }
+    },
+    {
+      "tool": "read_book",
+      "arguments": {},
+      "expect": {
+        "changes": false,
+        "says": "Nothing in the book needs putting right"
+      }
+    }
+  ]
+}

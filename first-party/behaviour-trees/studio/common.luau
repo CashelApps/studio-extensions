@@ -87,128 +87,6 @@ function Common.exists(id)
 	return object_line(id, {}) ~= nil
 end
 
----------------------------------------------------------------------------
--- Reading an object's behaviours from its scene file
----------------------------------------------------------------------------
-
--- Reads one JSON value of `text` from `at`: the value and where it ends,
--- or nil when it doesn't read (a scene file cut short, say).
-local function json_value(text, at, depth)
-	depth = depth or 0
-	if depth > 200 then
-		return nil
-	end
-	at = string.find(text, "%S", at) or #text + 1
-	local c = string.sub(text, at, at)
-	if c == "{" then
-		local out = {}
-		at += 1
-		at = string.find(text, "%S", at) or #text + 1
-		if string.sub(text, at, at) == "}" then
-			return out, at + 1
-		end
-		while true do
-			local key
-			key, at = json_value(text, at, depth + 1)
-			if type(key) ~= "string" then
-				return nil
-			end
-			at = string.find(text, "%S", at) or #text + 1
-			if string.sub(text, at, at) ~= ":" then
-				return nil
-			end
-			local value
-			value, at = json_value(text, at + 1, depth + 1)
-			if at == nil then
-				return nil
-			end
-			out[key] = value
-			at = string.find(text, "%S", at) or #text + 1
-			local sep = string.sub(text, at, at)
-			if sep == "}" then
-				return out, at + 1
-			elseif sep ~= "," then
-				return nil
-			end
-			at += 1
-		end
-	elseif c == "[" then
-		local out = {}
-		at += 1
-		at = string.find(text, "%S", at) or #text + 1
-		if string.sub(text, at, at) == "]" then
-			return out, at + 1
-		end
-		while true do
-			local value
-			value, at = json_value(text, at, depth + 1)
-			if at == nil then
-				return nil
-			end
-			table.insert(out, value)
-			at = string.find(text, "%S", at) or #text + 1
-			local sep = string.sub(text, at, at)
-			if sep == "]" then
-				return out, at + 1
-			elseif sep ~= "," then
-				return nil
-			end
-			at += 1
-		end
-	elseif c == '"' then
-		local parts = {}
-		local i = at + 1
-		while i <= #text do
-			local ch = string.sub(text, i, i)
-			if ch == '"' then
-				return table.concat(parts), i + 1
-			elseif ch == "\\" then
-				local e = string.sub(text, i + 1, i + 1)
-				if e == "n" then
-					table.insert(parts, "\n")
-				elseif e == "t" then
-					table.insert(parts, "\t")
-				elseif e == "u" then
-					local code = tonumber(string.sub(text, i + 2, i + 5), 16)
-					if not code then
-						return nil
-					end
-					if code >= 0xD800 and code <= 0xDBFF and string.sub(text, i + 6, i + 7) == "\\u" then
-						local low = tonumber(string.sub(text, i + 8, i + 11), 16)
-						if low and low >= 0xDC00 and low <= 0xDFFF then
-							code = 0x10000 + (code - 0xD800) * 0x400 + low - 0xDC00
-							i += 6
-						end
-					end
-					if code < 0 or (code >= 0xD800 and code <= 0xDFFF) then
-						return nil
-					end
-					table.insert(parts, utf8.char(code))
-					i += 4
-				else
-					table.insert(parts, e)
-				end
-				i += 2
-			else
-				table.insert(parts, ch)
-				i += 1
-			end
-		end
-		return nil
-	elseif string.sub(text, at, at + 3) == "true" then
-		return true, at + 4
-	elseif string.sub(text, at, at + 4) == "false" then
-		return false, at + 5
-	elseif string.sub(text, at, at + 3) == "null" then
-		return nil, at + 4
-	end
-	local number = string.match(text, "^-?[%d%.eE+-]+", at)
-	if number then
-		return tonumber(number), at + #number
-	end
-	return nil
-end
-
 -- The tree brain on `object`: `{id, settings}` with the settings it sets
 -- for itself, or nil when it carries none. A second return is false when
 -- the game has no such object.
@@ -220,18 +98,16 @@ function Common.brain_of(object)
 	if not string.find(line, Common.BRAIN, 1, true) then
 		return nil, true
 	end
-	-- The index already says a brain is present. If the scene is cut
-	-- short, attaching a second one could overwrite someone else's work.
+	-- The index already says a brain is present. If the object doesn't
+	-- read, attaching a second one could overwrite someone else's work.
 	local unreadable = "Couldn't read the existing tree brain on " .. object .. ". Check the object in its scene before changing it."
-	local path, at = string.match(line, " (scenes/%S+%.json):(%d+)")
+	local path = string.match(line, " (scenes/%S+%.json):%d+")
 	if not path then
 		error(unreadable, 0)
 	end
-	-- The index points at the object's id line, inside its `{`.
-	local file = studio.read_game_file({ path = path, offset = math.max(1, tonumber(at) - 1), limit = 2000 })
-	local text = file.content or ""
-	local open = string.find(text, "{", 1, true)
-	local node = open and json_value(text, open)
+	-- Its own node comes first, then what it holds.
+	local ok, objects = pcall(studio.read_game_json, { path = path, part = object, flat = true })
+	local node = if ok then objects[1] else nil
 	if type(node) ~= "table" or node.id ~= object or type(node.behaviours) ~= "table" then
 		error(unreadable, 0)
 	end
@@ -260,19 +136,9 @@ function Common.brain_edits(object, settings, attached)
 end
 
 -- Brings the plugin's game parts into the game when they are not there
--- yet, through the Studio's own call where this Studio has it.
+-- yet, in the same change as the run's own edits.
 function Common.take_parts(outline)
-	if outline.has_brain then
-		return true
-	end
-	-- A Studio without the call refuses even the asking, so ask safely.
-	local has, take = pcall(function()
-		return studio.take_own_parts
-	end)
-	if has and type(take) == "function" then
-		return (pcall(take, {}))
-	end
-	return false
+	return outline.has_brain or (pcall(studio.take_own_parts, {}))
 end
 
 Common.NO_PARTS = "This game doesn't have the tree brain yet. Take the Behaviour trees plugin's parts into it first (Customize, Behaviour trees, Take its parts), then press again."

@@ -83,6 +83,19 @@ class FirstParty(unittest.TestCase):
                 return b"RIFF" + (size + 4).to_bytes(4, "little") + b"WEBP" + bytes(size)
             good = folder / "look.webp"
             good.write_bytes(webp(64))
+            rights = root / first_party.RIGHTS
+            digest = "sha256:" + sha256(good.read_bytes()).hexdigest()
+            ours = {"licence": "OwnOriginal", "creator": "Cashel"}
+            for declared, says in (
+                (None, "say who made pictures/look.webp"),
+                ({digest: ours, "sha256:" + "0" * 64: ours}, "isn't there"),
+                ({digest: ours | {"licence": "CC-BY-4.0"}}, "didn't make"),
+            ):
+                if declared is not None:
+                    rights.write_text(json.dumps(declared), encoding="utf-8")
+                with self.subTest(says), self.assertRaisesRegex(ValueError, says):
+                    first_party.inspect_source(root)
+            rights.write_text(json.dumps({digest: ours}), encoding="utf-8")
             first_party.inspect_source(root)
             for where, body in (
                 (good, b"GIF89a"), (good, webp(64) + b"PK"),
@@ -92,10 +105,26 @@ class FirstParty(unittest.TestCase):
                 with self.subTest(where=where.name, bytes=len(body)):
                     kept = good.read_bytes()
                     where.write_bytes(body)
-                    with self.assertRaises(ValueError):
+                    with self.assertRaisesRegex(ValueError, "expected"):
                         first_party.inspect_source(root)
                     where.unlink()
                     good.write_bytes(kept)
+
+    def test_a_window_page_is_kept_in_the_ui_folder_alone(self):
+        with tempfile.TemporaryDirectory() as scratch:
+            root = Path(scratch) / "camera-kit"
+            copytree(ROOT / "first-party" / "camera-kit", root)
+            page = root / "ui" / "shape"
+            page.mkdir(parents=True)
+            for ending in ("html", "css", "js"):
+                (page / f"shape.{ending}").write_text("/* a page */\n", encoding="utf-8")
+            first_party.inspect_source(root)
+            for wrong in ("shape.js", "studio/shape.js", "docs/shape.html", "ui/shape.wasm"):
+                extra = root / wrong
+                extra.write_text("/* a page */\n", encoding="utf-8")
+                with self.subTest(wrong), self.assertRaisesRegex(ValueError, "unexpected source file"):
+                    first_party.inspect_source(root)
+                extra.unlink()
 
     def test_notice_and_component_licence_require_review(self):
         for slug in ("blender-bridge", "houdini-bridge", "zbrush-bridge"):

@@ -5,6 +5,13 @@ a slide lies back along the slope, a vault plants a hand on the very thing
 it goes over, a wall run leans off the wall. It works on any model with arms
 and legs, and needs no clips.
 
+- **Poses its jumps** leaps with one knee up, kicks off a wall, and bends its
+  knees as it lands, deeper the further it fell. It keeps the model's own jump
+  clip underneath. Turn it off for a character whose own jump should show.
+- **Flips** turns the character over in the air as it jumps off a wall or a
+  line, jumps again in the air or lets go of a rope. It waits until there is
+  height to finish the turn. **sometimes** is about half of those jumps, and
+  **always** is every one. The realistic style never flips unless you ask.
 - **Pose strength** at 1 is the whole pose. Less keeps some of the clip.
 - **Arms** at 1 lift as far as each move takes them. If a coat or a pair of
   sleeves stretches as they lift, try 0.5: its arms stay nearer its side, and

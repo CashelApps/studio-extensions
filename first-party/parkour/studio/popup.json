@@ -1411,7 +1411,7 @@
                     {
                      "astryx": "StackItem",
                      "props": {"size": "hug"},
-                     "children": [{"astryx": "Text", "props": {"type": "supporting"}, "children": "Changes as you drag"}]
+                     "children": [{"astryx": "Text", "props": {"type": "supporting"}, "children": "Changes when you let go"}]
                     }
                    ]
                   },
@@ -1663,7 +1663,7 @@
                     {
                      "astryx": "StackItem",
                      "props": {"size": "hug"},
-                     "children": [{"astryx": "Text", "props": {"type": "supporting"}, "children": "Changes as you drag"}]
+                     "children": [{"astryx": "Text", "props": {"type": "supporting"}, "children": "Changes when you let go"}]
                     }
                    ]
                   },
@@ -1940,7 +1940,7 @@
                     {
                      "astryx": "StackItem",
                      "props": {"size": "hug"},
-                     "children": [{"astryx": "Text", "props": {"type": "supporting"}, "children": "Changes as you drag"}]
+                     "children": [{"astryx": "Text", "props": {"type": "supporting"}, "children": "Changes when you let go"}]
                     }
                    ]
                   },
@@ -2193,7 +2193,7 @@
                     {
                      "astryx": "StackItem",
                      "props": {"size": "hug"},
-                     "children": [{"astryx": "Text", "props": {"type": "supporting"}, "children": "Changes as you drag"}]
+                     "children": [{"astryx": "Text", "props": {"type": "supporting"}, "children": "Changes when you let go"}]
                     }
                    ]
                   },
@@ -2439,7 +2439,7 @@
                     {
                      "astryx": "StackItem",
                      "props": {"size": "hug"},
-                     "children": [{"astryx": "Text", "props": {"type": "supporting"}, "children": "Changes as you drag"}]
+                     "children": [{"astryx": "Text", "props": {"type": "supporting"}, "children": "Changes when you let go"}]
                     }
                    ]
                   },
@@ -2688,7 +2688,7 @@
                     {
                      "astryx": "StackItem",
                      "props": {"size": "hug"},
-                     "children": [{"astryx": "Text", "props": {"type": "supporting"}, "children": "Changes as you drag"}]
+                     "children": [{"astryx": "Text", "props": {"type": "supporting"}, "children": "Changes when you let go"}]
                     }
                    ]
                   },
@@ -3028,7 +3028,7 @@
                     {
                      "astryx": "StackItem",
                      "props": {"size": "hug"},
-                     "children": [{"astryx": "Text", "props": {"type": "supporting"}, "children": "Changes as you drag"}]
+                     "children": [{"astryx": "Text", "props": {"type": "supporting"}, "children": "Changes when you let go"}]
                     }
                    ]
                   },

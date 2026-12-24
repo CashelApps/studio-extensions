@@ -1,5 +1,10 @@
 # Changes
 
+## 1.0.1
+
+- Its parts can be copied into a game that already has a script of its own.
+  Before, such a game refused them until something in it could fight.
+
 ## 1.0.0
 
 - The first version: eleven fighting styles made from 24 kinds of blow, with

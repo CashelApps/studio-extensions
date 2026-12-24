@@ -15,7 +15,7 @@
 local Poses = {}
 
 local sqrt, sin, cos, abs = math.sqrt, math.sin, math.cos, math.abs
-local min, max, acos = math.min, math.max, math.acos
+local min, max, atan2 = math.min, math.max, math.atan2
 local PI, TAU = math.pi, math.pi * 2
 
 -- Turns -----------------------------------------------------------------
@@ -93,17 +93,19 @@ Poses.smooth = smooth
 
 -- The moves' shapes -----------------------------------------------------
 
--- The bones a pose moves, by the names every skeleton's are found by.
+-- The bones a pose moves, by the names every skeleton's are found by. A
+-- skeleton needs its hips and its arms or legs; the rest make it better.
 Poses.bones = {
   "hips", "spine", "head",
   "leftUpperArm", "leftLowerArm", "leftHand",
   "rightUpperArm", "rightLowerArm", "rightHand",
   "leftUpperLeg", "leftLowerLeg", "leftFoot",
   "rightUpperLeg", "rightLowerLeg", "rightFoot",
+  "chest", "leftShoulder", "rightShoulder",
 }
 
 -- Strides a second up a wall.
-Poses.climb_rate = 2.4
+Poses.climb_rate = 2.2
 
 local LEFT_ARM, RIGHT_ARM, LEFT_LEG, RIGHT_LEG = 1, 2, 3, 4
 Poses.LEFT_ARM, Poses.RIGHT_ARM, Poses.LEFT_LEG, Poses.RIGHT_LEG = 1, 2, 3, 4
@@ -111,284 +113,602 @@ Poses.LEFT_ARM, Poses.RIGHT_ARM, Poses.LEFT_LEG, Poses.RIGHT_LEG = 1, 2, 3, 4
 -- A pose is a table of
 --   pitch roll twist   how the body is turned from upright: forward, to
 --                      its right, to its left
---   bend turn          the same for its chest, on top
+--   bend turn          the same for its back, on top
 --   level              how upright its head stays, 0 with the chest to 1
---   hips               how high its hips are above its soles, in legs, or
---                      nil to leave them
---   rise ahead side    moves them, in legs
+--   hips               how high its hips are above its soles, in legs: 1
+--                      is stood straight. Nil leaves them
+--   ahead side         moves them, in legs
 --   slope              tilts the whole pose to the ground or the line it
 --                      follows, up to the front
 --   fixed              its limbs turn with its body, as in a somersault
+--   floor              its hands and feet stay above the ground
 --   [1] to [4]         left arm, right arm, left leg, right leg: the way
 --                      its upper and lower half point, `right, up, ahead`
---                      each, or a `place` to reach with the way its elbow
---                      or knee points. Nil leaves that limb to its clip.
---   toes               how far its feet are bent up
+--                      each. Nil leaves that limb to its clip. `to` is a
+--                      place it reaches for and `much` how far it is there
+--   toes               how far each foot is bent up, left then right
 --
 -- What a shape is told, `c`:
---   age (seconds into the move), speed, run (its own running speed), side
---   (1 right, -1 left), style, flow, time, steps (strides a second along
---   a wall), seed (its own number), size (1
---   for a person), wide (half its width), leg and arm (their lengths),
---   vx vy vz, line (how steep its line is, up to the front), up and over
---   (how far through going up and over an obstacle it is, 0 to 1), hold
---   (x, y, z it holds in the world), and `at(right, up, ahead)` (a place
---   in the world from its soles).
+--   age (seconds into the move), gone (seconds since it ended, or nil),
+--   speed, run (its own running speed), side (1 right, -1 left), style,
+--   flow, time, steps (strides a second along a wall), seed (its own
+--   number), size (1 for a person), wide (half its width), leg and arm
+--   (their lengths), vx vy vz, line (how steep its line is, up to the
+--   front), up and over (how far through going up and over an obstacle it
+--   is, 0 to 1), hold (x, y, z it holds in the world), foot (1 or -1, the
+--   leg it leapt off), fell (metres a second it came down at) and
+--   `at(right, up, ahead)` (a place in the world from its soles).
+--
+-- Each move is drawn as an animator draws one: a row for each key pose, in
+-- degrees, with the seconds it falls on. `near` is the side the move is on
+-- (the hand on the wall, the leg that leads) and `far` the other.
+--
+--   { when, {pitch, roll, twist}, {bend, turn, level}, {hips, ahead, side},
+--     near arm, far arm, near leg, far leg, {near toes, far toes} }
+--
+-- An arm is {raised, out, elbow, forearm out} and a leg {raised, out, knee,
+-- shin out}: raised 0 hangs down, 90 is straight ahead, 180 straight up and
+-- less than 0 behind. Roll, twist and turn are towards the near side.
+
+local RAD = PI / 180
 
 local function reach(x, y, z, px, py, pz)
   return { x = x, y = y, z = z, px = px, py = py, pz = pz }
 end
 
--- One leg of a run at `phase`, `x` out to the side.
-local function running_leg(phase, x, high)
-  local thigh = 0.3 + (high or 0.85) * sin(phase)
-  local knee = 0.3 + 1.25 * max(0, sin(phase + 0.7))
-  return { x, -cos(thigh), sin(thigh), x * 0.6, -cos(thigh - knee), sin(thigh - knee) }
+-- Rows into one list of numbers a key, with how fast each goes past its
+-- key: level at a turning point and never past one, so nothing overshoots
+-- that wasn't drawn to.
+local function track(rows, loops)
+  local keys, count = {}, #rows
+  for i, row in rows do
+    local key = {}
+    for j = 2, #row do
+      for _, v in row[j] do
+        key[#key + 1] = v
+      end
+    end
+    keys[i] = { at = row[1], v = key, s = {} }
+  end
+  local long = loops or 0
+  for i, key in keys do
+    local before, after = keys[i - 1], keys[i + 1]
+    local ta, tb = 0, 0
+    if loops then
+      if not before then
+        before, ta = keys[count], long
+      end
+      if not after then
+        after, tb = keys[1], long
+      end
+    end
+    for n, v in key.v do
+      local s = 0
+      if before and after then
+        local h1, h2 = key.at - (before.at - ta), after.at + tb - key.at
+        local d1, d2 = (v - before.v[n]) / h1, (after.v[n] - v) / h2
+        if d1 * d2 > 0 then
+          local w1, w2 = 2 * h2 + h1, h2 + 2 * h1
+          s = (w1 + w2) / (w1 / d1 + w2 / d2)
+        end
+      end
+      key.s[n] = s
+    end
+  end
+  keys.long = loops
+  return keys
 end
 
--- One arm of a run, swinging against the leg at `phase` on its side.
-local function running_arm(phase, x)
-  local a = 0.1 - 0.8 * sin(phase)
-  return { x, -cos(a), sin(a), -x * 0.5, -cos(a + 1.4), sin(a + 1.4) }
+-- The numbers of a track at a time.
+local function sample(keys, t)
+  local count, long = #keys, keys.long
+  if long then
+    t = keys[1].at + (t - keys[1].at) % long
+  end
+  local a, b, start, stop = keys[1], keys[1], keys[1].at, keys[1].at
+  if t >= keys[count].at then
+    a, b = keys[count], if long then keys[1] else keys[count]
+    start, stop = a.at, if long then keys[1].at + long else a.at
+  elseif t > a.at then
+    for i = 2, count do
+      if keys[i].at > t then
+        a, b = keys[i - 1], keys[i]
+        start, stop = a.at, b.at
+        break
+      end
+    end
+  end
+  local h = stop - start
+  if h <= 0 then
+    return table.clone(a.v)
+  end
+  local k = (t - start) / h
+  local k2, k3 = k * k, k * k * k
+  local p, q, r, s = 2 * k3 - 3 * k2 + 1, 3 * k2 - 2 * k3, (k3 - 2 * k2 + k) * h, (k3 - k2) * h
+  local out = {}
+  local av, bv, as, bs = a.v, b.v, a.s, b.s
+  for n = 1, #av do
+    out[n] = av[n] * p + bv[n] * q + as[n] * r + bs[n] * s
+  end
+  return out
+end
+
+-- An arm or a leg of the numbers from `i`, on the side `sign`.
+local function limb_of(v, i, sign, bends)
+  local a, o, b, p = v[i] * RAD, v[i + 1] * RAD, v[i + 2] * RAD, v[i + 3] * RAD
+  local low = a + b * bends
+  local co, cp = cos(o), cos(p)
+  return { sin(o) * sign, -cos(a) * co, sin(a) * co, sin(p) * sign, -cos(low) * cp, sin(low) * cp }
+end
+
+local PITCH, ROLL, TWIST, BEND, TURN, LEVEL, HIPS, AHEAD, SIDE = 1, 2, 3, 4, 5, 6, 7, 8, 9
+local NEAR_ARM, FAR_ARM, NEAR_LEG, FAR_LEG, TOES = 10, 14, 18, 22, 26
+
+-- A pose from a track's numbers, its near side on the right (`side` 1) or
+-- the left (-1).
+local function posed(v, side)
+  local near_arm, far_arm = limb_of(v, NEAR_ARM, side, 1), limb_of(v, FAR_ARM, -side, 1)
+  local near_leg, far_leg = limb_of(v, NEAR_LEG, side, -1), limb_of(v, FAR_LEG, -side, -1)
+  local right = side > 0
+  return {
+    pitch = v[PITCH] * RAD, roll = v[ROLL] * RAD * side, twist = -v[TWIST] * RAD * side,
+    bend = v[BEND] * RAD, turn = -v[TURN] * RAD * side, level = v[LEVEL],
+    hips = v[HIPS], ahead = v[AHEAD], side = v[SIDE] * side, slope = 0,
+    if right then far_arm else near_arm, if right then near_arm else far_arm,
+    if right then far_leg else near_leg, if right then near_leg else far_leg,
+    toes = { v[TOES + (if right then 1 else 0)] * RAD, v[TOES + (if right then 0 else 1)] * RAD },
+  }
+end
+
+local function arm_of(side)
+  return if side > 0 then RIGHT_ARM else LEFT_ARM
+end
+
+local function leg_of(side)
+  return if side > 0 then RIGHT_LEG else LEFT_LEG
+end
+
+-- Goes from 0 to 1 between two moments and back between two more.
+local function over_and_back(v, a, b, d, e)
+  return smooth((v - a) / (b - a)) * (1 - smooth((v - d) / (e - d)))
 end
 
 local SHAPES = {}
 
+-- One leg and one arm through a stride of a run, from its foot coming down:
+-- {raised, out, knee, shin out}, {toes} and {raised, out, elbow, in}.
+local STRIDE = track({
+  { 0.00, { 34, 3, 14, 3, 14 }, { -48, 14, 62, -2 } },
+  { 0.10, { 14, 3, 34, 3, 0 }, { -44, 14, 64, -3 } },
+  { 0.28, { -30, 3, 12, 3, -28 }, { -8, 12, 78, -8 } },
+  { 0.42, { -22, 4, 88, 4, -40 }, { 40, 10, 96, -14 } },
+  { 0.58, { 34, 5, 118, 5, -18 }, { 56, 10, 100, -16 } },
+  { 0.76, { 76, 4, 88, 4, 6 }, { 34, 11, 92, -12 } },
+  { 0.90, { 60, 3, 30, 3, 16 }, { -22, 13, 72, -6 } },
+}, 1)
+
+-- Down on one hip, the leading leg out along the ground, the other folded
+-- under it, the hand behind it trailing on the ground.
+local SLIDE = track({
+  { 0.00, { 2, 0, 0 }, { 6, 0, 0.9 }, { 0.92, 0, 0 }, { -35, 18, 70, -5 }, { 40, 15, 85, -10 }, { 62, 4, 55, 4 }, { -12, 6, 45, 4 }, { 15, -10 } },
+  { 0.09, { -18, 5, 6 }, { 12, 6, 0.9 }, { 0.58, 0.02, 0 }, { -44, 36, 40, 20 }, { 84, 30, 50, 5 }, { 80, 5, 24, 4 }, { 40, 22, 104, -4 }, { 20, -15 } },
+  { 0.21, { -58, 9, 14 }, { 20, 10, 0.8 }, { 0.22, 0, 0 }, { -58, 40, 10, 30 }, { 104, 30, 34, -5 }, { 86, 6, 4, 5 }, { 56, 50, 128, -18 }, { 32, -20 } },
+  { 0.42, { -50, 7, 12 }, { 18, 8, 0.8 }, { 0.23, 0, 0 }, { -50, 36, 18, 28 }, { 82, 30, 58, -5 }, { 84, 6, 11, 5 }, { 60, 48, 126, -16 }, { 26, -20 } },
+  { 1.80, { -42, 6, 10 }, { 18, 6, 0.85 }, { 0.24, 0, 0 }, { -44, 34, 22, 26 }, { 76, 28, 66, -5 }, { 82, 6, 16, 5 }, { 60, 46, 124, -16 }, { 20, -20 } },
+})
+-- Up off its back hand, over the leading foot and into a run.
+local SLIDE_OUT = track({
+  { 0.00, { -46, 6, 11 }, { 18, 7, 0.85 }, { 0.24, 0, 0 }, { -47, 35, 20, 27 }, { 79, 29, 62, -5 }, { 83, 6, 14, 5 }, { 60, 47, 125, -16 }, { 22, -20 } },
+  { 0.11, { 6, 4, 6 }, { 28, 0, 0.9 }, { 0.50, 0.06, 0 }, { -40, 26, 14, 10 }, { 78, 20, 74, -10 }, { 76, 4, 84, 4 }, { 44, 22, 116, 0 }, { 10, -25 } },
+  { 0.24, { 26, 0, 0 }, { 12, 0, 0.9 }, { 0.84, 0.05, 0 }, { 40, 13, 88, -10 }, { -40, 15, 62, 0 }, { 24, 3, 42, 3 }, { 52, 6, 98, 4 }, { -8, 0 } },
+  { 0.36, { 16, 0, 0 }, { 6, 0, 0.9 }, { 0.96, 0, 0 }, { 52, 11, 96, -14 }, { -46, 14, 62, 0 }, { -26, 3, 14, 3 }, { 72, 5, 84, 4 }, { -26, 5 } },
+})
+
 function SHAPES.slide(c)
-  -- Down on one hip, the front leg out along the ground, the other folded
-  -- under it, one hand behind for balance.
-  local lead = c.side
-  local shake = 0.03 * sin(c.time * 31 + c.seed) * min(1, c.speed / c.run)
-  local front = { 0.1 * lead, -0.13 + shake, 1, 0.06 * lead, -0.2 - shake, 1 }
-  local under = { -0.5 * lead, 0.12, 0.9, 0.75 * lead, -0.34, -0.42 }
-  local behind = { -0.62 * lead, -0.62, -0.5, -0.12 * lead, -0.9, -0.42 }
-  local out = { 0.62 * lead, 0.02 + shake, 0.62, 0.25 * lead, 0.62, 0.72 }
-  return {
-    pitch = -0.72, roll = -0.16 * lead, twist = 0.18 * lead, bend = 0.3, turn = 0,
-    level = 0.75, hips = 0.27, rise = 0, ahead = -0.08, side = 0, slope = c.line,
-    if lead > 0 then behind else out, if lead > 0 then out else behind,
-    if lead > 0 then under else front, if lead > 0 then front else under,
-    toes = 0.35,
-  }
+  local p
+  if c.gone then
+    p = posed(sample(SLIDE_OUT, c.gone), c.side)
+  else
+    p = posed(sample(SLIDE, c.age), c.side)
+    -- The ground goes by under it.
+    local shake = 0.014 * sin(c.time * 37 + c.seed) * min(1, c.speed / c.run)
+    p.hips += shake
+    p.bend += 0.8 * shake
+  end
+  p.slope, p.floor = c.line, true
+  return p
 end
 
--- Over something: a hand planted on its top, in the way its height, depth
--- and speed ask for.
+-- Ways over something, by how far through it is: 0 leaving the ground, 1 at
+-- its height, 2 past it and 3 back at a run.
+--
+-- One foot on it and off again.
+local STEP = track({
+  { 0.0, { 14, 0, 0 }, { 6, 0, 0.9 }, { 0.95, 0, 0 }, { -38, 14, 60, 0 }, { 55, 12, 84, -10 }, { 52, 5, 84, 5 }, { -28, 5, 14, 5 }, { 8, -25 } },
+  { 0.6, { 24, 0, 0 }, { 12, 0, 0.9 }, { 0.90, 0, 0 }, { -30, 24, 40, 8 }, { 66, 22, 66, -4 }, { 88, 6, 100, 5 }, { -30, 6, 28, 5 }, { 10, -35 } },
+  { 1.0, { 28, 0, 0 }, { 16, 0, 0.9 }, { 0.80, 0.02, 0 }, { -10, 26, 45, 5 }, { 44, 24, 66, -4 }, { 52, 5, 66, 5 }, { -8, 6, 84, 5 }, { 4, -25 } },
+  { 1.5, { 20, 0, 0 }, { 8, 0, 0.9 }, { 0.95, 0.03, 0 }, { 34, 16, 80, -8 }, { -14, 18, 62, 0 }, { 0, 4, 14, 4 }, { 60, 6, 104, 5 }, { -14, 0 } },
+  { 2.0, { 14, 0, 0 }, { 4, 0, 0.9 }, { 1.00, 0, 0 }, { 66, 18, 70, -8 }, { -46, 22, 44, 5 }, { -38, 5, 16, 5 }, { 84, 6, 66, 5 }, { -34, 8 } },
+  { 3.0, { 14, 0, 0 }, { 4, 0, 0.9 }, { 0.96, 0, 0 }, { 10, 14, 80, -8 }, { -8, 14, 78, -6 }, { -10, 5, 88, 5 }, { 30, 5, 18, 5 }, { -30, 10 } },
+})
+-- At speed: the near hand on it, both legs flung past on the far side.
+local SPEED = track({
+  { 0.0, { 12, 0, 0 }, { 4, 0, 0.9 }, { 0.98, 0, 0 }, { 66, 14, 48, 0 }, { -42, 18, 58, 0 }, { -28, 4, 14, 4 }, { 64, 6, 78, 5 }, { -28, 8 } },
+  { 0.5, { 26, 24, 6 }, { 6, -4, 0.85 }, { 0.92, 0, -0.04 }, { 58, 12, 16, 0 }, { 18, 62, 34, 48 }, { 6, -8, 66, -12 }, { 74, 30, 40, 32 }, { -30, 6 } },
+  { 1.0, { 28, 54, 10 }, { 4, -8, 0.8 }, { 0.50, 0.02, -0.16 }, { 20, 16, 6, 4 }, { 8, 98, 18, 88 }, { 60, -36, 60, -44 }, { 74, 54, 14, 52 }, { -20, -18 } },
+  { 1.4, { 16, 46, 8 }, { 6, -4, 0.85 }, { 0.54, 0.05, -0.16 }, { -18, 18, 4, 6 }, { 30, 92, 16, 78 }, { 84, -28, 40, -34 }, { 66, 40, 20, 38 }, { -10, -8 } },
+  { 1.8, { 14, 16, 0 }, { 14, 0, 0.9 }, { 0.84, 0.02, -0.04 }, { -50, 20, 14, 8 }, { 62, 52, 34, 26 }, { 76, -6, 64, -6 }, { 40, 12, 10, 8 }, { 6, 14 } },
+  { 2.2, { 18, 0, 0 }, { 12, 0, 0.9 }, { 0.88, 0, 0 }, { -34, 18, 48, 2 }, { 50, 22, 74, -6 }, { 50, 3, 104, 4 }, { 14, 5, 40, 5 }, { -8, 0 } },
+  { 3.0, { 14, 0, 0 }, { 4, 0, 0.9 }, { 0.97, 0, 0 }, { -40, 14, 66, -2 }, { 50, 11, 94, -12 }, { 74, 4, 80, 4 }, { -28, 4, 14, 4 }, { 8, -28 } },
+})
+-- Both hands on it from a dive, the knees through between them.
+local KONG = track({
+  { 0.0, { 24, 0, 0 }, { -4, 0, 0.85 }, { 1.00, 0, 0 }, { 84, 12, 40, -4 }, { 76, 12, 48, -4 }, { -32, 5, 10, 5 }, { 10, 5, 60, 5 }, { -35, -20 } },
+  { 0.45, { 62, 0, 0 }, { -12, 0, 0.8 }, { 1.00, -0.05, 0 }, { 104, 9, 8, 0 }, { 104, 9, 8, 0 }, { -40, 6, 26, 5 }, { -30, 6, 34, 5 }, { -40, -40 } },
+  { 1.0, { 70, 0, 0 }, { 14, 0, 0.7 }, { 0.66, -0.10, 0 }, { 58, 9, 6, 0 }, { 58, 9, 6, 0 }, { 46, 12, 118, 6 }, { 36, 12, 112, 6 }, { -30, -30 } },
+  { 1.35, { 44, 0, 0 }, { 30, 0, 0.7 }, { 0.58, 0.06, 0 }, { 2, 13, 4, 6 }, { 2, 13, 4, 6 }, { 102, 9, 132, 5 }, { 96, 9, 132, 5 }, { -10, -10 } },
+  { 1.7, { 6, 0, 0 }, { 16, 0, 0.85 }, { 0.74, 0.06, 0 }, { -50, 22, 10, 12 }, { -50, 22, 10, 12 }, { 92, 6, 74, 5 }, { 84, 6, 92, 5 }, { 12, 6 } },
+  { 2.1, { 4, 0, 0 }, { 12, 0, 0.9 }, { 0.92, 0, 0 }, { 10, 52, 30, 28 }, { 34, 46, 36, 22 }, { 40, 6, 18, 5 }, { 62, 6, 84, 5 }, { 16, 6 } },
+  { 3.0, { 14, 0, 0 }, { 4, 0, 0.9 }, { 0.97, 0, 0 }, { -44, 14, 64, -2 }, { 46, 11, 92, -12 }, { -20, 4, 12, 4 }, { 72, 4, 90, 4 }, { -24, 6 } },
+})
+-- Slowly: sat back over it on the near hand, one leg after the other.
+local LAZY = track({
+  { 0.0, { 6, 0, 0 }, { 4, 0, 0.9 }, { 0.97, 0, 0 }, { 40, 16, 34, 0 }, { -14, 18, 34, 4 }, { -6, 4, 18, 4 }, { 40, 6, 58, 5 }, { -10, 4 } },
+  { 0.6, { -14, 8, -6 }, { 12, 4, 0.9 }, { 0.90, 0, 0.02 }, { 4, 20, 10, 6 }, { 28, 46, 34, 26 }, { 26, 0, 40, 0 }, { 84, 14, 26, 10 }, { -8, 12 } },
+  { 1.0, { -30, 14, -10 }, { 22, 6, 0.9 }, { 0.36, -0.02, 0.04 }, { -30, 24, 6, 14 }, { 52, 50, 30, 24 }, { 74, -4, 40, -6 }, { 92, 14, 6, 10 }, { 4, 18 } },
+  { 1.5, { -22, 8, -4 }, { 22, 2, 0.9 }, { 0.38, 0.02, 0.03 }, { -44, 24, 8, 14 }, { 66, 38, 46, 10 }, { 94, 2, 20, 2 }, { 66, 10, 24, 8 }, { 14, 14 } },
+  { 2.1, { 8, 0, 0 }, { 16, 0, 0.9 }, { 0.90, 0, 0 }, { -30, 20, 26, 8 }, { 40, 24, 56, -4 }, { 56, 4, 52, 4 }, { 12, 5, 26, 5 }, { 10, 0 } },
+  { 3.0, { 8, 0, 0 }, { 6, 0, 0.9 }, { 0.98, 0, 0 }, { 14, 12, 50, -4 }, { -10, 12, 40, 0 }, { 14, 4, 16, 4 }, { -12, 4, 20, 4 }, { 4, -10 } },
+})
+-- Up onto it: hung from its top, pulled up, pressed out, a knee over.
+local ONTO = track({
+  { 0.0, { 0, 0, 0 }, { -8, 0, 0.6 }, { 1.00, -0.10, 0 }, { 165, 14, 14, 0 }, { 165, 14, 14, 0 }, { 58, 8, 88, 6 }, { 2, 5, 14, 5 }, { 20, -30 } },
+  { 0.35, { 8, 0, 4 }, { 4, 0, 0.7 }, { 1.00, -0.08, 0 }, { 140, 20, 60, 0 }, { 140, 20, 60, 0 }, { 26, 7, 40, 6 }, { 62, 8, 96, 6 }, { -20, 15 } },
+  { 0.7, { 36, 0, 0 }, { 26, 0, 0.7 }, { 0.98, -0.08, 0 }, { 80, 26, 80, 0 }, { 80, 26, 80, 0 }, { 44, 10, 82, 6 }, { 10, 6, 44, 5 }, { 0, -30 } },
+  { 1.0, { 62, 0, 0 }, { 22, 0, 0.7 }, { 0.54, -0.04, 0 }, { 24, 16, 8, 0 }, { 24, 16, 8, 0 }, { 104, 16, 138, 8 }, { -14, 6, 58, 5 }, { 6, -35 } },
+  { 1.5, { 46, 0, 0 }, { 24, 0, 0.8 }, { 0.54, 0.08, 0 }, { 4, 18, 20, 4 }, { 14, 18, 24, 4 }, { 90, 10, 122, 6 }, { 30, 8, 118, 5 }, { 4, -25 } },
+  { 2.1, { 22, 0, 0 }, { 14, 0, 0.9 }, { 0.88, 0.02, 0 }, { -24, 18, 40, 4 }, { 38, 16, 60, -6 }, { 28, 6, 44, 5 }, { 62, 6, 100, 5 }, { -4, 0 } },
+  { 3.0, { 10, 0, 0 }, { 4, 0, 0.9 }, { 0.98, 0, 0 }, { 20, 12, 60, -6 }, { -20, 14, 50, 0 }, { -14, 4, 12, 4 }, { 36, 5, 40, 4 }, { -16, 6 } },
+})
+local OVER = { STEP, SPEED, KONG, LAZY, ONTO }
+-- When its hands take hold and when they let go, by the same measure, and
+-- how far apart they are.
+local HOLDS = {
+  [2] = { 0.30, 0.75, 1.65, 1.95, 0.2 },
+  [3] = { 0.35, 0.80, 1.35, 1.65, 0.2 },
+  [4] = { 0.25, 0.65, 1.70, 2.00, 0.28 },
+  [5] = { -1, -0.5, 1.50, 1.90, 0.24 },
+}
+
 function SHAPES.vault(c)
-  local up, over, side, size = c.up, c.over, c.side, c.size
-  local style = c.style
-  local hold = c.hold
-  local planted = over < 0.85
-  local function hand(across)
-    if not (planted and hold) then
-      return nil
+  local style, side, size = c.style, c.side, c.size
+  local u = c.up + c.over
+  if c.gone then
+    u = 2 + c.gone / 0.24
+  end
+  local p = posed(sample(OVER[style] or SPEED, u), side)
+  local on = HOLDS[style]
+  if on and c.hold and not c.gone then
+    local much = over_and_back(u, on[1], on[2], on[3], on[4])
+    if much > 0 then
+      local function hand(s)
+        local across = s * on[5] * size
+        local arm = p[arm_of(s)]
+        arm.to = reach(c.hold.x + c.rx * across, c.hold.y + 0.05 * size, c.hold.z + c.rz * across,
+          s * (if style == 5 then 0.7 else 1.6), if style == 5 then 0.1 else -0.2, -0.9)
+        arm.much = much
+      end
+      hand(side)
+      if style == 3 or style == 5 then
+        hand(-side)
+      end
     end
-    return reach(hold.x + c.rx * across * size, hold.y + 0.07 * size, hold.z + c.rz * across * size,
-      across * 2.4, -0.3, -0.8)
   end
-  if style == 1 then
-    -- One foot on it and off again.
-    local step = smooth(up)
-    local lead = { 0.12 * side, -0.25 - 0.7 * over, 1 - 0.9 * over, 0.04 * side, -1, -0.2 - 0.5 * over }
-    local trail = { -0.1 * side, -0.95 + 0.3 * over, -0.4 + 1.1 * over, -0.05 * side, -0.62, -0.85 + 0.5 * over }
-    local ahead = { 0.25 * side, -0.55, 0.75, -0.2 * side, 0.45, 0.9 }
-    local back = { -0.3 * side, -0.75, -0.6, 0, -0.75, 0.55 }
-    return {
-      pitch = 0.3 * step, roll = 0, twist = -0.12 * side, bend = 0.12, turn = 0, level = 0.8,
-      hips = nil, rise = -0.12 * step, ahead = 0, side = 0, slope = 0,
-      if side > 0 then ahead else back, if side > 0 then back else ahead,
-      if side > 0 then trail else lead, if side > 0 then lead else trail, toes = 0,
-    }
-  elseif style == 3 then
-    -- Both hands on it, the knees through between them.
-    local through = smooth(over * 1.3)
-    local away = { 0.3, -0.75, -0.55 - 0.3 * through, 0.15, -0.8, -0.5 }
-    local l = hand(-0.2) or { -away[1], away[2], away[3], -away[4], away[5], away[6] }
-    local r = hand(0.2) or away
-    local tuck = 1 - 0.75 * max(0, up * 2 - 1)
-    return {
-      pitch = 1.05 - 0.75 * through, roll = 0, twist = 0, bend = 0.25, turn = 0, level = 0.65,
-      hips = 0.98 - 0.22 * up - 0.02 * through, rise = 0, ahead = -0.15 + 0.2 * through, side = 0, slope = 0,
-      l, r,
-      { -0.22, -0.55 * tuck - 0.1, -0.25 + 1.2 * through + 0.7 * up, -0.1, -0.7, -0.75 + 0.7 * through },
-      { 0.22, -0.55 * tuck - 0.1, -0.35 + 1.2 * through + 0.7 * up, 0.1, -0.7, -0.75 + 0.7 * through },
-      toes = 0,
-    }
-  elseif style == 4 then
-    -- Slowly: a hand behind, both legs swung over in front.
-    local swing = smooth(up)
-    local free = { -0.75 * side, 0.1, 0.45, -0.3 * side, 0.4, 0.8 }
-    local plant = hand(0.3 * side) or { 0.4 * side, -0.8, -0.45, 0.1 * side, -0.95, -0.2 }
-    return {
-      pitch = -0.4 * swing, roll = 0.2 * side, twist = 0, bend = 0.2, turn = 0, level = 0.9,
-      hips = 0.95 - 0.4 * swing, rise = 0, ahead = -0.05, side = 0.1 * side, slope = 0,
-      if side > 0 then free else plant, if side > 0 then plant else free,
-      { -0.15, -0.35 + 0.4 * swing, 0.9, -0.05, -0.55 + 0.35 * swing, 0.7 * swing + 0.1 },
-      { 0.1, -0.6 + 0.55 * swing, 0.8, 0.05, -0.8 + 0.5 * swing, 0.55 * swing }, toes = 0.2,
-    }
-  elseif style == 5 then
-    -- Up onto it: hands on its top, pushed down past them, then a knee up.
-    local press = smooth(up)
-    local plant = 0.24
-    return {
-      pitch = 0.45 + 0.25 * sin(press * PI), roll = 0, twist = 0.1 * side, bend = 0.2, turn = 0, level = 0.7,
-      hips = 1 - 0.38 * press + 0.2 * over, rise = 0, ahead = -0.1, side = 0, slope = 0,
-      hand(-plant), hand(plant),
-      if side > 0 then { -0.15, -0.8, -0.35, -0.05, -0.8, -0.6 } else { -0.3, -0.75 + 0.8 * press, 0.55 + 0.4 * press, 0, -0.95, -0.2 },
-      if side > 0 then { 0.3, -0.75 + 0.8 * press, 0.55 + 0.4 * press, 0, -0.95, -0.2 } else { 0.15, -0.8, -0.35, 0.05, -0.8, -0.6 },
-      toes = 0,
-    }
+  if style == 5 and u < 1 then
+    p.look = 0.5 * (1 - u)
   end
-  -- At speed: one hand on it, both legs swung past on the other side.
-  local swing = smooth(up * 1.1)
-  local land = smooth(over * 1.6 - 0.6)
-  local flung = { -0.85 * side, 0.15, -0.15, -0.6 * side, 0.45, 0.35 }
-  local plant = hand(0.26 * side) or { 0.4 * side, -0.75, -0.55, 0.15 * side, -0.9, -0.35 }
-  local s = -side
-  local near = { (0.75 * swing + 0.1) * s, -0.35 - 0.4 * land, 0.75, (0.7 - 0.6 * land) * s, -0.3 - 0.6 * land, 0.45 - 0.2 * land }
-  local far = { (0.5 * swing + 0.1) * s, -0.45 - 0.2 * land, 0.45 - 0.5 * land, (0.55 - 0.5 * land) * s, -0.45, -0.45 }
-  return {
-    pitch = 0.42 * swing * (1 - 0.6 * land), roll = 0.5 * side * swing * (1 - land), twist = -0.2 * side * swing,
-    bend = 0.1, turn = 0, level = 0.85,
-    hips = 0.98 - 0.36 * swing * (1 - 0.7 * land), rise = 0, ahead = 0, side = -0.12 * side * swing, slope = 0,
-    if side > 0 then flung else plant, if side > 0 then plant else flung,
-    if side > 0 then near else far, if side > 0 then far else near, toes = 0,
-  }
+  p.floor = c.up >= 1 or c.up <= 0
+  return p
 end
 
+-- Along a wall: a run on it, the body out from it and the near hand on it.
 function SHAPES.wall_run(c)
-  -- Feet to the wall, body out from it, the near hand brushing along.
   local side, size = c.side, c.size
-  local phase = TAU * c.steps * c.time
-  local wall = reach(0, 0, 0, side * 0.35, -0.8, -0.5)
-  wall.x, wall.y, wall.z = c.at(side * (c.wide + 0.01 * size), 1.32 * size, 0.42 * size)
-  local free = running_arm(phase + (if side > 0 then 0 else PI), -side * 0.45)
-  return {
-    pitch = 0.2, roll = -0.36 * side, twist = -0.12 * side, bend = 0.05, turn = 0.12 * sin(phase), level = 0.7,
-    hips = nil, rise = 0.03 * abs(sin(phase)) - 0.04, ahead = 0, side = -0.1 * side, slope = 0,
-    if side > 0 then free else wall, if side > 0 then wall else free,
-    running_leg(phase, 0.36 * side - 0.05), running_leg(phase + PI, 0.36 * side + 0.05), toes = 0,
-  }
+  local phase = c.steps * c.time
+  local near, far = sample(STRIDE, phase), sample(STRIDE, phase + 0.5)
+  local swing = sin(TAU * (phase + 0.12))
+  local bob = cos(TAU * 2 * (phase - 0.36))
+  -- It lands on the wall harder than it runs.
+  local start = 1 - smooth(c.age / 0.22)
+  local tilt = 24 - 8 * start
+  local p = posed({
+    12 + 4 * bob, -tilt, 4 + 7 * swing, 4 - 3 * bob + 10 * start, -4 - 13 * swing, 0.75,
+    0.96 + 0.03 * bob - 0.12 * start, 0, -0.16,
+    50 + 0.35 * near[6], 60, 30, 50,
+    far[6] * 1.15, 34, far[8] * 0.8, 18,
+    near[1] * 1.1, tilt - 6, near[3], tilt - 4, far[1] * 1.1, 6 - tilt, far[3], 4 - tilt,
+    near[5], far[5],
+  }, side)
+  local arm = p[arm_of(side)]
+  local x, y, z = c.at(side * (c.wide + 0.02 * size), (1.30 + 0.05 * bob) * size, (0.36 + 0.12 * swing) * size)
+  arm.to, arm.much = reach(x, y, z, side * 0.2, -0.9, -0.3), if c.gone then 0 else 0.92
+  return p
 end
+
+-- Up a wall on the toes, a hand after a foot.
+local CLIMB = track({
+  { 0.00, { 100, 14, 122, 4, 10 }, { 1.98, 0.02 } },
+  { 0.14, { 92, 12, 104, 4, 18 }, { 1.92, 0.02 } },
+  { 0.42, { 32, 7, 10, 5, -20 }, { 1.42, 0.02 } },
+  { 0.56, { 26, 8, 44, 5, -35 }, { 1.26, -0.05 } },
+  { 0.78, { 78, 13, 128, 4, -10 }, { 1.60, -0.16 } },
+}, 1)
 
 function SHAPES.wall_climb(c)
-  -- Up it on the toes, a hand after a foot.
   local size = c.size
-  local phase = TAU * Poses.climb_rate * c.time
-  local function hand(side, high)
-    local x, y, z = c.at(side * 0.2 * size, (1.55 + 0.32 * high) * size, c.wide + 0.02 * size)
-    return reach(x, y, z, side * 0.9, -0.6, -0.3)
+  local phase = Poses.climb_rate * c.time
+  local right, left = sample(CLIMB, phase), sample(CLIMB, phase + 0.5)
+  local swing = sin(TAU * (phase + 0.05))
+  local push = cos(TAU * 2 * (phase - 0.4))
+  local start = 1 - smooth(c.age / 0.16)
+  -- The arm across from the leg that steps goes up with it.
+  local p = posed({
+    4 - 5 * push, -6 * swing, 9 * swing, 2 - 4 * push + 10 * start, -8 * swing, 0.55,
+    0.99 + 0.03 * push - 0.14 * start, -0.16 - 0.03 * push, 0.03 * swing,
+    150, 14, 20, 0, 150, 14, 20, 0,
+    right[1], right[2], right[3], right[4], left[1], left[2], left[3], left[4], right[5], left[5],
+  }, 1)
+  for i = 1, 2 do
+    local s, hand = i * 2 - 3, if i == 1 then right else left
+    local x, y, z = c.at(s * 0.21 * size, hand[6] * size, c.wide + hand[7] * size)
+    p[i].to, p[i].much = reach(x, y, z, s * 1.1, -0.5, -0.5), if c.gone then 0 else 1
   end
-  local function leg(p, x)
-    local thigh = 0.95 + 0.6 * sin(p)
-    local knee = 1.25 + 0.65 * sin(p)
-    return { x, -cos(thigh), sin(thigh), x * 0.5, -cos(thigh - knee), sin(thigh - knee) }
-  end
-  return {
-    pitch = -0.1, roll = 0.05 * sin(phase), twist = 0.1 * sin(phase), bend = 0.05, turn = 0, level = 0.4,
-    hips = nil, rise = -0.06, ahead = -0.18, side = 0, slope = 0,
-    hand(-1, sin(phase)), hand(1, -sin(phase)), leg(phase + PI, -0.16), leg(phase, 0.16), toes = -0.3,
-  }
+  p.look = 0.45
+  return p
 end
+
+-- Hung from a zipline by both hands: the legs fly up ahead as it takes hold
+-- and swing until they settle.
+local HANG = track({
+  { 0.00, { 10, 0, 0 }, { -4, 0, 0.8 }, { 1.00, -0.04, 0 }, { 165, 14, 14, 0 }, { 165, 14, 14, 0 }, { 24, 5, 52, 5 }, { -18, 5, 50, 5 }, { -10, -30 } },
+  { 0.20, { -30, 0, 6 }, { 14, 0, 0.8 }, { 0.98, 0.24, 0 }, { 165, 14, 10, 0 }, { 165, 14, 10, 0 }, { 82, 6, 30, 5 }, { 66, 7, 62, 5 }, { -20, -25 } },
+  { 0.52, { 12, 0, -5 }, { -10, 0, 0.8 }, { 0.97, -0.10, 0 }, { 165, 14, 10, 0 }, { 165, 14, 10, 0 }, { -4, 5, 54, 5 }, { -26, 6, 64, 5 }, { -35, -40 } },
+  { 0.88, { -17, 0, 4 }, { 8, 0, 0.8 }, { 0.97, 0.13, 0 }, { 165, 14, 10, 0 }, { 165, 14, 10, 0 }, { 52, 5, 48, 5 }, { 30, 6, 70, 5 }, { -25, -30 } },
+  { 1.30, { -2, 0, 0 }, { 0, 0, 0.8 }, { 0.97, 0.01, 0 }, { 165, 14, 10, 0 }, { 165, 14, 10, 0 }, { 16, 5, 50, 5 }, { -8, 6, 68, 5 }, { -32, -38 } },
+  { 1.70, { -10, 0, 0 }, { 4, 0, 0.8 }, { 0.97, 0.07, 0 }, { 165, 14, 10, 0 }, { 165, 14, 10, 0 }, { 32, 5, 48, 5 }, { 8, 6, 66, 5 }, { -30, -36 } },
+})
 
 function SHAPES.zipline(c)
-  -- Both hands on the handle, the legs trailing and swaying.
   local size, t = c.size, c.time + c.seed * 0.37
-  local sway = sin(t * 2.6)
-  local quick = clamp(c.speed / (2 * c.run), 0.2, 1.2)
-  local l, r
+  local p = posed(sample(HANG, c.age), c.side)
+  -- The faster it goes the further its legs trail.
+  local quick = clamp(c.speed / (2 * c.run), 0, 1.2) * smooth(c.age / 1.2)
+  local sway = sin(t * 2.3)
+  p.pitch += 0.12 * quick + 0.03 * sway
+  p.ahead -= 0.08 * quick
+  p.roll += 0.06 * sin(t * 1.7)
+  p.twist += 0.1 * sin(t * 1.25)
   if c.hold then
-    local w = 0.13 * size
-    l = reach(c.hold.x - c.rx * w, c.hold.y, c.hold.z - c.rz * w, -0.9, -0.25, 0.35)
-    r = reach(c.hold.x + c.rx * w, c.hold.y, c.hold.z + c.rz * w, 0.9, -0.25, 0.35)
-  end
-  return {
-    pitch = -0.22 * quick + 0.04 * sway, roll = 0.07 * sin(t * 1.9), twist = 0.14 * sin(t * 1.3), bend = 0, turn = 0,
-    level = 0.6, hips = nil, rise = 0, ahead = 0.12 * quick, side = 0, slope = 0,
-    l, r,
-    { -0.08, -0.82, 0.5 * quick + 0.08 * sway, -0.02, -0.72, -0.62 * quick },
-    { 0.1, -0.92, 0.22 * quick - 0.08 * sway, 0.05, -0.62, -0.78 * quick }, toes = -0.35,
-  }
-end
-
-function SHAPES.grapple(c)
-  -- One hand up the rope, the body after it.
-  local h = c.hold
-  local pull = c.style ~= 2
-  local steep = clamp(c.line, -0.4, 1)
-  local kick = sin(c.time * 5) * 0.06
-  local up_rope, by_hip
-  if h then
-    up_rope = reach(h.x, h.y, h.z, 0.5, -0.8, -0.3)
-    if not pull then
-      local x, y, z = c.at(0, 0, 0)
-      by_hip = reach(
-        x + (h.x - x) * 0.72, y + (h.y - y) * 0.72, z + (h.z - z) * 0.72, -0.8, -0.5, 0.2)
+    for s = -1, 1, 2 do
+      local w = 0.13 * size * s
+      local arm = p[arm_of(s)]
+      arm.to, arm.much = reach(c.hold.x + c.rx * w, c.hold.y, c.hold.z + c.rz * w, s * 0.9, -0.2, 0.5), if c.gone then 0 else 1
     end
   end
-  if pull then
-    return {
-      pitch = 0.75 - 0.6 * steep, roll = -0.12, twist = 0.35, bend = -0.05, turn = 0.1, level = 0.8,
-      hips = nil, rise = 0, ahead = 0, side = 0, slope = 0,
-      { -0.55, -0.5, -0.62, -0.25, -0.8, -0.45 }, up_rope,
-      { -0.14, -0.45 + kick, 0.85, -0.05, -0.9, -0.42 }, { 0.12, -0.86, -0.5 - kick, 0.05, -0.6, -0.8 }, toes = -0.4,
-    }
+  p.look = 0.12
+  return p
+end
+
+-- After a rope that pulls it: thrown, then flown behind its own hand.
+local PULL = track({
+  { 0.00, { 6, 0, 8 }, { 4, 0, 0.9 }, { 1.00, 0, 0 }, { 60, 10, 60, 0 }, { 46, 18, 70, -6 }, { -14, 5, 40, 5 }, { 44, 5, 74, 5 }, { -20, 0 } },
+  { 0.09, { 12, 0, -18 }, { -6, -10, 0.9 }, { 1.02, 0, 0 }, { 100, 8, 0, 0 }, { -30, 26, 40, 8 }, { -34, 5, 14, 5 }, { 66, 6, 92, 5 }, { -35, 0 } },
+  { 0.24, { 30, 0, -16 }, { -14, -8, 0.85 }, { 1.03, 0, 0 }, { 110, 8, 0, 0 }, { -62, 24, 8, 14 }, { -40, 5, 10, 5 }, { 84, 7, 104, 5 }, { -42, -12 } },
+  { 0.60, { 26, 0, -14 }, { -8, -6, 0.85 }, { 1.02, 0, 0 }, { 110, 8, 0, 0 }, { -46, 26, 18, 14 }, { -26, 5, 28, 5 }, { 60, 7, 92, 5 }, { -42, -20 } },
+  { 1.20, { 22, 0, -14 }, { -6, -6, 0.85 }, { 1.02, 0, 0 }, { 110, 8, 0, 0 }, { -40, 28, 24, 14 }, { -20, 5, 40, 5 }, { 34, 7, 76, 5 }, { -42, -30 } },
+})
+
+function SHAPES.grapple(c)
+  -- One hand up the rope, the body after it. Its rope hand is its right.
+  local h = c.hold
+  local holds = if h and not c.gone then smooth(c.age / 0.07) else 0
+  if c.style ~= 2 then
+    local p = posed(sample(PULL, c.age), 1)
+    local out = smooth((c.age - 0.06) / 0.2)
+    -- Along the way it is pulled: flat out to a rope ahead, upright to one
+    -- above.
+    p.pitch += out * (0.62 - 0.78 * clamp(c.line, -0.3, 1.2))
+    local kick = 0.09 * sin(c.time * 6.5) * out
+    p[LEFT_LEG][3] += kick
+    p[RIGHT_LEG][3] -= kick
+    if h then
+      p[RIGHT_ARM].to, p[RIGHT_ARM].much = reach(h.x, h.y, h.z, 0.6, -0.7, -0.3), holds
+    end
+    return p
   end
-  -- Hung on it, the legs swung the way it goes.
+  -- Hung on it, in line with the rope: arched on the way down, long at the
+  -- bottom, and kicked up ahead on the way up.
   local going = clamp(c.ahead_speed / c.run, -1.2, 1.2)
-  local rising = clamp(c.vy / c.run, -1, 1)
-  local lead = clamp(0.35 * going + 0.5 * going * rising, -0.7, 1)
-  return {
-    pitch = -0.35 * lead, roll = 0, twist = 0.15, bend = 0, turn = 0, level = 0.7,
-    hips = nil, rise = 0, ahead = 0, side = 0, slope = 0,
-    by_hip, up_rope,
-    { -0.08, -0.85, lead, -0.03, -0.9, lead * 0.6 - 0.25 },
-    { 0.1, -0.9, lead * 0.7 - 0.1, 0.04, -0.75, lead * 0.5 - 0.6 }, toes = -0.4,
-  }
+  local rising = clamp(c.vy / c.run, -1, 1) * (if going < 0 then -1 else 1)
+  local up, down = max(0, rising), max(0, -rising)
+  local tip = 0
+  if h then
+    local x, y, z = c.at(0, 1.1 * c.size, 0)
+    local ahead, high = (h.x - x) * c.fx + (h.z - z) * c.fz, h.y - y
+    tip = clamp(atan2(ahead, max(high, 0.1)), -1, 1) * smooth(c.age / 0.18)
+  end
+  local sway = 3 * sin(c.time * 2.1 + c.seed)
+  local p = posed({
+    tip / RAD - 12 * up + 6 * down, sway, 4, 16 * up - 16 * down, 0, 0.75,
+    1.0, 0.1 * up - 0.06 * down, 0,
+    165, 8, 10, 0, 150, 12, 40, 0,
+    8 + 78 * up - 34 * down, 5, 14 + 14 * up + 52 * down, 5,
+    -4 + 66 * up - 18 * down, 6, 26 + 40 * up + 58 * down, 5, -32 + 20 * up, -36,
+  }, 1)
+  p.fixed = true
+  if h then
+    local x, y, z = c.at(0, 0, 0)
+    p[RIGHT_ARM].to, p[RIGHT_ARM].much = reach(h.x, h.y, h.z, 0.7, -0.5, 0.2), holds
+    -- The other hand lower on the same rope.
+    local dx, dy, dz, far = unit(h.x - x, h.y - y, h.z - z)
+    local along = min(1.62 * c.size, far)
+    p[LEFT_ARM].to = reach(x + dx * along, y + dy * along, z + dz * along, -0.8, -0.5, 0.3)
+    p[LEFT_ARM].much = holds
+  end
+  return p
 end
 
 function SHAPES.rail(c)
-  -- Side on and low, a foot before and a foot behind, arms out.
+  -- Side on and low, a foot before and a foot behind, the arms out for
+  -- balance: caught low as it lands on it.
   local size, t = c.size, c.time + c.seed * 0.61
-  local wave = sin(t * 3.1) + 0.5 * sin(t * 5.3)
+  local wave = sin(t * 2.7) + 0.6 * sin(t * 4.7 + 1)
+  local land = 1 - smooth(c.age / 0.3)
   local slope = c.line
-  local gap = 0.3 * size
-  local function foot(ahead, px, pz)
-    local x, y, z = c.at(0, (0.09 + 0) * size + slope * ahead, ahead)
-    return reach(x, y, z, px, 0.1, pz)
+  local gap = 0.34 * size
+  local p = posed({
+    16 + 6 * land, -3 * wave, 58, 16 + 10 * land, -34 + 5 * wave, 1,
+    0.70 - 0.16 * land + 0.025 * sin(t * 3.6), 0, 0.05,
+    -62, 40, 22 + 6 * wave, 34 + 8 * wave, 78 + 10 * land, 24, 34 - 6 * wave, 34 - 8 * wave,
+    -20, 14, 40, 6, 60, 14, 60, 6, 0, 0,
+  }, 1)
+  p[LEFT_ARM][2] += 0.16 * wave + 0.12
+  p[RIGHT_ARM][2] += 0.5 - 0.16 * wave
+  p[RIGHT_ARM][5] += 0.55 - 0.1 * wave
+  local function foot(i, ahead, pz)
+    local x, y, z = c.at(0, 0.09 * size + slope * ahead, ahead)
+    p[i].to, p[i].much = reach(x, y, z, 0.9, 0.1, pz), if c.gone then 0 else 1
   end
-  return {
-    pitch = 0.18, roll = 0.05 * wave, twist = -1.05, bend = 0.25, turn = 0.55, level = 1,
-    hips = 0.74 + 0.03 * sin(t * 4.1), rise = 0, ahead = -0.02, side = -0.06, slope = 0,
-    { -0.45, 0.22 + 0.16 * wave, 0.8, -0.25, 0.35 + 0.1 * wave, 0.75 },
-    { 0.55, 0.18 - 0.16 * wave, -0.75, 0.3, 0.3 - 0.1 * wave, -0.8 },
-    foot(gap, 0.9, 0.6), foot(-gap, 0.9, -0.35), toes = 0,
-  }
+  foot(LEFT_LEG, gap, 0.7)
+  foot(RIGHT_LEG, -gap, -0.2)
+  return p
 end
+
+-- Once round over the near shoulder and up on a foot, by how far through.
+local ROLL = track({
+  { 0.00, { 16, 0, 0 }, { 22, 0, 0.5 }, { 0.74, 0, 0 }, { 66, 12, 34, -6 }, { 50, 16, 44, -4 }, { 58, 6, 78, 5 }, { 30, 6, 74, 5 }, { 0, -10 } },
+  { 0.16, { 72, 14, 10 }, { 46, 0, 0.1 }, { 0.62, 0.04, 0 }, { 96, 8, 66, -24 }, { 74, 14, 60, -14 }, { 62, 8, 96, 5 }, { 40, 8, 84, 5 }, { -20, -30 } },
+  { 0.40, { 186, 24, 16 }, { 58, 0, 0 }, { 0.52, 0.04, 0 }, { 66, 6, 104, -34 }, { 58, 10, 104, -30 }, { 112, 9, 128, 5 }, { 100, 10, 122, 5 }, { -20, -20 } },
+  { 0.62, { 288, 12, 8 }, { 54, 0, 0 }, { 0.27, 0, 0 }, { 66, 14, 74, -14 }, { 62, 14, 74, -14 }, { 116, 9, 128, 5 }, { 92, 12, 124, 5 }, { 0, -10 } },
+  { 0.80, { 342, 2, 0 }, { 40, 0, 0.3 }, { 0.40, 0, 0 }, { 74, 22, 44, 0 }, { 40, 30, 40, 8 }, { 98, 7, 104, 5 }, { 46, 12, 124, 5 }, { 6, -25 } },
+  { 1.00, { 382, 0, 0 }, { 24, 0, 0.7 }, { 0.70, 0.03, 0 }, { -30, 18, 60, 0 }, { 60, 14, 84, -10 }, { 70, 5, 84, 4 }, { 4, 6, 72, 5 }, { 0, -30 } },
+  { 1.60, { 374, 0, 0 }, { 6, 0, 0.9 }, { 0.97, 0, 0 }, { 42, 11, 92, -12 }, { -44, 14, 62, 0 }, { -10, 4, 16, 4 }, { 74, 5, 92, 4 }, { -20, 4 } },
+})
 
 function SHAPES.roll(c)
-  -- Once round over a shoulder, knees in.
-  local p = clamp(c.age / c.lasts, 0, 1)
-  local round = smooth(p) * 0.6 + p * 0.4
-  local tuck = min(1, sin(p * PI) * 1.8)
-  local drop = 1 - 0.45 * tuck
-  return {
-    pitch = if p >= 1 then 0 else TAU * round, roll = 0.35 * sin(p * PI) * c.side, twist = 0, bend = 0.75 * tuck, turn = 0,
-    level = 0, hips = drop, rise = 0, ahead = 0, side = 0, slope = 0, fixed = true,
-    { -0.35, -0.5, 0.7 * tuck + 0.15, 0.3 * tuck, -0.55, 0.8 * tuck }, { 0.35, -0.5, 0.7 * tuck + 0.15, -0.3 * tuck, -0.55, 0.8 * tuck },
-    { -0.18, -1 + 1.15 * tuck, 0.95 * tuck, -0.08, -0.85, -0.6 * tuck }, { 0.18, -1 + 1.05 * tuck, 0.95 * tuck, 0.08, -0.85, -0.7 * tuck },
-    toes = -0.2,
-  }
+  local p = posed(sample(ROLL, if c.gone then 1 + c.gone / 0.4 else c.age / c.lasts), c.side)
+  p.fixed, p.floor = true, true
+  return p
 end
 
+-- Flat out from a drive of one knee, the arms thrown back.
+local DASH = track({
+  { 0.00, { 18, 0, 0 }, { 6, 0, 0.9 }, { 0.90, 0, 0 }, { 50, 12, 80, -8 }, { -30, 16, 60, 0 }, { 30, 4, 74, 4 }, { 10, 4, 30, 4 }, { -6, -10 } },
+  { 0.07, { 46, 0, 0 }, { -6, 0, 0.85 }, { 0.90, 0, 0 }, { -56, 24, 18, 12 }, { -66, 20, 8, 12 }, { 96, 5, 92, 4 }, { -50, 5, 8, 4 }, { 6, -40 } },
+  { 0.22, { 42, 0, 0 }, { -4, 0, 0.85 }, { 0.92, 0, 0 }, { -64, 26, 6, 16 }, { -64, 26, 6, 16 }, { 88, 5, 96, 4 }, { -46, 5, 24, 4 }, { 0, -40 } },
+  { 0.60, { 32, 0, 0 }, { 0, 0, 0.85 }, { 0.94, 0, 0 }, { -50, 24, 20, 12 }, { -54, 24, 16, 12 }, { 60, 5, 80, 4 }, { -30, 5, 44, 4 }, { 0, -40 } },
+})
+
 function SHAPES.dash(c)
-  -- Flat out, arms swept back.
-  return {
-    pitch = 0.62, roll = 0, twist = 0, bend = 0.05, turn = 0, level = 0.85,
-    hips = 0.86, rise = 0, ahead = 0, side = 0, slope = 0,
-    { -0.35, -0.45, -0.82, -0.2, -0.35, -0.9 }, { 0.35, -0.45, -0.82, 0.2, -0.35, -0.9 },
-    { -0.1, -0.35, 0.94, -0.05, -0.75, -0.65 }, { 0.1, -0.72, -0.7, 0.05, -0.35, -0.94 }, toes = -0.3,
-  }
+  local p = posed(sample(DASH, c.age), c.side)
+  p.floor = true
+  return p
+end
+
+-- A leap by how it goes, not how long: -1 leaving the ground, 0 at the top
+-- of it, 1 as fast down as it left and more in a long fall. Its lead knee
+-- drives, it opens out at the top, and its feet come forward to land.
+local LEAP = track({
+  { -1.1, { 12, 0, 0 }, { -4, 0, 0.9 }, { 1.02, 0, 0 }, { -46, 18, 56, 2 }, { 84, 14, 70, -8 }, { 66, 5, 98, 5 }, { -32, 5, 8, 5 }, { 8, -40 } },
+  { -0.6, { 14, 0, 4 }, { -10, -6, 0.9 }, { 1.03, 0, 0 }, { -40, 40, 30, 22 }, { 104, 26, 36, 8 }, { 96, 6, 84, 5 }, { -48, 6, 22, 5 }, { 6, -45 } },
+  { 0.0, { 16, 0, 6 }, { -4, -8, 0.9 }, { 1.02, 0, 0 }, { -18, 68, 18, 56 }, { 78, 52, 20, 38 }, { 88, 8, 36, 6 }, { -52, 8, 60, 6 }, { 4, -40 } },
+  { 0.6, { 12, 0, 2 }, { 8, -2, 0.9 }, { 1.00, 0, 0 }, { 8, 80, 22, 72 }, { 40, 74, 24, 62 }, { 66, 8, 26, 6 }, { -10, 8, 74, 6 }, { 12, -30 } },
+  { 1.1, { 6, 0, 0 }, { 14, 0, 0.9 }, { 0.98, 0, 0 }, { 34, 66, 40, 50 }, { 44, 64, 40, 48 }, { 44, 7, 26, 6 }, { 22, 8, 56, 6 }, { 14, 4 } },
+  { 2.2, { 2, 0, 0 }, { 10, 0, 0.9 }, { 0.98, 0, 0 }, { 60, 84, 34, 70 }, { 60, 84, 34, 70 }, { 38, 8, 44, 6 }, { 14, 8, 60, 6 }, { 6, -10 } },
+})
+
+function SHAPES.leap(c)
+  local quick = 4.6 * sqrt(c.size)
+  local u = clamp(-c.vy / quick, -1.1, 2.2)
+  local p = posed(sample(LEAP, u), c.foot or 1)
+  -- Down a long way: its arms go round and its legs tread.
+  local long = smooth((u - 1.2) / 0.8)
+  if long > 0 then
+    local t = c.time * 9
+    for i = 1, 2 do
+      local a, arm = t + i * PI, p[i]
+      arm[2] += 0.5 * long * sin(a)
+      arm[3] += 0.5 * long * cos(a)
+      arm[5] += 0.6 * long * sin(a - 0.5)
+      arm[6] += 0.5 * long * cos(a - 0.5)
+      local leg = p[i + 2]
+      leg[3] += 0.4 * long * sin(a)
+      leg[6] += 0.4 * long * sin(a - 0.8)
+    end
+  end
+  return p
+end
+
+-- Off a wall: the far leg straight behind it, the arms thrown up.
+local KICK = track({
+  { 0.00, { 0, 0, 0 }, { 14, 0, 0.9 }, { 0.92, 0, 0 }, { 30, 20, 70, -4 }, { 20, 20, 70, -4 }, { 66, 6, 104, 5 }, { -30, 6, 84, 5 }, { 0, -10 } },
+  { 0.09, { 22, 0, 8 }, { -14, -8, 0.9 }, { 1.03, 0, 0 }, { 60, 38, 50, 10 }, { 132, 22, 34, 4 }, { 100, 6, 104, 5 }, { -56, 6, 6, 5 }, { 0, -45 } },
+  { 0.30, { 18, 0, 6 }, { -10, -8, 0.9 }, { 1.03, 0, 0 }, { -10, 62, 24, 44 }, { 104, 40, 26, 18 }, { 98, 7, 68, 5 }, { -52, 7, 36, 5 }, { 4, -45 } },
+})
+
+function SHAPES.wall_jump(c)
+  return posed(sample(KICK, c.age), c.foot or 1)
+end
+
+-- Once round in the air, tucked, by how far through.
+local FLIP = track({
+  { 0.00, { 8, 0, 0 }, { -10, 0, 0.8 }, { 1.02, 0, 0 }, { 150, 16, 24, 0 }, { 150, 16, 24, 0 }, { 60, 5, 84, 5 }, { -28, 5, 12, 5 }, { 0, -40 } },
+  { 0.18, { 52, 0, 0 }, { 34, 0, 0.2 }, { 1.02, 0, 0 }, { 104, 14, 44, -10 }, { 104, 14, 44, -10 }, { 108, 8, 122, 6 }, { 72, 8, 108, 6 }, { -20, -30 } },
+  { 0.45, { 172, 0, 0 }, { 52, 0, 0 }, { 1.00, 0, 0 }, { 58, 16, 62, -20 }, { 58, 16, 62, -20 }, { 122, 10, 138, 6 }, { 116, 10, 136, 6 }, { -25, -25 } },
+  { 0.72, { 286, 0, 0 }, { 40, 0, 0 }, { 1.00, 0, 0 }, { 62, 22, 50, -8 }, { 62, 22, 50, -8 }, { 116, 9, 118, 6 }, { 104, 9, 122, 6 }, { -20, -20 } },
+  { 0.90, { 344, 0, 0 }, { 14, 0, 0.6 }, { 1.00, 0, 0 }, { 60, 58, 26, 40 }, { 54, 58, 26, 40 }, { 74, 8, 44, 6 }, { 46, 8, 70, 6 }, { 6, -10 } },
+  { 1.00, { 364, 0, 0 }, { 10, 0, 0.9 }, { 1.00, 0, 0 }, { 26, 74, 24, 62 }, { 40, 70, 26, 56 }, { 60, 8, 28, 6 }, { 4, 8, 66, 6 }, { 12, -20 } },
+})
+Poses.flip_time = 0.56
+
+function SHAPES.flip(c)
+  local k = c.age / Poses.flip_time
+  local p = posed(sample(FLIP, k), c.foot or 1)
+  p.fixed = true
+  return p
+end
+
+function SHAPES.back_flip(c)
+  local p = SHAPES.flip(c)
+  p.pitch = -p.pitch
+  p.bend *= 0.6
+  return p
+end
+
+-- Down on its feet: taken up by its knees, at a run or stood.
+local LAND_RUN = track({
+  { 0.00, { 10, 0, 0 }, { 12, 0, 0.9 }, { 0.94, 0, 0 }, { 26, 44, 44, 24 }, { 40, 44, 44, 22 }, { 40, 4, 18, 4 }, { -6, 5, 70, 5 }, { 12, -20 } },
+  { 0.07, { 20, 0, 0 }, { 24, 0, 0.9 }, { 0.72, 0, 0 }, { 12, 32, 52, 10 }, { 14, 32, 50, 10 }, { 32, 4, 76, 4 }, { 26, 6, 108, 5 }, { 0, -25 } },
+  { 0.20, { 20, 0, 0 }, { 12, 0, 0.9 }, { 0.88, 0, 0 }, { 44, 14, 84, -8 }, { -36, 16, 60, 0 }, { -20, 4, 30, 4 }, { 70, 5, 100, 4 }, { -24, 0 } },
+  { 0.34, { 14, 0, 0 }, { 4, 0, 0.9 }, { 0.97, 0, 0 }, { 52, 10, 96, -14 }, { -48, 14, 62, 0 }, { -24, 4, 84, 4 }, { 60, 4, 34, 4 }, { -38, 12 } },
+})
+local LAND = track({
+  { 0.00, { 6, 0, 0 }, { 10, 0, 0.9 }, { 0.96, 0, 0 }, { 34, 50, 40, 30 }, { 34, 50, 40, 30 }, { 22, 7, 24, 5 }, { 8, 7, 22, 5 }, { 10, 6 } },
+  { 0.08, { 24, 0, 0 }, { 28, 0, 0.9 }, { 0.62, -0.04, 0 }, { 26, 34, 40, 14 }, { 6, 36, 44, 14 }, { 66, 12, 108, 6 }, { 44, 12, 104, 6 }, { 0, -14 } },
+  { 0.24, { 14, 0, 0 }, { 16, 0, 0.9 }, { 0.84, -0.02, 0 }, { 10, 26, 34, 8 }, { 4, 26, 34, 8 }, { 40, 9, 66, 5 }, { 24, 9, 60, 5 }, { 0, 0 } },
+  { 0.42, { 3, 0, 0 }, { 4, 0, 0.9 }, { 0.98, 0, 0 }, { 4, 14, 20, 0 }, { 2, 14, 20, 0 }, { 10, 6, 14, 5 }, { -2, 6, 12, 5 }, { 0, 0 } },
+})
+
+function SHAPES.land(c)
+  local at_a_run = c.speed > 0.35 * c.run
+  local p = posed(sample(if at_a_run then LAND_RUN else LAND, c.age), c.foot or 1)
+  -- A small drop bends it little.
+  local hard = clamp((c.fell or 6) / 9, 0.3, 1.15)
+  p.hips = 1 - (1 - p.hips) * hard
+  p.bend *= hard
+  p.pitch *= hard
+  p.floor = true
+  return p
 end
 
 -- How a move looks at one moment, or nil for one with no pose of its own.
@@ -428,29 +748,6 @@ local function turned_way(p, rx, rz, fx, fz, right, up, ahead, dx, dy, dz, dw)
   return x, y, z
 end
 
--- The ways a limb `one` and `two` long points from `x, y, z` in pose `p`:
--- its upper half's, then its lower half's. Nil when the pose leaves it.
-local function limb(p, i, rx, rz, fx, fz, x, y, z, one, two, dx, dy, dz, dw)
-  local l = p[i]
-  if not l then
-    return nil
-  end
-  if not l.px then
-    local ux, uy, uz = turned_way(p, rx, rz, fx, fz, l[1], l[2], l[3], dx, dy, dz, dw)
-    return ux, uy, uz, turned_way(p, rx, rz, fx, fz, l[4], l[5], l[6], dx, dy, dz, dw)
-  end
-  -- To its place, its elbow or knee kept to one side.
-  local nx, ny, nz, far = unit(l.x - x, l.y - y, l.z - z)
-  far = clamp(far, abs(one - two) * 1.02 + 1e-4, (one + two) * 0.998)
-  local c = clamp((one * one + far * far - two * two) / (2 * one * far), -1, 1)
-  local s = sqrt(1 - c * c)
-  local px, py, pz = rx * l.px + fx * l.pz, l.py, rz * l.px + fz * l.pz
-  local along = px * nx + py * ny + pz * nz
-  px, py, pz = unit(px - nx * along, py - ny * along, pz - nz * along)
-  local ux, uy, uz = nx * c + px * s, ny * c + py * s, nz * c + pz * s
-  return ux, uy, uz, unit(nx * far - ux * one, ny * far - uy * one, nz * far - uz * one)
-end
-
 -- From one way to another, part of the way.
 local function between(ax, ay, az, bx, by, bz, k)
   if k >= 1 then
@@ -463,6 +760,38 @@ local function between(ax, ay, az, bx, by, bz, k)
   return rot(x, y, z, w, ax, ay, az)
 end
 
+-- The ways a limb `one` and `two` long points from `x, y, z` to end at a
+-- place, or as near it as it goes, its elbow or knee kept towards `p`.
+local function bent(x, y, z, tx, ty, tz, one, two, px, py, pz)
+  local nx, ny, nz, far = unit(tx - x, ty - y, tz - z)
+  far = clamp(far, abs(one - two) * 1.02 + 1e-4, (one + two) * 0.998)
+  local c = clamp((one * one + far * far - two * two) / (2 * one * far), -1, 1)
+  local s = sqrt(1 - c * c)
+  local along = px * nx + py * ny + pz * nz
+  px, py, pz = unit(px - nx * along, py - ny * along, pz - nz * along)
+  local ux, uy, uz = nx * c + px * s, ny * c + py * s, nz * c + pz * s
+  local lx, ly, lz = unit(nx * far - ux * one, ny * far - uy * one, nz * far - uz * one)
+  return ux, uy, uz, lx, ly, lz
+end
+
+-- The same for limb `i` of pose `p`. Nil when the pose leaves it.
+local function limb(p, i, rx, rz, fx, fz, x, y, z, one, two, dx, dy, dz, dw)
+  local l = p[i]
+  if not l then
+    return nil
+  end
+  local ux, uy, uz = turned_way(p, rx, rz, fx, fz, l[1], l[2], l[3], dx, dy, dz, dw)
+  local lx, ly, lz = turned_way(p, rx, rz, fx, fz, l[4], l[5], l[6], dx, dy, dz, dw)
+  local to, much = l.to, l.much or 0
+  if to and much > 0 then
+    local ax, ay, az, bx, by, bz = bent(x, y, z, to.x, to.y, to.z, one, two,
+      rx * to.px + fx * to.pz, to.py, rz * to.px + fz * to.pz)
+    ux, uy, uz = between(ux, uy, uz, ax, ay, az, much)
+    lx, ly, lz = between(lx, ly, lz, bx, by, bz, much)
+  end
+  return ux, uy, uz, lx, ly, lz
+end
+
 -- Lays a turn over bone `b`, which is to stand turned by `N` from where
 -- the skeleton has it, when the bone it hangs from is turned by `D`.
 local function lay(out, b, dx, dy, dz, dw, nx, ny, nz, nw)
@@ -473,10 +802,10 @@ local function lay(out, b, dx, dy, dz, dw, nx, ny, nz, nw)
 end
 
 local LIMBS = {
-  { "leftUpperArm", "leftLowerArm", "leftHand", true },
-  { "rightUpperArm", "rightLowerArm", "rightHand", true },
-  { "leftUpperLeg", "leftLowerLeg", "leftFoot", false },
-  { "rightUpperLeg", "rightLowerLeg", "rightFoot", false },
+  { "leftUpperArm", "leftLowerArm", "leftHand", "leftShoulder" },
+  { "rightUpperArm", "rightLowerArm", "rightHand", "rightShoulder" },
+  { "leftUpperLeg", "leftLowerLeg", "leftFoot" },
+  { "rightUpperLeg", "rightLowerLeg", "rightFoot" },
 }
 
 -- The turns to lay over a skeleton for pose `a`, `k` of the way from pose
@@ -485,11 +814,12 @@ local LIMBS = {
 -- `bones` has each bone found, by name: its `place`, where it is (`x y z`)
 -- and how it is turned (`qx qy qz qw`) in the world as the character's own
 -- clips have it. `body` has the character's level `rx rz` (right) and `fx
--- fz` (ahead), the height of the `ground` under it, how long its `leg` is
--- and the `scale` of its bones' own lengths. Answers a list of what to lay
--- over which bone, and for each of a pose's limbs, in their order, where its
--- hand or foot is then and where the limb begins: `{x, y, z, x, y, z}`. Its
--- arms go `arms` of the way (nil for all of it).
+-- fz` (ahead), the height of the `ground` under it, how long its `leg` is,
+-- its `size` (1 for a person) and the `scale` of its bones' own lengths.
+-- Answers a list of what to lay over which bone, and for each of a pose's
+-- limbs, in their order, where its hand or foot is then and where the limb
+-- begins: `{x, y, z, x, y, z}`. Its arms go `arms` of the way (nil for all
+-- of it).
 function Poses.solve(bones, body, a, b, k, weight, arms)
   local out, ends = {}, {}
   local hips = bones.hips
@@ -497,25 +827,42 @@ function Poses.solve(bones, body, a, b, k, weight, arms)
     return out, ends
   end
   local rx, rz, fx, fz, leg = body.rx, body.rz, body.fx, body.fz, body.leg
+  local size = body.size or 1
+
+  -- How far its hips are above where its legs begin, and its ankles above
+  -- its soles.
+  local ankle, seat = 0.085 * size, 0
+  local one, two = bones.leftUpperLeg, bones.rightUpperLeg
+  if one and two then
+    local mx, my, mz = (one.x + two.x) / 2 - hips.x, (one.y + two.y) / 2 - hips.y, (one.z + two.z) / 2 - hips.z
+    seat = sqrt(mx * mx + my * my + mz * mz)
+    if my > 0 then
+      seat = -seat
+    end
+  end
+
+  local function part(from, to)
+    return if b then from + (to - from) * k else to
+  end
 
   -- The hips: turned, and moved to where the pose has them.
   local ax, ay, az, aw = lean(a, rx, rz, fx, fz)
   local hx, hy, hz, hw = ax, ay, az, aw
   local bx, by, bz, bw = ax, ay, az, aw
   local function lift(p)
-    local up = p.rise * leg
-    if p.hips then
-      up += body.ground + p.hips * leg - hips.y
+    if not p.hips then
+      return 0
     end
-    return up
+    -- Sat on the ground it is as low as its hips go.
+    return body.ground + p.hips * leg + (ankle + seat) * clamp((p.hips - 0.2) / 0.8, 0, 1.1) - hips.y
   end
   local up, out_to, ahead = lift(a), a.side * leg, a.ahead * leg
   if b then
     bx, by, bz, bw = lean(b, rx, rz, fx, fz)
     hx, hy, hz, hw = mix(bx, by, bz, bw, ax, ay, az, aw, k)
-    up = lift(b) + (up - lift(b)) * k
-    out_to = b.side * leg + (out_to - b.side * leg) * k
-    ahead = b.ahead * leg + (ahead - b.ahead * leg) * k
+    up = part(lift(b), up)
+    out_to = part(b.side * leg, out_to)
+    ahead = part(b.ahead * leg, ahead)
   end
   local dx, dy, dz, dw = mix(0, 0, 0, 1, hx, hy, hz, hw, weight)
   local mx = (rx * out_to + fx * ahead) * weight
@@ -526,63 +873,108 @@ function Poses.solve(bones, body, a, b, k, weight, arms)
   moved.x, moved.y, moved.z = rot(-hips.qx, -hips.qy, -hips.qz, hips.qw, mx, my, mz)
   local per = 1 / body.scale
   moved.x, moved.y, moved.z = moved.x * per, moved.y * per, moved.z * per
-  local ox, oy, oz = hips.x + mx, hips.y + my, hips.z + mz
 
-  -- The chest on them.
+  -- Its back on them, bent along its length where it has a chest too: `s`
+  -- is how the bone its arms hang from is turned, and `held` where it is.
   local sx, sy, sz, sw = dx, dy, dz, dw
-  local spine = bones.spine
-  local cx, cy, cz = ox, oy, oz
-  if spine then
-    local x, y, z = rot(dx, dy, dz, dw, spine.x - hips.x, spine.y - hips.y, spine.z - hips.z)
-    cx, cy, cz = ox + x, oy + y, oz + z
-    local bend, turn = a.bend, a.turn
-    if b then
-      bend, turn = b.bend + (bend - b.bend) * k, b.turn + (turn - b.turn) * k
-    end
-    if bend ~= 0 or turn ~= 0 then
-      -- About the body's own right and up, as it is turned now.
-      local wx, wy, wz = rot(dx, dy, dz, dw, rx, 0, rz)
-      local vx, vy, vz = rot(dx, dy, dz, dw, 0, 1, 0)
-      local px, py, pz, pw = about(wx, wy, wz, -bend * weight)
-      px, py, pz, pw = mul(px, py, pz, pw, about(vx, vy, vz, turn * weight))
-      sx, sy, sz, sw = mul(px, py, pz, pw, dx, dy, dz, dw)
-      lay(out, spine, dx, dy, dz, dw, sx, sy, sz, sw)
+  local held, cx, cy, cz = hips, hips.x + mx, hips.y + my, hips.z + mz
+  local ox, oy, oz = cx, cy, cz
+  local back = { bones.spine, bones.chest }
+  if back[1] and back[2] and back[1].place == back[2].place then
+    back[2] = nil
+  end
+  local bend, turn = part(if b then b.bend else 0, a.bend) * weight, part(if b then b.turn else 0, a.turn) * weight
+  local share = if bones.spine and back[2] then 0.5 else 1
+  for i = 1, 2 do
+    local bone = back[i]
+    if bone then
+      local x, y, z = rot(sx, sy, sz, sw, bone.x - held.x, bone.y - held.y, bone.z - held.z)
+      cx, cy, cz, held = cx + x, cy + y, cz + z, bone
+      if bend ~= 0 or turn ~= 0 then
+        -- About the body's own right and up, as it is turned now.
+        local wx, wy, wz = rot(sx, sy, sz, sw, rx, 0, rz)
+        local vx, vy, vz = rot(sx, sy, sz, sw, 0, 1, 0)
+        local px, py, pz, pw = about(wx, wy, wz, -bend * share)
+        px, py, pz, pw = mul(px, py, pz, pw, about(vx, vy, vz, turn * share))
+        px, py, pz, pw = mul(px, py, pz, pw, sx, sy, sz, sw)
+        lay(out, bone, sx, sy, sz, sw, px, py, pz, pw)
+        sx, sy, sz, sw = px, py, pz, pw
+      end
     end
   end
   local head = bones.head
   if head then
-    local level = if b then b.level + (a.level - b.level) * k else a.level
-    if level > 0 then
+    local level = part(if b then b.level else 0, a.level)
+    local look = part(if b then b.look or 0 else 0, a.look or 0) * weight
+    if level > 0 or look ~= 0 then
       local x, y, z, w = mix(sx, sy, sz, sw, 0, 0, 0, 1, level)
+      if look ~= 0 then
+        x, y, z, w = mul(x, y, z, w, about(rx, 0, rz, look))
+      end
       lay(out, head, sx, sy, sz, sw, x, y, z, w)
     end
   end
 
   -- Each arm from its shoulder and each leg from its hip.
+  local floor = a.floor or (b and b.floor)
+  local slope = part(if b then b.slope else 0, a.slope)
   for i, names in LIMBS do
     local one, two, tip = bones[names[1]], bones[names[2]], bones[names[3]]
     if one and two then
-      local px, py, pz, pw, x, y, z
-      if names[4] and spine then
-        px, py, pz, pw = sx, sy, sz, sw
-        x, y, z = rot(sx, sy, sz, sw, one.x - spine.x, one.y - spine.y, one.z - spine.z)
-        x, y, z = cx + x, cy + y, cz + z
-      else
-        px, py, pz, pw = dx, dy, dz, dw
-        x, y, z = rot(dx, dy, dz, dw, one.x - hips.x, one.y - hips.y, one.z - hips.z)
-        x, y, z = ox + x, oy + y, oz + z
+      local is_arm = i <= RIGHT_ARM
+      local px, py, pz, pw, x, y, z = dx, dy, dz, dw, ox, oy, oz
+      local from = hips
+      if is_arm then
+        px, py, pz, pw, x, y, z, from = sx, sy, sz, sw, cx, cy, cz, held
       end
-      -- Which way its halves point now, turned with the body.
-      local ux, uy, uz, first = unit(two.x - one.x, two.y - one.y, two.z - one.z)
-      local lx, ly, lz, second = ux, uy, uz, first
+      local much = if is_arm then weight * (arms or 1) else weight
+      -- Which way its halves go: from a joint at x, y, z.
+      local _, _, _, first = unit(two.x - one.x, two.y - one.y, two.z - one.z)
+      local second = first
       if tip then
-        lx, ly, lz, second = unit(tip.x - two.x, tip.y - two.y, tip.z - two.z)
+        _, _, _, second = unit(tip.x - two.x, tip.y - two.y, tip.z - two.z)
+      end
+      local jx, jy, jz = rot(px, py, pz, pw, one.x - from.x, one.y - from.y, one.z - from.z)
+      jx, jy, jz = x + jx, y + jy, z + jz
+
+      -- Its collar goes up and round with an arm raised or thrown forward.
+      local collar = is_arm and bones[names[4]]
+      if collar and a[i] then
+        local wx, wy, wz = limb(a, i, rx, rz, fx, fz, jx, jy, jz, first, second, ax, ay, az, aw)
+        if b then
+          local vx, vy, vz = limb(b, i, rx, rz, fx, fz, jx, jy, jz, first, second, bx, by, bz, bw)
+          if vx then
+            wx, wy, wz = between(vx, vy, vz, wx, wy, wz, k)
+          end
+        end
+        local vx, vy, vz = rot(px, py, pz, pw, 0, 1, 0)
+        local gx, gy, gz = rot(px, py, pz, pw, fx, 0, fz)
+        local s = if i == LEFT_ARM then 1 else -1
+        local raised = clamp(0.12 + 0.42 * (wx * vx + wy * vy + wz * vz), 0, 0.5) * much * s
+        local round = -0.3 * (wx * gx + wy * gy + wz * gz) * much * s
+        local ex, ey, ez, ew = about(gx, gy, gz, raised)
+        local qx, qy, qz, qw = about(vx, vy, vz, round)
+        qx, qy, qz, qw = mul(ex, ey, ez, ew, qx, qy, qz, qw)
+        qx, qy, qz, qw = mul(qx, qy, qz, qw, px, py, pz, pw)
+        lay(out, collar, px, py, pz, pw, qx, qy, qz, qw)
+        local kx, ky, kz = rot(px, py, pz, pw, collar.x - from.x, collar.y - from.y, collar.z - from.z)
+        local tx, ty, tz = rot(qx, qy, qz, qw, one.x - collar.x, one.y - collar.y, one.z - collar.z)
+        jx, jy, jz = x + kx + tx, y + ky + ty, z + kz + tz
+        px, py, pz, pw = qx, qy, qz, qw
+      end
+      x, y, z = jx, jy, jz
+
+      -- Which way its halves point now, turned with the body.
+      local ux, uy, uz = unit(two.x - one.x, two.y - one.y, two.z - one.z)
+      local lx, ly, lz = ux, uy, uz
+      if tip then
+        lx, ly, lz = unit(tip.x - two.x, tip.y - two.y, tip.z - two.z)
       end
       ux, uy, uz = rot(px, py, pz, pw, ux, uy, uz)
       lx, ly, lz = rot(px, py, pz, pw, lx, ly, lz)
-      local gx, gy, gz, jx, jy, jz = limb(a, i, rx, rz, fx, fz, x, y, z, first, second, ax, ay, az, aw)
+      local gx, gy, gz, hx2, hy2, hz2 = limb(a, i, rx, rz, fx, fz, x, y, z, first, second, ax, ay, az, aw)
       if not gx then
-        gx, gy, gz, jx, jy, jz = ux, uy, uz, lx, ly, lz
+        gx, gy, gz, hx2, hy2, hz2 = ux, uy, uz, lx, ly, lz
       end
       if b then
         local ex, ey, ez, vx, vy, vz = limb(b, i, rx, rz, fx, fz, x, y, z, first, second, bx, by, bz, bw)
@@ -590,11 +982,22 @@ function Poses.solve(bones, body, a, b, k, weight, arms)
           ex, ey, ez, vx, vy, vz = ux, uy, uz, lx, ly, lz
         end
         gx, gy, gz = between(ex, ey, ez, gx, gy, gz, k)
-        jx, jy, jz = between(vx, vy, vz, jx, jy, jz, k)
+        hx2, hy2, hz2 = between(vx, vy, vz, hx2, hy2, hz2, k)
       end
-      local much = if names[4] then weight * (arms or 1) else weight
       gx, gy, gz = between(ux, uy, uz, gx, gy, gz, much)
-      jx, jy, jz = between(lx, ly, lz, jx, jy, jz, much)
+      hx2, hy2, hz2 = between(lx, ly, lz, hx2, hy2, hz2, much)
+      if floor then
+        -- Never through the ground, whatever its proportions.
+        local tx, ty, tz = x + gx * first + hx2 * second, y + gy * first + hy2 * second, z + gz * first + hz2 * second
+        local along = (tx - ox) * fx + (tz - oz) * fz
+        local low = body.ground + slope * along + (if is_arm then 0.04 * size else ankle)
+        if ty < low then
+          local nx, ny, nz = unit(tx - x, ty - y, tz - z)
+          local on = gx * nx + gy * ny + gz * nz
+          gx, gy, gz, hx2, hy2, hz2 = bent(x, y, z, tx, low, tz, first, second,
+            gx - nx * on + fx * 0.02, gy - ny * on, gz - nz * on + fz * 0.02)
+        end
+      end
       local qx, qy, qz, qw = arc(ux, uy, uz, gx, gy, gz)
       qx, qy, qz, qw = mul(qx, qy, qz, qw, px, py, pz, pw)
       lay(out, one, px, py, pz, pw, qx, qy, qz, qw)
@@ -604,14 +1007,14 @@ function Poses.solve(bones, body, a, b, k, weight, arms)
       else
         lx, ly, lz = gx, gy, gz
       end
-      local tx, ty, tz, tw = arc(lx, ly, lz, jx, jy, jz)
+      local tx, ty, tz, tw = arc(lx, ly, lz, hx2, hy2, hz2)
       tx, ty, tz, tw = mul(tx, ty, tz, tw, qx, qy, qz, qw)
       lay(out, two, qx, qy, qz, qw, tx, ty, tz, tw)
       ends[i] = {
-        x + gx * first + jx * second, y + gy * first + jy * second, z + gz * first + jz * second, x, y, z,
+        x + gx * first + hx2 * second, y + gy * first + hy2 * second, z + gz * first + hz2 * second, x, y, z,
       }
-      if tip and not names[4] then
-        local toes = if b then b.toes + (a.toes - b.toes) * k else a.toes
+      if tip and not is_arm then
+        local toes = part(if b then b.toes[i - 2] else 0, a.toes[i - 2])
         if toes ~= 0 then
           local px2, py2, pz2, pw2 = about(rx, 0, rz, toes * weight)
           px2, py2, pz2, pw2 = mul(px2, py2, pz2, pw2, tx, ty, tz, tw)

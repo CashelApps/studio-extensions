@@ -1,0 +1,573 @@
+{
+ "theme": "studio",
+ "mode": "studio",
+ "reads": [
+  {
+   "tool": "try_book",
+   "args": {
+    "for_window": true
+   }
+  }
+ ],
+ "ui": [
+  {
+   "astryx": "EmptyState",
+   "when": {
+    "key": "read.try_book.empty"
+   },
+   "props": {
+    "title": "Set the game up first",
+    "description": "The Overview page gives this game its book of stats, skills and loot.",
+    "icon": "book"
+   },
+   "slots": {
+    "actions": [
+     {
+      "astryx": "Button",
+      "run": "window",
+      "args": {
+       "do": "open",
+       "page": "overview"
+      },
+      "props": {
+       "label": "Go to the Overview",
+       "variant": "secondary",
+       "size": "sm"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "astryx": "Section",
+   "when": {
+    "key": "read.try_book.ready"
+   },
+   "props": {
+    "title": "A hero",
+    "padding": 4,
+    "note": "Levelled up sensibly, every skill point spent"
+   },
+   "children": [
+    {
+     "astryx": "VStack",
+     "props": {
+      "gap": 3
+     },
+     "children": [
+      {
+       "astryx": "Grid",
+       "props": {
+        "columns": {
+         "minWidth": 220,
+         "max": 3
+        },
+        "gap": 3
+       },
+       "children": [
+        {
+         "astryx": "ComplexSelector",
+         "key": "try_class",
+         "args": {
+          "do": "find",
+          "of": "classes"
+         },
+         "search": "window",
+         "props": {
+          "label": "Class",
+          "size": "sm",
+          "placeholder": "The first one"
+         }
+        },
+        {
+         "astryx": "Slider",
+         "key": "try_level",
+         "default": 10,
+         "props": {
+          "label": "Level",
+          "min": 1,
+          "max": 100,
+          "step": 1,
+          "valueDisplay": "text"
+         }
+        },
+        {
+         "astryx": "Tokenizer",
+         "key": "try_gear",
+         "args": {
+          "do": "find",
+          "of": "items"
+         },
+         "search": "window",
+         "props": {
+          "label": "Wearing",
+          "size": "sm",
+          "placeholder": "Add an item",
+          "hasEntriesOnFocus": true,
+          "hasClear": true
+         }
+        }
+       ]
+      },
+      {
+       "astryx": "Banner",
+       "bind": {
+        "title": "read.try_book.hero.name",
+        "description": "read.try_book.hero.words"
+       },
+       "props": {
+        "status": "info",
+        "icon": "person",
+        "container": "card"
+       }
+      },
+      {
+       "astryx": "Text",
+       "bind": {
+        "children": "read.try_book.hero.learnt"
+       },
+       "props": {
+        "type": "supporting"
+       }
+      },
+      {
+       "astryx": "Grid",
+       "props": {
+        "columns": {
+         "minWidth": 140,
+         "max": 6
+        },
+        "gap": 2
+       },
+       "children": [
+        {
+         "astryx": "Card",
+         "each": "read.try_book.hero.stats",
+         "props": {
+          "padding": 2,
+          "variant": "muted",
+          "elevation": "none"
+         },
+         "children": [
+          {
+           "astryx": "HStack",
+           "props": {
+            "gap": 2,
+            "vAlign": "center"
+           },
+           "children": [
+            {
+             "astryx": "Thumbnail",
+             "bind": {
+              "picture": "item.picture"
+             },
+             "props": {
+              "size": "sm"
+             }
+            },
+            {
+             "astryx": "VStack",
+             "props": {
+              "gap": 0
+             },
+             "children": [
+              {
+               "astryx": "Text",
+               "bind": {
+                "children": "item.value"
+               },
+               "props": {
+                "type": "large",
+                "weight": "semibold"
+               }
+              },
+              {
+               "astryx": "Text",
+               "bind": {
+                "children": "item.name"
+               },
+               "props": {
+                "type": "supporting"
+               }
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "astryx": "Table",
+       "bind": {
+        "data": "read.try_book.hero.abilities"
+       },
+       "props": {
+        "columns": [
+         {
+          "key": "name",
+          "header": "Ability",
+          "pictureKey": "picture"
+         },
+         {
+          "key": "does",
+          "header": "Does"
+         },
+         {
+          "key": "cost",
+          "header": "Costs",
+          "width": 110
+         },
+         {
+          "key": "ready",
+          "header": "Ready after",
+          "width": 100
+         },
+         {
+          "key": "second",
+          "header": "Each second",
+          "width": 130,
+          "align": "end"
+         }
+        ],
+        "density": "compact",
+        "dividers": "rows"
+       }
+      },
+      {
+       "astryx": "Grid",
+       "props": {
+        "columns": {
+         "minWidth": 280,
+         "max": 2
+        },
+        "gap": 4
+       },
+       "children": [
+        {
+         "astryx": "Chart",
+         "when": {
+          "key": "read.try_book.hero.charts.first.name"
+         },
+         "bind": {
+          "label": "read.try_book.hero.charts.first.name",
+          "rows": "read.try_book.hero.charts.first.rows"
+         },
+         "props": {
+          "kind": "area",
+          "x": "level",
+          "series": [
+           {
+            "field": "value",
+            "label": "At this level"
+           }
+          ],
+          "xLabel": "Level",
+          "height": 200
+         }
+        },
+        {
+         "astryx": "Chart",
+         "when": {
+          "key": "read.try_book.hero.charts.second.name"
+         },
+         "bind": {
+          "label": "read.try_book.hero.charts.second.name",
+          "rows": "read.try_book.hero.charts.second.rows"
+         },
+         "props": {
+          "kind": "area",
+          "x": "level",
+          "series": [
+           {
+            "field": "value",
+            "label": "At this level",
+            "colour": "#e8833a"
+           }
+          ],
+          "xLabel": "Level",
+          "height": 200
+         }
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "astryx": "Section",
+   "when": {
+    "key": "read.try_book.ready"
+   },
+   "props": {
+    "title": "Its loot",
+    "padding": 4,
+    "note": "Rolled 400 times"
+   },
+   "children": [
+    {
+     "astryx": "VStack",
+     "props": {
+      "gap": 3
+     },
+     "children": [
+      {
+       "astryx": "Grid",
+       "props": {
+        "columns": {
+         "minWidth": 220,
+         "max": 3
+        },
+        "gap": 3
+       },
+       "children": [
+        {
+         "astryx": "ComplexSelector",
+         "key": "roll_table",
+         "args": {
+          "do": "find",
+          "of": "loot"
+         },
+         "search": "window",
+         "props": {
+          "label": "Loot table",
+          "size": "sm",
+          "placeholder": "The first one"
+         }
+        },
+        {
+         "astryx": "Slider",
+         "key": "roll_level",
+         "default": 10,
+         "props": {
+          "label": "Level",
+          "min": 1,
+          "max": 100,
+          "step": 1,
+          "valueDisplay": "text"
+         }
+        },
+        {
+         "astryx": "Slider",
+         "key": "roll_luck",
+         "default": 0,
+         "props": {
+          "label": "Luck",
+          "min": 0,
+          "max": 300,
+          "step": 5,
+          "valueDisplay": "text"
+         }
+        }
+       ]
+      },
+      {
+       "astryx": "Text",
+       "bind": {
+        "children": "read.try_book.loot.words"
+       },
+       "props": {
+        "type": "supporting"
+       }
+      },
+      {
+       "astryx": "Grid",
+       "props": {
+        "columns": {
+         "minWidth": 300,
+         "max": 2
+        },
+        "gap": 4
+       },
+       "children": [
+        {
+         "astryx": "VStack",
+         "props": {
+          "gap": 3
+         },
+         "children": [
+          {
+           "astryx": "HStack",
+           "props": {
+            "gap": 2,
+            "vAlign": "center"
+           },
+           "children": [
+            {
+             "astryx": "Text",
+             "props": {
+              "type": "label"
+             },
+             "children": "One of them, opened"
+            },
+            {
+             "astryx": "Text",
+             "bind": {
+              "children": "roll_again"
+             },
+             "props": {
+              "type": "supporting"
+             }
+            },
+            {
+             "astryx": "Button",
+             "run": "window",
+             "args": {
+              "do": "again"
+             },
+             "props": {
+              "label": "Open another",
+              "variant": "secondary",
+              "size": "sm",
+              "icon": "box"
+             }
+            }
+           ]
+          },
+          {
+           "astryx": "Grid",
+           "props": {
+            "columns": {
+             "minWidth": 240,
+             "max": 2
+            },
+            "gap": 2
+           },
+           "children": [
+            {
+             "astryx": "Card",
+             "each": "read.try_book.loot.one",
+             "props": {
+              "padding": 2,
+              "elevation": "low"
+             },
+             "children": [
+              {
+               "astryx": "HStack",
+               "props": {
+                "gap": 2,
+                "vAlign": "center"
+               },
+               "children": [
+                {
+                 "astryx": "Thumbnail",
+                 "bind": {
+                  "picture": "item.picture"
+                 },
+                 "props": {
+                  "size": "sm"
+                 }
+                },
+                {
+                 "astryx": "VStack",
+                 "props": {
+                  "gap": 0
+                 },
+                 "children": [
+                  {
+                   "astryx": "Text",
+                   "bind": {
+                    "children": "item.name"
+                   },
+                   "props": {
+                    "weight": "semibold"
+                   }
+                  },
+                  {
+                   "astryx": "Text",
+                   "bind": {
+                    "children": "item.says"
+                   },
+                   "props": {
+                    "type": "supporting"
+                   }
+                  }
+                 ]
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          },
+          {
+           "astryx": "Text",
+           "when": {
+            "key": "read.try_book.loot.bare"
+           },
+           "props": {
+            "type": "supporting"
+           },
+           "children": "Nothing this time."
+          }
+         ]
+        },
+        {
+         "astryx": "VStack",
+         "props": {
+          "gap": 3
+         },
+         "children": [
+          {
+           "astryx": "Chart",
+           "when": {
+            "key": "read.try_book.loot.rarities"
+           },
+           "bind": {
+            "rows": "read.try_book.loot.rarities"
+           },
+           "props": {
+            "kind": "bar",
+            "label": "How often each rarity rolls",
+            "x": "name",
+            "series": [
+             {
+              "field": "share",
+              "label": "Share"
+             }
+            ],
+            "unit": "%",
+            "height": 180
+           }
+          },
+          {
+           "astryx": "Table",
+           "bind": {
+            "data": "read.try_book.loot.drops"
+           },
+           "props": {
+            "columns": [
+             {
+              "key": "name",
+              "header": "Gives",
+              "pictureKey": "picture"
+             },
+             {
+              "key": "chance",
+              "header": "Chance",
+              "kind": "meter",
+              "width": 150
+             },
+             {
+              "key": "each",
+              "header": "At once",
+              "width": 90,
+              "align": "end"
+             }
+            ],
+            "density": "compact",
+            "dividers": "rows"
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

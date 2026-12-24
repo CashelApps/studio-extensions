@@ -1,0 +1,191 @@
+{
+  "label": "Dig deposit",
+  "version": 1,
+  "description": "Something dug a bite at a time: an ore rock, a crystal, a wreck, or a cell of a flat game's mine. Diggers, charges and detectors know it by its ground.",
+  "settings": {
+    "ground": {
+      "label": "Ground",
+      "kind": {
+        "kind": "text",
+        "max_chars": 24
+      },
+      "default": {
+        "text": "Rock"
+      },
+      "description": "What it is made of, by the ground's name in the dig rules: how hard it is and what it gives."
+    },
+    "bites": {
+      "label": "Bites",
+      "kind": {
+        "kind": "int",
+        "min": 1,
+        "max": 1000
+      },
+      "default": {
+        "int": 3
+      },
+      "description": "How many bites it takes to be gone."
+    },
+    "volume": {
+      "label": "A bite holds",
+      "kind": {
+        "kind": "number",
+        "min": 0.01,
+        "max": 10000
+      },
+      "default": {
+        "number": 1
+      },
+      "description": "How many cubic metres of its ground each bite counts as."
+    },
+    "shrinks": {
+      "label": "Shrinks",
+      "kind": {
+        "kind": "bool"
+      },
+      "default": {
+        "bool": true
+      },
+      "description": "Gets smaller with each bite."
+    },
+    "returns": {
+      "label": "Comes back",
+      "kind": {
+        "kind": "number",
+        "min": 0,
+        "max": 1000000
+      },
+      "default": {
+        "number": 0
+      },
+      "description": "Seconds until it is whole again. 0 for gone for good."
+    }
+  },
+  "state": {
+    "dig_deposit": {
+      "label": "Dig deposit",
+      "fields": {
+        "ground": {
+          "label": "Made of, by the ground's number",
+          "kind": {
+            "kind": "int",
+            "min": 0,
+            "max": 255
+          },
+          "default": {
+            "int": 0
+          }
+        },
+        "taken": {
+          "label": "Bites taken",
+          "kind": {
+            "kind": "int",
+            "min": 0,
+            "max": 1000
+          },
+          "default": {
+            "int": 0
+          }
+        },
+        "away": {
+          "label": "Gone",
+          "kind": {
+            "kind": "bool"
+          },
+          "default": {
+            "bool": false
+          }
+        },
+        "back": {
+          "label": "Comes back at",
+          "kind": {
+            "kind": "int",
+            "min": 0,
+            "max": 2147483647
+          },
+          "default": {
+            "int": 0
+          }
+        },
+        "base": {
+          "label": "Whole size across and up",
+          "kind": {
+            "kind": "vector",
+            "min": -100000,
+            "max": 100000,
+            "step": 0.001
+          },
+          "default": {
+            "vector": [
+              0,
+              0
+            ]
+          }
+        },
+        "base_deep": {
+          "label": "Whole size deep",
+          "kind": {
+            "kind": "number",
+            "min": 0,
+            "max": 100000,
+            "step": 0.001
+          },
+          "default": {
+            "number": 1
+          }
+        },
+        "mine": {
+          "label": "Its mine",
+          "kind": {
+            "kind": "int",
+            "min": 0,
+            "max": 2147483647
+          },
+          "default": {
+            "int": 0
+          }
+        },
+        "column": {
+          "label": "Its column",
+          "kind": {
+            "kind": "int",
+            "min": -1000000,
+            "max": 1000000
+          },
+          "default": {
+            "int": 0
+          }
+        },
+        "row": {
+          "label": "Its row",
+          "kind": {
+            "kind": "int",
+            "min": -1000000,
+            "max": 1000000
+          },
+          "default": {
+            "int": 0
+          }
+        },
+        "wall": {
+          "label": "Edge of the mine",
+          "kind": {
+            "kind": "bool"
+          },
+          "default": {
+            "bool": false
+          }
+        },
+        "solid": {
+          "label": "Stops players",
+          "kind": {
+            "kind": "bool"
+          },
+          "default": {
+            "bool": true
+          }
+        }
+      }
+    }
+  }
+}
