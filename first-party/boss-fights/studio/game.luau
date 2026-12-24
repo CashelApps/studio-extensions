@@ -170,9 +170,6 @@ function Game.lettered()
 	return kept.lettered
 end
 
--- What a tool adds to its answer when the bar it made can't show its words.
-Game.NO_FONT = "The game has no font yet, so the bar can't show any names: add one that suits it, in Screens or with add_game_font."
-
 ---------------------------------------------------------------------------
 -- The game
 ---------------------------------------------------------------------------

@@ -131,10 +131,10 @@ or add an attack with a different way out. More health only makes it longer.
 - `boss_bar`: `plain`, `carved`, `pixel`, `sci_fi` or `cartoon`, at the
   `top` or `bottom`. `style_warnings`: `clean`, `runes`, `stripes` or
   `pixels`, and one colour for all. Pick both to suit the game's art.
-  A game with no font shows no words, so the bar would name nobody: when a
-  tool's answer says so, find a font that suits the bar's look with
-  `find_game_fonts` (an old serif for `carved`, a pixel font for `pixel`)
-  and bring it in with `add_game_font`.
+  The bar's words are in the game's own font. Find one that suits its look
+  with `find_game_fonts` (an old serif for `carved`, a pixel font for
+  `pixel`) and bring it in with `add_game_font`. A game with no font at all
+  shows no words, and `read_fights` says so.
 - `open_part`: shows a fight, fighter or attack in the person's window.
 - `get_ready`: brings the plugin's parts into the game. The others do it by
   themselves.
