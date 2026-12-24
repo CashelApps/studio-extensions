@@ -15,8 +15,8 @@ EXTENSIONS = {".json", ".txt", ".md", ".lua", ".luau", ".py", ".glsl"}
 PICTURES = "pictures"
 PICTURE_BYTES = 128 * 1024
 EXPECTED = {"aseprite-bridge", "behaviour-trees", "blender-bridge", "boats-and-sea",
-            "boss-fights", "camera-kit", "dialogue-quests", "houdini-bridge",
-            "melee-combat", "parkour", "project-health", "river-tools",
+            "boss-fights", "camera-kit", "dialogue-quests", "diggable-worlds",
+            "houdini-bridge", "melee-combat", "parkour", "project-health", "river-tools",
             "skills-loot", "toon-looks", "zbrush-bridge"}
 # Changes to existing notices need explicit review, including the MIT component.
 NOTICES = {
@@ -27,6 +27,7 @@ NOTICES = {
     "boss-fights": "91d2d48d931520e629a4f02d5a1db0eb578270c90853f0c63c6fafa7265db543",
     "camera-kit": "5b613e4b352e821abf375e29eb3cfd831926c7bb7ae20884e74c853a4dad9a3c",
     "dialogue-quests": "8417e0959722cbe1badb1e5d22372139ff3dbb6c6d4674a48307513ef38c41ff",
+    "diggable-worlds": "202b71bb6b7dc3a7f7ffec7aead6af11a797d439fa4593658dca5fe988a56d17",
     "houdini-bridge": "79a9b4f46b55262c401763384cd32f968de293e133e3bc1e51f47ee0c78e38b3",
     "melee-combat": "4c4ada42557ceb5ab76918b22b981b61f215768f41ec344f95316c1546794fd5",
     "skills-loot": "fe547f375f8619ff6ab85240e80deefaf48e86a3f7be5a39e9477c469d4abdb7",

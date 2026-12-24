@@ -1,0 +1,8 @@
+Diggable Worlds (cashel.diggable-worlds), made by Cashel.
+
+Written from scratch in Luau for Cashel. No code, art, sound or text was
+taken from another plugin, engine or game, and it contains no third-party
+work. Its world cards and digging screens are drawn by its own code.
+
+Like Cashel Studio and its engine, the kit may not be copied, passed on,
+taken apart, or used to build or train another engine, tool or AI model.
