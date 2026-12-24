@@ -15,6 +15,13 @@ local Show = {}
 
 local LOOKS = "cashel.parkour.looks"
 Show.LOOKS = LOOKS
+-- What its looks keep, by name, for the same reason as the engine's: a game
+-- may have runners and none of their looks.
+local KEPT = {}
+for _, key in { "feet", "size", "free", "bones", "flight", "flown" } do
+  KEPT[key] = `parkour_looks.{key}`
+end
+local GROUNDED = Parkour.CHARACTER.grounded
 
 local abs, min, max, floor = math.abs, math.min, math.max, math.floor
 local sin, cos, sqrt, atan2 = math.sin, math.cos, math.sqrt, math.atan2
@@ -227,11 +234,11 @@ end
 
 -- How big its body is, as `note` below last left it, or nil.
 local function fitted(o)
-  local foot, sized = game.get(o, "parkour_looks.feet")
+  local foot, sized = game.get(o, KEPT.feet)
   if sized == 0 then
     return nil
   end
-  local tall, wide = game.get(o, "parkour_looks.size")
+  local tall, wide = game.get(o, KEPT.size)
   return tall, wide, foot
 end
 
@@ -246,8 +253,8 @@ end
 -- How it goes through the air from now on: which of `FLIGHT`, which of them
 -- it comes from, which leg leads, and whether it would turn over.
 local function begin(o, kind, from, lead, now, fell, wish)
-  game.set(o, "parkour_looks.flight", kind + LEADS * lead + FROM * from + (if wish then WISH else 0))
-  game.set(o, "parkour_looks.flown", now, fell)
+  game.set(o, KEPT.flight, kind + LEADS * lead + FROM * from + (if wish then WISH else 0))
+  game.set(o, KEPT.flown, now, fell)
 end
 
 -- The leg ahead as it leaves the ground, which leads: 0 its left, 1 its right.
@@ -281,28 +288,28 @@ end
 
 -- Follows it off the ground and back down between its moves.
 local function fly(o, doing, now)
-  local kept = game.get(o, "parkour_looks.flight")
+  local kept = game.get(o, KEPT.flight)
   if kept == 0 and doing >= 2 then
     return
   end
-  local grounded = game.get(o, "character.grounded")
-  if kept == 0 and (grounded or game.get(o, "parkour_looks.bones") <= 0
+  local grounded = game.get(o, GROUNDED)
+  if kept == 0 and (grounded or game.get(o, KEPT.bones) <= 0
     or game.setting(o, "leaps", LOOKS) == false) then
     return
   end
   local kind, lead, from = kept % LEADS, kept // LEADS % 2, kept // FROM % 8
-  local since, fell = game.get(o, "parkour_looks.flown")
+  local since, fell = game.get(o, KEPT.flown)
   if doing >= 2 then
     -- Kept until the move's own pose has come in over it.
     if now - max(since, (game.get(o, OF.times))) > 2 * COMES then
-      game.set(o, "parkour_looks.flight", 0)
+      game.set(o, KEPT.flight, 0)
     end
     return
   elseif grounded then
     if kind ~= LAND then
       begin(o, LAND, kind, lead, now, fell)
     elseif now - since > LANDS then
-      game.set(o, "parkour_looks.flight", 0)
+      game.set(o, KEPT.flight, 0)
     end
     return
   end
@@ -318,12 +325,12 @@ local function fly(o, doing, now)
     if room(o) then
       begin(o, FLIP, kind, lead, now, 0)
     else
-      game.set(o, "parkour_looks.flight", kept - WISH)
+      game.set(o, KEPT.flight, kept - WISH)
     end
   elseif kind == KICK and now - since > KICKS or kind == FLIP and now - since > Poses.flip_time then
     begin(o, LEAP, kind, lead, now, falls)
   elseif falls ~= fell then
-    game.set(o, "parkour_looks.flown", since, falls)
+    game.set(o, KEPT.flown, since, falls)
   end
 end
 
@@ -343,7 +350,7 @@ local function take_off(o, what)
   local often = if flips == "never" then 0 elseif flips == "always" and off[2] > 0 then 10 else off[2]
   local now = game.time()
   -- The same leg does not lead twice running.
-  local lead = 1 - game.get(o, "parkour_looks.flight") // LEADS % 2
+  local lead = 1 - game.get(o, KEPT.flight) // LEADS % 2
   begin(o, off[1], 0, lead, now, 0, (game.tick() * 7 + o) % 10 < often)
 end
 
@@ -357,7 +364,7 @@ function Show.heard(o, event)
   if what == "ended" then
     local data = game.event_data()
     local move = data and data.move
-    if move == "grapple" and not game.get(o, "character.grounded") then
+    if move == "grapple" and not game.get(o, GROUNDED) then
       take_off(o, move)
     end
     local clip = clip_for(o, move)
@@ -387,7 +394,7 @@ function Show.heard(o, event)
     end
   end
   if what == "slide" or what == "roll" or what == "dash" then
-    if game.get(o, "character.grounded") then
+    if game.get(o, GROUNDED) then
       local x, y, z = soles(o)
       puff(o, "dust", x, y + 0.05, z, if what == "slide" then 10 else 14)
     end
@@ -414,26 +421,26 @@ end
 -- show box reads the game, and nothing a script keeps.
 local function note(o)
   local _, sy = game.size(o)
-  local _, sized = game.get(o, "parkour_looks.feet")
+  local _, sized = game.get(o, KEPT.feet)
   if abs(sized - sy) > 0.002 * sy then
     local tall, wide, foot = Parkour.fitted(o)
     if tall then
-      game.set(o, "parkour_looks.size", tall, wide)
-      game.set(o, "parkour_looks.feet", foot, sy)
+      game.set(o, KEPT.size, tall, wide)
+      game.set(o, KEPT.feet, foot, sy)
     end
   end
   local player = game.player(o)
   local free = player ~= nil and Parkour.free(o)
-  if game.get(o, "parkour_looks.free") ~= free then
-    game.set(o, "parkour_looks.free", free)
+  if game.get(o, KEPT.free) ~= free then
+    game.set(o, KEPT.free, free)
   end
   -- One that nobody plays has its bones learnt once it goes somewhere: a
   -- crowd that only stands about needs no poses.
-  if game.get(o, "parkour_looks.bones") == 0 and game.setting(o, "poses", LOOKS) ~= false
+  if game.get(o, KEPT.bones) == 0 and game.setting(o, "poses", LOOKS) ~= false
     and (player or goes(o)) then
     local scale = learn(o)
     if scale then
-      game.set(o, "parkour_looks.bones", scale)
+      game.set(o, KEPT.bones, scale)
     end
   end
 end
@@ -467,7 +474,7 @@ function Show.tick(o, dt)
   end
   local x, y, z, tall, wide = soles(o)
   if move == "slide" then
-    if tick % 2 == 0 and game.get(o, "character.grounded") then
+    if tick % 2 == 0 and game.get(o, GROUNDED) then
       puff(o, "dust", x, y + 0.05, z, 3)
     end
   elseif move == "rail" then
@@ -532,14 +539,14 @@ end
 -- shows over its clips.
 local function showing(o, now)
   local doing = game.get(o, OF.doing)
-  local flight = game.get(o, "parkour_looks.flight")
+  local flight = game.get(o, KEPT.flight)
   local kind, lead = FLIGHT[flight % LEADS], flight // LEADS % 2
   local _, left_at = game.get(o, OF.rest)
   local gone = now - left_at
   local was = NAMES[game.get(o, OF.mind) % 16 + 1]
   local flown, fell = 0, 0
   if kind then
-    flown, fell = game.get(o, "parkour_looks.flown")
+    flown, fell = game.get(o, KEPT.flown)
   end
   local foot = 1 - 2 * lead
   if doing >= 2 then
@@ -883,7 +890,7 @@ function Show.draw(objects, dt)
         posed[#posed + 1] = p
       end
       if player then
-        if not (p and p.move == "grapple") and game.get(o, "parkour_looks.free") and game.setting(o, "marks", LOOKS) ~= false then
+        if not (p and p.move == "grapple") and game.get(o, KEPT.free) and game.setting(o, "marks", LOOKS) ~= false then
           mark(o, player, now, tall, wide, foot)
         end
         if game.setting(o, "streaks", LOOKS) ~= false then
@@ -911,7 +918,7 @@ function Show.draw(objects, dt)
   for i = 1, min(#posed, MOST_POSED) do
     local p = posed[i]
     local o = p.o
-    local scale = game.get(o, "parkour_looks.bones")
+    local scale = game.get(o, KEPT.bones)
     local clip = clip_for(o, p.move)
     local know
     if scale > 0 and game.setting(o, "poses", LOOKS) ~= false and not (clip and game.track(o, clip)) then

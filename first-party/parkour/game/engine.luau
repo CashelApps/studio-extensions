@@ -57,7 +57,21 @@ for _, key in {
 end
 -- What slows a character or speeds it up, in a game that has any of it.
 local STATUS = { component = "status", pace = "status.move_speed" }
+-- What it reads of how a character walks, looks, crouches and jumps in the
+-- air.
+local CHARACTER = { component = "character", grounded = "character.grounded" }
+local EYES = { yaw = "look.yaw" }
+local CROUCH = { component = "crouch", low = "crouch.low", on = "crouch.on" }
+local AIR_JUMPS = { component = "air_jumps", used = "air_jumps.used" }
+Parkour.CHARACTER = CHARACTER
 Parkour.OF = OF
+
+-- Whether an object carries a component: one that no part of this game
+-- declares is carried by nothing.
+local function carries(o, component)
+  local ok, has = pcall(game.has, o, component)
+  return ok and has
+end
 
 -- What another script may ask for, `ASK` times over in `parkour.ask` until
 -- the character's next step, and what is there while it is held off.
@@ -309,7 +323,7 @@ local function fit_of(o, x, y, z)
     return 1.8 * sy, 0.35 * sy, 0, true
   end
   foot = game.underside(o) or 0
-  if game.has(o, "crouch") and game.get(o, "crouch.low") then
+  if carries(o, CROUCH.component) and game.get(o, CROUCH.low) then
     -- Its shapes are lowered: it is measured once it stands.
     return 1.8 * sy, 0.35 * sy, foot, true
   end
@@ -326,13 +340,6 @@ local function fit_of(o, x, y, z)
 end
 Parkour.fit = fit_of
 
--- Whether an object carries a component: one that no part of this game
--- declares is carried by nothing.
-local function carries(o, component)
-  local ok, has = pcall(game.has, o, component)
-  return ok and has
-end
-
 -- Whether it is a character that does parkour.
 function Parkour.runs(o)
   return game.exists(o) and carries(o, "parkour")
@@ -346,7 +353,7 @@ World.__index = World
 -- Whether a move may use what a ray met: never another character, and not
 -- a surface its maker keeps out of that move.
 local function usable(hit, use)
-  if game.has(hit, "character") then
+  if game.has(hit, CHARACTER.component) then
     return false
   end
   local says = use and game.setting(hit, use, SURFACE)
@@ -594,7 +601,7 @@ local function pushed(o, plane)
   if much > 1 then
     side, ahead = side / much, ahead / much
   end
-  local yaw = game.get(o, "look.yaw") / 100 * RADIAN
+  local yaw = game.get(o, EYES.yaw) / 100 * RADIAN
   local s, c = sin(yaw), cos(yaw)
   return side * c - ahead * s, -side * s - ahead * c
 end
@@ -777,7 +784,7 @@ local function pressed(o, read, missing, want)
     end
     local low_held, low = down(o, game.setting(o, "crouch", WALK), missing, want)
     if game.setting(o, "crouch_mode", WALK) == "toggle" then
-      low_held = low or (game.has(o, "crouch") and game.get(o, "crouch.on"))
+      low_held = low or (carries(o, CROUCH.component) and game.get(o, CROUCH.on))
     end
     want.slide, want.slide_held = now or low or waits("slide"), held or low_held
   end
@@ -830,8 +837,8 @@ Body.__index = function(b, key)
     v = game.setting(o, "fall_gravity", WALK) or 1
   elseif key == "spare" then
     v = game.setting(o, "air_jumps", WALK) or 0
-    if v > 0 and game.has(o, "air_jumps") then
-      v -= game.get(o, "air_jumps.used")
+    if v > 0 and carries(o, AIR_JUMPS.component) then
+      v -= game.get(o, AIR_JUMPS.used)
     end
   end
   b[key] = v
@@ -900,7 +907,7 @@ function Parkour.tick(o, dt)
     return
   end
 
-  local grounded = game.get(o, "character.grounded")
+  local grounded = game.get(o, CHARACTER.grounded)
   local vx, vy, vz = game.velocity_xyz(o)
   local still = vx * vx + vz * vz < 0.01
   local now = game.time()
@@ -1084,13 +1091,13 @@ function Parkour.tick(o, dt)
   if told then
     for _, what in told do
       if what.name == "air_jump" then
-        if game.has(o, "air_jumps") then
-          game.set(o, "air_jumps.used", game.get(o, "air_jumps.used") + 1)
+        if carries(o, AIR_JUMPS.component) then
+          game.set(o, AIR_JUMPS.used, game.get(o, AIR_JUMPS.used) + 1)
         end
       elseif what.name == "slide_jump" and game.setting(o, "crouch_mode", WALK) == "toggle"
-        and game.has(o, "crouch") then
+        and carries(o, CROUCH.component) then
         -- It jumps up out of the crouch its slide began with.
-        game.set(o, "crouch.on", false)
+        game.set(o, CROUCH.on, false)
       end
       game.emit_with(`parkour_{what.name}`, { [SAYS[what.name] or "value"] = what.value }, o)
     end

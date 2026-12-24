@@ -1,0 +1,189 @@
+{
+  "about": "A whole digging game in one press, then every part of it changed",
+  "space": "3d",
+  "start": [
+    {
+      "edit": "create_scene",
+      "scene": "main",
+      "name": "Main"
+    },
+    {
+      "edit": "create_object",
+      "object": "hero",
+      "name": "Hero",
+      "parent": {
+        "scene": "main"
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "hero",
+        "key": "player"
+      },
+      "value": 1
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "hero",
+        "key": "position"
+      },
+      "value": {
+        "vector3": [
+          0.0,
+          1.0,
+          0.0
+        ]
+      }
+    }
+  ],
+  "steps": [
+    {
+      "tool": "check_digging",
+      "arguments": {},
+      "expect": {
+        "says": "Land: no land yet",
+        "changes": false
+      }
+    },
+    {
+      "tool": "balance",
+      "arguments": {},
+      "expect": {
+        "says": "nothing to balance yet",
+        "changes": false
+      }
+    },
+    {
+      "tool": "set_up",
+      "arguments": {
+        "world": "The deep mine",
+        "with_charges": true
+      },
+      "expect": {
+        "says": "Set up The deep mine",
+        "changes": true,
+        "game_has": "dig_layers"
+      }
+    },
+    {
+      "tool": "check_digging",
+      "arguments": {},
+      "expect": {
+        "says": "Everything a digging game needs is there",
+        "changes": false
+      }
+    },
+    {
+      "tool": "balance",
+      "arguments": {},
+      "expect": {
+        "says": "Core driller",
+        "changes": false
+      }
+    },
+    {
+      "tool": "draw_ground",
+      "arguments": {},
+      "expect": {
+        "says": "Slate all the way down",
+        "changes": false
+      }
+    },
+    {
+      "tool": "use_world",
+      "arguments": {
+        "world": "Moon base",
+        "with_rules": true
+      },
+      "expect": {
+        "says": "is now Moon base",
+        "changes": true
+      }
+    },
+    {
+      "tool": "set_ground",
+      "arguments": {
+        "layers": "Sand 2, Sandstone 6, Rock"
+      },
+      "expect": {
+        "says": "its layers only lie under Sand, so nothing lies under it",
+        "changes": true
+      }
+    },
+    {
+      "tool": "set_ground",
+      "arguments": {
+        "layers": "Salt 2, Sandstone 6, Rock"
+      },
+      "expect": {
+        "says": "Sandstone to 8 m",
+        "changes": true
+      }
+    },
+    {
+      "tool": "set_ground",
+      "arguments": {
+        "layers": "Salt 2, Sandstone 6, Rock"
+      },
+      "expect": {
+        "says": "Nothing to change",
+        "changes": false
+      }
+    },
+    {
+      "tool": "set_rules",
+      "arguments": {
+        "bags": "Pocket: room 20; Sack: room 90, price 30"
+      },
+      "expect": {
+        "says": "2 sizes of bag",
+        "changes": true,
+        "game_has": "Pocket"
+      }
+    },
+    {
+      "tool": "set_rules",
+      "arguments": {
+        "tools": "Spoon: power 1, bite 0.9, reach 3"
+      },
+      "expect": {
+        "says": "Spoon",
+        "changes": true
+      }
+    },
+    {
+      "tool": "check_digging",
+      "arguments": {},
+      "expect": {
+        "says": "Fix:",
+        "changes": false
+      }
+    },
+    {
+      "tool": "set_rules",
+      "arguments": {
+        "ground": "Grass: hard 1, tier 0, gives Piece 1, worth 1, called The Grass kind; LeafyGrass: hard 1.5, tier 0, gives Piece 2, worth 2, called The LeafyGrass kind; Ground: hard 2, tier 0, gives Piece 3, worth 3, called The Ground kind; Mud: hard 2.5, tier 0, gives Piece 4, worth 4, called The Mud kind; Sand: hard 3, tier 0, gives Piece 5, worth 5, called The Sand kind; Sandstone: hard 3.5, tier 0, gives Piece 6, worth 6, called The Sandstone kind; Limestone: hard 4, tier 0, gives Piece 7, worth 7, called The Limestone kind; Rock: hard 4.5, tier 0, gives Piece 8, worth 8, called The Rock kind; Slate: hard 5, tier 1, gives Piece 9, worth 9, called The Slate kind; Basalt: hard 5.5, tier 1, gives Piece 10, worth 10, called The Basalt kind; Snow: hard 6, tier 1, gives Piece 11, worth 11, called The Snow kind; Ice: hard 6.5, tier 1, gives Piece 12, worth 12, called The Ice kind; Glacier: hard 7, tier 1, gives Piece 13, worth 13, called The Glacier kind; Salt: hard 7.5, tier 1, gives Piece 14, worth 14, called The Salt kind; CrackedLava: hard 8, tier 1, gives Piece 15, worth 15, called The CrackedLava kind; Brick: hard 8.5, tier 1, gives Piece 16, worth 16, called The Brick kind; Cobblestone: hard 9, tier 2, gives Piece 17, worth 17, called The Cobblestone kind; Pavement: hard 9.5, tier 2, gives Piece 18, worth 18, called The Pavement kind; Concrete: hard 10, tier 2, gives Piece 19, worth 19, called The Concrete kind; Asphalt: hard 10.5, tier 2, gives Piece 20, worth 20, called The Asphalt kind; WoodPlanks: hard 11, tier 2, gives Piece 21, worth 21, called The WoodPlanks kind"
+      },
+      "expect": {
+        "changes": true,
+        "game_has": "more_ground"
+      }
+    },
+    {
+      "tool": "add_dig_hud",
+      "arguments": {
+        "hud_look": "pixel",
+        "hud_parts": "money, bag"
+      },
+      "expect": {
+        "says": "The pixel look shows money and bag",
+        "changes": true,
+        "game_has": "diggable-worlds:hud"
+      }
+    }
+  ]
+}

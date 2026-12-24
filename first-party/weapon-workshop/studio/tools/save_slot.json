@@ -1,0 +1,10 @@
+{
+  "type": "object",
+  "properties": {
+    "name": {"type": "string", "description": "What players see it called."},
+    "id": {"type": "string", "description": "The slot to rename, by its id. Left out, a new one is added."},
+    "weapons": {"type": "array", "items": {"type": "string"}, "description": "The ids of the weapons that get the new slot."}
+  },
+  "required": ["name"],
+  "additionalProperties": false
+}

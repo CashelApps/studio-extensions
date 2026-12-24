@@ -1,0 +1,332 @@
+{
+  "id": "cashel.weapon-workshop",
+  "name": "Weapon Workshop",
+  "version": "1.0.0",
+  "maker": "Cashel",
+  "licence": "Proprietary",
+  "description": "Players take their weapon apart at a workbench: swap its sight, barrel, grip, magazine and stock, colour it, and feel each change in how it kicks, aims, handles and reaches. For anything that shoots, from a service rifle to a foam dart blaster, in first person, third person and flat games. Makers get a workshop of their own that draws weapons and parts in six styles, shows what every number does as they change it, tries out every build for balance, and restyles the players' screen.",
+  "category": "plugin",
+  "needs": {"studio_tools": 17, "sockets": 12, "script_api": 230, "engines": {"cashel": "0.1.0"}},
+  "docs": "docs",
+  "skill": "skills/weapon-workshop",
+  "reaches": {
+    "reads_game": "Finds the game's weapons, player, screens and the weapon kit, to show what is set up, rate builds and find problems.",
+    "changes_game": "Writes the weapon kit, puts the workshop's behaviours on weapons, parts, benches and the player, and adds the workshop's screen.",
+    "makes_assets": "Draws the models or pictures of the weapons, parts and workbenches you ask for, on this computer, and fetches the free font the workshop's screen uses.",
+    "picks_files": "Reads the one weapon kit file you pick on the Share page."
+  },
+  "game_parts": [
+    {
+      "kind": "module",
+      "id": "rules",
+      "about": "How weapons, parts, slots and builds work together: what fits, what each part changes, ratings, damage over distance and share codes. It names nothing of Cashel, so the same rules can run in another engine.",
+      "code": "game/rules.luau",
+      "engine": "cashel",
+      "recipe": {
+        "about": "Carry this file across as it is, or line by line: it is plain Luau that takes a kit's tables and gives back tables, with no call to an engine in it. Lay out a kit, drop parts that don't fit until none is left, then work out each number: what sets it, then what adds, then what multiplies, held to its range and rounded to its step. Ask it every question of the test and compare the answers.",
+        "test": "format/vectors.json"
+      }
+    },
+    {
+      "kind": "module",
+      "id": "bench",
+      "about": "What the workshop's screen shows for a build: its slots, the parts that go in each, what each would change and what is still locked.",
+      "code": "game/bench.luau",
+      "engine": "cashel",
+      "recipe": {
+        "about": "Carry this file across too: it calls only the rules. It turns a build into what a screen draws: the slots, the parts that go in the open one, what each would change, what is locked and why, and the words for them. A screen in any engine draws those lists and works nothing out for itself. The test's benches are lists of presses, with what the bench says after each.",
+        "test": "format/vectors.json"
+      }
+    },
+    {
+      "kind": "module",
+      "id": "mounts",
+      "about": "Where a part sits on a weapon: the turns and places of a slot, its part and the parts it carries.",
+      "code": "game/mounts.luau",
+      "engine": "cashel",
+      "recipe": {
+        "about": "Plain maths on places and turns. A slot says where it sits on the weapon in metres, right, up and back from the middle, and how it is turned; a part adds its own place, turn and size on top; a slot a part brings sits on that part. Give each part the place this works out, as a child of the weapon. The test's places have a turned slot, a part with its own place in its look, and a slot on a part.",
+        "test": "format/vectors.json"
+      }
+    },
+    {
+      "kind": "module",
+      "id": "workshop",
+      "about": "Joins the rules to Cashel: hangs the parts, paints the finish, gives a weapon its numbers and answers the screen.",
+      "code": "game/workshop.luau",
+      "engine": "cashel",
+      "recipe": {
+        "about": "The one part that knows both sides. Given a weapon and its build: lay it out with the rules, hang a copy of each part's model at its place, colour the weapon and its parts from the finish, hand the numbers to whatever shoots in your engine, and send the bench's lists to the screen. Do it again only when the build changes. Work each change out on the machine that decides, from the presses a player sends, and never take a build a player's own machine worked out.",
+        "test": "format/scenes.json"
+      }
+    },
+    {
+      "kind": "behaviour",
+      "id": "gun",
+      "about": "Makes a weapon one of the workshop's: it wears its build's parts and finish and shoots as that build does.",
+      "declaration": "game/gun.json",
+      "code": "game/gun.luau",
+      "engine": "cashel",
+      "recipe": {
+        "about": "Goes on a weapon. Keeps which weapon of the kit it is and its build, gives a new one the parts and finish it starts with and a full magazine, and has the workshop dress it again when its build changes. A bigger magazine brings no rounds with it, and a smaller one never leaves more loaded than it holds.",
+        "test": "format/scenes.json"
+      }
+    },
+    {
+      "kind": "behaviour",
+      "id": "part",
+      "about": "On a part's object, takes the finish's colours and lights as the weapon it is on wears them.",
+      "declaration": "game/part.json",
+      "code": "game/part.luau",
+      "engine": "cashel",
+      "recipe": {
+        "about": "Goes on a part's model. Hangs it at the place the mounts give, takes its colour and glow from the finish of the weapon it is on, and takes it away when the build no longer has it. It decides nothing.",
+        "test": "format/scenes.json"
+      }
+    },
+    {
+      "kind": "behaviour",
+      "id": "player",
+      "about": "Lets a player open the workshop, aim down the sights of what they hold, and keep what they own.",
+      "declaration": "game/player.json",
+      "code": "game/player.luau",
+      "engine": "cashel",
+      "recipe": {
+        "about": "Goes on a player. Opens the workshop at a bench in reach, or anywhere if the game says so, and while it is open hands each press the screen sends to the bench. Shuts it when the player walks out of reach, has no weapon of the kit in hand, or their screen has said nothing for a few seconds. Keeps what the player owns. Eases the camera to the sight while they aim, and slows them as the build says.",
+        "test": "format/scenes.json"
+      }
+    },
+    {
+      "kind": "behaviour",
+      "id": "table",
+      "about": "Makes an object a workbench where players work on their weapon.",
+      "declaration": "game/table.json",
+      "code": "game/table.luau",
+      "engine": "cashel",
+      "recipe": {"about": "Goes on a workbench: how near a player has to be, and whether it lights up when one is. Opening it is the player's part.", "test": "format/scenes.json"}
+    },
+    {
+      "kind": "behaviour",
+      "id": "find",
+      "about": "A part or a finish lying in the world: a player who touches it owns it.",
+      "declaration": "game/find.json",
+      "code": "game/find.luau",
+      "engine": "cashel",
+      "recipe": {
+        "about": "Goes on a thing lying in the world that stands for a part or a finish. When a player touches it, that player owns it from then on. It goes, or stays for the next player, as it is set.",
+        "test": "format/scenes.json"
+      }
+    },
+    {
+      "kind": "behaviour",
+      "id": "blaster",
+      "about": "Fires a workshop build in a flat game, with its spread, bursts, charge, magazine and reload.",
+      "declaration": "game/blaster.json",
+      "code": "game/blaster.luau",
+      "engine": "cashel",
+      "recipe": {
+        "about": "Only where the engine has no weapon of its own to give numbers to, as in a flat game. Fires on a held or pressed trigger at the build's pace, in its bursts and spread, spends the magazine, reloads it, and turns the shooter's aim by the kick.",
+        "test": "format/scenes.json"
+      }
+    }
+  ],
+  "studio_parts": [
+    {"kind": "panel", "id": "workshop", "socket": "popup", "label": "Weapon Workshop", "ui": "studio/popup.json"},
+    {"kind": "panel", "id": "weapon_stage", "socket": "popup", "label": "The weapon", "stage": "studio/weapon_stage.json"},
+    {"kind": "panel", "id": "part_stage", "socket": "popup", "label": "The part on a weapon", "stage": "studio/part_stage.json"},
+    {"kind": "panel", "id": "finish_stage", "socket": "popup", "label": "The finish on a weapon", "stage": "studio/finish_stage.json"},
+    {"kind": "panel", "id": "build_stage", "socket": "popup", "label": "The build", "stage": "studio/build_stage.json"},
+    {
+      "kind": "tool",
+      "id": "set_up",
+      "code": "studio/tools/set_up.luau",
+      "input": "studio/tools/set_up.json",
+      "description": "Starts here: makes the game's weapons customisable in one change. Give `shape` to draw a first weapon in any of nine kinds and six styles, or `objects` to use weapons the game has. It writes the kit (modules/weapon-kit.luau), makes a workbench near the player's start, gets the player ready to open the workshop and aim, adds the workshop's screen and, unless `parts` is false, shapes a few parts to try. Works in 3D and flat games. Run again, it adds only what is missing.",
+      "faces": [
+        {"socket": "palette", "label": "Set up the weapon workshop"},
+        {"socket": "tab.objects.item", "label": "Make this weapon customisable"},
+        {"socket": "assistant.commands", "label": "weapon-workshop"}
+      ]
+    },
+    {
+      "kind": "tool",
+      "id": "read_kit",
+      "code": "studio/tools/read_kit.luau",
+      "input": "studio/tools/read_kit.json",
+      "description": "Reads the game's weapon kit and changes nothing: its weapons, parts, finishes and ready-made builds with their ids, what is set up and what is left, and every problem with how to put it right. Read it before changing anything."
+    },
+    {
+      "kind": "tool",
+      "id": "change_kit",
+      "code": "studio/tools/change_kit.luau",
+      "input": "studio/tools/change_kit.json",
+      "description": "Adds, changes or takes out any number of weapons, parts, finishes, slots and ready-made builds in one change: the way to write a whole kit from a description. Only what is given of an entry changes. A weapon or part whose `look` has a `shape` and no object gets its model from draw_missing afterwards. Refuses a kit with a mistake in it and says where it is. A part's `changes` are words by stat id: \"+5\", \"-10%\", \"x2\" or \"=4\"."
+    },
+    {
+      "kind": "tool",
+      "id": "draw_missing",
+      "code": "studio/tools/draw_missing.luau",
+      "input": "studio/tools/draw_missing.json",
+      "description": "Draws the models, or a flat game's pictures, of up to eight pieces the kit describes with a `shape` and the game doesn't have yet, and says how many are left. Run it again until none are."
+    },
+    {
+      "kind": "tool",
+      "id": "shape_weapon",
+      "code": "studio/tools/shape_weapon.luau",
+      "input": "studio/tools/shape_weapon.json",
+      "description": "Draws a new weapon and puts it in the kit with numbers that suit its kind: pistol, compact, rifle, marksman, shotgun, launcher, ray, foam or crossbow, realistic, sci-fi, toy, low-poly, pixel or storybook, with sliders for its length, bulk, barrel, grip and wear. `parts` shapes parts to go with it. With `id`, draws one it shaped before again."
+    },
+    {
+      "kind": "tool",
+      "id": "shape_part",
+      "code": "studio/tools/shape_part.luau",
+      "input": "studio/tools/shape_part.json",
+      "description": "Draws new parts and puts them in the kit with changes that suit them: sights and scopes, barrels, grips, legs, magazines, stocks, lights and charms, in the kit's style, up to eight at once. A kind the kit has and nothing has drawn yet is drawn, not added again. Then set what each changes with save_part or change_kit."
+    },
+    {
+      "kind": "tool",
+      "id": "rate_weapon",
+      "code": "studio/tools/rate_weapon.luau",
+      "input": "studio/tools/rate_weapon.json",
+      "description": "Works out how a weapon shoots with the Weapons page's numbers, saved or not: its ratings, its spray, its damage over distance and the seconds it takes to drop a player. Changes nothing."
+    },
+    {
+      "kind": "tool",
+      "id": "rate_part",
+      "code": "studio/tools/rate_part.luau",
+      "input": "studio/tools/rate_part.json",
+      "description": "Works out what a part does to the weapon it is tried on, with the Parts page's fields, saved or not. Changes nothing."
+    },
+    {
+      "kind": "tool",
+      "id": "rate_build",
+      "code": "studio/tools/rate_build.luau",
+      "input": "studio/tools/rate_build.json",
+      "description": "Works out how a weapon shoots with these parts on, which slots it has then, what came off and why, and its share code. Changes nothing."
+    },
+    {
+      "kind": "tool",
+      "id": "check_balance",
+      "code": "studio/tools/check_balance.luau",
+      "input": "studio/tools/check_balance.json",
+      "description": "Tries the builds a player could make of one weapon or all of them, and says which parts nobody would pick, which everybody would, and which weapons' best builds are far ahead. Changes nothing in the game. Use it after changing numbers."
+    },
+    {
+      "kind": "tool",
+      "id": "save_weapon",
+      "code": "studio/tools/save_weapon.luau",
+      "input": "studio/tools/save_weapon.json",
+      "description": "Saves a weapon's name, class, slots, finish and stats. Only what is given changes."
+    },
+    {
+      "kind": "tool",
+      "id": "save_part",
+      "code": "studio/tools/save_part.luau",
+      "input": "studio/tools/save_part.json",
+      "description": "Saves a part: its slot, what it fits, needs and keeps off, what it changes, how players get it and what it looks like. With `as` new, or no p_id, it adds one, so any object of the game can be a part."
+    },
+    {
+      "kind": "tool",
+      "id": "save_finish",
+      "code": "studio/tools/save_finish.luau",
+      "input": "studio/tools/save_finish.json",
+      "description": "Saves a finish, or adds one when f_id is left out: two colours, a third for lights, a material, and how players get it."
+    },
+    {
+      "kind": "tool",
+      "id": "save_build",
+      "code": "studio/tools/save_build.luau",
+      "input": "studio/tools/save_build.json",
+      "description": "Keeps a build: as a new ready-made one players put on with a press, over one there is, or as how the weapon starts."
+    },
+    {
+      "kind": "tool",
+      "id": "save_slot",
+      "code": "studio/tools/save_slot.luau",
+      "input": "studio/tools/save_slot.json",
+      "description": "Adds a slot of your own to the kit and to the weapons named, such as a core or a string, or renames one."
+    },
+    {
+      "kind": "tool",
+      "id": "remove_item",
+      "code": "studio/tools/remove_item.luau",
+      "input": "studio/tools/remove_item.json",
+      "description": "Takes a weapon, part, finish, ready-made build or slot out of the kit, with what only it used, and says what else changed."
+    },
+    {
+      "kind": "tool",
+      "id": "suggest_finishes",
+      "code": "studio/tools/suggest_finishes.luau",
+      "input": "studio/tools/suggest_finishes.json",
+      "description": "Adds finishes with colours that go together: a main, a second and, with `lights`, a glowing third."
+    },
+    {
+      "kind": "tool",
+      "id": "place",
+      "code": "studio/tools/place.luau",
+      "input": "studio/tools/place.json",
+      "description": "Puts a workbench in the world, or a part or a finish for players to find, near where the player starts. Move it from there.",
+      "faces": [{"socket": "palette", "label": "Add a workshop bench"}]
+    },
+    {
+      "kind": "tool",
+      "id": "add_screen",
+      "code": "studio/tools/add_screen.luau",
+      "input": "studio/tools/add_screen.json",
+      "description": "Puts the workshop's screen in the game, or changes its look (dark and technical, sci-fi glass, toy, pixel or storybook), its bright colour, where players open it, whether a build stays with the weapon or the player, and where the game keeps levels and money. Only what is given changes.",
+      "faces": [{"socket": "palette", "label": "Change the weapon workshop's screen"}]
+    },
+    {
+      "kind": "tool",
+      "id": "remove_screen",
+      "code": "studio/tools/remove_screen.luau",
+      "input": "studio/tools/remove_screen.json",
+      "description": "Takes the workshop's screen out of the game. The kit stays."
+    },
+    {
+      "kind": "tool",
+      "id": "stand",
+      "code": "studio/tools/stand.luau",
+      "input": "studio/tools/stand.json",
+      "description": "Stands a weapon near the player's start with its parts and finish on, to look at: `shows` says which. Moving a part on it moves where that slot's part sits on the real weapon."
+    },
+    {"kind": "tool", "id": "clear_stand", "code": "studio/tools/clear_stand.luau", "input": "studio/tools/clear_stand.json", "description": "Takes the stand away."},
+    {
+      "kind": "tool",
+      "id": "share_kit",
+      "code": "studio/tools/share_kit.luau",
+      "input": "studio/tools/share_kit.json",
+      "description": "Writes the kit, or one weapon with the parts and builds that go with it, as plain JSON to bring into another game."
+    },
+    {
+      "kind": "tool",
+      "id": "bring_kit",
+      "code": "studio/tools/bring_kit.luau",
+      "input": "studio/tools/bring_kit.json",
+      "description": "Brings a kit in from JSON or from another game's modules/weapon-kit.luau. What the game has already stays unless bring_over is true."
+    },
+    {
+      "kind": "tool",
+      "id": "open_item",
+      "code": "studio/tools/open_item.luau",
+      "input": "studio/tools/open_item.json",
+      "description": "Opens a weapon, part, finish or build on its page of the workshop's popup, with its fields filled in."
+    },
+    {
+      "kind": "tool",
+      "id": "find_row",
+      "code": "studio/tools/find_row.luau",
+      "input": "studio/tools/find_row.json",
+      "description": "Lists the kit's weapons, parts, slots or finishes, what a part can be made for, need or keep off, or the game's objects and materials, that match some words. The popup's lists use it."
+    },
+    {
+      "kind": "importer",
+      "id": "bring_file",
+      "code": "studio/tools/bring_kit.luau",
+      "label": "A weapon kit from another game",
+      "accepts": [".luau", ".json", ".txt", ".md"]
+    },
+    {"kind": "check", "id": "kit_check", "socket": "checks.edits", "code": "studio/tools/kit_check.luau"},
+    {"kind": "check", "id": "kit_ready", "socket": "checks.publish", "code": "studio/tools/kit_check.luau"}
+  ]
+}

@@ -1,0 +1,206 @@
+{
+  "about": "Each part of the book changes alone, and a value set back by hand leaves the book as it was",
+  "space": "2d",
+  "start": [
+    {
+      "edit": "create_scene",
+      "scene": "main",
+      "name": "Main"
+    },
+    {
+      "edit": "create_object",
+      "object": "hero",
+      "name": "Hero",
+      "parent": {
+        "scene": "main"
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "hero",
+        "key": "player"
+      },
+      "value": {
+        "int": 1
+      }
+    },
+    {
+      "edit": "replace_module",
+      "module": "encounters",
+      "language": "luau",
+      "source": "-- Notes of my own.\nreturn {\n  book = 1,\n  fighters = {\n    owl = { name = 'Great Owl', role = 'boss', health = 300,\n      attacks = { { id = 'dive', name = 'Dive', shape = 'circle', at = 'target', radius = 2, far = 12, warn = 1.2, damage = 15 } } },\n  },\n  fights = { roost = { name = 'The roost', waves = { { { fighter = 'owl', count = 1 } } } } },\n}\n"
+    }
+  ],
+  "steps": [
+    {
+      "tool": "open_part",
+      "arguments": {
+        "page": "attacks",
+        "fighter": "owl",
+        "attack": "dive"
+      },
+      "expect": {
+        "changes": false,
+        "says": ""
+      }
+    },
+    {
+      "tool": "set_attack",
+      "arguments": {
+        "fighter": "owl",
+        "attack": "dive",
+        "warn": 1.2
+      },
+      "expect": {
+        "changes": false,
+        "says": "already"
+      }
+    },
+    {
+      "tool": "set_attack",
+      "arguments": {
+        "fighter": "owl",
+        "attack": "dive",
+        "warn": 1.5
+      },
+      "expect": {
+        "changes": true,
+        "game_has": "warn = 1.5"
+      }
+    },
+    {
+      "tool": "set_attack",
+      "arguments": {
+        "fighter": "owl",
+        "new": true,
+        "from": "shockwave",
+        "name": "Screech"
+      },
+      "expect": {
+        "changes": true,
+        "game_has": "id = \"screech\""
+      }
+    },
+    {
+      "tool": "set_attack",
+      "arguments": {
+        "fighter": "owl",
+        "attack": "dive",
+        "next": "screech"
+      },
+      "expect": {
+        "changes": true,
+        "game_has": "next = \"screech\""
+      }
+    },
+    {
+      "tool": "set_attack",
+      "arguments": {
+        "fighter": "owl",
+        "attack": "screech",
+        "remove": true
+      },
+      "expect": {
+        "changes": true,
+        "says": "Screech"
+      }
+    },
+    {
+      "tool": "set_phase",
+      "arguments": {
+        "fighter": "owl",
+        "new": true,
+        "name": "Nightfall",
+        "at": 0.4,
+        "pace": 1.4
+      },
+      "expect": {
+        "changes": true,
+        "game_has": "Nightfall"
+      }
+    },
+    {
+      "tool": "set_fighter",
+      "arguments": {
+        "new": true,
+        "from": "critter",
+        "name": "Mouse"
+      },
+      "expect": {
+        "changes": true,
+        "game_has": "mouse = {"
+      }
+    },
+    {
+      "tool": "set_phase",
+      "arguments": {
+        "fighter": "owl",
+        "phase": 2,
+        "call": "mouse",
+        "count": 3
+      },
+      "expect": {
+        "changes": true,
+        "says": "Mouse"
+      }
+    },
+    {
+      "tool": "set_fighter",
+      "arguments": {
+        "fighter": "mouse",
+        "health": 12
+      },
+      "expect": {
+        "changes": true,
+        "game_has": "health = 12"
+      }
+    },
+    {
+      "tool": "set_wave",
+      "arguments": {
+        "fight": "roost",
+        "fighter": "mouse",
+        "count": 4
+      },
+      "expect": {
+        "changes": true,
+        "says": "2 waves"
+      }
+    },
+    {
+      "tool": "set_fight",
+      "arguments": {
+        "fight": "roost",
+        "turns": 3,
+        "win": "boss"
+      },
+      "expect": {
+        "changes": true,
+        "game_has": "win = \"boss\""
+      }
+    },
+    {
+      "tool": "set_fighter",
+      "arguments": {
+        "fighter": "mouse",
+        "remove": true
+      },
+      "expect": {
+        "changes": true,
+        "says": "Mouse"
+      }
+    },
+    {
+      "tool": "read_fights",
+      "arguments": {
+        "fighter": "owl"
+      },
+      "expect": {
+        "changes": false,
+        "says": "Great Owl"
+      }
+    }
+  ]
+}

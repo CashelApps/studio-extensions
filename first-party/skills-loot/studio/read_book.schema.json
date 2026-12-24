@@ -1,0 +1,39 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "section": {
+      "type": "string",
+      "enum": [
+        "levels",
+        "stats",
+        "classes",
+        "trees",
+        "skills",
+        "abilities",
+        "buffs",
+        "rarities",
+        "affixes",
+        "items",
+        "loot"
+      ],
+      "description": "One section to read. Left out, what the whole book holds and what is wrong with it."
+    },
+    "id": {
+      "type": "string",
+      "description": "One entry of the section, read in full with everything that uses it."
+    },
+    "search": {
+      "type": "string",
+      "description": "Words to find entries of the section by."
+    },
+    "fields": {
+      "type": "boolean",
+      "description": "Lists what each field of the section means and may hold, in place of its entries. Ask for this before writing a section for the first time."
+    },
+    "heroes": {
+      "type": "boolean",
+      "description": "Lists the characters and chests of the game that use the book."
+    }
+  }
+}

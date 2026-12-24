@@ -1,0 +1,73 @@
+{
+  "type": "object",
+  "properties": {
+    "kinds": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "dot",
+          "ring",
+          "scope",
+          "quiet",
+          "brake",
+          "flare",
+          "long_barrel",
+          "foregrip",
+          "angled",
+          "legs",
+          "light",
+          "box_mag",
+          "drum",
+          "cell",
+          "stock",
+          "frame_stock",
+          "charm"
+        ]
+      },
+      "maxItems": 8,
+      "description": "The kinds of part to shape, up to 8 at once."
+    },
+    "kind": {
+      "type": "string",
+      "enum": [
+        "dot",
+        "ring",
+        "scope",
+        "quiet",
+        "brake",
+        "flare",
+        "long_barrel",
+        "foregrip",
+        "angled",
+        "legs",
+        "light",
+        "box_mag",
+        "drum",
+        "cell",
+        "stock",
+        "frame_stock",
+        "charm"
+      ],
+      "description": "One kind, in place of kinds."
+    },
+    "name": {"type": "string", "description": "What to call it, when it is one."},
+    "slot": {"type": "string", "description": "The slot it goes in, by its id; its kind's own when left out."},
+    "fits": {
+      "type": "array",
+      "items": {"type": "string"},
+      "description": "What it is made for: weapon ids, classes and tags. Left out, every weapon with its slot."
+    },
+    "style": {
+      "type": "string",
+      "enum": ["field", "sci_fi", "toy", "low_poly", "pixel", "storybook"],
+      "description": "The style it is drawn in; the kit's own when left out."
+    },
+    "seed": {"type": "integer", "minimum": 0, "maximum": 999999, "description": "Another number draws another."},
+    "length": {"type": "number", "minimum": 0.6, "maximum": 1.6, "description": "How long it is, beside the usual 1."},
+    "size": {"type": "number", "minimum": 0.5, "maximum": 2, "description": "How big it is, beside the usual 1."},
+    "wear": {"type": "number", "minimum": 0, "maximum": 1, "description": "How worn it looks, 0 to 1."},
+    "id": {"type": "string", "description": "Draws this part of the kit again with these sliders, rather than a new one."}
+  },
+  "additionalProperties": false
+}
