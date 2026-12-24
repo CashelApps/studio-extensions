@@ -109,13 +109,13 @@ The first quest brings the tracker, markers and journal in the look that
 suits the game. `add_screens` changes them:
 `{"screens_look": "storybook"}`, with `screens_talk`, `screens_tracker`,
 `screens_markers` and `screens_journal` to leave a part out. The answer
-names the fonts the look is drawn for and the game hasn't got: add them
-with `add_game_font`. Restyle through the `--dq-` variables in
-`screens/theme.css`, after the kit's block so a new look leaves yours.
-Players pick answers with number keys, the arrows and Enter, or a
-gamepad. Talk takes a key the game leaves free, and the marker over
-whoever has a quest shows it. The kit writes only between its own marks, so keep
-custom markup outside them.
+names the fonts the look is drawn for and the game hasn't got: where the
+change didn't bring them, add them with `add_game_font`. Restyle through
+the `--dq-` variables in `screens/theme.css`, after the kit's block so a
+new look leaves yours. Players pick answers with number keys, the arrows
+and Enter, or a gamepad. Talk takes a key the game leaves free, and the
+marker over whoever has a quest shows it. The kit writes only between its
+own marks, so keep custom markup outside them.
 
 ## Import and connect a story
 
