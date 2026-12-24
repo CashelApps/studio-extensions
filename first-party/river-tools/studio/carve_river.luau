@@ -2,14 +2,22 @@
 -- spring to its mouth, which the game fills with flowing water as it
 -- starts; paints its shores; and sets how fast it runs and how its water
 -- looks. The path comes from the caller, from what the person drew on the
--- preview, or, with neither, from the terrain's highest ground down to its
--- lowest edge. Everything is one change, which one Undo takes back.
+-- preview or with the River brush in the game window, or, with neither,
+-- from the terrain's highest ground down to its lowest edge. Everything is
+-- one change, which one Undo takes back. While the person drags the brush,
+-- the Studio runs it as a try-out and it answers only drawings.
 
 local river = require("./shared/river")
 
 function run(input)
 	local args = input.arguments or {}
 	local set = river.settings(input)
+	if args.pointer and args.pointer.preview then
+		-- The River brush while the person drags in the game window: show
+		-- the river's line, its banks and which way it runs, and change
+		-- nothing.
+		return { drawings = river.preview_drawings(args.pointer, set) }
+	end
 	local terrain = river.terrain(input)
 
 	local path = args.path

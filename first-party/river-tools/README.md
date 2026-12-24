@@ -10,7 +10,13 @@ With foam on, the Carve river tool takes the shader into the game and
 puts it on the water in the same change as the river. The stage preview
 and its Make button use any foam shader already in the game.
 
-The plugin needs Studio tools 4, sockets 7 and game script API 145.
+The River brush (Shift+R) is the same tool on the game window's tool
+strip (sockets version 18, #5454): the person drags over the land in the
+game window, the river's line, banks and way show as they drag, and
+letting go carves it. While they drag, the Studio runs the tool as a
+try-out with `pointer.preview` true, and it answers only drawings.
+
+The plugin needs Studio tools 4, sockets 18 and game script API 145.
 
 ## What is in it
 

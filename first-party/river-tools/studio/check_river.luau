@@ -2,7 +2,8 @@
 -- its mouth, and says where the water would have to run uphill, where it
 -- drops steeply enough to fall, and how far it runs. The path is the one
 -- given, the one drawn on the preview, or the river this plugin last
--- carved. It changes nothing.
+-- carved. Asked with `profile`, it also answers the ground's height all
+-- along it, which the popup's Shape page draws. It changes nothing.
 
 local river = require("./shared/river")
 
@@ -31,6 +32,21 @@ local function along(path, step)
 		end
 	end
 	return out
+end
+
+-- How far along the river each of its points is, in metres, and the same
+-- with the ground's height there, both to the centimetre.
+local function profile_of(points, heights)
+	local profile, far = {}, {}
+	local run = 0
+	for i = 1, #points do
+		if i > 1 then
+			run = run + length(points[i - 1], points[i])
+		end
+		far[i] = math.floor(run * 100 + 0.5) / 100
+		profile[i] = { far[i], math.floor(heights[i] * 100 + 0.5) / 100 }
+	end
+	return profile, far
 end
 
 -- `words` cut to at most `most` characters, whole characters only.
@@ -130,6 +146,7 @@ function run(input)
 		return { says = says, findings = {}, length = total }
 	end
 
+	local profile, far = profile_of(points, heights)
 	local findings = {}
 	local lowest = heights[1]
 	local uphill = nil
@@ -137,7 +154,7 @@ function run(input)
 		local rise = heights[i] - lowest
 		if rise > RISE then
 			if not uphill then
-				uphill = { from = points[i], rise = rise }
+				uphill = { from = points[i], along = far[i], rise = rise }
 			else
 				uphill.rise = math.max(uphill.rise, rise)
 			end
@@ -147,6 +164,7 @@ function run(input)
 					rule = "runs_uphill",
 					message = string.format("It would run %.1f m uphill from %s to %s: move the path round the high ground, or let the carve cut through it.", uphill.rise, river.place(uphill.from), river.place(points[i])),
 					at = uphill.from,
+					along = uphill.along,
 				})
 				uphill = nil
 			end
@@ -159,6 +177,7 @@ function run(input)
 				rule = "falls",
 				message = string.format("It drops %.1f m in %.0f m at %s, steep enough to fall: the carve makes a waterfall there.", heights[i - 1] - heights[i], apart, river.place(points[i])),
 				at = points[i],
+				along = far[i],
 			})
 		end
 	end
@@ -167,6 +186,7 @@ function run(input)
 			rule = "runs_uphill",
 			message = string.format("It would end %.1f m uphill of where the ground was lowest, from %s: end it lower, at a lake, the sea or the terrain's edge.", uphill.rise, river.place(uphill.from)),
 			at = uphill.from,
+			along = uphill.along,
 		})
 	end
 
@@ -184,11 +204,19 @@ function run(input)
 			words = words .. " " .. finding.message
 		end
 	end
-	if #findings == 0 then
-		show("success", "It runs downhill all the way", summary, findings)
-	else
-		local title = string.format("%d %s to look at", #findings, if #findings == 1 then "place" else "places")
-		show("warning", title, summary, findings)
+	local title = "It runs downhill all the way"
+	if #findings > 0 then
+		title = string.format("%d %s to look at", #findings, if #findings == 1 then "place" else "places")
 	end
-	return { says = words, findings = findings, length = total, spring = spring, mouth = mouth }
+	show(if #findings == 0 then "success" else "warning", title, summary, findings)
+	return {
+		says = words,
+		summary = title .. ". " .. summary,
+		findings = findings,
+		path = path,
+		profile = if args.profile then profile else nil,
+		length = total,
+		spring = spring,
+		mouth = mouth,
+	}
 end

@@ -139,7 +139,9 @@ local function last_stroke(pointer)
 			error("The drawn line couldn't be read. Draw the river again.", 0)
 		end
 		local tool = stroke.tool or stroke.brush
-		if not tool or tool == "river" then
+		-- `river` is the stage's brush; the game window names a stroke
+		-- after the tool that drew it.
+		if not tool or tool == "river" or tool == "carve_river" then
 			if type(stroke.points) == "table" and #stroke.points >= 2 then
 				return stroke
 			elseif type(stroke["local"]) == "table" and #stroke["local"] >= 2 then
@@ -278,6 +280,76 @@ function river.drawn(pointer, terrain, gap)
 		return nil
 	end
 	return points
+end
+
+-- The most drawings one preview answers (the Studio shows at most 256).
+river.MOST_PREVIEW_LINES = 64
+
+-- What the River brush shows while the person drags: the river's middle
+-- in blue, its banks in sand, widening from its width at the spring to
+-- its width at the mouth, an arrow the way it runs and its widths. The
+-- points are the stroke so far, in the world, so it needs no terrain.
+function river.preview_drawings(pointer, set)
+	local stroke = nil
+	for _, one in ipairs(pointer.strokes or {}) do
+		if one.points and #one.points >= 2 then
+			stroke = one
+		end
+	end
+	if not stroke then
+		return {}
+	end
+	local points = {}
+	local count = #stroke.points
+	local keep = math.min(count, river.MOST_PREVIEW_LINES + 1)
+	for i = 1, keep do
+		local at = 1 + math.floor((i - 1) * (count - 1) / math.max(1, keep - 1) + 0.5)
+		table.insert(points, stroke.points[at])
+	end
+	local drawings = {}
+	local lift = 0.2
+	local function half(i)
+		local along = (i - 1) / math.max(1, #points - 1)
+		return (set.width + (set.mouth_width - set.width) * along) / 2
+	end
+	for i = 1, #points - 1 do
+		local a, b = points[i], points[i + 1]
+		local dx, dz = b[1] - a[1], b[3] - a[3]
+		local long = math.sqrt(dx * dx + dz * dz)
+		table.insert(drawings, {
+			kind = "line",
+			from = { a[1], a[2] + lift, a[3] },
+			to = { b[1], b[2] + lift, b[3] },
+			colour = "#3fa7ffff",
+		})
+		if long > 0.001 then
+			local sx, sz = -dz / long, dx / long
+			local ha, hb = half(i), half(i + 1)
+			for _, side in ipairs({ -1, 1 }) do
+				table.insert(drawings, {
+					kind = "line",
+					from = { a[1] + side * sx * ha, a[2] + lift, a[3] + side * sz * ha },
+					to = { b[1] + side * sx * hb, b[2] + lift, b[3] + side * sz * hb },
+					colour = "#e8c98acc",
+				})
+			end
+		end
+	end
+	local last, before = points[#points], points[#points - 1]
+	table.insert(drawings, {
+		kind = "arrow",
+		from = { before[1], before[2] + lift, before[3] },
+		to = { last[1], last[2] + lift, last[3] },
+		colour = "#3fa7ffff",
+	})
+	local first = points[1]
+	table.insert(drawings, {
+		kind = "label",
+		at = { first[1], first[2] + 2, first[3] },
+		text = string.format("River %.0f to %.0f m wide", set.width, set.mouth_width),
+		colour = "#ffffffff",
+	})
+	return drawings
 end
 
 -- The ground's height at each of `points`, from check_terrain.

@@ -8,6 +8,12 @@ its banks are, and whether it winds through low ground) and its water and
 shore (how fast it flows, what its shore is made of and how wide, and
 foam). Press Make it on the stage to keep the river.
 
+The **River brush** on the game window's tool strip (Shift+R) draws the
+same river straight onto the land in the game window: drag from the
+spring to the mouth and the river's line, its banks and the way it runs
+show as you drag; let go and it is carved, with the settings on the
+River page. One Undo takes it back.
+
 **Carve from the hills** finds a way down on its own, with no line to draw.
 The example below instead draws a route through three specific points.
 If the bed cannot be carved, the previous river's path, flow and foam stay

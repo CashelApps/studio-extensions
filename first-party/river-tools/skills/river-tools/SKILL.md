@@ -32,9 +32,18 @@ game's own water settings and the shore's ground.
     and `shore_width` in metres.
   - `foam`: true takes the plugin's foam shader and puts it on the water
     in the same change, so it whitens where it is fast or shallow.
+  - `pointer`: a stroke the person drew with the River brush in the game
+    window, `{ "strokes": [ { "points": [[x, y, z], ...] } ] }` in world
+    metres. Give it instead of `path` to carve the same river they drew,
+    as one change.
 - `cashel_river-tools__check_river`: reads the ground along a path, or
   along the last river carved, and says where it would run uphill or falls
-  steeply. It changes nothing.
+  steeply. It changes nothing. With `profile` true it also answers the
+  ground's height along the river, as `[metres along, height]` points.
+
+The popup's Shape the bed page lets the person drag the river's width,
+depth and banks. What it shows, and the numbers they set, are in
+`read_plugin_panels`'s answer for the panel `shape`.
 
 ## How to use it
 

@@ -72,6 +72,22 @@ class FirstParty(unittest.TestCase):
                     first_party.inspect_source(root)
                 extra.unlink()
 
+    def test_a_window_page_is_kept_in_the_ui_folder_alone(self):
+        with tempfile.TemporaryDirectory() as scratch:
+            root = Path(scratch) / "camera-kit"
+            copytree(ROOT / "first-party" / "camera-kit", root)
+            page = root / "ui" / "shape"
+            page.mkdir(parents=True)
+            for ending in ("html", "css", "js"):
+                (page / f"shape.{ending}").write_text("/* a page */\n", encoding="utf-8")
+            first_party.inspect_source(root)
+            for wrong in ("shape.js", "studio/shape.js", "docs/shape.html", "ui/shape.wasm"):
+                extra = root / wrong
+                extra.write_text("/* a page */\n", encoding="utf-8")
+                with self.subTest(wrong), self.assertRaisesRegex(ValueError, "unexpected source file"):
+                    first_party.inspect_source(root)
+                extra.unlink()
+
     def test_notice_and_component_licence_require_review(self):
         for slug in ("blender-bridge", "houdini-bridge", "zbrush-bridge"):
             with self.subTest(slug=slug), tempfile.TemporaryDirectory() as scratch:

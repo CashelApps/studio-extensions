@@ -258,6 +258,13 @@
       ]
     },
     {
+      "id": "shape",
+      "title": "Shape the bed",
+      "icon": "tune",
+      "group": "River",
+      "panels": ["shape"]
+    },
+    {
       "id": "check",
       "title": "Check",
       "icon": "shieldCheck",

@@ -19,6 +19,7 @@ floating things turn downstream as the current carries them.
 ## Its pages
 
 - [Draw a river](draw.md): the stage to draw on, beside the river's settings.
+- [Shape the bed](shape.md): the river cut across, shaped by dragging, over the ground along it.
 - [Check](check.md): where the water would run uphill or fall.
 
 The Studio writes the full reference to every tool, its input and these examples in [the reference](REFERENCE.md).
