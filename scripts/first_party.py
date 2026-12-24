@@ -25,7 +25,7 @@ NOTICES = {
     "camera-kit": "5b613e4b352e821abf375e29eb3cfd831926c7bb7ae20884e74c853a4dad9a3c",
     "dialogue-quests": "8417e0959722cbe1badb1e5d22372139ff3dbb6c6d4674a48307513ef38c41ff",
     "houdini-bridge": "79a9b4f46b55262c401763384cd32f968de293e133e3bc1e51f47ee0c78e38b3",
-    "skills-loot": "fe547f375f8619ff6ab85240e80deefaf48e86a3f7be5a39e9477c469d4abdb7",
+    "skills-loot": "31b56248aee9822aba816a324570ed5a12f1c9c11b106e2d7578528b405a964e",
     "zbrush-bridge": "a109567b4f2d2d97fcaccd56c60fa37a76762df6467877efa25395cab9805aba",
 }
 

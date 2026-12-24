@@ -1,6 +1,6 @@
 Skills and Loot, a Cashel plugin
 
-Cashel game engine and Cashel Studio. Copyright (c) 2026 [Cashel's legal name].
+Cashel game engine and Cashel Studio. Copyright (c) 2026 Cashel.
 Proprietary software. All rights reserved.
 
 You may use this software to make and play games under the Cashel Studio
