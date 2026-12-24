@@ -12,22 +12,26 @@ local util = require("../util")
 local function wanted(kit, arguments)
 	local shows = arguments.shows or "weapon"
 	local book, wrong
-	if shows == "finish" and util.given(arguments, "f_main") then
-		-- The colours in the fields, before they are saved.
+	if shows == "finish" and (util.given(arguments, "f_main") or forms.chosen(arguments.f_id)) then
 		local id = forms.chosen(arguments.f_id) or "shown_finish"
 		local finish, at = common.find(kit, "finishes", id)
-		finish = forms.read_finish(finish or { id = id, number = common.next_number(kit, "finishes"), name = "This finish" }, arguments)
-		kit = util.copy(kit)
-		if at then
-			kit.finishes[at] = finish
+		if util.given(arguments, "f_main") then
+			-- The colours in the fields, before they are saved.
+			finish = forms.read_finish(finish or { id = id, number = common.next_number(kit, "finishes"), name = "This finish" }, arguments)
+			kit = util.copy(kit)
+			if at then
+				kit.finishes[at] = finish
+			else
+				table.insert(kit.finishes, finish)
+			end
 		else
-			table.insert(kit.finishes, finish)
+			finish = common.need_entry(kit, "finishes", id)
 		end
 		book, wrong = common.book(kit)
 		if book then
 			local weapon = book.weapon[forms.chosen(arguments.f_on) or ""] or book.weapons[1]
 			local build = Rules.start(book, weapon.id)
-			build.finish = id
+			build.finish = finish.id
 			return book, build
 		end
 	end
