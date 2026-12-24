@@ -1,6 +1,7 @@
 -- A flat game's mine: which of its cells are there, which have been seen, and
 -- what each is made of.
 local Digs = require(game.ReplicatedStorage["cashel-diggable_worlds-digs"])
+local DEPOSIT, FLAT = Digs.KEPT.deposit, Digs.KEPT.flat
 
 local Core, KEEP, setting = Digs.Core, Digs.KEEP, Digs.setting
 local KNOWN, read_on, reading, join = Digs.KNOWN, Digs.read_on, Digs.reading, Digs.join
@@ -179,14 +180,14 @@ local function show_cells(self, waiting)
 			end
 		end
 		local copy = game.spawn(if rich then ore else plain, x + (column - (wide + 1) / 2) * size, y - (row - 0.5) * size)
-		game.set(copy, "dig_deposit.mine", self)
-		game.set(copy, "dig_deposit.column", column)
-		game.set(copy, "dig_deposit.row", row)
+		game.set(copy, DEPOSIT.mine, self)
+		game.set(copy, DEPOSIT.column, column)
+		game.set(copy, DEPOSIT.row, row)
 		if wall then
-			game.set(copy, "dig_deposit.wall", true)
+			game.set(copy, DEPOSIT.wall, true)
 			game.set_colour(copy, 0.16, 0.16, 0.18)
 		else
-			game.set(copy, "dig_deposit.ground", Core.number_of(ground))
+			game.set(copy, DEPOSIT.ground, Core.number_of(ground))
 			local colour = colours[ground] or { hex(Core.sheet_rule(sheet, ground).colour or Core.colour(ground)) }
 			colours[ground] = colour
 			if colour[1] then
@@ -205,11 +206,11 @@ function Mines.tick(self)
 	if setting(self, "flat_mine", "cell") == nil then
 		return
 	end
-	if game.get(self, "flat_mine.laid") ~= true then
+	if game.get(self, FLAT.laid) ~= true then
 		if forget_cells(self) then
 			return
 		end
-		game.set(self, "flat_mine.laid", true)
+		game.set(self, FLAT.laid, true)
 		local row = {}
 		for column = 0, (setting(self, "flat_mine", "wide") or 40) + 1 do
 			table.insert(row, `{column} 1;`)

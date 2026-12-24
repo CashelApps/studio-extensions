@@ -15,6 +15,13 @@ local Show = {}
 
 local LOOKS = "cashel.parkour.looks"
 Show.LOOKS = LOOKS
+-- What its looks keep, by name, for the same reason as the engine's: a game
+-- may have runners and none of their looks.
+local KEPT = {}
+for _, key in { "feet", "size", "free", "bones" } do
+  KEPT[key] = `parkour_looks.{key}`
+end
+local GROUNDED = Parkour.CHARACTER.grounded
 
 local abs, min, max, floor = math.abs, math.min, math.max, math.floor
 local sin, cos, sqrt, atan2 = math.sin, math.cos, math.sqrt, math.atan2
@@ -206,11 +213,11 @@ end
 
 -- How big its body is, as `note` below last left it, or nil.
 local function fitted(o)
-  local foot, sized = game.get(o, "parkour_looks.feet")
+  local foot, sized = game.get(o, KEPT.feet)
   if sized == 0 then
     return nil
   end
-  local tall, wide = game.get(o, "parkour_looks.size")
+  local tall, wide = game.get(o, KEPT.size)
   return tall, wide, foot
 end
 
@@ -256,7 +263,7 @@ function Show.heard(o, event)
     end
   end
   if what == "slide" or what == "roll" or what == "dash" then
-    if game.get(o, "character.grounded") then
+    if game.get(o, GROUNDED) then
       local x, y, z = soles(o)
       puff(o, "dust", x, y + 0.05, z, if what == "slide" then 10 else 14)
     end
@@ -283,26 +290,26 @@ end
 -- show box reads the game, and nothing a script keeps.
 local function note(o)
   local _, sy = game.size(o)
-  local _, sized = game.get(o, "parkour_looks.feet")
+  local _, sized = game.get(o, KEPT.feet)
   if abs(sized - sy) > 0.002 * sy then
     local tall, wide, foot = Parkour.fitted(o)
     if tall then
-      game.set(o, "parkour_looks.size", tall, wide)
-      game.set(o, "parkour_looks.feet", foot, sy)
+      game.set(o, KEPT.size, tall, wide)
+      game.set(o, KEPT.feet, foot, sy)
     end
   end
   local player = game.player(o)
   local free = player ~= nil and Parkour.free(o)
-  if game.get(o, "parkour_looks.free") ~= free then
-    game.set(o, "parkour_looks.free", free)
+  if game.get(o, KEPT.free) ~= free then
+    game.set(o, KEPT.free, free)
   end
   -- One that nobody plays has its bones learnt once it goes somewhere: a
   -- crowd that only stands about needs no poses.
-  if game.get(o, "parkour_looks.bones") == 0 and game.setting(o, "poses", LOOKS) ~= false
+  if game.get(o, KEPT.bones) == 0 and game.setting(o, "poses", LOOKS) ~= false
     and (player or goes(o)) then
     local scale = learn(o)
     if scale then
-      game.set(o, "parkour_looks.bones", scale)
+      game.set(o, KEPT.bones, scale)
     end
   end
 end
@@ -332,7 +339,7 @@ function Show.tick(o, dt)
   end
   local x, y, z, tall, wide = soles(o)
   if move == "slide" then
-    if tick % 2 == 0 and game.get(o, "character.grounded") then
+    if tick % 2 == 0 and game.get(o, GROUNDED) then
       puff(o, "dust", x, y + 0.05, z, 3)
     end
   elseif move == "rail" then
@@ -716,7 +723,7 @@ function Show.draw(objects, dt)
         posed[#posed + 1] = { o = o, move = move, age = age, was = was, k = k, left = left, player = player }
       end
       if player then
-        if move ~= "grapple" and game.get(o, "parkour_looks.free") and game.setting(o, "marks", LOOKS) ~= false then
+        if move ~= "grapple" and game.get(o, KEPT.free) and game.setting(o, "marks", LOOKS) ~= false then
           mark(o, player, now, tall, wide, foot)
         end
         if game.setting(o, "streaks", LOOKS) ~= false then
@@ -744,7 +751,7 @@ function Show.draw(objects, dt)
   for i = 1, min(#posed, MOST_POSED) do
     local p = posed[i]
     local o = p.o
-    local scale = game.get(o, "parkour_looks.bones")
+    local scale = game.get(o, KEPT.bones)
     local clip = clip_for(o, p.move)
     local know
     if scale > 0 and game.setting(o, "poses", LOOKS) ~= false and not (clip and game.track(o, clip)) then

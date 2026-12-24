@@ -28,6 +28,89 @@ for _, name in { "bag", "charge", "deposit", "depot", "dig_site", "digger", "fla
 	BEHAVIOURS[name] = MINE .. name
 end
 
+-- The names of what the plugin's behaviours keep. A game has one only once
+-- something in it carries that behaviour, and a name written out in a call
+-- has to be the game's, or its scripts don't load. So every call takes them
+-- from here.
+local DIGGER = {
+	kind = "digger",
+	aim = "digger.aim",
+	at = "digger.at",
+	at_height = "digger.at_height",
+	charges = "digger.charges",
+	depth = "digger.depth",
+	digging = "digger.digging",
+	face = "digger.face",
+	on = "digger.on",
+	owned = "digger.owned",
+	ping = "digger.ping",
+	ping_far = "digger.ping_far",
+	ping_way = "digger.ping_way",
+	progress = "digger.progress",
+	rate = "digger.rate",
+	shop = "digger.shop",
+	tool = "digger.tool",
+}
+local BAG = {
+	kind = "dig_bag",
+	level = "dig_bag.level",
+	money = "dig_bag.money",
+	room = "dig_bag.room",
+	used = "dig_bag.used",
+}
+local DEPOSIT = {
+	kind = "dig_deposit",
+	away = "dig_deposit.away",
+	back = "dig_deposit.back",
+	base = "dig_deposit.base",
+	base_deep = "dig_deposit.base_deep",
+	column = "dig_deposit.column",
+	ground = "dig_deposit.ground",
+	mine = "dig_deposit.mine",
+	row = "dig_deposit.row",
+	solid = "dig_deposit.solid",
+	taken = "dig_deposit.taken",
+	wall = "dig_deposit.wall",
+}
+local CHARGE = {
+	kind = "dig_charge",
+	box = "dig_charge.box",
+	by = "dig_charge.by",
+	left = "dig_charge.left",
+	step = "dig_charge.step",
+}
+local FLAT = {
+	kind = "flat_mine",
+	laid = "flat_mine.laid",
+}
+local SITE = {
+	kind = "dig_site",
+	dug = "dig_site.dug",
+}
+local DEPOT = {
+	kind = "dig_depot",
+	last = "dig_depot.last",
+	last_at = "dig_depot.last_at",
+	sold = "dig_depot.sold",
+}
+Digs.KEPT = { digger = DIGGER, bag = BAG, deposit = DEPOSIT, charge = CHARGE, flat = FLAT, site = SITE, depot = DEPOT }
+
+-- Whether `object` carries `kind`, which nothing does in a game that has
+-- none.
+local function has(object, kind)
+	local known, carries = pcall(game.has, object, kind)
+	return known and carries
+end
+Digs.has = has
+
+-- What `search` finds that carries the kind it is asked for: nothing, in a
+-- game that has none.
+local function found(search, ...)
+	local known, all = pcall(search, ...)
+	return if known then all else {}
+end
+Digs.found = found
+
 -- A setting of one of the plugin's behaviours on `object`.
 local function setting(object, behaviour, key)
 	return game.setting(object, key, BEHAVIOURS[behaviour])
@@ -47,7 +130,7 @@ end
 
 -- The object that holds the game's dig rules, or nil.
 function Digs.site()
-	return game.objects("dig_site")[1]
+	return found(game.objects, SITE.kind)[1]
 end
 
 -- What the plugin keeps between calls starts with this.
@@ -232,7 +315,7 @@ end
 
 -- The objects carrying `component` within `reach` of a place.
 function Digs.near(flat, x, y, z, reach, component)
-	return if flat then game.nearby(x, y, reach, component) else game.nearby_xyz(x, y, z, reach, component)
+	return if flat then found(game.nearby, x, y, reach, component) else found(game.nearby_xyz, x, y, z, reach, component)
 end
 
 -- The object in play that a setting of `object` points at: the nearest of
@@ -275,10 +358,10 @@ end
 -- a chest), else its own, else none.
 function Digs.bag_of(self)
 	local other = pointed_to(self, "digger", "bag")
-	if other and game.has(other, "dig_bag") then
+	if other and has(other, BAG.kind) then
 		return other
 	end
-	return game.has(self, "dig_bag") and self or nil
+	return has(self, BAG.kind) and self or nil
 end
 
 -- Where a bag's state holds how many of the item at each place it has.
@@ -307,7 +390,7 @@ end
 -- game has an item called the same, so crafting and trading use the ore too.
 function Digs.put(bag, items)
 	local packs = setting(bag, "bag", "to_pack") == true
-	local used = game.get(bag, "dig_bag.used") or 0
+	local used = game.get(bag, BAG.used) or 0
 	for _, item in items do
 		if item.count > 0 then
 			local field = COUNTS[item.place]
@@ -326,18 +409,18 @@ function Digs.put(bag, items)
 			used += now - before
 		end
 	end
-	game.set(bag, "dig_bag.used", math.max(used, 0))
+	game.set(bag, BAG.used, math.max(used, 0))
 end
 
 -- Counts what a bag holds in all, once something went in or came out.
 function Digs.recount(bag)
 	local _, all = Digs.counts(bag)
-	game.set(bag, "dig_bag.used", all)
+	game.set(bag, BAG.used, all)
 end
 
 -- How much more a bag takes.
 function Digs.room(bag)
-	return math.max((game.get(bag, "dig_bag.room") or 0) - (game.get(bag, "dig_bag.used") or 0), 0)
+	return math.max((game.get(bag, BAG.room) or 0) - (game.get(bag, BAG.used) or 0), 0)
 end
 
 ---------------------------------------------------------------------------
@@ -434,14 +517,14 @@ end
 -- The nearest deposit along a way from a place, in a flat game.
 local function flat_hit(x, y, dx, dy, reach)
 	local best, near
-	for _, object in game.nearby(x + dx * reach / 2, y + dy * reach / 2, reach, "dig_deposit") do
+	for _, object in found(game.nearby, x + dx * reach / 2, y + dy * reach / 2, reach, DEPOSIT.kind) do
 		local ox, oy = game.position(object)
 		local w, h = game.size(object)
 		local from, to = through(ox - x, dx, (w or 1) / 2, 0, near or reach)
 		if from then
 			from = through(oy - y, dy, (h or 1) / 2, from, to)
 		end
-		if from and (near == nil or from < near) and game.get(object, "dig_deposit.away") ~= true then
+		if from and (near == nil or from < near) and game.get(object, DEPOSIT.away) ~= true then
 			best, near = object, from
 		end
 	end
@@ -660,24 +743,24 @@ end
 
 -- What a deposit is made of: what it was given in play, else its setting.
 function Digs.deposit_ground(object)
-	local own = Core.ground_of(game.get(object, "dig_deposit.ground") or 0)
+	local own = Core.ground_of(game.get(object, DEPOSIT.ground) or 0)
 	return own or setting(object, "deposit", "ground") or "Rock"
 end
 
 -- What the place `aim` met is made of, how deep that lies, and what it
 -- is: `deposit`, `ground` or `block`. Nil for anything nobody digs.
 function Digs.made_of(site, aim)
-	if aim.object and game.has(aim.object, "dig_deposit") then
-		if game.get(aim.object, "dig_deposit.away") == true then
+	if aim.object and has(aim.object, DEPOSIT.kind) then
+		if game.get(aim.object, DEPOSIT.away) == true then
 			return nil
 		end
-		if game.get(aim.object, "dig_deposit.wall") == true then
+		if game.get(aim.object, DEPOSIT.wall) == true then
 			return "Rock", 0, "wall"
 		end
 		-- A mine's cell lies as deep as its row says.
-		local mine, depth = game.get(aim.object, "dig_deposit.mine") or 0, 0
-		if mine ~= 0 and game.has(mine, "flat_mine") then
-			depth = (game.get(aim.object, "dig_deposit.row") - 0.5) * (setting(mine, "flat_mine", "cell_metres") or 1)
+		local mine, depth = game.get(aim.object, DEPOSIT.mine) or 0, 0
+		if mine ~= 0 and has(mine, FLAT.kind) then
+			depth = (game.get(aim.object, DEPOSIT.row) - 0.5) * (setting(mine, "flat_mine", "cell_metres") or 1)
 		end
 		return Digs.deposit_ground(aim.object), depth, "deposit"
 	end
@@ -707,14 +790,14 @@ end
 -- Takes one bite out of a deposit, or `bites` of them: gives the ground
 -- that came out, in cubic metres. The last one takes it away.
 function Digs.chip(object, bites)
-	if game.get(object, "dig_deposit.away") == true or game.get(object, "dig_deposit.wall") == true then
+	if game.get(object, DEPOSIT.away) == true or game.get(object, DEPOSIT.wall) == true then
 		return 0
 	end
 	local all = setting(object, "deposit", "bites") or 1
-	local taken = game.get(object, "dig_deposit.taken") or 0
+	local taken = game.get(object, DEPOSIT.taken) or 0
 	local now = math.min(taken + (bites or 1), all)
-	game.set(object, "dig_deposit.taken", now)
-	game.set(object, "dig_deposit.away", now >= all)
+	game.set(object, DEPOSIT.taken, now)
+	game.set(object, DEPOSIT.away, now >= all)
 	game.emit("dig_deposit_bite", object)
 	return (now - taken) * (setting(object, "deposit", "volume") or 1)
 end
@@ -773,7 +856,7 @@ end
 -- Adds to what has been dug in the game in all.
 function Digs.count(site, volume)
 	if site and volume > 0 then
-		game.set(site, "dig_site.dug", (game.get(site, "dig_site.dug") or 0) + volume)
+		game.set(site, SITE.dug, (game.get(site, SITE.dug) or 0) + volume)
 	end
 end
 
@@ -824,7 +907,7 @@ function Digs.tool_of(self, site)
 		return if line ~= "" then Core.line_tool(line) else nil
 	end
 	local tools = tool_text(site)
-	return tools and Core.line_tool(Core.line(tools, game.get(self, "digger.tool") or 1))
+	return tools and Core.line_tool(Core.line(tools, game.get(self, DIGGER.tool) or 1))
 end
 
 -- A way in the world as the two angles a digger's state holds, and back.
@@ -839,18 +922,18 @@ local function way(object, field)
 end
 
 local function pointed_at(self)
-	local x, z = game.get_value(self, "digger.at")
-	return x, game.get(self, "digger.at_height"), z
+	local x, z = game.get_value(self, DIGGER.at)
+	return x, game.get(self, DIGGER.at_height), z
 end
 
 local function point_at(self, state, ground, depth, aim)
-	game.set(self, "digger.aim", Core.AIMS[state])
-	game.set(self, "digger.on", if ground then Core.number_of(ground) else 0)
-	game.set(self, "digger.depth", math.clamp(depth, 0, 100000))
+	game.set(self, DIGGER.aim, Core.AIMS[state])
+	game.set(self, DIGGER.on, if ground then Core.number_of(ground) else 0)
+	game.set(self, DIGGER.depth, math.clamp(depth, 0, 100000))
 	if aim then
-		game.set_value(self, "digger.at", aim.x, aim.z)
-		game.set(self, "digger.at_height", aim.y)
-		game.set_value(self, "digger.face", angles(aim.nx, aim.ny, aim.nz))
+		game.set_value(self, DIGGER.at, aim.x, aim.z)
+		game.set(self, DIGGER.at_height, aim.y)
+		game.set_value(self, DIGGER.face, angles(aim.nx, aim.ny, aim.nz))
 	end
 end
 
@@ -860,8 +943,8 @@ end
 local function point_at_nothing(self, state)
 	local _, y = game.position_xyz(self)
 	local metre = Digs.metre(Digs.flat(self, "digger"))
-	local top = game.get(self, "digger.at_height") + game.get(self, "digger.depth") * metre
-	game.set(self, "digger.at_height", y)
+	local top = game.get(self, DIGGER.at_height) + game.get(self, DIGGER.depth) * metre
+	game.set(self, DIGGER.at_height, y)
 	point_at(self, state, nil, (top - y) / metre, nil)
 end
 
@@ -873,8 +956,8 @@ local MOST_HEARD = 60
 -- in that tick.
 local function detect(self, site, now)
 	local reach = setting(self, "digger", "detect_reach") or 24
-	local heard = game.get(self, "digger.ping") ~= 0
-	local wait = if heard then Core.ping_every(game.get(self, "digger.ping_far"), reach) else 1.5
+	local heard = game.get(self, DIGGER.ping) ~= 0
+	local wait = if heard then Core.ping_every(game.get(self, DIGGER.ping_far), reach) else 1.5
 	if not now and not every(wait) then
 		return false
 	end
@@ -895,13 +978,13 @@ local function detect(self, site, now)
 	-- A deposit nearer than that is what it hears.
 	ores = `, {ores}, `
 	local metre = Digs.metre(flat)
-	for i, object in Digs.near(flat, x, y, z, reach * metre, "dig_deposit") do
+	for i, object in Digs.near(flat, x, y, z, reach * metre, DEPOSIT.kind) do
 		-- They come nearest first, so the first it hears is the one.
 		if i > MOST_HEARD then
 			break
 		end
 		local name = Digs.deposit_ground(object)
-		if game.get(object, "dig_deposit.away") ~= true and string.find(ores, `, {name}, `, 1, true) then
+		if game.get(object, DEPOSIT.away) ~= true and string.find(ores, `, {name}, `, 1, true) then
 			local ox, oy, oz = game.position_xyz(object)
 			local away = length(ox - x, oy - y, oz - z) / metre
 			if far == nil or away < far then
@@ -911,12 +994,12 @@ local function detect(self, site, now)
 		end
 	end
 	if ground == nil then
-		game.set(self, "digger.ping", 0)
+		game.set(self, DIGGER.ping, 0)
 		return true
 	end
-	game.set(self, "digger.ping", Core.number_of(ground))
-	game.set(self, "digger.ping_far", math.clamp(far, 0, 1000))
-	game.set_value(self, "digger.ping_way", angles(px - x, py - y, pz - z))
+	game.set(self, DIGGER.ping, Core.number_of(ground))
+	game.set(self, DIGGER.ping_far, math.clamp(far, 0, 1000))
+	game.set_value(self, DIGGER.ping_way, angles(px - x, py - y, pz - z))
 	Digs.play(self, "digger", "sound_ping", 0.4 + 0.6 * (1 - far / reach))
 	game.emit("digging_ping", self)
 	return true
@@ -955,7 +1038,7 @@ end
 -- Whether something put `half` a side round a place would bury `self` or
 -- anybody else who carries a bag.
 local function buries(self, x, y, z, half)
-	local others = game.nearby_xyz(x, y, z, half * 1.8 + 2, "dig_bag")
+	local others = found(game.nearby_xyz, x, y, z, half * 1.8 + 2, BAG.kind)
 	table.insert(others, self)
 	for _, other in others do
 		local ox, oy, oz = game.position_xyz(other)
@@ -1053,7 +1136,7 @@ end
 -- points, `dx, dy, dz`, when nothing is in reach.
 local function throw_charge(self, hands, aim, dx, dy, dz)
 	local kind = setting(self, "digger", "charge")
-	local left = game.get(self, "digger.charges") or 0
+	local left = game.get(self, DIGGER.charges) or 0
 	if kind == nil or left < 1 then
 		return
 	end
@@ -1096,8 +1179,8 @@ local function throw_charge(self, hands, aim, dx, dy, dz)
 		game.set_velocity_xyz(thrown, dx * speed, dy * speed, dz * speed)
 	end
 	-- What it blasts out goes in the bag of whoever threw it.
-	pcall(game.set, thrown, "dig_charge.by", self)
-	game.set(self, "digger.charges", left - 1)
+	pcall(game.set, thrown, CHARGE.by, self)
+	game.set(self, DIGGER.charges, left - 1)
 end
 
 local function dust(self, aim, count)
@@ -1164,9 +1247,9 @@ local function take_bite(self, hands, site)
 	if kind == nil or tool == nil or sheet == nil then
 		return
 	end
-	local depth, aim = game.get(self, "digger.depth"), { object = object }
+	local depth, aim = game.get(self, DIGGER.depth), { object = object }
 	aim.x, aim.y, aim.z = pointed_at(self)
-	aim.nx, aim.ny, aim.nz = way(self, "digger.face")
+	aim.nx, aim.ny, aim.nz = way(self, DIGGER.face)
 	if kind == "deposit" and not game.exists(aim.object) then
 		return
 	end
@@ -1201,26 +1284,26 @@ function Digs.digger_tick(self, dt)
 	local listened = false
 	if setting(self, "digger", "always_detects") == true or asked(game.held, hands, actions[5]) then
 		listened = not acts and detect(self, site, asked(game.pressed, hands, actions[5]))
-	elseif game.get(self, "digger.ping") ~= 0 then
-		game.set(self, "digger.ping", 0)
+	elseif game.get(self, DIGGER.ping) ~= 0 then
+		game.set(self, DIGGER.ping, 0)
 	end
 
-	local progress = game.get(self, "digger.progress") or 0
-	local rate = game.get(self, "digger.rate") or 0
+	local progress = game.get(self, DIGGER.progress) or 0
+	local rate = game.get(self, DIGGER.rate) or 0
 	if not acts then
 		if progress >= 1 and not listened then
 			if not bite_fits(self, site) then
 				return
 			end
-			game.set(self, "digger.progress", 0)
-			game.set(self, "digger.rate", 0)
+			game.set(self, DIGGER.progress, 0)
+			game.set(self, DIGGER.rate, 0)
 			take_bite(self, hands, site)
 			return
 		end
 		if wants and rate > 0 and (listened or (tick + self) % 3 ~= 0) and progress + rate * dt < 1 then
 			-- Under way: it looks again at what it digs every third tick, and
 			-- no two players' diggers next to each other look on the same one.
-			game.set(self, "digger.progress", progress + rate * dt)
+			game.set(self, DIGGER.progress, progress + rate * dt)
 			return
 		end
 		-- Between digs it looks a few times a second, for the screens.
@@ -1230,7 +1313,7 @@ function Digs.digger_tick(self, dt)
 	end
 	if (tick + self) % 6 == 0 then
 		local bag = Digs.bag_of(self)
-		game.set(self, "digger.shop", bag ~= nil and Digs.depot_of(bag) ~= nil)
+		game.set(self, DIGGER.shop, bag ~= nil and Digs.depot_of(bag) ~= nil)
 	end
 
 	local own = setting(self, "digger", "own_tool")
@@ -1240,8 +1323,8 @@ function Digs.digger_tick(self, dt)
 		end)
 	end
 	if swaps and (own == nil or own == "") then
-		local owned = math.clamp(game.get(self, "digger.owned") or 1, 1, math.max(#(Digs.tools(site) or {}), 1))
-		game.set(self, "digger.tool", (game.get(self, "digger.tool") or 1) % owned + 1)
+		local owned = math.clamp(game.get(self, DIGGER.owned) or 1, 1, math.max(#(Digs.tools(site) or {}), 1))
+		game.set(self, DIGGER.tool, (game.get(self, DIGGER.tool) or 1) % owned + 1)
 		progress, rate = 0, 0
 	end
 	local tool, sheet = Digs.tool_of(self, site), Digs.sheet(site)
@@ -1259,9 +1342,9 @@ function Digs.digger_tick(self, dt)
 	end
 	if ground == nil then
 		point_at_nothing(self, if aim and aim.far then "far" else "nothing")
-		game.set(self, "digger.progress", 0)
-		game.set(self, "digger.rate", 0)
-		game.set(self, "digger.digging", false)
+		game.set(self, DIGGER.progress, 0)
+		game.set(self, DIGGER.rate, 0)
+		game.set(self, DIGGER.digging, false)
 		return
 	end
 
@@ -1289,14 +1372,14 @@ function Digs.digger_tick(self, dt)
 		point_at(self, state, ground, depth or 0, aim)
 	end
 	if not wants or state ~= "ok" then
-		if wants and game.get(self, "digger.digging") ~= true then
+		if wants and game.get(self, DIGGER.digging) ~= true then
 			-- Once for each try, not every tick of it.
 			Digs.play(self, "digger", "sound_no")
 			game.emit(if state == "full" then "digging_full" else "digging_too_hard", self)
 		end
-		game.set(self, "digger.digging", wants)
-		game.set(self, "digger.rate", 0)
-		game.set(self, "digger.progress", if wants then progress else 0)
+		game.set(self, DIGGER.digging, wants)
+		game.set(self, DIGGER.rate, 0)
+		game.set(self, DIGGER.progress, if wants then progress else 0)
 		return
 	end
 
@@ -1304,9 +1387,9 @@ function Digs.digger_tick(self, dt)
 	local seconds = Core.seconds(rule, tool) / math.max(setting(self, "digger", "power_times") or 1, 0.01) - dt
 	local finished
 	progress, finished = Core.further(progress, dt, seconds)
-	game.set(self, "digger.digging", true)
-	game.set(self, "digger.progress", if finished then 1 else math.min(progress, 0.9999))
-	game.set(self, "digger.rate", if finished then 0 else math.min(1 / seconds, 1000))
+	game.set(self, DIGGER.digging, true)
+	game.set(self, DIGGER.progress, if finished then 1 else math.min(progress, 0.9999))
+	game.set(self, DIGGER.rate, if finished then 0 else math.min(1 / seconds, 1000))
 	if finished then
 		point_at(self, state, ground, depth or 0, aim)
 		bite_waits(self, kind, aim.object)
@@ -1331,7 +1414,7 @@ local function back_name(list)
 end
 
 local function comes_back(object, tick)
-	game.set(object, "dig_deposit.back", tick)
+	game.set(object, DEPOSIT.back, tick)
 	local list = back_list(tick)
 	local waiting = game.kept(back_name(list)) or ""
 	-- What one list has no room for comes back a little later.
@@ -1356,13 +1439,13 @@ local function bring_back(list, tick)
 		waiting = string.sub(waiting, rest)
 		local object = tonumber(id)
 		-- One that left the game, or that another scene has something else for.
-		local back = if game.has(object, "dig_deposit") then game.get(object, "dig_deposit.back") else 0
+		local back = if has(object, DEPOSIT.kind) then game.get(object, DEPOSIT.back) else 0
 		if back > tick then
 			waiting ..= `{id};`
 		elseif back > 0 then
-			game.set(object, "dig_deposit.back", 0)
-			game.set(object, "dig_deposit.taken", 0)
-			game.set(object, "dig_deposit.away", false)
+			game.set(object, DEPOSIT.back, 0)
+			game.set(object, DEPOSIT.taken, 0)
+			game.set(object, DEPOSIT.away, false)
 			Digs.show_deposit(object)
 			game.emit("digging_returned", object)
 		end
@@ -1385,7 +1468,7 @@ end
 -- A bag holds what its own `room` says, or what its size in the game's
 -- list of bags does.
 function Digs.bag_tick(self)
-	if (game.get(self, "dig_bag.room") or 0) > 0 and not every(0.25) then
+	if (game.get(self, BAG.room) or 0) > 0 and not every(0.25) then
 		return
 	end
 	local room = setting(self, "bag", "room") or 0
@@ -1394,11 +1477,11 @@ function Digs.bag_tick(self)
 		if bags == nil then
 			return
 		end
-		local bag = bags[math.clamp(game.get(self, "dig_bag.level") or 1, 1, math.max(#bags, 1))]
+		local bag = bags[math.clamp(game.get(self, BAG.level) or 1, 1, math.max(#bags, 1))]
 		room = if bag then Core.line_bag(bag).room else 30
 	end
-	if game.get(self, "dig_bag.room") ~= room then
-		game.set(self, "dig_bag.room", room)
+	if game.get(self, BAG.room) ~= room then
+		game.set(self, BAG.room, room)
 	end
 end
 
@@ -1407,7 +1490,7 @@ end
 function Digs.depot_of(bag)
 	local x, y, z = game.position_xyz(bag)
 	local best, near
-	for _, depot in game.objects("dig_depot") do
+	for _, depot in found(game.objects, DEPOT.kind) do
 		local flat = Digs.flat(depot, "depot")
 		local ox, oy, oz = game.position_xyz(depot)
 		local away = length(ox - x, oy - y, if flat then 0 else oz - z)
@@ -1429,7 +1512,7 @@ local function purse(depot, customer)
 			return named
 		end
 	end
-	return "dig_bag.money"
+	return BAG.money
 end
 
 local function sell(depot, customer, site)
@@ -1450,13 +1533,13 @@ local function sell(depot, customer, site)
 	for place in counts do
 		game.set(customer, COUNTS[place], stays[place] or 0)
 	end
-	game.set(customer, "dig_bag.used", left)
+	game.set(customer, BAG.used, left)
 	all -= left
 	local field = purse(depot, customer)
 	game.set(customer, field, (game.get(customer, field) or 0) + paid)
-	game.set(depot, "dig_depot.sold", (game.get(depot, "dig_depot.sold") or 0) + paid)
-	game.set(depot, "dig_depot.last", paid)
-	game.set(depot, "dig_depot.last_at", game.tick())
+	game.set(depot, DEPOT.sold, (game.get(depot, DEPOT.sold) or 0) + paid)
+	game.set(depot, DEPOT.last, paid)
+	game.set(depot, DEPOT.last_at, game.tick())
 	Digs.play(depot, "depot", "sound_sold")
 	game.emit_with("digging_sold", { money = paid, amount = all }, customer)
 end
@@ -1487,13 +1570,13 @@ local DEPOT_ACTIONS = { "sell_action", "tool_action", "bag_action", "refill_acti
 
 -- What each of them sells.
 local function sell_tool(depot, customer, site)
-	if not game.has(customer, "digger") or (setting(customer, "digger", "own_tool") or "") ~= "" then
+	if not has(customer, DIGGER.kind) or (setting(customer, "digger", "own_tool") or "") ~= "" then
 		return
 	end
-	local level = upgrade(depot, customer, Digs.tools(site), game.get(customer, "digger.owned") or 1, Core.line_tool, "tool")
+	local level = upgrade(depot, customer, Digs.tools(site), game.get(customer, DIGGER.owned) or 1, Core.line_tool, "tool")
 	if level then
-		game.set(customer, "digger.owned", level)
-		game.set(customer, "digger.tool", level)
+		game.set(customer, DIGGER.owned, level)
+		game.set(customer, DIGGER.tool, level)
 	end
 end
 
@@ -1502,10 +1585,10 @@ local function sell_bag(depot, customer, site)
 		return
 	end
 	local bags = Digs.bags(site)
-	local level = upgrade(depot, customer, bags, game.get(customer, "dig_bag.level") or 1, Core.line_bag, "bag")
+	local level = upgrade(depot, customer, bags, game.get(customer, BAG.level) or 1, Core.line_bag, "bag")
 	if level then
-		game.set(customer, "dig_bag.level", level)
-		game.set(customer, "dig_bag.room", Core.line_bag(bags[level]).room)
+		game.set(customer, BAG.level, level)
+		game.set(customer, BAG.room, Core.line_bag(bags[level]).room)
 	end
 end
 
@@ -1514,17 +1597,17 @@ local MOST_CHARGES = 999
 
 local function sell_charge(depot, customer)
 	local price = setting(depot, "depot", "charge_price") or 0
-	if price <= 0 or not game.has(customer, "digger") or setting(customer, "digger", "charge") == nil then
+	if price <= 0 or not has(customer, DIGGER.kind) or setting(customer, "digger", "charge") == nil then
 		return
 	end
-	local has = game.get(customer, "digger.charges") or 0
+	local has = game.get(customer, DIGGER.charges) or 0
 	local field = purse(depot, customer)
 	local money = game.get(customer, field) or 0
 	if has >= MOST_CHARGES then
 		Digs.play(depot, "depot", "sound_no")
 	elseif money >= price then
 		game.set(customer, field, money - price)
-		game.set(customer, "digger.charges", has + 1)
+		game.set(customer, DIGGER.charges, has + 1)
 		Digs.play(depot, "depot", "sound_bought")
 		game.emit_with("digging_upgraded", { what = "charge", name = "Charge" }, customer)
 	else
@@ -1539,7 +1622,7 @@ function Digs.depot_tick(self)
 	local x, y, z = game.position_xyz(self)
 	local flat = Digs.flat(self, "depot")
 	local sells = setting(self, "depot", "sells_itself") == true and every(0.25)
-	for _, customer in Digs.near(flat, x, y, z, (setting(self, "depot", "reach") or 4) * Digs.metre(flat), "dig_bag") do
+	for _, customer in Digs.near(flat, x, y, z, (setting(self, "depot", "reach") or 4) * Digs.metre(flat), BAG.kind) do
 		local hands = Digs.hands(customer)
 		local actions = known_actions(self, "deals", #DEPOT_ACTIONS, function(place)
 			return setting(self, "depot", DEPOT_ACTIONS[place])
@@ -1562,34 +1645,34 @@ end
 -- Draws a deposit as what is left of it: smaller with each bite, gone
 -- with the last.
 function Digs.show_deposit(object)
-	local bx, by = game.get_value(object, "dig_deposit.base")
-	local bz = game.get(object, "dig_deposit.base_deep")
+	local bx, by = game.get_value(object, DEPOSIT.base)
+	local bz = game.get(object, DEPOSIT.base_deep)
 	if bx == 0 then
 		bx, by, bz = game.size(object)
-		game.set_value(object, "dig_deposit.base", bx, by)
-		game.set(object, "dig_deposit.base_deep", bz)
-		game.set(object, "dig_deposit.solid", game.collides(object))
+		game.set_value(object, DEPOSIT.base, bx, by)
+		game.set(object, DEPOSIT.base_deep, bz)
+		game.set(object, DEPOSIT.solid, game.collides(object))
 	end
-	local away = game.get(object, "dig_deposit.away") == true
-	local left = 1 - (game.get(object, "dig_deposit.taken") or 0) / math.max(setting(object, "deposit", "bites") or 1, 1)
+	local away = game.get(object, DEPOSIT.away) == true
+	local left = 1 - (game.get(object, DEPOSIT.taken) or 0) / math.max(setting(object, "deposit", "bites") or 1, 1)
 	local share = if away then 0.001 elseif setting(object, "deposit", "shrinks") == true then 0.55 + 0.45 * left else 1
 	game.set_size(object, bx * share, by * share, bz * share)
 	-- One that players walk through, such as a crystal, stays so.
-	game.set_collides(object, not away and game.get(object, "dig_deposit.solid") == true)
+	game.set_collides(object, not away and game.get(object, DEPOSIT.solid) == true)
 end
 
 -- What a deposit does as a bite is taken out of it.
 function Digs.deposit_hit(self)
-	local away = game.get(self, "dig_deposit.away") == true
+	local away = game.get(self, DEPOSIT.away) == true
 	if not away then
 		if setting(self, "deposit", "shrinks") == true then
 			Digs.show_deposit(self)
 		end
 		return
 	end
-	local mine = game.get(self, "dig_deposit.mine") or 0
+	local mine = game.get(self, DEPOSIT.mine) or 0
 	if mine ~= 0 then
-		game.emit_with("dig_mine_opened", `{game.get(self, "dig_deposit.column")} {game.get(self, "dig_deposit.row")}`, mine)
+		game.emit_with("dig_mine_opened", `{game.get(self, DEPOSIT.column)} {game.get(self, DEPOSIT.row)}`, mine)
 	end
 	local seconds = setting(self, "deposit", "returns") or 0
 	if seconds > 0 then
@@ -1623,7 +1706,7 @@ local function bite_of(self)
 	if type(own) == "string" and own ~= "" then
 		tool = Core.read_own_tool((Core.next_entries(own, 1, 1)))[1]
 	else
-		tool = site and Core.tool_at(words_of(site, "dig_site", "tools"), game.get(self, "digger.tool") or 1)
+		tool = site and Core.tool_at(words_of(site, "dig_site", "tools"), game.get(self, DIGGER.tool) or 1)
 	end
 	tool = tool or Core.line_tool(HANDS)
 	return if site and not block_cells(site) then reach_of(site, tool) else tool.bite
@@ -1635,10 +1718,10 @@ end
 function Digs.show(objects)
 	local time = game.time()
 	for _, self in objects do
-		local colour = MARKS[game.get(self, "digger.aim")]
+		local colour = MARKS[game.get(self, DIGGER.aim)]
 		if colour and setting(self, "digger", "marker") == true and not Digs.flat(self, "digger") then
 			local x, y, z = pointed_at(self)
-			local nx, ny, nz = way(self, "digger.face")
+			local nx, ny, nz = way(self, DIGGER.face)
 			-- Two ways across the face, square to it and to each other.
 			local ux, uy, uz = 0, nz, -ny
 			if math.abs(nx) >= 0.7 then
@@ -1647,7 +1730,7 @@ function Digs.show(objects)
 			local long = math.max(length(ux, uy, uz), 0.001)
 			ux, uy, uz = ux / long, uy / long, uz / long
 			local vx, vy, vz = ny * uz - nz * uy, nz * ux - nx * uz, nx * uy - ny * ux
-			local progress = game.get(self, "digger.progress") or 0
+			local progress = game.get(self, DIGGER.progress) or 0
 			local r = bite_of(self) * (1 - 0.7 * progress)
 			for i = 0, 11 do
 				local turn = (i / 12 + time * 0.06) * 2 * math.pi
@@ -1655,11 +1738,11 @@ function Digs.show(objects)
 				shown_box(x + ux * c + vx * s + nx * 0.06, y + uy * c + vy * s + ny * 0.06, z + uz * c + vz * s + nz * 0.06, 0.05, colour)
 			end
 		end
-		if game.get(self, "digger.ping") ~= 0 then
+		if game.get(self, DIGGER.ping) ~= 0 then
 			local x, y, z = game.position_xyz(self)
 			y += (setting(self, "digger", "eye_height") or 0) - 0.35
-			local dx, dy, dz = way(self, "digger.ping_way")
-			local far = game.get(self, "digger.ping_far")
+			local dx, dy, dz = way(self, DIGGER.ping_way)
+			local far = game.get(self, DIGGER.ping_far)
 			for i = 1, 4 do
 				local along = 0.9 + ((i / 4 + time * 0.8) % 1) * 1.4
 				if along < far then

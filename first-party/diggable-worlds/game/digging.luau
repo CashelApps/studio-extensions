@@ -3,6 +3,7 @@
 -- a charge. A quest asks for ten iron, a workbench takes them, a chest
 -- gives some, without any of them knowing how bags work.
 local Digs = require(game.ReplicatedStorage["cashel-diggable_worlds-digs"])
+local CHARGE = Digs.KEPT.charge
 
 local Digging = {}
 
@@ -52,10 +53,10 @@ end
 
 -- Lights a charge that waits, and says whether there was one to light.
 function Digging.light(charge)
-	if not game.has(charge, "dig_charge") or (game.get(charge, "dig_charge.left") or -1) >= 0 then
+	if not Digs.has(charge, CHARGE.kind) or (game.get(charge, CHARGE.left) or -1) >= 0 then
 		return false
 	end
-	game.set(charge, "dig_charge.left", Digs.setting(charge, "charge", "fuse") or 0)
+	game.set(charge, CHARGE.left, Digs.setting(charge, "charge", "fuse") or 0)
 	return true
 end
 
