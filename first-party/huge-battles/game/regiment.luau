@@ -9,7 +9,7 @@ local COMMANDER = "cashel.huge_battles.commander"
 local FINE = 8
 
 function on_show(objects)
-	local commander = Field.with_part("commander")[1]
+	local commander = Field.with_part(Field.Commander.part)[1]
 	if not commander or not game.setting(commander, "marks", COMMANDER) then
 		return
 	end
@@ -21,7 +21,7 @@ function on_show(objects)
 		end
 	end
 	local fine = #picked <= FINE
-	local land = game.get(commander, "commander.land")
+	local land = game.get(commander, Field.Commander.land)
 	for _, r in Field.read(picked) do
 		if r.mode ~= "gone" and r.strength >= 1 then
 			local ground = Marks.ground(land, r.y)

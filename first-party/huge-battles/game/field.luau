@@ -44,18 +44,41 @@ local SHAPES = { block = 1, wedge = 2, ring = 3, hollow = 4, scatter = 5 }
 -- What the ranks are drawn doing in each mode.
 local DOING = { fighting = 1, fleeing = 3 }
 
--- Every object with one of this plugin's parts; none when the game hasn't
--- taken that part.
-function Field.with_part(component: string)
-	local taken, list = pcall(game.objects, component)
+-- The names of the shared values each part keeps, put together here. A game
+-- has them only once something in it carries the part, and until then the
+-- engine refuses a script that writes one out in a call, so a script asks by
+-- `Field.Battle.phase`. A part's own name is its `part`.
+local function names(part: string, fields: string)
+	local all = { part = part }
+	for field in string.gmatch(fields, "%S+") do
+		all[field] = part .. "." .. field
+	end
+	return table.freeze(all)
+end
+local OfBattle = names("battle", "phase winner time seed steps pace news news_before")
+local OfRegiment =
+	names("regiment", "men heart doing foes goal face heading speed home via wear clocks place luck score block")
+local OfGround = names("battle_ground", "on")
+local OfRanks = names("ranks", "count files shape spread doing against beat")
+Field.Battle, Field.Regiment = OfBattle, OfRegiment
+Field.Commander = names("commander", "land")
+
+-- Every object with a part; none when nothing in the game carries it.
+function Field.with_part(part: string)
+	local taken, list = pcall(game.objects, part)
 	return if taken then list else {}
 end
 
--- A shared value of a part the game may not have: its name is put together
--- here, since the engine refuses a script that spells out one the game never
--- declared.
-local function value(object, component: string, field: string)
-	return game.get(object, `{component}.{field}`)
+-- The game's battle, if it has one.
+function Field.battle()
+	local taken, battle = pcall(game.first_object, OfBattle.part)
+	return if taken then battle else nil
+end
+
+-- Whether an object has a part, in a game where nothing may.
+function Field.has(object, part: string): boolean
+	local taken, has = pcall(game.has, object, part)
+	return taken and has
 end
 
 -- One number from several small ones. Each has room for `size` values;
@@ -168,7 +191,7 @@ function Field.flat(battle): boolean
 	if world ~= "auto" then
 		return world == "two_d"
 	end
-	local _, plane = game.get(battle, "battle.steps")
+	local _, plane = game.get(battle, OfBattle.steps)
 	if plane == 0 then
 		-- Only a 3D object looks at anything.
 		return not pcall(game.looked_at, battle, battle)
@@ -200,7 +223,7 @@ local function ahead(b, army: number): (number, number)
 	if not middles then
 		middles = {}
 		b.middles = middles
-		local all = game.objects("regiment")
+		local all = Field.with_part(OfRegiment.part)
 		local xs, ys = game.positions(all)
 		for i, object in all do
 			local own = game.setting(object, "army", REGIMENT)
@@ -266,7 +289,7 @@ local function join(b, book, battle, object, x: number, y: number, z: number)
 		fz = fz,
 	})
 	r.kind, r.form = kind, form
-	r.ranked = game.has(object, "ranks")
+	r.ranked = Field.has(object, OfRanks.part)
 	r.per_figure = said("per_figure")
 	r.fits = b.flat and said("fits")
 	return r
@@ -277,7 +300,7 @@ end
 -- takes a tick to look and a tick to step, and a step of a third of a second
 -- is as long as a big battle has room for, so it is never faster than that.
 function Field.pace(battle, dt: number): number
-	return min(1 / (6 * dt), game.setting(battle, "speed", BATTLE) * game.get(battle, "battle.pace") * 0.01)
+	return min(1 / (6 * dt), game.setting(battle, "speed", BATTLE) * game.get(battle, OfBattle.pace) * 0.01)
 end
 
 -- A regiment as the battle's rules have it, with what only this layer knows:
@@ -292,16 +315,16 @@ BLANK.ranked, BLANK.per_figure, BLANK.fits, BLANK.picked = false, 1, false, 0
 -- wants only those that `joined` and how many are `new`.
 function Field.load(battle, list, book, dt: number?, joined: boolean?)
 	local get = game.get
-	local seed = get(battle, "battle.seed")
+	local seed = get(battle, OfBattle.seed)
 	local b = Battle.new(nil, if seed > 0 then seed else game.setting(battle, "seed", BATTLE))
 	for _, row in Battle.rules do
 		b.rules[row[1]] = game.setting(battle, row[1], BATTLE)
 	end
 	b.rules.speed = Field.pace(battle, dt or 1 / 60)
-	b.time = get(battle, "battle.time")
-	b.steps, b.plane = get(battle, "battle.steps")
-	b.phase = if get(battle, "battle.phase") == Field.OVER then "over" else "fighting"
-	b.winner = get(battle, "battle.winner")
+	b.time = get(battle, OfBattle.time)
+	b.steps, b.plane = get(battle, OfBattle.steps)
+	b.phase = if get(battle, OfBattle.phase) == Field.OVER then "over" else "fighting"
+	b.winner = get(battle, OfBattle.winner)
 	b.book = book
 	b.object = battle
 	b.new = 0
@@ -317,21 +340,21 @@ function Field.load(battle, list, book, dt: number?, joined: boolean?)
 		end
 	end
 	local many = game.get_many
-	local strength, start = many(list, "regiment.men")
-	local morale, tired = many(list, "regiment.heart")
-	local mode, order = many(list, "regiment.doing")
-	local target, foe = many(list, "regiment.foes")
-	local goal_x, goal_z = many(list, "regiment.goal")
-	local face_x, face_z = many(list, "regiment.face")
-	local fx, fz = many(list, "regiment.heading")
-	local vx, vz = many(list, "regiment.speed")
-	local home_x, home_z = many(list, "regiment.home")
-	local via_x, via_z = many(list, "regiment.via")
-	local hurt, shock = many(list, "regiment.wear")
-	local clocks, charge = many(list, "regiment.clocks")
-	local fortune, load = many(list, "regiment.luck")
-	local kills, picked = many(list, "regiment.score")
-	local live, made = many(list, "regiment.block")
+	local strength, start = many(list, OfRegiment.men)
+	local morale, tired = many(list, OfRegiment.heart)
+	local mode, order = many(list, OfRegiment.doing)
+	local target, foe = many(list, OfRegiment.foes)
+	local goal_x, goal_z = many(list, OfRegiment.goal)
+	local face_x, face_z = many(list, OfRegiment.face)
+	local fx, fz = many(list, OfRegiment.heading)
+	local vx, vz = many(list, OfRegiment.speed)
+	local home_x, home_z = many(list, OfRegiment.home)
+	local via_x, via_z = many(list, OfRegiment.via)
+	local hurt, shock = many(list, OfRegiment.wear)
+	local clocks, charge = many(list, OfRegiment.clocks)
+	local fortune, load = many(list, OfRegiment.luck)
+	local kills, picked = many(list, OfRegiment.score)
+	local live, made = many(list, OfRegiment.block)
 
 	local kinds, formations = book.kinds, book.formations
 	for i, object in list do
@@ -437,11 +460,11 @@ function Field.store(b, after: string?)
 		clocks[i], charge[i] = two((r.stood + FORMING) * 1000, r.calm * 1000, CLOCK), two(r.momentum * 10000, r.impact * 1000, RUN_UP)
 		fortune[i], load[i] = r.fortune, max(-1, r.load)
 	end
-	set(list, "regiment.heart", morale, tired)
-	set(list, "regiment.foes", target, foe)
-	set(list, "regiment.wear", hurt, shock)
-	set(list, "regiment.clocks", clocks, charge)
-	set(list, "regiment.luck", fortune, load)
+	set(list, OfRegiment.heart, morale, tired)
+	set(list, OfRegiment.foes, target, foe)
+	set(list, OfRegiment.wear, hurt, shock)
+	set(list, OfRegiment.clocks, clocks, charge)
+	set(list, OfRegiment.luck, fortune, load)
 	if after == "looked" then
 		return
 	end
@@ -454,11 +477,11 @@ function Field.store(b, after: string?)
 		via_x[i], via_z[i] = r.via_x or 0, r.via_z or 0
 		live[i], made[i] = pack_live(r), pack_made(r)
 	end
-	set(list, "regiment.doing", mode, order)
-	set(list, "regiment.goal", goal_x, goal_z)
-	set(list, "regiment.face", face_x, face_z)
-	set(list, "regiment.via", via_x, via_z)
-	set(list, "regiment.block", live, made)
+	set(list, OfRegiment.doing, mode, order)
+	set(list, OfRegiment.goal, goal_x, goal_z)
+	set(list, OfRegiment.face, face_x, face_z)
+	set(list, OfRegiment.via, via_x, via_z)
+	set(list, OfRegiment.block, live, made)
 	if after == "ordered" then
 		return
 	end
@@ -471,11 +494,11 @@ function Field.store(b, after: string?)
 		x[i], z[i] = r.x, r.z
 		kills[i], picked[i] = r.kills, r.picked or 0
 	end
-	set(list, "regiment.men", strength, start)
-	set(list, "regiment.heading", fx, fz)
-	set(list, "regiment.speed", vx, vz)
-	set(list, "regiment.place", x, z)
-	set(list, "regiment.score", kills, picked)
+	set(list, OfRegiment.men, strength, start)
+	set(list, OfRegiment.heading, fx, fz)
+	set(list, OfRegiment.speed, vx, vz)
+	set(list, OfRegiment.place, x, z)
+	set(list, OfRegiment.score, kills, picked)
 	if after then
 		return
 	end
@@ -483,7 +506,7 @@ function Field.store(b, after: string?)
 	for i, r in b.regiments do
 		home_x[i], home_z[i] = r.home_x, r.home_z
 	end
-	set(list, "regiment.home", home_x, home_z)
+	set(list, OfRegiment.home, home_x, home_z)
 end
 
 -- Turns each regiment's object the way it faces and has its ranks drawn as
@@ -518,12 +541,12 @@ function Field.show(b)
 	end
 	if #list > 0 then
 		local set = game.set_many
-		set(list, "ranks.count", counts)
-		set(list, "ranks.files", files)
-		set(list, "ranks.shape", shapes)
-		set(list, "ranks.spread", spreads)
-		set(list, "ranks.doing", doing)
-		set(list, "ranks.against", against)
+		set(list, OfRanks.count, counts)
+		set(list, OfRanks.files, files)
+		set(list, OfRanks.shape, shapes)
+		set(list, OfRanks.spread, spreads)
+		set(list, OfRanks.doing, doing)
+		set(list, OfRanks.against, against)
 	end
 end
 
@@ -542,11 +565,11 @@ local function volley(b)
 		end
 	end
 	if #volleys > 0 then
-		local beats = game.get_many(volleys, "ranks.beat")
+		local beats = game.get_many(volleys, OfRanks.beat)
 		for i, beat in beats do
 			beats[i] = (beat + 1) % 1000000
 		end
-		game.set_many(volleys, "ranks.beat", beats)
+		game.set_many(volleys, OfRanks.beat, beats)
 	end
 end
 
@@ -592,8 +615,8 @@ end
 
 -- The places that slow or hide the regiments in them.
 local function zones(b)
-	for _, object in Field.with_part("battle_ground") do
-		if not value(object, "battle_ground", "on") then
+	for _, object in Field.with_part(OfGround.part) do
+		if not game.get(object, OfGround.on) then
 			continue
 		end
 		local x, y, z = game.position_xyz(object)
@@ -742,9 +765,9 @@ local function tell(b)
 	if latest and b.object then
 		for _, r in b.regiments do
 			if r.id == latest.id then
-				local now, at = game.get(b.object, "battle.news")
-				game.set(b.object, "battle.news_before", now, at)
-				game.set(b.object, "battle.news", pack({ NEWS[latest.name], r.kind, r.army }, STORY), b.time)
+				local now, at = game.get(b.object, OfBattle.news)
+				game.set(b.object, OfBattle.news_before, now, at)
+				game.set(b.object, OfBattle.news, pack({ NEWS[latest.name], r.kind, r.army }, STORY), b.time)
 				return
 			end
 		end
@@ -778,8 +801,8 @@ local function tally(b, battle)
 	for army = 1, Field.ARMIES do
 		local a = b.armies[army]
 		if a then
-			game.set(battle, `battle.army_{army}`, a.fighting, a.start)
-			game.set(battle, `battle.toll_{army}`, a.lost, a.kills)
+			game.set(battle, `{OfBattle.part}.army_{army}`, a.fighting, a.start)
+			game.set(battle, `{OfBattle.part}.toll_{army}`, a.lost, a.kills)
 		end
 	end
 end
@@ -794,7 +817,7 @@ local JOIN = 5
 -- Takes in the regiments that are new to the battle, a few a tick, and
 -- answers how many it took.
 local function muster(self, list, dt: number): number
-	local _, made = game.get_many(list, "regiment.block")
+	local _, made = game.get_many(list, OfRegiment.block)
 	local new = {}
 	for i, object in list do
 		if made[i] == 0 then
@@ -806,7 +829,7 @@ local function muster(self, list, dt: number): number
 	end
 	if #new > 0 then
 		local b = Field.load(self, new, Field.book(self), dt)
-		game.set(self, "battle.seed", b.seed)
+		game.set(self, OfBattle.seed, b.seed)
 		Field.store(b)
 	end
 	return #new
@@ -833,7 +856,7 @@ local function ponder(self, list, dt: number, step: number, pace: number)
 		how = "ordered"
 	end
 	Battle.look(b, step)
-	game.set(self, "battle.seed", b.seed)
+	game.set(self, OfBattle.seed, b.seed)
 	Field.store(b, how)
 end
 
@@ -841,18 +864,18 @@ end
 -- battle out, and more often when it runs faster than its own speed; every
 -- tick between, the regiments only move on.
 function Field.tick(self, dt: number)
-	if game.first_object("battle") ~= self then
+	if Field.battle() ~= self then
 		return
 	end
-	local list = game.objects("regiment")
+	local list = Field.with_part(OfRegiment.part)
 	if #list == 0 then
 		return
 	end
-	local counted, plane = game.get(self, "battle.steps")
+	local counted, plane = game.get(self, OfBattle.steps)
 	if plane == 0 then
-		game.set(self, "battle.steps", counted, if Field.flat(self) then 2 else 1)
+		game.set(self, OfBattle.steps, counted, if Field.flat(self) then 2 else 1)
 	end
-	local phase = game.get(self, "battle.phase")
+	local phase = game.get(self, OfBattle.phase)
 	local started = phase ~= Field.WAITING or game.setting(self, "starts", BATTLE) == "at_once"
 	local pace = Field.pace(self, dt)
 	if started and pace == 0 then
@@ -894,23 +917,23 @@ function Field.tick(self, dt: number)
 		deploy(b)
 	else
 		if phase == Field.WAITING then
-			game.set(self, "battle.phase", Field.FIGHTING)
+			game.set(self, OfBattle.phase, Field.FIGHTING)
 			game.emit("battle_began")
 		end
 		zones(b)
 		Battle.step(b, step, true)
 		if b.phase == "over" then
-			game.set(self, "battle.phase", Field.OVER)
-			game.set(self, "battle.winner", b.winner)
+			game.set(self, OfBattle.phase, Field.OVER)
+			game.set(self, OfBattle.winner, b.winner)
 			b.steps = game.tick()
 		end
 		volley(b)
 		tell(b)
 	end
 	tally(b, self)
-	game.set(self, "battle.seed", b.seed)
-	game.set(self, "battle.time", b.time)
-	game.set(self, "battle.steps", b.steps, b.plane)
+	game.set(self, OfBattle.seed, b.seed)
+	game.set(self, OfBattle.time, b.time)
+	game.set(self, OfBattle.steps, b.steps, b.plane)
 	Field.store(b, if started then "stepped" else nil)
 	if not started then
 		-- Nobody looks round yet, so this draws them.
@@ -922,7 +945,7 @@ end
 -- Moves every regiment on by a tick, at the speed the battle last gave it.
 function Field.glide(self, list, dt: number)
 	local going = dt * Field.pace(self, dt)
-	local vx, vz = game.get_many(list, "regiment.speed")
+	local vx, vz = game.get_many(list, OfRegiment.speed)
 	local xs, ys, zs = game.positions(list)
 	if Field.flat(self) then
 		for i, x in xs do
@@ -944,7 +967,7 @@ end
 
 -- Just these regiments, as the battle rules see them, to look at.
 function Field.read(objects)
-	local battle = game.first_object("battle")
+	local battle = Field.battle()
 	if not battle or #objects == 0 then
 		return {}
 	end
@@ -954,7 +977,7 @@ end
 -- Reads just these regiments, changes them with `change(b, r)` and writes
 -- them back: how a commander, a hero or another script gives an order.
 function Field.with(objects, change)
-	local battle = game.first_object("battle")
+	local battle = Field.battle()
 	if not battle or #objects == 0 then
 		return nil
 	end
@@ -977,8 +1000,8 @@ end
 -- Every regiment in the battle that stands on the field now, as the battle
 -- rules see it: {object, x, z, fx, fz, hw, hd, army, side, mode, strength...}.
 function Field.all()
-	local battle = game.first_object("battle")
-	local list = game.objects("regiment")
+	local battle = Field.battle()
+	local list = Field.with_part(OfRegiment.part)
 	if not battle or #list == 0 then
 		return {}, nil
 	end
@@ -1020,7 +1043,7 @@ end
 
 -- The side an army is on.
 function Field.side(army: number): number
-	local battle = game.first_object("battle")
+	local battle = Field.battle()
 	return battle and game.setting(battle, `side_{army}`, BATTLE) or army
 end
 
@@ -1036,7 +1059,7 @@ function Field.strike(x: number, z: number, reach: number, soldiers: number, sho
 	local b = Field.with(hit, function(b, r)
 		fell += Battle.strike(b, r, soldiers * 100 / #hit, shock)
 		if r.ranked then
-			game.set(r.object, "ranks.count", math.ceil(r.strength / max(1, r.per_figure)))
+			game.set(r.object, OfRanks.count, math.ceil(r.strength / max(1, r.per_figure)))
 		end
 	end)
 	if b then
@@ -1088,9 +1111,9 @@ end
 -- Starts a battle that waits for it, and sets how fast it runs: 100 is its
 -- own speed, 0 holds it still.
 function Field.begin()
-	local battle = game.first_object("battle")
-	if battle and game.get(battle, "battle.phase") == Field.WAITING then
-		game.set(battle, "battle.phase", Field.FIGHTING)
+	local battle = Field.battle()
+	if battle and game.get(battle, OfBattle.phase) == Field.WAITING then
+		game.set(battle, OfBattle.phase, Field.FIGHTING)
 		game.emit("battle_began")
 		return true
 	end
@@ -1098,9 +1121,9 @@ function Field.begin()
 end
 
 function Field.set_pace(pace: number)
-	local battle = game.first_object("battle")
+	local battle = Field.battle()
 	if battle then
-		game.set(battle, "battle.pace", max(0, min(400, floor(pace + 0.5))))
+		game.set(battle, OfBattle.pace, max(0, min(400, floor(pace + 0.5))))
 	end
 end
 

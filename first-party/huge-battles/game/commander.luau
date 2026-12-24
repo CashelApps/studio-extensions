@@ -95,7 +95,7 @@ local function pick(mine, player: number, wanted)
 		who[i] = if wanted(r) then player else 0
 	end
 	if #objects > 0 then
-		game.set_many(objects, "regiment.score", kills, who)
+		game.set_many(objects, Field.Regiment.score, kills, who)
 	end
 end
 
@@ -142,7 +142,7 @@ end
 -- Brings the view to a place on the battle's ground.
 local function go_to(self, x: number, z: number)
 	local _, y = game.position_xyz(self)
-	local battle = game.first_object("battle")
+	local battle = Field.battle()
 	if battle and Field.flat(battle) then
 		game.set_position(self, x, -z)
 		return
@@ -157,11 +157,11 @@ local function answer(self, player: number, army: number, has: number, said)
 		Field.begin()
 		return
 	elseif verb == "pause" or verb == "pace" then
-		local battle = game.first_object("battle")
+		local battle = Field.battle()
 		if battle and game.setting(battle, "players_pace", Field.BATTLE) then
 			local pace = tonumber(said[2])
 			if verb == "pause" then
-				pace = if game.get(battle, "battle.pace") == 0 then 100 else 0
+				pace = if game.get(battle, Field.Battle.pace) == 0 then 100 else 0
 			end
 			if pace then
 				Field.set_pace(pace)
@@ -207,7 +207,7 @@ local function answer(self, player: number, army: number, has: number, said)
 		local found, object = pcall(game.find, said[2])
 		if found and object then
 			local x, y, z = game.position_xyz(object)
-			local battle = game.first_object("battle")
+			local battle = Field.battle()
 			go_to(self, x, if battle and Field.flat(battle) then -y else z)
 		end
 	elseif verb == "like" then
@@ -271,7 +271,7 @@ local function pointer(self, player: number, army: number, has: number, time: nu
 	if drag == 0 and pressed == 0 then
 		return
 	end
-	local battle = game.first_object("battle")
+	local battle = Field.battle()
 	local flat = Field.flat(battle)
 	local x, z = ground_under(player, flat)
 	if not x then
@@ -391,7 +391,7 @@ local function look_round(self, player: number, has: number, dt: number)
 	local cx, cz = game.get(self, "commander.centre")
 	local far = game.setting(self, "bounds")
 	local step = speed * dt
-	local battle = game.first_object("battle")
+	local battle = Field.battle()
 	if battle and Field.flat(battle) then
 		game.set_position(self, max(cx - far, min(cx + far, x + right * step)), max(-cz - far, min(-cz + far, y + ahead * step)))
 		return
@@ -412,7 +412,7 @@ end
 
 function on_tick(self, dt)
 	local player = game.player(self)
-	local battle = game.first_object("battle")
+	local battle = Field.battle()
 	if not player or not battle then
 		return
 	end
@@ -442,9 +442,9 @@ function on_tick(self, dt)
 	end
 	pointer(self, player, army, has, game.time())
 	local count = 0
-	local list = game.objects("regiment")
+	local list = Field.with_part(Field.Regiment.part)
 	if #list > 0 then
-		local _, pickers = game.get_many(list, "regiment.score")
+		local _, pickers = game.get_many(list, Field.Regiment.score)
 		for _, who in pickers do
 			if who == player then
 				count += 1

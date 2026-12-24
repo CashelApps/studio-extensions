@@ -5,8 +5,8 @@ local Field = require(game.ReplicatedStorage["cashel-huge_battles-field"])
 local max, min = math.max, math.min
 
 function on_tick(self, dt)
-	local battle = game.first_object("battle")
-	if not battle or game.get(battle, "battle.phase") ~= Field.FIGHTING then
+	local battle = Field.battle()
+	if not battle or game.get(battle, Field.Battle.phase) ~= Field.FIGHTING then
 		return
 	end
 	local army = game.setting(self, "army")
@@ -59,10 +59,10 @@ function on_tick(self, dt)
 			objects[i], tired[i] = r.object, r.tired
 			morale[i] = min(r.k.morale, r.morale + heart * span)
 		end
-		game.set_many(objects, "regiment.heart", morale, tired)
+		game.set_many(objects, Field.Regiment.heart, morale, tired)
 	end
 	local hurt = game.setting(self, "hurt")
-	if pressed_by > 0 and hurt > 0 and game.has(self, "health") then
+	if pressed_by > 0 and hurt > 0 and Field.has(self, "health") then
 		game.damage(self, hurt * span * min(2, pressed_by))
 	end
 end
