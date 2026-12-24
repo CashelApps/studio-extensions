@@ -1159,6 +1159,10 @@ end
 -- A blast leaves one tick in so many to whoever else is digging.
 Core.BLAST_RESTS = 4
 
+-- How many cubic metres of a blast fly out as loose pieces, about half of
+-- what one of 3 m digs in flat ground.
+Core.BLAST_LOOSE = 30
+
 -- How many seconds a blast of `radius` metres takes to dig its hole.
 function Core.blast_seconds(radius, detail, rate)
 	local _, balls = Core.crater(radius, Core.blast_ball(detail, rate))

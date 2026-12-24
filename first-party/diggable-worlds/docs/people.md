@@ -233,6 +233,8 @@ start digging in, a blast of 3 m takes less than half a second and one of 8 m
 about four. Once hills or a painting set the land's samples further apart, both
 are quicker. When a blast is slow on your land, `make_charge` and
 `check_digging` say how long it takes.
+Loose pieces fly out of the middle of a hole. The rest of a wide one is gone in
+the bang, so it stays open and the game stays smooth.
 
 ```cashel-call
 {

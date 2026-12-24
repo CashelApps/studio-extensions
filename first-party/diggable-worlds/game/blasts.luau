@@ -150,7 +150,10 @@ local function blast(self, site, sheet, x, y, z)
 	elseif ball then
 		tool.bite = ball[4]
 		local aim = { x = x + ball[1], y = y + ball[2], z = z + ball[3], nx = 0, ny = 0, nz = 0 }
-		more = Digs.bite(site, sheet, aim, "ground", tool, setting(self, "charge", "throws") or 0)
+		-- Its first pieces fly out and fall back; past that the ground is
+		-- gone in the bang, so a wide hole is left open and quick to make.
+		local throws = if volume < Core.BLAST_LOOSE then setting(self, "charge", "throws") or 0 else 0
+		more = Digs.bite(site, sheet, aim, "ground", tool, throws)
 	elseif step == balls + 1 then
 		more, again = blast_deposits(sheet, tool, Digs.near(flat, x, y, z, radius * metre, "dig_deposit"))
 	end
