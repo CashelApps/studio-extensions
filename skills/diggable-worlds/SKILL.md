@@ -75,7 +75,9 @@ Shape the land before you put houses and trees on it: `shape_land`, then
   drawn in pixels the rules' `metre` setting says how many make a metre;
   `set_up` works it out.
 - `add_dig_hud` for the screen, in the look nearest the game's style. It writes
-  only between its own two marks in the game's screen.
+  only between its own two marks in the game's screen. When an answer says the
+  game has no font, add the one it names with `add_game_font`: until then no
+  screen shows a word.
 
 ## Use it with the rest of the game
 
