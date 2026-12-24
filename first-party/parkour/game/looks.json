@@ -5,6 +5,8 @@
   "settings": {
     "poses": {"label": "Poses its body", "description": "Bends its arms, legs and back for each move, over the clips it plays.", "kind": {"kind": "bool"}, "default": {"bool": true}},
     "clips": {"label": "Its own clips", "description": "Clips of its model to play for its moves, as `slide=Slide_Loop, vault=Vault`: any of slide, vault, wall_run, wall_climb, zipline, grapple, rail, roll, dash. A move with a clip is not posed.", "kind": {"kind": "text", "max_chars": 400}, "default": {"text": ""}},
+    "leaps": {"label": "Poses its jumps", "description": "Leaps, kicks off walls and lands with its knees, over its own jump clip. Off for a character whose own jump should show.", "kind": {"kind": "bool"}, "default": {"bool": true}},
+    "flips": {"label": "Flips", "description": "Turns over in the air as it jumps off a wall or a line, jumps again in the air or lets go of a rope, when there is height for it: never, sometimes or always.", "kind": {"kind": "choice", "options": ["never", "sometimes", "always"]}, "default": {"text": "sometimes"}},
     "strength": {"label": "Pose strength", "description": "1 poses fully, less keeps some of the clip underneath.", "kind": {"kind": "number", "min": 0, "max": 1, "step": 0.05}, "default": {"number": 1}},
     "arms": {"label": "Arms", "description": "How far its arms go with each move: 1 all the way, less nearer its side, for a model whose coat or sleeves stretch as they lift.", "kind": {"kind": "number", "min": 0, "max": 1, "step": 0.05}, "default": {"number": 1}},
     "rope": {"label": "Rope colour", "description": "The grapple's rope.", "kind": {"kind": "colour"}, "default": {"colour": "#2b2f36ff"}},
@@ -35,7 +37,9 @@
         "size": {"label": "Height, half its width", "kind": {"kind": "vector", "min": 0, "max": 10000, "step": 0.001}, "default": {"vector": [0, 0]}},
         "feet": {"label": "Its soles below its place, at this size", "kind": {"kind": "vector", "min": -10000, "max": 10000, "step": 0.001}, "default": {"vector": [0, 0]}},
         "bones": {"label": "A metre of its bones", "kind": {"kind": "number", "min": -1, "max": 100000, "step": 1e-05}, "default": {"number": 0}},
-        "free": {"label": "On its own feet", "kind": {"kind": "bool"}, "default": {"bool": false}}
+        "free": {"label": "On its own feet", "kind": {"kind": "bool"}, "default": {"bool": false}},
+        "flight": {"label": "How it goes through the air", "kind": {"kind": "int", "min": 0, "max": 255}, "default": {"int": 0}},
+        "flown": {"label": "Since when, how fast it fell", "kind": {"kind": "vector", "min": 0, "max": 1000000000, "step": 0.001}, "default": {"vector": [0, 0]}}
       }
     }
   }

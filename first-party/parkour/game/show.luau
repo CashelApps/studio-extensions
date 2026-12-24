@@ -28,6 +28,16 @@ local NAMES = Moves.names
 local MOST_POSED = 14
 -- Seconds a pose takes to come in and to go.
 local COMES, GOES = 0.12, 0.18
+-- Seconds each move's way out of it takes, and the share of them that shows
+-- in full before the character's own clip comes back.
+local OUT = { slide = 0.36, vault = 0.24, roll = 0.26, dash = 0.16, land = 0.12 }
+local FULL = { slide = 0.5, vault = 0.3, roll = 0.4 }
+-- What it does in the air between its moves, and as it comes down, by the
+-- number `parkour_looks.flight` keeps, and how long each goes on.
+local FLIGHT = { "leap", "wall_jump", "flip", "back_flip", "land" }
+local LEAP, KICK, FLIP, LAND = 1, 2, 3, 5
+local LEADS, FROM, WISH = 8, 16, 128
+local KICKS, LANDS = 0.3, 0.38
 
 -- Its skeleton ------------------------------------------------------------
 
@@ -57,6 +67,17 @@ local function bones_in(o)
       end
     end
     places[2] = chest or -1
+  end
+  if places[16] < 0 then
+    places[16] = game.bone(o, "upperChest") or -1
+  end
+  for i = 16, #Poses.bones do
+    -- One bone does one part's work.
+    for j = 1, 15 do
+      if places[i] == places[j] then
+        places[i] = -1
+      end
+    end
   end
   return places
 end
@@ -220,15 +241,125 @@ local function soles(o)
   return x, y - (foot or 0), z, tall or 1.8, wide or 0.35
 end
 
+-- Through the air ---------------------------------------------------------
+
+-- How it goes through the air from now on: which of `FLIGHT`, which of them
+-- it comes from, which leg leads, and whether it would turn over.
+local function begin(o, kind, from, lead, now, fell, wish)
+  game.set(o, "parkour_looks.flight", kind + LEADS * lead + FROM * from + (if wish then WISH else 0))
+  game.set(o, "parkour_looks.flown", now, fell)
+end
+
+-- The leg ahead as it leaves the ground, which leads: 0 its left, 1 its right.
+-- Where its feet are is dear to ask, so only the player of a game on their own
+-- does: others leap off one leg and then the other.
+local function lead_of(o, now)
+  local left, right = game.bone(o, Poses.bones[12]), game.bone(o, Poses.bones[15])
+  if left and right and game.player(o) and not game.Players:GetPlayerByUserId(2).Character then
+    local ax, _, az = game.bone_world(o, left)
+    local bx, _, bz = game.bone_world(o, right)
+    if ax and bx then
+      local vx, _, vz = game.velocity_xyz(o)
+      return if (bx - ax) * vx + (bz - az) * vz > 0 then 1 else 0
+    end
+  end
+  return floor(now * 3) % 2
+end
+
+-- Whether it is in the air long enough to come right round.
+local function room(o)
+  local _, vy = game.velocity_xyz(o)
+  local _, pull = game.gravity()
+  local x, y, z, tall = soles(o)
+  pull = max(abs(pull), 0.1)
+  local met, _, _, _, _, _, _, below = game.cast_ray(x, y + 0.3 * tall, z, 0, -8 * tall, 0, { o })
+  local drop = if met then max(0, below - 0.3 * tall) else 8 * tall
+  local up = max(vy, 0)
+  local down = pull * (game.setting(o, "fall_gravity", Parkour.WALK) or 1)
+  return up / pull + sqrt(2 * (up * up / (2 * pull) + drop) / down) > 1.25 * Poses.flip_time
+end
+
+-- Follows it off the ground and back down between its moves.
+local function fly(o, doing, now)
+  local kept = game.get(o, "parkour_looks.flight")
+  if kept == 0 and doing >= 2 then
+    return
+  end
+  local grounded = game.get(o, "character.grounded")
+  if kept == 0 and (grounded or game.get(o, "parkour_looks.bones") <= 0
+    or game.setting(o, "leaps", LOOKS) == false) then
+    return
+  end
+  local kind, lead, from = kept % LEADS, kept // LEADS % 2, kept // FROM % 8
+  local since, fell = game.get(o, "parkour_looks.flown")
+  if doing >= 2 then
+    -- Kept until the move's own pose has come in over it.
+    if now - max(since, (game.get(o, OF.times))) > 2 * COMES then
+      game.set(o, "parkour_looks.flight", 0)
+    end
+    return
+  elseif grounded then
+    if kind ~= LAND then
+      begin(o, LAND, kind, lead, now, fell)
+    elseif now - since > LANDS then
+      game.set(o, "parkour_looks.flight", 0)
+    end
+    return
+  end
+  local _, vy = game.velocity_xyz(o)
+  -- In twos, so that a fall is a few changes and not one a step.
+  local falls = max(fell, 2 * floor(max(0, -vy) / 2))
+  if kind == 0 or kind == LAND then
+    -- A jump, or off an edge: a step down is neither.
+    if vy > 1 or game.get(o, OF.air) > 0.1 then
+      begin(o, LEAP, 0, lead_of(o, now), now, 0)
+    end
+  elseif kept >= WISH then
+    if room(o) then
+      begin(o, FLIP, kind, lead, now, 0)
+    else
+      game.set(o, "parkour_looks.flight", kept - WISH)
+    end
+  elseif kind == KICK and now - since > KICKS or kind == FLIP and now - since > Poses.flip_time then
+    begin(o, LEAP, kind, lead, now, falls)
+  elseif falls ~= fell then
+    game.set(o, "parkour_looks.flown", since, falls)
+  end
+end
+
+-- What it does in the air as it jumps out of a move, and how often in ten it
+-- turns over when it only does so sometimes.
+local OFF = {
+  wall_jump = { KICK, 4 }, line_jump = { LEAP, 6 }, air_jump = { LEAP, 10 },
+  slide_jump = { LEAP, 0 }, grapple = { LEAP, 6 },
+}
+
+local function take_off(o, what)
+  local off = OFF[what]
+  if not off or game.setting(o, "leaps", LOOKS) == false or game.setting(o, "poses", LOOKS) == false then
+    return
+  end
+  local flips = game.setting(o, "flips", LOOKS) or "sometimes"
+  local often = if flips == "never" then 0 elseif flips == "always" and off[2] > 0 then 10 else off[2]
+  local now = game.time()
+  -- The same leg does not lead twice running.
+  local lead = 1 - game.get(o, "parkour_looks.flight") // LEADS % 2
+  begin(o, off[1], 0, lead, now, 0, (game.tick() * 7 + o) % 10 < often)
+end
+
 -- Hears what its parkour tells the game.
 function Show.heard(o, event)
   local what = string.match(event, "^parkour_([%a_]+)$")
   if not what then
     return
   end
+  take_off(o, what)
   if what == "ended" then
     local data = game.event_data()
     local move = data and data.move
+    if move == "grapple" and not game.get(o, "character.grounded") then
+      take_off(o, move)
+    end
     local clip = clip_for(o, move)
     if clip and game.track(o, clip) then
       game.animate(o, clip, 2, 0.15)
@@ -318,6 +449,10 @@ function Show.tick(o, dt)
   if beat and (player or doing > 0 or (tick + own) % 32 == 0) then
     note(o)
   end
+  -- On the steps between those it notes things on.
+  if (tick + own) % 2 == 1 then
+    fly(o, doing, game.time())
+  end
   if doing < 2 then
     return
   end
@@ -390,24 +525,53 @@ local function rod(ax, ay, az, bx, by, bz, thick, r, g, b)
     thick, (long + thick) / 2, thick, r, g, b)
 end
 
--- What it is doing as it is drawn: the move its body is in, how much of its
--- pose shows, and the move it came straight from.
+-- What it is doing as it is drawn, or nil when only its own clips show: the
+-- `move` its body is in and its `age`, or how long it has `gone` for one it
+-- is on its way out of; `before`, the same for what it came straight from,
+-- and `k`, how far it has come from that; and `weight`, how much of it all
+-- shows over its clips.
 local function showing(o, now)
   local doing = game.get(o, OF.doing)
-  local since, _ = game.get(o, OF.times)
-  local mind = game.get(o, OF.mind)
-  local was = NAMES[mind % 16 + 1]
-  if doing >= 2 then
-    local age = max(0, now - since)
-    if not Poses.shapes[was] then
-      was = nil
-    end
-    return NAMES[doing + 1], age, was, smooth(age / COMES), false
-  end
+  local flight = game.get(o, "parkour_looks.flight")
+  local kind, lead = FLIGHT[flight % LEADS], flight // LEADS % 2
   local _, left_at = game.get(o, OF.rest)
   local gone = now - left_at
-  if gone >= 0 and gone < GOES and Poses.shapes[was] then
-    return was, gone, nil, smooth(1 - gone / GOES), true
+  local was = NAMES[game.get(o, OF.mind) % 16 + 1]
+  local flown, fell = 0, 0
+  if kind then
+    flown, fell = game.get(o, "parkour_looks.flown")
+  end
+  local foot = 1 - 2 * lead
+  if doing >= 2 then
+    local age = max(0, now - (game.get(o, OF.times)))
+    local come = smooth(age / COMES)
+    local before
+    if kind then
+      before = { move = kind, age = max(0, now - flown), foot = foot, fell = fell }
+    elseif Poses.shapes[was] then
+      before = { move = was, gone = age }
+    end
+    return { move = NAMES[doing + 1], age = age, before = before,
+      k = if before then come else 1, weight = if before then 1 else come }
+  elseif kind then
+    local age = max(0, now - flown)
+    local lands = kind == "land"
+    local come = smooth(age / (if lands then 0.06 else COMES))
+    local from = FLIGHT[flight // FROM % 8]
+    local before
+    if from then
+      before = { move = from, age = 1, foot = foot, fell = fell, falls = lands }
+    elseif Poses.shapes[was] and left_at > flown - COMES then
+      before = { move = was, gone = max(0, gone) }
+    end
+    local stays = if lands then 1 - smooth((age / LANDS - 0.4) / 0.6) else 1
+    return { move = kind, age = age, foot = foot, fell = fell, before = before,
+      k = if before then come else 1, weight = if before then stays else come * stays }
+  end
+  local out = OUT[was] or GOES
+  if gone >= 0 and gone < out and Poses.shapes[was] then
+    local full = FULL[was] or 0
+    return { move = was, gone = gone, k = 1, weight = 1 - smooth((gone / out - full) / (1 - full)) }
   end
   return nil
 end
@@ -438,14 +602,14 @@ local function context_after(o, move, c, body, wx, wz)
     if move == "zipline" then
       c.hold = { x = body.x, y = body.ground + 1.1 * body.tall, z = body.z }
     end
-  elseif move == "roll" then
-    c.age = c.lasts
   end
   return c
 end
 
 -- What its pose is told: the measures, the way it goes and what it holds.
-local function context(o, move, age, left, now, body, bones)
+-- `p` is what `showing` said of the move.
+local function context(o, p, now, body, bones)
+  local move, gone = p.move, p.gone
   local x, y, z = body.x, body.y, body.z
   local rx, rz, fx, fz, ground, size = body.rx, body.rz, body.fx, body.fz, body.ground, body.size
   local vx, vy, vz = game.velocity_xyz(o)
@@ -456,7 +620,9 @@ local function context(o, move, age, left, now, body, bones)
   local wx, wz = game.get(o, OF.way)
   local leg, arm = Poses.lengths(bones)
   local c = {
-    age = age, time = now, seed = o % 97, size = size, wide = body.wide,
+    -- One on its way out has long come in.
+    age = p.age or (if move == "dash" then 0.2 else 2) + gone, gone = gone, foot = p.foot, fell = p.fell,
+    time = now, seed = o % 97, size = size, wide = body.wide,
     speed = sqrt(vx * vx + vz * vz), run = game.setting(o, "run_speed", Parkour.WALK) or 6,
     side = if mind // Parkour.SIDE % 2 == 1 then 1 else -1, style = mind // Parkour.STYLE, flow = game.get(o, OF.flow),
     leg = leg or 0.85 * size, arm = arm or 0.55 * size,
@@ -466,6 +632,9 @@ local function context(o, move, age, left, now, body, bones)
       return x + rx * right + fx * ahead, ground + up, z + rz * right + fz * ahead
     end,
   }
+  if p.falls then
+    c.vy = -p.fell
+  end
   if move == "slide" then
     -- The ground it lies along, from a little behind it to a little ahead.
     local reach = 0.45 * size
@@ -477,7 +646,7 @@ local function context(o, move, age, left, now, body, bones)
     end
   elseif move == "wall_run" then
     c.steps = Show.wall_steps(o, size)
-  elseif left then
+  elseif gone then
     return context_after(o, move, c, body, wx, wz)
   elseif move == "vault" then
     local size_up = max(ay - by, 0.05)
@@ -505,15 +674,15 @@ local function context(o, move, age, left, now, body, bones)
 end
 
 -- Its grapple's rope, thrown, then taut, then let go.
-local function rope(o, c, hand, age, left, size)
+local function rope(o, c, hand, age, gone, size)
   local r, g, b = colour(o, "rope", 0.17, 0.18, 0.21)
   local thick = game.setting(o, "rope_width", LOOKS) or 0.03
   local h = c.hold
   local dx, dy, dz = h.x - hand[1], h.y - hand[2], h.z - hand[3]
   local far = sqrt(dx * dx + dy * dy + dz * dz)
-  if left then
+  if gone then
     -- Drawn back in.
-    local k = 1 - smooth(age / 0.13)
+    local k = 1 - smooth(gone / 0.13)
     if k > 0 then
       rod(hand[1], hand[2], hand[3], hand[1] + dx * k, hand[2] + dy * k, hand[3] + dz * k, thick, r, g, b)
     end
@@ -637,7 +806,8 @@ end
 -- Poses one character and draws what it holds. `know` is its bones and
 -- their scale, or nil for a model with none, whose rope and handle are
 -- drawn all the same.
-local function draw_one(o, now, know, move, age, was, k, left)
+local function draw_one(o, now, know, p)
+  local move, before = p.move, p.before
   local tall, wide, foot = fitted(o)
   local x, y, z = game.world_position_xyz(o)
   local qx, qy, qz, qw = game.world_rotation(o)
@@ -663,27 +833,23 @@ local function draw_one(o, now, know, move, age, was, k, left)
       end
     end
   end
-  local c = context(o, move, age, left, now, body, bones)
+  local c = context(o, p, now, body, bones)
   local ends
   local arms = game.setting(o, "arms", LOOKS) or 1
   if bones.hips then
-    local a = Poses.shape(move, c)
-    local b
-    if was then
+    local a, b = Poses.shape(move, c), nil
+    if before then
       -- Straight out of another move: from its pose, not from its clip.
-      local w = context(o, was, age, true, now, body, bones)
-      if was == "grapple" then
-        w.hold = nil
-      end
+      local w = context(o, before, now, body, bones)
       if move == "vault" then
         w.side = -w.side
       end
-      b = Poses.shape(was, w)
+      b = Poses.shape(before.move, w)
     end
     body.leg, body.scale = c.leg, know.scale
     local much = game.setting(o, "strength", LOOKS) or 1
     local laid
-    laid, ends = Poses.solve(bones, body, a, b, if b then k else 1, if b then much else k * much, arms)
+    laid, ends = Poses.solve(bones, body, a, b, p.k, much * p.weight, arms)
     for i = 1, #laid do
       local l = laid[i]
       game.set_bone(o, l.place, l.x, l.y, l.z, l.qx, l.qy, l.qz, l.qw)
@@ -692,8 +858,8 @@ local function draw_one(o, now, know, move, age, was, k, left)
   if move == "grapple" then
     local hand = ends and ends[Poses.RIGHT_ARM]
     local rx, ry, rz = c.at(0.2 * size, 1.25 * size, 0.2 * size)
-    rope(o, c, hand or { rx, ry, rz }, age, left, size)
-  elseif move == "zipline" and not left and game.setting(o, "handle", LOOKS) ~= false then
+    rope(o, c, hand or { rx, ry, rz }, p.age, p.gone, size)
+  elseif move == "zipline" and not p.gone and game.setting(o, "handle", LOOKS) ~= false then
     handle(c, size, ends, arms)
   end
 end
@@ -710,13 +876,14 @@ function Show.draw(objects, dt)
     end
     -- Nothing is drawn for one that has yet to be measured.
     if tall then
-      local move, age, was, k, left = showing(o, now)
+      local p = showing(o, now)
       local player = game.player(o)
-      if move and k > 0 then
-        posed[#posed + 1] = { o = o, move = move, age = age, was = was, k = k, left = left, player = player }
+      if p and p.weight > 0 then
+        p.o, p.player = o, player
+        posed[#posed + 1] = p
       end
       if player then
-        if move ~= "grapple" and game.get(o, "parkour_looks.free") and game.setting(o, "marks", LOOKS) ~= false then
+        if not (p and p.move == "grapple") and game.get(o, "parkour_looks.free") and game.setting(o, "marks", LOOKS) ~= false then
           mark(o, player, now, tall, wide, foot)
         end
         if game.setting(o, "streaks", LOOKS) ~= false then
@@ -751,7 +918,7 @@ function Show.draw(objects, dt)
       local places = bones_in(o)
       know = if places then { places = places, scale = scale } else nil
     end
-    draw_one(o, now, know, p.move, p.age, p.was, p.k, p.left)
+    draw_one(o, now, know, p)
   end
 end
 

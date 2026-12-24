@@ -167,6 +167,12 @@ slide=Slide_Loop, vault=Vault, roll=Roll
 
 Name only clips the model has.
 
+The looks also pose its jumps: a leap, a kick off a wall, a landing that bends
+its knees. `leaps` false leaves the model's own jump clip alone. `flips` is how
+often it turns over in the air off a wall, a line or a rope, when there is
+height for it: `never` (the realistic style's own), `sometimes` or `always`.
+Set `never` for someone in armour or a big animal on two legs.
+
 ## Proving it
 
 1. `playtest_game` with the keys held at the right seconds, such as `forward`
