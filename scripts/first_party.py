@@ -16,8 +16,8 @@ PICTURES = "pictures"
 PICTURE_BYTES = 128 * 1024
 EXPECTED = {"aseprite-bridge", "behaviour-trees", "blender-bridge", "boats-and-sea",
             "boss-fights", "camera-kit", "dialogue-quests", "houdini-bridge",
-            "melee-combat", "project-health", "river-tools", "toon-looks",
-            "zbrush-bridge"}
+            "melee-combat", "parkour", "project-health", "river-tools",
+            "toon-looks", "zbrush-bridge"}
 # Changes to existing notices need explicit review, including the MIT component.
 NOTICES = {
     "aseprite-bridge": "4bc142e0e9777733ff44e441d7f1b43b85647b241c174a0554ca6ab7320df65c",

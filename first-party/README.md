@@ -13,6 +13,7 @@ These are the plugins made by Cashel. Each folder contains a Studio plugin manif
 | [Dialogue and Quests](dialogue-quests/docs/index.md) | Draw branching quests with choices people remember and several endings, with a talk box, tracker and journal. | A quest with one choice and two endings, played through in Try it |
 | [Houdini Bridge](houdini-bridge/docs/index.md) | Inspect a trusted Houdini Digital Asset and generate a model from its settings. | A local building generator and a copy of a model |
 | [Melee Combat](melee-combat/docs/index.md) | Give any character strings of blows, blocks, parries, dodges and lock-on, and build your own combos. | A 3D, side-on or top-down game with a player |
+| [Parkour](parkour/docs/index.md) | Give a character slides, vaults, climbs, wall runs, ziplines, a grappling hook and rails, then map where it can go. | A character and a few boxes to climb |
 | [Project Health](project-health/docs/index.md) | Check a game and explain which problems to fix first. | A quick check on a saved game |
 | [River Tools](river-tools/docs/index.md) | Carve and inspect flowing rivers on terrain. | A downhill path on a test terrain |
 | [Toon Looks](toon-looks/docs/index.md) | Apply, tune and remove a stylised look in a 3D game. | A scene with several materials |

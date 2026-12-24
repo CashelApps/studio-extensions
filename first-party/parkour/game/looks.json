@@ -1,0 +1,42 @@
+{
+  "label": "Parkour looks",
+  "version": 1,
+  "description": "How a character's parkour looks and sounds: poses its body for each move on any skeleton with arms and legs, and shows its rope, sparks, dust, streaks of air and a mark on what its rope can reach. Changes nothing in the game's rules. Put it beside Parkour on the character; leave it off for a character with its own clips for every move.",
+  "settings": {
+    "poses": {"label": "Poses its body", "description": "Bends its arms, legs and back for each move, over the clips it plays.", "kind": {"kind": "bool"}, "default": {"bool": true}},
+    "clips": {"label": "Its own clips", "description": "Clips of its model to play for its moves, as `slide=Slide_Loop, vault=Vault`: any of slide, vault, wall_run, wall_climb, zipline, grapple, rail, roll, dash. A move with a clip is not posed.", "kind": {"kind": "text", "max_chars": 400}, "default": {"text": ""}},
+    "strength": {"label": "Pose strength", "description": "1 poses fully, less keeps some of the clip underneath.", "kind": {"kind": "number", "min": 0, "max": 1, "step": 0.05}, "default": {"number": 1}},
+    "arms": {"label": "Arms", "description": "How far its arms go with each move: 1 all the way, less nearer its side, for a model whose coat or sleeves stretch as they lift.", "kind": {"kind": "number", "min": 0, "max": 1, "step": 0.05}, "default": {"number": 1}},
+    "rope": {"label": "Rope colour", "description": "The grapple's rope.", "kind": {"kind": "colour"}, "default": {"colour": "#2b2f36ff"}},
+    "rope_width": {"label": "Rope width", "description": "In metres.", "kind": {"kind": "number", "min": 0.002, "max": 0.5, "step": 0.001}, "default": {"number": 0.03}},
+    "handle": {"label": "Zipline handle", "description": "Draws the handle it holds on a zipline.", "kind": {"kind": "bool"}, "default": {"bool": true}},
+    "marks": {"label": "Marks what its rope reaches", "description": "A ring on the grapple point its own player aims at.", "kind": {"kind": "bool"}, "default": {"bool": true}},
+    "mark": {"label": "Mark colour", "description": "The ring's colour.", "kind": {"kind": "colour"}, "default": {"colour": "#ffc83dff"}},
+    "dust": {"label": "Dust", "description": "The object whose particle emitter puffs at its feet in a slide, a roll, a dash and on a wall. Copies of it share a crowd's work. None for no dust.", "kind": {"kind": "object"}},
+    "sparks": {"label": "Sparks", "description": "The object whose particle emitter sparks under its feet on a rail. None for no sparks.", "kind": {"kind": "object"}},
+    "streaks": {"label": "Streaks of air", "description": "Lines past it when it goes much faster than its run.", "kind": {"kind": "bool"}, "default": {"bool": true}},
+    "streak": {"label": "Streak colour", "description": "The streaks' colour.", "kind": {"kind": "colour"}, "default": {"colour": "#ffffffff"}},
+    "shake": {"label": "Camera shake", "description": "On a hard landing and at the end of a rope, 0 for none.", "kind": {"kind": "number", "min": 0, "max": 1, "step": 0.05}, "default": {"number": 0.35}},
+    "volume": {"label": "Volume", "description": "Of its sounds.", "kind": {"kind": "number", "min": 0, "max": 1, "step": 0.05}, "default": {"number": 0.8}},
+    "slide_sound": {"label": "Slide sound", "description": "Loops while it slides.", "kind": {"kind": "asset"}},
+    "vault_sound": {"label": "Vault sound", "description": "As it goes over something.", "kind": {"kind": "asset"}},
+    "wall_sound": {"label": "Wall sound", "description": "As it starts along or up a wall.", "kind": {"kind": "asset"}},
+    "jump_sound": {"label": "Jump off sound", "description": "As it jumps off a wall, a line or out of a slide.", "kind": {"kind": "asset"}},
+    "zipline_sound": {"label": "Zipline sound", "description": "Loops while it rides a zipline.", "kind": {"kind": "asset"}},
+    "grapple_sound": {"label": "Rope sound", "description": "As its rope takes hold.", "kind": {"kind": "asset"}},
+    "rail_sound": {"label": "Rail sound", "description": "Loops while it grinds.", "kind": {"kind": "asset"}},
+    "roll_sound": {"label": "Roll sound", "description": "As it rolls out of a fall.", "kind": {"kind": "asset"}},
+    "dash_sound": {"label": "Dash sound", "description": "As it dashes.", "kind": {"kind": "asset"}}
+  },
+  "state": {
+    "parkour_looks": {
+      "label": "Parkour looks",
+      "fields": {
+        "size": {"label": "Height, half its width", "kind": {"kind": "vector", "min": 0, "max": 10000, "step": 0.001}, "default": {"vector": [0, 0]}},
+        "feet": {"label": "Its soles below its place, at this size", "kind": {"kind": "vector", "min": -10000, "max": 10000, "step": 0.001}, "default": {"vector": [0, 0]}},
+        "bones": {"label": "A metre of its bones", "kind": {"kind": "number", "min": -1, "max": 100000, "step": 1e-05}, "default": {"number": 0}},
+        "free": {"label": "On its own feet", "kind": {"kind": "bool"}, "default": {"bool": false}}
+      }
+    }
+  }
+}
