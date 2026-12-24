@@ -9,9 +9,14 @@ local common = require("../common")
 local forms = require("../forms")
 local game = require("../game")
 local lettering = require("../lettering")
+local rating = require("../rating")
 local shaping = require("../shaping")
 local standing = require("../standing")
 local util = require("../util")
+
+-- The most weapons told with their figures: a longer list is quicker to open
+-- one by one.
+local MOST_FIGURED = 40
 
 local LEVELS = { stops = "Fix", look = "Look at" }
 
@@ -113,6 +118,21 @@ local function screen()
 	return out
 end
 
+-- How `weapon` shoots as it starts and how many parts go on it, in words, put
+-- in its `row`.
+local function figured(book, weapon, row)
+	local stats = Rules.stats(book, Rules.start(book, weapon.id))
+	local words = rating.words(Rules.figures(stats, book.health), stats)
+	for _, name in { "kill", "a_second", "reach", "rounds" } do
+		row[name] = words[name]
+	end
+	local fits = 0
+	for _, slot in Rules.every_slot(book, weapon) do
+		fits += #Rules.parts_for(book, weapon, slot)
+	end
+	row.fits = fits
+end
+
 function run(input)
 	local arguments = input.arguments or {}
 	local kit, why = common.read()
@@ -151,14 +171,19 @@ function run(input)
 		for _, slot in weapon.slots or {} do
 			table.insert(slots, if book.slot[slot] then book.slot[slot].name else slot)
 		end
-		table.insert(out.weapons, {
+		local row = {
 			id = weapon.id,
 			name = weapon.name or weapon.id,
 			line = weapon.about or util.join(slots),
 			slots = table.concat(slots, ", "),
 			picked = weapon.id == arguments.w_id,
 			shown = weapon.look ~= nil and weapon.look.object ~= nil,
-		})
+		}
+		-- A kit with a mistake in it still lists: that weapon goes without.
+		if #out.weapons < MOST_FIGURED then
+			pcall(figured, book, weapon, row)
+		end
+		table.insert(out.weapons, row)
 	end
 	local only = forms.chosen(arguments.parts_in)
 	local find = string.lower(util.given(arguments, "parts_find") or "")

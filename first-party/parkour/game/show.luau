@@ -18,7 +18,7 @@ Show.LOOKS = LOOKS
 -- What its looks keep, by name, for the same reason as the engine's: a game
 -- may have runners and none of their looks.
 local KEPT = {}
-for _, key in { "feet", "size", "free", "bones", "flight", "flown" } do
+for _, key in { "feet", "size", "free", "bones", "flight", "flown", "look" } do
   KEPT[key] = `parkour_looks.{key}`
 end
 local GROUNDED = Parkour.CHARACTER.grounded
@@ -410,6 +410,34 @@ function Show.heard(o, event)
   end
 end
 
+-- Moves that keep its hands on something, or turn all of it over.
+local FULL_HANDS = { zipline = true, grapple = true, vault = true, wall_climb = true, roll = true }
+local AIMING = { component = "aiming", follow = "aiming.follow" }
+
+-- A body turns its back towards where it looks, which would carry its hands
+-- off what they hold. So it lets go of its look for such a move, and takes
+-- it up again after, as far as it did before. `pace` is how many steps' worth
+-- to do at once, for one that isn't asked every step.
+local function steady(o, move, pace)
+  local before = game.get(o, KEPT.look)
+  if before < 0 and not FULL_HANDS[move] or not game.has(o, AIMING.component) then
+    return
+  end
+  local follow = game.get(o, AIMING.follow)
+  if FULL_HANDS[move] then
+    if before < 0 then
+      game.set(o, KEPT.look, follow)
+    end
+    if follow > 0 then
+      game.set(o, AIMING.follow, max(0, follow - 25 * pace))
+    end
+  elseif follow < before then
+    game.set(o, AIMING.follow, min(before, follow + 10 * pace))
+  else
+    game.set(o, KEPT.look, -1)
+  end
+end
+
 local DUSTY = { slide = true, wall_run = true, wall_climb = true, rail = true }
 
 local function goes(o)
@@ -460,10 +488,16 @@ function Show.tick(o, dt)
   if (tick + own) % 2 == 1 then
     fly(o, doing, game.time())
   end
+  local move = NAMES[doing + 1]
+  if player then
+    steady(o, move, 1)
+  elseif (tick + own) % 12 == 6 then
+    -- A crowd does it on the one step of its round with nothing else to do.
+    steady(o, move, 5)
+  end
   if doing < 2 then
     return
   end
-  local move = NAMES[doing + 1]
   if LOOPS[move] and beat and game.sound(LOOP, o) then
     -- Quicker, higher.
     local run = game.setting(o, "run_speed", Parkour.WALK) or 6
@@ -726,8 +760,13 @@ local function rope(o, c, hand, age, gone, size)
     head, head, head, r * 0.8, g * 0.8, b * 0.8)
 end
 
+-- How far either side of its middle a hand takes the bar, and how far off
+-- it a hand can be and still look as if it holds it, for a person's size.
+local GRIP, SHORT = 0.13, 0.2
+
 -- The bar it hangs from and the wheel on the line. One whose hands don't go
--- up to the bar hangs by a strap from each end of it to its shoulders.
+-- up to the bar hangs by a strap from each end of it to its shoulders, and
+-- one whose arms are too short for it holds a loop hung from it by each hand.
 local function handle(c, size, ends, arms)
   local at, h = c.on, c.hold
   local qx, qy, qz, qw = arc(1, 0, 0, c.rx, 0, c.rz)
@@ -743,6 +782,17 @@ local function handle(c, size, ends, arms)
         x, y, z = arm[4], arm[5], arm[6]
       end
       rod(h.x + c.rx * s, h.y, h.z + c.rz * s, x, y, z, 0.03 * size, 0.9, 0.62, 0.16)
+    elseif arm then
+      local grip = side * GRIP * size
+      local gx, gz = h.x + c.rx * grip, h.z + c.rz * grip
+      local x, y, z = arm[1], arm[2], arm[3]
+      local dx, dy, dz = x - gx, y - h.y, z - gz
+      if dx * dx + dy * dy + dz * dz > (SHORT * size) ^ 2 then
+        for edge = -1, 1, 2 do
+          local e = edge * 0.05 * size
+          rod(gx + c.rx * e, h.y, gz + c.rz * e, x, y, z, 0.02 * size, 0.9, 0.62, 0.16)
+        end
+      end
     end
   end
   local tx, ty, tz, tw = arc(0, 0, -1, at.ux, at.uy, at.uz)
@@ -810,6 +860,15 @@ local function streaks(o, now, x, y, z, size, vx, vy, vz, much)
   end
 end
 
+-- How long after the newest tick this frame is drawn, seconds: below 0 while
+-- it is drawn between two ticks, as a character then is too.
+local function since_tick()
+  local rate = game.tick_rate()
+  local late = game.time() - game.tick() / rate
+  -- A clock that has moved on by itself says nothing of the frame.
+  return if abs(late) * rate <= 1.01 then late else 0
+end
+
 -- Poses one character and draws what it holds. `know` is its bones and
 -- their scale, or nil for a model with none, whose rope and handle are
 -- drawn all the same.
@@ -817,6 +876,11 @@ local function draw_one(o, now, know, p)
   local move, before = p.move, p.before
   local tall, wide, foot = fitted(o)
   local x, y, z = game.world_position_xyz(o)
+  -- Where the picture has it, so its hands stay on what is drawn for them.
+  local late = since_tick()
+  local mx, my, mz = game.velocity_xyz(o)
+  mx, my, mz = mx * late, my * late, mz * late
+  x, y, z = x + mx, y + my, z + mz
   local qx, qy, qz, qw = game.world_rotation(o)
   local ahead_x, _, ahead_z = turned(qx, qy, qz, qw, 0, 0, -1)
   local fx, fz = Moves.flat(ahead_x, ahead_z)
@@ -835,7 +899,7 @@ local function draw_one(o, now, know, p)
       if place >= 0 then
         local bx, by, bz, ax, ay, az, aw = game.bone_world(o, place)
         if bx then
-          bones[name] = { place = place, x = bx, y = by, z = bz, qx = ax, qy = ay, qz = az, qw = aw }
+          bones[name] = { place = place, x = bx + mx, y = by + my, z = bz + mz, qx = ax, qy = ay, qz = az, qw = aw }
         end
       end
     end

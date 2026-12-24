@@ -361,7 +361,8 @@
             {
              "astryx": "Thumbnail",
              "bind": {
-              "picture": "item.picture"
+              "picture": "item.picture",
+              "alt": "item.name"
              },
              "props": {
               "size": "sm"
@@ -1228,7 +1229,8 @@
                  {
                   "astryx": "Thumbnail",
                   "bind": {
-                   "picture": "item.picture"
+                   "picture": "item.picture",
+                   "alt": "item.name"
                   },
                   "props": {
                    "size": "sm"
@@ -1281,7 +1283,8 @@
               {
                "astryx": "Thumbnail",
                "bind": {
-                "picture": "read.window.stat.picture"
+                "picture": "read.window.stat.picture",
+                "alt": "stat_title"
                },
                "props": {
                 "size": "md"
@@ -2143,7 +2146,8 @@
                  {
                   "astryx": "Thumbnail",
                   "bind": {
-                   "picture": "item.picture"
+                   "picture": "item.picture",
+                   "alt": "item.name"
                   },
                   "props": {
                    "size": "sm"
@@ -2196,7 +2200,8 @@
               {
                "astryx": "Thumbnail",
                "bind": {
-                "picture": "read.window.class.picture"
+                "picture": "read.window.class.picture",
+                "alt": "class_title"
                },
                "props": {
                 "size": "md"
@@ -2910,7 +2915,8 @@
            {
             "astryx": "Thumbnail",
             "bind": {
-             "picture": "item.picture"
+             "picture": "item.picture",
+             "alt": "item.name"
             },
             "props": {
              "size": "sm"
@@ -3183,7 +3189,8 @@
               {
                "astryx": "Thumbnail",
                "bind": {
-                "picture": "read.window.tree.picture"
+                "picture": "read.window.tree.picture",
+                "alt": "tree_title"
                },
                "props": {
                 "size": "md"
@@ -3612,7 +3619,8 @@
               {
                "astryx": "Thumbnail",
                "bind": {
-                "picture": "read.window.skill.picture"
+                "picture": "read.window.skill.picture",
+                "alt": "skill_title"
                },
                "props": {
                 "size": "md"
@@ -4436,7 +4444,8 @@
                  {
                   "astryx": "Thumbnail",
                   "bind": {
-                   "picture": "item.picture"
+                   "picture": "item.picture",
+                   "alt": "item.name"
                   },
                   "props": {
                    "size": "sm"
@@ -4489,7 +4498,8 @@
               {
                "astryx": "Thumbnail",
                "bind": {
-                "picture": "read.window.item.picture"
+                "picture": "read.window.item.picture",
+                "alt": "item_title"
                },
                "props": {
                 "size": "md"
@@ -5569,7 +5579,8 @@
               {
                "astryx": "Thumbnail",
                "bind": {
-                "picture": "read.window.rarity.picture"
+                "picture": "read.window.rarity.picture",
+                "alt": "rarity_title"
                },
                "props": {
                 "size": "md"
@@ -5819,7 +5830,8 @@
               {
                "astryx": "Thumbnail",
                "bind": {
-                "picture": "read.window.affix.picture"
+                "picture": "read.window.affix.picture",
+                "alt": "affix_title"
                },
                "props": {
                 "size": "md"
@@ -6231,7 +6243,8 @@
                  {
                   "astryx": "Thumbnail",
                   "bind": {
-                   "picture": "item.picture"
+                   "picture": "item.picture",
+                   "alt": "item.name"
                   },
                   "props": {
                    "size": "sm"
@@ -6284,7 +6297,8 @@
               {
                "astryx": "Thumbnail",
                "bind": {
-                "picture": "read.window.loot_table.picture"
+                "picture": "read.window.loot_table.picture",
+                "alt": "loot_title"
                },
                "props": {
                 "size": "md"
