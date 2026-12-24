@@ -1,0 +1,2328 @@
+{
+	"about": "Answers the rules give, for the same rules written for another engine to be held to: game/rules.luau's, game/mounts.luau's under places and game/bench.luau's under benches. docs/format.md says what each means. Numbers are rounded to six places: compare within 0.00001.",
+	"format": 1,
+	"kit": {
+		"builds": [{"id": "quiet_one", "name": "Quiet one", "parts": {"barrel": "quiet", "sight": "scope"}, "weapon": "carbine"}],
+		"finishes": [
+			{"colours": {"main": "#444444", "second": "#222222"}, "id": "factory", "name": "Factory", "number": 1},
+			{
+				"colours": {"glow": "#ffee88", "main": "#ff8855", "second": "#553366"},
+				"id": "sunset",
+				"name": "Sunset",
+				"number": 33,
+				"unlock": {"price": 250}
+			}
+		],
+		"format": 1,
+		"health": 120,
+		"name": "Test bench",
+		"parts": [
+			{"for_looks": true, "id": "irons", "name": "Irons", "number": 1, "slot": "sight"},
+			{
+				"changes": {"aim_time": "+0.12", "spread_aim": "-50%", "sway": "+0.2", "zoom": "=4"},
+				"id": "scope",
+				"name": "Scope",
+				"number": 2,
+				"slot": "sight",
+				"tags": ["glass"]
+			},
+			{
+				"changes": {"aim_time": "+10%", "full_damage_to": "+12", "kick_up": "-0.05", "range": "+25%"},
+				"fits": ["rifle", "ray"],
+				"id": "long_barrel",
+				"name": "Long barrel",
+				"number": 3,
+				"slot": "barrel"
+			},
+			{
+				"changes": {"damage": "-8%", "loudness": "x0.2", "shot_speed": "-10%"},
+				"id": "quiet",
+				"name": "Quiet barrel",
+				"number": 4,
+				"slot": "barrel",
+				"tags": ["quiet"]
+			},
+			{
+				"adds": ["side"],
+				"changes": {"kick_side": "-25%"},
+				"fits": ["rifle"],
+				"id": "rail_grip",
+				"name": "Rail grip",
+				"number": 5,
+				"slot": "under",
+				"mounts": {"side": {"at": [0.03, 0.01, -0.02], "turn": [0, 0, 90], "size": 0.8}}
+			},
+			{"changes": {"loudness": "+0"}, "for_looks": true, "id": "light", "name": "Light", "number": 6, "slot": "side"},
+			{
+				"blocks": ["quiet"],
+				"changes": {"spread_hip": "-40%"},
+				"id": "laser",
+				"name": "Laser",
+				"needs": ["glass"],
+				"number": 7,
+				"slot": "side",
+				"look": {"at": [0, 0.01, 0], "turn": [0, 15, 0], "size": 0.5}
+			},
+			{
+				"changes": {"magazine": "x3", "move_speed": "-6", "reload_time": "+1.4"},
+				"id": "drum",
+				"name": "Drum",
+				"number": 8,
+				"slot": "magazine"
+			},
+			{
+				"blocks": ["under"],
+				"changes": {"automatic": true, "magazine": "=99", "reload_time": "x2"},
+				"id": "heavy_drum",
+				"name": "Heavy drum",
+				"number": 9,
+				"slot": "magazine"
+			},
+			{"for_looks": true, "id": "duck", "name": "Duck", "number": 1023, "slot": "charm", "unlock": {"find": true}}
+		],
+		"slots": [
+			{"id": "sight", "name": "Sight"},
+			{"id": "barrel", "name": "Barrel"},
+			{"id": "under", "name": "Grip"},
+			{"id": "magazine", "name": "Magazine"},
+			{"id": "side", "name": "Side"},
+			{"id": "charm", "name": "Charm"}
+		],
+		"weapons": [
+			{
+				"class": "rifle",
+				"finish": "factory",
+				"id": "carbine",
+				"name": "Carbine",
+				"number": 1,
+				"slots": ["sight", "barrel", "under", "magazine"],
+				"starts": {"sight": "irons"},
+				"stats": {"damage": 24, "fades_by": 130, "fire_rate": 720, "full_damage_to": 45, "kick_up": 0.55, "magazine": 30, "range": 300},
+				"tags": ["field"],
+				"mounts": {
+					"sight": {"at": [0, 0.055, -0.04]},
+					"barrel": {"at": [0, 0.01, -0.42]},
+					"under": {"at": [0, -0.03, -0.26]},
+					"magazine": {"at": [0, -0.08, -0.06], "turn": [-8, 0, 0]}
+				}
+			},
+			{
+				"class": "toy",
+				"id": "puffer",
+				"name": "Puffer",
+				"number": 4,
+				"slots": ["barrel", "magazine", "charm"],
+				"stats": {
+					"automatic": false,
+					"damage": 6,
+					"fades_by": 25,
+					"fire_rate": 90,
+					"full_damage_to": 5,
+					"least_damage": 10,
+					"magazine": 6,
+					"pellets": 8,
+					"range": 30,
+					"spread_hip": 4
+				}
+			},
+			{
+				"class": "ray",
+				"id": "sun_ray",
+				"name": "Sun ray",
+				"number": 40,
+				"slots": ["sight", "barrel"],
+				"stats": {
+					"charge_time": 0.8,
+					"damage": 90,
+					"fire_rate": 60,
+					"fires": "charge",
+					"kick_up": 0,
+					"least_damage": 100,
+					"magazine": 0,
+					"range": 500
+				},
+				"tags": ["energy"]
+			},
+			{
+				"class": "rifle",
+				"id": "trio",
+				"name": "Trio",
+				"number": 700,
+				"slots": ["magazine", "sight", "barrel", "under"],
+				"stats": {"automatic": false, "burst_shots": 3, "damage": 30, "fire_rate": 900, "fires": "burst", "magazine": 24},
+				"mounts": {
+					"sight": {"at": [0.02, 0.06, 0], "turn": [0, 0, -30], "size": 0.9},
+					"under": {"at": [0, -0.04, -0.2], "turn": [0, 180, 0], "size": 1.2}
+				}
+			}
+		]
+	},
+	"changes": [
+		{"change": "+5", "helps": -1, "reads": {"by": 5, "how": "add"}, "stat": "kick_up"},
+		{"change": "-0.5", "helps": 1, "reads": {"by": -0.5, "how": "add"}, "stat": "kick_up"},
+		{"change": " + 20 % ", "helps": -1, "reads": {"by": 1.2, "how": "times"}, "stat": "kick_up"},
+		{"change": "-10%", "helps": 1, "reads": {"by": 0.9, "how": "times"}, "stat": "kick_up"},
+		{"change": "x2", "helps": -1, "reads": {"by": 2, "how": "times"}, "stat": "kick_up"},
+		{"change": "*0.5", "helps": 1, "reads": {"by": 0.5, "how": "times"}, "stat": "kick_up"},
+		{"change": "=4", "helps": 0, "reads": {"by": 4, "how": "set"}, "stat": "kick_up"},
+		{"change": "-101%", "refused": true, "stat": "kick_up"},
+		{"change": "5", "refused": true, "stat": "kick_up"},
+		{"change": "more", "refused": true, "stat": "kick_up"},
+		{"change": true, "helps": 0, "reads": {"by": true, "how": "set"}, "stat": "automatic"},
+		{"change": "=false", "helps": 0, "reads": {"by": false, "how": "set"}, "stat": "automatic"},
+		{"change": "maybe", "refused": true, "stat": "automatic"},
+		{"change": "burst", "helps": 0, "reads": {"by": "burst", "how": "set"}, "stat": "fires"},
+		{"change": "=charge", "helps": 0, "reads": {"by": "charge", "how": "set"}, "stat": "fires"},
+		{"change": "laser", "refused": true, "stat": "fires"},
+		{"change": "+1", "refused": true, "stat": "kick_pu"}
+	],
+	"builds": [
+		{
+			"build": {"parts": {}, "weapon": "carbine"},
+			"code": "0100-FX",
+			"every_slot": ["sight", "barrel", "under", "magazine", "side"],
+			"figures": {
+				"capacity": 30,
+				"climb": 1.2,
+				"damage_a_second": 288,
+				"hit": 24,
+				"hit_share": 0.2,
+				"kept_up": 167.44186,
+				"kill_shots": 5,
+				"kill_time": 0.333333,
+				"reach": 98.125
+			},
+			"numbers": {"finish": 0, "slots": [0, 0, 0, 0, 0], "weapon": 1},
+			"off": [],
+			"ratings": {
+				"accuracy": 84,
+				"capacity": 55,
+				"control": 86,
+				"damage": 45,
+				"fire_rate": 77,
+				"handling": 71,
+				"mobility": 70,
+				"range": 50,
+				"stealth": 50
+			},
+			"settled": {"parts": {}, "weapon": "carbine"},
+			"slots": [{"id": "sight", "index": 1}, {"id": "barrel", "index": 2}, {"id": "under", "index": 3}, {"id": "magazine", "index": 4}],
+			"spray": [
+				{"x": 0, "y": 0},
+				{"x": 0, "y": 0.133333},
+				{"x": 0, "y": 0.266667},
+				{"x": 0, "y": 0.4},
+				{"x": 0, "y": 0.533333},
+				{"x": 0, "y": 0.666667}
+			],
+			"stats": {
+				"aim_move_speed": 60,
+				"aim_time": 0.25,
+				"automatic": true,
+				"blast": 0,
+				"burst_shots": 3,
+				"charge_time": 1,
+				"damage": 24,
+				"fades_by": 130,
+				"fire_rate": 720,
+				"fires": "trigger",
+				"full_damage_to": 45,
+				"kick_run": 4,
+				"kick_settle": 5,
+				"kick_side": 0.2,
+				"kick_up": 0.55,
+				"knockback": 0,
+				"least_damage": 60,
+				"loudness": 200,
+				"magazine": 30,
+				"move_speed": 100,
+				"pellets": 1,
+				"pierce": 0,
+				"range": 300,
+				"reload_time": 1.8,
+				"shot_speed": 60,
+				"spare": 120,
+				"spread_aim": 0.4,
+				"spread_grow": 0.15,
+				"spread_hip": 2.5,
+				"spread_most": 3,
+				"spread_move": 0.3,
+				"spread_settle": 10,
+				"sway": 0.3,
+				"zoom": 1.25
+			}
+		},
+		{
+			"build": {"finish": "factory", "parts": {"sight": "irons"}, "weapon": "carbine"},
+			"code": "0101-015C",
+			"every_slot": ["sight", "barrel", "under", "magazine", "side"],
+			"figures": {
+				"capacity": 30,
+				"climb": 1.2,
+				"damage_a_second": 288,
+				"hit": 24,
+				"hit_share": 0.2,
+				"kept_up": 167.44186,
+				"kill_shots": 5,
+				"kill_time": 0.333333,
+				"reach": 98.125
+			},
+			"numbers": {"finish": 1, "slots": [1, 0, 0, 0, 0], "weapon": 1},
+			"off": [],
+			"ratings": {
+				"accuracy": 84,
+				"capacity": 55,
+				"control": 86,
+				"damage": 45,
+				"fire_rate": 77,
+				"handling": 71,
+				"mobility": 70,
+				"range": 50,
+				"stealth": 50
+			},
+			"settled": {"finish": "factory", "parts": {"sight": "irons"}, "weapon": "carbine"},
+			"slots": [{"id": "sight", "index": 1}, {"id": "barrel", "index": 2}, {"id": "under", "index": 3}, {"id": "magazine", "index": 4}],
+			"spray": [
+				{"x": 0, "y": 0},
+				{"x": 0, "y": 0.133333},
+				{"x": 0, "y": 0.266667},
+				{"x": 0, "y": 0.4},
+				{"x": 0, "y": 0.533333},
+				{"x": 0, "y": 0.666667}
+			],
+			"stats": {
+				"aim_move_speed": 60,
+				"aim_time": 0.25,
+				"automatic": true,
+				"blast": 0,
+				"burst_shots": 3,
+				"charge_time": 1,
+				"damage": 24,
+				"fades_by": 130,
+				"fire_rate": 720,
+				"fires": "trigger",
+				"full_damage_to": 45,
+				"kick_run": 4,
+				"kick_settle": 5,
+				"kick_side": 0.2,
+				"kick_up": 0.55,
+				"knockback": 0,
+				"least_damage": 60,
+				"loudness": 200,
+				"magazine": 30,
+				"move_speed": 100,
+				"pellets": 1,
+				"pierce": 0,
+				"range": 300,
+				"reload_time": 1.8,
+				"shot_speed": 60,
+				"spare": 120,
+				"spread_aim": 0.4,
+				"spread_grow": 0.15,
+				"spread_hip": 2.5,
+				"spread_most": 3,
+				"spread_move": 0.3,
+				"spread_settle": 10,
+				"sway": 0.3,
+				"zoom": 1.25
+			}
+		},
+		{
+			"build": {
+				"finish": "sunset",
+				"parts": {"barrel": "long_barrel", "magazine": "drum", "side": "laser", "sight": "scope", "under": "rail_grip"},
+				"weapon": "carbine"
+			},
+			"code": "0111-0203-0508-07CJ",
+			"every_slot": ["sight", "barrel", "under", "magazine", "side"],
+			"figures": {
+				"capacity": 90,
+				"climb": 0.75,
+				"damage_a_second": 288,
+				"hit": 24,
+				"hit_share": 0.2,
+				"kept_up": 201.869159,
+				"kill_shots": 5,
+				"kill_time": 0.333333,
+				"reach": 102.625
+			},
+			"numbers": {"finish": 33, "slots": [2, 3, 5, 8, 7], "weapon": 1},
+			"off": [],
+			"ratings": {
+				"accuracy": 90,
+				"capacity": 95,
+				"control": 88,
+				"damage": 45,
+				"fire_rate": 77,
+				"handling": 47,
+				"mobility": 62,
+				"range": 51,
+				"stealth": 50
+			},
+			"settled": {
+				"finish": "sunset",
+				"parts": {"barrel": "long_barrel", "magazine": "drum", "side": "laser", "sight": "scope", "under": "rail_grip"},
+				"weapon": "carbine"
+			},
+			"slots": [
+				{"id": "sight", "index": 1},
+				{"id": "barrel", "index": 2},
+				{"id": "under", "index": 3},
+				{"id": "magazine", "index": 4},
+				{"from": "rail_grip", "id": "side", "index": 5}
+			],
+			"spray": [
+				{"x": 0, "y": 0},
+				{"x": 0, "y": 0.083333},
+				{"x": 0, "y": 0.166667},
+				{"x": 0, "y": 0.25},
+				{"x": 0, "y": 0.333333},
+				{"x": 0, "y": 0.416667}
+			],
+			"stats": {
+				"aim_move_speed": 60,
+				"aim_time": 0.41,
+				"automatic": true,
+				"blast": 0,
+				"burst_shots": 3,
+				"charge_time": 1,
+				"damage": 24,
+				"fades_by": 130,
+				"fire_rate": 720,
+				"fires": "trigger",
+				"full_damage_to": 57,
+				"kick_run": 4,
+				"kick_settle": 5,
+				"kick_side": 0.15,
+				"kick_up": 0.5,
+				"knockback": 0,
+				"least_damage": 60,
+				"loudness": 200,
+				"magazine": 90,
+				"move_speed": 94,
+				"pellets": 1,
+				"pierce": 0,
+				"range": 375,
+				"reload_time": 3.2,
+				"shot_speed": 60,
+				"spare": 120,
+				"spread_aim": 0.2,
+				"spread_grow": 0.15,
+				"spread_hip": 1.5,
+				"spread_most": 3,
+				"spread_move": 0.3,
+				"spread_settle": 10,
+				"sway": 0.5,
+				"zoom": 4
+			}
+		},
+		{
+			"build": {"parts": {"side": "laser", "sight": "irons", "under": "rail_grip"}, "weapon": "carbine"},
+			"code": "0100-0100-05GS",
+			"every_slot": ["sight", "barrel", "under", "magazine", "side"],
+			"figures": {
+				"capacity": 30,
+				"climb": 1.2,
+				"damage_a_second": 288,
+				"hit": 24,
+				"hit_share": 0.2,
+				"kept_up": 167.44186,
+				"kill_shots": 5,
+				"kill_time": 0.333333,
+				"reach": 98.125
+			},
+			"numbers": {"finish": 0, "slots": [1, 0, 5, 0, 0], "weapon": 1},
+			"off": [{"part": "laser", "slot": "side"}],
+			"ratings": {
+				"accuracy": 84,
+				"capacity": 55,
+				"control": 86,
+				"damage": 45,
+				"fire_rate": 77,
+				"handling": 71,
+				"mobility": 70,
+				"range": 50,
+				"stealth": 50
+			},
+			"settled": {"parts": {"sight": "irons", "under": "rail_grip"}, "weapon": "carbine"},
+			"slots": [
+				{"id": "sight", "index": 1},
+				{"id": "barrel", "index": 2},
+				{"id": "under", "index": 3},
+				{"id": "magazine", "index": 4},
+				{"from": "rail_grip", "id": "side", "index": 5}
+			],
+			"spray": [
+				{"x": 0, "y": 0},
+				{"x": 0, "y": 0.133333},
+				{"x": 0, "y": 0.266667},
+				{"x": 0, "y": 0.4},
+				{"x": 0, "y": 0.533333},
+				{"x": 0, "y": 0.666667}
+			],
+			"stats": {
+				"aim_move_speed": 60,
+				"aim_time": 0.25,
+				"automatic": true,
+				"blast": 0,
+				"burst_shots": 3,
+				"charge_time": 1,
+				"damage": 24,
+				"fades_by": 130,
+				"fire_rate": 720,
+				"fires": "trigger",
+				"full_damage_to": 45,
+				"kick_run": 4,
+				"kick_settle": 5,
+				"kick_side": 0.15,
+				"kick_up": 0.55,
+				"knockback": 0,
+				"least_damage": 60,
+				"loudness": 200,
+				"magazine": 30,
+				"move_speed": 100,
+				"pellets": 1,
+				"pierce": 0,
+				"range": 300,
+				"reload_time": 1.8,
+				"shot_speed": 60,
+				"spare": 120,
+				"spread_aim": 0.4,
+				"spread_grow": 0.15,
+				"spread_hip": 2.5,
+				"spread_most": 3,
+				"spread_move": 0.3,
+				"spread_settle": 10,
+				"sway": 0.3,
+				"zoom": 1.25
+			}
+		},
+		{
+			"build": {"parts": {"barrel": "quiet", "side": "laser", "sight": "scope", "under": "rail_grip"}, "weapon": "carbine"},
+			"code": "0100-0204-05A8",
+			"every_slot": ["sight", "barrel", "under", "magazine", "side"],
+			"figures": {
+				"capacity": 30,
+				"climb": 1.2,
+				"damage_a_second": 264,
+				"hit": 22,
+				"hit_share": 0.183333,
+				"kept_up": 153.488372,
+				"kill_shots": 6,
+				"kill_time": 0.416667,
+				"reach": 98.125
+			},
+			"numbers": {"finish": 0, "slots": [2, 4, 5, 0, 0], "weapon": 1},
+			"off": [{"part": "laser", "slot": "side"}],
+			"ratings": {
+				"accuracy": 86,
+				"capacity": 55,
+				"control": 85,
+				"damage": 43,
+				"fire_rate": 77,
+				"handling": 62,
+				"mobility": 70,
+				"range": 50,
+				"stealth": 90
+			},
+			"settled": {"parts": {"barrel": "quiet", "sight": "scope", "under": "rail_grip"}, "weapon": "carbine"},
+			"slots": [
+				{"id": "sight", "index": 1},
+				{"id": "barrel", "index": 2},
+				{"id": "under", "index": 3},
+				{"id": "magazine", "index": 4},
+				{"from": "rail_grip", "id": "side", "index": 5}
+			],
+			"spray": [
+				{"x": 0, "y": 0},
+				{"x": 0, "y": 0.133333},
+				{"x": 0, "y": 0.266667},
+				{"x": 0, "y": 0.4},
+				{"x": 0, "y": 0.533333},
+				{"x": 0, "y": 0.666667}
+			],
+			"stats": {
+				"aim_move_speed": 60,
+				"aim_time": 0.37,
+				"automatic": true,
+				"blast": 0,
+				"burst_shots": 3,
+				"charge_time": 1,
+				"damage": 22,
+				"fades_by": 130,
+				"fire_rate": 720,
+				"fires": "trigger",
+				"full_damage_to": 45,
+				"kick_run": 4,
+				"kick_settle": 5,
+				"kick_side": 0.15,
+				"kick_up": 0.55,
+				"knockback": 0,
+				"least_damage": 60,
+				"loudness": 40,
+				"magazine": 30,
+				"move_speed": 100,
+				"pellets": 1,
+				"pierce": 0,
+				"range": 300,
+				"reload_time": 1.8,
+				"shot_speed": 54,
+				"spare": 120,
+				"spread_aim": 0.2,
+				"spread_grow": 0.15,
+				"spread_hip": 2.5,
+				"spread_most": 3,
+				"spread_move": 0.3,
+				"spread_settle": 10,
+				"sway": 0.5,
+				"zoom": 4
+			}
+		},
+		{
+			"build": {"parts": {"magazine": "heavy_drum", "side": "light", "under": "rail_grip"}, "weapon": "carbine"},
+			"code": "0100-0000-0500-0641",
+			"every_slot": ["sight", "barrel", "under", "magazine", "side"],
+			"figures": {
+				"capacity": 30,
+				"climb": 1.2,
+				"damage_a_second": 288,
+				"hit": 24,
+				"hit_share": 0.2,
+				"kept_up": 167.44186,
+				"kill_shots": 5,
+				"kill_time": 0.333333,
+				"reach": 98.125
+			},
+			"numbers": {"finish": 0, "slots": [0, 0, 5, 0, 6], "weapon": 1},
+			"off": [{"part": "heavy_drum", "slot": "magazine"}],
+			"ratings": {
+				"accuracy": 84,
+				"capacity": 55,
+				"control": 86,
+				"damage": 45,
+				"fire_rate": 77,
+				"handling": 71,
+				"mobility": 70,
+				"range": 50,
+				"stealth": 50
+			},
+			"settled": {"parts": {"side": "light", "under": "rail_grip"}, "weapon": "carbine"},
+			"slots": [
+				{"id": "sight", "index": 1},
+				{"id": "barrel", "index": 2},
+				{"id": "under", "index": 3},
+				{"id": "magazine", "index": 4},
+				{"from": "rail_grip", "id": "side", "index": 5}
+			],
+			"spray": [
+				{"x": 0, "y": 0},
+				{"x": 0, "y": 0.133333},
+				{"x": 0, "y": 0.266667},
+				{"x": 0, "y": 0.4},
+				{"x": 0, "y": 0.533333},
+				{"x": 0, "y": 0.666667}
+			],
+			"stats": {
+				"aim_move_speed": 60,
+				"aim_time": 0.25,
+				"automatic": true,
+				"blast": 0,
+				"burst_shots": 3,
+				"charge_time": 1,
+				"damage": 24,
+				"fades_by": 130,
+				"fire_rate": 720,
+				"fires": "trigger",
+				"full_damage_to": 45,
+				"kick_run": 4,
+				"kick_settle": 5,
+				"kick_side": 0.15,
+				"kick_up": 0.55,
+				"knockback": 0,
+				"least_damage": 60,
+				"loudness": 200,
+				"magazine": 30,
+				"move_speed": 100,
+				"pellets": 1,
+				"pierce": 0,
+				"range": 300,
+				"reload_time": 1.8,
+				"shot_speed": 60,
+				"spare": 120,
+				"spread_aim": 0.4,
+				"spread_grow": 0.15,
+				"spread_hip": 2.5,
+				"spread_most": 3,
+				"spread_move": 0.3,
+				"spread_settle": 10,
+				"sway": 0.3,
+				"zoom": 1.25
+			}
+		},
+		{
+			"build": {"finish": "gone", "parts": {"barrel": "long_barrel", "charm": "duck", "magazine": "drum"}, "weapon": "puffer"},
+			"code": "0400-0008-ZZBM",
+			"every_slot": ["barrel", "magazine", "charm"],
+			"figures": {
+				"capacity": 18,
+				"climb": 0,
+				"damage_a_second": 72,
+				"hit": 48,
+				"hit_share": 0.4,
+				"kept_up": 56.842105,
+				"kill_shots": 3,
+				"kill_time": 1.333333,
+				"reach": 10.555556
+			},
+			"numbers": {"finish": 0, "slots": [0, 8, 1023], "weapon": 4},
+			"off": [{"part": "long_barrel", "slot": "barrel"}],
+			"ratings": {
+				"accuracy": 79,
+				"capacity": 42,
+				"control": 95,
+				"damage": 63,
+				"fire_rate": 27,
+				"handling": 59,
+				"mobility": 62,
+				"range": 16,
+				"stealth": 50
+			},
+			"settled": {"parts": {"charm": "duck", "magazine": "drum"}, "weapon": "puffer"},
+			"slots": [{"id": "barrel", "index": 1}, {"id": "magazine", "index": 2}, {"id": "charm", "index": 3}],
+			"spray": [{"x": 0, "y": 0}, {"x": 0, "y": 0}, {"x": 0, "y": 0}, {"x": 0, "y": 0}, {"x": 0, "y": 0}, {"x": 0, "y": 0}],
+			"stats": {
+				"aim_move_speed": 60,
+				"aim_time": 0.25,
+				"automatic": false,
+				"blast": 0,
+				"burst_shots": 3,
+				"charge_time": 1,
+				"damage": 6,
+				"fades_by": 25,
+				"fire_rate": 90,
+				"fires": "trigger",
+				"full_damage_to": 5,
+				"kick_run": 4,
+				"kick_settle": 5,
+				"kick_side": 0.2,
+				"kick_up": 0.6,
+				"knockback": 0,
+				"least_damage": 10,
+				"loudness": 200,
+				"magazine": 18,
+				"move_speed": 94,
+				"pellets": 8,
+				"pierce": 0,
+				"range": 30,
+				"reload_time": 3.2,
+				"shot_speed": 60,
+				"spare": 120,
+				"spread_aim": 0.4,
+				"spread_grow": 0.15,
+				"spread_hip": 4,
+				"spread_most": 3,
+				"spread_move": 0.3,
+				"spread_settle": 10,
+				"sway": 0.3,
+				"zoom": 1.25
+			}
+		},
+		{
+			"build": {"parts": {"barrel": "quiet", "magazine": "heavy_drum"}, "weapon": "puffer"},
+			"code": "0400-0409-9F",
+			"every_slot": ["barrel", "magazine", "charm"],
+			"figures": {
+				"capacity": 99,
+				"climb": 0,
+				"damage_a_second": 72,
+				"hit": 48,
+				"hit_share": 0.4,
+				"kept_up": 68.275862,
+				"kill_shots": 3,
+				"kill_time": 1.333333,
+				"reach": 10.555556
+			},
+			"numbers": {"finish": 0, "slots": [4, 9, 0], "weapon": 4},
+			"off": [],
+			"ratings": {
+				"accuracy": 79,
+				"capacity": 99,
+				"control": 95,
+				"damage": 63,
+				"fire_rate": 27,
+				"handling": 56,
+				"mobility": 70,
+				"range": 16,
+				"stealth": 90
+			},
+			"settled": {"parts": {"barrel": "quiet", "magazine": "heavy_drum"}, "weapon": "puffer"},
+			"slots": [{"id": "barrel", "index": 1}, {"id": "magazine", "index": 2}, {"id": "charm", "index": 3}],
+			"spray": [{"x": 0, "y": 0}, {"x": 0, "y": 0}, {"x": 0, "y": 0}, {"x": 0, "y": 0}, {"x": 0, "y": 0}, {"x": 0, "y": 0}],
+			"stats": {
+				"aim_move_speed": 60,
+				"aim_time": 0.25,
+				"automatic": true,
+				"blast": 0,
+				"burst_shots": 3,
+				"charge_time": 1,
+				"damage": 6,
+				"fades_by": 25,
+				"fire_rate": 90,
+				"fires": "trigger",
+				"full_damage_to": 5,
+				"kick_run": 4,
+				"kick_settle": 5,
+				"kick_side": 0.2,
+				"kick_up": 0.6,
+				"knockback": 0,
+				"least_damage": 10,
+				"loudness": 40,
+				"magazine": 99,
+				"move_speed": 100,
+				"pellets": 8,
+				"pierce": 0,
+				"range": 30,
+				"reload_time": 3.6,
+				"shot_speed": 54,
+				"spare": 120,
+				"spread_aim": 0.4,
+				"spread_grow": 0.15,
+				"spread_hip": 4,
+				"spread_most": 3,
+				"spread_move": 0.3,
+				"spread_settle": 10,
+				"sway": 0.3,
+				"zoom": 1.25
+			}
+		},
+		{
+			"build": {"parts": {"barrel": "long_barrel", "sight": "scope"}, "weapon": "sun_ray"},
+			"code": "1800-0203-V7",
+			"every_slot": ["sight", "barrel"],
+			"figures": {
+				"capacity": 100,
+				"climb": 0,
+				"damage_a_second": 90,
+				"hit": 90,
+				"hit_share": 0.75,
+				"kept_up": 90,
+				"kill_shots": 2,
+				"kill_time": 2.6,
+				"reach": 625
+			},
+			"numbers": {"finish": 0, "slots": [2, 3], "weapon": 40},
+			"off": [],
+			"ratings": {
+				"accuracy": 86,
+				"capacity": 100,
+				"control": 93,
+				"damage": 87,
+				"fire_rate": 22,
+				"handling": 58,
+				"mobility": 70,
+				"range": 100,
+				"stealth": 50
+			},
+			"settled": {"parts": {"barrel": "long_barrel", "sight": "scope"}, "weapon": "sun_ray"},
+			"slots": [{"id": "sight", "index": 1}, {"id": "barrel", "index": 2}],
+			"spray": [{"x": 0, "y": 0}, {"x": 0, "y": 0}, {"x": 0, "y": 0}, {"x": 0, "y": 0}, {"x": 0, "y": 0}, {"x": 0, "y": 0}],
+			"stats": {
+				"aim_move_speed": 60,
+				"aim_time": 0.41,
+				"automatic": true,
+				"blast": 0,
+				"burst_shots": 3,
+				"charge_time": 0.8,
+				"damage": 90,
+				"fades_by": 120,
+				"fire_rate": 60,
+				"fires": "charge",
+				"full_damage_to": 52,
+				"kick_run": 4,
+				"kick_settle": 5,
+				"kick_side": 0.2,
+				"kick_up": 0,
+				"knockback": 0,
+				"least_damage": 100,
+				"loudness": 200,
+				"magazine": 0,
+				"move_speed": 100,
+				"pellets": 1,
+				"pierce": 0,
+				"range": 625,
+				"reload_time": 1.8,
+				"shot_speed": 60,
+				"spare": 120,
+				"spread_aim": 0.2,
+				"spread_grow": 0.15,
+				"spread_hip": 2.5,
+				"spread_most": 3,
+				"spread_move": 0.3,
+				"spread_settle": 10,
+				"sway": 0.5,
+				"zoom": 4
+			}
+		},
+		{
+			"build": {"parts": {"magazine": "drum", "side": "light", "sight": "scope", "under": "rail_grip"}, "weapon": "trio"},
+			"code": "NW00-0802-0005-06FN",
+			"every_slot": ["magazine", "sight", "barrel", "under", "side"],
+			"figures": {
+				"capacity": 72,
+				"climb": 2.4,
+				"damage_a_second": 450,
+				"hit": 30,
+				"hit_share": 0.25,
+				"kept_up": 144.966443,
+				"kill_shots": 4,
+				"kill_time": 0.5,
+				"reach": 90
+			},
+			"numbers": {"finish": 0, "slots": [8, 2, 0, 5, 6], "weapon": 700},
+			"off": [],
+			"ratings": {
+				"accuracy": 86,
+				"capacity": 85,
+				"control": 76,
+				"damage": 50,
+				"fire_rate": 87,
+				"handling": 50,
+				"mobility": 62,
+				"range": 47,
+				"stealth": 50
+			},
+			"settled": {"parts": {"magazine": "drum", "side": "light", "sight": "scope", "under": "rail_grip"}, "weapon": "trio"},
+			"slots": [
+				{"id": "magazine", "index": 1},
+				{"id": "sight", "index": 2},
+				{"id": "barrel", "index": 3},
+				{"id": "under", "index": 4},
+				{"from": "rail_grip", "id": "side", "index": 5}
+			],
+			"spray": [
+				{"x": 0, "y": 0},
+				{"x": 0, "y": 0.266667},
+				{"x": 0, "y": 0.533333},
+				{"x": 0, "y": 0.8},
+				{"x": 0, "y": 1.066667},
+				{"x": 0, "y": 1.333333}
+			],
+			"stats": {
+				"aim_move_speed": 60,
+				"aim_time": 0.37,
+				"automatic": false,
+				"blast": 0,
+				"burst_shots": 3,
+				"charge_time": 1,
+				"damage": 30,
+				"fades_by": 120,
+				"fire_rate": 900,
+				"fires": "burst",
+				"full_damage_to": 40,
+				"kick_run": 4,
+				"kick_settle": 5,
+				"kick_side": 0.15,
+				"kick_up": 0.6,
+				"knockback": 0,
+				"least_damage": 60,
+				"loudness": 200,
+				"magazine": 72,
+				"move_speed": 94,
+				"pellets": 1,
+				"pierce": 0,
+				"range": 150,
+				"reload_time": 3.2,
+				"shot_speed": 60,
+				"spare": 120,
+				"spread_aim": 0.2,
+				"spread_grow": 0.15,
+				"spread_hip": 2.5,
+				"spread_most": 3,
+				"spread_move": 0.3,
+				"spread_settle": 10,
+				"sway": 0.5,
+				"zoom": 4
+			}
+		}
+	],
+	"fits": [
+		{"build": {"parts": {"sight": "irons"}, "weapon": "carbine"}, "part": "laser", "refused": true},
+		{
+			"after": {"parts": {"side": "laser", "sight": "scope", "under": "rail_grip"}, "weapon": "carbine"},
+			"build": {"parts": {"sight": "scope", "under": "rail_grip"}, "weapon": "carbine"},
+			"off": [],
+			"part": "laser"
+		},
+		{
+			"after": {"parts": {"side": "laser", "sight": "scope", "under": "rail_grip"}, "weapon": "carbine"},
+			"build": {"parts": {"barrel": "quiet", "sight": "scope", "under": "rail_grip"}, "weapon": "carbine"},
+			"off": [{"part": "quiet", "slot": "barrel"}],
+			"part": "laser"
+		},
+		{
+			"after": {"parts": {"magazine": "heavy_drum"}, "weapon": "carbine"},
+			"build": {"parts": {"side": "light", "under": "rail_grip"}, "weapon": "carbine"},
+			"off": [{"part": "rail_grip", "slot": "under"}, {"part": "light", "slot": "side"}],
+			"part": "heavy_drum"
+		},
+		{"build": {"parts": {}, "weapon": "puffer"}, "part": "long_barrel", "refused": true},
+		{"build": {"parts": {}, "weapon": "puffer"}, "part": "scope", "refused": true},
+		{"build": {"parts": {}, "weapon": "carbine"}, "part": "nothing", "refused": true}
+	],
+	"clears": [
+		{
+			"after": {"parts": {"under": "rail_grip"}, "weapon": "carbine"},
+			"build": {"parts": {"side": "laser", "sight": "scope", "under": "rail_grip"}, "weapon": "carbine"},
+			"off": [{"part": "laser", "slot": "side"}],
+			"slot": "sight"
+		},
+		{
+			"after": {"parts": {"sight": "scope"}, "weapon": "carbine"},
+			"build": {"parts": {"side": "laser", "sight": "scope", "under": "rail_grip"}, "weapon": "carbine"},
+			"off": [{"part": "laser", "slot": "side"}],
+			"slot": "under"
+		},
+		{
+			"after": {"parts": {"side": "laser", "sight": "scope", "under": "rail_grip"}, "weapon": "carbine"},
+			"build": {"parts": {"side": "laser", "sight": "scope", "under": "rail_grip"}, "weapon": "carbine"},
+			"off": [],
+			"slot": "barrel"
+		}
+	],
+	"codes": [
+		{
+			"build": {
+				"finish": "sunset",
+				"parts": {"barrel": "long_barrel", "magazine": "drum", "side": "laser", "sight": "scope", "under": "rail_grip"},
+				"weapon": "carbine"
+			},
+			"off": [],
+			"text": "0111-0203-0508-07CJ"
+		},
+		{
+			"build": {
+				"finish": "sunset",
+				"parts": {"barrel": "long_barrel", "magazine": "drum", "side": "laser", "sight": "scope", "under": "rail_grip"},
+				"weapon": "carbine"
+			},
+			"off": [],
+			"text": "0111 0203 0508 07cj"
+		},
+		{"refused": true, "text": "0111-0203-0508-07CZ"},
+		{"refused": true, "text": ""},
+		{"refused": true, "text": "0100"},
+		{"refused": true, "text": "ZZ00"},
+		{"build": {"parts": {}, "weapon": "carbine"}, "off": [], "text": "O1OOFX"},
+		{"build": {"parts": {"magazine": "drum"}, "weapon": "trio"}, "off": [], "text": "NW00-08X3"}
+	],
+	"damage": [
+		{"damage": 24, "kill_time": 0.333333, "metres": 0, "weapon": "carbine"},
+		{"damage": 24, "kill_time": 0.333333, "metres": 45, "weapon": "carbine"},
+		{"damage": 22.305882, "kill_time": 0.416667, "metres": 60, "weapon": "carbine"},
+		{"damage": 19.2, "kill_time": 0.5, "metres": 87.5, "weapon": "carbine"},
+		{"damage": 14.4, "kill_time": 0.666667, "metres": 130, "weapon": "carbine"},
+		{"damage": 14.4, "kill_time": 0.666667, "metres": 299, "weapon": "carbine"},
+		{"damage": 14.4, "kill_time": 0.666667, "metres": 300, "weapon": "carbine"},
+		{"damage": 0, "metres": 301, "weapon": "carbine"}
+	],
+	"checks": [
+		{"about": "nothing wrong", "says": []},
+		{
+			"about": "another format",
+			"kit": {
+				"builds": [{"id": "quiet_one", "name": "Quiet one", "parts": {"barrel": "quiet", "sight": "scope"}, "weapon": "carbine"}],
+				"finishes": [
+					{"colours": {"main": "#444444", "second": "#222222"}, "id": "factory", "name": "Factory", "number": 1},
+					{
+						"colours": {"glow": "#ffee88", "main": "#ff8855", "second": "#553366"},
+						"id": "sunset",
+						"name": "Sunset",
+						"number": 33,
+						"unlock": {"price": 250}
+					}
+				],
+				"format": 2,
+				"health": 120,
+				"name": "Test bench",
+				"parts": [
+					{"for_looks": true, "id": "irons", "name": "Irons", "number": 1, "slot": "sight"},
+					{
+						"changes": {"aim_time": "+0.12", "spread_aim": "-50%", "sway": "+0.2", "zoom": "=4"},
+						"id": "scope",
+						"name": "Scope",
+						"number": 2,
+						"slot": "sight",
+						"tags": ["glass"]
+					},
+					{
+						"changes": {"aim_time": "+10%", "full_damage_to": "+12", "kick_up": "-0.05", "range": "+25%"},
+						"fits": ["rifle", "ray"],
+						"id": "long_barrel",
+						"name": "Long barrel",
+						"number": 3,
+						"slot": "barrel"
+					},
+					{
+						"changes": {"damage": "-8%", "loudness": "x0.2", "shot_speed": "-10%"},
+						"id": "quiet",
+						"name": "Quiet barrel",
+						"number": 4,
+						"slot": "barrel",
+						"tags": ["quiet"]
+					},
+					{
+						"adds": ["side"],
+						"changes": {"kick_side": "-25%"},
+						"fits": ["rifle"],
+						"id": "rail_grip",
+						"name": "Rail grip",
+						"number": 5,
+						"slot": "under"
+					},
+					{"changes": {"loudness": "+0"}, "for_looks": true, "id": "light", "name": "Light", "number": 6, "slot": "side"},
+					{
+						"blocks": ["quiet"],
+						"changes": {"spread_hip": "-40%"},
+						"id": "laser",
+						"name": "Laser",
+						"needs": ["glass"],
+						"number": 7,
+						"slot": "side"
+					},
+					{
+						"changes": {"magazine": "x3", "move_speed": "-6", "reload_time": "+1.4"},
+						"id": "drum",
+						"name": "Drum",
+						"number": 8,
+						"slot": "magazine"
+					},
+					{
+						"blocks": ["under"],
+						"changes": {"automatic": true, "magazine": "=99", "reload_time": "x2"},
+						"id": "heavy_drum",
+						"name": "Heavy drum",
+						"number": 9,
+						"slot": "magazine"
+					},
+					{"for_looks": true, "id": "duck", "name": "Duck", "number": 1023, "slot": "charm", "unlock": {"find": true}}
+				],
+				"slots": [
+					{"id": "sight", "name": "Sight"},
+					{"id": "barrel", "name": "Barrel"},
+					{"id": "under", "name": "Grip"},
+					{"id": "magazine", "name": "Magazine"},
+					{"id": "side", "name": "Side"},
+					{"id": "charm", "name": "Charm"}
+				],
+				"weapons": [
+					{
+						"class": "rifle",
+						"finish": "factory",
+						"id": "carbine",
+						"name": "Carbine",
+						"number": 1,
+						"slots": ["sight", "barrel", "under", "magazine"],
+						"starts": {"sight": "irons"},
+						"stats": {"damage": 24, "fades_by": 130, "fire_rate": 720, "full_damage_to": 45, "kick_up": 0.55, "magazine": 30, "range": 300},
+						"tags": ["field"]
+					},
+					{
+						"class": "toy",
+						"id": "puffer",
+						"name": "Puffer",
+						"number": 4,
+						"slots": ["barrel", "magazine", "charm"],
+						"stats": {
+							"automatic": false,
+							"damage": 6,
+							"fades_by": 25,
+							"fire_rate": 90,
+							"full_damage_to": 5,
+							"least_damage": 10,
+							"magazine": 6,
+							"pellets": 8,
+							"range": 30,
+							"spread_hip": 4
+						}
+					},
+					{
+						"class": "ray",
+						"id": "sun_ray",
+						"name": "Sun ray",
+						"number": 40,
+						"slots": ["sight", "barrel"],
+						"stats": {
+							"charge_time": 0.8,
+							"damage": 90,
+							"fire_rate": 60,
+							"fires": "charge",
+							"kick_up": 0,
+							"least_damage": 100,
+							"magazine": 0,
+							"range": 500
+						},
+						"tags": ["energy"]
+					},
+					{
+						"class": "rifle",
+						"id": "trio",
+						"name": "Trio",
+						"number": 700,
+						"slots": ["magazine", "sight", "barrel", "under"],
+						"stats": {"automatic": false, "burst_shots": 3, "damage": 30, "fire_rate": 900, "fires": "burst", "magazine": 24}
+					}
+				]
+			},
+			"says": [{"level": "stops", "rule": "format", "where": "kit"}]
+		},
+		{
+			"about": "two parts share a number",
+			"kit": {
+				"builds": [{"id": "quiet_one", "name": "Quiet one", "parts": {"barrel": "quiet", "sight": "scope"}, "weapon": "carbine"}],
+				"finishes": [
+					{"colours": {"main": "#444444", "second": "#222222"}, "id": "factory", "name": "Factory", "number": 1},
+					{
+						"colours": {"glow": "#ffee88", "main": "#ff8855", "second": "#553366"},
+						"id": "sunset",
+						"name": "Sunset",
+						"number": 33,
+						"unlock": {"price": 250}
+					}
+				],
+				"format": 1,
+				"health": 120,
+				"name": "Test bench",
+				"parts": [
+					{"for_looks": true, "id": "irons", "name": "Irons", "number": 1, "slot": "sight"},
+					{
+						"changes": {"aim_time": "+0.12", "spread_aim": "-50%", "sway": "+0.2", "zoom": "=4"},
+						"id": "scope",
+						"name": "Scope",
+						"number": 1,
+						"slot": "sight",
+						"tags": ["glass"]
+					},
+					{
+						"changes": {"aim_time": "+10%", "full_damage_to": "+12", "kick_up": "-0.05", "range": "+25%"},
+						"fits": ["rifle", "ray"],
+						"id": "long_barrel",
+						"name": "Long barrel",
+						"number": 3,
+						"slot": "barrel"
+					},
+					{
+						"changes": {"damage": "-8%", "loudness": "x0.2", "shot_speed": "-10%"},
+						"id": "quiet",
+						"name": "Quiet barrel",
+						"number": 4,
+						"slot": "barrel",
+						"tags": ["quiet"]
+					},
+					{
+						"adds": ["side"],
+						"changes": {"kick_side": "-25%"},
+						"fits": ["rifle"],
+						"id": "rail_grip",
+						"name": "Rail grip",
+						"number": 5,
+						"slot": "under"
+					},
+					{"changes": {"loudness": "+0"}, "for_looks": true, "id": "light", "name": "Light", "number": 6, "slot": "side"},
+					{
+						"blocks": ["quiet"],
+						"changes": {"spread_hip": "-40%"},
+						"id": "laser",
+						"name": "Laser",
+						"needs": ["glass"],
+						"number": 7,
+						"slot": "side"
+					},
+					{
+						"changes": {"magazine": "x3", "move_speed": "-6", "reload_time": "+1.4"},
+						"id": "drum",
+						"name": "Drum",
+						"number": 8,
+						"slot": "magazine"
+					},
+					{
+						"blocks": ["under"],
+						"changes": {"automatic": true, "magazine": "=99", "reload_time": "x2"},
+						"id": "heavy_drum",
+						"name": "Heavy drum",
+						"number": 9,
+						"slot": "magazine"
+					},
+					{"for_looks": true, "id": "duck", "name": "Duck", "number": 1023, "slot": "charm", "unlock": {"find": true}}
+				],
+				"slots": [
+					{"id": "sight", "name": "Sight"},
+					{"id": "barrel", "name": "Barrel"},
+					{"id": "under", "name": "Grip"},
+					{"id": "magazine", "name": "Magazine"},
+					{"id": "side", "name": "Side"},
+					{"id": "charm", "name": "Charm"}
+				],
+				"weapons": [
+					{
+						"class": "rifle",
+						"finish": "factory",
+						"id": "carbine",
+						"name": "Carbine",
+						"number": 1,
+						"slots": ["sight", "barrel", "under", "magazine"],
+						"starts": {"sight": "irons"},
+						"stats": {"damage": 24, "fades_by": 130, "fire_rate": 720, "full_damage_to": 45, "kick_up": 0.55, "magazine": 30, "range": 300},
+						"tags": ["field"]
+					},
+					{
+						"class": "toy",
+						"id": "puffer",
+						"name": "Puffer",
+						"number": 4,
+						"slots": ["barrel", "magazine", "charm"],
+						"stats": {
+							"automatic": false,
+							"damage": 6,
+							"fades_by": 25,
+							"fire_rate": 90,
+							"full_damage_to": 5,
+							"least_damage": 10,
+							"magazine": 6,
+							"pellets": 8,
+							"range": 30,
+							"spread_hip": 4
+						}
+					},
+					{
+						"class": "ray",
+						"id": "sun_ray",
+						"name": "Sun ray",
+						"number": 40,
+						"slots": ["sight", "barrel"],
+						"stats": {
+							"charge_time": 0.8,
+							"damage": 90,
+							"fire_rate": 60,
+							"fires": "charge",
+							"kick_up": 0,
+							"least_damage": 100,
+							"magazine": 0,
+							"range": 500
+						},
+						"tags": ["energy"]
+					},
+					{
+						"class": "rifle",
+						"id": "trio",
+						"name": "Trio",
+						"number": 700,
+						"slots": ["magazine", "sight", "barrel", "under"],
+						"stats": {"automatic": false, "burst_shots": 3, "damage": 30, "fire_rate": 900, "fires": "burst", "magazine": 24}
+					}
+				]
+			},
+			"says": [{"level": "stops", "rule": "same_number", "where": "scope"}]
+		},
+		{
+			"about": "a slot the kit doesn't list",
+			"kit": {
+				"builds": [{"id": "quiet_one", "name": "Quiet one", "parts": {"barrel": "quiet", "sight": "scope"}, "weapon": "carbine"}],
+				"finishes": [
+					{"colours": {"main": "#444444", "second": "#222222"}, "id": "factory", "name": "Factory", "number": 1},
+					{
+						"colours": {"glow": "#ffee88", "main": "#ff8855", "second": "#553366"},
+						"id": "sunset",
+						"name": "Sunset",
+						"number": 33,
+						"unlock": {"price": 250}
+					}
+				],
+				"format": 1,
+				"health": 120,
+				"name": "Test bench",
+				"parts": [
+					{"for_looks": true, "id": "irons", "name": "Irons", "number": 1, "slot": "sight"},
+					{
+						"changes": {"aim_time": "+0.12", "spread_aim": "-50%", "sway": "+0.2", "zoom": "=4"},
+						"id": "scope",
+						"name": "Scope",
+						"number": 2,
+						"slot": "sigth",
+						"tags": ["glass"]
+					},
+					{
+						"changes": {"aim_time": "+10%", "full_damage_to": "+12", "kick_up": "-0.05", "range": "+25%"},
+						"fits": ["rifle", "ray"],
+						"id": "long_barrel",
+						"name": "Long barrel",
+						"number": 3,
+						"slot": "barrel"
+					},
+					{
+						"changes": {"damage": "-8%", "loudness": "x0.2", "shot_speed": "-10%"},
+						"id": "quiet",
+						"name": "Quiet barrel",
+						"number": 4,
+						"slot": "barrel",
+						"tags": ["quiet"]
+					},
+					{
+						"adds": ["side"],
+						"changes": {"kick_side": "-25%"},
+						"fits": ["rifle"],
+						"id": "rail_grip",
+						"name": "Rail grip",
+						"number": 5,
+						"slot": "under"
+					},
+					{"changes": {"loudness": "+0"}, "for_looks": true, "id": "light", "name": "Light", "number": 6, "slot": "side"},
+					{
+						"blocks": ["quiet"],
+						"changes": {"spread_hip": "-40%"},
+						"id": "laser",
+						"name": "Laser",
+						"needs": ["glass"],
+						"number": 7,
+						"slot": "side"
+					},
+					{
+						"changes": {"magazine": "x3", "move_speed": "-6", "reload_time": "+1.4"},
+						"id": "drum",
+						"name": "Drum",
+						"number": 8,
+						"slot": "magazine"
+					},
+					{
+						"blocks": ["under"],
+						"changes": {"automatic": true, "magazine": "=99", "reload_time": "x2"},
+						"id": "heavy_drum",
+						"name": "Heavy drum",
+						"number": 9,
+						"slot": "magazine"
+					},
+					{"for_looks": true, "id": "duck", "name": "Duck", "number": 1023, "slot": "charm", "unlock": {"find": true}}
+				],
+				"slots": [
+					{"id": "sight", "name": "Sight"},
+					{"id": "barrel", "name": "Barrel"},
+					{"id": "under", "name": "Grip"},
+					{"id": "magazine", "name": "Magazine"},
+					{"id": "side", "name": "Side"},
+					{"id": "charm", "name": "Charm"}
+				],
+				"weapons": [
+					{
+						"class": "rifle",
+						"finish": "factory",
+						"id": "carbine",
+						"name": "Carbine",
+						"number": 1,
+						"slots": ["sight", "barrel", "under", "magazine"],
+						"starts": {"sight": "irons"},
+						"stats": {"damage": 24, "fades_by": 130, "fire_rate": 720, "full_damage_to": 45, "kick_up": 0.55, "magazine": 30, "range": 300},
+						"tags": ["field"]
+					},
+					{
+						"class": "toy",
+						"id": "puffer",
+						"name": "Puffer",
+						"number": 4,
+						"slots": ["barrel", "magazine", "charm"],
+						"stats": {
+							"automatic": false,
+							"damage": 6,
+							"fades_by": 25,
+							"fire_rate": 90,
+							"full_damage_to": 5,
+							"least_damage": 10,
+							"magazine": 6,
+							"pellets": 8,
+							"range": 30,
+							"spread_hip": 4
+						}
+					},
+					{
+						"class": "ray",
+						"id": "sun_ray",
+						"name": "Sun ray",
+						"number": 40,
+						"slots": ["sight", "barrel"],
+						"stats": {
+							"charge_time": 0.8,
+							"damage": 90,
+							"fire_rate": 60,
+							"fires": "charge",
+							"kick_up": 0,
+							"least_damage": 100,
+							"magazine": 0,
+							"range": 500
+						},
+						"tags": ["energy"]
+					},
+					{
+						"class": "rifle",
+						"id": "trio",
+						"name": "Trio",
+						"number": 700,
+						"slots": ["magazine", "sight", "barrel", "under"],
+						"stats": {"automatic": false, "burst_shots": 3, "damage": 30, "fire_rate": 900, "fires": "burst", "magazine": 24}
+					}
+				]
+			},
+			"says": [{"level": "stops", "rule": "part_slot", "where": "scope"}, {"level": "stops", "rule": "build", "where": "quiet_one"}]
+		},
+		{
+			"about": "a change that isn't one",
+			"kit": {
+				"builds": [{"id": "quiet_one", "name": "Quiet one", "parts": {"barrel": "quiet", "sight": "scope"}, "weapon": "carbine"}],
+				"finishes": [
+					{"colours": {"main": "#444444", "second": "#222222"}, "id": "factory", "name": "Factory", "number": 1},
+					{
+						"colours": {"glow": "#ffee88", "main": "#ff8855", "second": "#553366"},
+						"id": "sunset",
+						"name": "Sunset",
+						"number": 33,
+						"unlock": {"price": 250}
+					}
+				],
+				"format": 1,
+				"health": 120,
+				"name": "Test bench",
+				"parts": [
+					{"for_looks": true, "id": "irons", "name": "Irons", "number": 1, "slot": "sight"},
+					{
+						"changes": {"aim_time": "+0.12", "spread_aim": "-50%", "sway": "+0.2", "zoom": "more"},
+						"id": "scope",
+						"name": "Scope",
+						"number": 2,
+						"slot": "sight",
+						"tags": ["glass"]
+					},
+					{
+						"changes": {"aim_time": "+10%", "full_damage_to": "+12", "kick_up": "-0.05", "range": "+25%"},
+						"fits": ["rifle", "ray"],
+						"id": "long_barrel",
+						"name": "Long barrel",
+						"number": 3,
+						"slot": "barrel"
+					},
+					{
+						"changes": {"damage": "-8%", "loudness": "x0.2", "shot_speed": "-10%"},
+						"id": "quiet",
+						"name": "Quiet barrel",
+						"number": 4,
+						"slot": "barrel",
+						"tags": ["quiet"]
+					},
+					{
+						"adds": ["side"],
+						"changes": {"kick_side": "-25%"},
+						"fits": ["rifle"],
+						"id": "rail_grip",
+						"name": "Rail grip",
+						"number": 5,
+						"slot": "under"
+					},
+					{"changes": {"loudness": "+0"}, "for_looks": true, "id": "light", "name": "Light", "number": 6, "slot": "side"},
+					{
+						"blocks": ["quiet"],
+						"changes": {"spread_hip": "-40%"},
+						"id": "laser",
+						"name": "Laser",
+						"needs": ["glass"],
+						"number": 7,
+						"slot": "side"
+					},
+					{
+						"changes": {"magazine": "x3", "move_speed": "-6", "reload_time": "+1.4"},
+						"id": "drum",
+						"name": "Drum",
+						"number": 8,
+						"slot": "magazine"
+					},
+					{
+						"blocks": ["under"],
+						"changes": {"automatic": true, "magazine": "=99", "reload_time": "x2"},
+						"id": "heavy_drum",
+						"name": "Heavy drum",
+						"number": 9,
+						"slot": "magazine"
+					},
+					{"for_looks": true, "id": "duck", "name": "Duck", "number": 1023, "slot": "charm", "unlock": {"find": true}}
+				],
+				"slots": [
+					{"id": "sight", "name": "Sight"},
+					{"id": "barrel", "name": "Barrel"},
+					{"id": "under", "name": "Grip"},
+					{"id": "magazine", "name": "Magazine"},
+					{"id": "side", "name": "Side"},
+					{"id": "charm", "name": "Charm"}
+				],
+				"weapons": [
+					{
+						"class": "rifle",
+						"finish": "factory",
+						"id": "carbine",
+						"name": "Carbine",
+						"number": 1,
+						"slots": ["sight", "barrel", "under", "magazine"],
+						"starts": {"sight": "irons"},
+						"stats": {"damage": 24, "fades_by": 130, "fire_rate": 720, "full_damage_to": 45, "kick_up": 0.55, "magazine": 30, "range": 300},
+						"tags": ["field"]
+					},
+					{
+						"class": "toy",
+						"id": "puffer",
+						"name": "Puffer",
+						"number": 4,
+						"slots": ["barrel", "magazine", "charm"],
+						"stats": {
+							"automatic": false,
+							"damage": 6,
+							"fades_by": 25,
+							"fire_rate": 90,
+							"full_damage_to": 5,
+							"least_damage": 10,
+							"magazine": 6,
+							"pellets": 8,
+							"range": 30,
+							"spread_hip": 4
+						}
+					},
+					{
+						"class": "ray",
+						"id": "sun_ray",
+						"name": "Sun ray",
+						"number": 40,
+						"slots": ["sight", "barrel"],
+						"stats": {
+							"charge_time": 0.8,
+							"damage": 90,
+							"fire_rate": 60,
+							"fires": "charge",
+							"kick_up": 0,
+							"least_damage": 100,
+							"magazine": 0,
+							"range": 500
+						},
+						"tags": ["energy"]
+					},
+					{
+						"class": "rifle",
+						"id": "trio",
+						"name": "Trio",
+						"number": 700,
+						"slots": ["magazine", "sight", "barrel", "under"],
+						"stats": {"automatic": false, "burst_shots": 3, "damage": 30, "fire_rate": 900, "fires": "burst", "magazine": 24}
+					}
+				]
+			},
+			"says": [{"level": "stops", "rule": "change", "where": "scope"}]
+		},
+		{
+			"about": "a build with a part that can't go on it",
+			"kit": {
+				"builds": [{"id": "quiet_one", "name": "Quiet one", "parts": {"barrel": "quiet", "sight": "scope"}, "weapon": "puffer"}],
+				"finishes": [
+					{"colours": {"main": "#444444", "second": "#222222"}, "id": "factory", "name": "Factory", "number": 1},
+					{
+						"colours": {"glow": "#ffee88", "main": "#ff8855", "second": "#553366"},
+						"id": "sunset",
+						"name": "Sunset",
+						"number": 33,
+						"unlock": {"price": 250}
+					}
+				],
+				"format": 1,
+				"health": 120,
+				"name": "Test bench",
+				"parts": [
+					{"for_looks": true, "id": "irons", "name": "Irons", "number": 1, "slot": "sight"},
+					{
+						"changes": {"aim_time": "+0.12", "spread_aim": "-50%", "sway": "+0.2", "zoom": "=4"},
+						"id": "scope",
+						"name": "Scope",
+						"number": 2,
+						"slot": "sight",
+						"tags": ["glass"]
+					},
+					{
+						"changes": {"aim_time": "+10%", "full_damage_to": "+12", "kick_up": "-0.05", "range": "+25%"},
+						"fits": ["rifle", "ray"],
+						"id": "long_barrel",
+						"name": "Long barrel",
+						"number": 3,
+						"slot": "barrel"
+					},
+					{
+						"changes": {"damage": "-8%", "loudness": "x0.2", "shot_speed": "-10%"},
+						"id": "quiet",
+						"name": "Quiet barrel",
+						"number": 4,
+						"slot": "barrel",
+						"tags": ["quiet"]
+					},
+					{
+						"adds": ["side"],
+						"changes": {"kick_side": "-25%"},
+						"fits": ["rifle"],
+						"id": "rail_grip",
+						"name": "Rail grip",
+						"number": 5,
+						"slot": "under"
+					},
+					{"changes": {"loudness": "+0"}, "for_looks": true, "id": "light", "name": "Light", "number": 6, "slot": "side"},
+					{
+						"blocks": ["quiet"],
+						"changes": {"spread_hip": "-40%"},
+						"id": "laser",
+						"name": "Laser",
+						"needs": ["glass"],
+						"number": 7,
+						"slot": "side"
+					},
+					{
+						"changes": {"magazine": "x3", "move_speed": "-6", "reload_time": "+1.4"},
+						"id": "drum",
+						"name": "Drum",
+						"number": 8,
+						"slot": "magazine"
+					},
+					{
+						"blocks": ["under"],
+						"changes": {"automatic": true, "magazine": "=99", "reload_time": "x2"},
+						"id": "heavy_drum",
+						"name": "Heavy drum",
+						"number": 9,
+						"slot": "magazine"
+					},
+					{"for_looks": true, "id": "duck", "name": "Duck", "number": 1023, "slot": "charm", "unlock": {"find": true}}
+				],
+				"slots": [
+					{"id": "sight", "name": "Sight"},
+					{"id": "barrel", "name": "Barrel"},
+					{"id": "under", "name": "Grip"},
+					{"id": "magazine", "name": "Magazine"},
+					{"id": "side", "name": "Side"},
+					{"id": "charm", "name": "Charm"}
+				],
+				"weapons": [
+					{
+						"class": "rifle",
+						"finish": "factory",
+						"id": "carbine",
+						"name": "Carbine",
+						"number": 1,
+						"slots": ["sight", "barrel", "under", "magazine"],
+						"starts": {"sight": "irons"},
+						"stats": {"damage": 24, "fades_by": 130, "fire_rate": 720, "full_damage_to": 45, "kick_up": 0.55, "magazine": 30, "range": 300},
+						"tags": ["field"]
+					},
+					{
+						"class": "toy",
+						"id": "puffer",
+						"name": "Puffer",
+						"number": 4,
+						"slots": ["barrel", "magazine", "charm"],
+						"stats": {
+							"automatic": false,
+							"damage": 6,
+							"fades_by": 25,
+							"fire_rate": 90,
+							"full_damage_to": 5,
+							"least_damage": 10,
+							"magazine": 6,
+							"pellets": 8,
+							"range": 30,
+							"spread_hip": 4
+						}
+					},
+					{
+						"class": "ray",
+						"id": "sun_ray",
+						"name": "Sun ray",
+						"number": 40,
+						"slots": ["sight", "barrel"],
+						"stats": {
+							"charge_time": 0.8,
+							"damage": 90,
+							"fire_rate": 60,
+							"fires": "charge",
+							"kick_up": 0,
+							"least_damage": 100,
+							"magazine": 0,
+							"range": 500
+						},
+						"tags": ["energy"]
+					},
+					{
+						"class": "rifle",
+						"id": "trio",
+						"name": "Trio",
+						"number": 700,
+						"slots": ["magazine", "sight", "barrel", "under"],
+						"stats": {"automatic": false, "burst_shots": 3, "damage": 30, "fire_rate": 900, "fires": "burst", "magazine": 24}
+					}
+				]
+			},
+			"says": [{"level": "stops", "rule": "build", "where": "quiet_one"}]
+		},
+		{
+			"about": "a part that changes nothing",
+			"kit": {
+				"builds": [{"id": "quiet_one", "name": "Quiet one", "parts": {"barrel": "quiet", "sight": "scope"}, "weapon": "carbine"}],
+				"finishes": [
+					{"colours": {"main": "#444444", "second": "#222222"}, "id": "factory", "name": "Factory", "number": 1},
+					{
+						"colours": {"glow": "#ffee88", "main": "#ff8855", "second": "#553366"},
+						"id": "sunset",
+						"name": "Sunset",
+						"number": 33,
+						"unlock": {"price": 250}
+					}
+				],
+				"format": 1,
+				"health": 120,
+				"name": "Test bench",
+				"parts": [
+					{"id": "irons", "name": "Irons", "number": 1, "slot": "sight"},
+					{
+						"changes": {"aim_time": "+0.12", "spread_aim": "-50%", "sway": "+0.2", "zoom": "=4"},
+						"id": "scope",
+						"name": "Scope",
+						"number": 2,
+						"slot": "sight",
+						"tags": ["glass"]
+					},
+					{
+						"changes": {"aim_time": "+10%", "full_damage_to": "+12", "kick_up": "-0.05", "range": "+25%"},
+						"fits": ["rifle", "ray"],
+						"id": "long_barrel",
+						"name": "Long barrel",
+						"number": 3,
+						"slot": "barrel"
+					},
+					{
+						"changes": {"damage": "-8%", "loudness": "x0.2", "shot_speed": "-10%"},
+						"id": "quiet",
+						"name": "Quiet barrel",
+						"number": 4,
+						"slot": "barrel",
+						"tags": ["quiet"]
+					},
+					{
+						"adds": ["side"],
+						"changes": {"kick_side": "-25%"},
+						"fits": ["rifle"],
+						"id": "rail_grip",
+						"name": "Rail grip",
+						"number": 5,
+						"slot": "under"
+					},
+					{"changes": {"loudness": "+0"}, "for_looks": true, "id": "light", "name": "Light", "number": 6, "slot": "side"},
+					{
+						"blocks": ["quiet"],
+						"changes": {"spread_hip": "-40%"},
+						"id": "laser",
+						"name": "Laser",
+						"needs": ["glass"],
+						"number": 7,
+						"slot": "side"
+					},
+					{
+						"changes": {"magazine": "x3", "move_speed": "-6", "reload_time": "+1.4"},
+						"id": "drum",
+						"name": "Drum",
+						"number": 8,
+						"slot": "magazine"
+					},
+					{
+						"blocks": ["under"],
+						"changes": {"automatic": true, "magazine": "=99", "reload_time": "x2"},
+						"id": "heavy_drum",
+						"name": "Heavy drum",
+						"number": 9,
+						"slot": "magazine"
+					},
+					{"for_looks": true, "id": "duck", "name": "Duck", "number": 1023, "slot": "charm", "unlock": {"find": true}}
+				],
+				"slots": [
+					{"id": "sight", "name": "Sight"},
+					{"id": "barrel", "name": "Barrel"},
+					{"id": "under", "name": "Grip"},
+					{"id": "magazine", "name": "Magazine"},
+					{"id": "side", "name": "Side"},
+					{"id": "charm", "name": "Charm"}
+				],
+				"weapons": [
+					{
+						"class": "rifle",
+						"finish": "factory",
+						"id": "carbine",
+						"name": "Carbine",
+						"number": 1,
+						"slots": ["sight", "barrel", "under", "magazine"],
+						"starts": {"sight": "irons"},
+						"stats": {"damage": 24, "fades_by": 130, "fire_rate": 720, "full_damage_to": 45, "kick_up": 0.55, "magazine": 30, "range": 300},
+						"tags": ["field"]
+					},
+					{
+						"class": "toy",
+						"id": "puffer",
+						"name": "Puffer",
+						"number": 4,
+						"slots": ["barrel", "magazine", "charm"],
+						"stats": {
+							"automatic": false,
+							"damage": 6,
+							"fades_by": 25,
+							"fire_rate": 90,
+							"full_damage_to": 5,
+							"least_damage": 10,
+							"magazine": 6,
+							"pellets": 8,
+							"range": 30,
+							"spread_hip": 4
+						}
+					},
+					{
+						"class": "ray",
+						"id": "sun_ray",
+						"name": "Sun ray",
+						"number": 40,
+						"slots": ["sight", "barrel"],
+						"stats": {
+							"charge_time": 0.8,
+							"damage": 90,
+							"fire_rate": 60,
+							"fires": "charge",
+							"kick_up": 0,
+							"least_damage": 100,
+							"magazine": 0,
+							"range": 500
+						},
+						"tags": ["energy"]
+					},
+					{
+						"class": "rifle",
+						"id": "trio",
+						"name": "Trio",
+						"number": 700,
+						"slots": ["magazine", "sight", "barrel", "under"],
+						"stats": {"automatic": false, "burst_shots": 3, "damage": 30, "fire_rate": 900, "fires": "burst", "magazine": 24}
+					}
+				]
+			},
+			"says": [{"level": "look", "rule": "does_nothing", "where": "irons"}]
+		}
+	],
+	"places": [
+		{
+			"build": {"weapon": "carbine", "parts": {"sight": "scope", "under": "rail_grip", "side": "laser", "magazine": "drum"}},
+			"places": {
+				"sight": {"at": [0, 0.055, -0.04], "size": 1, "turn": [0, 0, 0, 1]},
+				"magazine": {"at": [0, -0.08, -0.06], "size": 1, "turn": [-0.069756, 0, 0, 0.997564]},
+				"side": {"at": [0.022, -0.02, -0.28], "size": 0.4, "turn": [-0.092296, 0.092296, 0.701057, 0.701057]},
+				"under": {"at": [0, -0.03, -0.26], "size": 1, "turn": [0, 0, 0, 1]}
+			}
+		},
+		{
+			"build": {"weapon": "trio", "parts": {"sight": "irons", "under": "rail_grip", "side": "laser"}},
+			"places": {
+				"sight": {"at": [0.02, 0.06, 0], "size": 0.9, "turn": [0, 0, -0.258819, 0.965926]},
+				"side": {"at": [-0.0264, -0.028, -0.176], "size": 0.48, "turn": [0.701057, 0.701057, 0.092296, -0.092296]},
+				"under": {"at": [0, -0.04, -0.2], "size": 1.2, "turn": [0, 1, 0, 0]}
+			}
+		},
+		{"build": {"weapon": "puffer", "parts": {"charm": "duck"}}, "places": {}}
+	],
+	"benches": [
+		{
+			"about": "A slot opened, a part tried, put on and taken back.",
+			"weapon": "carbine",
+			"holder": {},
+			"steps": [
+				{
+					"press": ["slot", 4],
+					"cards": {"heavy_drum": "free", "drum": "free"},
+					"note": "",
+					"code": "0101-015C",
+					"shown": "0101-015C",
+					"changed": false,
+					"slots": ["sight", "barrel", "under", "magazine"],
+					"says": ""
+				},
+				{
+					"press": ["look", 8],
+					"cards": {"heavy_drum": "free", "drum": "free"},
+					"note": "",
+					"code": "0101-015C",
+					"shown": "0101-0100-0008-E4",
+					"changed": false,
+					"slots": ["sight", "barrel", "under", "magazine"],
+					"says": ""
+				},
+				{
+					"press": ["fit", 8],
+					"cards": {"heavy_drum": "free", "drum": "on"},
+					"note": "",
+					"code": "0101-0100-0008-E4",
+					"shown": "0101-0100-0008-E4",
+					"changed": true,
+					"slots": ["sight", "barrel", "under", "magazine"],
+					"says": "Drum on."
+				},
+				{
+					"press": ["undo"],
+					"cards": {"heavy_drum": "free", "drum": "free"},
+					"note": "",
+					"code": "0101-015C",
+					"shown": "0101-015C",
+					"changed": true,
+					"slots": ["sight", "barrel", "under", "magazine"],
+					"says": "Back one step."
+				},
+				{
+					"press": ["undo"],
+					"cards": {"heavy_drum": "free", "drum": "free"},
+					"note": "",
+					"code": "0101-015C",
+					"shown": "0101-015C",
+					"changed": false,
+					"slots": ["sight", "barrel", "under", "magazine"],
+					"says": "Nothing to undo."
+				}
+			]
+		},
+		{
+			"about": "A part that brings a slot, one that waits for another, and one that makes way.",
+			"weapon": "carbine",
+			"holder": {},
+			"steps": [
+				{
+					"press": ["slot", 3],
+					"cards": {"rail_grip": "free"},
+					"note": "",
+					"code": "0101-015C",
+					"shown": "0101-015C",
+					"changed": false,
+					"slots": ["sight", "barrel", "under", "magazine"],
+					"says": ""
+				},
+				{
+					"press": ["fit", 5],
+					"cards": {"rail_grip": "on"},
+					"note": "",
+					"code": "0101-0100-05FN",
+					"shown": "0101-0100-05FN",
+					"changed": true,
+					"slots": ["sight", "barrel", "under", "magazine", "side"],
+					"says": "Rail grip on."
+				},
+				{
+					"press": ["slot", 5],
+					"cards": {"laser": "needs", "light": "free"},
+					"note": "",
+					"code": "0101-0100-05FN",
+					"shown": "0101-0100-05FN",
+					"changed": false,
+					"slots": ["sight", "barrel", "under", "magazine", "side"],
+					"says": "Rail grip on."
+				},
+				{
+					"press": ["fit", 7],
+					"cards": {"laser": "needs", "light": "free"},
+					"note": "",
+					"code": "0101-0100-05FN",
+					"shown": "0101-0100-05FN",
+					"changed": false,
+					"slots": ["sight", "barrel", "under", "magazine", "side"],
+					"says": "Laser: it needs glass first."
+				},
+				{
+					"press": ["fit", 2],
+					"cards": {"laser": "free", "light": "free"},
+					"note": "",
+					"code": "0101-0200-050M",
+					"shown": "0101-0200-050M",
+					"changed": true,
+					"slots": ["sight", "barrel", "under", "magazine", "side"],
+					"says": "Scope on."
+				},
+				{
+					"press": ["fit", 7],
+					"cards": {"laser": "on", "light": "free"},
+					"note": "",
+					"code": "0101-0200-0500-079A",
+					"shown": "0101-0200-0500-079A",
+					"changed": true,
+					"slots": ["sight", "barrel", "under", "magazine", "side"],
+					"says": "Laser on."
+				},
+				{
+					"press": ["slot", 4],
+					"cards": {"heavy_drum": "swaps", "drum": "free"},
+					"note": "",
+					"code": "0101-0200-0500-079A",
+					"shown": "0101-0200-0500-079A",
+					"changed": false,
+					"slots": ["sight", "barrel", "under", "magazine", "side"],
+					"says": "Laser on."
+				},
+				{
+					"press": ["look", 9],
+					"cards": {"heavy_drum": "swaps", "drum": "free"},
+					"note": "takes off Rail grip and Laser",
+					"code": "0101-0200-0500-079A",
+					"shown": "0101-0200-0009-D1",
+					"changed": false,
+					"slots": ["sight", "barrel", "under", "magazine", "side"],
+					"says": "Laser on."
+				},
+				{
+					"press": ["fit", 9],
+					"cards": {"heavy_drum": "on", "drum": "free"},
+					"note": "",
+					"code": "0101-0200-0009-D1",
+					"shown": "0101-0200-0009-D1",
+					"changed": true,
+					"slots": ["sight", "barrel", "under", "magazine"],
+					"says": "Heavy drum on. Rail grip and Laser came off."
+				}
+			]
+		},
+		{
+			"about": "A finish with a price: not before it is bought, asked for with too little, then with enough.",
+			"weapon": "carbine",
+			"holder": {"money": 250},
+			"steps": [
+				{
+					"press": ["finish", 33],
+					"cards": {"scope": "free", "irons": "on"},
+					"note": "",
+					"code": "0101-015C",
+					"shown": "0101-015C",
+					"changed": false,
+					"slots": ["sight", "barrel", "under", "magazine"],
+					"says": "Sunset: Buy for 250."
+				},
+				{
+					"press": ["buy_finish", 33],
+					"cards": {"scope": "free", "irons": "on"},
+					"buys": 250,
+					"note": "",
+					"code": "0101-015C",
+					"shown": "0101-015C",
+					"changed": false,
+					"slots": ["sight", "barrel", "under", "magazine"],
+					"says": "Sunset: Buy for 250."
+				},
+				{
+					"press": ["finish", 1],
+					"cards": {"scope": "free", "irons": "on"},
+					"note": "",
+					"code": "0101-015C",
+					"shown": "0101-015C",
+					"changed": false,
+					"slots": ["sight", "barrel", "under", "magazine"],
+					"says": "Factory on."
+				}
+			]
+		},
+		{
+			"about": "The same with an empty purse.",
+			"weapon": "carbine",
+			"holder": {"money": 40},
+			"steps": [
+				{
+					"press": ["buy_finish", 33],
+					"cards": {"scope": "free", "irons": "on"},
+					"note": "",
+					"code": "0101-015C",
+					"shown": "0101-015C",
+					"changed": false,
+					"slots": ["sight", "barrel", "under", "magazine"],
+					"says": "Sunset costs 250: 210 short."
+				}
+			]
+		},
+		{
+			"about": "A part that is found, before it is.",
+			"weapon": "puffer",
+			"holder": {},
+			"steps": [
+				{
+					"press": ["slot", 6],
+					"cards": {"duck": "find"},
+					"note": "",
+					"code": "0400-P9",
+					"shown": "0400-P9",
+					"changed": false,
+					"slots": ["barrel", "magazine", "charm"],
+					"says": ""
+				},
+				{
+					"press": ["fit", 1023],
+					"cards": {"duck": "find"},
+					"note": "",
+					"code": "0400-P9",
+					"shown": "0400-P9",
+					"changed": false,
+					"slots": ["barrel", "magazine", "charm"],
+					"says": "Duck: Find it in the world."
+				}
+			]
+		},
+		{
+			"about": "The same once it is.",
+			"weapon": "puffer",
+			"holder": {"owned": {"duck": true}},
+			"steps": [
+				{
+					"press": ["slot", 6],
+					"cards": {"duck": "free"},
+					"note": "",
+					"code": "0400-P9",
+					"shown": "0400-P9",
+					"changed": false,
+					"slots": ["barrel", "magazine", "charm"],
+					"says": ""
+				},
+				{
+					"press": ["fit", 1023],
+					"cards": {"duck": "on"},
+					"note": "",
+					"code": "0400-0000-ZZTH",
+					"shown": "0400-0000-ZZTH",
+					"changed": true,
+					"slots": ["barrel", "magazine", "charm"],
+					"says": "Duck on."
+				},
+				{
+					"press": ["reset"],
+					"cards": {"duck": "free"},
+					"note": "",
+					"code": "0400-P9",
+					"shown": "0400-P9",
+					"changed": true,
+					"slots": ["barrel", "magazine", "charm"],
+					"says": "Puffer as it came."
+				}
+			]
+		},
+		{
+			"about": "A ready-made build, and codes: another weapon's, one with a slip in it, and one with a finish that isn't theirs.",
+			"weapon": "carbine",
+			"holder": {},
+			"steps": [
+				{
+					"press": ["build", 1],
+					"cards": {"scope": "on", "irons": "free"},
+					"note": "",
+					"code": "0101-0204-SA",
+					"shown": "0101-0204-SA",
+					"changed": true,
+					"slots": ["sight", "barrel", "under", "magazine"],
+					"says": "Quiet one on."
+				},
+				{
+					"press": ["code", "0400-P9"],
+					"cards": {"scope": "on", "irons": "free"},
+					"note": "",
+					"code": "0101-0204-SA",
+					"shown": "0101-0204-SA",
+					"changed": false,
+					"slots": ["sight", "barrel", "under", "magazine"],
+					"says": "That code is for the Puffer."
+				},
+				{
+					"press": ["code", "0101-015D"],
+					"cards": {"scope": "on", "irons": "free"},
+					"note": "",
+					"code": "0101-0204-SA",
+					"shown": "0101-0204-SA",
+					"changed": false,
+					"slots": ["sight", "barrel", "under", "magazine"],
+					"says": "A letter of that code is wrong: check it and try again."
+				},
+				{
+					"press": ["code", "0111-0203-0508-07CJ"],
+					"cards": {"scope": "on", "irons": "swaps"},
+					"note": "",
+					"code": "0101-0203-0508-07PY",
+					"shown": "0101-0203-0508-07PY",
+					"changed": true,
+					"slots": ["sight", "barrel", "under", "magazine", "side"],
+					"says": "Code on, without Sunset."
+				}
+			]
+		},
+		{
+			"about": "Presses that ask for nothing there is.",
+			"weapon": "carbine",
+			"holder": {},
+			"steps": [
+				{
+					"press": ["slot", 99],
+					"cards": {"scope": "free", "irons": "on"},
+					"note": "",
+					"code": "0101-015C",
+					"shown": "0101-015C",
+					"changed": false,
+					"slots": ["sight", "barrel", "under", "magazine"],
+					"says": ""
+				},
+				{
+					"press": ["fit", 500],
+					"cards": {"scope": "free", "irons": "on"},
+					"note": "",
+					"code": "0101-015C",
+					"shown": "0101-015C",
+					"changed": false,
+					"slots": ["sight", "barrel", "under", "magazine"],
+					"says": "That part isn't in the kit."
+				},
+				{
+					"press": ["clear", 2],
+					"cards": {"scope": "free", "irons": "on"},
+					"note": "",
+					"code": "0101-015C",
+					"shown": "0101-015C",
+					"changed": false,
+					"slots": ["sight", "barrel", "under", "magazine"],
+					"says": "Nothing is on there."
+				},
+				{
+					"press": ["build", 7],
+					"cards": {"scope": "free", "irons": "on"},
+					"note": "",
+					"code": "0101-015C",
+					"shown": "0101-015C",
+					"changed": false,
+					"slots": ["sight", "barrel", "under", "magazine"],
+					"says": "That build isn't for this weapon."
+				},
+				{
+					"press": ["finish", 12],
+					"cards": {"scope": "free", "irons": "on"},
+					"note": "",
+					"code": "0101-015C",
+					"shown": "0101-015C",
+					"changed": false,
+					"slots": ["sight", "barrel", "under", "magazine"],
+					"says": "That finish isn't in the kit."
+				},
+				{
+					"press": ["dance", 1],
+					"cards": {"scope": "free", "irons": "on"},
+					"note": "",
+					"code": "0101-015C",
+					"shown": "0101-015C",
+					"changed": false,
+					"slots": ["sight", "barrel", "under", "magazine"],
+					"says": "That finish isn't in the kit."
+				}
+			]
+		}
+	]
+}

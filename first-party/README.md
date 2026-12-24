@@ -19,6 +19,7 @@ These are the plugins made by Cashel. Each folder contains a Studio plugin manif
 | [River Tools](river-tools/docs/index.md) | Find, carve, shape and check flowing rivers on terrain. | A downhill path on a test terrain |
 | [Skills and Loot](skills-loot/docs/index.md) | Give any game stats, levels, skill trees, abilities, gear and loot, with its screens in five art styles. | A hero, a foe and a chest |
 | [Toon Looks](toon-looks/docs/index.md) | Apply, tune and remove a stylised look in a 3D game. | A scene with several materials |
+| [Weapon Workshop](weapon-workshop/docs/index.md) | Let players swap a weapon’s parts and looks at a bench, with recoil, aim, handling and range that change with each. | A game with a player: press Set it up |
 | [ZBrush Bridge](zbrush-bridge/docs/index.md) | Sculpt in ZBrush, then simplify the mesh and bake detail in Blender. | A copy of a static prop |
 
 ## Review a change

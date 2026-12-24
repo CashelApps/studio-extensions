@@ -20,7 +20,8 @@ PAGE_EXTENSIONS = {".html", ".css", ".js"}
 EXPECTED = {"aseprite-bridge", "behaviour-trees", "blender-bridge", "boats-and-sea",
             "boss-fights", "camera-kit", "dialogue-quests", "diggable-worlds",
             "houdini-bridge", "melee-combat", "parkour", "project-health", "river-tools",
-            "skills-loot", "toon-looks", "zbrush-bridge"}
+            "skills-loot", "toon-looks", "weapon-workshop",
+            "zbrush-bridge"}
 # Changes to existing notices need explicit review, including the MIT component.
 NOTICES = {
     "aseprite-bridge": "4bc142e0e9777733ff44e441d7f1b43b85647b241c174a0554ca6ab7320df65c",
