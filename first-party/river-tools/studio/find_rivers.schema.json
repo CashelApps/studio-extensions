@@ -3,7 +3,7 @@
   "properties": {
     "terrain": {
       "type": "string",
-      "description": "The terrain to look over: a 3D plane object's id. The chosen object, or the game's only terrain, when left out."
+      "description": "The terrain to look over: a 3D plane object's id. The chosen object, or the game's only terrain, when left out. A 2D game's tile maps have no hills, so it finds none there."
     },
     "width": {
       "type": "number",

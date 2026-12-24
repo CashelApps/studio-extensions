@@ -29,7 +29,7 @@
                     {
                       "astryx": "Text",
                       "props": {"type": "supporting"},
-                      "children": "Pick the terrain, then drag a line over the ground from where the river rises to where it ends. The preview shows the river beside the land as it is; press Make it to keep it."
+                      "children": "Pick the terrain, then drag a line over the ground from where the river rises to where it ends. The preview shows the river beside the land as it is; press Make it to keep it. In a 2D or tile game, use Draw in tiles."
                     },
                     {"stage": "preview", "height": 420}
                   ]
@@ -256,6 +256,13 @@
           ]
         }
       ]
+    },
+    {
+      "id": "tiles",
+      "title": "Draw in tiles",
+      "icon": "grid",
+      "group": "River",
+      "panels": ["tiles_preview", "tiles"]
     },
     {
       "id": "find",

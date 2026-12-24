@@ -1,9 +1,11 @@
 -- After each change the assistant makes to the game: does the river this
 -- plugin carved last still run? A road laid across it with no culvert, or
 -- ground raised in its bed, leaves its water climbing, so it says where. A
--- river taken back with Undo has nothing to check. It changes nothing.
+-- river taken back with Undo has nothing to check. In a 2D game it says
+-- where the river's tiles were painted over. It changes nothing.
 
 local river = require("./shared/river")
+local tiles = require("./shared/tiles")
 
 -- The most places it names, as many as a check may.
 local MOST = 8
@@ -42,6 +44,9 @@ local function lowest_across(terrain, at, heights, aside)
 end
 
 function run()
+	if tiles.flat() then
+		return { findings = tiles.still_runs() }
+	end
 	local none = { findings = {} }
 	local last = studio.read_store({ key = "last_river" })
 	if type(last) ~= "table" or type(last.course) ~= "table" or type(last.was) ~= "table" then

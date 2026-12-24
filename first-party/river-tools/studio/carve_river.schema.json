@@ -3,11 +3,11 @@
   "properties": {
     "terrain": {
       "type": "string",
-      "description": "The terrain to carve: a 3D plane object's id. The chosen object, or the game's only terrain, when left out."
+      "description": "The ground to carve: a 3D plane object's id, or in a 2D game a tile map's. The chosen object, or the only ground the river can be on, when left out; needed when a 2D game has tile maps under the path in more than one scene."
     },
     "path": {
       "type": "array",
-      "description": "The river from its spring to its mouth, 2 to 64 [x, z] points in metres from the terrain's middle. Left out, with no `river`, it runs from the terrain's highest ground down to its lowest edge.",
+      "description": "The river from its spring to its mouth, 2 to 64 points: [x, z] in metres from the terrain's middle, or in a 2D game [x, y] places in the game. Left out, with no `river`, a 3D one runs from the terrain's highest ground down to its lowest edge.",
       "items": {
         "type": "array",
         "items": {
@@ -23,41 +23,41 @@
       "type": "number",
       "minimum": 1,
       "maximum": 3,
-      "description": "Which of the rivers find_rivers finds to carve, 1 for the biggest, in place of `path`."
+      "description": "Which of the rivers find_rivers finds to carve, 1 for the biggest, in place of `path`. 3D only."
     },
     "width": {
       "type": "number",
       "minimum": 1,
       "maximum": 60,
-      "description": "Metres wide at its spring; 6 if unset."
+      "description": "How wide it is at its spring: metres, 6 if unset, or in a 2D game the map's tiles, 3 if unset."
     },
     "mouth_width": {
       "type": "number",
       "minimum": 1,
       "maximum": 120,
-      "description": "Metres wide at its mouth; twice the width if unset."
+      "description": "How wide it is at its mouth: twice the width if unset, or in a 2D game as wide as its spring."
     },
     "depth": {
       "type": "number",
       "minimum": 0.3,
       "maximum": 12,
-      "description": "Metres of water in its middle; 1.5 if unset."
+      "description": "Metres of water in its middle, 1.5 if unset; in a 2D game seen from the side, how many tiles deep, 3 if unset."
     },
     "banks": {
       "type": "number",
       "minimum": 5,
       "maximum": 70,
-      "description": "The gentlest its banks are, degrees; 15 if unset."
+      "description": "The gentlest its banks are, degrees; 15 if unset. 3D only."
     },
     "follow_valleys": {
       "type": "boolean",
-      "description": "Whether it winds its own way through low ground between the points; true if unset."
+      "description": "Whether it winds its own way through low ground between the points; true if unset. 3D only."
     },
     "flow_speed": {
       "type": "number",
       "minimum": 0,
       "maximum": 6,
-      "description": "How fast its water runs, metres a second; 1.2 if unset."
+      "description": "How fast its water runs, metres a second, or in a 2D game the map's tiles a second; 1.2 if unset. 0 is still water."
     },
     "shore": {
       "type": "string",
@@ -70,21 +70,78 @@
         "Snow",
         "none"
       ],
-      "description": "The ground its shores are painted with; Sand if unset, none to leave the ground as it is."
+      "description": "The ground its shores are painted with; Sand if unset, none to leave the ground as it is. 3D only: a 2D game's is `shore_tile`."
     },
     "shore_width": {
       "type": "number",
       "minimum": 0,
       "maximum": 30,
-      "description": "Metres of shore past the water; 4 if unset."
+      "description": "How wide its shore is past the water: metres, 4 if unset, or in a 2D game tiles, 1 if unset."
     },
     "foam": {
       "type": "boolean",
-      "description": "Whether its water wears the plugin's foam shader (taken into the game with the carve); true if unset."
+      "description": "Whether its water wears the plugin's foam shader (taken into the game with the carve); true if unset. 3D only."
     },
     "take_foam": {
       "type": "boolean",
       "description": "Whether to take the foam shader when needed. Defaults to true. The stage's try-out sets this to false and uses a shader already in the game."
+    },
+    "water_tile": {
+      "type": ["integer", "string"],
+      "description": "2D: the game's own water tile, by its number in the tile set such as `12`, or the character the map paints it with. The first of them when `water_fit` joins. Left out, the one tile the map already has for water, or those of the last river laid there."
+    },
+    "water_fit": {
+      "type": "string",
+      "enum": [
+        "one",
+        "sides",
+        "blob"
+      ],
+      "description": "2D: how the water tiles join up. `one`: the same tile everywhere, the default. `sides`: 16 tiles, for each way the four beside are water. `blob`: 47, for each way the eight round it are."
+    },
+    "water_tiles": {
+      "type": "array",
+      "items": {
+        "type": "number"
+      },
+      "minItems": 1,
+      "maxItems": 47,
+      "description": "2D: all of `water_fit`'s tiles in its order, for a tile set that keeps them in another one, in place of `water_tile`."
+    },
+    "shore_tile": {
+      "type": ["integer", "string"],
+      "description": "2D: the game's own shore tile, laid beside the water. No shore is laid when it is left out."
+    },
+    "shore_fit": {
+      "type": "string",
+      "enum": [
+        "one",
+        "sides",
+        "blob"
+      ],
+      "description": "2D: how the shore tiles join up with each other and the water, as `water_fit` does."
+    },
+    "shore_tiles": {
+      "type": "array",
+      "items": {
+        "type": "number"
+      },
+      "minItems": 1,
+      "maxItems": 47,
+      "description": "2D: all of `shore_fit`'s tiles in its order, in place of `shore_tile`."
+    },
+    "seen_from": {
+      "type": "string",
+      "enum": [
+        "auto",
+        "above",
+        "side"
+      ],
+      "description": "2D: whether the game is seen from above, where the river has a width, or from the side, where the path is its surface and it has a depth. Worked out from how the game's characters move when left out or auto."
+    },
+    "clear": {
+      "type": "boolean",
+      "description": "2D: rubs out what other tile maps have over the river, such as trees or walls. False if unset, and the answer says what lies over it. The panel's own switch is only for rivers the person draws."
     },
     "arrows": {
       "type": "boolean",
@@ -92,7 +149,7 @@
     },
     "pointer": {
       "type": "object",
-      "description": "What the person drew on the preview: its last river stroke is the path."
+      "description": "What the person drew with the River brush or on the preview: its last river stroke is the path."
     }
   }
 }

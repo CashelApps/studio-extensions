@@ -3,11 +3,11 @@
   "properties": {
     "terrain": {
       "type": "string",
-      "description": "The terrain the river is on: a 3D plane object's id. The chosen object, or the game's only terrain, when left out."
+      "description": "The ground the river is on: a 3D plane object's id, or in a 2D game a tile map's. The chosen object, or the only ground the river can be on, when left out."
     },
     "path": {
       "type": "array",
-      "description": "The river from its spring to its mouth, 2 to 64 [x, z] points in metres from the terrain's middle.",
+      "description": "The river from its spring to its mouth, 2 to 64 points: [x, z] in metres from the terrain's middle, or in a 2D game [x, y] places in the game. The river last carved when left out.",
       "items": {
         "type": "array",
         "items": {
@@ -25,7 +25,22 @@
     },
     "profile": {
       "type": "boolean",
-      "description": "Also answers `profile`, the ground's height along the river: up to 200 [metres along, height] points, spring first. False if unset."
+      "description": "Also answers `profile`, the ground's height along the river: up to 200 [metres along, height] points, spring first. False if unset. 3D only."
+    },
+    "seen_from": {
+      "type": "string",
+      "enum": [
+        "auto",
+        "above",
+        "side"
+      ],
+      "description": "2D: whether the game is seen from above or from the side. Worked out from how the game's characters move when left out or auto."
+    },
+    "depth": {
+      "type": "number",
+      "minimum": 0.3,
+      "maximum": 12,
+      "description": "2D, seen from the side: how many tiles deep the river would be; 3 if unset."
     }
   }
 }

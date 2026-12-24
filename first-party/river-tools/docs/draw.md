@@ -1,5 +1,8 @@
 # Draw a river
 
+This page is for a 3D terrain. In a 2D or tile game, use
+[Draw in tiles](tiles.md).
+
 The stage on the left shows the land as it is beside the land with the
 river. Pick the terrain, then drag a line from where the river rises to
 where it ends; each stroke draws it again. The settings on the right set
