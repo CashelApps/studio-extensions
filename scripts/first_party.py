@@ -17,7 +17,7 @@ PICTURE_BYTES = 128 * 1024
 EXPECTED = {"aseprite-bridge", "behaviour-trees", "blender-bridge", "boats-and-sea",
             "boss-fights", "camera-kit", "dialogue-quests", "houdini-bridge",
             "melee-combat", "parkour", "project-health", "river-tools",
-            "toon-looks", "zbrush-bridge"}
+            "skills-loot", "toon-looks", "zbrush-bridge"}
 # Changes to existing notices need explicit review, including the MIT component.
 NOTICES = {
     "aseprite-bridge": "4bc142e0e9777733ff44e441d7f1b43b85647b241c174a0554ca6ab7320df65c",
@@ -29,6 +29,7 @@ NOTICES = {
     "dialogue-quests": "8417e0959722cbe1badb1e5d22372139ff3dbb6c6d4674a48307513ef38c41ff",
     "houdini-bridge": "79a9b4f46b55262c401763384cd32f968de293e133e3bc1e51f47ee0c78e38b3",
     "melee-combat": "4c4ada42557ceb5ab76918b22b981b61f215768f41ec344f95316c1546794fd5",
+    "skills-loot": "fe547f375f8619ff6ab85240e80deefaf48e86a3f7be5a39e9477c469d4abdb7",
     "zbrush-bridge": "a109567b4f2d2d97fcaccd56c60fa37a76762df6467877efa25395cab9805aba",
 }
 

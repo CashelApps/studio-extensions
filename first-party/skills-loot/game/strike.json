@@ -1,0 +1,208 @@
+{
+  "label": "Ability strike",
+  "version": 1,
+  "description": "What an ability puts in the world: a shot that flies until it hits, or an area that strikes whoever stands in it. Give it to an object of your own to have an ability fire or lay that instead of the shared look.",
+  "settings": {},
+  "state": {
+    "rpg_strike": {
+      "label": "Ability strike",
+      "fields": {
+        "kind": {
+          "label": "A shot (1) or an area (2)",
+          "kind": {
+            "kind": "int",
+            "min": 0,
+            "max": 2
+          },
+          "default": {
+            "int": 0
+          }
+        },
+        "by": {
+          "label": "Whose it is",
+          "kind": {
+            "kind": "int",
+            "min": -1,
+            "max": 2147483647
+          },
+          "default": {
+            "int": -1
+          }
+        },
+        "side": {
+          "label": "Whose side it is on",
+          "kind": {
+            "kind": "int",
+            "min": 0,
+            "max": 2147483647
+          },
+          "default": {
+            "int": 0
+          }
+        },
+        "ability": {
+          "label": "The ability, by its number in the book",
+          "kind": {
+            "kind": "int",
+            "min": 0,
+            "max": 999
+          },
+          "default": {
+            "int": 0
+          }
+        },
+        "born": {
+          "label": "When it was made",
+          "kind": {
+            "kind": "int",
+            "min": 0,
+            "max": 2147483647
+          },
+          "default": {
+            "int": 0
+          }
+        },
+        "ends": {
+          "label": "When it leaves",
+          "kind": {
+            "kind": "int",
+            "min": 0,
+            "max": 2147483647
+          },
+          "default": {
+            "int": 0
+          }
+        },
+        "way": {
+          "label": "The way it flies",
+          "kind": {
+            "kind": "vector",
+            "min": -1000,
+            "max": 1000,
+            "step": 0.001
+          },
+          "default": {
+            "vector": [
+              0,
+              0
+            ]
+          }
+        },
+        "way_z": {
+          "label": "The way it flies, depth",
+          "kind": {
+            "kind": "number",
+            "min": -1000,
+            "max": 1000,
+            "step": 0.001
+          },
+          "default": {
+            "number": 0
+          }
+        },
+        "amount": {
+          "label": "What it deals or heals",
+          "kind": {
+            "kind": "number",
+            "min": 0,
+            "max": 1000000000.0,
+            "step": 0.001
+          },
+          "default": {
+            "number": 0
+          }
+        },
+        "left": {
+          "label": "How many more it goes through",
+          "kind": {
+            "kind": "int",
+            "min": 0,
+            "max": 1000
+          },
+          "default": {
+            "int": 0
+          }
+        },
+        "radius": {
+          "label": "How wide it strikes",
+          "kind": {
+            "kind": "number",
+            "min": 0,
+            "max": 1000,
+            "step": 0.001
+          },
+          "default": {
+            "number": 0
+          }
+        },
+        "next": {
+          "label": "When it next strikes",
+          "kind": {
+            "kind": "int",
+            "min": 0,
+            "max": 2147483647
+          },
+          "default": {
+            "int": 0
+          }
+        },
+        "last_1": {
+          "label": "Whom it went through, 1 and 2",
+          "kind": {
+            "kind": "vector",
+            "min": -1,
+            "max": 9007199254740991,
+            "step": 1
+          },
+          "default": {
+            "vector": [
+              -1,
+              -1
+            ]
+          }
+        },
+        "last_2": {
+          "label": "Whom it went through, 3 and 4",
+          "kind": {
+            "kind": "vector",
+            "min": -1,
+            "max": 9007199254740991,
+            "step": 1
+          },
+          "default": {
+            "vector": [
+              -1,
+              -1
+            ]
+          }
+        },
+        "last_3": {
+          "label": "Whom it went through, 5 and 6",
+          "kind": {
+            "kind": "vector",
+            "min": -1,
+            "max": 9007199254740991,
+            "step": 1
+          },
+          "default": {
+            "vector": [
+              -1,
+              -1
+            ]
+          }
+        },
+        "seen": {
+          "label": "Whether it has struck",
+          "kind": {
+            "kind": "int",
+            "min": 0,
+            "max": 1
+          },
+          "default": {
+            "int": 0
+          }
+        }
+      }
+    }
+  }
+}

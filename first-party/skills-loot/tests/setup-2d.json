@@ -1,0 +1,87 @@
+{
+  "about": "Setting a 2D game up gives a player everything once, and nothing twice",
+  "space": "2d",
+  "start": [
+    {
+      "edit": "create_scene",
+      "scene": "main",
+      "name": "Main"
+    },
+    {
+      "edit": "create_object",
+      "object": "hero",
+      "name": "Hero",
+      "parent": {
+        "scene": "main"
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "hero",
+        "key": "player"
+      },
+      "value": 1
+    }
+  ],
+  "steps": [
+    {
+      "tool": "start",
+      "arguments": {
+        "class": "ranger",
+        "look": "storybook"
+      },
+      "expect": {
+        "changes": true,
+        "says": "Hero now has",
+        "game_has": "cashel.skills_loot.levels"
+      }
+    },
+    {
+      "tool": "read_book",
+      "arguments": {},
+      "expect": {
+        "changes": false,
+        "says": "Nothing in the book needs putting right"
+      }
+    },
+    {
+      "tool": "start",
+      "arguments": {},
+      "expect": {
+        "changes": false,
+        "says": "already has its book"
+      }
+    },
+    {
+      "tool": "read_book",
+      "arguments": {
+        "heroes": true
+      },
+      "expect": {
+        "changes": false,
+        "says": "hero"
+      }
+    },
+    {
+      "tool": "start",
+      "arguments": {
+        "hero": "nobody"
+      },
+      "expect": {
+        "stops": "no object called \"nobody\""
+      }
+    },
+    {
+      "tool": "add_screens",
+      "arguments": {
+        "look": "storybook"
+      },
+      "expect": {
+        "changes": false,
+        "says": "up to date"
+      }
+    }
+  ]
+}
