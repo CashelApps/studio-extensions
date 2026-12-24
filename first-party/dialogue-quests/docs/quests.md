@@ -156,3 +156,201 @@ and changes.
   }
 }
 ```
+
+`list_quests` reads this page for the assistant, here in a game with one
+small quest.
+
+```cashel-call
+{
+  "start": [
+    {
+      "edit": "create_scene",
+      "scene": "main",
+      "name": "Main"
+    },
+    {
+      "edit": "create_object",
+      "object": "hero",
+      "name": "Hero",
+      "parent": {
+        "scene": "main"
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "hero",
+        "key": "player"
+      },
+      "value": 1
+    },
+    {
+      "edit": "create_object",
+      "object": "mara",
+      "name": "Mara",
+      "parent": {
+        "scene": "main"
+      }
+    },
+    {
+      "edit": "create_object",
+      "object": "dock",
+      "name": "Dock",
+      "parent": {
+        "scene": "main"
+      }
+    },
+    {
+      "edit": "set_dialogue",
+      "dialogue": "quest_the_night_boat",
+      "text": "//! {\"graph\":\"the_night_boat\",\"kit\":2,\"number\":1,\"quest\":{\"about\":\"A boat is due at the dock after dark.\",\"again\":\"after_fail\",\"fails\":[],\"format\":1,\"hints\":true,\"id\":\"the_night_boat\",\"start\":{\"accepted\":[],\"by\":\"talk\",\"declined\":[],\"later\":[],\"needs\":[],\"no\":\"Not tonight.\",\"offer\":[{\"says\":\"A boat is due tonight. Will you meet it?\",\"who\":\"mara\"}],\"waiting\":[],\"who\":\"mara\",\"yes\":\"I'll go.\"},\"steps\":[{\"any\":false,\"id\":\"wait\",\"kind\":\"objective\",\"lines\":[],\"next\":\"met\",\"tasks\":[{\"do\":\"reach\",\"object\":\"dock\",\"says\":\"Go to the dock\",\"within\":4}],\"title\":\"Meet the boat\"},{\"changes\":[],\"id\":\"met\",\"kind\":\"ending\",\"lines\":[{\"says\":\"You found it. Thank you.\",\"who\":\"mara\"}],\"outcome\":\"passed\",\"title\":\"The boat is in\"}],\"title\":\"The Night Boat\",\"together\":false}}\ntitle: q_the_night_boat_offer\n---\nMara: A boat is due tonight. Will you meet it?\n===\n"
+    }
+  ],
+  "tool": "list_quests",
+  "expect": {
+    "says": "The Night Boat (the_night_boat)",
+    "changes": false
+  }
+}
+```
+
+`copy_quests` is **Copy the game's quests**. Name one to copy only that.
+
+```cashel-call
+{
+  "start": [
+    {
+      "edit": "create_scene",
+      "scene": "main",
+      "name": "Main"
+    },
+    {
+      "edit": "create_object",
+      "object": "hero",
+      "name": "Hero",
+      "parent": {
+        "scene": "main"
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "hero",
+        "key": "player"
+      },
+      "value": 1
+    },
+    {
+      "edit": "create_object",
+      "object": "mara",
+      "name": "Mara",
+      "parent": {
+        "scene": "main"
+      }
+    },
+    {
+      "edit": "create_object",
+      "object": "dock",
+      "name": "Dock",
+      "parent": {
+        "scene": "main"
+      }
+    },
+    {
+      "edit": "set_dialogue",
+      "dialogue": "quest_the_night_boat",
+      "text": "//! {\"graph\":\"the_night_boat\",\"kit\":2,\"number\":1,\"quest\":{\"about\":\"A boat is due at the dock after dark.\",\"again\":\"after_fail\",\"fails\":[],\"format\":1,\"hints\":true,\"id\":\"the_night_boat\",\"start\":{\"accepted\":[],\"by\":\"talk\",\"declined\":[],\"later\":[],\"needs\":[],\"no\":\"Not tonight.\",\"offer\":[{\"says\":\"A boat is due tonight. Will you meet it?\",\"who\":\"mara\"}],\"waiting\":[],\"who\":\"mara\",\"yes\":\"I'll go.\"},\"steps\":[{\"any\":false,\"id\":\"wait\",\"kind\":\"objective\",\"lines\":[],\"next\":\"met\",\"tasks\":[{\"do\":\"reach\",\"object\":\"dock\",\"says\":\"Go to the dock\",\"within\":4}],\"title\":\"Meet the boat\"},{\"changes\":[],\"id\":\"met\",\"kind\":\"ending\",\"lines\":[{\"says\":\"You found it. Thank you.\",\"who\":\"mara\"}],\"outcome\":\"passed\",\"title\":\"The boat is in\"}],\"title\":\"The Night Boat\",\"together\":false}}\ntitle: q_the_night_boat_offer\n---\nMara: A boat is due tonight. Will you meet it?\n===\n"
+    }
+  ],
+  "tool": "copy_quests",
+  "arguments": {
+    "quest": "The Night Boat"
+  },
+  "expect": {
+    "says": "The Night Boat as data",
+    "changes": false
+  }
+}
+```
+
+`remove_quest` is **Take out**. It keeps the drawing unless `drawing` is on.
+
+```cashel-call
+{
+  "start": [
+    {
+      "edit": "create_scene",
+      "scene": "main",
+      "name": "Main"
+    },
+    {
+      "edit": "create_object",
+      "object": "hero",
+      "name": "Hero",
+      "parent": {
+        "scene": "main"
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "hero",
+        "key": "player"
+      },
+      "value": 1
+    },
+    {
+      "edit": "create_object",
+      "object": "mara",
+      "name": "Mara",
+      "parent": {
+        "scene": "main"
+      }
+    },
+    {
+      "edit": "create_object",
+      "object": "dock",
+      "name": "Dock",
+      "parent": {
+        "scene": "main"
+      }
+    },
+    {
+      "edit": "set_dialogue",
+      "dialogue": "quest_the_night_boat",
+      "text": "//! {\"graph\":\"the_night_boat\",\"kit\":2,\"number\":1,\"quest\":{\"about\":\"A boat is due at the dock after dark.\",\"again\":\"after_fail\",\"fails\":[],\"format\":1,\"hints\":true,\"id\":\"the_night_boat\",\"start\":{\"accepted\":[],\"by\":\"talk\",\"declined\":[],\"later\":[],\"needs\":[],\"no\":\"Not tonight.\",\"offer\":[{\"says\":\"A boat is due tonight. Will you meet it?\",\"who\":\"mara\"}],\"waiting\":[],\"who\":\"mara\",\"yes\":\"I'll go.\"},\"steps\":[{\"any\":false,\"id\":\"wait\",\"kind\":\"objective\",\"lines\":[],\"next\":\"met\",\"tasks\":[{\"do\":\"reach\",\"object\":\"dock\",\"says\":\"Go to the dock\",\"within\":4}],\"title\":\"Meet the boat\"},{\"changes\":[],\"id\":\"met\",\"kind\":\"ending\",\"lines\":[{\"says\":\"You found it. Thank you.\",\"who\":\"mara\"}],\"outcome\":\"passed\",\"title\":\"The boat is in\"}],\"title\":\"The Night Boat\",\"together\":false}}\ntitle: q_the_night_boat_offer\n---\nMara: A boat is due tonight. Will you meet it?\n===\n"
+    },
+    {
+      "edit": "set_mission",
+      "mission": "the_night_boat",
+      "definition": {
+        "title": "The Night Boat",
+        "steps": [
+          {
+            "id": "wait",
+            "says": "Go to the dock",
+            "goals": [
+              {
+                "goal": "reach",
+                "object": "dock",
+                "within": 4
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "tool": "remove_quest",
+  "arguments": {
+    "quest": "The Night Boat"
+  },
+  "expect": {
+    "says": "The Night Boat is out of the game",
+    "changes": true
+  }
+}
+```
