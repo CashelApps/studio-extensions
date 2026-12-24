@@ -18,7 +18,7 @@ giant each move as they should.
    player gets the moves, the keys they need, their poses and effects.
 3. Press **Build a practice course** and play it. It has one place for each
    move, sized for that character.
-4. Tune a move on its page. The drawing changes as you drag, in metres.
+4. Tune a move on its page. Let go of a slider and the drawing shows the new reach in metres.
 5. Build a stretch of your level and open [Where it can go](map.md) to see
    what the player can reach.
 
