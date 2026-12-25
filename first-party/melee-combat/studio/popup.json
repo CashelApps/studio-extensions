@@ -807,6 +807,12 @@
                               "children": [
                                 {
                                   "astryx": "Button",
+                                  "run": "open_weapon",
+                                  "args": {"weapon": {"bind": "item.id"}},
+                                  "props": {"label": "Open it", "variant": "secondary", "icon": "cube", "size": "sm"}
+                                },
+                                {
+                                  "astryx": "Button",
                                   "run": "pick",
                                   "args": {"weapon": {"bind": "item.id"}},
                                   "props": {"label": "Watch it", "variant": "secondary", "icon": "eye", "size": "sm"}

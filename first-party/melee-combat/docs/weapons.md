@@ -83,9 +83,10 @@ The Weapons page puts them side by side: damage a blow, blows a second, how
 far each reaches and what its best string takes. All of it is worked out for
 somebody with 100 health, before the fighter's own Power counts.
 
-**Watch it fight** plays the picked one on a copy of your game. Your game
-stays as it is. [Frame data](frames.md) and [Try a bout](bout.md) take a
-Weapon as well as a style.
+**Open it** goes to its 3D view, its shape and its numbers. **Watch it** plays
+the picked one on a copy of your game, which stays as it is.
+[Frame data](frames.md) and [Try a bout](bout.md) take a Weapon as well as a
+style.
 
 ## Hand one over while the game runs
 
