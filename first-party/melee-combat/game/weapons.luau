@@ -16,15 +16,22 @@ Weapons.SHARES = { power = true, pace = true, reach = true, knock = true }
 
 -- What this tick has read of the game's Weapons. A running game changes none
 -- of them, so a crowd that fights with the same few reads each once a tick.
+-- Where every call starts afresh, nothing can be kept here and each reads
+-- for itself.
 local kept = {}
 
 -- Reads them afresh from here on, as each drawn moment does: somebody may be
 -- changing one in the Studio while the game stands still.
 function Weapons.forget()
-	kept.tick, kept.by_id, kept.list, kept.numbered = nil, {}, nil, {}
+	if not table.isfrozen(kept) then
+		kept.tick, kept.by_id, kept.list, kept.numbered = nil, {}, nil, {}
+	end
 end
 
 local function this_tick()
+	if table.isfrozen(kept) then
+		return { by_id = {}, numbered = {} }
+	end
 	local now = game.tick()
 	if kept.tick ~= now then
 		Weapons.forget()

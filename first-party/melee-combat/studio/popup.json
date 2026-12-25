@@ -1318,7 +1318,7 @@
               "children": [
                 {
                   "astryx": "Section",
-                  "props": {"title": "What each is good at", "kind": "Chart", "padding": 4, "note": "Out of the best there is"},
+                  "props": {"title": "What each is good at", "kind": "Curve", "padding": 4, "note": "Out of the best there is"},
                   "children": [
                     {
                       "astryx": "Chart",
@@ -1345,7 +1345,7 @@
                 },
                 {
                   "astryx": "Section",
-                  "props": {"title": "Quick or heavy", "kind": "Chart", "padding": 4, "note": "A bigger dot reaches further"},
+                  "props": {"title": "Quick or heavy", "kind": "Curve", "padding": 4, "note": "A bigger dot reaches further"},
                   "children": [
                     {
                       "astryx": "Chart",

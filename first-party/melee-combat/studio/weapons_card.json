@@ -20,7 +20,8 @@
         {
           "astryx": "Text",
           "when": {"key": "read.list_weapons.some"},
-          "props": {"type": "supporting", "children": "Try one in the game you are playing. Your game still starts as it did."}
+          "props": {"type": "supporting"},
+          "children": "Try one in the game you are playing. Your game still starts as it did."
         },
         {
           "astryx": "List",

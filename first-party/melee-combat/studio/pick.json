@@ -8,7 +8,7 @@
     },
     "fighter": { "type": "string", "maxLength": 128, "description": "The fighter to show, by its object id." },
     "weapon": { "type": "string", "maxLength": 128, "description": "The Weapon to show, by its id or its name." },
-    "page": { "type": "string", "enum": ["", "make", "fighters", "weapons", "frames"], "description": "The page of the popup to open." }
+    "page": { "type": "string", "enum": ["", "make", "fighters", "weapons", "compare", "frames"], "description": "The page of the popup to open." }
   },
   "additionalProperties": false
 }

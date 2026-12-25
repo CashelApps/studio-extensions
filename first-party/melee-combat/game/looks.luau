@@ -127,7 +127,10 @@ local function rig_of(at, o)
 		end
 	end
 	rig.tops = { rig.hips }
-	known[at] = rig
+	-- Where every call starts afresh, nothing can be kept.
+	if not table.isfrozen(known) then
+		known[at] = rig
+	end
 	return rig
 end
 

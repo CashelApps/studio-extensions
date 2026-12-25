@@ -150,35 +150,35 @@ end
 -- What has been read of the moves and the routines written for fighters, by
 -- their words. The same words always read the same and nobody writes to what
 -- they come to, so a game whose scripts keep their memory reads each once.
+-- Where every call starts afresh, nothing can be kept here.
 local MOST_READ = 64
 local known = { count = 0, sets = {}, routines = {} }
-local function room()
-	if known.count >= MOST_READ then
-		known.count, known.sets, known.routines = 0, {}, {}
+local function once(kind, words, read, ...)
+	local it = known[kind][words]
+	if it == nil then
+		it = read(...)
+		if not table.isfrozen(known) then
+			if known.count >= MOST_READ then
+				known.count, known.sets, known.routines = 0, {}, {}
+			end
+			known.count += 1
+			known[kind][words] = it
+		end
 	end
-	known.count += 1
+	return it
 end
 
 -- Its moves: its own text's, or its style's.
 local function moves_of(f)
 	if f.set == nil then
 		local style, text = f.rules.style, f.rules.moves
-		local key = style .. "|" .. text
-		if known.sets[key] == nil then
-			room()
-			known.sets[key] = Core.set_for(style, text)
-		end
-		f.set = known.sets[key]
+		f.set = once("sets", style .. "|" .. text, Core.set_for, style, text)
 	end
 	return f.set
 end
 
 local function routine_of(text)
-	if known.routines[text] == nil then
-		room()
-		known.routines[text] = Core.routine(text)
-	end
-	return known.routines[text]
+	return once("routines", text, Core.routine, text)
 end
 
 -- What the blow it is making has met, so one swing hits a thing once: up
