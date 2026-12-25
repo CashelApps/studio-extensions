@@ -1,5 +1,6 @@
--- Make people: builds a few different people out of plain shapes as
--- templates, for a crowd to be made of until the game has its own.
+-- Make people: builds a few different people as templates, for a crowd to
+-- be made of until the game has its own: out of plain shapes in a 3D game,
+-- and drawn on one sheet of pictures in a 2D one.
 
 local game = require("./cashel/game")
 local people = require("./core/people")
@@ -11,7 +12,7 @@ function run(input)
 	if args.crowd and args.crowd ~= "" and crowd == nil then
 		error("`" .. tostring(args.crowd) .. "` isn't a crowd.", 0)
 	end
-	local persons = people.make(args.how_many_kinds or 6, args.style, args.palette, args.colours)
+	local persons = people.make(args.how_many_kinds or 6, game.style(args.style), args.palette, args.colours)
 	local change = game.changes()
 	local looks = change:people(persons, game.scene(crowd))
 	local wearing = 0

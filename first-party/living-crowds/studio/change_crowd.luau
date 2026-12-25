@@ -12,7 +12,7 @@ local LIKE = { streets = "street", area = "square", route = "stroll", stand = "s
 local function many_for(crowd, full)
 	local kind = table.clone(kinds.of(LIKE[crowd.place]))
 	kind.seat, kind.row = crowd.seat, crowd.row
-	return kinds.people(kind, full, crowd.size, paths.length(crowd.points, crowd.round), crowd.width)
+	return kinds.people(kind, full, crowd.size, paths.length(crowd.points, crowd.round), crowd.width, crowd.deep)
 end
 
 local function hours_of(args)

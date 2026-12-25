@@ -1,0 +1,323 @@
+{
+  "about": "A street in a 2D game seen from the side: people walk along its ground both ways, others parade down it, and what has no road there says so",
+  "space": "2d",
+  "start": [
+    {
+      "edit": "create_scene",
+      "scene": "main",
+      "name": "Main"
+    },
+    {
+      "edit": "create_object",
+      "object": "world",
+      "name": "World",
+      "parent": {
+        "scene": "main"
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "world",
+        "key": "world"
+      },
+      "value": {
+        "bool": true
+      }
+    },
+    {
+      "edit": "create_object",
+      "object": "street",
+      "name": "Street",
+      "parent": {
+        "scene": "main"
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "street",
+        "key": "size"
+      },
+      "value": {
+        "vector": [
+          80.0,
+          2.0
+        ]
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "street",
+        "key": "position"
+      },
+      "value": {
+        "vector": [
+          0.0,
+          -1.0
+        ]
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "street",
+        "key": "colour"
+      },
+      "value": {
+        "colour": "#5b5f66"
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "street",
+        "key": "body"
+      },
+      "value": {
+        "text": "fixed"
+      }
+    },
+    {
+      "edit": "create_object",
+      "object": "shop",
+      "name": "Shop",
+      "parent": {
+        "scene": "main"
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "shop",
+        "key": "size"
+      },
+      "value": {
+        "vector": [
+          5.0,
+          5.0
+        ]
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "shop",
+        "key": "position"
+      },
+      "value": {
+        "vector": [
+          8.0,
+          2.5
+        ]
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "shop",
+        "key": "colour"
+      },
+      "value": {
+        "colour": "#a0654a"
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "shop",
+        "key": "layer"
+      },
+      "value": {
+        "int": -1
+      }
+    },
+    {
+      "edit": "create_object",
+      "object": "hero",
+      "name": "Hero",
+      "parent": {
+        "scene": "main"
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "hero",
+        "key": "size"
+      },
+      "value": {
+        "vector": [
+          1.0,
+          2.0
+        ]
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "hero",
+        "key": "position"
+      },
+      "value": {
+        "vector": [
+          0.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "hero",
+        "key": "layer"
+      },
+      "value": {
+        "int": 5
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "hero",
+        "key": "player"
+      },
+      "value": {
+        "int": 1
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "hero",
+        "key": "body"
+      },
+      "value": {
+        "text": "dynamic"
+      }
+    }
+  ],
+  "steps": [
+    {
+      "tool": "add_crowd",
+      "arguments": {
+        "kind": "street"
+      },
+      "expect": {
+        "stops": "no road is drawn from the side"
+      }
+    },
+    {
+      "tool": "add_crowd",
+      "arguments": {
+        "kind": "square",
+        "name": "Shoppers",
+        "at": [
+          0,
+          1
+        ],
+        "size": [
+          60,
+          3
+        ],
+        "how_many": 30,
+        "style": "rounded"
+      },
+      "expect": {
+        "says": "Shoppers has 30 people along 60 tiles",
+        "changes": true,
+        "game_has": "idle_down"
+      }
+    },
+    {
+      "tool": "add_stop",
+      "arguments": {
+        "object": "shop"
+      },
+      "expect": {
+        "says": "“Shop”",
+        "changes": true,
+        "game_has": "crowd = \"stop\""
+      }
+    },
+    {
+      "tool": "add_crowd",
+      "arguments": {
+        "kind": "parade",
+        "name": "Parade",
+        "path": [
+          [
+            -30,
+            0.5
+          ],
+          [
+            30,
+            0.5
+          ]
+        ]
+      },
+      "expect": {
+        "says": "along 60 tiles of the way",
+        "changes": true,
+        "game_has": "crowd = \"route\""
+      }
+    },
+    {
+      "tool": "add_reaction",
+      "arguments": {
+        "crowd": "shoppers",
+        "reaction": "wave",
+        "when": "event",
+        "event": "goal"
+      },
+      "expect": {
+        "changes": true,
+        "game_has": "cashel.living_crowds.cue"
+      }
+    },
+    {
+      "tool": "paint_crowd",
+      "arguments": {
+        "crowd": "shoppers",
+        "strokes": [
+          {
+            "does": "fewer",
+            "points": [
+              [
+                -20,
+                0
+              ]
+            ],
+            "reach": 6
+          }
+        ]
+      },
+      "expect": {
+        "says": "last painted",
+        "changes": true,
+        "game_has": "crowd_paint"
+      }
+    },
+    {
+      "tool": "read_crowds",
+      "expect": {
+        "changes": false
+      }
+    }
+  ]
+}

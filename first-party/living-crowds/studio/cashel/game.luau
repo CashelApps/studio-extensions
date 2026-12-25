@@ -2,10 +2,17 @@
 -- and ground into the plain data of the `core` folder, and writes that
 -- data back as edits of the game. Another engine needs only its own copy
 -- of this file.
+--
+-- Everything outside it is in metres over the ground: across, up and
+-- towards the viewer, turned left from facing away. A flat game's tiles are
+-- made that on the way in and back into tiles on the way out: up the
+-- picture is away over the ground in one seen from above, and up in one
+-- seen from the side. A metre is a tile there.
 
 local days = require("../core/days")
 local kinds = require("../core/kinds")
 local paint = require("../core/paint")
+local people_sheet = require("./people_sheet")
 local town = require("../core/town")
 
 local game = {}
@@ -82,12 +89,68 @@ local function bare(value)
 	return value
 end
 
+-- How the game is seen once that is asked: "above", "side", or false for a
+-- 3D one.
+local seen
+
+-- How a flat game is seen, "above" or "side", or nil in a 3D one. It is seen
+-- from above when nothing falls in it or it has roads, as the engine says.
+function game.flat()
+	if seen == nil then
+		seen = false
+		local file = studio.read_game_file({ path = "game.json", limit = 40 })
+		-- A game that says nothing is flat.
+		if (string.match(file.content or "", '"space"%s*:%s*"(%w+)"') or "2d") ~= "3d" then
+			local function first(condition, fields)
+				return studio.query_objects({ settings = { condition }, fields = fields, limit = 1 }).objects[1]
+			end
+			local world = first("world = true", { "gravity" })
+			local pull = world and world.fields and bare(world.fields.gravity)
+			local floats = type(pull) == "table" and pull[1] == 0 and pull[2] == 0
+			seen = if floats or first("road", {}) then "above" else "side"
+		end
+	end
+	return seen or nil
+end
+
+-- What the game counts its distances in.
+function game.unit()
+	return if game.flat() then "tiles" else "metres"
+end
+
+-- A place of a flat game as one over the ground, and one over the ground as
+-- the game has it: [x, y] in a flat one.
+local function to_ground(at)
+	local how = game.flat()
+	if how == "above" then
+		return { at[1], 0, 0 - at[2] }
+	elseif how == "side" then
+		return { at[1], at[2], 0 }
+	end
+	return at
+end
+
+function game.told(at)
+	local how = game.flat()
+	if how == "above" then
+		return { at[1], 0 - at[3] }
+	elseif how == "side" then
+		return { at[1], at[2] }
+	end
+	return at
+end
+
 -- Every object that matches, or about `query.most` of them, with `fields`'
 -- values bare. What the game was when the first page was read is what
 -- every page is.
 local function objects(query, fields)
 	local found = {}
 	local cursor
+	local flat = game.flat()
+	if flat then
+		fields = table.clone(fields)
+		table.insert(fields, "size")
+	end
 	for _ = 1, 200 do
 		local page = studio.query_objects({
 			settings = query.settings,
@@ -103,6 +166,13 @@ local function objects(query, fields)
 				values[key] = bare(value)
 			end
 			row.values = values
+			if flat then
+				local size = values.size or { 1, 1 }
+				row.position = to_ground(row.position)
+				row.rotation = { 0, row.rotation[3] or 0, 0 }
+				-- How wide and how high its picture is, laid on the ground.
+				row.scale = { size[1], 0, size[2] }
+			end
 			table.insert(found, row)
 		end
 		cursor = page.next
@@ -158,14 +228,14 @@ game.heading = heading
 -- of its parts, the people this plugin made and characters first.
 function game.templates()
 	local found = {}
-	for i, row in ipairs(objects({ settings = { "template = true" } }, { "character_variety", "vehicle", "animation" })) do
+	for i, row in ipairs(objects({ settings = { "template = true" } }, { "character_variety", "vehicle", "animation", "sprite_animations" })) do
 		local made = string.sub(row.id, 1, #game.PERSON) == game.PERSON
 		if row.values.vehicle == nil or row.values.vehicle == "none" then
 			table.insert(found, {
 				id = row.id,
 				name = row.name,
 				varied = row.values.character_variety ~= nil,
-				rank = (if made or row.values.character_variety or row.values.animation then 0 else 1000) + i,
+				rank = (if made or row.values.character_variety or row.values.animation or row.values.sprite_animations then 0 else 1000) + i,
 			})
 		end
 	end
@@ -175,9 +245,42 @@ function game.templates()
 	return found
 end
 
+-- How big a crowd's place is when it doesn't say, as the engine takes it.
+local PLACES = {
+	whole = { stand = { 20, 5, 10 }, area = { 40, 0, 40 } },
+	above = { stand = { 10, 0, 4 }, area = { 20, 0, 20 } },
+	side = { stand = { 10, 0, 4 }, area = { 20, 0, 3 } },
+}
+
+-- How high the middle of a flat game's object is over its feet, the way
+-- the engine draws a crowd: at the picture's foot from the side, and from
+-- above in the middle of the lowest square of it.
+function game.lift(row)
+	local wide, high = math.abs(row.scale[1]), math.abs(row.scale[3])
+	return if game.flat() == "side" then high / 2 else math.max(0, (high - wide) / 2)
+end
+
+-- How far apart people sit and stand in a flat game that doesn't say, as
+-- shares of how wide and how high the biggest of them is.
+local SEATED = { 0.9, 0.55 }
+
+-- How far apart the people who look like `looks` sit and stand in a flat
+-- game, and how high the highest is.
+function game.apart(looks)
+	local wide, high = 0, 0
+	for _, look in ipairs(looks) do
+		local row = game.object(look.id)
+		if row then
+			wide, high = math.max(wide, math.abs(row.scale[1])), math.max(high, math.abs(row.scale[3]))
+		end
+	end
+	return math.max(wide * SEATED[1], 0.3), math.max(high * SEATED[2], 0.3), high
+end
+
 -- Every crowd in the game as plain data with its route's points, the same
 -- by id, and the things people stop at.
 function game.crowds()
+	local flat = game.flat()
 	local rows = objects({ settings = { "crowd" } }, FIELDS[1])
 	local more = {}
 	for _, row in ipairs(objects({ settings = { "crowd" } }, FIELDS[2])) do
@@ -190,23 +293,36 @@ function game.crowds()
 			values[key] = value
 		end
 		if values.crowd == "streets" or values.crowd == "area" or values.crowd == "route" or values.crowd == "stand" then
+			local size = values.crowd_size
+			if flat and size then
+				size = { size[1], 0, size[2] }
+			end
 			local crowd = {
 				id = row.id,
 				name = row.name,
 				parent = row.parent,
 				at = row.position,
-				turn = heading(row.rotation),
+				turn = heading(row.rotation) + (if flat and values.crowd == "stand" then 180 else 0),
 				looks = read_looks(values.crowd_looks),
 				tints = split(values.crowd_tints),
 				hours = days.read(values.crowd_hours),
 				clips = values.crowd_clips,
-				size = values.crowd_size or (if values.crowd == "stand" then { 20, 5, 10 } elseif values.crowd == "area" then { 40, 0, 40 } else nil),
+				size = size or PLACES[flat or "whole"][values.crowd],
 				points = {},
+				-- Where a flat picture shows people one over another, how
+				-- deep they stand.
+				deep = if flat == "side" then kinds.DEEP else nil,
 			}
+			if flat and values.crowd == "stand" then
+				crowd.seat, crowd.row = game.apart(crowd.looks)
+				if flat == "side" then
+					crowd.turn = 180
+				end
+			end
 			for key, setting in pairs(SETTINGS) do
 				local value = values[setting[1]]
 				if value == nil then
-					value = UNLESS_SET[key]
+					value = if crowd[key] ~= nil then crowd[key] else UNLESS_SET[key]
 				end
 				crowd[key] = value
 			end
@@ -229,7 +345,8 @@ end
 -- The painted dabs of one crowd.
 function game.dabs(id)
 	local row = game.object(id, { "crowd_paint" })
-	return if row then paint.read(row.values.crowd_paint) else {}
+	local dabs = if row then paint.read(row.values.crowd_paint) else {}
+	return if game.flat() then paint.turned_over(dabs) else dabs
 end
 
 -- One object by its id, or nil.
@@ -251,9 +368,9 @@ game.MOST_DRAWN = 32768
 -- What the game's world says: the hour it starts at and how many people it
 -- draws at most.
 function game.world()
-	local row = objects({ settings = { "world = true" }, limit = 1 }, { "clock_time", "day_length", "crowd_figures", "crowd_distance" })[1]
+	local row = objects({ settings = { "world = true" }, limit = 1 }, { "clock_time", "day_length", "crowd_figures", "crowd_distance", "pixel_camera" })[1]
 	local values = row and row.values or {}
-	local flat = #objects({ settings = { 'camera_type = "orthographic"' }, limit = 1 }, {}) > 0
+	local flat = game.flat() == nil and #objects({ settings = { 'camera_type = "orthographic"' }, limit = 1 }, {}) > 0
 	return {
 		id = row and row.id,
 		scene = row and row.parent and row.parent.kind == "scene" and row.parent.id,
@@ -262,9 +379,13 @@ function game.world()
 		-- in a game with no world to keep the time on.
 		day = row and (values.day_length or 0) or nil,
 		figures = values.crowd_figures or 10000,
+		-- Whether the game is drawn in pixel art.
+		pixels = (values.pixel_camera or 0) > 0,
 		-- The most a flat camera ever shows, nil in a game with none.
 		flat = if flat then 800 else nil,
-		distance = values.crowd_distance or 400,
+		-- How far away they are drawn. A flat game draws whoever is in its
+		-- picture.
+		distance = if game.flat() then nil else values.crowd_distance or 400,
 	}
 end
 
@@ -436,6 +557,16 @@ function game.eateries(found, leave)
 	return places
 end
 
+-- Why a game can't have traffic, in words, or nil when it can.
+function game.no_traffic()
+	return if game.flat() then "Cars with drivers of their own need a 3D game." else nil
+end
+
+-- Why a game can't have a town, in words, or nil when it can.
+function game.no_town()
+	return if game.flat() then "People with homes, jobs and names of their own live in 3D games. In a 2D one, fill the place with a crowd under Place: it keeps daily hours too." else nil
+end
+
 -- How a town's groups are named in the game.
 local function group_id(n)
 	return "townspeople-" .. n
@@ -549,12 +680,18 @@ function game.blocks()
 	return blocks
 end
 
--- How high the ground is at a place, or `unless` where there is none.
+-- How high the ground is at a place, or `unless` where there is none. In a
+-- game seen from the side it is the floor under the height `unless`.
 function game.ground(x, z, scene, unless)
+	local flat = game.flat()
+	if flat == "above" then
+		return 0
+	end
 	local ok, hit = pcall(studio.cast_ray, {
-		from = { x = x, y = 2000, z = z },
-		toward = { x = 0, y = -1, z = 0 },
-		reach = 4000,
+		-- A line drawn along a floor dips under it here and there.
+		from = if flat then { x = x, y = (unless or 0) + 1 } else { x = x, y = 2000, z = z },
+		toward = if flat then { x = 0, y = -1 } else { x = 0, y = -1, z = 0 },
+		reach = if flat then 200 else 4000,
 		scene = scene,
 	})
 	if ok and type(hit) == "table" and hit.hit then
@@ -564,6 +701,103 @@ function game.ground(x, z, scene, unless)
 		end
 	end
 	return unless or 0
+end
+
+-- A place as whoever calls a tool gives it: [x, y, z] or, for the ground's
+-- height there, [x, z] in a 3D game, and [x, y] in a flat one.
+function game.at(point, scene)
+	if game.flat() then
+		return to_ground(point)
+	elseif #point == 2 then
+		return { point[1], game.ground(point[1], point[2], scene, 0), point[2] }
+	end
+	return { point[1], point[2], point[3] }
+end
+
+-- A size the same way: metres across, up and back, or tiles across and up
+-- the picture. Either may be given as only two numbers.
+function game.size(size)
+	if size == nil then
+		return nil
+	end
+	local last = size[3] or 0
+	if game.flat() or last == 0 then
+		return { size[1], 0, if last > 0 then last else size[2] }
+	end
+	return { size[1], size[2], last }
+end
+
+-- How far a tool's caller turns a crowd in place, as the plan has it. A
+-- stand in a flat game faces down the picture unturned.
+function game.turned(degrees, place)
+	if degrees and place == "stand" and game.flat() then
+		return degrees + 180
+	end
+	return degrees
+end
+
+-- The top of an object people can be put on: its middle, and how big and
+-- which way it is turned, or nil for one too small to say so.
+function game.floor(row)
+	local at = { row.position[1], row.position[2], row.position[3] }
+	local across, up, along = math.abs(row.scale[1]), math.abs(row.scale[2]), math.abs(row.scale[3])
+	local flat = game.flat()
+	if flat == "side" then
+		at[2] += along / 2
+		return at, if across > 3 then { across, 0, 3 } else nil, 0
+	elseif flat == nil and row.values.shape ~= "plane" and row.values.shape ~= "box" then
+		return at, nil, nil
+	elseif row.values.shape == "box" then
+		at[2] += up / 2
+	end
+	return at, if across > 3 and along > 3 then { across, 0, along } else nil, heading(row.rotation)
+end
+
+-- Puts a planned crowd down on the floor under it in a game seen from the
+-- side, where a line round a place has its middle in the air.
+function game.settle(made, scene)
+	if game.flat() ~= "side" then
+		return
+	end
+	made.at[2] = game.ground(made.at[1], 0, scene, made.at[2])
+	for i, point in ipairs(made.points or {}) do
+		made.points[i] = { point[1], game.ground(point[1], 0, scene, point[2]), 0 }
+	end
+end
+
+-- How tall people are in a flat game, in tiles, and the layer they are
+-- drawn on: as whoever is played.
+function game.grown()
+	for _, row in ipairs(objects({ settings = { "player" }, most = 40 }, { "player", "layer" })) do
+		if (row.values.player or 0) > 0 and math.abs(row.scale[3]) > 0.1 then
+			return math.abs(row.scale[3]), row.values.layer or 0
+		end
+	end
+	return 1.5, 0
+end
+
+-- For a flat game's people who look like `looks`, or like the ones this
+-- plugin would draw in `style`: how many times as tall as a real person they
+-- are, and how far apart they sit and stand.
+function game.room(looks, style)
+	local seat, row, tall
+	if looks then
+		seat, row, tall = game.apart(looks)
+	else
+		tall = game.grown()
+		local size = people_sheet.size(tall, style)
+		seat, row = size[1] * SEATED[1], size[2] * SEATED[2]
+	end
+	return math.max(1, tall / people_sheet.GROWN), seat, row
+end
+
+-- The style new people are made in when nobody says, or says `asked` is as
+-- the game is: pixel art in a flat game drawn in it.
+function game.style(asked)
+	if asked and asked ~= "game" then
+		return asked
+	end
+	return if game.flat() and game.world().pixels then "blocky" else nil
 end
 
 -- The object a tool was pressed on in the Studio, or nil.
@@ -741,6 +975,13 @@ function edits:create(id, name, parent)
 end
 
 function edits:place(id, at, turn, scale)
+	if game.flat() then
+		self:set(id, "position", "vector", game.told(at))
+		if turn and math.abs(turn) > 0.001 then
+			self:set(id, "rotation", "number", turn)
+		end
+		return
+	end
 	self:set(id, "position", "vector3", { at[1], at[2], at[3] })
 	if turn and math.abs(turn) > 0.001 then
 		self:set(id, "rotation", "vector3", { 0, turn, 0 })
@@ -755,14 +996,26 @@ end
 function edits:crowd(made, scene)
 	local id = self:id(if string.match(made.name, "%w") then made.name else made.kind)
 	self:create(id, made.name, { scene = scene })
-	self:place(id, made.at, made.turn)
+	local flat = game.flat()
+	local turn = made.turn
+	if flat == "side" then
+		turn = 0
+	elseif flat and made.place == "stand" then
+		-- Between half a turn either way.
+		turn = turn % 360 - 180
+	end
+	self:place(id, made.at, turn)
 	for _, field in ipairs({ "place", "people", "pace", "together", "noise" }) do
 		if made[field] ~= nil then
 			self:field(id, field, made[field])
 		end
 	end
 	if made.size and made.place ~= "route" then
-		self:set(id, "crowd_size", "vector3", made.size)
+		if flat then
+			self:set(id, "crowd_size", "vector", { made.size[1], made.size[3] })
+		else
+			self:set(id, "crowd_size", "vector3", made.size)
+		end
 	end
 	local own = {
 		area = { "standing", "act" },
@@ -784,7 +1037,8 @@ function edits:crowd(made, scene)
 	for i, point in ipairs(made.points or {}) do
 		local corner = self:id(id .. " point " .. i)
 		self:create(corner, "Point " .. i, { object = id })
-		self:place(corner, { point[1] - made.at[1], point[2] - made.at[2], point[3] - made.at[3] })
+		-- A flat game's objects keep their own places in the world.
+		self:place(corner, if flat then point else { point[1] - made.at[1], point[2] - made.at[2], point[3] - made.at[3] })
 		self:set(corner, "crowd", "text", "point")
 	end
 	return id
@@ -827,14 +1081,17 @@ function edits:tints(id, tints)
 end
 
 function edits:paint(id, dabs)
-	self:set(id, "crowd_paint", "text", paint.text(dabs))
+	self:set(id, "crowd_paint", "text", paint.text(if game.flat() then paint.turned_over(dabs) else dabs))
 end
 
--- Writes people made of shapes as templates inside a holder of their own,
--- and answers them as looks a crowd can have.
+-- Writes people made of shapes, or drawn in a flat game, as templates
+-- inside a holder of their own, and answers them as looks a crowd can have.
 function edits:people(made, scene)
 	local holder = self:id("Crowd people")
 	self:create(holder, "Crowd people", { scene = scene })
+	if game.flat() then
+		return self:drawn(made, holder), holder
+	end
 	local looks = {}
 	for _, person in ipairs(made) do
 		local id = self:id(game.PERSON .. person.name)
@@ -852,6 +1109,47 @@ function edits:people(made, scene)
 		table.insert(looks, { id = id, share = person.share })
 	end
 	return looks, holder
+end
+
+-- Draws people as one sheet of pictures, as tall as whoever is played, and
+-- writes a template for each inside `holder`.
+function edits:drawn(made, holder)
+	local tall, layer = game.grown()
+	local sheet = people_sheet.of(made, tall)
+	-- An older Studio has no drawing of its own for a plugin to use: its
+	-- people are plain blocks of colour, which bob along.
+	local draws = type(studio.draw_game_picture) == "function"
+	if draws then
+		-- Named as the holder is, which no other sheet of people shares.
+		local answer = studio.draw_game_picture({ asset = holder, name = "Crowd people", recipe = sheet.recipe, seed = 1 })
+		if not answer.made then
+			error("The people couldn't be drawn: " .. (answer.problem or "the Studio gave no reason") .. ".", 0)
+		end
+		if answer.add[1] then
+			table.move(answer.add, 1, #answer.add, #self.list + 1, self.list)
+		else
+			table.insert(self.list, answer.add)
+		end
+	end
+	local looks = {}
+	for i, person in ipairs(made) do
+		local id = self:id(game.PERSON .. person.name)
+		self:create(id, person.name, { object = holder })
+		self:set(id, "template", "bool", true)
+		self:set(id, "layer", "int", layer)
+		if draws then
+			table.insert(self.list, { edit = "bind_asset", object = id, slot = "sprite", asset = holder })
+			self:set(id, "size", "vector", sheet.size)
+			self:set(id, "sprite_animations", "text", sheet.animations(i))
+			self:set(id, "sprite_animation", "text", "idle_down")
+			self:set(id, "colour", "colour", "#ffffff")
+		else
+			self:set(id, "size", "vector", { tall * 0.4 * person.broad, tall * person.tall / people_sheet.GROWN })
+			self:set(id, "colour", "colour", person.top)
+		end
+		table.insert(looks, { id = id, share = person.share })
+	end
+	return looks
 end
 
 -- Writes a town: its groups of people, each with its own hours, sharing

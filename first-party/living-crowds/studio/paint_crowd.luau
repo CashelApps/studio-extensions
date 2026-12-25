@@ -18,7 +18,8 @@ function run(input)
 	local function add(does, points, reach, strength)
 		local own = {}
 		for _, at in ipairs(points) do
-			local right, back = paint.to_crowd(at[1], at[#at], crowd.at, crowd.turn)
+			local on = if game.flat() then game.at(at) else at
+			local right, back = paint.to_crowd(on[1], on[#on], crowd.at, crowd.turn)
 			table.insert(own, { right, back })
 		end
 		if #own > 0 then

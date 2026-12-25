@@ -6,6 +6,10 @@ local days = require("./core/days")
 
 function run(input)
 	local args = input.arguments or {}
+	local why = game.no_traffic()
+	if why then
+		error(why, 0)
+	end
 	if not game.has_lanes() then
 		error("There are no roads for cars yet. Draw some first.", 0)
 	end

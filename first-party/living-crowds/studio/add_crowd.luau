@@ -16,23 +16,14 @@ local DRAW = {
 	stand = "Drag along the front row, from one end to the other.",
 }
 
--- A place as { x, y, z }, its height found on the ground when left out.
-local function place(at, scene)
-	if at == nil then
-		return nil
-	elseif #at == 2 then
-		return { at[1], game.ground(at[1], at[2], scene, 0), at[2] }
-	end
-	return { at[1], at[2], at[3] }
-end
-
+-- A list of places over the ground.
 local function route(path, scene)
 	if path == nil then
 		return nil
 	end
 	local points = {}
 	for _, at in ipairs(path) do
-		table.insert(points, place(at, scene))
+		table.insert(points, game.at(at, scene))
 	end
 	return points
 end
@@ -50,14 +41,16 @@ end
 function run(input)
 	local args = input.arguments or {}
 	local kind = kinds.of(args.kind or "square")
+	local flat = game.flat()
 	local ask = {
 		kind = args.kind or "square",
 		full = args.full,
 		-- The panel sends both; the number counts where nothing else says.
 		people = if args.full == nil or args.full == "exact" then args.how_many else nil,
 		name = args.name,
-		turn = args.turn,
-		size = args.size,
+		turn = game.turned(args.turn, kind and kind.place),
+		turn_from = game.turned(0, "stand"),
+		size = game.size(args.size),
 		width = args.width,
 		round = args.round,
 		day = args.day,
@@ -84,24 +77,37 @@ function run(input)
 		ask.watched = watched.position
 	end
 
-	ask.at = place(args.at, scene)
-	ask.path = route(args.path, scene) or drawn(args.pointer)
+	ask.at = if args.at then game.at(args.at, scene) else nil
+	ask.path = route(args.path, scene) or route(drawn(args.pointer), scene)
 	if under and ask.at == nil and ask.path == nil then
-		ask.at = { under.position[1], under.position[2], under.position[3] }
-		local across, along = math.abs(under.scale[1]), math.abs(under.scale[3])
-		local floor = under.values.shape == "plane" or under.values.shape == "box"
-		if floor then
-			if under.values.shape == "box" then
-				ask.at[2] += math.abs(under.scale[2]) / 2
-			end
-			if kind and kind.place == "area" and ask.size == nil and across > 3 and along > 3 then
-				ask.size = { across, 0, along }
-				ask.turn = ask.turn or game.heading(under.rotation)
-			end
+		local at, size, turn = game.floor(under)
+		ask.at = at
+		if kind and kind.place == "area" and ask.size == nil and size then
+			ask.size, ask.turn = size, ask.turn or turn
 		end
 	end
 	if args.pointer and ask.at == nil and ask.path == nil and kind and kind.place ~= "streets" then
 		return { says = DRAW[kind.place] }
+	end
+
+	local crowds = game.crowds()
+	local looks
+	if args.looks and #args.looks > 0 then
+		looks = {}
+		for _, id in ipairs(args.looks) do
+			if game.object(id) == nil then
+				error("There is no object `" .. tostring(id) .. "` for them to look like.", 0)
+			end
+			table.insert(looks, { id = id, share = 1 })
+		end
+	else
+		looks = game.usual_looks(crowds)
+	end
+	if flat then
+		-- Pictures of people are as big as the game's own: how much room
+		-- they take goes by that.
+		ask.view = flat
+		ask.unit, ask.seat, ask.row = game.room(looks, game.style(args.style))
 	end
 
 	local made, why = plan.make(ask)
@@ -111,30 +117,23 @@ function run(input)
 	if made.place == "streets" and not game.has_roads() then
 		error("There are no roads for them to walk beside yet. Draw a road first, or pick an open place such as a square.", 0)
 	end
+	game.settle(made, scene)
 	if ask.watched then
 		made.watches = args.watches
 	end
 
-	local crowds = game.crowds()
 	local change = game.changes()
 	local met = ""
-	made.looks = nil
-	if args.looks and #args.looks > 0 then
-		made.looks = {}
-		for _, id in ipairs(args.looks) do
-			if game.object(id) == nil then
-				error("There is no object `" .. tostring(id) .. "` for them to look like.", 0)
-			end
-			table.insert(made.looks, { id = id, share = 1 })
-		end
-	else
-		made.looks = game.usual_looks(crowds)
+	if looks == nil then
+		local persons = people.make(6, game.style(args.style), args.palette)
+		looks = change:people(persons, scene)
+		met = string.format(
+			" The game had nobody to fill it with, so it also has %d people %s: swap them for your own under People.",
+			#persons,
+			if flat then "drawn for it" else "made of plain shapes"
+		)
 	end
-	if made.looks == nil then
-		local persons = people.make(6, args.style, args.palette)
-		made.looks = change:people(persons, scene)
-		met = string.format(" The game had nobody to fill it with, so it also has %d people made of plain shapes: swap them for your own under People.", #persons)
-	end
+	made.looks = looks
 	local id = change:crowd(made, scene)
 	table.insert(crowds, made)
 	local whole = if game.SEEN_WHOLE[made.place] then change:show_whole(crowds) else ""
@@ -142,11 +141,14 @@ function run(input)
 	-- The pages about one crowd open on the newest.
 	game.show({ crowd = id })
 
+	local unit = game.unit()
 	local where = {
 		streets = if made.size then "along the streets drawn round" else "along the pavements of every street",
-		area = made.size and string.format("in a place %.0f by %.0f metres", made.size[1], made.size[3]) or "",
-		route = string.format("along %.0f metres of the way", made.long or 0),
-		stand = made.size and string.format("in a stand %.0f metres wide", made.size[1]) or "",
+		area = if made.size == nil then ""
+			elseif flat == "side" then string.format("along %.0f %s", made.size[1], unit)
+			else string.format("in a place %.0f by %.0f %s", made.size[1], made.size[3], unit),
+		route = string.format("along %.0f %s of the way", made.long or 0, unit),
+		stand = made.size and string.format("in a stand %.0f %s wide", made.size[1], unit) or "",
 	}
 	return {
 		says = string.format("%s has %d people %s.%s%s", made.name, made.people, where[made.place], met, whole),

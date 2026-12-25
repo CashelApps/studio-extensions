@@ -125,6 +125,17 @@ local function look_after(self, key, real)
 	return rest .. packed(staying)
 end
 
+-- What a list such as "baker 0.9, guard 1" says of `kind`, if anything.
+local function lift_of(lifts, kind)
+	for entry in string.gmatch(lifts, "[^,]+") do
+		local id, lift = string.match(entry, "^%s*(%S+)%s+(%S+)")
+		if id == kind then
+			return tonumber(lift)
+		end
+	end
+	return nil
+end
+
 -- Makes whoever is nearest a player real, and gives what was made.
 local function swap(self, body)
 	local at_x, at_y, at_z = game.position_xyz(body)
@@ -139,7 +150,8 @@ local function swap(self, body)
 	local becomes = game.setting(self, "becomes")
 	local half = math.rad(turn) / 2
 	local made = if becomes ~= "" then becomes else kind
-	y += game.setting(self, "lift")
+	local own = if becomes == "" then lift_of(game.setting(self, "lifts"), kind) else nil
+	y += own or game.setting(self, "lift")
 	local copy = game.spawn_xyz(made, x, y, z, 0, math.sin(half), 0, math.cos(half))
 	if red and becomes == "" then
 		game.set_copy_colour(copy, red, green, blue)

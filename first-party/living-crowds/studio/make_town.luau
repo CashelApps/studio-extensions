@@ -13,6 +13,10 @@ end
 
 function run(input)
 	local args = input.arguments or {}
+	local why = game.no_town()
+	if why then
+		error(why, 0)
+	end
 	if args.rhythm and town.rhythm(args.rhythm) == nil then
 		error("`rhythm` is one of " .. table.concat(town.names(), ", ") .. ".", 0)
 	end

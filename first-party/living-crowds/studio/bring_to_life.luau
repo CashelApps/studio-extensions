@@ -2,6 +2,7 @@
 -- and melt back into the crowd once the player has gone.
 
 local game = require("./cashel/game")
+local days = require("./core/days")
 
 function run(input)
 	local args = input.arguments or {}
@@ -11,6 +12,21 @@ function run(input)
 		error("There is no object `" .. tostring(becomes) .. "` for them to become.", 0)
 	end
 	local reach = args.within or 6
+	-- A picture's middle is over its feet by a share of its own height, so
+	-- in a flat game each of the crowd's people has a lift of their own.
+	local lift, lifts = args.lift or 0, {}
+	if game.flat() then
+		if becomes ~= "" then
+			lift = args.lift or game.lift(game.object(becomes))
+		else
+			for _, look in ipairs(crowd.looks) do
+				local row = game.object(look.id)
+				if row then
+					table.insert(lifts, look.id .. " " .. days.short(args.lift or game.lift(row), 2))
+				end
+			end
+		end
+	end
 	local change = game.changes()
 	local has = false
 	for _, row in ipairs(game.carrying("passers")) do
@@ -21,12 +37,13 @@ function run(input)
 		reach = { "number", reach },
 		leaves = { "number", math.max(args.leaves or reach + 8, reach + 1) },
 		most = { "int", args.most or 6 },
-		lift = { "number", args.lift or 0 },
+		lift = { "number", lift },
+		lifts = { "text", table.concat(lifts, ", ") },
 	}, has)
 	change:apply("Living Crowds brings people to life")
 	local kind = if becomes ~= "" then "“" .. becomes .. "”" else "real characters that look the same"
 	return {
-		says = string.format("Up to %d people of “%s” within %g metres of a player become %s, and melt back once the player has gone.", args.most or 6, crowd.name, reach, kind),
+		says = string.format("Up to %d people of “%s” within %g %s of a player become %s, and melt back once the player has gone.", args.most or 6, crowd.name, reach, game.unit(), kind),
 		crowd = crowd.id,
 	}
 end

@@ -18,9 +18,9 @@ function advice.room(crowd)
 	if crowd.place == "stand" then
 		return kinds.seats(crowd.size, crowd.seat, crowd.row)
 	elseif crowd.place == "area" then
-		return math.floor(crowd.size[1] * crowd.size[3] * kinds.FULLEST)
+		return math.floor(crowd.size[1] * (crowd.deep or crowd.size[3]) * kinds.FULLEST)
 	elseif crowd.place == "route" then
-		return math.floor(paths.length(crowd.points, crowd.round) * crowd.width * kinds.FULLEST)
+		return math.floor(paths.length(crowd.points, crowd.round) * math.min(crowd.width, crowd.deep or math.huge) * kinds.FULLEST)
 	end
 	return nil
 end

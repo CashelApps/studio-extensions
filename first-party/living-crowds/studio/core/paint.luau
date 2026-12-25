@@ -138,6 +138,16 @@ function paint.at(dabs, busy, right, back)
 	return busy
 end
 
+-- The same dabs with what is behind the crowd's middle before it, as a
+-- picture that counts up the other way has them.
+function paint.turned_over(dabs)
+	local over = {}
+	for _, dab in ipairs(dabs) do
+		table.insert(over, { dab[1], 0 - dab[2], dab[3], dab[4] })
+	end
+	return over
+end
+
 -- The dabs as "12 -4 8 0.7; 30 10 5 -1", and back.
 function paint.text(dabs)
 	local parts = {}

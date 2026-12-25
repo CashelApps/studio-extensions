@@ -1,0 +1,470 @@
+{
+  "about": "A market in a 2D game seen from above, in tiles: people are drawn for it, it is painted, a stand looks on, and what needs a 3D game says so",
+  "space": "2d",
+  "start": [
+    {
+      "edit": "create_scene",
+      "scene": "main",
+      "name": "Main"
+    },
+    {
+      "edit": "create_object",
+      "object": "world",
+      "name": "World",
+      "parent": {
+        "scene": "main"
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "world",
+        "key": "world"
+      },
+      "value": {
+        "bool": true
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "world",
+        "key": "gravity"
+      },
+      "value": {
+        "vector": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "world",
+        "key": "pixel_camera"
+      },
+      "value": {
+        "int": 8
+      }
+    },
+    {
+      "edit": "create_object",
+      "object": "grass",
+      "name": "Grass",
+      "parent": {
+        "scene": "main"
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "grass",
+        "key": "size"
+      },
+      "value": {
+        "vector": [
+          60.0,
+          40.0
+        ]
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "grass",
+        "key": "colour"
+      },
+      "value": {
+        "colour": "#5d8a4a"
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "grass",
+        "key": "layer"
+      },
+      "value": {
+        "int": 0
+      }
+    },
+    {
+      "edit": "create_object",
+      "object": "hall",
+      "name": "Hall",
+      "parent": {
+        "scene": "main"
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "hall",
+        "key": "size"
+      },
+      "value": {
+        "vector": [
+          6.0,
+          4.0
+        ]
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "hall",
+        "key": "position"
+      },
+      "value": {
+        "vector": [
+          12.0,
+          2.0
+        ]
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "hall",
+        "key": "colour"
+      },
+      "value": {
+        "colour": "#8a5a3c"
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "hall",
+        "key": "layer"
+      },
+      "value": {
+        "int": 2
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "hall",
+        "key": "body"
+      },
+      "value": {
+        "text": "fixed"
+      }
+    },
+    {
+      "edit": "create_object",
+      "object": "stall",
+      "name": "Fruit stall",
+      "parent": {
+        "scene": "main"
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "stall",
+        "key": "size"
+      },
+      "value": {
+        "vector": [
+          3.0,
+          2.0
+        ]
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "stall",
+        "key": "position"
+      },
+      "value": {
+        "vector": [
+          -4.0,
+          -2.0
+        ]
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "stall",
+        "key": "colour"
+      },
+      "value": {
+        "colour": "#c94f3d"
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "stall",
+        "key": "layer"
+      },
+      "value": {
+        "int": 2
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "stall",
+        "key": "body"
+      },
+      "value": {
+        "text": "fixed"
+      }
+    },
+    {
+      "edit": "create_object",
+      "object": "hero",
+      "name": "Hero",
+      "parent": {
+        "scene": "main"
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "hero",
+        "key": "size"
+      },
+      "value": {
+        "vector": [
+          1.0,
+          1.75
+        ]
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "hero",
+        "key": "position"
+      },
+      "value": {
+        "vector": [
+          0.0,
+          -6.0
+        ]
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "hero",
+        "key": "layer"
+      },
+      "value": {
+        "int": 2
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "hero",
+        "key": "player"
+      },
+      "value": {
+        "int": 1
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "hero",
+        "key": "body"
+      },
+      "value": {
+        "text": "dynamic"
+      }
+    }
+  ],
+  "steps": [
+    {
+      "tool": "read_crowds",
+      "expect": {
+        "says": "\"flat\":true",
+        "changes": false
+      }
+    },
+    {
+      "tool": "add_crowd",
+      "arguments": {
+        "kind": "market",
+        "name": "Fruit market",
+        "at": [
+          0,
+          0
+        ],
+        "size": [
+          24,
+          14
+        ],
+        "full": "busy"
+      },
+      "expect": {
+        "says": "in a place 24 by 14 tiles. The game had nobody to fill it with, so it also has 6 people drawn for it",
+        "changes": true,
+        "game_has": "walk_side"
+      }
+    },
+    {
+      "tool": "add_stop",
+      "arguments": {
+        "object": "stall",
+        "share": 0.4
+      },
+      "expect": {
+        "says": "“Fruit stall”",
+        "changes": true,
+        "game_has": "crowd = \"stop\""
+      }
+    },
+    {
+      "tool": "paint_crowd",
+      "arguments": {
+        "strokes": [
+          {
+            "does": "more",
+            "points": [
+              [
+                -8,
+                -3
+              ],
+              [
+                0,
+                -3
+              ]
+            ],
+            "reach": 3
+          }
+        ]
+      },
+      "expect": {
+        "says": "last painted",
+        "changes": true,
+        "game_has": "crowd_paint"
+      }
+    },
+    {
+      "tool": "add_crowd",
+      "arguments": {
+        "kind": "stadium",
+        "name": "Stand",
+        "at": [
+          0,
+          12
+        ],
+        "size": [
+          16,
+          4
+        ],
+        "full": "packed"
+      },
+      "expect": {
+        "says": "in a stand 16 tiles wide",
+        "changes": true,
+        "game_has": "crowd = \"stand\""
+      }
+    },
+    {
+      "tool": "change_crowd",
+      "arguments": {
+        "crowd": "all",
+        "keeps": "shops",
+        "opens": 8,
+        "closes": 18
+      },
+      "expect": {
+        "changes": true,
+        "game_has": "crowd_hours"
+      }
+    },
+    {
+      "tool": "bring_to_life",
+      "arguments": {
+        "crowd": "fruit-market",
+        "within": 4
+      },
+      "expect": {
+        "says": "within 4 tiles of a player",
+        "changes": true,
+        "game_has": "lifts"
+      }
+    },
+    {
+      "tool": "make_town",
+      "arguments": {
+        "people": 20
+      },
+      "expect": {
+        "stops": "live in 3D games"
+      }
+    },
+    {
+      "tool": "add_traffic",
+      "arguments": {},
+      "expect": {
+        "stops": "need a 3D game"
+      }
+    },
+    {
+      "tool": "read_town",
+      "arguments": {},
+      "expect": {
+        "says": "A town needs a 3D game",
+        "changes": false
+      }
+    },
+    {
+      "tool": "set_limits",
+      "arguments": {
+        "seen_from": 100
+      },
+      "expect": {
+        "stops": "A 2D game draws whoever is in its picture"
+      }
+    },
+    {
+      "tool": "set_limits",
+      "arguments": {
+        "most_drawn": 2000
+      },
+      "expect": {
+        "says": "At most 2000 people are drawn at once.",
+        "changes": true,
+        "game_has": "crowd_figures = 2000"
+      }
+    },
+    {
+      "tool": "read_crowds",
+      "expect": {
+        "changes": false
+      }
+    }
+  ]
+}

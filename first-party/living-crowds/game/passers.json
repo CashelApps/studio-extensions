@@ -13,6 +13,7 @@
     "leaves": { "label": "How far before they melt back, metres", "kind": { "kind": "number", "min": 2, "max": 200 }, "default": { "number": 14 } },
     "most": { "label": "Most at once", "kind": { "kind": "int", "min": 1, "max": 64 }, "default": { "int": 6 } },
     "lift": { "label": "How high its middle is over its feet, metres", "kind": { "kind": "number", "min": 0, "max": 10 }, "default": { "number": 0 }, "description": "0 when the character stands on its own origin, 1 for a two-metre capsule." },
+    "lifts": { "label": "How high each one's middle is over their feet", "kind": { "kind": "text", "max_chars": 2000 }, "default": { "text": "" }, "description": "For a crowd of people of different heights whose templates' middles aren't at their feet, as in a 2D game: each template and its lift, such as \"baker 0.9, guard 1\"." },
     "every": { "label": "Ticks between looks", "kind": { "kind": "int", "min": 2, "max": 60 }, "default": { "int": 10 } }
   }
 }

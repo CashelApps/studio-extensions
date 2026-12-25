@@ -48,11 +48,11 @@
       },
       "minItems": 2,
       "maxItems": 3,
-      "description": "Its middle, [x, y, z] in metres, or [x, z] to find the ground's height. A stand's is the middle of its front row."
+      "description": "Its middle, [x, y, z] in metres, or [x, z] to find the ground's height; [x, y] in tiles in a 2D game. A stand's is the middle of its front row."
     },
     "turn": {
       "type": "number",
-      "description": "Degrees it is turned to the left. At 0 a stand looks along -z.",
+      "description": "Degrees it is turned to the left. At 0 a stand looks along -z, or down the picture in a 2D game seen from above.",
       "minimum": -360,
       "maximum": 360
     },
@@ -61,13 +61,13 @@
       "items": {
         "type": "number"
       },
-      "minItems": 3,
+      "minItems": 2,
       "maxItems": 3,
-      "description": "Metres across, up and back, [40, 0, 30]. A stand's height is how far its back row is over its front one."
+      "description": "Metres across, up and back, [40, 0, 30]. A stand's height is how far its back row is over its front one. In a 2D game, tiles across and up the picture, [20, 12]."
     },
     "path": {
       "type": "array",
-      "description": "The line of a stroll, parade or race, or a line round a place or along a stand's front row: 2 to 48 points, each [x, y, z] or [x, z].",
+      "description": "The line of a stroll, parade or race, or a line round a place or along a stand's front row: 2 to 48 points, each [x, y, z] or [x, z]; [x, y] in a 2D game.",
       "items": {
         "type": "array",
         "items": {
@@ -81,7 +81,7 @@
     },
     "width": {
       "type": "number",
-      "description": "Metres wide, for one that follows a line.",
+      "description": "Metres wide, or tiles in a 2D game, for one that follows a line.",
       "minimum": 0.5,
       "maximum": 60
     },
@@ -109,8 +109,9 @@
     },
     "style": {
       "type": "string",
-      "description": "The shapes of the people made when the game has nobody.",
+      "description": "How the people made when the game has nobody look: rounded or blocky shapes, or in a 2D game a smooth cartoon or pixel art. As the game is, if unset.",
       "enum": [
+        "game",
         "rounded",
         "blocky"
       ]
