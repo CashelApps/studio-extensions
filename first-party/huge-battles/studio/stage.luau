@@ -259,8 +259,11 @@ function Stage.chosen(model, id)
 	local out = {}
 	if type(id) == "string" and id ~= "" then
 		local army = string.match(id, `^{WHOLE}(%d)$`)
+		-- A click on a regiment's flag is one on the regiment.
+		local hit = not army and Army.look_up(id)
+		local pole = hit and hit.parent.kind == "object" and hit.parent.id
 		for _, r in model.regiments do
-			if (army and r.s.army == tonumber(army)) or r.object == id or `{r.object}_flag` == id then
+			if (army and r.s.army == tonumber(army)) or r.object == id or r.object == pole then
 				table.insert(out, r)
 			end
 		end

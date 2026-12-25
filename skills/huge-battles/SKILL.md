@@ -116,8 +116,13 @@ any game that should look finished, one model for each kind that matters:
 5. Put it on an object with `template` true, no body and no collider, named
    `figure_<army>_<kind>` for one army, such as `figure_red_archers`, or
    `figure_<kind>` for all of them. The armies are `blue`, `red`, `gold` and
-   `green`. New regiments wear it by themselves. For ones already there run
-   `set_regiments` with `{"which":"red archers","figure":"figure_red_archers"}`.
+   `green`. New regiments wear it by themselves, and a kind with no look yet
+   borrows its nearest one's, as skirmishers do an archer's. For ones already
+   there run `set_regiments` with
+   `{"which":"red archers","figure":"figure_red_archers"}`.
+6. A banner of its own: bind a model to the `Flag` of one regiment, the object
+   inside it, and set the pole's colour and size on the regiment. Whoever
+   joins that army later, in this level or a new one, carries the same.
 
 Light the field for a view from far off: the soldiers' shadows are what sets
 them on the ground. A battle seen from above gives the world a

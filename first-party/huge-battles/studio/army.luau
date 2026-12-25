@@ -387,6 +387,7 @@ local function blank(scene: string?): any
 		groups = {},
 		unread = {},
 		made = {},
+		banners = {},
 	}
 end
 
@@ -521,8 +522,23 @@ function Army.read(asked: string?)
 	return model
 end
 
--- What the copy of an object that a new scene gets is called: the game's own
--- rule for one. It is found from here as if the game had it already.
+-- What the next copy of an object is called: the game's own rule for one. It
+-- is found from here as if the game had it already.
+function Army.again(id: string): string
+	local first, words, n = look_up(id), string.sub(id, 1, 52), 2
+	while given[`{words}-{n}`] or look_up(`{words}-{n}`) do
+		n += 1
+	end
+	local copy = `{words}-{n}`
+	given[copy] = true
+	if first then
+		seen[copy] = table.clone(first)
+		seen[copy].id = copy
+	end
+	return copy
+end
+
+-- The one copy of an object that a new scene gets.
 local copies = {}
 
 function Army.copied(id: string, scene: string): string
@@ -530,17 +546,8 @@ function Army.copied(id: string, scene: string): string
 	if copies[key] then
 		return copies[key]
 	end
-	local first, words, n = look_up(id), string.sub(id, 1, 52), 2
-	while look_up(`{words}-{n}`) or given[`{words}-{n}`] do
-		n += 1
-	end
-	local copy = `{words}-{n}`
-	copies[key], given[copy] = copy, true
-	if first then
-		seen[copy] = table.clone(first)
-		seen[copy].id = copy
-	end
-	return copy
+	copies[key] = Army.again(id)
+	return copies[key]
 end
 
 -- The table of a level this run adds as the scene `scene`, a copy of
@@ -927,12 +934,44 @@ function Army.home(model, edits)
 	return { scene = model.scene }
 end
 
+-- Which other kinds a kind may borrow its look from, the most alike first.
+local ALIKE = {
+	militia = { "swordsmen", "spearmen" }, swordsmen = { "heavy_infantry", "militia", "spearmen" },
+	spearmen = { "pikemen", "militia", "swordsmen" }, pikemen = { "spearmen" },
+	heavy_infantry = { "swordsmen", "spearmen" }, horde = { "militia", "swordsmen" },
+	archers = { "crossbowmen", "skirmishers" }, crossbowmen = { "archers" }, skirmishers = { "archers", "militia" },
+	gunners = { "riflemen", "crossbowmen" }, riflemen = { "gunners" },
+	light_cavalry = { "heavy_cavalry" }, heavy_cavalry = { "light_cavalry" },
+}
+
 -- The look a game has made for a kind, if this level has it: its own for
 -- that kind in that army (`figure_red_archers`), else one every army wears
--- (`figure_archers`).
+-- (`figure_archers`), else that of the kind a game's own is like, else that
+-- of the most alike kind, so one kind without a look isn't a plain shape
+-- among the game's own soldiers.
 function Army.own_figure(model, army: number, kind: string): string?
+	local function of(name: string): string?
+		return own(model, `figure_{Army.WORDS[army]}_{name}`) or own(model, `figure_{name}`)
+	end
 	local name = Book.name(kind)
-	return own(model, `figure_{Army.WORDS[army]}_{name}`) or own(model, `figure_{name}`)
+	for _ = 1, 32 do
+		local look = of(name)
+		if look then
+			return look
+		end
+		local mine = model.own_kinds[name]
+		if not mine or not mine.like or mine.like == name then
+			break
+		end
+		name = mine.like
+	end
+	for _, near in ALIKE[name] or {} do
+		local look = of(near)
+		if look then
+			return look
+		end
+	end
+	return nil
 end
 
 -- Whether a look is made for one army, so it has that army's colours in it
@@ -1047,6 +1086,88 @@ local function new_number(model, r): number
 	return n
 end
 
+-- Each regiment's flag as the game has it, by the regiment's object. A copied
+-- level's flags have ids of their own.
+local flags = {}
+
+function Army.flags(model): any
+	local scene = model.scene
+	if not scene or not model.three_d or Scene.is_new(scene) then
+		return {}
+	elseif flags[scene] then
+		return flags[scene]
+	end
+	local out = {}
+	flags[scene] = out
+	local ask: any = { name = "_flag", under = scene, limit = 200 }
+	for _ = 1, 40 do
+		local answer = studio.query_objects(ask)
+		for _, object in answer.objects or {} do
+			if object.parent.kind == "object" then
+				out[object.parent.id] = object
+			end
+		end
+		if not answer.next then
+			break
+		end
+		ask = table.clone(ask)
+		ask.cursor = answer.next
+	end
+	return out
+end
+
+-- The banner an army carries once the game has given one of its regiments
+-- one of its own, such as a model, in place of the plain flag: which flag to
+-- copy, and the colour and size of its pole. A new level takes it from the
+-- one it is copied from.
+function Army.banner(model, army: number): any
+	if model.banners[army] == nil then
+		model.banners[army] = false
+		local from = model
+		while from and not model.banners[army] do
+			local has = Army.flags(from)
+			for _, r in from.regiments do
+				local flag = has[r.object]
+				if r.s.army == army and flag and flag.kind ~= "box" and not gone[flag.id] then
+					local pole
+					for _, object in studio.query_objects({ name = r.object, under = from.scene, fields = { "colour", "scale" }, limit = 200 }).objects or {} do
+						pole = if object.id == r.object then object.fields else pole
+					end
+					model.banners[army] = { flag = flag.id, on = r.object, pole = pole or {} }
+					break
+				end
+			end
+			from = from.copy_of
+		end
+	end
+	return model.banners[army] or nil
+end
+
+-- Hangs an army's flag on a regiment's pole: a copy of the banner its other
+-- regiments carry, or a plain one in the army's colour.
+local function hang(model, object: string, army: number, edits)
+	local banner = Army.banner(model, army)
+	if banner then
+		local flag = Army.again(banner.flag)
+		table.insert(edits, { edit = "duplicate_objects", objects = { banner.flag } })
+		table.insert(edits, { edit = "reparent_objects", objects = { flag }, parent = { object = object } })
+		table.insert(edits, { edit = "rename_object", object = flag, name = "Flag" })
+		for key, value in banner.pole do
+			table.insert(edits, set(object, key, value))
+		end
+		return
+	end
+	-- The flag hangs from the pole, so its place and size are in poles.
+	local flag = `{object}_flag`
+	table.insert(edits, { edit = "create_object", object = flag, name = "Flag", parent = { object = object } })
+	table.insert(edits, set(flag, "shape", { text = "box" }))
+	table.insert(edits, set(flag, "colour", { colour = Army.COLOURS[army] }))
+	table.insert(edits, set(flag, "scale", { vector3 = { 1.7 / THICK, 1.1 / POLE, 0.4 } }))
+	table.insert(edits, set(flag, "position", { vector3 = { 0.92 / THICK, 3.4 / POLE, 0 } }))
+	table.insert(edits, set(flag, "body", { text = "none" }))
+	table.insert(edits, set(flag, "collider", { text = "none" }))
+end
+
 -- A new regiment, as edits: `r` holds where it stands, which way it faces
 -- and `s`, the settings that differ from the usual. Fills in its ids.
 function Army.make(model, r, edits)
@@ -1069,15 +1190,7 @@ function Army.make(model, r, edits)
 		table.insert(edits, set(id, "scale", { vector3 = { THICK, POLE, THICK } }))
 		table.insert(edits, set(id, "body", { text = "none" }))
 		table.insert(edits, set(id, "collider", { text = "none" }))
-		-- The flag hangs from the pole, so its place and size are in poles.
-		local flag = `{id}_flag`
-		table.insert(edits, { edit = "create_object", object = flag, name = "Flag", parent = { object = id } })
-		table.insert(edits, set(flag, "shape", { text = "box" }))
-		table.insert(edits, set(flag, "colour", { colour = Army.COLOURS[army] }))
-		table.insert(edits, set(flag, "scale", { vector3 = { 1.7 / THICK, 1.1 / POLE, 0.4 } }))
-		table.insert(edits, set(flag, "position", { vector3 = { 0.92 / THICK, 3.4 / POLE, 0 } }))
-		table.insert(edits, set(flag, "body", { text = "none" }))
-		table.insert(edits, set(flag, "collider", { text = "none" }))
+		hang(model, id, army, edits)
 	else
 		table.insert(edits, set(id, "body", { text = "none" }))
 	end
@@ -1167,8 +1280,15 @@ function Army.change(model, r, settings, edits, figure: string?, own_colours: bo
 	end
 	if changed.army then
 		table.insert(edits, set(r.object, "colour", { colour = Army.COLOURS[r.s.army] }))
-		if model.three_d and Army.exists(`{r.object}_flag`) then
-			table.insert(edits, set(`{r.object}_flag`, "colour", { colour = Army.COLOURS[r.s.army] }))
+		-- One that changes sides carries its new army's flag.
+		local flag = Army.flags(model)[r.object]
+		if flag and flag.kind == "box" and not Army.banner(model, r.s.army) then
+			table.insert(edits, set(flag.id, "colour", { colour = Army.COLOURS[r.s.army] }))
+		elseif flag then
+			table.insert(edits, { edit = "delete_objects", objects = { flag.id } })
+			gone[flag.id] = true
+			table.insert(edits, set(r.object, "scale", { vector3 = { THICK, POLE, THICK } }))
+			hang(model, r.object, r.s.army, edits)
 		end
 	end
 	if model.three_d and r.ranks then
@@ -1203,9 +1323,15 @@ function Army.refresh(model, r, edits)
 	end
 end
 
-function Army.remove(model, r, edits)
-	table.insert(edits, { edit = "delete_objects", objects = { r.object } })
-	gone[r.object], gone[`{r.object}_flag`] = true, true
+-- Takes a regiment out of the battle. Given `late`, one whose banner new
+-- regiments are about to copy goes in there instead, to be taken out last.
+function Army.remove(model, r, edits, late: any?)
+	local banner = late and Army.banner(model, r.s.army)
+	local into = if banner and banner.on == r.object then late else edits
+	table.insert(into, { edit = "delete_objects", objects = { r.object } })
+	if into ~= late then
+		gone[r.object], gone[`{r.object}_flag`] = true, true
+	end
 	local at = table.find(model.regiments, r)
 	if at then
 		table.remove(model.regiments, at)

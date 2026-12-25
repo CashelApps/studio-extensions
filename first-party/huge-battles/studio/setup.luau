@@ -281,9 +281,11 @@ function Setup.build(model, a, said, lead: number, field, soldiers: number, arou
 	end
 	local cx, cz = x or 0, z or 0
 
-	-- The old battle goes first, so the new one can have its names.
+	-- The old battle goes first, so the new one can have its names; all but
+	-- the regiments whose banners the new ones carry on.
+	local late: any = {}
 	for i = #model.regiments, 1, -1 do
-		Army.remove(model, model.regiments[i], edits)
+		Army.remove(model, model.regiments[i], edits, late)
 	end
 	local rules: any = {}
 	for _, army in field do
@@ -332,6 +334,7 @@ function Setup.build(model, a, said, lead: number, field, soldiers: number, arou
 			table.insert(edits, { edit = "rename_object", object = group.id, name = name })
 		end
 	end
+	table.move(late, 1, #late, #edits + 1, edits)
 
 	-- Who commands, and from where.
 	local how

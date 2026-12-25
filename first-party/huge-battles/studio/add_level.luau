@@ -153,5 +153,7 @@ function run(input)
 		local fx, fz = Stage.ours(model)
 		return { look = Stage.behind(model, model.regiments, fx, fz), says = `{title}. {Say.some(with, "soldier")} against {Say.count(against)}.`, page = "levels" }
 	end
-	return { says = `{title}. {more}`, level = id, number = model.level, page = "levels" }
+	-- The page a person pressed it on shows the rest.
+	local says = if input.caller == "person" and not by_hand then `{title}.` else `{title}. {more}`
+	return { says = says, level = id, number = model.level, page = "levels" }
 end
