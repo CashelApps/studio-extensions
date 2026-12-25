@@ -25,5 +25,80 @@
       "about": "Turn her bow."
     }
   ],
+  "views": [
+    {
+      "name": "Her side",
+      "shortcut": "1",
+      "yaw": -90,
+      "pitch": 6
+    },
+    {
+      "name": "Her bow",
+      "shortcut": "2",
+      "yaw": 180,
+      "pitch": 8
+    },
+    {
+      "name": "Off her bow",
+      "shortcut": "3",
+      "yaw": -118,
+      "pitch": 9
+    },
+    {
+      "name": "From above",
+      "shortcut": "4",
+      "yaw": -90,
+      "pitch": 80
+    }
+  ],
+  "tools": [
+    {
+      "kind": "button",
+      "label": "Her side",
+      "place": "top",
+      "does": "view:Her side"
+    },
+    {
+      "kind": "button",
+      "label": "Her bow",
+      "place": "top",
+      "does": "view:Her bow"
+    },
+    {
+      "kind": "button",
+      "label": "Off her bow",
+      "place": "top",
+      "does": "view:Off her bow"
+    },
+    {
+      "kind": "button",
+      "label": "From above",
+      "place": "top",
+      "does": "view:From above"
+    },
+    {
+      "kind": "switch",
+      "key": "marks",
+      "label": "Her sizes",
+      "icon": "axes",
+      "shortcut": "s",
+      "default": true,
+      "about": "Marks her length, beam, height and how much water she needs."
+    },
+    {
+      "kind": "colour",
+      "key": "paint",
+      "label": "Hull",
+      "in": "dockyard",
+      "group": "paint"
+    },
+    {
+      "kind": "colour",
+      "key": "cloth",
+      "label": "Sails",
+      "in": "dockyard",
+      "group": "paint"
+    }
+  ],
   "about": "Your design afloat in the game, on a copy of it. Nothing changes until you press Make it."
 }
