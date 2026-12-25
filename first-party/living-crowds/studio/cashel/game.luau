@@ -914,9 +914,13 @@ function game.carrying(part)
 end
 
 -- The game's car templates, and what each still needs before it drives
--- itself: `driver` nobody at the wheel, `goes` whether it keeps going.
+-- itself: `driver` nobody at the wheel, `goes` whether it keeps going. A
+-- flat game has none: a car that drives itself is a 3D game's.
 function game.cars()
 	local cars = {}
+	if game.flat() then
+		return cars
+	end
 	for _, row in ipairs(objects({ settings = { "template = true", 'vehicle = "car"' } }, { "vehicle", "driver", "driver_roam" })) do
 		if row.values.vehicle ~= "none" then
 			table.insert(cars, {

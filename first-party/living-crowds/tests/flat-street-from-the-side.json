@@ -219,7 +219,7 @@
         "kind": "street"
       },
       "expect": {
-        "stops": "no road is drawn from the side"
+        "stops": "where no pavements show"
       }
     },
     {
