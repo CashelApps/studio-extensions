@@ -105,6 +105,18 @@
         "says": "Stone Maul, played against a partner",
         "changes": true
       }
+    },
+    {
+      "tool": "weapon_range",
+      "arguments": {
+        "weapon": "Stone Maul",
+        "drill": "blocks"
+      },
+      "expect": {
+        "says": "A range with Stone Maul",
+        "changes": true,
+        "game_has": "weapon-range"
+      }
     }
   ]
 }

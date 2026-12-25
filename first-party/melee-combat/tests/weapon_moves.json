@@ -165,6 +165,17 @@
       }
     },
     {
+      "tool": "weapon_range",
+      "arguments": {
+        "weapon": "Iron Sword"
+      },
+      "expect": {
+        "says": "A range with Iron Sword in your hands",
+        "changes": true,
+        "game_has": "weapon-range"
+      }
+    },
+    {
       "tool": "make_fighter",
       "arguments": {
         "who": "rival",

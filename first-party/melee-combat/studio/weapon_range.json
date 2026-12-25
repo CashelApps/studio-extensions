@@ -1,0 +1,24 @@
+{
+  "type": "object",
+  "properties": {
+    "weapon": {
+      "type": "string",
+      "maxLength": 128,
+      "description": "The Weapon to swing, by its id or its name."
+    },
+    "drill": {
+      "type": "string",
+      "enum": [
+        "",
+        "stands",
+        "blocks",
+        "swings",
+        "parries",
+        "dodges",
+        "fights"
+      ],
+      "description": "What the target does. It stands when left out."
+    }
+  },
+  "additionalProperties": false
+}

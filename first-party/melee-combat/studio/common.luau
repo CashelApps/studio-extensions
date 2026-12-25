@@ -274,6 +274,15 @@ function Common.fighters()
 	return Common.carrying(Common.FIGHTER)
 end
 
+-- The ids of the objects that carry a scene's sky, sun and air.
+function Common.worlds()
+	local found = {}
+	for _, line in ipairs(lines({ settings = { "world" } })) do
+		found[#found + 1] = string.match(line, "^(%S+)")
+	end
+	return found
+end
+
 -- Whether the plugin's parts are in the game yet.
 function Common.taken()
 	for _, file in ipairs(studio.list_game_files({}).files or {}) do

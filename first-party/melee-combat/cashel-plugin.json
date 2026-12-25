@@ -593,6 +593,13 @@
     },
     {
       "kind": "tool",
+      "id": "weapon_range",
+      "code": "studio/weapon_range.luau",
+      "input": "studio/weapon_range.json",
+      "description": "Sets up a small scene of its own with the player holding one of the game's Weapons, a target that gets back up and a crate to knock about."
+    },
+    {
+      "kind": "tool",
       "id": "try_bout",
       "code": "studio/try_bout.luau",
       "input": "studio/try_bout.json",
