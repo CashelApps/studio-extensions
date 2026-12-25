@@ -29,7 +29,44 @@ material, its sizes, its colours and its age. Press **Draw it** to draw it
 again with what you changed. **Make another like it** keeps the first one and
 draws a second.
 
-The rest of the page is how it fights:
+## See it in the hand
+
+**In the hand** is a 3D view of the open Weapon with its own tools round it.
+
+- **Set the grip**, **Set where it points** and **Set its sharp edge** take
+  a click on the model. Drag a mark to move it. **Fit it for me** measures all
+  three, and **Turn its edge** has the next side lead.
+- **Swing it** plays a blow on the model, the way a fighter throws it, with
+  the line its tip flies along and what it does as it lands. Pick the light,
+  heavy or special one, or the best string of them, and slow it down to look.
+- The numbers along the top belong to that blow: its damage, its reach, when
+  it lands and how long it takes from start to end.
+- For a weapon the forge drew, the sliders on the right change its length,
+  curve, wear and colours. Each one is drawn as you let go.
+
+## Try it on a range
+
+**Try it** puts the Weapon in your own character's hands, on a small range
+with a target and a crate. Press Play and use your game's own buttons. The
+target can stand still, block, swing, parry, dodge or fight back. The range is
+never part of your game, but its sliders do change the Weapon, so you can
+tune its power, pace, reach and knock back between swings.
+
+## Try one in the game you are playing
+
+While you play, **Weapons** beside Stop lists what your game has. Ctrl+Shift+E
+opens it too, or Cmd+Shift+E on a Mac. **Try it** puts one in your hands there
+and then. The game you saved still starts as it did, until you press **Keep it
+from the start**.
+
+After a blow you see how far it could have reached, where it met them and
+what it took, or that they blocked, parried or dodged it. Right-click a
+fighter in the game window and pick **Open Iron Sword**, or whatever they
+hold, to change it.
+
+## How it fights
+
+The rest of the page has:
 
 - **Edit its combos** opens its moves in the [Combo editor](combos.md). Moves
   you save there belong to the Weapon, so whoever holds it fights that way.

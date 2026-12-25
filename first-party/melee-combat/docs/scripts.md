@@ -11,6 +11,11 @@ Whoever is struck gets one of these events, with `by`, `who`, `points` and
 `melee_took`, with `who`, `style`, `power` and `weapon`, that somebody
 changed what they fight with.
 
+A blow a fighter threw also says `weapon`, the id of the Weapon it was thrown
+with, `at`, where it met them, `from`, the middle of whoever threw it, and
+`reach`, how far from there it could have gone. A trap's blow has none of
+the four.
+
 ```luau
 function on_event(object, name, source, note)
 	if name == "melee_parried" then

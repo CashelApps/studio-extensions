@@ -76,6 +76,12 @@ its numbers, its sounds and its moves. `list_weapons` says which there are.
   adds it to what the player changes between. `make_fighter` takes `weapon` too.
 - `save_moves` with `weapon` gives it moves of its own. `frame_data`,
   `load_moves`, `practice` and `try_bout` (`one_weapon`, `two_weapon`) read them.
+- `show_swing` works out how one moves through its `Light`, `Heavy` or
+  `Special` blow or its `Best string`, with the damage, reach and seconds of
+  each. The person sees it played in the Weapon's 3D view. `weapon_range` sets
+  up a range of its own to swing it on.
+- `try_weapon` is for the person's own game as they play. It keeps nothing, so
+  use `give_weapon` to change what somebody holds from the start.
 - In play, a script hands one over by its name:
   `require(game.ReplicatedStorage["contract-melee-1"]).take_weapon(hero, "Sunblade")`.
   Use it for chests, shops, crafting and pick-ups.

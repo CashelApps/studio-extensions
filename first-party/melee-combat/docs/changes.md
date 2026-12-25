@@ -10,11 +10,19 @@
 - Four starter Weapons that fight nothing like each other.
 - A Weapons page that weighs them side by side and plays one on a copy of
   your game.
+- A 3D view of the open Weapon, where you set its grip and its sharp edge on
+  the model, play each of its blows and reshape it with sliders.
+- A range to try the open Weapon on, which your game never keeps.
+- A Weapons button in the game you are playing: try one, keep it, and see how
+  far your last blow reached.
+- **Open** in the right-click menu of a fighter that holds a Weapon.
 - The combo editor, Frame data, Practice and Try a bout take a Weapon as well
   as a style.
 - `take_weapon` and `weapon` in the `melee` contract, so a chest or a shop
   can hand one over.
-- Needs Studio tools 17, sockets 15 and game script API 251.
+- `melee_hit` and the other blows say which Weapon threw them, where they met
+  and how far they could have reached.
+- Needs Studio tools 17, sockets 31 and game script API 251.
 
 ## 1.0.1
 
