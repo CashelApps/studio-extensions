@@ -4,6 +4,11 @@ A crowd can fill and empty through the game's day. Pick a ready-made day,
 such as shop hours or rush hours, and move when it opens and closes. Or draw
 the curve yourself, with midnight at both ends.
 
+The view at the top shows the crowd at any hour, on the day it has, the one
+you picked or the one you drew. Switch on **Let the day go by** to watch all
+of it pass in two minutes. Your game keeps its own day until you press
+**Use this day** or **Use this curve**.
+
 The hours follow the game's own clock, the one its sun follows. If the day
 passes in your game the town wakes, fills and goes home. If the clock stands
 still, the crowd is as full as it is at that hour.

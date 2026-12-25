@@ -1,6 +1,7 @@
 # Paint
 
-Pick a street or an open place, then paint on the ground:
+Pick a street or an open place. The view looks down on it, with its edge
+drawn on the ground. Then paint there:
 
 - **Busier** gathers people where you paint, such as round a fountain.
 - **Quieter** thins them out, such as beside a wall.

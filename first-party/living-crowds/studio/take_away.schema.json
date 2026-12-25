@@ -5,10 +5,6 @@
       "type": "string",
       "description": "The object id of a crowd, a reaction or the traffic, or town for everybody who lives in the town."
     },
-    "card": {
-      "type": "string",
-      "description": "The crowd's card on the map, which is its object id."
-    },
     "crowd": {
       "type": "string",
       "description": "The crowd to take away when what isn't given."

@@ -2,6 +2,7 @@
 -- their name, home, job and day, and what they would say of their life.
 
 local game = require("./cashel/game")
+local say = require("./core/say")
 local town = require("./core/town")
 
 function run(input)
@@ -34,7 +35,7 @@ function run(input)
 	end
 	local with = table.concat(person.with, ", ")
 	if person.more > 0 then
-		with = if with == "" then string.format("%d others", person.more) else string.format("%s and %d more", with, person.more)
+		with = if with == "" then say.some(person.more, "other") else string.format("%s and %d more", with, person.more)
 	end
 	local day = {}
 	for _, block in ipairs(person.day) do
