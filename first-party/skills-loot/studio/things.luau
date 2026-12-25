@@ -433,6 +433,7 @@ function Things.looks(flat: boolean)
 			{ id = "rpg-ring", name = "Ring", set = { template = true, shape = "ball", size = { 1, 1 }, colour = "#ffffff", layer = 1, body = "none" }, does = { { "look", Things.LOOK } } },
 			{ id = "rpg-area", name = "Struck ground", set = { template = true, shape = "ball", size = { 1, 1 }, colour = "#ffffff", layer = 1, body = "none" }, does = { { "strike", Things.STRIKE } } },
 			{ id = "rpg-flash", name = "Flash", set = { template = true, shape = "ball", size = { 1, 1 }, colour = "#ffffff", layer = 8, body = "none", particle_emitter = "rpg-sparks", light = "point", light_colour = "#ffd9a0", range = 4, intensity = 0.7 }, does = { { "look", Things.LOOK } } },
+			{ id = "rpg-fall", name = "What comes down", set = { template = true, shape = "ball", size = { 1, 1 }, colour = "#ffffff", layer = 8, body = "none", particle_emitter = "rpg-trail", light = "point", light_colour = "#ffd9a0", range = 4, intensity = 0.7 }, does = { { "look", Things.LOOK } } },
 			{ id = "rpg-line", name = "Bolt", set = { template = true, shape = "box", size = { 1, 0.14 }, colour = "#ffffff", layer = 8, body = "none" }, does = { { "look", Things.LOOK } } },
 			{ id = "rpg-beam", name = "Beam over a rare drop", set = { template = true, shape = "ball", size = { 1.5, 1.5 }, colour = "#ffffff40", layer = 0, body = "none", particle_emitter = "rpg-motes" }, does = { { "look", Things.LOOK } } },
 			{ id = "rpg-shot", name = "Shot", set = { template = true, shape = "ball", size = { 0.36, 0.36 }, colour = "#ffffff", layer = 7, body = "none", particle_emitter = "rpg-trail", light = "point", light_colour = "#ffd9a0", range = 3, intensity = 0.6 }, does = { { "strike", Things.STRIKE } } },
@@ -443,6 +444,7 @@ function Things.looks(flat: boolean)
 		{ id = "rpg-ring", name = "Ring", set = { template = true, shape = "plane", material = "rpg-ring", body = "none", cast_shadow = false }, does = { { "look", Things.LOOK } } },
 		{ id = "rpg-area", name = "Struck ground", set = { template = true, shape = "plane", material = "rpg-ring", body = "none", cast_shadow = false }, does = { { "strike", Things.STRIKE } } },
 		{ id = "rpg-flash", name = "Flash", set = { template = true, shape = "sphere", material = "rpg-glow", body = "none", cast_shadow = false, particle_emitter = "rpg-sparks" }, does = { { "look", Things.LOOK } } },
+		{ id = "rpg-fall", name = "What comes down", set = { template = true, shape = "sphere", material = "rpg-glow", body = "none", cast_shadow = false, particle_emitter = "rpg-trail" }, does = { { "look", Things.LOOK } } },
 		{ id = "rpg-line", name = "Bolt", set = { template = true, shape = "box", material = "rpg-glow", scale = { 1, 0.08, 0.08 }, body = "none", cast_shadow = false }, does = { { "look", Things.LOOK } } },
 		{ id = "rpg-beam", name = "Beam over a rare drop", set = { template = true, shape = "capsule", material = "rpg-beam", scale = { 0.5, 2.4, 0.5 }, body = "none", cast_shadow = false, particle_emitter = "rpg-motes" }, does = { { "look", Things.LOOK } } },
 		{ id = "rpg-shot", name = "Shot", set = { template = true, shape = "sphere", material = "rpg-glow", scale = { 0.4, 0.4, 0.4 }, body = "none", cast_shadow = false, particle_emitter = "rpg-trail" }, does = { { "strike", Things.STRIKE } } },
@@ -724,10 +726,17 @@ function Things.hero(edits, B, object, how): { string }
 			give("abilities", Things.ABILITIES, casts, "abilities")
 		end
 	end
-	if not object.state.stats then
-		table.insert(edits, { edit = "attach_state", object = object.id, component = "stats" })
-	end
+	Things.keep_stats(edits, B, object)
 	return said
+end
+
+--- Has a hero keep its stats where the game's scripts read them, once the
+--- book has a stat to keep.
+function Things.keep_stats(edits, B, object)
+	if not object.state.stats and (#B.stats > 0 or game.declares("stats")) then
+		table.insert(edits, { edit = "attach_state", object = object.id, component = "stats" })
+		object.state.stats = true
+	end
 end
 
 return Things

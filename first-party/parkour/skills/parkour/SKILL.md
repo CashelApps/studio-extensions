@@ -75,6 +75,11 @@ real ids and positions first.
   joins two places. `best` picks one the character can use.
 - **`practice_course`**: one place for each move, sized by the character's
   own numbers. It is one object: delete it when done.
+- **`show_move`**: a copy of the character that does one `move` over and over,
+  with the wall, block, line or ledge it needs, as far as its numbers take it.
+  Use it to look at one move after tuning it, or keep it as a trainer that
+  shows a player the way. `at` and `facing` place it. It is one object and one
+  character: delete both when done.
 - **`add_line`**: a zipline or a rail between two points or along a `path`, or
   of an `object` the game has (a cable, a pipe, a kerb). It runs along the
   object's longest side, and the answer says how long that is.

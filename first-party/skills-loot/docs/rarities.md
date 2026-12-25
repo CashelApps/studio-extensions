@@ -14,6 +14,9 @@ List them plainest first.
 - **Colour** is the colour of its name, frame and drop. **It drops in a beam
   of light** is for the ones worth running to.
 
+The view on the page lays a piece of gear of each rarity side by side, so you
+can see whether their colours and beams tell them apart.
+
 A finder's luck makes the rarer ones come up more often.
 
 ## Affixes

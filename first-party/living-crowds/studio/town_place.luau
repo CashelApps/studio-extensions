@@ -30,6 +30,7 @@ local function with(text, id, has)
 end
 
 function run(input)
+	game.needs_3d()
 	local args = input.arguments or {}
 	local id = args.object or (args.row and args.row.id) or game.handed(input)
 	local object = id and id ~= "" and game.object(id)

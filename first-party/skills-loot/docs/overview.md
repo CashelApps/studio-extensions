@@ -13,6 +13,8 @@ A game with no book yet shows four choices and one button.
   [Screens](screens.md), or the one that suits the set. You can change it
   later.
 
+Beside the choices, a hero of the set uses what it knows by level 10.
+
 Each set is whole: stats, three classes, three skill trees, abilities, gear
 and loot that fit together. Change its words and numbers until it is yours.
 

@@ -133,12 +133,18 @@ function run(input)
 				.. (if one.wrong ~= "" then ". " .. one.wrong else "")
 		)
 	end
+	local look = screens.look_of(game)
 	return {
 		says = if #out == 0 then "The game has no quests yet." else some(#out, "quest") .. ":\n" .. table.concat(lines, "\n"),
 		quests = out,
 		none = #out == 0,
 		waiting = waiting,
 		-- The look the players' screens have, for the popup's looks.
-		look = screens.look_of(game) or "",
+		look = look or "",
+		look_words = if look
+			then "In the game now: the " .. screens.called(look) .. " look" .. (if screens.restyled(game)
+				then ", under your game's own colours and lettering. Those stay over any look you pick."
+				else ".")
+			else "The game has none of these screens yet.",
 	}
 end

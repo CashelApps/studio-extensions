@@ -253,11 +253,24 @@ end
 
 -- The look -----------------------------------------------------------------
 
+--- The look `name` as a person reads it.
+function screens.called(name: string): string
+	return string.upper(string.sub(name, 1, 1)) .. (string.gsub(string.sub(name, 2), "_", "-"))
+end
+
 --- The look the kit's screens have in `game`, or nil when it has none.
 function screens.look_of(game): string?
 	local theme = source_of(game, screens.THEME)
 	local name = theme and string.match(theme, "/%* dialogue%-quests:look %*/%s*/%* The ([%w_]+) look")
 	return if name and screens.LOOKS[name] then name else nil
+end
+
+--- Whether `game`'s theme gives a look's own values again below the kit's
+--- block, so that its colours and lettering lie over every look.
+function screens.restyled(game): boolean
+	local theme = source_of(game, screens.THEME)
+	local _, last = string.find(theme or "", MARKS.look[2], 1, true)
+	return last ~= nil and string.find(theme :: string, "%-%-dq%-%a+%s*:", last + 1) ~= nil
 end
 
 --- The look that goes with how `game` says it is drawn.
@@ -278,6 +291,16 @@ function screens.look_for(game): string
 		end
 	end
 	return SHAPES[art.shape] or "plain"
+end
+
+--- The look `wanted` names, or for `game`'s own (`own`, or no name) the
+--- one its screens have, or the one that goes with how it is drawn.
+function screens.pick(game, wanted: string?): string
+	local name = if wanted and wanted ~= "own" then wanted else screens.look_of(game) or screens.look_for(game)
+	if not screens.LOOKS[name] then
+		error("Pick a look: " .. table.concat(screens.NAMES, ", ") .. ".", 0)
+	end
+	return name
 end
 
 --- The font families the look `name` is drawn for that `game` hasn't got,
@@ -413,11 +436,16 @@ local function talk_control(game, who: string?): string
 	return found or "talk"
 end
 
+-- What the banner of a new quest is for each of, and the same for none.
+local NEW_QUESTS = "v-for=\"m in missions\" :key=\"'new-' + m.id\""
+local NO_QUESTS = "v-for=\"m in []\" :key=\"'new-' + m.id\""
+
 --- The kit's block for the HUD. `parts` are its `talk` box with the
---- control an answer presses, its `tracker` with the banners, its
+--- control an answer presses, its `tracker` with the banners (none when
+--- `quiet`), its
 --- `markers` over what a quest asks for, and the `journal` screen it
---- opens with `key`.
-local function hud_block(parts, three_d: boolean): string
+--- opens with `key`. Gives its styles and what they are for.
+local function hud_parts(parts, three_d: boolean): (string, string)
 	local css = { "<style>" }
 	local body = {}
 	local function c(line: string)
@@ -448,12 +476,14 @@ local function hud_block(parts, three_d: boolean): string
 		c(".dq-choice.dq-off { opacity: 0.68; border-color: transparent; background: transparent; }")
 		c(".dq-choice.dq-off .dq-number { color: var(--dq-ink); }")
 		c(".dq-number { flex: none; min-width: 1.1em; font-weight: var(--dq-bold); color: var(--dq-accent); }")
-		h('<div class="dq-ui dq-panel dq-talk" v-if="story.talking">')
+		-- A talk that hasn't said anything yet has nothing to show, and one
+		-- that waits keeps the line said last.
+		h('<div class="dq-ui dq-panel dq-talk" v-if="story.talking && (story.choosing || story.last_text)">')
 		h('  <div class="dq-who" v-if="story.last_speaker">{{ story.last_speaker }}</div>')
 		-- What the player is answering stays above the answers.
 		h('  <div class="dq-asked" v-if="story.choosing && story.last_text">{{ story.last_text }}</div>')
 		h(
-			'  <div class="dq-line" v-if="!story.choosing" :key="story.text" :class="{ \'dq-told\': !story.speaker }">{{ story.text }}</div>'
+			'  <div class="dq-line" v-if="!story.choosing" :key="story.last_text" :class="{ \'dq-told\': !story.last_speaker }">{{ story.last_text }}</div>'
 		)
 		-- An answer is picked with the pointer, its number's key, or the
 		-- arrow keys or a gamepad, whose first press only lights the first
@@ -465,7 +495,7 @@ local function hud_block(parts, three_d: boolean): string
 				.. '(option.number)"><span class="dq-number">{{ option.number }}</span><span>{{ option.text }}</span></button>'
 		)
 		h("  </div>")
-		h('  <div class="dq-next" v-if="!story.choosing"></div>')
+		h('  <div class="dq-next" v-if="!story.choosing && !story.waiting"></div>')
 		h("</div>")
 	end
 	if parts.tracker or parts.journal then
@@ -517,9 +547,8 @@ local function hud_block(parts, three_d: boolean): string
 		h(
 			'  <button class="dq-panel dq-open" accesskey="'
 				.. parts.key
-				.. "\" @click=\"open('"
-				.. parts.journal
-				.. '\')"><span>Journal</span><span class="dq-key">'
+				.. (if parts.journal == "" then '"' else "\" @click=\"open('" .. parts.journal .. "')\"")
+				.. '><span>Journal</span><span class="dq-key">'
 				.. key_word(parts.key)
 				.. "</span></button>"
 		)
@@ -527,10 +556,10 @@ local function hud_block(parts, three_d: boolean): string
 	if parts.tracker or parts.journal then
 		h("</div>")
 	end
-	if parts.tracker then
+	if parts.tracker and not parts.quiet then
 		-- Each list beside another keeps keys of its own, so none takes
 		-- another's movement for its own.
-		h("<div class=\"dq-ui dq-panel dq-banner\" v-for=\"m in missions\" :key=\"'new-' + m.id\">")
+		h('<div class="dq-ui dq-panel dq-banner" ' .. NEW_QUESTS .. ">")
 		h('  <div class="dq-banner-kind">NEW QUEST</div>')
 		h('  <div class="dq-banner-title">{{ m.title }}</div>')
 		h('  <div class="dq-banner-says" v-if="m.about">{{ m.about }}</div>')
@@ -569,7 +598,13 @@ local function hud_block(parts, three_d: boolean): string
 	end
 	c("")
 	css[#css] = "</style>"
-	return table.concat(css, "\n") .. "\n" .. table.concat(body, "\n")
+	return table.concat(css, "\n"), table.concat(body, "\n")
+end
+
+--- The same as one block of the HUD's source.
+local function hud_block(parts, three_d: boolean): string
+	local css, body = hud_parts(parts, three_d)
+	return css .. "\n" .. body
 end
 
 -- What of the player's a screen reads --------------------------------------
@@ -939,23 +974,30 @@ local function pages_block(game, entries, ctx, old, most: number): string
 	return table.concat(out, "\n")
 end
 
-local function journal_source(before: string?, pages: string, key: string): string
-	if before and part_of(before, MARKS.pages, "The journal") then
-		return (put_part(before, MARKS.pages, pages, "The journal"))
-	end
+local JOURNAL_STYLE = "<style>\n  "
+	.. table.concat(JOURNAL_CSS, "\n  ")
+	.. "\n  "
+	.. table.concat(GOAL_CSS, "\n  ")
+	.. "\n</style>"
+
+-- The journal around its pages. `closes` is what its button does.
+local function journal_body(pages: string, key: string, closes: string): string
 	return table.concat({
-		"<style>",
-		"  " .. table.concat(JOURNAL_CSS, "\n  "),
-		"  " .. table.concat(GOAL_CSS, "\n  "),
-		"</style>",
 		'<div class="dq-ui dq-shade"></div>',
 		'<div class="dq-ui dq-journal">',
 		MARKS.pages[1],
 		pages,
 		MARKS.pages[2],
-		'  <button class="dq-close" accesskey="' .. key .. '" @click="close()"><span>Close</span><span class="dq-key">' .. key_word(key) .. "</span></button>",
+		'  <button class="dq-close" accesskey="' .. key .. '"' .. closes .. '><span>Close</span><span class="dq-key">' .. key_word(key) .. "</span></button>",
 		"</div>",
-	}, "\n") .. "\n"
+	}, "\n")
+end
+
+local function journal_source(before: string?, pages: string, key: string): string
+	if before and part_of(before, MARKS.pages, "The journal") then
+		return (put_part(before, MARKS.pages, pages, "The journal"))
+	end
+	return JOURNAL_STYLE .. "\n" .. journal_body(pages, key, ' @click="close()"') .. "\n"
 end
 
 -- Putting them in a game ---------------------------------------------------
@@ -981,6 +1023,11 @@ local function free_keys(game): string
 	return string.sub(key, 5) .. pad
 end
 
+-- What opens and closes the journal `journal`, or would once it is there.
+local function journal_key(game, journal: string?): string
+	return (journal and string.match(journal, 'class="dq%-close" accesskey="(%w[^"]*)"')) or free_keys(game)
+end
+
 local function three_d(game): boolean
 	return game.main().space ~= "2d"
 end
@@ -989,6 +1036,31 @@ end
 function screens.shows_quests(game): boolean
 	local hud = game.hud()
 	return hud ~= nil and (string.find(hud, "missions", 1, true) ~= nil or string.find(hud, "{{ mission", 1, true) ~= nil)
+end
+
+--- Whether the HUD `hud` shows what people say, the kit's way or its own.
+function screens.shows_talk(hud: string?): boolean
+	return hud ~= nil and string.find(hud, "story.", 1, true) ~= nil
+end
+
+--- Which of the kit's parts the HUD `hud` has.
+function screens.parts_of(hud: string)
+	local function has(class: string): boolean
+		return string.find(hud, class, 1, true) ~= nil
+	end
+	return {
+		talk = has('dq-panel dq-talk"'),
+		tracker = has('dq-panel dq-quest"'),
+		markers = has("dq-pin"),
+		journal = has('dq-panel dq-open"'),
+	}
+end
+
+--- The HUD `hud` without the banner that says a quest is new, for a copy
+--- of the game where one is part of the way through.
+function screens.unannounced(hud: string): string
+	local from, to = string.find(hud, NEW_QUESTS, 1, true)
+	return if from then string.sub(hud, 1, from - 1) .. NO_QUESTS .. string.sub(hud, to + 1) else hud
 end
 
 --- The edits that put the kit's screens in `game` in the look `look`:
@@ -1008,7 +1080,7 @@ function screens.edits(game, look: string, parts, entries, ctx, old)
 	if parts.journal then
 		id, journal = screens.journal_of(game)
 		shown.journal = id
-		shown.key = (journal and string.match(journal, 'class="dq%-close" accesskey="(%w[^"]*)"')) or free_keys(game)
+		shown.key = journal_key(game, journal)
 		put(screens.journal_edit(game, id, journal, shown.key, entries, ctx, old))
 	end
 	local before = game.hud() or ""
@@ -1026,6 +1098,88 @@ function screens.edits(game, look: string, parts, entries, ctx, old)
 			.. " opens the journal."
 	end
 	return edits, replaced, opens
+end
+
+-- `value` as a screen writes it, for a screen to show something the game
+-- doesn't hold.
+local function literal(value: any): string
+	if type(value) == "string" then
+		value = string.gsub(value, "[\\']", "\\%0")
+		return "'" .. string.gsub(value, "%c+", " ") .. "'"
+	elseif type(value) == "number" then
+		return string.format("%.14g", value)
+	elseif type(value) ~= "table" then
+		return tostring(value)
+	end
+	local out = {}
+	if #value > 0 or next(value) == nil then
+		for _, one in value do
+			table.insert(out, literal(one))
+		end
+		return "[ " .. table.concat(out, ", ") .. " ]"
+	end
+	for name, one in value do
+		table.insert(out, name .. ": " .. literal(one))
+	end
+	table.sort(out)
+	return "{ " .. table.concat(out, ", ") .. " }"
+end
+
+-- `body` with the names in `values` standing for those instead of for what
+-- the game holds. It adds no box of its own: a box would put the kit's
+-- parts under a health bar or a map the game's HUD places itself, and in
+-- the game they stand over them.
+local function standing_in(body: string, values: { [string]: any }): string
+	local names = {}
+	for name in values do
+		table.insert(names, name)
+	end
+	table.sort(names)
+	for _, name in names do
+		body = '<template v-for="' .. name .. " in [ " .. html(literal(values[name])) .. ' ]">' .. body .. "</template>"
+	end
+	return body
+end
+
+--- The edits that show the kit's screens on a copy of `game` in the look
+--- `look`, with `seen` on them in place of what the game holds: `story`
+--- and `missions` as the HUD reads them, for the `parts` it has, or
+--- `journal`, `{entries, old, me}`, the quests on its pages and what the
+--- player carries. The rest of the game's HUD stays as it is.
+function screens.sampled(game, look: string, parts, seen, ctx)
+	local edits = {}
+	local theme = screens.theme_edit(game, look)
+	if theme then
+		table.insert(edits, theme)
+	end
+	local id, journal = screens.journal_of(game)
+	local key = journal_key(game, journal)
+	local css, body
+	if seen.journal then
+		-- It is on the HUD here, so there is nothing to close.
+		css = JOURNAL_STYLE
+		body = journal_body(pages_block(game, seen.journal.entries, ctx, seen.journal.old, 200), key, "")
+		body = standing_in(body, { me = seen.journal.me, missions = seen.missions })
+	else
+		css, body = hud_parts({
+			talk = parts.talk and talk_control(game),
+			tracker = parts.tracker,
+			markers = parts.markers,
+			-- One the game hasn't got yet opens nothing.
+			journal = parts.journal and (if journal then id else ""),
+			key = key,
+			-- Nobody is given a quest while they are asked something.
+			quiet = seen.story.talking,
+		}, three_d(game))
+		body = standing_in(body, { story = seen.story, missions = seen.missions, mission_results = {} })
+	end
+	local source = put_part(game.hud() or "", MARKS.talk, css .. "\n" .. body, "The HUD")
+	if part_of(source, MARKS.givers, "The HUD") then
+		-- Who has a quest to give goes by the game, which this isn't.
+		source = put_part(source, MARKS.givers, "", "The HUD")
+	end
+	table.insert(edits, { edit = "replace_screen", screen = screens.HUD, source = source })
+	return edits
 end
 
 --- The edit that writes the journal's pages for `entries`, or nil when
@@ -1057,7 +1211,7 @@ function screens.follow(game, entries, ctx, old)
 			return {}, nil
 		end
 		local look = screens.look_of(game) or screens.look_for(game)
-		local parts = { talk = not string.find(hud, "story.", 1, true), tracker = true, markers = true, journal = true }
+		local parts = { talk = not screens.shows_talk(hud), tracker = true, markers = true, journal = true }
 		local edits = screens.edits(game, look, parts, entries, ctx, old)
 		return edits,
 			"the game's screens now have a quest tracker, markers and a journal, in the "

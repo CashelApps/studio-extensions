@@ -1,0 +1,9 @@
+{
+ "viewer": "scene",
+ "trial": {"tool": "show_move", "values_of": "parkour", "args": {"move": "zipline"}},
+ "play": true,
+ "make": false,
+ "tick": 120,
+ "frame": "changed",
+ "about": "Your character jumping for a line, riding it down and landing, with how far it reaches drawn round its hands."
+}

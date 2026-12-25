@@ -34,6 +34,34 @@ a safe one. Put a rail or a grapple point where you want people to look.
 one place for each move it has. Delete it when you are done. After changing a
 move's numbers, make it again so it fits.
 
+To see one move again and again, open its page. The assistant can put the same
+thing in the level: a copy of the character that does one move over and over,
+beside the wall, block or line it needs. It makes a good trainer at the start
+of a level:
+
+```cashel-call
+{
+  "space": "3d",
+  "start": [
+    {"edit": "create_scene", "scene": "level", "name": "Level"},
+    {"edit": "create_object", "object": "ground", "name": "Ground", "parent": {"scene": "level"}},
+    {"edit": "set_setting", "target": {"on": "object", "object": "ground", "key": "shape"}, "value": {"text": "box"}},
+    {"edit": "set_setting", "target": {"on": "object", "object": "ground", "key": "body"}, "value": {"text": "static"}},
+    {"edit": "set_setting", "target": {"on": "object", "object": "ground", "key": "position"}, "value": {"vector3": [0, -0.5, 0]}},
+    {"edit": "set_setting", "target": {"on": "object", "object": "ground", "key": "scale"}, "value": {"vector3": [80, 1, 80]}},
+    {"edit": "create_object", "object": "hero", "name": "Hero", "parent": {"scene": "level"}},
+    {"edit": "set_setting", "target": {"on": "object", "object": "hero", "key": "body"}, "value": {"text": "kinematic"}},
+    {"edit": "set_setting", "target": {"on": "object", "object": "hero", "key": "collider"}, "value": {"text": "capsule"}},
+    {"edit": "set_setting", "target": {"on": "object", "object": "hero", "key": "position"}, "value": {"vector3": [0, 1.05, 20]}},
+    {"edit": "set_setting", "target": {"on": "object", "object": "hero", "key": "player"}, "value": {"int": 1}},
+    {"edit": "attach_behaviour", "object": "hero", "behaviour": "move", "kind": "character.move"}
+  ],
+  "tool": "show_move",
+  "arguments": {"object": "hero", "move": "wall_run", "style": "cartoon"},
+  "expect": {"says": "Jump beside a wall", "changes": true, "game_has": "cashel.parkour.practice"}
+}
+```
+
 This call starts from a character without parkour, so it stops and names the
 tool to run first:
 

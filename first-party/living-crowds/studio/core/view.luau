@@ -28,9 +28,18 @@ local LINES, LABELS, STOPS = 150, 40, 40
 local OVER, NAMED = 0.12, 3.2
 
 -- How much of a view's width one letter of a name takes on a page, and how
--- much of it two names one behind the other keep between them, each on a
--- plate.
-local LETTER, ROW = 0.017, 0.062
+-- much of it a name on its plate takes from top to bottom.
+local LETTER, ROW = 0.017, 0.042
+
+-- How much a live view sees of what is a metre off, from its middle to its
+-- top: its camera sees 50 degrees, and has what it shows in with `SPARE`
+-- room round it. A stage is about 16 wide to 9 high.
+local UP, SPARE = math.tan(math.rad(25)), 1.1
+local ALONG = UP * 16 / 9
+
+-- How far below its middle a view's own buttons begin, as a share of its
+-- width: they stand over the middle of its foot.
+local BUTTONS = 9 / 32 - 0.09
 
 -- The start of `name`, at most `most` bytes of it, with no letter cut in two.
 local function short(name, most)
@@ -139,22 +148,41 @@ local function middles(lines, from)
 	return out
 end
 
--- How many metres wide the picture is where `look` shows its box, or a
--- little less, seen on a stage about twice as wide as it is high.
-local function across(look)
-	local deep = (look.max[3] - look.min[3]) * math.sin(math.rad(-look.pitch))
-	return math.max(look.max[1] - look.min[1], deep * 16 / 9) * 1.15
+-- What the view's camera sees of `look`, going far enough back to have every
+-- corner of its box in. Answers how many metres wide the picture is where a
+-- point lies, more the further back it is, and where in the picture the
+-- point is, right of its middle and below it, in shares of that width.
+local function seen_by(look)
+	local middle, tilt = halfway(look.min, look.max), math.rad(-look.pitch)
+	local s, c = math.sin(tilt), math.cos(tilt)
+	local wide, high, deep = look.max[1] - middle[1], look.max[2] - middle[2], look.max[3] - middle[3]
+	local off = 0
+	for _, y in ipairs({ -high, high }) do
+		for _, z in ipairs({ -deep, deep }) do
+			local share = math.max(wide / ALONG, math.abs(y * c - z * s) / UP)
+			off = math.max(off, share * SPARE + y * s + z * c)
+		end
+	end
+	local function across(at)
+		return 2 * ALONG * (off - (at[3] - middle[3]) * c - (at[2] - middle[2]) * s)
+	end
+	return across, function(at)
+		return (at[1] - middle[1]) / across(at), ((at[3] - middle[3]) * s - (at[2] - middle[2]) * c) / across(at)
+	end
 end
 
 -- Where each name goes: the first of its `spots` where it covers no other.
 -- One with nowhere to go is left out. Answers the names to draw and how
 -- many were left out.
 local function placed(names, look)
-	local wide, put, left_out = across(look), {}, 0
+	local put, left_out = {}, 0
+	local _, spot_of = seen_by(look)
 	local function free(at, text)
+		local x, y = spot_of(at)
 		for _, other in ipairs(put) do
-			local apart = (#text + #other.text + 4) / 2 * LETTER * wide
-			if math.abs(at[1] - other.at[1]) < apart and math.abs(at[3] - other.at[3]) < ROW * wide then
+			local ox, oy = spot_of(other.at)
+			local apart = (#text + #other.text + 4) / 2 * LETTER
+			if math.abs(x - ox) < apart and math.abs(y - oy) < ROW then
 				return false
 			end
 		end
@@ -214,9 +242,17 @@ local function name_spots(crowd, place, roads, middle)
 	return spots
 end
 
--- Looks down on some points, `room` metres wider on every side.
-local function above(points, room, pitch)
+-- Looks down on some points, `room` metres wider on every side, and further
+-- in front of them where the view's own buttons would stand over the nearest
+-- of them, or over a name `rows` rows below it.
+local function above(points, room, pitch, rows)
 	local low, high = round(points, room)
+	local s, c = math.sin(math.rad(-pitch)), math.cos(math.rad(-pitch))
+	-- How far in front of the box's middle the buttons begin, as a share of
+	-- how far its front is, in a picture just high enough to have it in.
+	local lowest = 2 * ALONG * (BUTTONS - rows * ROW)
+	local clear = lowest * (SPARE * s / UP + c) / (s + lowest * c)
+	high[3] += math.max(0, ((high[3] - low[3]) * (1 - clear) - 2 * room) / (1 + clear))
 	return { min = low, max = high, yaw = 0, pitch = pitch }
 end
 
@@ -290,7 +326,7 @@ function view.town(crowds, stops, roads, chosen)
 			on.path(road.points, road.round, streets)
 		end
 	end
-	local look = if picked then above(picked, 3, -50) else above(seen, 6, -62)
+	local look = if picked then above(picked, 3, -50, 0.5) else above(seen, 6, -62, 0.5)
 	local middle = halfway(look.min, look.max)
 	for _, name in ipairs(names) do
 		name.spots = name_spots(name.crowd, name.place, roads, middle)
@@ -309,7 +345,7 @@ function view.ground(at, roads)
 		end
 	end
 	if #points > 0 then
-		return above(points, 6, -62)
+		return above(points, 6, -62, 0)
 	end
 	return { at = over(at, 1), radius = 34, yaw = 0, pitch = -55 }
 end
@@ -318,7 +354,7 @@ end
 function view.over(crowd, roads)
 	local on = sheet()
 	local place = outlined(on, crowd, COLOURS[crowd.place])
-	return { look = above(ground_of(crowd, place, roads), 3, -55), drawings = on.drawings }
+	return { look = above(ground_of(crowd, place, roads), 3, -55, 0), drawings = on.drawings }
 end
 
 -- One crowd from nearby, where it is thickest: the middle of its place,
@@ -385,12 +421,13 @@ function view.homes(places)
 	if #seen == 0 then
 		return nil
 	end
-	local look = above(seen, 10, -48)
+	local look = above(seen, 10, -48, 1.4)
 	-- Just behind its ring or in front of it, which leaves the ring in sight,
 	-- or over it where there is no room for either.
-	local row = ROW * across(look) * 0.75
+	local across, lean = seen_by(look), math.sin(math.rad(-look.pitch))
 	for _, name in ipairs(names) do
 		local x, y, z = name.at[1], name.at[2], name.at[3]
+		local row = 0.7 * ROW * across(name.at) / lean
 		name.spots = { { x, y, z - row }, { x, y, z + row }, name.at }
 	end
 	return { look = look, drawings = on.drawings, unnamed = name_all(on, names, look) }

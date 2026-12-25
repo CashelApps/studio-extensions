@@ -247,202 +247,37 @@ def object_field(key, label, about, tip=None):
     return {"field": field}
 
 
-# Drawings ----------------------------------------------------------------------
+# Pictures and stages ---------------------------------------------------------------
 
 
-def of(path, times=None, plus=None):
-    out = {"of": path}
-    if times is not None:
-        out["times"] = times
-    if plus is not None:
-        out["plus"] = plus
+def picture(where, name, alt):
+    """A picture of the real thing, shipped with the plugin. All are one shape, so each shows whole at any width."""
+    return part("Picture", {"picture": f"pictures/{where}-{name}.webp", "alt": alt})
+
+
+# What stands in a stage's place until the game can show one.
+WANTING = {
+    "dry": ("Add a sea to see her on it", "Boats float on any sea, lake or pool. A new sea lies just under the land.", ("Add a sea", "add_sea", "waves", None)),
+    "waits": (
+        "See it in your game",
+        "This game hasn't taken the boats' rules yet. Take them and it shows here, live, with every change you make.",
+        ("Take the boats' rules", "fix_boats", "download", {"fix": "parts"}),
+    ),
+    "flat": ("This is a 2D game", "Boats float in 3D games, so there is no sea here to show her on.", None),
+}
+
+
+def stage(name, height, *above, below=(), wanting=("dry", "waits", "flat")):
+    """A live view of the game with `above` over it, or what is missing for one."""
+    out = [part("Card", {"padding": 4}, [column(*above, {"stage": name, "height": height}, *below, gap=3)], when=on(f"{D}.ready"))]
+    for key in wanting:
+        title, about, do = WANTING[key]
+        slots = None
+        if do:
+            label, run, icon, args = do
+            slots = {"actions": [button(label, run, variant="primary", icon=icon, args=args)]}
+        out.append(part("Card", {"padding": 4}, [part("EmptyState", {"title": title, "icon": "waves", "description": about, "isCompact": True}, slots=slots)], when=on(f"{D}.{key}")))
     return out
-
-
-def live_ring(root, name, count, start=1):
-    return [[of(f"{root}.{name}x{i}"), of(f"{root}.{name}y{i}")] for i in range(start, count + 1)]
-
-
-def poly(points, **rest):
-    return {"step": "polyline", "points": points, **rest}
-
-
-def line(x1, y1, x2, y2, **rest):
-    return {"step": "line", "x1": x1, "y1": y1, "x2": x2, "y2": y2, **rest}
-
-
-def said(x, y, what, **rest):
-    return {"step": "text", "x": x, "y": y, "text": what, **rest}
-
-
-def group(steps, **rest):
-    return {"step": "group", "steps": steps, **rest}
-
-
-# A person 1 high, standing on 0: drawn at 1.75 m to give a boat its size.
-PERSON = [
-    {"step": "circle", "x": 0, "y": -0.9, "r": 0.09, "fill": "muted"},
-    poly([[-0.13, -0.78], [0.13, -0.78], [0.1, -0.42], [0.08, 0], [-0.08, 0], [-0.1, -0.42]], closed=True, fill="muted"),
-]
-
-SHEET = {"hull": "surface", "ink": "text", "sail": "yellow-soft", "house": "grey-soft", "sea": "blue"}
-
-
-def blueprint():
-    """The boat from its side, on the Design page."""
-    at = f"{D}.side"
-    steps = [poly(live_ring(at, f"s{i}", 4), closed=True, fill=SHEET["sail"], stroke="muted", width=1, opacity=of(f"{at}.s{i}")) for i in range(1, 11)]
-    steps += [poly(live_ring(at, f"m{i}", 2), stroke=SHEET["ink"], width=3, opacity=of(f"{at}.m{i}")) for i in range(1, 4)]
-    steps += [
-        poly(live_ring(at, "k", 4), closed=True, fill="muted", opacity=of(f"{at}.fin")),
-        poly(live_ring(at, "c", 4), closed=True, fill=SHEET["house"], stroke=SHEET["ink"], width=1.5, opacity=of(f"{at}.top")),
-        poly(live_ring(at, "h", 51), closed=True, fill=SHEET["hull"], stroke=SHEET["ink"], width=2.5),
-    ]
-    steps += [poly(live_ring(at, f"w{i}", 2), stroke="muted", width=1.5, dashed=True, opacity=of(f"{at}.w{i}")) for i in range(1, 6)]
-    water = of(f"{at}.water")
-    steps += [
-        {"step": "rect", "x": 0, "y": water, "w": 640, "h": of(f"{at}.water", -1, 380), "r": 0, "fill": "blue-soft", "opacity": 0.55},
-        line(0, water, 640, water, stroke=SHEET["sea"], width=2),
-        group(PERSON, move=[34, water], scale=of(f"{at}.person")),
-        line(of(f"{at}.x1"), of(f"{at}.under"), of(f"{at}.x2"), of(f"{at}.under"), stroke="muted", width=1),
-        line(of(f"{at}.x1"), of(f"{at}.under", 1, -5), of(f"{at}.x1"), of(f"{at}.under", 1, 5), stroke="muted", width=1),
-        line(of(f"{at}.x2"), of(f"{at}.under", 1, -5), of(f"{at}.x2"), of(f"{at}.under", 1, 5), stroke="muted", width=1),
-        said(of(f"{at}.middle"), of(f"{at}.under", 1, 16), of(f"{at}.length_words"), align="middle", size="label", fill="muted"),
-        line(of(f"{at}.x2", 1, 22), water, of(f"{at}.x2", 1, 22), of(f"{at}.deep"), stroke="muted", width=1),
-        line(of(f"{at}.x2", 1, 17), of(f"{at}.deep"), of(f"{at}.x2", 1, 27), of(f"{at}.deep"), stroke="muted", width=1),
-        said(of(f"{at}.x2", 1, 30), of(f"{at}.needs_y"), of(f"{at}.needs_words"), size="label", fill="muted"),
-        {"step": "circle", "x": of(f"{at}.gx"), "y": of(f"{at}.gy"), "r": 6, "fill": "surface", "stroke": "red", "width": 2},
-        {"step": "circle", "x": of(f"{at}.gx"), "y": of(f"{at}.gy"), "r": 2, "fill": "red"},
-    ]
-    return {"w": 640, "h": 380, "steps": steps}
-
-
-def leaning():
-    """The boat from astern, leaned over, on the Stability page."""
-    at = f"{T}.end_on"
-    boat = [
-        poly(live_ring(at, "k", 2), stroke="muted", width=5, opacity=of(f"{at}.fin")),
-        poly(live_ring(at, "m", 2), stroke=SHEET["ink"], width=3, opacity=of(f"{at}.mast")),
-        poly(live_ring(at, "c", 4), closed=True, fill=SHEET["house"], stroke=SHEET["ink"], width=1.5, opacity=of(f"{at}.top")),
-        poly(live_ring(at, "d", 2), stroke=SHEET["ink"], width=5, opacity=of(f"{at}.deck")),
-    ]
-    boat += [poly(live_ring(at, f"r{i}", 22), closed=True, fill=SHEET["hull"], stroke=SHEET["ink"], width=2.5, opacity=of(f"{at}.r{i}")) for i in range(1, 4)]
-    water = of(f"{at}.water")
-    gx, gy, bx, by = (of(f"{at}.{name}") for name in ("gx", "gy", "bx", "by"))
-    return {
-        "w": 440,
-        "h": 300,
-        "steps": [
-            group(boat, move=[gx, gy], turn=of(f"{at}.turn")),
-            {"step": "rect", "x": 0, "y": water, "w": 440, "h": of(f"{at}.water", -1, 300), "r": 0, "fill": "blue-soft", "opacity": 0.55},
-            line(0, water, 440, water, stroke=SHEET["sea"], width=2),
-            line(bx, by, bx, of(f"{at}.by", 1, -62), stroke="green", width=4, opacity=of(f"{at}.up")),
-            poly([[of(f"{at}.bx", 1, -7), of(f"{at}.by", 1, -58)], [of(f"{at}.bx", 1, 7), of(f"{at}.by", 1, -58)], [bx, of(f"{at}.by", 1, -72)]], closed=True, fill="green", opacity=of(f"{at}.up")),
-            line(bx, by, bx, of(f"{at}.by", 1, -62), stroke="red", width=4, opacity=of(f"{at}.over")),
-            poly([[of(f"{at}.bx", 1, -7), of(f"{at}.by", 1, -58)], [of(f"{at}.bx", 1, 7), of(f"{at}.by", 1, -58)], [bx, of(f"{at}.by", 1, -72)]], closed=True, fill="red", opacity=of(f"{at}.over")),
-            line(gx, gy, gx, of(f"{at}.gy", 1, 62), stroke="text", width=4),
-            poly([[of(f"{at}.gx", 1, -7), of(f"{at}.gy", 1, 58)], [of(f"{at}.gx", 1, 7), of(f"{at}.gy", 1, 58)], [gx, of(f"{at}.gy", 1, 72)]], closed=True, fill="text"),
-            {"step": "circle", "x": gx, "y": gy, "r": 6, "fill": "surface", "stroke": "text", "width": 2},
-        ],
-    }
-
-
-def polar():
-    """The boat's speed at every angle to the wind, on the Sailing page."""
-    at = f"{S}.polar"
-    rings = [186 / 3 * i for i in (1, 2, 3)]
-    steps = [{"step": "circle", "x": 220, "y": 220, "r": r, "stroke": "border", "width": 1} for r in rings]
-    steps += [line(220, 34, 220, 406, stroke="border", width=1), line(34, 220, 406, 220, stroke="border", width=1)]
-    steps += [
-        poly(live_ring(at, "p", 72), closed=True, fill="blue-soft", stroke="accent", width=2.5, opacity=of(f"{at}.up")),
-        line(220, 220, of(f"{at}.ux"), of(f"{at}.uy"), stroke="yellow", width=2, dashed=True, opacity=of(f"{at}.up")),
-        {"step": "circle", "x": of(f"{at}.ux"), "y": of(f"{at}.uy"), "r": 5, "fill": "yellow", "opacity": of(f"{at}.up")},
-        line(220, 220, of(f"{at}.dx"), of(f"{at}.dy"), stroke="green", width=2, dashed=True, opacity=of(f"{at}.up")),
-        {"step": "circle", "x": of(f"{at}.dx"), "y": of(f"{at}.dy"), "r": 5, "fill": "green", "opacity": of(f"{at}.up")},
-        line(220, 4, 220, 22, stroke=SHEET["sea"], width=3),
-        poly([[213, 20], [227, 20], [220, 32]], closed=True, fill=SHEET["sea"]),
-        said(232, 18, "Wind", size="label", fill="muted"),
-    ]
-    steps += [said(224, 220 - r + 14, of(f"{at}.ring{i}"), size="label", fill="muted") for i, r in enumerate(rings, 1)]
-    return {"w": 440, "h": 440, "steps": steps}
-
-
-def holds():
-    """The boat with water in its holds, on the Holes page."""
-    at = f"{H}.drawing"
-    boat = [poly(live_ring(at, "h", 51), closed=True, fill=SHEET["hull"])]
-    for i in range(1, 7):
-        boat.append(poly(live_ring(at, f"t{i}", 24), closed=True, fill="blue", opacity=of(f"{at}.o{i}")))
-        boat.append(line(of(f"{at}.wx{i}"), of(f"{at}.wy{i}"), of(f"{at}.wx{i}"), of(f"{at}.wf{i}"), stroke=SHEET["ink"], width=2, opacity=of(f"{at}.w{i}")))
-    boat.append(poly(live_ring(at, "h", 51), closed=True, stroke=SHEET["ink"], width=2.5))
-    hole = {"step": "circle", "x": of(f"{at}.hx"), "y": of(f"{at}.hy"), "r": of(f"{at}.hr"), "fill": "red-soft", "stroke": "red", "width": 2.5}
-    water = of(f"{at}.water")
-    return {
-        "w": 640,
-        "h": 300,
-        "steps": [
-            group(boat, move=[of(f"{at}.cx"), of(f"{at}.cy")], turn=of(f"{at}.turn")),
-            {"step": "rect", "x": 0, "y": water, "w": 640, "h": of(f"{at}.water", -1, 300), "r": 0, "fill": "blue-soft", "opacity": 0.45},
-            line(0, water, 640, water, stroke=SHEET["sea"], width=2),
-            group([hole], move=[of(f"{at}.cx"), of(f"{at}.cy")], turn=of(f"{at}.turn")),
-        ],
-    }
-
-
-def plainer(points, by=1.5):
-    """A line with the points a straight run doesn't need taken out."""
-    if len(points) < 3:
-        return points
-    (x1, y1), (x2, y2) = points[0], points[-1]
-    long = ((x2 - x1) ** 2 + (y2 - y1) ** 2) ** 0.5
-    most, at = 0.0, 0
-    for i, (x, y) in enumerate(points[1:-1], 1):
-        off = abs((x2 - x1) * (y1 - y) - (x1 - x) * (y2 - y1)) / long if long else ((x - x1) ** 2 + (y - y1) ** 2) ** 0.5
-        if off > most:
-            most, at = off, i
-    if most <= by:
-        return [points[0], points[-1]]
-    return plainer(points[: at + 1], by)[:-1] + plainer(points[at:], by)
-
-
-def outline(kind):
-    """A kind of boat on its card."""
-    d = kind["drawing"]
-    steps = [poly(ring, closed=True, fill=SHEET["sail"], stroke="muted", width=2) for ring in d["sails"]]
-    steps += [poly(ring, stroke=SHEET["ink"], width=5) for ring in d["masts"]]
-    if "fin" in d:
-        steps.append(poly(d["fin"], closed=True, fill="muted"))
-    if "top" in d:
-        steps.append(poly(d["top"], closed=True, fill=SHEET["house"], stroke=SHEET["ink"], width=3))
-    steps.append(poly(plainer(d["hull"]), closed=True, fill=SHEET["hull"], stroke=SHEET["ink"], width=4))
-    steps.append({"step": "rect", "x": 0, "y": d["water"], "w": 640, "h": 380 - d["water"], "r": 0, "fill": "blue-soft", "opacity": 0.6})
-    steps.append(line(0, d["water"], 640, d["water"], stroke=SHEET["sea"], width=3))
-    steps.append(group(PERSON, move=[60, d["water"]], scale=d["person"]))
-    return {"w": 640, "h": 380, "steps": steps}
-
-
-def course(one):
-    """A course from above on its card, the wind blowing down it."""
-    points = [one["line"], *one["marks"]]
-    xs, ys = [p[0] for p in points], [p[1] for p in points]
-    wide, tall = max(xs) - min(xs), max(ys) - min(ys)
-    scale = min(150 / max(wide, 1), 84 / max(tall, 1))
-    cx, cy = (max(xs) + min(xs)) / 2, (max(ys) + min(ys)) / 2
-
-    def at(p):
-        return [round(100 + (p[0] - cx) * scale, 1), round(62 + (p[1] - cy) * scale, 1)]
-
-    drawn = [at(p) for p in points]
-    steps = [poly(drawn, stroke="accent", width=2, dashed=True)]
-    steps += [{"step": "circle", "x": p[0], "y": p[1], "r": 4.5, "fill": "yellow"} for p in drawn[1:-1]]
-    sx, sy = drawn[0]
-    steps.append(line(sx - 12, sy, sx + 12, sy, stroke="text", width=3))
-    steps += [line(16, 8, 16, 26, stroke="blue", width=2.5), poly([[11, 24], [21, 24], [16, 33]], closed=True, fill="blue")]
-    return {"w": 200, "h": 120, "steps": steps}
-
-
-def draw(steps, height, label):
-    return {"draw": steps, "height": height, "label": label}
 
 
 # Pages ---------------------------------------------------------------------------
@@ -468,6 +303,27 @@ def an(noun):
     return ("an " if noun[0] in "aeiou" else "a ") + noun
 
 
+# What each kind's picture shows, for a person who can't see it.
+BOATS_SHOWN = {
+    "raft": "A log raft under a tan square sail, on an open sea",
+    "rowboat": "A teal rowing boat with two benches, on an open sea",
+    "dinghy": "A small white sailing dinghy under one sail",
+    "skiff": "A green open skiff with an outboard motor",
+    "speedboat": "A white and blue speedboat with a wheel and a seat",
+    "sloop": "A navy sloop under a white mainsail and jib",
+    "cutter": "A black gaff cutter under red sails",
+    "catamaran": "A white and teal catamaran under sail",
+    "outrigger": "A red outrigger canoe under a slanting cream sail",
+    "longship": "A longship with a row of shields and a square sail",
+    "brig": "A black two-masted brig under square sails",
+    "trawler": "A red trawler with a white wheelhouse and tyres along its side",
+    "tug": "A black and orange tug with a tall funnel",
+    "lifeboat": "An orange lifeboat with a closed cabin",
+    "patrol": "A grey patrol boat with a bridge and a mast",
+    "barge": "A long red barge with covered holds and a cabin aft",
+}
+
+
 def boats_page():
     cards = []
     for kind in FACTS["kinds"]:
@@ -477,8 +333,8 @@ def boats_page():
                 {"label": f"Start from {an(kind['label'].lower())}", "padding": 3},
                 [
                     column(
-                        draw(outline(kind), 118, f"{kind['label']} from the side"),
-                        row(heading(kind["label"], level=4), words(kind["drawing"]["title"].split(", ")[1], kind="supporting"), between=True, wrap=False),
+                        picture("boat", kind["name"], BOATS_SHOWN[kind["name"]]),
+                        row(heading(kind["label"], level=4), words(kind["title"].split(", ")[1], kind="supporting"), between=True, wrap=False),
                         words(kind["about"], kind="supporting"),
                         gap=1.5,
                     )
@@ -530,6 +386,14 @@ def design_page():
             object_field("boat", "Boat in the game", "The boat in the game this design refits, by its id. Empty for a new one.", "The one this design refits. Empty, the design is a new boat."),
             row(words(bind=f"{D}.title", kind="label"), button("Change kind", icon="grid", size="sm", open=opens("boats")), between=True),
             slider("size", "Size", 50, 200, 100, "The boat's length as a percentage of its kind's usual length. The whole boat grows with it.", says=f"{D}.sizes.length", input_low=25, input_high=400),
+            selector(
+                "kind",
+                "Compared with a usual",
+                [(kind["name"], kind["label"]) for kind in FACTS["kinds"]],
+                "sloop",
+                "The kind of boat it is built from: what 100 on the sliders in percent means.",
+                "What 100% on these sliders means. Change kind starts over from a whole boat.",
+            ),
             note="Everything grows with its size",
         ),
         folded(
@@ -627,25 +491,18 @@ def design_page():
             part("Text", {"type": "supporting"}, bind={"children": f"{D}.about"}),
             dry(D),
             flat(D),
-            part("Card", {"padding": 2, "variant": "muted"}, [draw(blueprint(), 380, "The boat from its side, with its waterline, length and how deep it sits")]),
-            words("The red ring is where her weight balances. The person stands 1.8 m tall.", kind="supporting"),
+            *stage(
+                "preview",
+                470,
+                row(
+                    words("Click the water to place her, or drag her handles. Make it puts her there.", kind="supporting"),
+                    switch("marks", "Show her sizes", True, "Marks her length, beam, height and how deep she sits on the stage."),
+                    between=True,
+                ),
+                wanting=("waits",),
+            ),
             figures,
             section("What she is like", verdicts, gap=1),
-            section(
-                "On the water",
-                {"stage": "preview", "height": 420},
-                note="Click the water to place her, or drag her handles. Make it puts her there",
-                when=on(f"{D}.ready"),
-            ),
-            section(
-                "On the water",
-                part(
-                    "EmptyState",
-                    {"title": "See her afloat in your game", "icon": "waves", "description": "This game hasn't taken the boats' rules yet. Take them and she floats here, moving with every slider.", "isCompact": True},
-                    slots={"actions": [button("Take the boats' rules", "fix_boats", variant="primary", icon="download", args={"fix": "parts"})]},
-                ),
-                when=on(f"{D}.waits"),
-            ),
             gap=4,
             padding=3,
         )
@@ -661,47 +518,50 @@ def design_page():
     ]
 
 
+def best(label, tone, says):
+    return row(part("Badge", {"label": label, "variant": tone}), words(bind=f"{S}.{says}", kind="supporting"))
+
+
 def sailing_page():
     under_sail, power = on(f"{S}.sails"), on(f"{S}.engine")
+    ways = segments("sail_way", "Which way she sails", [("upwind", "Upwind"), ("across", "Across it"), ("downwind", "Downwind")], "across", "Which way she sails: up the wind, her fastest way across it, or down it.", layout="hug")
     return [
         column(
             heading(bind=f"{D}.title", level=2),
             part("Card", {"padding": 4}, [slider("wind_force", "Wind", 0, 12, 5, "How hard the wind blows, in the Beaufort scale from 0 to 12.", says=f"{S}.wind")]),
             part("EmptyState", {"title": "Nothing drives this boat", "icon": "waves", "description": "Give it sails, oars or a motor on the Design page and its speed shows here."}, when=on(f"{S}.still")),
+            column(
+                *stage(
+                    "sailing",
+                    470,
+                    row(heading("How far she gets on every heading"), ways, between=True),
+                    below=[part("Grid", {"columns": {"minWidth": 230, "max": 3}, "gap": 2}, [best("Best way upwind", "yellow", "upwind"), best("Fastest", "blue", "fastest"), best("Best way downwind", "green", "downwind")])],
+                ),
+                when=under_sail,
+            ),
             part(
                 "Grid",
                 {"columns": {"minWidth": 340, "max": 2}, "gap": 4},
                 [
                     section(
-                        "Speed at every angle to the wind",
-                        draw(polar(), 400, "The boat's speed at every angle to the wind, the wind from the top"),
-                        row(part("Badge", {"label": "Best way upwind", "variant": "yellow"}), words(bind=f"{S}.upwind", kind="supporting")),
-                        row(part("Badge", {"label": "Best way downwind", "variant": "green"}), words(bind=f"{S}.downwind", kind="supporting")),
-                        row(part("Badge", {"label": "Fastest", "variant": "blue"}), words(bind=f"{S}.fastest", kind="supporting")),
-                        note="Further out is faster",
+                        "On each point of sail",
+                        part(
+                            "Table",
+                            {
+                                "columns": [{"key": "way", "header": "Heading"}, {"key": "speed", "header": "Speed", "width": 84}, {"key": "heel", "header": "Leans", "width": 72}, {"key": "sail", "header": "Sail up", "width": 92}],
+                                "density": "compact",
+                                "dividers": "rows",
+                            },
+                            bind={"data": f"{S}.ways"},
+                        ),
                     ),
-                    column(
-                        section(
-                            "On each point of sail",
-                            part(
-                                "Table",
-                                {
-                                    "columns": [{"key": "way", "header": "Heading"}, {"key": "speed", "header": "Speed", "width": 84}, {"key": "heel", "header": "Leans", "width": 72}, {"key": "sail", "header": "Sail up", "width": 92}],
-                                    "density": "compact",
-                                    "dividers": "rows",
-                                },
-                                bind={"data": f"{S}.ways"},
-                            ),
+                    section(
+                        None,
+                        part(
+                            "Chart",
+                            {"kind": "line", "label": "Speed across the wind", "x": "force", "unit": "kn", "xLabel": "Force of wind", "series": [{"field": "knots", "label": "Speed"}], "height": 180},
+                            bind={"rows": f"{S}.forces"},
                         ),
-                        section(
-                            None,
-                            part(
-                                "Chart",
-                                {"kind": "line", "label": "Speed across the wind", "x": "force", "unit": "kn", "xLabel": "Force of wind", "series": [{"field": "knots", "label": "Speed"}], "height": 180},
-                                bind={"rows": f"{S}.forces"},
-                            ),
-                        ),
-                        gap=4,
                     ),
                 ],
                 when=under_sail,
@@ -748,17 +608,16 @@ def stability_page():
     return [
         column(
             row(heading(bind=f"{D}.title", level=2), words(bind=f"{T}.limit", kind="label"), between=True),
+            section(None, slider("heel", "Lean", 0, 180, 25, "How far the boat is leaned over, in degrees."), words(bind=f"{T}.now")),
+            *stage(
+                "leaning",
+                470,
+                row(heading("Leaned over"), words("Her weight pulls down, the water lifts. The gap between them turns her back, or over.", kind="supporting"), between=True),
+            ),
             part(
                 "Grid",
                 {"columns": {"minWidth": 340, "max": 2}, "gap": 4},
                 [
-                    section(
-                        "Leaned over",
-                        slider("heel", "Lean", 0, 180, 25, "How far the boat is leaned over, in degrees, for its drawing."),
-                        draw(leaning(), 330, "The boat from behind, leaned over in the water"),
-                        words(bind=f"{T}.now"),
-                        note="Down is its weight, up is the water",
-                    ),
                     section(
                         None,
                         part(
@@ -794,11 +653,15 @@ def holes_page():
         column(
             row(heading(bind=f"{D}.title", level=2), words(bind=f"{H}.pump", kind="label"), between=True),
             *[banner(tone, bind={"title": f"{H}.ends", "description": f"{H}.hole"}, when=is_(f"{H}.tone", tone)) for tone in ("error", "warning", "success")],
+            *stage("holed", 440, row(heading("Her holds"), words("Her side seen through, the water in each hold", kind="supporting"), between=True)),
             section(
-                "Her holds",
-                draw(holds(), 320, "The boat cut open along its length, with the hole and the water in each hold"),
-                slider("hole_at", "Moment", 0, 100, 40, "How far through the flooding the drawing shows, from 0 as it is holed to 100 at the end.", says=f"{H}.now"),
-                note="Drag the moment along to watch her fill",
+                None,
+                slider("hole_at", "Moment", 0, 100, 40, "How far through the flooding the stage shows, from 0 as it is holed to 100 at the end.", says=f"{H}.now"),
+                part(
+                    "Grid",
+                    {"columns": {"minWidth": 150, "max": 6}, "gap": 3},
+                    [part("ProgressBar", {"max": 100, "hasValueLabel": True}, each=f"{H}.holds", bind={"label": "item.label", "value": "item.full", "variant": "item.tone"})],
+                ),
             ),
             part(
                 "Grid",
@@ -826,12 +689,31 @@ def holes_page():
     ]
 
 
+# What each ready-made weather's picture shows.
+WEATHER_SHOWN = {
+    "calm": "A sloop on glassy water under a clear sky",
+    "trade": "A sloop leaning on small bright waves under scattered cloud",
+    "changeable": "A sloop in a chop under broken cloud and a shower",
+    "squall": "A sloop laid well over in steep waves and rain under a grey sky",
+    "building": "A sloop digging into a rising grey sea under heavy cloud",
+    "fog": "A sloop on flat water, half lost in fog",
+    "hurricane": "A sloop laid over among great waves, in rain and spray",
+}
+
+
 def weather_page():
     cards = [
         part(
             "ClickableCard",
             {"label": f"Use {one['name'].lower()}", "padding": 3},
-            [column(row(part("Icon", {"icon": icon, "color": tone}), heading(one["name"], level=4), wrap=False), words(one["about"], kind="supporting"), gap=1)],
+            [
+                column(
+                    picture("weather", one["id"], WEATHER_SHOWN[one["id"]]),
+                    row(part("Icon", {"icon": icon, "color": tone}), heading(one["name"], level=4), wrap=False),
+                    words(one["about"], kind="supporting"),
+                    gap=1.5,
+                )
+            ],
             run="pick_weather",
             args={"ready": one["id"]},
         )
@@ -904,6 +786,16 @@ def weather_page():
                         "ui": [
                             column(
                                 row(words(bind=f"{W}.says"), button("Put it in the game", "set_weather", variant="primary", icon="check", when=on(f"{W}.any")), between=True),
+                                column(
+                                    *stage(
+                                        "weather",
+                                        380,
+                                        row(heading("On your sea"), words("Drag the moment along, or press Play", kind="supporting"), between=True),
+                                        below=[slider("weather_at", "Moment", 0, 100, 0, "The moment of the plan the stage starts at, from 0 to 100 at its end. The game always plays the whole plan.", says=f"{W}.now")],
+                                        wanting=("waits",),
+                                    ),
+                                    when=on(f"{W}.any"),
+                                ),
                                 section(
                                     "Forecast",
                                     part(
@@ -1019,17 +911,9 @@ def fleet_page():
 
 
 def race_page():
-    choices = [
-        part(
-            "ClickableCard",
-            {"label": f"Lay the {one['label'].lower()} course", "padding": 3},
-            [column(draw(course(one), 120, f"The {one['label'].lower()} course from above"), heading(one["label"], level=4), words(one["about"], kind="supporting"), gap=1)],
-            run="lay_course",
-            args={"course": one["name"]},
-        )
-        for one in FACTS["courses"]
-    ]
-    takes("course", {"type": "string", "enum": [one["name"] for one in FACTS["courses"]]}, "The course's shape: " + "; ".join(f"`{one['name']}` ({one['about'].rstrip('.').lower()})" for one in FACTS["courses"]) + ".")
+    pick = segments("course", "The course", [(one["name"], one["label"]) for one in FACTS["courses"]], "triangle", "The course's shape: " + "; ".join(f"`{one['name']}` ({one['about'].rstrip('.').lower()})" for one in FACTS["courses"]) + ".")
+    abouts = [words(one["about"], kind="supporting", when=is_("course", one["name"])) for one in FACTS["courses"]]
+    laid = words("It is laid in front of your boat, turned to the wind and shrunk to fit the water. Laying another takes its place.", kind="supporting")
     return [
         column(
             banner("success", "A race is laid", bind={"description": f"{F}.race_says"}, actions=[sure("Take it away", "lay_course", "Take the race away?", "Its line, its buoys and its rivals go. Your boats stay. One Undo brings it back.", "Take it away", args={"take_away": True})], when=on(f"{F}.race")),
@@ -1039,6 +923,7 @@ def race_page():
                 slots={"actions": [button("Choose a boat", variant="primary", icon="grid", open=opens("boats"))]},
                 when=on(f"{F}.none"),
             ),
+            column(*stage("course", 500, pick, *abouts, below=[laid]), when=on(f"{F}.any")),
             section(
                 "Set it up",
                 part(
@@ -1054,8 +939,6 @@ def race_page():
                     ],
                 ),
             ),
-            words("Press a course to lay it in front of your boat. It turns to the wind and shrinks to fit the water, and laying another takes its place.", kind="supporting"),
-            part("Grid", {"columns": {"minWidth": 165, "max": 5}, "gap": 3}, choices),
             gap=4,
         )
     ]
@@ -1070,40 +953,14 @@ LOOKS = [
 ]
 
 
-# How each look is drawn on its card, in the page's own colours: the panel,
-# its edge and how thick that is, its corners, and its bright parts.
-LOOK_DRAWN = {
-    "brass": {"fill": "yellow-soft", "edge": "yellow", "line": 2, "corner": 9, "bright": "yellow"},
-    "glass": {"fill": "blue-soft", "edge": "border", "line": 1, "corner": 14, "bright": "blue"},
-    "chart": {"fill": "surface", "edge": "muted", "line": 2, "corner": 3, "bright": "red"},
-    "pixel": {"fill": "purple-soft", "edge": "purple", "line": 4, "corner": 0, "bright": "purple"},
-    "cartoon": {"fill": "green-soft", "edge": "text", "line": 4, "corner": 18, "bright": "green"},
+# What each look's picture shows.
+GAUGES_SHOWN = {
+    "brass": "Dark panels edged in brass: speed, heading, wind, lean and sail beside a dial",
+    "glass": "Dark glass panels in cool blue: the readings beside a dial",
+    "chart": "Parchment panels in ink and red: the readings beside a compass dial",
+    "pixel": "Hard-edged dark blue panels in pixel lettering: the readings beside a dial",
+    "cartoon": "White panels with thick outlines and orange bars: the readings beside a sky blue dial",
 }
-
-
-def gauges_drawn(name):
-    look = LOOK_DRAWN[name]
-    edge = {"stroke": look["edge"], "width": look["line"]}
-    blocky = name == "pixel"
-    dial = {"step": "rect", "x": 14, "y": 12, "w": 72, "h": 72, "r": 0} if blocky else {"step": "circle", "x": 50, "y": 48, "r": 37}
-    ticks = [{"step": "line", "x1": 50, "y1": 15, "x2": 50, "y2": 21}, {"step": "line", "x1": 50, "y1": 75, "x2": 50, "y2": 81}, {"step": "line", "x1": 17, "y1": 48, "x2": 23, "y2": 48}, {"step": "line", "x1": 77, "y1": 48, "x2": 83, "y2": 48}]
-    hull = [[50, 30], [58, 38], [58, 66], [42, 66], [42, 38]] if blocky else [[50, 27], [56, 37], [58, 50], [55, 66], [45, 66], [42, 50], [44, 37]]
-    return {
-        "w": 240,
-        "h": 96,
-        "steps": [
-            {"step": "rect", "x": 3, "y": 3, "w": 234, "h": 90, "r": look["corner"], "fill": look["fill"], **edge},
-            {**dial, "fill": "surface", **edge},
-            *[{**tick, "stroke": "muted", "width": 2} for tick in ticks],
-            {"step": "polyline", "points": hull, "closed": True, "stroke": "text", "width": 2},
-            {"step": "line", "x1": 50, "y1": 42, "x2": 60, "y2": 64, "stroke": look["bright"], "width": 4},
-            {"step": "polyline", "points": [[66, 30], [81, 21], [73, 37]], "closed": True, "fill": look["bright"]},
-            {"step": "text", "x": 104, "y": 40, "text": "6.4 knots", "size": "heading"},
-            {"step": "text", "x": 104, "y": 59, "text": "Wind 14 kn", "size": "label", "fill": "muted"},
-            {"step": "rect", "x": 104, "y": 69, "w": 116, "h": 8, "r": 0 if blocky else 4, "fill": "surface", "stroke": "border", "width": 1},
-            {"step": "rect", "x": 104, "y": 69, "w": 74, "h": 8, "r": 0 if blocky else 4, "fill": look["bright"]},
-        ],
-    }
 
 
 def gauges_page():
@@ -1114,7 +971,7 @@ def gauges_page():
             {"label": f"Add the {label.lower()} gauges", "padding": 3},
             [
                 column(
-                    draw(gauges_drawn(name), 96, f"The {label.lower()} gauges: a dial with the wind, and the speed beside it"),
+                    picture("gauges", name, GAUGES_SHOWN[name]),
                     heading(label, level=4),
                     words(about, kind="supporting"),
                     gap=1,
@@ -1198,16 +1055,33 @@ POPUP = {
     "pages": [{"id": name, "title": title, "icon": icon, "group": where, "ui": page()} for name, title, icon, where, page in PAGES],
 }
 
-STAGE = {
-    "viewer": "scene",
-    "trial": {"tool": "build_boat", "values_of": "dockyard", "args": {"trial": True}},
-    "frame": "changed",
-    "pointer": [
-        {"pick": "ground", "label": "Place her", "about": "Click the water to put her there."},
-        {"handles": "move", "label": "Move her", "about": "Drag her along the water."},
-        {"handles": "turn", "label": "Turn her", "about": "Turn her bow."},
-    ],
-    "about": "Your design afloat in the game, on a copy of it. Nothing changes until you press Make it.",
+
+
+def tried(tool_, about, args=None, **rest):
+    """A stage's file: `tool_` tried with the page's values on a copy of the game."""
+    return {"viewer": "scene", "trial": {"tool": tool_, "values_of": "dockyard", "args": {**(args or {}), "trial": True}}, "frame": "changed", **rest, "about": about}
+
+
+# The pages' live views, by their names in the manifest. `make: False` is for
+# one that only shows something and `play` for one that moves as it opens.
+STAGES = {
+    "preview": (
+        "On the water",
+        tried(
+            "build_boat",
+            "Your design afloat in the game, on a copy of it. Nothing changes until you press Make it.",
+            pointer=[
+                {"pick": "ground", "label": "Place her", "about": "Click the water to put her there."},
+                {"handles": "move", "label": "Move her", "about": "Drag her along the water."},
+                {"handles": "turn", "label": "Turn her", "about": "Turn her bow."},
+            ],
+        ),
+    ),
+    "sailing": ("Under sail", tried("show_boat", "Your design under sail on a copy of the game's own sea. Each arrow is how far she gets in the same time. Play sails her.", {"show": "sailing"}, make=False)),
+    "leaning": ("Leaned over", tried("show_boat", "Your design leaned over on a copy of the game, with her weight and the water's lift marked. Play lets her go.", {"show": "leaning"}, make=False)),
+    "holed": ("Taking on water", tried("show_boat", "Your design holed on a copy of the game, her side seen through. Play carries on from the moment you chose.", {"show": "holed"}, make=False)),
+    "weather": ("Out in it", tried("set_weather", "The plan's weather on a copy of the game, at the moment you chose. Play goes on from there.", make=False, play=True)),
+    "course": ("The course", tried("lay_course", "The course laid from your boat's bow on a copy of the game. Play watches the rivals sail it. Nothing changes until you press Make it.")),
 }
 
 
@@ -1217,7 +1091,6 @@ SLIDERS = ["size", *(f"{key}_share" for key in ("beam", "depth", "weight", "keel
 DESIGN = ["shape", "top", "rig", "motor", "masts", "holds", *SLIDERS, "ballast", "crew", "walls", "cabin_at", "paint", "stripe", "deck", "cloth"]
 WEATHER = [f"weather_{key}" for key in ("steps", "again", "from", "gusty", "ease", "waves", "sky", "lightning_every")]
 
-takes("kind", {"type": "string", "enum": KINDS}, "The kind of boat it starts from.")
 takes(
     "design",
     {"type": "string", "maxLength": 400},
@@ -1259,6 +1132,7 @@ INPUTS = {
         at=AT,
         facing={"type": "number", "minimum": 0, "maximum": 360, "description": "Which way her bow points, in degrees from north."},
         another=flag("Adds another boat even if one has this name."),
+        marks=flag("Marks her sizes on her on the stage. On unless this is false."),
         trial=flag("Tries it on the stage's copy of the game."),
         pointer=POINTER,
     ),
@@ -1277,9 +1151,28 @@ INPUTS = {
     ),
     "save_design": input_of("design", "name", "row", "kind", *DESIGN, forget={"type": "string", "description": "The saved design to forget, by its name."}),
     "read_saved": input_of(),
-    "read_weather": input_of("plan", *WEATHER),
+    "show_boat": input_of(
+        "design",
+        "kind",
+        *DESIGN,
+        "wind_force",
+        "sail_way",
+        "heel",
+        "hole_hold",
+        "hole_size",
+        "hole_low",
+        "hole_crew",
+        "hole_at",
+        show={
+            "type": "string",
+            "enum": ["sailing", "leaning", "holed"],
+            "description": "What the stage shows: `sailing` (under sail, with how far she gets on every heading), `leaning` (leaned over by `heel`, with her weight and the water's lift) or `holed` (her holds filling).",
+        },
+        trial=flag("Tries it on the stage's copy of the game."),
+    ),
+    "read_weather": input_of("plan", *WEATHER, "weather_at"),
     "pick_weather": input_of("plan", ready={"type": "string", "enum": [one["id"] for one in FACTS["ready"]], "description": "A ready-made weather: " + "; ".join(f"`{one['id']}` ({one['about'].rstrip('.').lower()})" for one in FACTS["ready"]) + "."}),
-    "set_weather": input_of("plan", *WEATHER, take_away=flag("Takes the weather plan out of the game instead.")),
+    "set_weather": input_of("plan", *WEATHER, "weather_at", take_away=flag("Takes the weather plan out of the game instead."), trial=flag("Tries it on the stage's copy of the game.")),
     "read_fleet": input_of(),
     "set_skipper": input_of(
         "skipper_boat",
@@ -1303,6 +1196,7 @@ INPUTS = {
         "boat",
         course_boat={"type": "string", "description": "The boat it is laid in front of, by its id or name. The one on the page, else the first a player can sail."},
         take_away=flag("Takes the race out of the game instead."),
+        trial=flag("Tries it on the stage's copy of the game."),
     ),
     "add_gauges": input_of("gauges_look", "gauges_helm", "gauges_race", "gauges_side", take_away=flag("Takes the gauges off the screen instead.")),
     "fix_boats": input_of(
@@ -1318,10 +1212,12 @@ INPUTS = {
 # The manifest -------------------------------------------------------------------
 
 
-def tool(name, description, *faces):
+def tool(name, label, description, *faces):
+    """A tool under its `label`. The pages have every tool's button where it belongs, so none has one in the popup's own row."""
     return {
         "kind": "tool",
         "id": name,
+        "label": label,
         "code": f"studio/{name}.luau",
         "input": f"studio/{name}.schema.json",
         "description": description,
@@ -1334,99 +1230,104 @@ KINDS_SAID = ", ".join(kind["name"] for kind in FACTS["kinds"])
 STUDIO_PARTS = [
     tool(
         "build_boat",
+        "Put the boat in the game",
         "Launches a boat in a 3D game, or refits the one of the same `name` where she lies, keeping what you leave out as she has it. Give `design` in words: a kind, then changes, such as `sloop, length 12, sail 60, paint #1f5a3c`. "
         f"Kinds: {KINDS_SAID}. She gets a hull, cabin, masts and sails drawn from the design, floats, heels and sails by its real sizes and weights, and holes flood her holds. "
         "The players get a Crew and the controls to board and steer her; `sailing: hands` has them trim the sails too. Leave out `at` for the nearest open water to the player. Read a design first with read_design. One change, one Undo.",
-        ("popup", "Put the boat in the game"),
         ("palette", "Put a boat in the game"),
         ("assistant.commands", "boat"),
     ),
     tool(
         "load_design",
+        "Open a design",
         "Opens a design on the Dockyard's Design page for the person to work on: `start` from a kind, `saved` by name, `open` a boat in the game, or `design` in words. Changes nothing in the game.",
-        ("popup", "Open a design"),
     ),
     tool(
         "save_design",
+        "Save the design",
         "Keeps a design under a `name` for this game's Dockyard, or drops one with `forget`. The game itself doesn't change.",
-        ("popup", "Save the design"),
     ),
     tool(
         "read_design",
+        "Read the design",
         "Works out a boat from its `design` in words before it is built: its sizes, how deep it sits, its hull speed and top speed, whether it floats, how stiff it is, and what would be wrong with it at sea. Changes nothing.",
-        ("popup", "Read the design"),
         ("palette", "Read a boat's design"),
     ),
     tool(
         "read_sailing",
+        "Read how she sails",
         "Works out how fast a design goes: at every angle to a wind of `wind_force` (Beaufort), how far she leans, the best ways upwind and downwind, and her speed under power. Changes nothing.",
-        ("popup", "Read how she sails"),
     ),
     tool(
         "read_stability",
+        "Read how steady she is",
         "Works out how hard a design comes back upright at every lean, the lean past which she goes over, and the wind that would do it. Changes nothing.",
-        ("popup", "Read how steady she is"),
     ),
     tool(
         "read_holes",
+        "Try a hole in her",
         "Works out what a hole does to a design: how fast each hold fills, whether her pump keeps up, how she settles, and when she goes under. Changes nothing.",
-        ("popup", "Try a hole in her"),
     ),
-    tool("read_saved", "Lists the designs saved in this game's Dockyard, in words. Changes nothing.", ("popup", "List saved designs")),
+    tool(
+        "show_boat",
+        "Show the boat",
+        "Draws the Dockyard's live stages of the page's boat: sailing, leaning or holed. It works only on a stage's copy of the game and refuses anywhere else; build_boat puts a boat in the game.",
+    ),
+    tool("read_saved", "List saved designs", "Lists the designs saved in this game's Dockyard, in words. Changes nothing."),
     tool(
         "pick_weather",
+        "Open a weather",
         "Puts a weather plan on the Dockyard's Weather page to change: a `ready` one, a `plan` in words, or the game's own when neither is given. Changes nothing in the game.",
-        ("popup", "Open a weather"),
     ),
     tool(
         "read_weather",
+        "Read the forecast",
         "Reads a weather `plan` in words as a forecast: the wind in knots, the waves and the sky of each weather and when it comes, and what the game plays now. Changes nothing.",
-        ("popup", "Read the forecast"),
     ),
     tool(
         "set_weather",
+        "Put the weather in the game",
         "Gives a 3D game with water a weather `plan`, such as `breeze 120 from west, storm 180 from north-west with lightning, repeat`: its wind, waves, clouds, rain and fog change with it as the game plays, and boats and sails feel it. `take_away` removes it. One change, one Undo.",
-        ("popup", "Put the weather in the game"),
         ("palette", "Give the sea weather"),
     ),
     tool(
         "read_fleet",
+        "Look over the fleet",
         "Lists the game's boats with who sails each and how she lies, the race if there is one, and what would stop them being sailed, each with the `fix` that mends it. Run it after building boats. Changes nothing.",
-        ("popup", "Look over the fleet"),
         ("palette", "Look over the boats"),
     ),
     tool(
         "set_skipper",
+        "Set her skipper",
         "Has the game sail a boat by itself, tacking and keeping clear of the rest: `skipper_mode` round (through `skipper_marks`), follow, chase, flee or hold, and none gives her helm back to the players. One change, one Undo.",
-        ("popup", "Set her skipper"),
         ("palette", "Give a boat a skipper"),
     ),
     tool(
         "lay_course",
+        "Lay a race",
         "Lays a race on the water in front of a boat, turned to the wind: a start line, numbered buoys, laps, a countdown that waits for a player at a helm, and up to 7 rivals the game sails. Laying another replaces it; `take_away` removes it. One change, one Undo.",
-        ("popup", "Lay a race"),
         ("palette", "Lay a boat race"),
     ),
     tool(
         "add_gauges",
+        "Add the gauges",
         "Adds the helm's gauges and the race board to the game's own screen, in a `gauges_look`: brass, glass, chart, pixel or cartoon. They show only to a player at a helm or in a race. Their colours are variables at the top of the block they add, for you to restyle to the game. Another look replaces them; `take_away` removes them. One change, one Undo.",
-        ("popup", "Add the gauges"),
         ("palette", "Add a boat's gauges"),
     ),
     tool(
         "fix_boats",
+        "Fix the boats",
         "Mends what read_fleet found: adds a missing sea, controls, crew or sailor, refits a boat built before a change, moves one lying ashore to open water, names a template boat's design in Boats to come and readies a boat of the game's own to take on water. Everything it can, or one `fix` on one `object`. One change, one Undo.",
-        ("popup", "Fix the boats"),
         ("palette", "Fix the boats"),
     ),
     tool(
         "add_sea",
+        "Add a sea",
         "Adds a wide sea to a 3D game that has no water, just under where the player stands, or at a `level` in metres. One change, one Undo.",
-        ("popup", "Add a sea"),
         ("palette", "Add a sea"),
     ),
     {"kind": "panel", "id": "dockyard", "socket": "popup", "label": "Dockyard", "ui": "studio/dockyard.json"},
-    {"kind": "panel", "id": "preview", "socket": "popup", "label": "On the water", "stage": "studio/preview.json"},
+    *[{"kind": "panel", "id": name, "socket": "popup", "label": label, "stage": f"studio/{name}.json"} for name, (label, _) in STAGES.items()],
 ]
 
 
@@ -1444,7 +1345,7 @@ def pretty(value):
 def written():
     manifest = json.loads((PLUGIN / "cashel-plugin.json").read_text())
     manifest["studio_parts"] = STUDIO_PARTS
-    out = {"cashel-plugin.json": pretty(manifest), "studio/dockyard.json": pages(POPUP), "studio/preview.json": pretty(STAGE)}
+    out = {"cashel-plugin.json": pretty(manifest), "studio/dockyard.json": pages(POPUP), **{f"studio/{name}.json": pretty(stage_) for name, (_, stage_) in STAGES.items()}}
     for part_ in STUDIO_PARTS:
         if part_["kind"] == "tool":
             out[part_["input"]] = pretty(INPUTS[part_["id"]])

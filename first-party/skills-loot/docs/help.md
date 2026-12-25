@@ -2,7 +2,7 @@
 
 ## No words show on the screens
 
-The game has no font. Pressing **Write the screens again** on
+The game has no font. Pressing **Put these in the game** on
 [Screens](screens.md) adds the look's own fonts.
 
 ## A key does nothing

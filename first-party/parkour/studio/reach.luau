@@ -153,7 +153,7 @@ function Map:places()
 		end
 		return a
 	end
-	local joined, blocked = {}, {}
+	local joined = {}
 	local function join(a, b)
 		joined[a], joined[b] = (joined[a] or 0) + 1, (joined[b] or 0) + 1
 		local ra, rb = root(a), root(b)
@@ -184,7 +184,6 @@ function Map:places()
 				join(row[m], row[m + 1])
 			end
 			if hit and reached < last then
-				table.insert(blocked, { row[reached], row[reached + 1] })
 				k = reached + 1
 			else
 				k = last
@@ -229,7 +228,6 @@ function Map:places()
 	lines(self.across, self.down, function(i, j)
 		return j * self.across + i + 1
 	end, 0, 1)
-	self.blocked = blocked
 
 	local places, by = {}, {}
 	for a = 1, n do
@@ -749,74 +747,6 @@ function Map:misses()
 		end
 		return one.place.id < other.place.id
 	end)
-end
-
--- Outlines of the cells `of(column)` picks, as loops of corners counted in
--- cells: the ground on a loop's left is in it, so a hole goes the other way
--- round. Only its corners are listed.
-function Map:outline(of)
-	local across, down = self.across, self.down
-	local function on(i, j)
-		return i >= 0 and j >= 0 and i < across and j < down and of(j * across + i + 1)
-	end
-	-- Every side between a cell that is in and one that isn't, by where it
-	-- starts.
-	local wide = across + 1
-	local starts, count = {}, 0
-	local function side(ax, az, bx, bz)
-		local key = az * wide + ax
-		starts[key] = starts[key] or {}
-		table.insert(starts[key], { ax, az, bx, bz })
-		count += 1
-	end
-	for j = 0, down - 1 do
-		for i = 0, across - 1 do
-			if on(i, j) then
-				if not on(i, j - 1) then
-					side(i, j, i + 1, j)
-				end
-				if not on(i + 1, j) then
-					side(i + 1, j, i + 1, j + 1)
-				end
-				if not on(i, j + 1) then
-					side(i + 1, j + 1, i, j + 1)
-				end
-				if not on(i - 1, j) then
-					side(i, j + 1, i, j)
-				end
-			end
-		end
-	end
-	local loops = {}
-	for key = 0, wide * (down + 1) - 1 do
-		while starts[key] and #starts[key] > 0 do
-			local loop, one = {}, table.remove(starts[key])
-			local fx, fz, dx, dz = one[1], one[2], 0, 0
-			while one do
-				local ux, uz = one[3] - one[1], one[4] - one[2]
-				if ux ~= dx or uz ~= dz then
-					table.insert(loop, { one[1], one[2] })
-					dx, dz = ux, uz
-				end
-				if one[3] == fx and one[4] == fz then
-					break
-				end
-				local list = starts[one[4] * wide + one[3]] or {}
-				-- Where two loops touch at a corner, keeps to its own cell.
-				local pick = 1
-				for k, other in list do
-					if (other[3] - other[1]) == -uz and (other[4] - other[2]) == ux then
-						pick = k
-					end
-				end
-				one = table.remove(list, pick)
-			end
-			if #loop > 2 then
-				table.insert(loops, loop)
-			end
-		end
-	end
-	return loops
 end
 
 -- The cells `of(column)` picks as as few level rectangles as a simple walk

@@ -1,9 +1,10 @@
--- How the boat on the Dockyard stands up to a lean: the drawing of it
--- leaned over, how hard it comes back at each lean, and where a gust on
--- all its sail would hold it.
+-- How the boat on the Dockyard stands up to a lean: what the water does at
+-- the page's lean, how hard it comes back at each, and where a gust on all
+-- its sail would hold it.
 
 local kit = require("./shared")
 local Dock = require("./dock")
+local Hulls = require("game/hulls")
 local Sea = require("game/sea")
 
 function run(input)
@@ -12,12 +13,11 @@ function run(input)
 	local k = Dock.know(d)
 	local heel = args.heel or 25
 	local force = args.gust_force or 5
-	local leaning = Dock.leaning(k, heel)
+	local surface, arm = Hulls.lean(Hulls.floats(d), heel)
 	local rows, rest = Dock.righting(k, force)
-	local arm = leaning.arm
 	local reach = Dock.metres(math.abs(arm))
 	local now
-	if not leaning.floats then
+	if not surface then
 		now = "This boat doesn't float, so it can't stand up."
 	elseif math.abs(heel) < 0.5 then
 		now = "Level. Its weight and the water's lift stand one over the other."
@@ -40,7 +40,7 @@ function run(input)
 	end
 	return {
 		says = table.concat({ now, limit, gust }, " "),
-		now = now, limit = limit, gust = gust, end_on = leaning, curve = rows, sails = k.sails,
+		now = now, limit = limit, gust = gust, curve = rows, sails = k.sails,
 		vanishes = math.floor(k.f.vanishes),
 		wind = `Force {math.floor(force + 0.5)}, {Sea.word(force)}`,
 	}

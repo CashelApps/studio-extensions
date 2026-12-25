@@ -30,9 +30,14 @@ function run(_input)
 			looks += 1
 		end
 	end
-	local told = {}
+	-- The page's rows hand on what to fix and where, so each says both, with
+	-- no words where a problem has none.
+	local told, rows = {}, {}
 	for _, p in seen.problems do
 		table.insert(told, `{p.tone}: {p.words}. {p.why}`)
+		local row = table.clone(p)
+		row.fix, row.object = p.fix or "", p.object or ""
+		table.insert(rows, row)
 	end
 	-- Boats of the game's own with a Hull are named too: the Dockyard's
 	-- checks look at them, though it didn't build them.
@@ -51,10 +56,10 @@ function run(_input)
 			.. others
 			.. (if #told > 0 then " " .. table.concat(told, " ") else (if #boats > 0 then " All shipshape." else "")),
 		boats = boats, any = #boats > 0, none = #boats == 0, count = #boats,
-		problems = seen.problems, trouble = #seen.problems > 0, fine = #seen.problems == 0 and #boats > 0, todo = if count > 0 then count else nil,
+		problems = rows, trouble = #seen.problems > 0, fine = #seen.problems == 0 and #boats > 0, todo = if count > 0 then count else nil,
 		summary = if stops > 0 then `{stops} {if stops == 1 then "thing stops" else "things stop"} the boats being sailed` elseif looks > 0 then `{looks} {if looks == 1 then "thing is" else "things are"} worth a look` else "All shipshape",
 		tone = if stops > 0 then "error" elseif looks > 0 then "warning" else "success",
 		water = #seen.waters > 0, dry = #seen.waters == 0 and not seen.flat, flat = seen.flat,
-		race = race ~= nil, race_says = if race then `{race.name}: {math.max(#race.marks - 1, 0)} buoys, {race.laps} {if race.laps == 1 then "lap" else "laps"}, {if #race.boats > 0 then #race.boats .. " boats" else "every boat"}.` else nil,
+		race = race ~= nil, race_says = if race then `{race.name}: {math.max(#race.marks - 1, 0)} buoys, {race.laps} {if race.laps == 1 then "lap" else "laps"}, {if #race.boats > 0 then #race.boats .. " boats" else "every boat"}.` else "",
 	}
 end

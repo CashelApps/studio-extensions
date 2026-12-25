@@ -125,6 +125,62 @@ local function free_behaviour_id(object, wanted: string): string
 end
 talk.free_behaviour_id = free_behaviour_id
 
+-- Every node of `titles`, in order.
+local function in_order(titles): { string }
+	local all = {}
+	for title in titles do
+		table.insert(all, title)
+	end
+	table.sort(all)
+	return all
+end
+
+--- Where `object` starts talking: the node `wanted`, or the likeliest one
+--- when that is nil. Gives it, the commands its story runs and the
+--- dialogue it is in.
+function talk.start(game, object, wanted: string?): (string, { string }, string)
+	local titles = talk.titles(game)
+	local node = wanted
+	if not node then
+		-- The character's own name is the likeliest node, then the only one.
+		local all = in_order(titles)
+		for _, title in all do
+			if string.lower(title) == string.lower(object.name) or string.lower(title) == string.lower(object.id) then
+				node = title
+			end
+		end
+		if not node and #all == 1 then
+			node = all[1]
+		end
+		if not node then
+			if #all == 0 then
+				error("The game has no stories yet: import a Yarn story first, or make a quest.", 0)
+			end
+			error("Say which node " .. object.name .. " starts at: the game's nodes are " .. util.join(all) .. ".", 0)
+		end
+	end
+	local owner = titles[node]
+	if not owner then
+		error("The game's stories have no node called " .. node .. ". Its nodes are " .. util.join(in_order(titles)) .. ".", 0)
+	end
+
+	-- The commands that node's story runs come with it.
+	local commands = {}
+	for _, dialogue in game.dialogues() do
+		if dialogue.id == owner then
+			for _, info in yarn.outline(dialogue.text) do
+				for _, name in info.commands do
+					if not util.has(commands, name) then
+						table.insert(commands, name)
+					end
+				end
+			end
+		end
+	end
+	table.sort(commands)
+	return node, commands, owner
+end
+
 --- The edits that make `object` start its conversation at `node`.
 --- `options`: `starts` ("on_press" or "when_near"), `commands` (names its
 --- story runs), `keep_story` (leave a different story it already starts,
