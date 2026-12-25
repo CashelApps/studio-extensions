@@ -901,8 +901,15 @@ function Parkour.tick(o, dt)
   if ask == HELD_OFF or ask == ASKS.stop or BUSY[state] or game.gravity_towards() then
     put(o, OF.ask, asks, (if ask == ASKS.stop then 0 else ASK * ask) + (if player then 0 else waits))
     if doing ~= 0 then
-      game.set(o, OF.doing, 0)
-      game.emit_with("parkour_ended", { move = NAMES[doing + 1] }, o)
+      -- It ends as any move does, so its pose goes on its way out.
+      local mind = game.get(o, OF.mind)
+      local s, was = recall(o, doing, mind)
+      Moves.stop(s, game.time())
+      s.asked, s.style = false, s.style % 16
+      remember(o, s, was, mind)
+      if doing > 1 then
+        game.emit_with("parkour_ended", { move = NAMES[doing + 1] }, o)
+      end
     end
     return
   end
