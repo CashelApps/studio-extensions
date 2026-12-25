@@ -40,6 +40,9 @@ can be fought in another engine by writing the thin parts again.
 - `game/marks.luau`: the lines and rings drawn under regiments.
 - `studio/army.luau` and `studio/scene.luau`: read the open game's battle
   and write changes to it.
+- `studio/levels.luau`: a game's levels, one scene each, and the enemy sizes
+  that make them as hard as the climb asks for.
+- `studio/ground.luau`: the hills and slopes a test battle is played on.
 - `studio/battles.json`: the planner's window. `studio/field.json`,
   `new_battle.json`, `line_up.json`, `recruit.json`, `formation.json` and
   `screens.json` beside it are its live views of the game, and
@@ -54,7 +57,8 @@ can be fought in another engine by writing the thin parts again.
 
 **The tools** the planner's buttons and the assistant share:
 `set_up_battle`, `set_regiments`, `arrange_army`, `set_battle`,
-`make_soldiers`, `forecast_battle`, `add_battle_screens` and `read_battle`.
+`make_soldiers`, `forecast_battle`, `add_battle_screens` and `read_battle`,
+and for levels `add_level`, `set_level`, `tune_levels` and `read_levels`.
 
 **The rest**
 

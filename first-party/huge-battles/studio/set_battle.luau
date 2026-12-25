@@ -31,7 +31,7 @@ local WHOLES = { "rallies", "breaks", "seed" }
 
 function run(input)
 	local a = input.arguments or {}
-	local model = Army.read()
+	local model = Army.read(a.level)
 	Army.need_read(model)
 	if not model.battle then
 		Army.take_parts(model)

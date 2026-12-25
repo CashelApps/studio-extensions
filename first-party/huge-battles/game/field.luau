@@ -321,7 +321,7 @@ BLANK.ranked, BLANK.per_figure, BLANK.fits, BLANK.gap, BLANK.picked = false, 1, 
 function Field.load(battle, list, book, dt: number?, joined: boolean?)
 	local get = game.get
 	local seed = get(battle, OfBattle.seed)
-	local b = Battle.new(nil, if seed > 0 then seed else game.setting(battle, "seed", BATTLE))
+	local b = Battle.new(nil, if seed > 0 then seed else max(1, game.setting(battle, "seed", BATTLE)))
 	for _, row in Battle.rules do
 		b.rules[row[1]] = game.setting(battle, row[1], BATTLE)
 	end
@@ -618,8 +618,7 @@ local function stand_on(b)
 		if r.mode ~= "gone" then
 			local height, slope = game.terrain_at(r.x, r.z)
 			if height then
-				r.y = height
-				r.going = if slope > 45 then 0.15 elseif slope > 8 then 1 - (slope - 8) * 0.023 else 1
+				Battle.stand(r, height, slope)
 			end
 		end
 	end
@@ -840,6 +839,9 @@ local function muster(self, list, dt: number): number
 		end
 	end
 	if #new > 0 then
+		if game.get(self, OfBattle.seed) == 0 and game.setting(self, "seed", BATTLE) == 0 then
+			game.set(self, OfBattle.seed, game.random(1, 2147483646))
+		end
 		local b = Field.load(self, new, Field.book(self), dt)
 		game.set(self, OfBattle.seed, b.seed)
 		Field.store(b)
@@ -853,10 +855,9 @@ end
 local function ponder(self, list, dt: number, step: number, pace: number)
 	local b = Field.load(self, list, Field.book(self), dt, true)
 	Field.show(b)
-	local beat = max(1, floor(1 / (step * pace) + 0.5))
 	local how = "looked"
 	for army = 1, Field.ARMIES do
-		if (b.steps + army * max(1, floor(beat / 4))) % beat == 0 then
+		if Battle.due(b, army, step * pace) then
 			local plan = game.setting(self, `plan_{army}`, BATTLE)
 			if plan ~= "none" then
 				Battle.think(b, army, plan)
@@ -870,6 +871,14 @@ local function ponder(self, list, dt: number, step: number, pace: number)
 	Battle.look(b, step)
 	game.set(self, OfBattle.seed, b.seed)
 	Field.store(b, how)
+end
+
+-- Which of the game's levels this scene is, 0 for none, and them all: its
+-- scenes of the kind "level", in its own order, when it has more than one.
+function Field.level(): (number, { string })
+	local levels = game.scenes("level")
+	local at = if #levels > 1 then table.find(levels, game.scene()) else nil
+	return at or 0, levels
 end
 
 -- One tick of the battle on its object. Ten times a second it works the
@@ -900,6 +909,11 @@ function Field.tick(self, dt: number)
 			local b = Field.load(self, list, Field.book(self), dt, true)
 			Field.show(b)
 			game.emit_with("battle_over", { army = b.winner, count = floor(b.time + 0.5) })
+			-- The next level is made ready while the player reads how it went.
+			local at, levels = Field.level()
+			if at > 0 and levels[at + 1] then
+				game.preload_scene(levels[at + 1])
+			end
 		end
 		if (game.tick() - counted) * dt < RUN_ON then
 			Field.glide(self, list, dt)
@@ -1120,11 +1134,15 @@ function Field.change(b, r, name): boolean
 	return true
 end
 
--- Starts a battle that waits for it, and sets how fast it runs: 100 is its
--- own speed, 0 holds it still.
+-- Starts a battle that waits for it.
 function Field.begin()
 	local battle = Field.battle()
 	if battle and game.get(battle, OfBattle.phase) == Field.WAITING then
+		if game.setting(battle, "seed", BATTLE) == 0 then
+			-- When a player begins it is luck too, so a game that has just been
+			-- started doesn't open with the battle it opened with last time.
+			game.set(battle, OfBattle.seed, 1 + (game.get(battle, OfBattle.seed) + game.tick() * 48271) % 2147483645)
+		end
 		game.set(battle, OfBattle.phase, Field.FIGHTING)
 		game.emit("battle_began")
 		return true
@@ -1132,6 +1150,27 @@ function Field.begin()
 	return false
 end
 
+-- Goes on from a battle that is over: to the game's next level when the side
+-- of `army` won it, and into the same one again when it didn't or `again` is
+-- asked for. Answers whether there was anywhere to go.
+function Field.go_on(army: number, again: boolean?): boolean
+	local battle = Field.battle()
+	if not battle or game.get(battle, OfBattle.phase) ~= Field.OVER then
+		return false
+	end
+	local at, levels = Field.level()
+	if at == 0 then
+		return false
+	end
+	local won = game.get(battle, OfBattle.winner) == Field.side(army)
+	local to = if won and not again then levels[at + 1] else game.scene()
+	if to then
+		game.load_scene(to)
+	end
+	return to ~= nil
+end
+
+-- Sets how fast the battle runs: 100 is its own speed, 0 holds it still.
 function Field.set_pace(pace: number)
 	local battle = Field.battle()
 	if battle then

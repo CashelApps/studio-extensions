@@ -24,7 +24,7 @@ end
 
 function run(input)
 	local a = input.arguments or {}
-	local model = Army.read()
+	local model = Army.read(a.level)
 	local view = Window.one_of(a.stage, { "line_up" }, "a view of the planner's")
 	if view then
 		if #model.regiments == 0 then

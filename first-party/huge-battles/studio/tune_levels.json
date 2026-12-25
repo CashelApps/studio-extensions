@@ -1,0 +1,37 @@
+{
+  "type": "object",
+  "properties": {
+    "first": {
+      "type": "integer",
+      "minimum": 3,
+      "maximum": 98,
+      "description": "How often a player should win the first level, out of 100 battles. 95 to begin with."
+    },
+    "last": {
+      "type": "integer",
+      "minimum": 3,
+      "maximum": 98,
+      "description": "How often a player should win the last level, out of 100 battles. 40 to begin with."
+    },
+    "shape": {
+      "type": "string",
+      "enum": [
+        "steady",
+        "late",
+        "early",
+        "waves"
+      ],
+      "description": "How the levels between get harder: steady, late (easy for longer), early (hard sooner) or waves (every third level is a rest)."
+    },
+    "only": {
+      "type": "string",
+      "maxLength": 120,
+      "description": "Tunes only this level: its scene's id, its name or its number. Left out, every level."
+    },
+    "only_play": {
+      "type": "boolean",
+      "description": "Plays the levels as they are and says how hard each is, and changes no army."
+    }
+  },
+  "additionalProperties": false
+}

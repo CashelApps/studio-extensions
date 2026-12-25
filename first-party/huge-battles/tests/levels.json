@@ -1,0 +1,37 @@
+{
+  "about": "Levels added, named, moved, set apart and tuned, each a scene of its own",
+  "space": "3d",
+  "start": [
+    {"edit": "create_scene", "scene": "main", "name": "Main"},
+    {"edit": "create_object", "object": "land", "name": "Land", "parent": {"scene": "main"}},
+    {"edit": "set_setting", "target": {"on": "object", "object": "land", "key": "shape"}, "value": {"text": "plane"}},
+    {
+      "edit": "set_setting",
+      "target": {"on": "object", "object": "land", "key": "scale"},
+      "value": {"vector3": [600.0, 1.0, 600.0]}
+    }
+  ],
+  "steps": [
+    {"tool": "add_level", "expect": {"stops": "no battle yet"}},
+    {"tool": "tune_levels", "expect": {"stops": "battle", "changes": false}},
+    {
+      "tool": "set_up_battle",
+      "arguments": {"army_1": "2 swordsmen, archers", "army_2": "2 swordsmen, archers", "gap": 60},
+      "expect": {"changes": true}
+    },
+    {
+      "tool": "add_level",
+      "arguments": {"name": "The ford", "x": 90, "z": -30, "turn": 45},
+      "expect": {"says": "The ford is level 2 of 2", "changes": true}
+    },
+    {
+      "tool": "add_level",
+      "arguments": {"name": "First blood", "army_1": "2 swordsmen", "army_2": "2 militia", "at": 1},
+      "expect": {"says": "First blood is level 1 of 3", "changes": true}
+    },
+    {"tool": "read_levels", "expect": {"says": "The ford", "changes": false}},
+    {"tool": "set_level", "arguments": {"level": "The ford", "name": "The crossing", "wins": 70}, "expect": {"changes": true}},
+    {"tool": "set_level", "arguments": {"level": 9}, "expect": {"stops": "level"}},
+    {"tool": "tune_levels", "arguments": {"first": 90, "last": 50}, "expect": {"says": "No people played", "changes": true}}
+  ]
+}

@@ -6,7 +6,8 @@ formations for the ones they picked. Every button works with a mouse, a
 finger or a gamepad.
 
 There are five looks: plain, pixel, storybook, sci-fi and cartoon. Pick one
-and the view shows it over your own battle, as the player will see it.
+and the view plays your own game with those screens on, through the player's
+eyes. Click into it to pick a regiment and give it an order.
 
 Choose what they hold: the map, a sign over each regiment, the buttons that
 slow and stop the battle, and Begin battle.

@@ -22,12 +22,16 @@ a big one that isn't.
    and why. Hard, Even and Easy change the enemy until the fight is as hard
    as you want.
 5. Press Play. [Leading an army](play.md) says what the player can do.
+6. Make a whole game of it on [Levels](levels.md): copy the battle for the
+   next level, and have every level tuned from almost always won to hard.
 
 ## Its pages
 
 - [New battle](new.md): eight ready-made battles, or armies in your own words.
+- [Levels](levels.md): the levels of your game, and how hard each one is.
+- [Add a level](add_level.md): a new level, seen on its ground before it is made.
 - [Battlefield](field.md): your armies in the game itself, to drag about and change.
-- [Line up](armies.md): a whole army put in order in one go.
+- [Line up](line_up.md): a whole army put in order in one go.
 - [Armies](armies.md): how strong each army is, and every regiment in a table.
 - [Forecast](forecast.md): who would win, what it costs and what decides it.
 - [Soldiers](soldiers.md): the sixteen kinds, and your own.

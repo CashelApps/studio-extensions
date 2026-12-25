@@ -42,13 +42,18 @@ end
 
 function run(input)
 	local a = input.arguments or {}
-	local model = Army.read()
+	local model = Army.read(a.level)
 	Army.need_read(model)
 	local what = Window.one_of(a.what, { "kind", "formation" }, "something to make") or "kind"
 	local form = what == "formation"
 	local own, known, ready = if form then model.own_forms else model.own_kinds, if form then model.forms else model.kinds, if form then Book.formations else Book.kinds
 	local key = if form then "own_formations" else "own_kinds"
 	local text = (model.battle and model.battle.s or Army.START.battle)[key]
+	-- Levels that share this army book go on sharing it.
+	local sharing = Army.others(model, function(other)
+		Army.need_read(other)
+		return model.battle ~= nil and other.battle ~= nil and other.battle.s[key] == text
+	end)
 	local name = Book.name(Say.given(a.name) or "")
 	if name == "" then
 		error(`Give the {what} a name first, such as {if form then "phalanx" else "royal guard"}.`, 0)
@@ -67,15 +72,19 @@ function run(input)
 			error(`{Say.title(Say.list(needs, 3))} starts from {name}. Remove that first.`, 0)
 		end
 		local used = {}
-		for _, r in model.regiments do
-			if Book.name(if form then r.s.formation else r.s.kind) == name then
-				table.insert(used, r.name)
+		for _, level in sharing do
+			for _, r in level.regiments do
+				if Book.name(if form then r.s.formation else r.s.kind) == name then
+					table.insert(used, r.name)
+				end
 			end
 		end
 		if #used > 0 and not ready[name] then
 			error(`{Say.list(used, 3)} still {if #used == 1 then "uses" else "use"} it. Change them first, then remove {title}.`, 0)
 		end
-		Army.set_battle(model, { [key] = rest }, edits)
+		for _, level in sharing do
+			Army.set_battle(level, { [key] = rest }, edits)
+		end
 		words = `Removed {title} from the army book`
 	else
 		local like = Book.name(Say.given(a.like) or (own[name] and own[name].like) or (if form then "line" else "swordsmen"))
@@ -142,11 +151,13 @@ function run(input)
 		if not model.battle then
 			Army.take_parts(model)
 		end
-		Army.set_battle(model, { [key] = whole }, edits)
-		-- Whoever is that already is drawn and sized by the new numbers.
-		for _, r in model.regiments do
-			if Book.name(if form then r.s.formation else r.s.kind) == name then
-				Army.refresh(model, r, edits)
+		for _, level in sharing do
+			Army.set_battle(level, { [key] = whole }, edits)
+			-- Whoever is that already is drawn and sized by the new numbers.
+			for _, r in level.regiments do
+				if Book.name(if form then r.s.formation else r.s.kind) == name then
+					Army.refresh(level, r, edits)
+				end
 			end
 		end
 		words = if own[name] then `Changed {title}: {line}` else `{title} is in the army book: like {string.gsub(like, "_", " ")}{if line ~= "" then `, with {line}` else ""}`

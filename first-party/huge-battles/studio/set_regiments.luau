@@ -251,7 +251,7 @@ end
 
 function run(input)
 	local a = input.arguments or {}
-	local model = Army.read()
+	local model = Army.read(a.level)
 	Army.need_read(model)
 	local view = Window.one_of(a.stage, { "field", "recruit", "formation" }, "a view of the planner's")
 	if view and view ~= "recruit" and #model.regiments == 0 then
@@ -343,9 +343,10 @@ function run(input)
 			if (x or z) and #units > 1 then
 				error("A place is for one regiment at a time. Use arrange_army to line up a whole army.", 0)
 			end
-			local figure = Say.given(a.figure)
-			if figure and not Army.exists(figure) then
-				error(`There is no object "{Say.cut(figure, 60)}" to look like.`, 0)
+			local asked = Say.given(a.figure)
+			local figure = asked and (Army.own(model, asked) or if Army.exists(asked) then asked else nil)
+			if asked and not figure then
+				error(`There is no object "{Say.cut(asked, 60)}" to look like.`, 0)
 			end
 			local own_colours = if type(a.own_colours) == "boolean" then a.own_colours else nil
 			local name = Say.given(a.name)

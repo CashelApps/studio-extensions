@@ -23,7 +23,7 @@ end
 
 function run(input)
 	local a = input.arguments or {}
-	local model = Army.read()
+	local model = Army.read(a.level)
 	local view = Window.one_of(a.stage, { "screens" }, "a view of the planner's")
 	if view then
 		Army.need_read(model)

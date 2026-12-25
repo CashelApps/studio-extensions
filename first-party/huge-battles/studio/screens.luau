@@ -121,27 +121,10 @@ local function armies(model)
 	return out
 end
 
--- Adds the edit that puts the screens in. `parts` turns some off: `map`,
--- `signs`, `pace` and `begin`. What isn't said stays as the HUD has it, and
--- new screens are plain with every part on. Answers whether the HUD changes,
--- whether it had them before, and their look.
-function Screens.put(model, look: string?, parts, edits): (boolean, boolean, string)
-	local hud = Scene.hud()
-	local first, stop
-	if hud then
-		first, stop = found(hud)
-	end
-	local had_look, had_parts
-	if hud and first then
-		had_look, had_parts = made(string.sub(hud, first, stop :: number))
-	end
-	local style = look or had_look or "plain"
-	local on = {}
-	for _, part in PARTS do
-		on[part] = if parts[part] ~= nil then parts[part] else had_parts == nil or had_parts[part]
-	end
+-- What one level's part of the screens is made from.
+local function said_of(model, on: { [string]: boolean })
 	local commander = model.commanders[1]
-	local kinds, shoots, forms, had = {}, {}, {}, {}
+	local kinds, shoots, forms = {}, {}, {}
 	local field_x, field_z, half = 0, 0, 0
 	local x1, x2, z1, z2 = 1e9, -1e9, 1e9, -1e9
 	local mine, high = 0, 0
@@ -168,7 +151,10 @@ function Screens.put(model, look: string?, parts, edits): (boolean, boolean, str
 	for i, name in model.form_order do
 		forms[i] = name
 	end
-	local block = Hud.block(Hud.LOOKS[style], {
+	return {
+		scene = model.scene,
+		title = Scene.name(model.scene),
+		stages = #Scene.all() > 1,
 		battle = model.battle.object,
 		commander = commander and commander.object,
 		army = commander and commander.s.army or 0,
@@ -182,7 +168,40 @@ function Screens.put(model, look: string?, parts, edits): (boolean, boolean, str
 		pace = on.pace and model.battle.s.players_pace,
 		begin = on.begin and model.battle.s.starts == "on_begin",
 		small = mine > SMALL,
-	})
+	}
+end
+
+-- Adds the edit that puts the screens in, for `model`'s battle and those of
+-- every other level. `parts` turns some off: `map`, `signs`, `pace` and
+-- `begin`. What isn't said stays as the HUD has it, and new screens are plain
+-- with every part on. Answers whether the HUD changes, whether it had them
+-- before, and their look.
+function Screens.put(model, look: string?, parts, edits): (boolean, boolean, string)
+	local hud = Scene.hud()
+	local first, stop
+	if hud then
+		first, stop = found(hud)
+	end
+	local had_look, had_parts
+	if hud and first then
+		had_look, had_parts = made(string.sub(hud, first, stop :: number))
+	end
+	local style = look or had_look or "plain"
+	local on = {}
+	for _, part in PARTS do
+		on[part] = if parts[part] ~= nil then parts[part] else had_parts == nil or had_parts[part]
+	end
+	local levels = Army.others(model, function(other)
+		Army.need_read(other)
+		return other.battle ~= nil and #other.regiments > 0
+	end)
+	table.sort(levels, function(a, b)
+		return (a.level or 0) < (b.level or 0)
+	end)
+	for i, level in levels do
+		levels[i] = said_of(level, on)
+	end
+	local block = Hud.block(Hud.LOOKS[style], levels)
 	block = noted(block, style, on)
 	local source
 	if not hud or not string.find(hud, "%S") then

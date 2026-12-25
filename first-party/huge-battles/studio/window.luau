@@ -200,7 +200,7 @@ function Window.problems(model)
 	if not model.battle then
 		say("no_battle", "error", "The regiments have no battle to fight", "Nothing steps the fight without the Battle object. Change anything on the Rules page, or set up the battle again.")
 	elseif model.battles > 1 then
-		say("two_battles", "error", "The game has more than one Battle object", "A game fights one battle at a time. Delete all but one.")
+		say("two_battles", "error", if #model.levels > 1 then `{Scene.name(model.scene)} has more than one Battle object` else "The game has more than one Battle object", "One battle at a time is fought in a scene. Delete all but one.")
 	end
 	local sides, names, now = {}, 0, {}
 	for _, r in model.regiments do
@@ -393,6 +393,7 @@ function Window.show(model, status: string, title: string, more: string?, values
 	for key, value in values or {} do
 		state[key] = value
 	end
+	state.level = model.scene
 	studio.write_panel({ part = Say.PANEL, state = state })
 end
 

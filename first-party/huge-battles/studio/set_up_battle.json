@@ -266,6 +266,12 @@
       "maximum": 20000,
       "description": "The middle of the field, metres (in a 2D game, down the picture); 0 if unset."
     },
+    "turn": {
+      "type": "number",
+      "minimum": -360,
+      "maximum": 360,
+      "description": "Turns the whole field by this many degrees, to the right as a map has it."
+    },
     "at": {
       "type": "string",
       "description": "An object to set the battle up round, in place of x and z.",
@@ -310,6 +316,11 @@
       "enum": [
         "new"
       ]
+    },
+    "level": {
+      "type": "string",
+      "maxLength": 120,
+      "description": "Which level, in a game of several: its scene's id, its name or its number. Left out, it is the one open in the planner."
     }
   },
   "additionalProperties": false

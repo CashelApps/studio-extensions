@@ -5,6 +5,7 @@
 local Army = require("./army")
 local Book = require("game/book")
 local Forecast = require("./forecast")
+local Levels = require("./levels")
 local Say = require("./say")
 local Scene = require("./scene")
 local Screens = require("./screens")
@@ -69,7 +70,8 @@ end
 -- How the forecast on the page stands against the battle as it is now.
 local function forecast_state(model, kept): string
 	local tally = Forecast.kept()
-	if not tally then
+	-- One of another level says nothing of this one.
+	if not tally or (tally.scene or model.scene) ~= model.scene then
 		return "none"
 	end
 	local field = Forecast.field(model, Army.START.battle, if type(kept.fc_lead) == "string" then kept.fc_lead else "advance")
@@ -116,7 +118,12 @@ local function window(model, a)
 			color = if problem.status == "error" then "red" else "yellow",
 		}
 	end
+	local levels = {}
+	for i, level in Army.levels() do
+		levels[i] = { id = level.scene, name = `{i}. {Say.cut(level.name, 60)}`, color = if level.scene == model.scene then "blue" else "default" }
+	end
 	return {
+		many_levels = #levels > 1, levels = levels, level_name = Levels.named(model.level or 1, Scene.name(model.scene)),
 		some = #model.regiments > 0, battle = model.battle and model.battle.object or "",
 		title = if #armies == 0 then "No battle yet" else `{Say.some(#model.regiments, "regiment")}, {Say.count(soldiers)} soldiers`,
 		armies = armies, units = Window.units(model, 300), army_list = Window.army_list(model),
@@ -133,7 +140,7 @@ end
 
 function run(input)
 	local a = input.arguments or {}
-	local model = Army.read()
+	local model = Army.read(a.level)
 	if #model.unread > 0 then
 		error(`Couldn't read {Say.list(model.unread)} in the scene's file. Check that the game opens, then try again.`, 0)
 	end
@@ -141,8 +148,14 @@ function run(input)
 		return window(model, a)
 	end
 	if a.put_back == true then
-		Say.show({ moves = {}, banner_title = "" })
-		return { says = "Put them back where they stand in the game." }
+		local shows: any = { moves = {}, lv_x = "", lv_z = "", banner_title = "", level = model.scene }
+		if Say.given(a.level) and Say.kept().level ~= model.scene then
+			shows.unit = ""
+			Say.show(shows)
+			return { says = `{Scene.name(model.scene)} is open in the planner.` }
+		end
+		Say.show(shows)
+		return { says = "Back where it stands in the game." }
 	end
 	if #model.regiments == 0 then
 		return { says = "The game has no battle yet. set_up_battle makes one.", armies = {}, regiments = {}, problems = {} }
@@ -179,6 +192,6 @@ function run(input)
 		says = table.concat(words, ". ") .. (if #problems > 0 then `. To look at: {problems[1]}` else ". Nothing is in its way."),
 		battle = model.battle and model.battle.object, armies = armies, regiments = regiments,
 		more_regiments = math.max(0, #model.regiments - 60), problems = problems, own_kinds = own, own_formations = model.own_form_order,
-		screens = Screens.has(), players = Scene.players(),
+		screens = Screens.has(), players = Army.standing(model, Scene.players),
 	}
 end

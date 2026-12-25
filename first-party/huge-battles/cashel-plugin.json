@@ -4,9 +4,9 @@
   "version": "1.0.0",
   "maker": "Cashel",
   "licence": "Proprietary",
-  "description": "Armies of thousands that march, charge, hold, break and run. Write two armies in plain words and a battle is ready to play in one press, in 3D or 2D and in any art style. Lead it from above with the mouse or a finger, or from the middle of it as a hero. Plan it on your own ground with the real armies in front of you, see who would win before you press Play, and make your own soldiers, formations and rules.",
+  "description": "Armies of thousands that march, charge, hold, break and run. Write two armies in plain words and a battle is ready to play in one press, in 3D or 2D and in any art style. Lead it from above with the mouse or a finger, or from the middle of it as a hero. Plan it on your own ground with the real armies in front of you, see who would win before you press Play, and make your own soldiers, formations and rules. Make battles into levels, and tune how often each one is won by playing it many times.",
   "category": "plugin",
-  "needs": {"studio_tools": 4, "sockets": 30, "script_api": 246},
+  "needs": {"studio_tools": 10, "sockets": 30, "script_api": 246},
   "docs": "docs",
   "skill": "skills/huge-battles",
   "reaches": {
@@ -109,6 +109,36 @@
       "description": "Reads the battle in the game: each army's regiments, soldiers, worth and leader, where every regiment stands and faces, and what would stop or spoil the battle. It changes nothing in the game."
     },
     {
+      "kind": "tool",
+      "id": "read_levels",
+      "code": "studio/read_levels.luau",
+      "input": "studio/read_levels.json",
+      "description": "Reads the game's levels in order: how often each should be won, how often it is when the Studio plays it by itself with a player who marches at the enemy and with one who never gives an order, and whether it changed since. It changes nothing in the game."
+    },
+    {
+      "kind": "tool",
+      "id": "add_level",
+      "code": "studio/add_level.luau",
+      "input": "studio/add_level.json",
+      "description": "Adds a level: a scene of its own that starts as a copy of one with a battle, ground and all, with the same armies, a ready battle's or others in words, fought where you say and facing any way. Follow it with tune_levels. One Undo takes it out.",
+      "faces": [{"socket": "palette", "label": "Add a battle level"}]
+    },
+    {
+      "kind": "tool",
+      "id": "set_level",
+      "code": "studio/set_level.luau",
+      "input": "studio/set_level.json",
+      "description": "Changes one level: its name, where it comes among the others, how often a player should win it, or takes it out once the person says so."
+    },
+    {
+      "kind": "tool",
+      "id": "tune_levels",
+      "code": "studio/tune_levels.luau",
+      "input": "studio/tune_levels.json",
+      "description": "Makes every level as hard as it should be. It plays each level's battle many times with the game's own rules and makes the enemy bigger or smaller until the first is won almost always and each one after it less often, as `first`, `last` and `shape` say. The battles are the Studio's own, not people's. Big battles take a minute or two, so start the game request before this. One Undo puts every army back.",
+      "faces": [{"socket": "palette", "label": "Tune how hard the levels are"}]
+    },
+    {
       "kind": "check",
       "id": "check_battle_play",
       "code": "studio/check_battle.luau",
@@ -130,7 +160,9 @@
     {"kind": "panel", "id": "line_up", "socket": "popup", "label": "Line up", "stage": "studio/line_up.json"},
     {"kind": "panel", "id": "recruit", "socket": "popup", "label": "New regiments", "stage": "studio/recruit.json"},
     {"kind": "panel", "id": "formation", "socket": "popup", "label": "Formation", "stage": "studio/formation.json"},
-    {"kind": "panel", "id": "screens", "socket": "popup", "label": "Battle screens", "stage": "studio/screens.json"}
+    {"kind": "panel", "id": "screens", "socket": "popup", "label": "Battle screens", "stage": "studio/screens.json"},
+    {"kind": "panel", "id": "level", "socket": "popup", "label": "Level", "stage": "studio/level.json"},
+    {"kind": "panel", "id": "new_level", "socket": "popup", "label": "New level", "stage": "studio/new_level.json"}
   ],
   "tune": [
     {
