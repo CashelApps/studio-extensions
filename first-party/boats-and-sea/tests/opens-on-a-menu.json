@@ -2,8 +2,9 @@
   "about": "A game that starts on its menu: the live views show that scene, so they say where the water is",
   "space": "3d",
   "start": [
-    {"edit": "create_scene", "scene": "menu", "name": "Main menu"},
     {"edit": "create_scene", "scene": "sea", "name": "Sea"},
+    {"edit": "create_scene", "scene": "menu", "name": "Main menu"},
+    {"edit": "set_start_scene", "scene": "menu"},
     {"edit": "create_object", "object": "world", "name": "World", "parent": {"scene": "sea"}},
     {"edit": "set_setting", "target": {"on": "object", "object": "world", "key": "world"}, "value": {"bool": true}},
     {"edit": "set_setting", "target": {"on": "object", "object": "world", "key": "global_wind"}, "value": {"vector3": [6.0, 0.0, 0.0]}},

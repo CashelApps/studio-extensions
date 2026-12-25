@@ -336,8 +336,7 @@ end
 -- The scene the game starts in, which every live view of the Dockyard's
 -- shows: the one it chose, or its first.
 function kit.start_scene()
-	local read = studio.read_game_file({ path = "game.json", limit = 400 })
-	local chosen = string.match(read.content or "", '"start_scene"%s*:%s*"([^"]+)"')
+	local chosen = kit.main().start_scene
 	local scenes = studio.read_game({}).scenes
 	for _, scene in scenes do
 		if scene.id == chosen then
