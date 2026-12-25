@@ -1,0 +1,593 @@
+{
+  "label": "Battle",
+  "version": 1,
+  "description": "Runs a huge battle: every object with the Regiment behaviour fights in it, by army and side. Put it on one object in the scene. It sets the battle's rules, the armies' names and sides, and which are led by a general of their own. Only the first in play acts.",
+  "settings": {
+    "pace": {
+      "label": "Killing pace",
+      "description": "How fast soldiers fall. 2 makes battles half as long.",
+      "kind": {
+        "kind": "number",
+        "min": 0.1,
+        "max": 10,
+        "step": 0.01
+      },
+      "default": {
+        "number": 1
+      }
+    },
+    "nerve": {
+      "label": "Loss of nerve",
+      "description": "How much losses, charges and flank attacks shake morale.",
+      "kind": {
+        "kind": "number",
+        "min": 0,
+        "max": 5,
+        "step": 0.01
+      },
+      "default": {
+        "number": 1
+      }
+    },
+    "flank": {
+      "label": "Flank attacks",
+      "description": "How much a flank or rear attack counts.",
+      "kind": {
+        "kind": "number",
+        "min": 0,
+        "max": 3,
+        "step": 0.01
+      },
+      "default": {
+        "number": 1
+      }
+    },
+    "tire": {
+      "label": "Tiredness",
+      "description": "How fast running and fighting tire soldiers.",
+      "kind": {
+        "kind": "number",
+        "min": 0,
+        "max": 5,
+        "step": 0.01
+      },
+      "default": {
+        "number": 1
+      }
+    },
+    "height": {
+      "label": "High ground",
+      "description": "How much fighting downhill helps.",
+      "kind": {
+        "kind": "number",
+        "min": 0,
+        "max": 5,
+        "step": 0.01
+      },
+      "default": {
+        "number": 1
+      }
+    },
+    "rallies": {
+      "label": "Rallies",
+      "description": "How many times a broken regiment may come back.",
+      "kind": {
+        "kind": "int",
+        "min": 0,
+        "max": 9
+      },
+      "default": {
+        "int": 2
+      }
+    },
+    "breaks": {
+      "label": "Army breaks at",
+      "description": "The share of an army still fighting, per cent, under which the rest run too.",
+      "kind": {
+        "kind": "int",
+        "min": 0,
+        "max": 100
+      },
+      "default": {
+        "int": 20
+      }
+    },
+    "luck": {
+      "label": "Luck",
+      "description": "How far chance moves each exchange of blows.",
+      "kind": {
+        "kind": "number",
+        "min": 0,
+        "max": 1,
+        "step": 0.01
+      },
+      "default": {
+        "number": 0.35
+      }
+    },
+    "speed": {
+      "label": "Battle speed",
+      "description": "How fast the whole battle runs. The players' pace multiplies it, up to ten times as fast in all.",
+      "kind": {
+        "kind": "number",
+        "min": 0.1,
+        "max": 10,
+        "step": 0.01
+      },
+      "default": {
+        "number": 1
+      }
+    },
+    "seed": {
+      "label": "Luck's seed",
+      "description": "The same seed plays the same battle again.",
+      "kind": {
+        "kind": "int",
+        "min": 1,
+        "max": 2147483646
+      },
+      "default": {
+        "int": 1
+      }
+    },
+    "starts": {
+      "label": "Starts",
+      "description": "at_once: the armies fight as the scene opens. on_begin: they form up first, and orders place regiments where they are sent at once, until a player presses Begin or a script calls Battle.begin.",
+      "kind": {
+        "kind": "choice",
+        "options": [
+          "at_once",
+          "on_begin"
+        ]
+      },
+      "default": {
+        "text": "at_once"
+      }
+    },
+    "world": {
+      "label": "World",
+      "description": "Whether its game is flat, seen from above (two_d), or not (three_d). auto finds out by itself.",
+      "kind": {
+        "kind": "choice",
+        "options": [
+          "auto",
+          "two_d",
+          "three_d"
+        ]
+      },
+      "default": {
+        "text": "auto"
+      }
+    },
+    "routes": {
+      "label": "Ways round walls",
+      "description": "Finds regiments a way round walls and through gates, on the level's walking map.",
+      "kind": {
+        "kind": "bool"
+      },
+      "default": {
+        "bool": true
+      }
+    },
+    "players_pace": {
+      "label": "Players set the pace",
+      "description": "Lets the battle's screens slow, pause and speed up the battle. Orders still go through while it is paused.",
+      "kind": {
+        "kind": "bool"
+      },
+      "default": {
+        "bool": true
+      }
+    },
+    "own_kinds": {
+      "label": "Its own kinds of soldier",
+      "description": "The game's own kinds, one to a line: ogres like beasts: soldiers 20, attack 50, morale 80. Without like, a kind starts from swordsmen.",
+      "kind": {
+        "kind": "text",
+        "max_chars": 4000
+      },
+      "default": {
+        "text": ""
+      }
+    },
+    "own_formations": {
+      "label": "Its own formations",
+      "description": "The game's own formations, one to a line: crescent like line: wide 9, sides 0.8. Its shape is block, hollow, wedge, ring or scatter.",
+      "kind": {
+        "kind": "text",
+        "max_chars": 2000
+      },
+      "default": {
+        "text": ""
+      }
+    },
+    "name_1": {
+      "label": "Army 1's name",
+      "description": "What the screens call it.",
+      "kind": {
+        "kind": "text",
+        "max_chars": 40
+      },
+      "default": {
+        "text": "Blue army"
+      }
+    },
+    "side_1": {
+      "label": "Army 1's side",
+      "description": "Armies on the same side don't fight each other.",
+      "kind": {
+        "kind": "int",
+        "min": 1,
+        "max": 4
+      },
+      "default": {
+        "int": 1
+      }
+    },
+    "plan_1": {
+      "label": "Army 1's general",
+      "description": "Who gives its orders: none leaves them to a player or a script. hold stands and lets the enemy come, advance goes forward in line, envelop pins the front and sends the riders round, rush charges with everything.",
+      "kind": {
+        "kind": "choice",
+        "options": [
+          "none",
+          "hold",
+          "advance",
+          "envelop",
+          "rush"
+        ]
+      },
+      "default": {
+        "text": "none"
+      }
+    },
+    "name_2": {
+      "label": "Army 2's name",
+      "description": "What the screens call it.",
+      "kind": {
+        "kind": "text",
+        "max_chars": 40
+      },
+      "default": {
+        "text": "Red army"
+      }
+    },
+    "side_2": {
+      "label": "Army 2's side",
+      "description": "Armies on the same side don't fight each other.",
+      "kind": {
+        "kind": "int",
+        "min": 1,
+        "max": 4
+      },
+      "default": {
+        "int": 2
+      }
+    },
+    "plan_2": {
+      "label": "Army 2's general",
+      "description": "Who gives its orders: none leaves them to a player or a script. hold stands and lets the enemy come, advance goes forward in line, envelop pins the front and sends the riders round, rush charges with everything.",
+      "kind": {
+        "kind": "choice",
+        "options": [
+          "none",
+          "hold",
+          "advance",
+          "envelop",
+          "rush"
+        ]
+      },
+      "default": {
+        "text": "advance"
+      }
+    },
+    "name_3": {
+      "label": "Army 3's name",
+      "description": "What the screens call it.",
+      "kind": {
+        "kind": "text",
+        "max_chars": 40
+      },
+      "default": {
+        "text": "Gold army"
+      }
+    },
+    "side_3": {
+      "label": "Army 3's side",
+      "description": "Armies on the same side don't fight each other.",
+      "kind": {
+        "kind": "int",
+        "min": 1,
+        "max": 4
+      },
+      "default": {
+        "int": 3
+      }
+    },
+    "plan_3": {
+      "label": "Army 3's general",
+      "description": "Who gives its orders: none leaves them to a player or a script. hold stands and lets the enemy come, advance goes forward in line, envelop pins the front and sends the riders round, rush charges with everything.",
+      "kind": {
+        "kind": "choice",
+        "options": [
+          "none",
+          "hold",
+          "advance",
+          "envelop",
+          "rush"
+        ]
+      },
+      "default": {
+        "text": "advance"
+      }
+    },
+    "name_4": {
+      "label": "Army 4's name",
+      "description": "What the screens call it.",
+      "kind": {
+        "kind": "text",
+        "max_chars": 40
+      },
+      "default": {
+        "text": "Green army"
+      }
+    },
+    "side_4": {
+      "label": "Army 4's side",
+      "description": "Armies on the same side don't fight each other.",
+      "kind": {
+        "kind": "int",
+        "min": 1,
+        "max": 4
+      },
+      "default": {
+        "int": 4
+      }
+    },
+    "plan_4": {
+      "label": "Army 4's general",
+      "description": "Who gives its orders: none leaves them to a player or a script. hold stands and lets the enemy come, advance goes forward in line, envelop pins the front and sends the riders round, rush charges with everything.",
+      "kind": {
+        "kind": "choice",
+        "options": [
+          "none",
+          "hold",
+          "advance",
+          "envelop",
+          "rush"
+        ]
+      },
+      "default": {
+        "text": "advance"
+      }
+    }
+  },
+  "state": {
+    "battle": {
+      "label": "Battle",
+      "fields": {
+        "phase": {
+          "label": "Phase: 0 forming up, 1 fighting, 2 over",
+          "kind": {
+            "kind": "int",
+            "min": 0,
+            "max": 2
+          },
+          "default": {
+            "int": 0
+          }
+        },
+        "winner": {
+          "label": "The side that won, 0 for none",
+          "kind": {
+            "kind": "int",
+            "min": 0,
+            "max": 8
+          },
+          "default": {
+            "int": 0
+          }
+        },
+        "time": {
+          "label": "Seconds fought",
+          "kind": {
+            "kind": "number",
+            "min": 0,
+            "max": 10000000,
+            "step": 0.0001
+          },
+          "default": {
+            "number": 0
+          }
+        },
+        "seed": {
+          "label": "Where its luck has got to",
+          "kind": {
+            "kind": "int",
+            "min": 0,
+            "max": 2147483647
+          },
+          "default": {
+            "int": 0
+          }
+        },
+        "steps": {
+          "label": "Steps, or the tick it ended on; 1 in a 3D game, 2 in a flat one",
+          "kind": {
+            "kind": "vector",
+            "min": 0,
+            "max": 1000000000,
+            "step": 1
+          },
+          "default": {
+            "vector": [
+              0,
+              0
+            ]
+          }
+        },
+        "pace": {
+          "label": "Pace, per cent of its speed",
+          "kind": {
+            "kind": "int",
+            "min": 0,
+            "max": 400
+          },
+          "default": {
+            "int": 100
+          }
+        },
+        "army_1": {
+          "label": "Army 1: soldiers in the fight, at the start",
+          "kind": {
+            "kind": "vector",
+            "min": 0,
+            "max": 10000000,
+            "step": 1
+          },
+          "default": {
+            "vector": [
+              0,
+              0
+            ]
+          }
+        },
+        "army_2": {
+          "label": "Army 2: soldiers in the fight, at the start",
+          "kind": {
+            "kind": "vector",
+            "min": 0,
+            "max": 10000000,
+            "step": 1
+          },
+          "default": {
+            "vector": [
+              0,
+              0
+            ]
+          }
+        },
+        "army_3": {
+          "label": "Army 3: soldiers in the fight, at the start",
+          "kind": {
+            "kind": "vector",
+            "min": 0,
+            "max": 10000000,
+            "step": 1
+          },
+          "default": {
+            "vector": [
+              0,
+              0
+            ]
+          }
+        },
+        "army_4": {
+          "label": "Army 4: soldiers in the fight, at the start",
+          "kind": {
+            "kind": "vector",
+            "min": 0,
+            "max": 10000000,
+            "step": 1
+          },
+          "default": {
+            "vector": [
+              0,
+              0
+            ]
+          }
+        },
+        "toll_1": {
+          "label": "Army 1: soldiers lost, enemies felled",
+          "kind": {
+            "kind": "vector",
+            "min": 0,
+            "max": 10000000,
+            "step": 1
+          },
+          "default": {
+            "vector": [
+              0,
+              0
+            ]
+          }
+        },
+        "toll_2": {
+          "label": "Army 2: soldiers lost, enemies felled",
+          "kind": {
+            "kind": "vector",
+            "min": 0,
+            "max": 10000000,
+            "step": 1
+          },
+          "default": {
+            "vector": [
+              0,
+              0
+            ]
+          }
+        },
+        "toll_3": {
+          "label": "Army 3: soldiers lost, enemies felled",
+          "kind": {
+            "kind": "vector",
+            "min": 0,
+            "max": 10000000,
+            "step": 1
+          },
+          "default": {
+            "vector": [
+              0,
+              0
+            ]
+          }
+        },
+        "toll_4": {
+          "label": "Army 4: soldiers lost, enemies felled",
+          "kind": {
+            "kind": "vector",
+            "min": 0,
+            "max": 10000000,
+            "step": 1
+          },
+          "default": {
+            "vector": [
+              0,
+              0
+            ]
+          }
+        },
+        "news": {
+          "label": "Latest news for screens: packed, seconds in",
+          "kind": {
+            "kind": "vector",
+            "min": 0,
+            "max": 10000000,
+            "step": 0.01
+          },
+          "default": {
+            "vector": [
+              0,
+              0
+            ]
+          }
+        },
+        "news_before": {
+          "label": "The news before it: packed, seconds in",
+          "kind": {
+            "kind": "vector",
+            "min": 0,
+            "max": 10000000,
+            "step": 0.01
+          },
+          "default": {
+            "vector": [
+              0,
+              0
+            ]
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "label": "Real up close",
+  "version": 1,
+  "description": "On a living crowd: people who come near a player turn into real characters the game can talk to, bump into, sell to or fight, and melt back into the crowd once the player has gone. Leave Becomes empty to use the crowd's own people, or name a character of yours.",
+  "settings": {
+    "becomes": {
+      "label": "Becomes",
+      "kind": { "kind": "text", "max_chars": 128 },
+      "default": { "text": "" },
+      "description": "The object id of the character a passer-by becomes: a template with its own behaviours. Empty makes a copy of the same person they were."
+    },
+    "reach": { "label": "How near a player, metres", "kind": { "kind": "number", "min": 1, "max": 60 }, "default": { "number": 6 } },
+    "leaves": { "label": "How far before they melt back, metres", "kind": { "kind": "number", "min": 2, "max": 200 }, "default": { "number": 14 } },
+    "most": { "label": "Most at once", "kind": { "kind": "int", "min": 1, "max": 64 }, "default": { "int": 6 } },
+    "lift": { "label": "How high its middle is over its feet, metres", "kind": { "kind": "number", "min": 0, "max": 10 }, "default": { "number": 0 }, "description": "0 when the character stands on its own origin, 1 for a two-metre capsule." },
+    "every": { "label": "Ticks between looks", "kind": { "kind": "int", "min": 2, "max": 60 }, "default": { "int": 10 } }
+  }
+}
