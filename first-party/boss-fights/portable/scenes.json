@@ -1,0 +1,326 @@
+{
+  "about": "Scenes that show whether the game parts play as they should. A port to another engine is finished when every scene passes in it, as it does in Cashel, and answers.json passes too. README.md in this folder says how to read a scene.",
+  "rules": "answers.json",
+  "player": {"health": 100, "size": 1},
+  "book": {
+    "book": 1,
+    "fighters": {
+      "brute": {
+        "name": "Brute",
+        "role": "elite",
+        "health": 200,
+        "sight": 12,
+        "keep": 1.8,
+        "speed": 3,
+        "attacks": [
+          {
+            "id": "slam",
+            "name": "Slam",
+            "shape": "circle",
+            "at": "self",
+            "radius": 3,
+            "near": 0,
+            "far": 3,
+            "warn": 1,
+            "lock": 0.5,
+            "strike": 0.15,
+            "damage": 10,
+            "push": 0,
+            "cooldown": 1,
+            "rest": 0.5
+          }
+        ]
+      },
+      "left": {
+        "name": "Left guard",
+        "role": "soldier",
+        "health": 60,
+        "sight": 12,
+        "keep": 1.8,
+        "speed": 3,
+        "attacks": [
+          {
+            "id": "cut",
+            "name": "Cut",
+            "shape": "cone",
+            "at": "ahead",
+            "radius": 3,
+            "angle": 120,
+            "near": 0,
+            "far": 2.6,
+            "warn": 0.6,
+            "lock": 0.4,
+            "strike": 0.15,
+            "damage": 1,
+            "push": 0,
+            "cooldown": 0.6,
+            "rest": 0.4
+          }
+        ]
+      },
+      "right": {
+        "name": "Right guard",
+        "role": "soldier",
+        "health": 60,
+        "sight": 12,
+        "keep": 1.8,
+        "speed": 3,
+        "attacks": [
+          {
+            "id": "cut",
+            "name": "Cut",
+            "shape": "cone",
+            "at": "ahead",
+            "radius": 3,
+            "angle": 120,
+            "near": 0,
+            "far": 2.6,
+            "warn": 0.6,
+            "lock": 0.4,
+            "strike": 0.15,
+            "damage": 1,
+            "push": 0,
+            "cooldown": 0.6,
+            "rest": 0.4
+          }
+        ]
+      },
+      "archer": {
+        "name": "Archer",
+        "role": "shooter",
+        "health": 40,
+        "sight": 12,
+        "keep": 7,
+        "speed": 3,
+        "wait": 9,
+        "attacks": [
+          {
+            "id": "bolt",
+            "name": "Bolt",
+            "shape": "shot",
+            "at": "ahead",
+            "radius": 0.35,
+            "length": 16,
+            "speed": 12,
+            "near": 0,
+            "far": 12,
+            "warn": 0.6,
+            "lock": 0.3,
+            "damage": 8,
+            "push": 0,
+            "cooldown": 20,
+            "rest": 0.5
+          }
+        ]
+      },
+      "husk": {
+        "name": "Husk",
+        "role": "helper",
+        "health": 20,
+        "sight": 12,
+        "keep": 1.8,
+        "speed": 3,
+        "attacks": [
+          {
+            "id": "cut",
+            "name": "Cut",
+            "shape": "cone",
+            "at": "ahead",
+            "radius": 3,
+            "angle": 120,
+            "near": 0,
+            "far": 2.6,
+            "warn": 0.6,
+            "lock": 0.4,
+            "strike": 0.15,
+            "damage": 1,
+            "push": 0,
+            "cooldown": 0.6,
+            "rest": 0.4
+          }
+        ]
+      },
+      "warden": {
+        "name": "The Warden",
+        "role": "boss",
+        "health": 300,
+        "sight": 12,
+        "keep": 1.8,
+        "speed": 3,
+        "stance": 60,
+        "stagger": 2,
+        "attacks": [
+          {
+            "id": "slam",
+            "name": "Slam",
+            "shape": "circle",
+            "at": "self",
+            "radius": 3,
+            "near": 0,
+            "far": 3,
+            "warn": 1,
+            "lock": 0.5,
+            "strike": 0.15,
+            "damage": 10,
+            "push": 0,
+            "cooldown": 1,
+            "rest": 0.5
+          }
+        ],
+        "phases": [
+          {"name": "Calm"},
+          {
+            "name": "Furious",
+            "at": 0.5,
+            "speed": 1.3,
+            "pace": 1.5,
+            "damage": 2,
+            "roar": 1,
+            "call": "husk",
+            "count": 2
+          }
+        ]
+      }
+    },
+    "fights": {
+      "pair": {"name": "A pair", "turns": 1, "far_turns": 1, "rest": 0.2, "hold": 4, "waves": []},
+      "gate": {
+        "name": "The gate",
+        "turns": 2,
+        "far_turns": 1,
+        "between": 0.5,
+        "win": "all",
+        "waves": [[{"fighter": "husk", "count": 2}], [{"fighter": "warden", "count": 1}]]
+      }
+    }
+  },
+  "scenes": [
+    {
+      "name": "It warns, then strikes where it warned",
+      "player": {"at": [0, 0]},
+      "fighters": [{"is": "brute", "at": [2.5, 0]}],
+      "steps": [
+        {"until": {"event": "wake", "who": "brute"}, "within": 2},
+        {"until": {"event": "warn", "who": "brute", "attack": "slam"}, "within": 3},
+        {"check": {"player_health": 100}},
+        {"until": {"event": "strike", "who": "brute", "attack": "slam"}, "within": 2, "after": [0.9, 1.15]},
+        {"check": {"player_health": 90}, "within": 0.4}
+      ]
+    },
+    {
+      "name": "Out of the warned place, nobody is hit",
+      "player": {"at": [0, 0]},
+      "fighters": [{"is": "brute", "at": [2.5, 0]}],
+      "steps": [
+        {"until": {"event": "warn", "who": "brute"}, "within": 5},
+        {"wait": 0.2},
+        {"move": "player", "to": [-6, 0]},
+        {"until": {"event": "strike", "who": "brute"}, "within": 2},
+        {"wait": 0.4},
+        {"check": {"player_health": 100}}
+      ]
+    },
+    {
+      "name": "It waits until somebody comes near, or hits it",
+      "player": {"at": [0, 0]},
+      "fighters": [{"is": "brute", "at": [20, 0]}],
+      "steps": [
+        {"never": {"event": "wake"}, "for": 2},
+        {"check": {"doing": ["brute", "waiting"]}},
+        {"hit": "brute", "points": 5},
+        {"until": {"event": "wake", "who": "brute"}, "within": 1}
+      ]
+    },
+    {
+      "name": "Two that share one turn never attack at once",
+      "player": {"at": [0, 0]},
+      "fighters": [{"is": "left", "at": [4, 0], "fight": "pair"}, {"is": "right", "at": [-4, 0], "fight": "pair"}],
+      "steps": [{"until": {"event": "wake"}, "within": 2}, {"at_once": 1, "for": 10, "seen": ["left", "right"]}]
+    },
+    {
+      "name": "A shot flies, hits once and is gone",
+      "player": {"at": [0, 0]},
+      "fighters": [{"is": "archer", "at": [7, 0]}],
+      "steps": [
+        {"until": {"event": "strike", "who": "archer", "attack": "bolt"}, "within": 6},
+        {"check": {"player_health": 100}},
+        {"check": {"player_health": 92}, "within": 1.5},
+        {"wait": 1},
+        {"check": {"player_health": 92}}
+      ]
+    },
+    {
+      "name": "Half its health gone, it changes and calls for help",
+      "player": {"at": [0, 0]},
+      "fighters": [{"is": "warden", "at": [5, 0], "fight": "gate"}],
+      "steps": [
+        {"until": {"event": "wake", "who": "warden"}, "within": 2},
+        {"check": {"standing": ["husk", 0]}},
+        {"hit": "warden", "points": 140},
+        {"never": {"event": "phase"}, "for": 0.5},
+        {"hit": "warden", "points": 20},
+        {"until": {"event": "phase", "who": "warden", "phase": 2}, "within": 3},
+        {"check": {"standing": ["husk", 2]}, "within": 1.5},
+        {"until": {"event": "strike", "who": "warden", "attack": "slam"}, "within": 8},
+        {"wait": 0.1}
+      ]
+    },
+    {
+      "name": "Enough hits at once open it up",
+      "player": {"at": [0, 0]},
+      "fighters": [{"is": "warden", "at": [5, 0]}],
+      "steps": [
+        {"until": {"event": "wake", "who": "warden"}, "within": 2},
+        {"hit": "warden", "points": 25},
+        {"hit": "warden", "points": 25},
+        {"never": {"event": "stagger"}, "for": 0.2},
+        {"hit": "warden", "points": 25},
+        {"until": {"event": "stagger", "who": "warden"}, "within": 0.3},
+        {"check": {"doing": ["warden", "staggered"]}},
+        {"never": {"event": "warn", "who": "warden"}, "for": 1.6},
+        {"until": {"event": "warn", "who": "warden"}, "within": 5}
+      ]
+    },
+    {
+      "name": "The arena shuts, brings its waves in and opens once it is won",
+      "player": {"at": [0, -16]},
+      "arena": {"fight": "gate", "at": [0, 0], "wide": 18, "deep": 18},
+      "steps": [
+        {"wait": 0.5},
+        {"check": {"fight": "waiting", "gates": "open"}},
+        {"move": "player", "to": [0, -5]},
+        {"until": {"event": "start"}, "within": 1},
+        {"check": {"gates": "shut", "fight": "fighting"}, "within": 1},
+        {"until": {"event": "wave", "wave": 1}, "within": 2},
+        {"check": {"standing": ["husk", 2]}, "within": 0.5},
+        {"hit": "husk", "points": 20},
+        {"hit": "husk", "points": 20},
+        {"until": {"event": "wave", "wave": 2}, "within": 3},
+        {"check": {"standing": ["warden", 1]}, "within": 0.5},
+        {"hit": "warden", "points": 300},
+        {"until": {"event": "down", "fighter": "warden"}, "within": 1},
+        {"until": {"event": "end", "won": true}, "within": 2},
+        {"check": {"gates": "open", "fight": "won"}, "within": 1.5}
+      ]
+    },
+    {
+      "name": "With everybody gone it is set up again, as good as new",
+      "player": {"at": [0, -16]},
+      "arena": {"fight": "gate", "at": [0, 0], "wide": 18, "deep": 18},
+      "steps": [
+        {"wait": 0.5},
+        {"move": "player", "to": [0, -5]},
+        {"until": {"event": "start"}, "within": 1},
+        {"until": {"event": "wave", "wave": 1}, "within": 2},
+        {"hit": "husk", "points": 20},
+        {"move": "player", "to": [0, -30]},
+        {"until": {"event": "end", "won": false}, "within": 6},
+        {"check": {"fight": "waiting", "gates": "open", "standing": ["husk", 0]}, "within": 2},
+        {"move": "player", "to": [0, -5]},
+        {"until": {"event": "start"}, "within": 1},
+        {"until": {"event": "wave", "wave": 1}, "within": 2},
+        {"check": {"standing": ["husk", 2]}, "within": 0.5}
+      ]
+    }
+  ]
+}

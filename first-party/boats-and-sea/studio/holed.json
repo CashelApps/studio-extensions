@@ -1,0 +1,14 @@
+{
+  "viewer": "scene",
+  "trial": {
+    "tool": "show_boat",
+    "values_of": "dockyard",
+    "args": {
+      "show": "holed",
+      "trial": true
+    }
+  },
+  "frame": "changed",
+  "make": false,
+  "about": "Your design holed on a copy of the game, her side seen through. Play carries on from the moment you chose."
+}

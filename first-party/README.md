@@ -7,11 +7,19 @@ These are the plugins made by Cashel. Each folder contains a Studio plugin manif
 | [Aseprite Bridge](aseprite-bridge/docs/index.md) | Edit and rescale pixel art in your installed copy of Aseprite. | A copy of a small sprite |
 | [Behaviour Trees](behaviour-trees/docs/index.md) | Build and check character behaviours. | A character with patrol points |
 | [Blender Bridge](blender-bridge/docs/index.md) | Edit a model, simplify or retopologise it, unwrap UVs, rig, bake or use a reviewed add-on operation. | A copy of a static model |
+| [Boats and Sea](boats-and-sea/docs/index.md) | Design boats that sail, motor, flood and sink, with storms, races and helm gauges. | A 3D scene with a sea and a player |
+| [Boss Fights](boss-fights/docs/index.md) | Build bosses and enemies that warn before they strike, change phase and take turns, with arenas, traps and a boss bar. | A player who can move, and one ready-made boss |
 | [Camera Kit](camera-kit/docs/index.md) | Frame a target, follow a path or switch cameras by priority. | Two shots with different priorities |
-| [Dialogue and Quests](dialogue-quests/docs/index.md) | Give characters conversations and link them to quest objectives. | A short conversation with two choices |
+| [Dialogue and Quests](dialogue-quests/docs/index.md) | Draw branching quests with choices people remember and several endings, with a talk box, tracker and journal. | A quest with one choice and two endings, played through in Try it |
+| [Diggable Worlds](diggable-worlds/docs/index.md) | Dig, tunnel, blast and mine ground made of layers, ore and caves, in 3D and flat games. | A flat test level, set up in one press |
 | [Houdini Bridge](houdini-bridge/docs/index.md) | Inspect a trusted Houdini Digital Asset and generate a model from its settings. | A local building generator and a copy of a model |
+| [Huge Battles](huge-battles/docs/index.md) | Fight battles between armies of thousands, with formations, morale and orders, planned from above. | A flat field and two small armies |
+| [Living Crowds](living-crowds/docs/index.md) | Fill streets, squares and stands with thousands of people who react, a town with homes and jobs, and traffic. | A 3D scene with some open ground |
+| [Melee Combat](melee-combat/docs/index.md) | Give any character strings of blows, blocks, parries, dodges and lock-on, and build your own combos. | A 3D, side-on or top-down game with a player |
+| [Parkour](parkour/docs/index.md) | Give a character slides, vaults, climbs, wall runs, ziplines, a grappling hook and rails, then map where it can go. | A character and a few boxes to climb |
 | [Project Health](project-health/docs/index.md) | Check a game and explain which problems to fix first. | A quick check on a saved game |
-| [River Tools](river-tools/docs/index.md) | Carve and inspect flowing rivers on terrain. | A downhill path on a test terrain |
+| [River Tools](river-tools/docs/index.md) | Find, carve, shape and check flowing rivers on terrain. | A downhill path on a test terrain |
+| [Skills and Loot](skills-loot/docs/index.md) | Give any game stats, levels, skill trees, abilities, gear and loot, with its screens in five art styles. | A hero, a foe and a chest |
 | [Toon Looks](toon-looks/docs/index.md) | Apply, tune and remove a stylised look in a 3D game. | A scene with several materials |
 | [Weapon Workshop](weapon-workshop/docs/index.md) | Let players swap a weapon’s parts and looks at a bench, with recoil, aim, handling and range that change with each. | A game with a player: press Set it up |
 | [ZBrush Bridge](zbrush-bridge/docs/index.md) | Sculpt in ZBrush, then simplify the mesh and bake detail in Blender. | A copy of a static prop |

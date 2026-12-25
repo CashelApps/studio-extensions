@@ -1,0 +1,17 @@
+{
+  "viewer": "scene",
+  "trial": {
+    "tool": "make_trap",
+    "values_of": "fights",
+    "args": {
+      "trial": true
+    }
+  },
+  "frame": "changed",
+  "pointer": {
+    "pick": "ground",
+    "label": "Place it",
+    "about": "Click where the trap should be."
+  },
+  "about": "The trap as it would stand in your game, drawn at its true size. Click the ground to put it there. Nothing changes until you press Make it."
+}

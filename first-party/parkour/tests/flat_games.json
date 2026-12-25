@@ -1,0 +1,86 @@
+{
+  "about": "A flat game is told these moves are for 3D ones",
+  "space": "2d",
+  "start": [
+    {
+      "edit": "create_scene",
+      "scene": "level",
+      "name": "Level"
+    },
+    {
+      "edit": "create_object",
+      "object": "hero",
+      "name": "Hero",
+      "parent": {
+        "scene": "level"
+      }
+    }
+  ],
+  "steps": [
+    {
+      "tool": "give_parkour",
+      "arguments": {
+        "object": "hero"
+      },
+      "socket": "palette",
+      "expect": {
+        "stops": "flat",
+        "changes": false
+      }
+    },
+    {
+      "tool": "list_parkour",
+      "arguments": {},
+      "expect": {
+        "says": "flat",
+        "changes": false
+      }
+    },
+    {
+      "tool": "add_line",
+      "arguments": {
+        "from": [
+          0,
+          3,
+          0
+        ],
+        "to": [
+          0,
+          1,
+          9
+        ]
+      },
+      "socket": "palette",
+      "expect": {
+        "stops": "flat",
+        "changes": false
+      }
+    },
+    {
+      "tool": "add_point",
+      "arguments": {
+        "at": [
+          [
+            0,
+            5,
+            0
+          ]
+        ]
+      },
+      "socket": "tab.objects.item",
+      "expect": {
+        "stops": "flat",
+        "changes": false
+      }
+    },
+    {
+      "tool": "practice_course",
+      "arguments": {},
+      "socket": "palette",
+      "expect": {
+        "stops": "flat",
+        "changes": false
+      }
+    }
+  ]
+}

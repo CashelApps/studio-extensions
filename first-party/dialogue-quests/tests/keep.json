@@ -1,0 +1,145 @@
+{
+  "about": "Only a quest that names another's id takes its place, and one that is stopped leaves what was there alone",
+  "start": [
+    {"edit": "create_scene", "scene": "main", "name": "Main"},
+    {"edit": "create_object", "object": "hero", "name": "Hero", "parent": {"scene": "main"}},
+    {"edit": "set_setting", "target": {"on": "object", "object": "hero", "key": "player"}, "value": 1},
+    {"edit": "create_object", "object": "mara", "name": "Mara", "parent": {"scene": "main"}},
+    {"edit": "create_object", "object": "dock", "name": "Dock", "parent": {"scene": "main"}}
+  ],
+  "steps": [
+    {
+      "tool": "write_quest",
+      "arguments": {
+        "quest": {
+          "title": "Old Well",
+          "start": {"who": "mara"},
+          "steps": [{"id": "go", "tasks": ["reach nowhere"]}, {"id": "done", "kind": "ending", "title": "Done"}]
+        }
+      },
+      "expect": {"says": "the drawing in the quest editor is marked", "changes": false}
+    },
+    {
+      "tool": "write_quest",
+      "arguments": {
+        "quest": {
+          "title": "Old Well",
+          "start": {"who": "mara"},
+          "steps": [{"id": "go", "tasks": ["reach dock"]}, {"id": "done", "kind": "ending", "title": "Done"}]
+        }
+      },
+      "expect": {"says": "Old Well (old_well) is in the game", "changes": true}
+    },
+    {
+      "tool": "write_quest",
+      "arguments": {
+        "quest": {
+          "title": "Old Well!",
+          "start": {"who": "mara"},
+          "steps": [{"id": "go", "tasks": ["reach dock"]}, {"id": "done", "kind": "ending", "title": "Done"}]
+        }
+      },
+      "expect": {"stops": "The quest Old Well (old_well) already exists"}
+    },
+    {
+      "tool": "make_quest",
+      "arguments": {"quest_title": "Old Well", "quest_giver": "mara", "quest_steps": "talk mara"},
+      "expect": {"stops": "already exists"}
+    },
+    {
+      "tool": "write_quest",
+      "arguments": {
+        "quest": {
+          "id": "old_well",
+          "title": "Old Well",
+          "start": {"who": "mara"},
+          "steps": [{"id": "go", "tasks": ["reach nowhere"]}, {"id": "done", "kind": "ending", "title": "Done"}]
+        }
+      },
+      "expect": {"says": "Nothing changed in the game, and the drawing in the quest editor is as it was", "changes": false}
+    },
+    {
+      "tool": "build_quest",
+      "arguments": {"graph": "old_well"},
+      "expect": {"says": "it was already as it is drawn, so nothing changed", "changes": false}
+    },
+    {
+      "tool": "write_quest",
+      "arguments": {
+        "quest_text": "{\"format\": 1, \"quests\": [{\"id\": \"old_well\", \"title\": \"Old Well\", \"start\": {\"who\": \"mara\"}, \"steps\": [{\"id\": \"go\", \"tasks\": [\"reach dock\"]}, {\"id\": \"done\", \"kind\": \"ending\", \"title\": \"Done\"}]}]}"
+      },
+      "expect": {"stops": "Replace quests with the same id"}
+    },
+    {
+      "tool": "write_quest",
+      "arguments": {
+        "quest_text": "{\"format\": 1, \"quests\": [{\"id\": \"old_well\", \"title\": \"Old Well\", \"start\": {\"who\": \"mara\"}, \"steps\": [{\"id\": \"go\", \"tasks\": [\"reach dock\"]}, {\"id\": \"done\", \"kind\": \"ending\", \"title\": \"Done\"}]}]}",
+        "replace_quests": true
+      },
+      "expect": {"says": "Old Well (old_well) is in the game", "changes": false}
+    },
+    {
+      "tool": "write_quest",
+      "arguments": {
+        "quest": {
+          "id": "old_well",
+          "title": "The Old Well",
+          "start": {"who": "mara"},
+          "steps": [{"id": "go", "tasks": ["reach mara"]}, {"id": "done", "kind": "ending", "title": "Done"}]
+        }
+      },
+      "expect": {"says": "The Old Well (old_well) is in the game", "changes": true}
+    },
+    {
+      "tool": "draw_quest",
+      "arguments": {"new_title": "New Boat", "new_who": "mara"},
+      "expect": {"says": "Started New Boat", "changes": false}
+    },
+    {
+      "tool": "write_quest",
+      "arguments": {
+        "quest": {
+          "title": "New Boat",
+          "start": {"who": "mara"},
+          "steps": [{"id": "go", "tasks": ["reach dock"]}, {"id": "done", "kind": "ending", "title": "Done"}]
+        }
+      },
+      "expect": {"stops": "A drawing called New Boat (new_boat) already exists"}
+    },
+    {
+      "tool": "remove_quest",
+      "arguments": {"quest": "New Boat"},
+      "expect": {"stops": "its drawing is all there is of it"}
+    },
+    {
+      "tool": "write_quest",
+      "arguments": {
+        "quest": {
+          "id": "new_boat",
+          "title": "New Boat",
+          "start": {"who": "mara"},
+          "steps": [{"id": "go", "tasks": ["reach dock"]}, {"id": "done", "kind": "ending", "title": "Done"}]
+        }
+      },
+      "expect": {"says": "New Boat (new_boat) is in the game", "changes": true}
+    },
+    {
+      "tool": "write_quest",
+      "arguments": {
+        "quest": {
+          "title": "People",
+          "start": {"who": "mara"},
+          "steps": [{"id": "go", "tasks": ["reach dock"]}, {"id": "done", "kind": "ending", "title": "Done"}]
+        }
+      },
+      "expect": {"says": "People (people) is in the game", "changes": true}
+    },
+    {"tool": "story_map", "expect": {"says": "3 quests", "changes": false}},
+    {
+      "tool": "build_quest",
+      "arguments": {"graph": "people"},
+      "expect": {"says": "it was already as it is drawn, so nothing changed", "changes": false}
+    },
+    {"tool": "list_quests", "expect": {"says": "3 quests", "changes": false}}
+  ]
+}

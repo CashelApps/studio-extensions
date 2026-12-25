@@ -1,8 +1,26 @@
 {
   "type": "object",
   "properties": {
-    "screens_look": { "type": "string", "enum": ["plain", "pixel", "storybook", "sci_fi", "cartoon"], "description": "The look to start from: plain, pixel, storybook, sci_fi or cartoon. The game's theme can restyle it after." },
-    "screens_talk": { "type": "boolean", "description": "Adds the talk box and its choices. Yes unless you say." },
-    "screens_tracker": { "type": "boolean", "description": "Adds the quest tracker, the player's quests and their step. Yes unless you say." }
+    "screens_look": {
+      "type": "string",
+      "enum": ["own", "plain", "minimal", "fantasy", "storybook", "pixel", "sci_fi", "cartoon"],
+      "description": "The look to start from. own, or left out, keeps the look the screens have, or picks the one that suits how the game is drawn. The game's theme can restyle it after."
+    },
+    "screens_talk": {
+      "type": "boolean",
+      "description": "The talk box and its choices. Yes unless you say."
+    },
+    "screens_tracker": {
+      "type": "boolean",
+      "description": "The quest tracker: each quest's step, its counts and time, and a banner as one starts, ends or fails. Yes unless you say."
+    },
+    "screens_markers": {
+      "type": "boolean",
+      "description": "Marks over where a quest leads and over everyone with a quest to give. Yes unless you say."
+    },
+    "screens_journal": {
+      "type": "boolean",
+      "description": "The journal, a screen of its own with every quest's story so far and how people feel about the player. Yes unless you say."
+    }
   }
 }

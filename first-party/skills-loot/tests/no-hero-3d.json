@@ -1,0 +1,61 @@
+{
+  "about": "A 3D game with no player yet has its book, its foes and its loot first",
+  "space": "3d",
+  "start": [
+    {
+      "edit": "create_scene",
+      "scene": "main",
+      "name": "Main"
+    },
+    {
+      "edit": "create_object",
+      "object": "rat",
+      "name": "Rat",
+      "parent": {
+        "scene": "main"
+      }
+    },
+    {
+      "edit": "create_object",
+      "object": "crate",
+      "name": "Crate",
+      "parent": {
+        "scene": "main"
+      }
+    }
+  ],
+  "steps": [
+    {
+      "tool": "start",
+      "arguments": {
+        "book": "fantasy"
+      },
+      "expect": {
+        "changes": true,
+        "says": "no player yet"
+      }
+    },
+    {
+      "tool": "give_loot",
+      "arguments": {
+        "object": "crate",
+        "table": "chest"
+      },
+      "expect": {
+        "changes": true,
+        "says": "opened"
+      }
+    },
+    {
+      "tool": "give_hero",
+      "arguments": {
+        "object": "rat",
+        "level": 3
+      },
+      "expect": {
+        "changes": true,
+        "says": "level 3"
+      }
+    }
+  ]
+}
