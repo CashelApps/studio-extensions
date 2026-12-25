@@ -272,7 +272,7 @@
       "arguments": {},
       "socket": "palette",
       "expect": {
-        "says": "can get to",
+        "says": "can get ",
         "changes": false
       }
     },

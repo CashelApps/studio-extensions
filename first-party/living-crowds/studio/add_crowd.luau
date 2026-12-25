@@ -97,7 +97,7 @@ function run(input)
 	local look
 	if game.trying(input) then
 		local roads = if kind and kind.place == "streets" then game.roads() else nil
-		look = game.staged(view.ground(game.laid(game.start()), roads, game.view_reach(SEEN))).look
+		look = game.staged(view.ground(game.laid(game.start()), roads, game.view_reach(SEEN), game.flat() ~= nil)).look
 	end
 	if (args.pointer or look) and ask.at == nil and ask.path == nil and kind and kind.place ~= "streets" then
 		return { says = DRAW[kind.place], look = look }
