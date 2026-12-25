@@ -1,0 +1,19 @@
+{
+  "type": "object",
+  "properties": {
+    "window": {
+      "type": "boolean",
+      "description": "Everything the planner's window shows. Leave out for a short answer."
+    },
+    "draw": {
+      "type": "boolean",
+      "description": "Draw the planner's map as the battle is now."
+    },
+    "picked": {
+      "type": "string",
+      "description": "The object chosen in the scene.",
+      "maxLength": 120
+    }
+  },
+  "additionalProperties": false
+}

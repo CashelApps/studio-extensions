@@ -1,0 +1,224 @@
+{
+  "about": "A market in a game with nobody in it yet: it makes stand-in people, fills up, keeps its own hours and reads as having nothing wrong",
+  "space": "3d",
+  "start": [
+    {
+      "edit": "create_scene",
+      "scene": "main",
+      "name": "Main"
+    },
+    {
+      "edit": "create_object",
+      "object": "world",
+      "name": "World",
+      "parent": {
+        "scene": "main"
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "world",
+        "key": "world"
+      },
+      "value": {
+        "bool": true
+      }
+    },
+    {
+      "edit": "create_object",
+      "object": "ground",
+      "name": "Ground",
+      "parent": {
+        "scene": "main"
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "ground",
+        "key": "shape"
+      },
+      "value": {
+        "text": "box"
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "ground",
+        "key": "scale"
+      },
+      "value": {
+        "vector3": [
+          400.0,
+          1.0,
+          400.0
+        ]
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "ground",
+        "key": "position"
+      },
+      "value": {
+        "vector3": [
+          0.0,
+          -0.5,
+          0.0
+        ]
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "ground",
+        "key": "body"
+      },
+      "value": {
+        "text": "static"
+      }
+    },
+    {
+      "edit": "create_object",
+      "object": "stall",
+      "name": "Fruit stall",
+      "parent": {
+        "scene": "main"
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "stall",
+        "key": "shape"
+      },
+      "value": {
+        "text": "box"
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "stall",
+        "key": "scale"
+      },
+      "value": {
+        "vector3": [
+          2.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "stall",
+        "key": "position"
+      },
+      "value": {
+        "vector3": [
+          0.0,
+          0.5,
+          4.0
+        ]
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "stall",
+        "key": "body"
+      },
+      "value": {
+        "text": "static"
+      }
+    }
+  ],
+  "steps": [
+    {
+      "tool": "read_crowds",
+      "expect": {
+        "says": null,
+        "changes": false
+      }
+    },
+    {
+      "tool": "add_crowd",
+      "arguments": {
+        "kind": "market",
+        "name": "Fruit market",
+        "at": [
+          0,
+          0
+        ],
+        "size": [
+          24,
+          0,
+          18
+        ],
+        "full": "busy"
+      },
+      "expect": {
+        "says": "people made of plain shapes",
+        "changes": true,
+        "game_has": "crowd = \"area\""
+      }
+    },
+    {
+      "tool": "add_stop",
+      "socket": "tab.objects.item",
+      "handed": {
+        "object": "stall"
+      },
+      "arguments": {
+        "share": 0.4,
+        "does": "look"
+      },
+      "expect": {
+        "says": "“Fruit stall”",
+        "changes": true,
+        "game_has": "crowd = \"stop\""
+      }
+    },
+    {
+      "tool": "change_crowd",
+      "arguments": {
+        "keeps": "shops",
+        "opens": 8,
+        "closes": 18
+      },
+      "expect": {
+        "says": "keeps shops hours",
+        "changes": true,
+        "game_has": "crowd_hours"
+      }
+    },
+    {
+      "tool": "draw_map",
+      "arguments": {},
+      "expect": {
+        "says": "1 crowds and 1 places",
+        "changes": false
+      }
+    },
+    {
+      "tool": "read_crowds",
+      "expect": {
+        "changes": false
+      }
+    }
+  ]
+}

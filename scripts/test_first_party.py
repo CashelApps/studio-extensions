@@ -73,14 +73,37 @@ class FirstParty(unittest.TestCase):
                     first_party.inspect_source(root)
                 extra.unlink()
 
-    def test_preview_pictures_are_small_webp_files_in_their_own_folder(self):
+    def test_pictures_are_plain_small_and_in_their_own_folder(self):
+        with tempfile.TemporaryDirectory() as scratch:
+            root = Path(scratch) / "huge-battles"
+            copytree(ROOT / "first-party" / "huge-battles", root)
+            first_party.inspect_source(root)
+            for kept in (next((root / "pictures").glob("*.png")), next((root / "pictures").glob("*.webp"))):
+                body = kept.read_bytes()
+                note = b"\0\0\0\x02tEXthi\0\0\0\0"
+                for wrong in (b"#!/bin/sh", body[:-1], body + b"more", body[:33] + note + body[33:],
+                              body + bytes(first_party.PICTURE_BYTES)):
+                    with self.subTest(kept=kept.name, size=len(wrong)):
+                        kept.write_bytes(wrong)
+                        with self.assertRaisesRegex(ValueError, "picture"):
+                            first_party.inspect_source(root)
+                kept.write_bytes(body)
+                stray = root / "studio" / kept.name
+                stray.write_bytes(body)
+                with self.assertRaisesRegex(ValueError, "unexpected source file"):
+                    first_party.inspect_source(root)
+                stray.unlink()
+            first_party.inspect_source(root)
+
+    def test_preview_pictures_are_small_and_in_their_own_folder(self):
         with tempfile.TemporaryDirectory() as scratch:
             root = Path(scratch) / "camera-kit"
             copytree(ROOT / "first-party" / "camera-kit", root)
             folder = root / "pictures"
             folder.mkdir()
             def webp(size):
-                return b"RIFF" + (size + 4).to_bytes(4, "little") + b"WEBP" + bytes(size)
+                return (b"RIFF" + (size + 12).to_bytes(4, "little") + b"WEBPVP8L"
+                        + size.to_bytes(4, "little") + bytes(size))
             good = folder / "look.webp"
             good.write_bytes(webp(64))
             rights = root / first_party.RIGHTS

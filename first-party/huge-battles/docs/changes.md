@@ -1,0 +1,8 @@
+# Changes
+
+## 1.0.0
+
+- The first version: battles in 3D and 2D from eight ready-made ones or your
+  own words, sixteen kinds of soldier and eight formations with room for
+  your own, a planner with a map and a forecast, and battle screens in five
+  looks.
