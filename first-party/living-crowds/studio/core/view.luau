@@ -28,9 +28,13 @@ local LINES, LABELS, STOPS = 150, 40, 40
 local OVER, NAMED = 0.12, 3.2
 
 -- How much of a view's width one letter of a name takes on a page, and how
--- much of it two names one behind the other keep between them, each on a
--- plate.
-local LETTER, ROW = 0.017, 0.062
+-- much of it a name on its plate takes from top to bottom.
+local LETTER, ROW = 0.017, 0.042
+
+-- How much a live view sees of what is a metre off, from its middle to its
+-- top: its camera sees 50 degrees. A stage is about 16 wide to 9 high.
+local UP = math.tan(math.rad(25))
+local ALONG = UP * 16 / 9
 
 -- The start of `name`, at most `most` bytes of it, with no letter cut in two.
 local function short(name, most)
@@ -139,22 +143,35 @@ local function middles(lines, from)
 	return out
 end
 
--- How many metres wide the picture is where `look` shows its box, or a
--- little less, seen on a stage about twice as wide as it is high.
-local function across(look)
-	local deep = (look.max[3] - look.min[3]) * math.sin(math.rad(-look.pitch))
-	return math.max(look.max[1] - look.min[1], deep * 16 / 9) * 1.15
+-- How the ground of `look`'s box is seen by the view's camera, which goes
+-- far enough back to have it all in with a tenth to spare. Answers how many
+-- metres wide the picture is where a point lies, more the further back it
+-- is, and where in the picture the point is, in shares of that width.
+local function seen_by(look)
+	local middle, tilt = halfway(look.min, look.max), math.rad(-look.pitch)
+	local half, deep = look.max[1] - middle[1], look.max[3] - middle[3]
+	local s, c = math.sin(tilt), math.cos(tilt)
+	local off = deep * c + math.max(half / ALONG, deep * s / UP) / 0.9
+	local function across(at)
+		return 2 * ALONG * (off + (middle[3] - at[3]) * c)
+	end
+	return across, function(at)
+		return (at[1] - middle[1]) / across(at), (at[3] - middle[3]) * s / across(at)
+	end
 end
 
 -- Where each name goes: the first of its `spots` where it covers no other.
 -- One with nowhere to go is left out. Answers the names to draw and how
 -- many were left out.
 local function placed(names, look)
-	local wide, put, left_out = across(look), {}, 0
+	local put, left_out = {}, 0
+	local _, spot_of = seen_by(look)
 	local function free(at, text)
+		local x, y = spot_of(at)
 		for _, other in ipairs(put) do
-			local apart = (#text + #other.text + 4) / 2 * LETTER * wide
-			if math.abs(at[1] - other.at[1]) < apart and math.abs(at[3] - other.at[3]) < ROW * wide then
+			local ox, oy = spot_of(other.at)
+			local apart = (#text + #other.text + 4) / 2 * LETTER
+			if math.abs(x - ox) < apart and math.abs(y - oy) < ROW then
 				return false
 			end
 		end
@@ -389,9 +406,10 @@ function view.homes(places)
 	local look = above(seen, 10, -48)
 	-- Just behind its ring or in front of it, which leaves the ring in sight,
 	-- or over it where there is no room for either.
-	local row = ROW * across(look) * 0.75
+	local across, lean = seen_by(look), math.sin(math.rad(-look.pitch))
 	for _, name in ipairs(names) do
 		local x, y, z = name.at[1], name.at[2], name.at[3]
+		local row = 0.7 * ROW * across(name.at) / lean
 		name.spots = { { x, y, z - row }, { x, y, z + row }, name.at }
 	end
 	return { look = look, drawings = on.drawings, unnamed = name_all(on, names, look) }

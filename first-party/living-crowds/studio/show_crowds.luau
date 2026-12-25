@@ -163,7 +163,12 @@ function shows.homes(args, on)
 		minutes = args.town_minutes,
 	}, on.crowds, "Living Crowds shows the town with its people", on.change)
 	local says = string.format("%s and where they live, work and go, at %s.", people(args.town_people or 200), days.clock(hour))
-	return says .. " Blue rings are homes, yellow work, green places to go and pink places to eat.", view.homes(made.places)
+	says ..= " Blue rings are homes, yellow work, green places to go and pink places to eat."
+	local seen = view.homes(made.places)
+	if seen and seen.unnamed > 0 then
+		says ..= string.format(" %s more have no room for a name here.", count(seen.unnamed))
+	end
+	return says, seen
 end
 
 function run(input)
