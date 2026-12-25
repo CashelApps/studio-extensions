@@ -23,8 +23,9 @@ A game whose stats have nothing to do with getting hurt shows no health.
 - **Pixel**: square corners, hard steps and blocky drawings.
 - **Clean**: flat dark glass with one bright colour.
 
-Pick one and press **Write the screens again**. The look adds the fonts it
-needs.
+The page shows your own game with its hero a few levels on. Pick a look, open
+the hero, the skills or only the HUD, and press **Put these in the game** once
+you like it. Until then nothing is written. The look adds the fonts it needs.
 
 ## Making them yours
 
@@ -34,7 +35,7 @@ leave out parts of the HUD you don't want.
 
 A game with a minimap in the corner, or words along the bottom, needs its HUD
 out of their way. Under **The HUD**, pick the corner its buttons sit in, and
-raise the gauges and slots.
+raise the gauges and slots. The view follows as you change them.
 
 A screen changed by hand is left alone when the others are written again.
 Turn on **Write screens I changed by hand anew too** to replace it.

@@ -158,92 +158,17 @@
          ]
         },
         {
-         "draw": {
-          "w": 960,
-          "h": 540,
-          "steps": [
-           {
-            "step": "image",
-            "x": 0,
-            "y": 0,
-            "w": 960,
-            "h": 540,
-            "picture": "pictures/look-dark_fantasy.webp"
-           }
-          ]
-         },
-         "height": 300,
-         "label": "A hero with a sword, their bag and their stats",
+         "astryx": "VStack",
          "when": {
           "key": "book",
-          "is": "fantasy"
-         }
-        },
-        {
-         "draw": {
-          "w": 960,
-          "h": 540,
-          "steps": [
-           {
-            "step": "image",
-            "x": 0,
-            "y": 0,
-            "w": 960,
-            "h": 540,
-            "picture": "pictures/look-sci_fi.webp"
-           }
-          ]
+          "not": "empty"
          },
-         "height": 300,
-         "label": "An operative with a rifle, their bag and their stats",
-         "when": {
-          "key": "book",
-          "is": "sci_fi"
-         }
-        },
-        {
-         "draw": {
-          "w": 960,
-          "h": 540,
-          "steps": [
-           {
-            "step": "image",
-            "x": 0,
-            "y": 0,
-            "w": 960,
-            "h": 540,
-            "picture": "pictures/look-storybook.webp"
-           }
-          ]
-         },
-         "height": 300,
-         "label": "A gardener with a watering can, their bag and their stats",
-         "when": {
-          "key": "book",
-          "is": "cosy"
-         }
-        },
-        {
-         "draw": {
-          "w": 960,
-          "h": 540,
-          "steps": [
-           {
-            "step": "image",
-            "x": 0,
-            "y": 0,
-            "w": 960,
-            "h": 540,
-            "picture": "pictures/look-clean.webp"
-           }
-          ]
-         },
-         "height": 300,
-         "label": "A hero, their bag and their stats",
-         "when": {
-          "key": "book",
-          "is": "empty"
-         }
+         "children": [
+          {
+           "stage": "start_stage",
+           "height": 360
+          }
+         ]
         }
        ]
       }
@@ -2338,6 +2263,10 @@
              }
             },
             {
+             "stage": "class_stage",
+             "height": 300
+            },
+            {
              "astryx": "TextInput",
              "key": "class_name",
              "default": "",
@@ -3084,20 +3013,18 @@
               "items": "board_items",
               "view": "board_view"
              },
-             "buttons": [
+             "menu": [
               {
-               "label": "Open",
+               "label": "Edit",
                "icon": "pencil",
                "run": "window",
                "args": {
                 "do": "edit",
                 "of": "skills"
                }
-              }
-             ],
-             "menu": [
+              },
               {
-               "label": "Make another like it",
+               "label": "Copy",
                "icon": "copy",
                "run": "window",
                "args": {
@@ -3106,7 +3033,7 @@
                }
               },
               {
-               "label": "Take it out",
+               "label": "Take out",
                "icon": "trash",
                "run": "window",
                "args": {
@@ -3167,7 +3094,7 @@
            "props": {
             "type": "supporting"
            },
-           "children": "Open a skill on the tree to change what it gives and what it needs."
+           "children": "Press a skill on the tree, then Edit, to change what it gives and what it needs."
           },
           {
            "astryx": "VStack",
@@ -4636,6 +4563,10 @@
              }
             },
             {
+             "stage": "item_stage",
+             "height": 250
+            },
+            {
              "astryx": "Grid",
              "props": {
               "columns": {
@@ -5548,6 +5479,18 @@
          "start": 440,
          "ui": [
           {
+           "astryx": "VStack",
+           "props": {
+            "padding": 3
+           },
+           "children": [
+            {
+             "stage": "rarity_stage",
+             "height": 250
+            }
+           ]
+          },
+          {
            "astryx": "EmptyState",
            "when": {
             "key": "read.window.nothing_rolled"
@@ -6433,6 +6376,10 @@
               "status": "warning",
               "title": "Something here needs a look"
              }
+            },
+            {
+             "stage": "loot_stage",
+             "height": 300
             },
             {
              "astryx": "Grid",
