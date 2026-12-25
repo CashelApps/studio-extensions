@@ -55,7 +55,7 @@ An id is lower-case letters, digits and `_`, starting with a letter, at most
 | `name` | A name for the kit. |
 | `health` | The health a usual enemy has, which times to bring one down are worked out from. 100 when left out. |
 | `slots` | The places a part can go, in the order the bench lists them: an `id` and a `name` each. |
-| `ratings` | Your own bars for the bench in place of the usual nine: an `id`, a `name` and `of`, a list of what each is worked out from. |
+| `ratings` | Your own bars for the bench in place of the usual nine: an `id`, a `name` and `of`, a list of what each is worked out from. One with `quiet = true` shows only while a part would change it. |
 
 ## A weapon
 

@@ -131,7 +131,7 @@ function run(input)
 	end
 	local more, changed = screens.add(kit, options, edits)
 	if players == 0 then
-		table.insert(more, "No player can open it yet, so press Set up on the Overview")
+		table.insert(more, "No player can open it yet, so press Finish setting up on the Weapons page")
 	end
 	local name = bench_screen.LOOKS[options.look].name
 	local did = `The workshop's screen is in the game, in the {name} look.`
@@ -142,7 +142,6 @@ function run(input)
 	end
 	return common.tell(
 		arguments,
-		"screen",
 		common.say(did, more),
 		{ x_level = "", x_money = "", x_money_name = "", x_font = "" }
 	)

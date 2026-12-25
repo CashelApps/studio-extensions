@@ -6,9 +6,9 @@ feel each change in how it kicks, aims, handles and reaches. The bench shows
 what a part would do before it goes on. It suits a service rifle, a ray gun or
 a foam dart blaster, in first person, third person and flat games.
 
-Makers get a workshop too. It draws weapons and parts in six styles, shows
-what every number does while you change it, tries out every build a player
-could make and says which parts nobody would pick.
+Makers get a workshop too, with four pages that work the same way: a list, the
+real weapon in their own game and a few controls. One button makes a game's
+own weapons customisable, or draws a first one in any of six styles.
 
 Requires Studio tools 17, sockets 12 and game script API 230 or later.
 
@@ -29,7 +29,7 @@ The rules know no engine. The files beside them join the rules to Cashel.
   `format/scenes.json`: twelve short plays for the thin layer. A copy that
   passes both [is right](docs/format.md#another-engine).
 - `studio/popup.json` and the four stages: the makers' workshop, with its
-  nine pages.
+  four pages.
 - `studio/tools/`: its tools, which the assistant uses too.
 - `studio/recipe.luau` and `studio/shapes.luau`: the shapes of nine kinds of
   weapon, seventeen kinds of part and a bench, each drawn from numbers and a

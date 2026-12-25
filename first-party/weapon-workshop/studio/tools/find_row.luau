@@ -1,7 +1,7 @@
 -- The rows of the workshop's lists to pick from, as a person opens or types
 -- in one: the kit's weapons, parts, slots and finishes, the words a part can
 -- be made for, need or keep off, the game's objects and materials, and the
--- parts one slot of the build in the fitting room takes. It changes nothing.
+-- parts one slot of the weapon on the page takes. It changes nothing.
 
 local Rules = require("game/rules")
 local common = require("../common")
@@ -65,7 +65,7 @@ local LISTS = {
 	end,
 	slot_parts = function(kit, arguments)
 		local book = Rules.open(kit)
-		local weapon = book.weapon[util.given(arguments, "b_weapon") or ""] or book.weapons[1]
+		local weapon = book.weapon[util.given(arguments, "b_weapon") or util.given(arguments, "w_id") or ""] or book.weapons[1]
 		local slot = weapon and Rules.every_slot(book, weapon)[tonumber(arguments.row) or 1]
 		return if slot then entries(Rules.parts_for(book, weapon, slot), does) else {}
 	end,

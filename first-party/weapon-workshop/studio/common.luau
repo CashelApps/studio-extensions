@@ -63,7 +63,7 @@ function common.need()
 	if why then
 		error(`The weapon kit can't be read: {why}`, 0)
 	end
-	error("This game has no weapon kit yet. Press Set up on the Weapon workshop's Overview (set_up), then try again.", 0)
+	error("This game has no weapon kit yet. Make its first weapon in the Weapon Workshop (set_up), then try again.", 0)
 end
 
 --- An empty kit with the usual slots, ready for its first weapon.
@@ -196,7 +196,7 @@ local function follow_screen(edits, before, after, says)
 	end
 	local same = old and bench_screen.body(bench_screen.make(old, found.options).html) == now
 	if not same then
-		table.insert(says, "The bench's screen was changed by hand, so it still shows the kit as it was. Make it again on the Workshop screen page to bring it up to date")
+		table.insert(says, "The bench's screen was changed by hand, so it still shows the kit as it was. Press its look on the Players' screen page to bring it up to date")
 		return
 	end
 	table.insert(edits, { edit = "replace_screen", screen = bench_screen.ID, source = made.html })
@@ -604,22 +604,12 @@ end
 -- Words
 --------------------------------------------------------------------------------
 
---- The popup's pages that say what a tool did, each under `said_` and its id.
-common.PAGES = { "overview", "weapons", "parts", "finishes", "fitting", "balance", "screen", "share" }
-
---- `values` with `words` said on the popup's `page`, and nothing on the rest.
-function common.saying(values, page: string?, words: string)
-	for _, one in common.PAGES do
-		values["said_" .. one] = if one == page then words else ""
-	end
-	return values
-end
-
---- A tool's answer: its words, also shown on the popup's `page` with whatever
---- else of the popup's values it changed. A run on a copy shows nothing.
-function common.tell(arguments, page: string, words: string, shown)
-	if arguments.take_parts ~= false then
-		util.show(common.saying(if shown then table.clone(shown) else {}, page, words))
+--- A tool's answer: its words, which the Studio shows and the assistant
+--- reads, and whatever of the popup's values it changed. A run on a copy
+--- changes none.
+function common.tell(arguments, words: string, shown)
+	if shown and arguments.take_parts ~= false then
+		util.show(shown)
 	end
 	return { says = words }
 end

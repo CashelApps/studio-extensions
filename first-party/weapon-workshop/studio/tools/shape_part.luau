@@ -48,7 +48,7 @@ function run(input)
 			wear = arguments.wear or was.wear,
 		}, edits, taken, entry)
 		local says = common.save(kit, { edits = edits, reason = `Draw {entry.name} again` })
-		return common.tell(arguments, "parts", common.say(`{entry.name} is drawn again.`, says), forms.part(kit, id))
+		return common.tell(arguments, common.say(`{entry.name} is drawn again.`, says), forms.part(kit, id))
 	end
 
 	local kinds = util.words(arguments.kinds) or util.words(arguments.kind)
@@ -102,7 +102,6 @@ function run(input)
 	common.join(more, common.save(kit, { edits = edits, reason = `Shape {util.count(#names, "part")}` }))
 	return common.tell(
 		arguments,
-		"parts",
 		common.say(`{util.join(names)} {if #names == 1 then "is" else "are"} in the kit.`, more),
 		forms.part(kit, first)
 	)

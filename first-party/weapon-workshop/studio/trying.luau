@@ -9,16 +9,34 @@ local forms = require("./forms")
 
 local trying = {}
 
---- The weapon on the Weapons page: `{ saved, weapon, stats, before }`, with
---- `before` as it is saved, or nil for a new one. Nil and why when its fields
---- can't be read.
+--- The weapon on the Weapons page with the parts it has on there: `{ saved,
+--- weapon, book, build, off, stats, before }`, with `before` as it is saved and
+--- `off` what came off it. One that isn't in the kit has only its own numbers.
+--- Nil and why when its fields can't be read.
 function trying.weapon(kit, arguments)
-	local saved = common.find(kit, "weapons", forms.chosen(arguments.w_id))
+	local saved, at = common.find(kit, "weapons", forms.chosen(arguments.w_id))
 	local ok, weapon = pcall(forms.read_weapon, kit, saved or {}, arguments)
 	if not ok then
 		return nil, tostring(weapon)
 	end
-	return { saved = saved, weapon = weapon, stats = Rules.base(weapon), before = if saved then Rules.base(saved) else nil }
+	if not saved then
+		return { weapon = weapon, stats = Rules.base(weapon), off = {} }
+	end
+	-- The kit as it would be with the page's fields saved.
+	local was, after = Rules.open(kit), table.clone(kit)
+	after.weapons = table.clone(kit.weapons)
+	after.weapons[at] = weapon
+	local book = Rules.open(after)
+	local build, off = forms.worn(book, weapon, arguments)
+	return {
+		saved = saved,
+		weapon = weapon,
+		book = book,
+		build = build,
+		off = off or {},
+		stats = Rules.stats(book, build),
+		before = Rules.stats(was, Rules.start(was, saved.id)),
+	}
 end
 
 --- The part on the Parts page, on the weapon it is tried on with nothing else:
@@ -66,7 +84,7 @@ function trying.part(kit, book, arguments)
 	}
 end
 
---- The build in the Fitting room: `{ build, weapon, off, stats, before }`, with
+--- The build the assistant asks about: `{ build, weapon, off, stats, before }`, with
 --- `before` the weapon as it starts and `off` what came off it.
 function trying.build(book, arguments)
 	local build, off = forms.read_build(book, arguments)

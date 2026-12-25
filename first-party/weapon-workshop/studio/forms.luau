@@ -1,8 +1,8 @@
 -- Between the kit and the fields of the workshop's pages: what each field
 -- shows for a weapon, a part, a finish or a build, and what the fields a
 -- person filled in make of it. A page's fields are flat, so each has a name
--- of its own: `w_` for a weapon's, `p_` a part's, `f_` a finish's and `b_`
--- those of the build being put together.
+-- of its own: `w_` for a weapon's, `p_` a part's, `f_` a finish's and `b_1` to
+-- `b_8` the parts on the weapon, one for each of its slots.
 
 local Rules = require("game/rules")
 local common = require("./common")
@@ -13,7 +13,7 @@ local util = require("./util")
 local forms = {
 	--- How many changes a part's page has rows for.
 	CHANGES = 8,
-	--- How many slots a build's page has rows for: as many as a weapon can have.
+	--- How many slots a weapon's page has rows for: as many as one can have.
 	SLOTS = Rules.MOST_SLOTS,
 	--- What a choice left empty is written as, since a list needs a value.
 	NONE = "none",
@@ -166,7 +166,18 @@ end
 -- A weapon
 --------------------------------------------------------------------------------
 
---- The fields of the weapon `id`, or of a new one when it is nil.
+--- The parts of `build` in the page's slots, in the order its weapon has them.
+function forms.slots(kit, book, build)
+	local out = {}
+	local slots = if build then Rules.every_slot(book, book.weapon[build.weapon]) else {}
+	for row = 1, forms.SLOTS do
+		out["b_" .. row] = forms.pick(kit, "parts", slots[row] and build.parts[slots[row]], "Empty")
+	end
+	return out
+end
+
+--- The fields of the weapon `id` with the parts it starts with, or of a new
+--- one when it is nil.
 function forms.weapon(kit, id: string?)
 	local weapon = if id then common.need_entry(kit, "weapons", id) else {}
 	local out = {
@@ -185,6 +196,12 @@ function forms.weapon(kit, id: string?)
 	for _, stat in Rules.STATS do
 		local value = weapon.stats and weapon.stats[stat.id]
 		out["w_" .. stat.id] = if value == nil then stat.default else value
+	end
+	local book = Rules.open(kit)
+	-- A kit with a mistake in it still opens: its slots show empty.
+	local ok, start = pcall(Rules.start, book, weapon.id)
+	for key, value in forms.slots(kit, book, if weapon.id and ok then start else nil) do
+		out[key] = value
 	end
 	return out
 end
@@ -428,28 +445,6 @@ end
 -- A build
 --------------------------------------------------------------------------------
 
---- The fields of a build: the saved one `id`, or `build` itself, such as the
---- way a weapon starts.
-function forms.build(kit, book, id: string?, build)
-	local saved = if id then common.need_entry(kit, "builds", id) else nil
-	if saved then
-		build = Rules.settle(book, saved)
-	end
-	build = build or Rules.start(book, book.weapons[1].id)
-	local out = {
-		b_id = if saved then saved.id else "",
-		b_name = if saved then text(saved.name) else "",
-		b_about = if saved then text(saved.about) else "",
-		b_weapon = build.weapon,
-		b_finish = forms.pick(kit, "finishes", build.finish, "As it is made"),
-	}
-	local slots = Rules.every_slot(book, book.weapon[build.weapon])
-	for row = 1, forms.SLOTS do
-		out["b_" .. row] = forms.pick(kit, "parts", slots[row] and build.parts[slots[row]], "Empty")
-	end
-	return out
-end
-
 --- The build the fields in `arguments` stand for: `{ weapon, parts, finish }`
 --- as the rules settle it, and what they took off with why. The page hands
 --- each field as the row picked in it, and one left from another weapon is
@@ -483,6 +478,17 @@ function forms.read_build(book, arguments)
 	end
 	local finish = if arguments.b_finish == nil then weapon.finish else (entry("finishes", "b_finish") or {}).id
 	return Rules.settle(book, { weapon = weapon.id, parts = parts, finish = finish })
+end
+
+--- The build the Weapons page has on: `weapon`, which is one of `book`'s, with
+--- the parts in the page's slots, or those it starts with when the page gave
+--- none. Answers as `read_build` does.
+function forms.worn(book, weapon, arguments)
+	local fields = { b_weapon = weapon.id }
+	for row = 1, forms.SLOTS do
+		fields["b_" .. row] = arguments["b_" .. row]
+	end
+	return forms.read_build(book, fields)
 end
 
 return forms

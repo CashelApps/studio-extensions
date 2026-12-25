@@ -74,15 +74,6 @@ local function two(field, at)
 	return `({letter(field, at)} + {letter(field, at + 1)}) * 1`
 end
 
--- Several of its letters, side by side.
-local function run_of(field, at, count)
-	local out = {}
-	for k = at, at + count - 1 do
-		table.insert(out, letter(field, k))
-	end
-	return table.concat(out, " + ")
-end
-
 -- `{ 'letter': 'value' }` for a kit's finishes, or nil when none has one.
 local function by_finish(book, read)
 	local out = {}
@@ -454,32 +445,19 @@ local function small(look)
 		.. `<img src="{source}" style="left: 0; top: 0; width: {wide}em; height: {number(tall * look.views)}em" alt=""></span></span>`
 end
 
--- The changes a card has room to say, two lines of them: what helps and what
--- costs by turns, so no card shows a part's good side alone.
+-- The changes a card says, two at most: the first that helps and the first that
+-- costs, so no card shows a part's good side alone. The bars show the rest.
 local function few(chips)
 	local helps, costs = {}, {}
 	for _, chip in chips do
 		table.insert(if chip.helps < 0 then costs else helps, chip)
 	end
-	local turns = {}
-	for k = 1, math.max(#helps, #costs) do
-		table.insert(turns, helps[k])
-		table.insert(turns, costs[k])
+	if #helps == 0 or #costs == 0 then
+		local all = if #helps == 0 then costs else helps
+		return { all[1], all[2] }
 	end
-	local kept, lines, used = {}, 1, 0
-	for _, chip in turns do
-		local long = utf8.len(chip.text) or #chip.text
-		local more = if used > 0 and used + 2 + long > 24 then 1 else 0
-		if lines + more <= 2 or #kept == 0 then
-			lines, used = lines + more, if more == 1 or used == 0 then long else used + 2 + long
-			table.insert(kept, chip)
-		end
-	end
-	return kept
+	return { helps[1], costs[1] }
 end
-
--- What stands between a number as it is and as it would be.
-local ARROW = '<svg viewBox="0 0 12 10" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 5h10M7.6 1.8L11 5 7.6 8.2"></path></svg>'
 
 local function part_card(book, part, at, options, limits)
 	local out = {}
@@ -732,7 +710,7 @@ function screen.make(book, options)
 	add("    </div>")
 	add("  </header>")
 
-	-- The weapon, and what it does in numbers.
+	-- The weapon.
 	add('  <div class="ww-hero">')
 	add('    <div class="ww-stage">')
 	for at, weapon in book.weapons do
@@ -742,13 +720,6 @@ function screen.make(book, options)
 		add(`      <input class="ww-turn" type="range" min="{FACING - 180}" max="{FACING + 180}" step="6" :value="local.turn ?? {FACING}" @change="turn()" aria-label="Turn the weapon">`)
 	end
 	add('      <p class="ww-word"><span class="ww-note" v-if="me.workshop.note">{{ me.workshop.note }}</span><span v-if="!me.workshop.note">{{ me.workshop.says }}</span></p>')
-	add("    </div>")
-	add('    <div class="ww-sums">')
-	for k, name in Bench.FACTS do
-		local at = (k - 1) * 11
-		local sign = letter("facts", at)
-		add(`      <p class="ww-sum"><b :class="\{ 'ww-up': {sign} == '+', 'ww-down': {sign} == '-' }"><span class="ww-was" v-if="{sign} != '='">\{\{ {run_of("facts", at + 1, 5)} }}{ARROW}</span>\{\{ {run_of("facts", at + 6, 5)} }}</b>{if Bench.COUNTED[k] == "" then "" else `<i v-if="{sign} == '='">{Bench.COUNTED[k]}</i>`}<span>{safe(name)}</span></p>`)
-	end
 	add("    </div>")
 	add("  </div>")
 
@@ -775,7 +746,7 @@ function screen.make(book, options)
 	add('    <div class="ww-bar-top">')
 	add('      <button class="ww-tab" c-tab="parts">Parts</button>')
 	if #book.finishes > 0 then
-		add('      <button class="ww-tab" c-tab="finishes">Finishes</button>')
+		add('      <button class="ww-tab" c-tab="finishes">Colours</button>')
 	end
 	add('      <button class="ww-tab" c-tab="builds">Builds</button>')
 	add('      <i class="ww-gap"></i>')
@@ -785,7 +756,6 @@ function screen.make(book, options)
 		end
 	end
 	add(`      <button class="ww-do" @click="{press("undo")}">Undo</button>`)
-	add(`      <button class="ww-do" @click="{press("reset")}">As it came</button>`)
 	add("    </div>")
 	add('    <div class="ww-shelf" c-tab-panel="parts" c-focus-group>')
 	for index, slot in book.slots do
@@ -822,6 +792,7 @@ function screen.make(book, options)
 	end
 	add('    <div class="ww-shelf" c-tab-panel="builds" c-focus-group>')
 	add('      <div class="ww-cards">')
+	add(`      <div class="ww-card"><button class="ww-go ww-plain" id="ww-build-came" @click="{press("reset")}"><span class="ww-of"><span class="ww-line"><span class="ww-called">As it came</span></span><span class="ww-chips">Nothing added</span></span></button></div>`)
 	for at, build in book.builds do
 		local mark = letter("marks", #book.finishes + at - 1)
 		local names = {}
@@ -848,8 +819,9 @@ function screen.make(book, options)
 	local rated = #book.ratings
 	for k, rating in book.ratings do
 		local now, next_one = two("bars", (k - 1) * 2), two("bars", (rated + k - 1) * 2)
-		add(`    <div class="ww-bar"><span>{safe(rating.name)}</span><i><u :style="\{ width: min({now}, {next_one}) + '%' }"></u><u :class="\{ 'ww-more': {next_one} > {now}, 'ww-less': {next_one} < {now} }" :style="\{ left: min({now}, {next_one}) + '%', width: abs(({next_one}) - ({now})) + '%' }"></u></i><b>\{\{ {next_one} }}</b>`)
-		add(`      <em><span v-if="{next_one} > {now}" class="ww-up">+\{\{ ({next_one}) - ({now}) }}</span><span v-if="{next_one} < {now}" class="ww-down">\{\{ ({next_one}) - ({now}) }}</span></em></div>`)
+		add(`    <div class="ww-bar"{if rating.quiet then ` v-if="{next_one} != {now}"` else ""}><span>{safe(rating.name)}</span><i><u :style="\{ width: min({now}, {next_one}) + '%' }"></u><u :class="\{ 'ww-more': {next_one} > {now}, 'ww-less': {next_one} < {now} }" :style="\{ left: min({now}, {next_one}) + '%', width: abs(({next_one}) - ({now})) + '%' }"></u></i>`)
+		-- What it is, or by how much what is being tried would change it.
+		add(`      <b v-if="{next_one} == {now}">\{\{ {now} }}</b><b class="ww-up" v-if="{next_one} > {now}">+\{\{ ({next_one}) - ({now}) }}</b><b class="ww-down" v-if="{next_one} < {now}">\{\{ ({next_one}) - ({now}) }}</b></div>`)
 	end
 	add("    </div>")
 	add("  </aside>")
@@ -867,19 +839,13 @@ function screen.make(book, options)
 	end
 	add(`      <circle cx="50" cy="{number(middle)}" r="2.6" fill="var(--ww-accent)"></circle>`)
 	for shot = 1, Bench.SPRAY do
-		local at = 10 + (shot - 1) * 4
+		local at = 4 + (shot - 1) * 4
 		local x, y = two("spray", at), two("spray", at + 2)
 		add(`      <circle v-if="{letter("spray", at)} + {letter("spray", at + 1)} != '99'" :cx="({x}) / 0.98" :cy="{number(tall)} - ({y}) * {number(tall / 98)}" r="2.5" fill="var(--ww-ink)" stroke="var(--ww-raise)" stroke-width="0.9"></circle>`)
 	end
 	add("    </svg>")
-	add("    <div>")
-	local function said(value: string, unit: string, name: string)
-		add(`      <p class="ww-sum"><b>{value}</b><i> {unit}</i><span>{name}</span></p>`)
-	end
-	said(`\{\{ ({run_of("spray", 0, 3)}) * 1 }}`, "cm", "High")
-	said(`\{\{ ({run_of("spray", 3, 3)}) * 1 }}`, "cm", "Wide")
-	said(`\{\{ {two("spray", 6)} }}`, `of \{\{ {two("spray", 8)} }}`, "On target")
-	add("    </div></div>")
+	add(`    <p class="ww-hits"><b>\{\{ {two("spray", 0)} }}</b> of \{\{ {two("spray", 2)} }}<span>on target</span></p>`)
+	add("    </div>")
 	add("  </div>")
 	add("</section>")
 

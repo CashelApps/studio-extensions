@@ -8,7 +8,8 @@
     },
     "search": {"type": "string", "description": "What the person typed."},
     "row": {"type": "integer", "minimum": 1, "maximum": 8, "description": "For slot_parts: which of the weapon's slots, from 1."},
-    "b_weapon": {"type": "string", "description": "For slot_parts: the weapon."},
+    "w_id": {"type": "string", "description": "For slot_parts: the weapon."},
+    "b_weapon": {"type": "string", "description": "For slot_parts: the weapon, in place of w_id."},
     "none": {"type": "string", "description": "The words of a first row that picks nothing."}
   },
   "additionalProperties": false
