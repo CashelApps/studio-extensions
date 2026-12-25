@@ -1,6 +1,6 @@
 # Living Crowds
 
-Fill a 3D game with people. Draw a street, market, stand or parade on the
+Fill a game with people, in 3D or 2D. Draw a street, market, stand or parade on the
 ground, and it fills with thousands who walk the pavements, wait at
 crossings, stop at stalls, keep daily hours and make way for whoever comes
 through. A crowd can cheer a goal, do the wave, gather round a busker or
@@ -8,7 +8,7 @@ run from a blast with no script. A town can have people of its own, each with
 a home, a job, a name and a day to get through. Passers-by become real
 characters up close, and cars keep the roads busy.
 
-The plugin needs Studio tools 5, sockets 28 and game script API 246.
+The plugin needs Studio tools 17, sockets 28 and game script API 246.
 
 ## What is in it
 
@@ -26,8 +26,11 @@ The plugin needs Studio tools 5, sockets 28 and game script API 246.
   what is wrong with a crowd (`advice`), where a view looks and what is drawn
   over it (`view`), numbers in words (`say`), and a town's
   daily life (`town`), names (`names`) and who lives where (`settle`).
-- `studio/cashel/game.luau`: the one file that talks to the Studio. To carry
-  the plugin to another engine, write this file again for it.
+- `studio/cashel/`: what talks to the Studio. To carry the plugin to
+  another engine, write it again for it. `game.luau` is all of it but for the
+  drawing of a 2D game's stand-in people (`people_sheet`). A 2D game's
+  places are turned into places on the ground there, so the rules in `core/`
+  are the same for both.
 - `game/`: what runs in the game: `cue` makes a crowd react, `passers` turns
   the nearest people into real characters, and `traffic` keeps cars on the
   roads.
