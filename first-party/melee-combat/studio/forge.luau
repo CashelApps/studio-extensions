@@ -340,7 +340,7 @@ end
 function Forge.places(L)
 	local from, to = { L.width / 2, L.neck, 0 }, { 0, L.tip, 0 }
 	if L.kind == "axe" then
-		local y = L.tip - L.width * 0.62
+		local y = L.tip - L.width * 0.5
 		from, to = { L.reach_out * 0.9, y - L.width * (0.5 + 0.3 * L.beard), 0 }, { L.reach_out * 0.9, max(y + L.width * 0.5, L.tip), 0 }
 	elseif L.kind == "hammer" then
 		from, to = { L.reach_out, L.tip - L.width, 0 }, { L.reach_out, L.tip, 0 }

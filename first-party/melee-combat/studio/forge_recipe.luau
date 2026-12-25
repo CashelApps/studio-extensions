@@ -184,14 +184,14 @@ function blade(y0, y1, width, { thick = L.thick, single = L.single, point = L.po
   const groove = (u) => (u > 0.02 && u < min(0.72, 1 - tip) ? 1 : 0);
   slab(us, vs, (u, v) => {
     const s = u > 1 - tip ? hold((1 - u) / tip) : 1;
-    const body = leaf ? lerp(0.5, 1, pow(sin(PI * min(1, u * 1.15 + 0.12)), 0.7)) : lerp(1, taper, min(1, u / (1 - tip)));
+    const body = leaf ? lerp(0.3, 1, pow(sin((PI / 2) * min(1, u / 0.3)), 0.8)) : lerp(1, taper, min(1, u / (1 - tip)));
     let back = -half * body, edge = half * body;
     if (single) edge = lerp(back + width * 0.04, edge, pow(s, 0.55));
     else if (!leaf) [back, edge] = [back * pow(s, 0.9), edge * pow(s, 0.9)];
     else [back, edge] = [back * pow(s, 0.8), edge * pow(s, 0.8)];
     if (teeth && u > 0.08 && u < 0.98 - tip) {
       const bite = (((u - 0.08) / (0.98 - tip - 0.08)) * teeth) % 1;
-      if (v === 1) edge -= width * 0.16 * bite;
+      if (v === 1) edge -= width * 0.3 * bite;
     }
     let x = lerp(back, edge, v) + curve * long * u * (1 - u);
     if (L.wave) x += L.wave * width * 0.3 * sin(u * PI * 2 * 4.5) * min(1, u * 6) * s;
@@ -274,11 +274,13 @@ function guard(y, w) {
 // A long handle: wood from the butt to `to`, wrapped where it is held.
 function haft(to) {
   const r = L.grip_wide;
-  const bend = L.kind === 'staff' && !plain ? 0.006 : 0;
-  limb('haft', evenly(steps(18), 0.012, to).map((y, i) => [bend * sin(i * 1.7 + L.seed), y, r * (1 + (bend ? 0.05 * sin(i * 2.9 + L.seed) : 0))]), { n: 18 });
+  const [a, b] = L.wrap;
+  // A staff grew that way, but is straight where it is held and under its head.
+  const grown = L.kind === 'staff' && !plain ? 1 : 0;
+  const bend = (y) => grown * 0.007 * hold(max(a - y, y - b) / 0.08) * hold((to - r * 8 - y) / 0.1);
+  limb('haft', evenly(steps(26), 0.012, to).map((y, i) => [bend(y) * sin(i * 1.7 + L.seed), y, r * (1 + grown * 0.05 * sin(i * 2.9 + L.seed))]), { n: 18 });
   drum('trim', 0, r * 1.6, r * 1.22);
   if (L.pommel === 'spike') limb('trim', [[0, -r * 3, r * 0.05], [0, 0.002, r * 1.0]], { n: 12 });
-  const [a, b] = L.wrap;
   wrap(a, b, r * 1.12, 1);
   for (const y of [a, b]) drum('trim', y - r * 0.28, y + r * 0.28, r * 1.26);
 }
@@ -302,14 +304,14 @@ const weapons = {
   greatsword() {
     bladed();
     // A blunt stretch above the guard, with two small horns to catch a blade.
-    for (const s of [-1, 1]) limb('metal', [[s * L.width * 0.3, L.neck + L.width * 1.6, 0.006 * L.chunk], [s * L.width * 0.95, L.neck + L.width * 2.1, 0.0015]], { n: 8 });
+    for (const s of [-1, 1]) limb('metal', [[s * L.width * 0.2, L.neck + L.width * 1.5, L.width * 0.2], [s * L.width * 0.6, L.neck + L.width * 1.72, L.width * 0.12], [s * L.width * 1.05, L.neck + L.width * 2.2, L.width * 0.015]], { n: 10, squash: 0.35 });
   },
   curved_sword: bladed,
   dagger: bladed,
   spear() {
-    haft(L.neck);
     const r = L.grip_wide;
-    limb('metal', [[0, L.neck - r * 5, r * 1.25], [0, L.neck - r * 4.6, r * 1.32], [0, L.neck + r * 1.5, r * 0.75]], { n: 18 });
+    haft(L.neck - r * 3);
+    limb('metal', [[0, L.neck - r * 5, r * 1.25], [0, L.neck - r * 4.6, r * 1.32], [0, L.neck - r * 2.5, r * 1.1], [0, L.neck + r * 2, r * 0.72], [0, L.neck + r * 6, r * 0.12]], { n: 18 });
     drum('trim', L.neck - r * 5.2, L.neck - r * 4.4, r * 1.45);
     if (L.guard !== 'none') for (const s of [-1, 1]) limb('metal', [[0, L.neck - r, r * 0.55], [(s * L.guard_wide) / 2, L.neck + L.guard_wide * (L.guard === 'hooks' ? -0.25 : 0.18), r * 0.08]], { n: 8, squash: 0.6 });
     blade(L.neck, L.tip, L.width, { leaf: true });
@@ -325,7 +327,7 @@ const weapons = {
   axe() {
     haft(L.tip);
     const [h, r] = [L.width, L.grip_wide];
-    const y = L.tip - h * 0.62;
+    const y = L.tip - h * 0.5;
     const long = L.reach_out;
     drum('metal', y - h * 0.3, y + h * 0.3, r * 1.45);
     const bit = (s) => slab([0, 0.12, 0.3, 0.5, 0.66, 0.8, 1], evenly(steps(14)), (u, v) => {
@@ -364,13 +366,13 @@ const weapons = {
     const [w, r] = [L.width, L.grip_wide];
     const mid = (L.neck + L.tip) / 2;
     const tall = L.tip - L.neck;
-    ball('metal', w * 0.32, 0, mid, 0, (tall * 0.42) / (w * 0.32));
+    limb('metal', [[0, L.neck, r * 1.5], [0, mid, r * 1.95], [0, L.tip - tall * 0.04, r * 1.2]], { n: 20 });
     const fins = plain ? 6 : 8;
     for (let i = 0; i < fins; i++) {
       const turn = new THREE.Matrix4().makeRotationY((i / fins) * PI * 2);
       slab([0, 0.55, 0.82, 1], evenly(steps(8)), (u, v) => {
         const s = 2 * v - 1;
-        return [lerp(r * 0.5, (w / 2) * (1 - 0.35 * s * s - 0.08 * abs(s)), u), mid + (tall / 2) * s * lerp(1, 0.72, u), L.thick * lerp(1, 0.28, u)];
+        return [lerp(r * 0.5, max(r * 1.7, (w / 2) * (1 - 0.6 * pow(abs(s), 1.25))), u), mid + (tall / 2) * s * lerp(0.98, 0.86, u), L.thick * lerp(1, 0.28, u)];
       }, (u) => (u > 0.8 ? 'edge' : L.glow !== null && u > 0.55 ? 'glow' : 'metal'), turn);
     }
     drum('trim', L.neck - r * 0.8, L.neck + r * 0.5, r * 1.6);
