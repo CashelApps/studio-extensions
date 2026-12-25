@@ -5,12 +5,17 @@
 local Picture = {}
 Picture.__index = Picture
 
---- The narrowest one of the popup's views is for its height.
-Picture.WIDE = 1.5
+-- How wide a view is for its height, in a wide window: what it is of fills one
+-- that wide, and a narrower one shows the middle of it.
+local WIDE = 1.5
+-- The same in the smallest window, where names stay whole if they can, and in
+-- the window the Studio opens with, where longer ones do too.
+local SMALLEST, USUAL = 0.95, 1.07
 --- How far down from one name the next one stands: a line and its plate.
-Picture.ROW = 0.07
--- How wide a letter is, and the room a plate leaves at each end of a name.
-local LETTER, ROOM = 0.031, 0.015
+Picture.ROW = 0.065
+-- How wide a letter is, and the room a plate leaves at each end of a name, in
+-- the popup's views, which are all 420 high.
+local LETTER, ROOM = 0.03, 0.014
 -- How high over the view's foot its own buttons reach, and the room they and
 -- the picture's edges are given.
 local BUTTONS, EDGE = 0.13, 0.015
@@ -45,7 +50,7 @@ function Picture.of(look, points: { any }, lens: number?)
 	local far = 0
 	for _, point in points do
 		local from = on(point, middle, -1)
-		local tall = 2 * BACK * math.max(math.abs(dot(from, self.right)) / Picture.WIDE, math.abs(dot(from, self.over)))
+		local tall = 2 * BACK * math.max(math.abs(dot(from, self.right)) / WIDE, math.abs(dot(from, self.over)))
 		far = math.max(far, if self.sees then tall / self.sees - dot(from, self.ahead) else tall)
 	end
 	look.distance = math.max(far, 0.5)
@@ -80,9 +85,11 @@ function Picture.letters(room: number): number
 	return math.max(math.floor((room - 2 * ROOM) / LETTER + 0.001), 1)
 end
 
---- The furthest left and right a name reaches in the narrowest view.
-function Picture.sides(): (number, number)
-	return EDGE - Picture.WIDE / 2, Picture.WIDE / 2 - EDGE
+--- How far left and right the names may reach that need `room` side by side:
+--- as far as the smallest view goes, or the usual one for longer names.
+function Picture.sides(room: number): (number, number)
+	local half = math.clamp(room / 2, SMALLEST / 2 - EDGE, USUAL / 2 - EDGE)
+	return -half, half
 end
 
 --- Sets the names `rows` apart from each other, each as near as there is room

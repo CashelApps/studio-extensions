@@ -32,9 +32,9 @@ local MOST_ORES = 8
 local MOST_LABEL, MOST_LAYER, LEAST_LAND = 32, 18, 4
 -- Names are light, as the Studio writes them on dark plates.
 local NAMES = "#ffffffff"
--- Where the ores' names start in a view with room for them, and the room for
--- the lines to them, both as shares of its height.
-local ORES, MARK = 0.04, 0.12
+-- Where the ores' names start in a view with room for them, and the most and
+-- the least room for the lines to them, as shares of its height.
+local ORES, MARK, LEAST_MARK = 0.04, 0.12, 0.04
 
 -- `x` no lower than `low` and no higher than `high`, or halfway between
 -- them where there is no room.
@@ -286,7 +286,7 @@ local function names(figures, picture, reach: number, deep: number, at)
 		table.remove(ores)
 	end
 
-	local layers, widest = {}, 0
+	local layers, ends, widest = {}, {}, 0
 	-- A thin one on top is named over the ground.
 	local _, _, tall = picture:at(at(0, 0))
 	for i, band in Figures.seen(figures) do
@@ -299,21 +299,25 @@ local function names(figures, picture, reach: number, deep: number, at)
 		widest = math.max(widest, Picture.width(text))
 		table.insert(layers, { text = text, depth = if thin then 0 else (band.from + to) / 2, over = thin })
 		if to < deep then
-			table.insert(out, {
-				kind = "line",
-				from = at(-reach, to),
-				to = at(-reach * 0.5, to),
-				colour = over(under(to + 0.01)),
-			})
+			table.insert(ends, to)
 		end
 	end
 
 	-- The layers' names start where the cut does, or before a narrow one, for
 	-- the ores' to have room.
-	local least, right = Picture.sides()
-	local left = math.min((picture:at(at(-reach, 0))) + 0.015, right - longest - MARK - widest)
+	local least, right = Picture.sides(widest + LEAST_MARK + longest)
+	local mark = math.clamp(right - least - widest - longest, LEAST_MARK, MARK)
+	local left = math.min((picture:at(at(-reach, 0))) + 0.015, right - longest - mark - widest)
 	left = math.max(left, least)
-	local start = math.max(math.min(ORES, right - longest), left + widest + MARK)
+	local start = math.max(math.min(ORES, right - longest), left + widest + mark)
+	for _, depth in ends do
+		table.insert(out, {
+			kind = "line",
+			from = at(-reach, depth),
+			to = at(math.max(across_at(left + widest, depth), -reach * 0.5), depth),
+			colour = over(under(depth + 0.01)),
+		})
+	end
 	write(layers, left)
 	for _, ore in ores do
 		ore.text = short(ore.name, ore.after, Picture.letters(right - start))
@@ -322,7 +326,7 @@ local function names(figures, picture, reach: number, deep: number, at)
 	for _, ore in ores do
 		table.insert(out, {
 			kind = "line",
-			from = at(across_at(start - MARK * 0.8, ore.depth), ore.depth),
+			from = at(across_at(start - mark * 0.8, ore.depth), ore.depth),
 			to = picture:place(start - 0.005, ore.up, ore.tall),
 			colour = over(under(ore.depth), figures.colours[ore.ground]),
 		})
