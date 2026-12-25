@@ -16,5 +16,8 @@ take hold of.
 - **Reach** is how long the rope is.
 - **Speed** is how fast it draws in.
 
+The page shows a copy of your character throwing its rope at a point, live. The
+yellow measure is as far as the rope goes.
+
 Add points on [Lines and points](lines.md). A point can be an object that
 moves, such as a drone, and the rope follows it.

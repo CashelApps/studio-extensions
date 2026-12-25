@@ -26,6 +26,15 @@ function Contract.hold(character, held)
   end
 end
 
+-- Has a character nobody plays do its moves as one with a player would, while
+-- `driven`: a rival in a race, a partner, a trainer. It costs more than one of
+-- a crowd.
+function Contract.drive(character, driven)
+  if runs(character) then
+    Parkour.drive(character, driven)
+  end
+end
+
 -- The move a character is in: "slide", "vault", "wall_run", "wall_climb",
 -- "zipline", "grapple", "rail", "roll" or "dash", "carry" while it keeps the
 -- speed one won, "none" on foot, and "" for anything without parkour.

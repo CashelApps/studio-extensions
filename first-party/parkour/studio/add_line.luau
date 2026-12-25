@@ -141,7 +141,8 @@ function run(input)
 	local word = kit.given(args.name) or kind
 	local stem = kit.new_id(string.gsub(string.lower(word), "[^%w]+", "-"))
 	for i = 1, #path - 1 do
-		local id = if #path == 2 then stem else `{stem}-{i}`
+		-- The first has the id itself, so the next bent line finds it taken.
+		local id = if i == 1 then stem else `{stem}-{string.char(96 + i)}`
 		local name = kit.given(args.name) or WORDS[kind]
 		whole += build.line(edits, scene, id, if #path == 2 then name else `{name} {i}`, kind, path[i], path[i + 1], {
 			speed = speed,
