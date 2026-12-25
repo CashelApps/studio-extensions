@@ -10,7 +10,7 @@ Makers get a workshop too, with four pages that work the same way: a list, the
 real weapon in their own game and a few controls. One button makes a game's
 own weapons customisable, or draws a first one in any of six styles.
 
-Requires Studio tools 17, sockets 12 and game script API 230 or later.
+Requires Studio tools 17, sockets 28 and game script API 230 or later.
 
 ## What is in it
 
