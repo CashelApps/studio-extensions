@@ -50,6 +50,7 @@ local function drawn(pointer)
 end
 
 function run(input)
+	game.needs_3d()
 	local args = input.arguments or {}
 	local kind = kinds.of(args.kind or "square")
 	local ask = {

@@ -4,6 +4,7 @@
 local game = require("./cashel/game")
 
 function run(input)
+	game.needs_3d()
 	local args = input.arguments or {}
 	local ids = args.objects or { args.object or game.handed(input) }
 	if #ids == 0 then

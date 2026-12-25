@@ -160,6 +160,9 @@ function run(input)
 	if show == nil then
 		error("`shows` is one of town, crowd, day, reaction, traffic and homes.", 0)
 	end
+	if game.flat() then
+		return { says = game.ONLY_3D, drawings = {} }
+	end
 	local crowds, by_id, stops = game.crowds()
 	if #crowds == 0 and show ~= shows.traffic and show ~= shows.homes then
 		return { says = "This game has no crowds to show yet.", drawings = {} }
