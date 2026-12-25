@@ -63,8 +63,9 @@ end
 -- What a dummy showed last, in hundredths of a hundredth of its health, and
 -- the tick it stands up again after a blow; 0 for none.
 local SHOWN, ROCKS = "practice.shown", "practice.rocks"
--- One more than the tick it all began on, as 0 is not begun.
-local BEGUN = "practice.begun"
+-- One more than the tick it all began on, as 0 is not begun, and how many
+-- steps of getting ready are done.
+local BEGUN, READY = "practice.begun", "practice.ready"
 
 -- The bar over a dummy, how it stands, and what a blow did to it.
 local function mind(dummy)
@@ -143,39 +144,58 @@ local function again()
 	end
 end
 
-local function begin()
-	for _, dummy in ipairs(PLAN.dummies) do
-		local one = game.find(dummy.id)
-		local hero = PLAN.hero and game.find(PLAN.hero.id)
-		if one and dummy.friend and hero then
-			game.set(one, Common.Level.master, hero, 0)
-		end
-	end
+-- Gets everyone ready for the first turn, one thing a tick: a hero dressed
+-- all at once is more than a script may do in a tick of a game that plays
+-- 120 of them a second. Answers whether that was all.
+local function ready(step)
 	local plan = PLAN.hero
 	local hero = plan and game.find(plan.id)
-	if hero then
-		if plan.class then
+	if step == 1 then
+		for _, dummy in ipairs(PLAN.dummies) do
+			local one = game.find(dummy.id)
+			if one and dummy.friend and hero then
+				game.set(one, Common.Level.master, hero, 0)
+			end
+		end
+		if hero and plan.class then
 			Heroes.set_class(hero, plan.class)
 		end
+		return not hero
+	elseif step == 2 then
 		for i = 1, 4 do
 			game.set(hero, Common.Level[`ranks_{i}`], plan.ranks[i * 2 - 1] or 0, plan.ranks[i * 2] or 0)
 		end
 		Heroes.set_level(hero, plan.level, true)
-		for _, item in ipairs(plan.gear or {}) do
-			local slot = Gear.give(hero, item, 1)
-			if type(slot) == "number" then
-				Gear.roll(hero, slot, plan.level, PLAN.luck or 0, Book.rarities[1] and Book.rarities[1].id)
-				Gear.wear(hero, slot)
-			end
+		if plan.along then
+			local needs = Rules.xp_for(Book, plan.level)
+			game.set(hero, Common.Level.xp, math.floor(needs * plan.along), needs)
 		end
-		for _, one in ipairs(plan.bag or {}) do
-			local slot = Gear.give(hero, one.item, one.count)
-			if type(slot) == "number" then
-				Gear.roll(hero, slot, plan.level, PLAN.luck or 0)
-			end
-		end
+		return false
 	end
-	again()
+	local at = step - 2
+	local wears = plan.gear and plan.gear[at]
+	local holds = plan.bag and plan.bag[at - #(plan.gear or {})]
+	if wears then
+		-- Its class may have dressed it in this already.
+		for _, place in ipairs(Gear.worn(hero)) do
+			if place.id == wears then
+				return false
+			end
+		end
+		local slot = Gear.give(hero, wears, 1)
+		if type(slot) == "number" then
+			Gear.roll(hero, slot, plan.level, PLAN.luck or 0, Book.rarities[1] and Book.rarities[1].id)
+			Gear.wear(hero, slot)
+		end
+		return false
+	elseif holds then
+		local slot = Gear.give(hero, holds.item, holds.count)
+		if type(slot) == "number" then
+			Gear.roll(hero, slot, plan.level, PLAN.luck or 0)
+		end
+		return false
+	end
+	return true
 end
 
 -- What each kind of view does at a moment of its turn.
@@ -262,8 +282,12 @@ function on_tick()
 	local ground = game.find("practice-mat")
 	local begun = game.get(ground, BEGUN)
 	if begun == 0 then
-		game.set(ground, BEGUN, game.tick() + 1)
-		begin()
+		local step = game.get(ground, READY) + 1
+		game.set(ground, READY, step)
+		if ready(step) then
+			again()
+			game.set(ground, BEGUN, game.tick() + 1)
+		end
 		return
 	end
 	local every = game.ticks(PLAN.every)

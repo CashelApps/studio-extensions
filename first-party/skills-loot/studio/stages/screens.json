@@ -1,5 +1,6 @@
 {
  "viewer": "scene",
+ "eyes": "player",
  "trial": {
   "tool": "show",
   "values_of": "screens",
@@ -8,7 +9,6 @@
   }
  },
  "make": false,
- "play": true,
- "tick": 30,
+ "tick": 60,
  "about": "The game as its player sees it, with its screens in the look picked. Nothing in it is written to the game."
 }

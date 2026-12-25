@@ -122,7 +122,7 @@
   "name": "Skills and Loot",
   "needs": {
     "script_api": 231,
-    "sockets": 28,
+    "sockets": 29,
     "studio_tools": 5
   },
   "version": "1.0.0",

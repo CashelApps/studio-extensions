@@ -34,7 +34,7 @@ local function whole(label: string, most: number)
 end
 local STATE = {
 	label = "Practice",
-	fields = { begun = whole("Began", 1000000000), shown = whole("Health shown", 10000), rocks = whole("Stands up again", 1000000000) },
+	fields = { begun = whole("Began", 1000000000), ready = whole("Steps of getting ready", 1000), shown = whole("Health shown", 10000), rocks = whole("Stands up again", 1000000000) },
 }
 
 local function put(edits, id: string, key: string, value)
@@ -461,14 +461,16 @@ function Practice:_plan_hero(id: string, how)
 		ranks = Rules.pack_ranks(self.B, how.ranks or {}),
 		gear = how.gear,
 		bag = how.bag,
+		along = how.along,
 		begins = how.begins,
 	}
 	return self.plan.hero
 end
 
 --- Makes the game's own player the hero of a view, where it stands and as
---- it moves. `how`: `class`, `level`, `ranks`, the `gear` it wears and what
---- is in its `bag`. Answers the player.
+--- it moves. `how`: `class`, `level`, `ranks`, the `gear` it wears, what is
+--- in its `bag` and `along`, how far it is to its next level, from 0 to 1.
+--- Answers the player.
 function Practice:own_hero(how)
 	local object = self.player
 	Things.hero(self.edits, self.B, object, { class = how.class, level = how.level, varies = 0, saves = false })

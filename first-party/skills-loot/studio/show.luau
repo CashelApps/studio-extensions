@@ -394,7 +394,7 @@ end
 local SCREENS = { hero = "rpg_hero", skills = "rpg_skills" }
 -- How far on the hero is whose screens are shown, and the points it keeps
 -- to spend, so a page has something to show in every part of it.
-local FAR_ON, KEEPS, BAG = 9, 2, 10
+local FAR_ON, KEEPS, BAG, ALONG = 9, 2, 10, 0.4
 
 -- What a hero of a class wears, one for each worn slot, and has in its bag.
 local function kit(B, class: string?)
@@ -415,7 +415,7 @@ local function kit(B, class: string?)
 		wear(B.by.items[id])
 	end
 	for _, item in B.items do
-		if not wear(item) and #bag < BAG then
+		if not wear(item) and #bag < BAG and not table.find(gear, item.id) then
 			table.insert(bag, { item = item.id, count = if item.gear then 1 elseif item.kind == "coin" then 240 else 3 })
 		end
 	end
@@ -439,7 +439,7 @@ local function show_screens(args, book, like)
 	local level = math.min(FAR_ON, B.levels.most)
 	local hero = Heroes.build(B, { class = class, level = level, keeps = KEEPS })
 	local gear, bag = kit(B, class)
-	local how = { class = class, level = level, ranks = hero.ranks, gear = gear, bag = bag, turn = FACING }
+	local how = { class = class, level = level, ranks = hero.ranks, gear = gear, bag = bag, along = ALONG, turn = FACING }
 	local object
 	if own then
 		object = ground:own_hero(how)
@@ -460,7 +460,7 @@ local function show_screens(args, book, like)
 	if screen and (screen ~= "rpg_skills" or #B.skills > 0) then
 		-- Opened by the HUD as it begins, as a press on its button would. From
 		-- then on whoever is looking opens and shuts what they like.
-		local opens = `<div v-if="me.rpg.level > 0 && game.seconds < 1" c-every="0.1" @every="open('{screen}')"></div>`
+		local opens = `<div v-if="me.rpg.level > 0 && game.seconds < 1.5" c-every="0.1" @every="open('{screen}')"></div>`
 		local hud = nil
 		for _, edit in ground.edits do
 			if edit.edit == "replace_screen" and edit.screen == "hud" then
