@@ -6,6 +6,7 @@ local game = require("./cashel/game")
 local say = require("./core/say")
 
 function run(input)
+	game.needs_3d()
 	local args = input.arguments or {}
 	local what = args.what or args.crowd or game.handed(input)
 	if what == nil or what == "" then

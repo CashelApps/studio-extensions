@@ -5,6 +5,7 @@ local game = require("./cashel/game")
 local cues = require("./core/cues")
 
 function run(input)
+	game.needs_3d()
 	local args = input.arguments or {}
 	local crowds, by_id = game.crowds()
 	if #crowds == 0 then

@@ -6,6 +6,7 @@ local say = require("./core/say")
 local town = require("./core/town")
 
 function run(input)
+	game.needs_3d()
 	local args = input.arguments or {}
 	local now = game.town()
 	if now == nil then

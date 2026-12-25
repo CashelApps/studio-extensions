@@ -16,6 +16,7 @@ local function how_full(share)
 end
 
 function run(input)
+	game.needs_3d()
 	local args = input.arguments or {}
 	local crowd = game.crowd(input, args.crowd)
 	if crowd.place ~= "streets" and crowd.place ~= "area" then

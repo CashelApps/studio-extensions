@@ -12,6 +12,7 @@ local function some(n, one, many)
 end
 
 function run(input)
+	game.needs_3d()
 	local args = input.arguments or {}
 	if args.rhythm and town.rhythm(args.rhythm) == nil then
 		error("`rhythm` is one of " .. table.concat(town.names(), ", ") .. ".", 0)
