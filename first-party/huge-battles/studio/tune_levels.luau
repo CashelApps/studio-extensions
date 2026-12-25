@@ -58,9 +58,9 @@ local function begin(a): any
 	return at
 end
 
--- How many times a press goes back to a level that came out easier than the
--- one before it, and the runs' work each time is worth.
-local BACK, WORTH = 5, 10
+-- How many times a press goes back to a level that isn't settled yet, and the
+-- runs' work each time is worth.
+local BACK, WORTH = 5, 20
 
 -- How far the whole press has got, from 0 to 1.
 local function gone(at): number
@@ -78,9 +78,9 @@ local function play(at): boolean
 	local work = Forecast.WORK
 	while work > 0 do
 		if not at.jobs[at.i] then
-			-- All are played. One that is easier than the one before it, though
-			-- it is meant to be harder, is played some more.
-			local job = if (at.back or 0) < BACK then Levels.out_of_order(at.jobs) else nil
+			-- All are played. One that isn't as hard as it is meant to be, or is
+			-- easier than the one before it, is played some more.
+			local job = if (at.back or 0) < BACK then Levels.unsettled(at.jobs) else nil
 			if not job then
 				return false
 			end
@@ -137,6 +137,7 @@ function run(input)
 	studio.show_progress({ done = 0.99, words = if a.only_play == true then "Counting the wins" else "Making the armies that size" })
 	local kept, edits = Levels.kept(), {}
 	local rows, words, sized, left, moved = {}, {}, 0, 0, {}
+	local plays, off = 0, 0
 	if a.only_play ~= true then
 		kept.climb = at.climb
 	end
@@ -163,6 +164,8 @@ function run(input)
 		local of = kept.of[job.scene] or {}
 		of.mark, of.usual, of.idle = Forecast.mark(Levels.field(model, "advance")), job.usual, job.idle
 		kept.of[job.scene] = of
+		plays += job.count + job.idle.plays - job.had
+		off += if job.aim and not Levels.near(job.usual, job.aim) then 1 else 0
 		table.insert(words, tostring(percent(job.usual)))
 		table.insert(rows, {
 			level = job.scene, name = job.name, aim = if a.only_play == true then nil else job.aim, wins_of_100 = percent(job.usual), plays = job.usual.plays,
@@ -204,8 +207,12 @@ function run(input)
 	else
 		title = `The levels are won {Say.list(words, 30)} times in 100, first to last`
 	end
-	Window.show(model, if #rows > 0 then "success" else "warning", title, table.concat(more, " "), {
+	-- Good news only when every level is as hard as it is meant to be.
+	Window.show(model, if #rows == 0 then "warning" elseif off > 0 or left > 0 then "info" else "success", title, table.concat(more, " "), {
 		lv_first = at.climb.first, lv_last = at.climb.last, lv_shape = at.climb.shape,
 	})
-	return { says = `{title}. {table.concat(more, " ")}`, levels = rows, changed = sized, page = "levels" }
+	-- The page a person pressed it on says how it went, at length.
+	local short = #rows > 0 and input.caller == "person"
+	local says = if short then `{if a.only_play == true then "Played" else "Tuned"} {Say.some(#rows, "level")} with {Say.count(plays)} battles.` else `{title}. {table.concat(more, " ")}`
+	return { says = says, battles = plays, levels = rows, changed = sized, page = "levels" }
 end

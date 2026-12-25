@@ -28,9 +28,11 @@ Levels.SHAPES = { "steady", "late", "early", "waves" }
 local FEW, USUAL, PLAYED, IDLE = 5, 160, 60, 12
 -- As many as a level is worth playing: more would hardly say more.
 local MANY = 400
--- After how many battles the size is worked out again, and how far from the
--- size it ends at, as a part of it, a battle still tells how that one goes.
-local EACH, CLOSE = 6, 0.05
+-- After how many battles the size is looked at again, how far from the size
+-- it ends at, as a part of it, a battle still tells how that one goes, and by
+-- how many wins in 100 it must be off to be worth changing: every change
+-- starts the count of battles afresh.
+local EACH, CLOSE, OFF = 6, 0.02, 3
 local WORK = Forecast.WORK
 -- The most work a press spends on all its levels together, in about as many
 -- runs, and what all the battles of one level come to.
@@ -231,11 +233,11 @@ local function chance(even: number, steep: number, at: number): number
 end
 
 -- How big to make the enemy for the player to win `want` in 100, and how
--- often they win at the size `now`, from the battles played at different
--- sizes: `plays` is a list of `{at, won, lost}`. Every way the level may go
+-- often they win as the level is and at the size `now`, from the battles
+-- played at different sizes: `plays` is a list of `{at, won, lost}`. Every way the level may go
 -- counts for as much as it is likely, with what battles usually do to go by
 -- while there are few.
-function Levels.fit(plays, want: number, now: number): (number, number)
+function Levels.fit(plays, want: number, now: number): (number, number, number)
 	local odds = math.log(want / (100 - want))
 	local ways, best = {}, -math.huge
 	for _, steep in STEEPS do
@@ -248,15 +250,16 @@ function Levels.fit(plays, want: number, now: number): (number, number)
 				sum += one[2] * math.log(math.max(1e-6, p)) + one[3] * math.log(math.max(1e-6, 1 - p))
 			end
 			best = math.max(best, sum)
-			table.insert(ways, { sum, even - odds / steep, chance(even, steep, now) })
+			table.insert(ways, { sum, even - odds / steep, chance(even, steep, 0), chance(even, steep, now) })
 		end
 	end
-	local all, size, wins = 0, 0, 0
+	local all, size, as_is, wins = 0, 0, 0, 0
 	for _, way in ways do
 		local likely = math.exp(way[1] - best)
-		all, size, wins = all + likely, size + likely * way[2], wins + likely * way[3]
+		all, size = all + likely, size + likely * way[2]
+		as_is, wins = as_is + likely * way[3], wins + likely * way[4]
 	end
-	return math.max(-2.3, math.min(2.3, size / all)), wins / all * 100
+	return math.max(-2.3, math.min(2.3, size / all)), as_is / all * 100, wins / all * 100
 end
 
 -- Whether a level is won about as often as was asked, for as many battles as
@@ -271,11 +274,16 @@ local function none()
 end
 
 -- Works out the size of the enemy again, from every battle of the level so
--- far. One that is as hard as it should be stays as it is.
+-- far. One that is as hard as it should be stays as it is, and one that is
+-- already being played at a size close enough goes on with it.
 local function aim(job)
 	if job.want then
-		local size, now = Levels.fit(job.plays, job.want, 0)
-		job.at = if math.abs(now - job.want) <= 2 then 0 else size
+		local size, as_is, now = Levels.fit(job.plays, job.want, job.at)
+		if math.abs(as_is - job.want) <= 2 then
+			job.at = 0
+		elseif math.abs(now - job.want) > OFF then
+			job.at = size
+		end
 	end
 end
 
@@ -338,24 +346,39 @@ end
 -- Has a level that was done played some more, for `work` more of it.
 function Levels.again(job, work: number)
 	job.doing, job.share, job.most = "usual", job.spent + work, job.count + USUAL
+	job.again = (job.again or 0) + 1
 	job.idle, job.had = none(), 0
 end
 
--- A level that came out easier than the one before it, though it is meant to
--- be harder, or nil: of the two, the one further from what was asked of it.
--- Few battles say that much by chance, so it is worth more of them.
-function Levels.out_of_order(jobs): any
+-- How often one level is gone back to by itself.
+local TWICE = 2
+
+-- The level worth more battles, or nil when there is none: one that came out
+-- easier than the one before it, though it is meant to be harder, or one
+-- that isn't won about as often as was asked. Few battles say that much by
+-- chance. Of two, it is the one that is further off for how much it was
+-- played.
+function Levels.unsettled(jobs): any
 	local function rate(job): number?
 		return if job.want and not job.big and not job.gone and job.usual.plays >= 6 then job.usual.wins / job.usual.plays * 100 else nil
+	end
+	local function off(job): number
+		return math.abs((rate(job) or job.want) - job.want) * math.sqrt(job.usual.plays)
 	end
 	for i = 2, #jobs do
 		local a, b = jobs[i - 1], jobs[i]
 		local x, y = rate(a), rate(b)
 		if x and y and a.want > b.want and y >= x then
-			return if math.abs(x - a.want) * math.sqrt(a.usual.plays) > math.abs(y - b.want) * math.sqrt(b.usual.plays) then a else b
+			return if off(a) > off(b) then a else b
 		end
 	end
-	return nil
+	local worst = nil
+	for _, job in jobs do
+		if rate(job) and (job.again or 0) < TWICE and not Levels.near(job.usual, job.want) and (not worst or off(job) > off(worst)) then
+			worst = job
+		end
+	end
+	return worst
 end
 
 -- Works on a level for as long as `work` allows. `model` is its table as
