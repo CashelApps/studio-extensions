@@ -1330,7 +1330,8 @@ function Army.remove(model, r, edits, late: any?)
 	local into = if banner and banner.on == r.object then late else edits
 	table.insert(into, { edit = "delete_objects", objects = { r.object } })
 	if into ~= late then
-		gone[r.object], gone[`{r.object}_flag`] = true, true
+		local flag = Army.flags(model)[r.object]
+		gone[r.object], gone[if flag then flag.id else `{r.object}_flag`] = true, true
 	end
 	local at = table.find(model.regiments, r)
 	if at then

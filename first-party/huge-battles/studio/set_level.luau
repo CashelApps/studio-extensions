@@ -62,7 +62,7 @@ function run(input)
 
 	local called = Say.given(a.name)
 	if called and called ~= name then
-		if #called > 60 then
+		if (utf8.len(called) or #called) > 60 then
 			error("A level's name holds up to 60 letters.", 0)
 		end
 		table.insert(edits, { edit = "rename_scene", scene = scene, name = called })

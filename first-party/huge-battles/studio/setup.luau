@@ -298,7 +298,8 @@ function Setup.build(model, a, said, lead: number, field, soldiers: number, arou
 		end
 		rules[`plan_{n}`], rules[`side_{n}`] = plan, army.side
 		rules[`name_{n}`] = Say.given(a[`name_{n}`])
-		if rules[`name_{n}`] and #rules[`name_{n}`] > 40 then
+		local called = rules[`name_{n}`]
+		if called and (utf8.len(called) or #called) > 40 then
 			error("An army's name holds up to 40 letters.", 0)
 		end
 	end

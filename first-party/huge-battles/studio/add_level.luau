@@ -91,7 +91,7 @@ function run(input)
 	end
 	at = math.max(1, math.min(#levels + 1, at :: number))
 	local name = Say.given(a.name) or `Level {#levels + 1}`
-	if #name > 60 then
+	if (utf8.len(name) or #name) > 60 then
 		error("A level's name holds up to 60 letters.", 0)
 	end
 	-- Beside the level it comes before, or after the last.
