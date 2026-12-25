@@ -53,6 +53,14 @@
       },
       "description": "Its own move set, in words, such as start: light cut, heavy slam; cut: slash > light back; back: backslash; slam: overhead charge 0.8. The combo editor writes and checks it. Blank uses the fighting style."
     },
+    "weapon": {
+      "label": "Weapon",
+      "kind": {
+        "kind": "data",
+        "of": "weapon"
+      },
+      "description": "One of the game's Weapons from the Assets tab, such as iron-sword, which it holds and fights with: its model, moves, strength and sounds. Blank: it fights with the style above."
+    },
     "light": {
       "label": "Light attack button",
       "kind": {
@@ -128,7 +136,7 @@
       "default": {
         "text": ""
       },
-      "description": "Other styles it can change to while it plays, such as spear, axe 1.4. A number is how hard it hits with that one, in place of its Power. Blank: only its own."
+      "description": "What else it can change to while it plays: styles and the game's Weapons by their ids, such as spear, axe 1.4, iron-sword. A number is how hard it hits with that one, in place of its Power. Blank: only its own."
     },
     "switch": {
       "label": "Next weapon button",
@@ -139,7 +147,7 @@
       "default": {
         "text": ""
       },
-      "description": "The input action that changes to the next style it carries. Blank: none, and a script can still change it."
+      "description": "The input action that changes to the next thing it carries. Blank: none, and a script can still change it."
     },
     "power": {
       "label": "Power",
@@ -642,6 +650,21 @@
               0,
               0
             ]
+          }
+        }
+      }
+    },
+    "melee_weapon": {
+      "label": "Weapon it was handed",
+      "fields": {
+        "id": {
+          "label": "The Weapon in its hands, by its id",
+          "kind": {
+            "kind": "text",
+            "max_chars": 64
+          },
+          "default": {
+            "text": ""
           }
         }
       }

@@ -793,16 +793,17 @@ function Core.set_for(style, text)
 	return set
 end
 
--- What a fighter carries besides its own style, from its setting's words:
--- "spear, axe 1.4" is a spear and an axe that hits with a power of 1.4.
--- Each is a style by its place in the list and its power, or 0 to keep the
--- fighter's own. Whatever isn't a style is left out.
+-- What a fighter carries besides its own, from its setting's words:
+-- "spear, axe 1.4, iron-sword" is a spear, an axe that hits with a power of
+-- 1.4 and one of the game's Weapons. Each is a style by its place in the
+-- list, 0 for a Weapon by its id, and its power, or 0 to keep the fighter's
+-- own. The game knows which Weapons there are, so any other word is one here.
 function Core.carried(text)
 	local list = {}
-	for word, power in string.gmatch((text or "") .. ",", "%s*([%a_]+)%s*([%d%.]*)%s*,") do
-		local at = table.find(Core.STYLE_ORDER, word)
-		if at and #list < 8 then
-			list[#list + 1] = { style = at, power = max(0, min(1000, tonumber(power) or 0)) }
+	for word, power in string.gmatch((text or "") .. ",", "%s*([%w_%-]+)%s*([%d%.]*)%s*,") do
+		if #list < 8 then
+			local at = table.find(Core.STYLE_ORDER, word)
+			list[#list + 1] = { style = at or 0, weapon = if at then "" else word, power = max(0, min(1000, tonumber(power) or 0)) }
 		end
 	end
 	return list

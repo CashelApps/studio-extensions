@@ -6,6 +6,7 @@
 local Core = require(game.ReplicatedStorage["cashel-melee_combat-core"])
 local Layer = require(game.ReplicatedStorage["cashel-melee_combat-layer"])
 local Poses = require(game.ReplicatedStorage["cashel-melee_combat-poses"])
+local Weapons = require(game.ReplicatedStorage["cashel-melee_combat-weapons"])
 
 local abs, cos, floor, max, min = math.abs, math.cos, math.floor, math.max, math.min
 local sin, sqrt = math.sin, math.sqrt
@@ -576,6 +577,9 @@ local function draw_streak(pen, looks, a, ribbon, grow, fx, fy, fz)
 		return
 	end
 	local r, g, b = read_colour(looks.swing_colour, SWING[1], SWING[2], SWING[3])
+	if pen.streak then
+		r, g, b = pen.streak[1], pen.streak[2], pen.streak[3]
+	end
 	local s = pen.scale
 	-- Ways, not places: a flat game's middle is taken off again.
 	local ox, oy, oz = step_of(pen, a, 0, 0, 0)
@@ -618,10 +622,36 @@ local function draw_streak(pen, looks, a, ribbon, grow, fx, fy, fz)
 	pen.shape, pen.thick = pen.glow, 0.02 * s
 end
 
--- What a fighter holds: what its looks say, or what its style fights with.
-local function weapon_of(looks, f)
+-- What a fighter holds: what its looks say, or what its style fights with,
+-- as long as the game's own Weapon when it holds one.
+local function weapon_of(pen, looks, f)
 	local kind = looks.weapon
+	if pen.lie then
+		return pen.held
+	end
 	return Poses.WEAPONS[if kind == "auto" or kind == "none" then f.rules.style else kind]
+end
+
+-- Readies the pen for the game's own Weapon in a fighter's hands: how its
+-- model lies, how long it is and the colour of its streak. Looks that name a
+-- plain weapon keep it.
+local function take_weapon(pen, looks, f)
+	local holding = f.rules.holding
+	pen.lie, pen.held, pen.asset, pen.streak = nil, nil, nil, nil
+	if not holding or looks.weapon ~= "auto" then
+		return
+	end
+	pen.lie = Weapons.lie(holding)
+	pen.held = Weapons.shape(holding, pen.lie, Poses.WEAPONS[f.rules.style])
+	pen.size = holding.size
+	local asset = if pen.world == DEEP then holding.model else holding.picture
+	if type(asset) == "string" and asset ~= "" then
+		pen.asset = "asset:" .. asset
+	end
+	pen.tint = { read_colour(holding.colour, 1, 1, 1) }
+	if type(holding.streak) == "string" and string.sub(holding.streak, 8, 9) ~= "00" then
+		pen.streak = { read_colour(holding.streak, SWING[1], SWING[2], SWING[3]) }
+	end
 end
 
 -- The streak of a blow, `u` of the way along its path. With `follows` it is
@@ -635,7 +665,7 @@ local function draw_swing(pen, looks, f, move, u, left, follows, turned, fx, fy,
 		draw_streak(pen, looks, a, Poses.swoosh(move, first, u, left), f.rules.reach, fx, fy, fz)
 		return
 	end
-	local weapon = weapon_of(looks, f)
+	local weapon = weapon_of(pen, looks, f)
 	local both = move.limb == "both" or move.path == "flurry" or move.path == "spin"
 	for hand = first, -first, -2 * first do
 		-- The other hand has a streak of its own only with a weapon in it.
@@ -861,12 +891,33 @@ local function palm_of(o, rig, name, s)
 	return past(x, y, z, ax, ay, az, s)
 end
 
--- A plain weapon in its hands, for a fighter whose game gives it nothing to
--- hold. `turned` is how draw_body turned the body over, if it did: the hands
+-- The game's own Weapon in a hand: its model, or in a flat game its
+-- picture, with its grip at the palm, pointing along `t` and its sharp side
+-- towards `e`, `s` times its size. Answers whether the game has it to draw.
+local function draw_model(pen, x, y, z, tx, ty, tz, ex, ey, ez, s)
+	local lie = pen.lie
+	local ahead, lead, grip, tint = lie.ahead, lie.lead, lie.grip, pen.tint
+	local big = s * pen.size
+	local qx, qy, qz, qw
+	if pen.world == DEEP then
+		-- From the way it lies in its own space to the way the hand holds it.
+		local ax, ay, az, aw = turn_along(ahead[1], ahead[2], ahead[3], lead[1], lead[2], lead[3])
+		local bx, by, bz, bw = turn_along(tx, ty, tz, ex, ey, ez)
+		qx, qy, qz, qw = times(bx, by, bz, bw, -ax, -ay, -az, aw)
+	else
+		local a = (math.atan2(ty, tx) - math.atan2(ahead[2], ahead[1])) / 2
+		qx, qy, qz, qw = 0, 0, sin(a), cos(a)
+	end
+	local gx, gy, gz = turned_by(qx, qy, qz, qw, grip[1] * big, grip[2] * big, if pen.world == DEEP then grip[3] * big else 0)
+	return (pcall(game.show_piece, pen.asset, x - gx, y - gy, if pen.world == DEEP then z - gz else 0, qx, qy, qz, qw, big, big, big, tint[1], tint[2], tint[3]))
+end
+
+-- A weapon in its hands: the game's own when it holds one, or a plain one
+-- for a fighter whose game gives it nothing to hold. `turned` is how draw_body turned the body over, if it did: the hands
 -- it reads are from before that. Answers whether it drew one.
 local function draw_weapon(pen, looks, f, move, now, turned, fx, fy, fz)
 	local me = f.me
-	local weapon = weapon_of(looks, f)
+	local weapon = weapon_of(pen, looks, f)
 	local fights = MOVING[me.doing] and move ~= nil
 	if weapon == nil or (pen.world ~= DEEP and not fights) or game.seat_of(f.o) ~= nil then
 		return false
@@ -903,6 +954,9 @@ local function draw_weapon(pen, looks, f, move, now, turned, fx, fy, fz)
 	end
 	local face = if how == POSED then Layer.facing(me.world, f.o) or a else a
 	local sr, sg, sb = read_colour(looks.weapon_colour, 0.74, 0.79, 0.86)
+	if pen.lie and (pen.tint[1] < 1 or pen.tint[2] < 1 or pen.tint[3] < 1) then
+		sr, sg, sb = pen.tint[1], pen.tint[2], pen.tint[3]
+	end
 	local ox, oy, oz = step_of(pen, a, 0, 0, 0)
 	-- Steel and wood take the light; only swings and sparks glow.
 	pen.shape = "box"
@@ -943,7 +997,7 @@ local function draw_weapon(pen, looks, f, move, now, turned, fx, fy, fz)
 				local s = if pen.world == DEEP then pen.scale else far
 				if shield then
 					draw_shield(pen, hx, hy, hz, tx, ty, tz, ex, ey, ez, s, sr, sg, sb)
-				else
+				elseif not (pen.asset and draw_model(pen, hx, hy, hz, tx, ty, tz, ex, ey, ez, s)) then
 					for _, bit in ipairs(parts) do
 						local c = STUFF[bit.of]
 						local r, g, b = sr, sg, sb
@@ -1067,6 +1121,7 @@ local function show(o, now, seconds, pen, glows)
 		pen.where = game.position
 	end
 
+	take_weapon(pen, looks, f)
 	local move = f.set.moves[me.move]
 	local turned = draw_body(pen, f, move, now, fx, fy, fz)
 	local drawn = armed and draw_weapon(pen, looks, f, move, now, turned, fx, fy, fz)

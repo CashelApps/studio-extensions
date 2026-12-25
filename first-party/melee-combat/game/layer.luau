@@ -5,6 +5,7 @@
 -- engine writes this file again and keeps `core.luau` as it is.
 
 local Core = require(game.ReplicatedStorage["cashel-melee_combat-core"])
+local Weapons = require(game.ReplicatedStorage["cashel-melee_combat-weapons"])
 
 local Layer = {}
 
@@ -59,6 +60,9 @@ local FIGHT = {
 	step = "melee.step",
 }
 Layer.FIGHT = FIGHT
+-- The Weapon a script or a button put in its hands, by its id: empty while
+-- it holds the one it was made with.
+local HOLDS = "melee_weapon.id"
 -- What hits, blocks and the rest are to the looks, by number.
 local EFFECT = { hit = 1, heavy = 2, blocked = 3, parried = 4, broken = 5 }
 Layer.EFFECT = EFFECT
@@ -127,13 +131,18 @@ Layer.angle_of = angle_of
 -- A fighter as this call sees it: `o` its object, `rules` its settings,
 -- each read the first time it is asked for, and `me` what the rules core
 -- keeps for it. An object carries sixteen numbers of its own state, so
--- pairs of them share a field.
+-- pairs of them share a field. `rules.holding` is the Weapon in its hands,
+-- which `take_in_hand` puts there, or false.
 local function rules_of(o, rate)
-	return setmetatable({ rate = rate }, {
+	return setmetatable({ rate = rate, holding = false }, {
 		__index = function(rules, key)
 			local value = game.setting(o, key, KIND)
 			if value == nil then
 				value = Core.RULES[key]
+			end
+			local holding = rawget(rules, "holding")
+			if holding and Weapons.SHARES[key] then
+				value *= holding[key]
 			end
 			rawset(rules, key, value)
 			return value
@@ -173,9 +182,10 @@ local function pack_struck(list)
 end
 
 -- What it is asked for, and what it has in its hands when that isn't its
--- own style: `held` is a style by its place in the list and `might` its
--- power in hundredths, each 0 for the fighter's own. All four are in one
--- number of its state.
+-- own: `held` is a style by its place in the list and `might` its power in
+-- hundredths, each 0 for the fighter's own. All four are in one number of
+-- its state, and `weapon` beside them is the id of one of the game's
+-- Weapons, "" for the one it was made with.
 local function pack_wants(me)
 	return me.want + 8 * me.button + 64 * me.held + 4096 * me.might
 end
@@ -183,12 +193,22 @@ end
 local function take_in_hand(f)
 	local me, rules = f.me, f.rules
 	f.set = nil
-	rules.style, rules.moves, rules.power = nil, nil, nil
+	rules.style, rules.moves = nil, nil
+	for key in pairs(Weapons.SHARES) do
+		rules[key] = nil
+	end
+	local holding = nil
 	if me.held > 0 then
 		rules.style, rules.moves = Core.STYLE_ORDER[me.held] or Core.STYLE_ORDER[1], ""
+	else
+		holding = Weapons.read(if me.weapon ~= "" then me.weapon else game.setting(f.o, "weapon", KIND))
+		if holding then
+			rules.style, rules.moves = Weapons.fights_as(holding, rules.style, rules.moves)
+		end
 	end
+	rules.holding = holding or false
 	if me.might > 0 then
-		rules.power = me.might / 100
+		rules.power = me.might / 100 * (if holding then holding.power else 1)
 	end
 end
 
@@ -206,11 +226,10 @@ local function load(f)
 		held = floor(wants / 64) % 64,
 		might = floor(wants / 4096),
 		want_at = want_at,
+		weapon = get(o, HOLDS) or "",
 	}
 	f.me = me
-	if me.held > 0 or me.might > 0 then
-		take_in_hand(f)
-	end
+	take_in_hand(f)
 	-- A move is kept as its place in the set, which reads its text once.
 	local at = game.get(o, FIGHT.move)
 	me.move = if at > 0 then moves_of(f).order[at] or "" else ""
@@ -327,6 +346,7 @@ local function save(f)
 	if wants ~= pack_wants(was) or me.want_at ~= was.want_at then
 		game.set(o, FIGHT.wants, wants, me.want_at)
 	end
+	one(HOLDS, "weapon")
 	local bits = me.strikes
 		+ me.landed * 16
 		+ me.locked * 64
@@ -379,44 +399,66 @@ end
 
 -- WHAT IS IN ITS HANDS -------------------------------------------------
 
--- Has a fighter fight with another style from now on, `power` being how hard
--- it hits with it (0: as hard as it always does). What it was in the middle
--- of was the old weapon's, so it ends. The game and its rules hear of it as
+-- Has a fighter fight with something else from now on: a style by its place
+-- in the list, or one of the game's Weapons by its id. `power` is how hard it
+-- hits with it (0: as hard as it always does). What it was in the middle of
+-- was the old weapon's, so it ends. The game and its rules hear of it as
 -- `melee_took`.
 local BUSY = { wind_up = true, strike = true, recover = true }
-local function take_up(f, held, power)
+local function take_up(f, held, power, weapon)
 	local me = f.me
 	local might = floor(given(power, 0, 1000) * 100 + 0.5)
-	if me.held == held and me.might == might then
+	local changed = me.held ~= held or me.weapon ~= weapon
+	if not changed and me.might == might then
 		return
 	end
-	local changed = me.held ~= held
-	me.held, me.might = held, might
+	me.held, me.might, me.weapon = held, might, weapon
 	take_in_hand(f)
 	if changed then
 		me.move, me.struck, me.charge, me.chain = "", {}, 0, 0
 		if BUSY[me.doing] then
 			me.doing, me.began, me.ends, me.speed = "ready", f.now, f.now, 0
 		end
-		pcall(game.emit_with, "melee_took", { who = f.o, style = f.rules.style, power = f.rules.power }, f.o)
+		pcall(
+			game.emit_with,
+			"melee_took",
+			{ who = f.o, style = f.rules.style, power = f.rules.power, weapon = Layer.weapon_of(f) or "" },
+			f.o
+		)
 	end
 end
 
--- The next of what it carries: its own style, then each in its list, then
--- its own again.
+-- The id of the Weapon in a fighter's hands, or nil when it fights with a
+-- style alone.
+function Layer.weapon_of(f)
+	if not f.rules.holding then
+		return nil
+	end
+	return if f.me.weapon ~= "" then f.me.weapon else game.setting(f.o, "weapon", KIND)
+end
+
+-- The next of what it carries: its own, then each in its list, then its own
+-- again. A word that is neither a style nor one of the game's Weapons is
+-- passed over.
 local function take_next(f)
-	local list = Core.carried(f.rules.carries or "")
+	local list, at = {}, 0
+	for _, one in ipairs(Core.carried(f.rules.carries or "")) do
+		if one.style > 0 or Weapons.read(one.weapon) then
+			list[#list + 1] = one
+			if one.style == f.me.held and one.weapon == f.me.weapon then
+				at = #list
+			end
+		end
+	end
 	if #list == 0 then
 		return
 	end
-	local at = 0
-	for i, one in ipairs(list) do
-		if one.style == f.me.held then
-			at = i
-		end
-	end
 	local one = list[at + 1]
-	take_up(f, if one then one.style else 0, one and one.power)
+	if one then
+		take_up(f, one.style, one.power, one.weapon)
+	else
+		take_up(f, 0, 0, "")
+	end
 end
 
 -- Puts a style in a fighter's hands by its name: "" gives it back its own.
@@ -429,7 +471,23 @@ function Layer.take_up(o, style, power)
 		return false
 	end
 	local f = fighter(o, game.tick(), game.tick_rate())
-	take_up(f, held, tonumber(power))
+	take_up(f, held, tonumber(power), "")
+	save(f)
+	return true
+end
+
+-- Puts one of the game's Weapons in a fighter's hands by its id or its
+-- name: "" gives it back its own.
+function Layer.take_weapon(o, weapon, power)
+	if not game.exists(o) or not is_fighter(o) then
+		return false
+	end
+	local id = if weapon == nil or weapon == "" then "" else Weapons.find(weapon)
+	if id == nil then
+		return false
+	end
+	local f = fighter(o, game.tick(), game.tick_rate())
+	take_up(f, 0, tonumber(power), id)
 	save(f)
 	return true
 end
@@ -950,6 +1008,12 @@ local function look(o, key)
 	return game.setting(o, key, LOOKS)
 end
 
+-- What the Weapon in a fighter's hands says of one of its sounds, or nil.
+local function own_sound(f, key)
+	local asset = f.rules.holding and f.rules.holding[key]
+	return if asset ~= "" then asset or nil else nil
+end
+
 local function sound(o, what, asset, loud)
 	if asset == nil or asset == "" then
 		return
@@ -999,7 +1063,7 @@ local function feel(f, t, move, answer, x, y, z, safe)
 	end
 	local weight = min(1, 0.25 + move.damage / 40)
 	if how == "hit" or how == "broken" then
-		sound(t, "hit", look(o, "hit_sound") or look(t, "hit_sound"), 0.5 + weight * 0.5)
+		sound(t, "hit", own_sound(f, "hit_sound") or look(o, "hit_sound") or look(t, "hit_sound"), 0.5 + weight * 0.5)
 		if look(t, "flash") or (look(t, "flash") == nil and look(o, "flash")) then
 			if safe == 0 then
 				flash(f.me.world, t, is_fighter(t))
@@ -1627,7 +1691,7 @@ function Layer.tick(o, dt)
 			local move = moves_of(f).moves[news.move]
 			f.dive = move.path == "over" and in_air(f)
 			local own = move.sound
-			sound(o, "swing", if own and own ~= "" then own else look(o, "swing_sound"), min(1, 0.35 + move.damage / 50))
+			sound(o, "swing", if own and own ~= "" then own else own_sound(f, "swing_sound") or look(o, "swing_sound"), min(1, 0.35 + move.damage / 50))
 		elseif news.what == "dodge" then
 			if f.choice and me.locked == 0 and not f.partner then
 				me.target = f.choice

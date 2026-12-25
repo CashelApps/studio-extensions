@@ -1,14 +1,14 @@
 {
   "id": "cashel.melee-combat",
   "name": "Melee combat",
-  "version": "1.0.1",
+  "version": "1.1.0",
   "maker": "Cashel",
   "licence": "Proprietary",
-  "description": "Hand-to-hand fights for any 2D or 3D game: combos, blocks, parries, dodges, hit reactions, lock-on and stamina, with eleven fighting styles and a combo editor to draw your own.",
+  "description": "Hand-to-hand fights for any 2D or 3D game: combos, blocks, parries, dodges, hit reactions, lock-on and stamina, with eleven fighting styles, a combo editor to draw your own and Weapons of your own in the Assets tab.",
   "needs": {
-    "script_api": 204,
-    "sockets": 12,
-    "studio_tools": 5
+    "script_api": 251,
+    "sockets": 15,
+    "studio_tools": 8
   },
   "reaches": {
     "reads_game": "Finds the fighters, their health and how the game is seen, and reads their moves.",
@@ -178,6 +178,11 @@
               "name": "power",
               "kind": "number",
               "about": "How hard it hits with it."
+            },
+            {
+              "name": "weapon",
+              "kind": "text",
+              "about": "The id of the game's own Weapon it holds now, empty when it fights with a style alone."
             }
           ]
         }
@@ -267,6 +272,38 @@
           ],
           "gives": "bool"
         },
+        "take_weapon": {
+          "about": "Puts one of the game's own Weapons in a fighter's hands from now on, as when it buys or picks one up. Answers whether it is a fighter and there is such a Weapon.",
+          "takes": [
+            {
+              "name": "fighter",
+              "kind": "object",
+              "about": "The fighter."
+            },
+            {
+              "name": "weapon",
+              "kind": "text",
+              "about": "The Weapon's id or name, such as iron-sword. Empty gives back the one it was made with."
+            },
+            {
+              "name": "power",
+              "kind": "number",
+              "about": "How hard it hits with it. Its own when left out."
+            }
+          ],
+          "gives": "bool"
+        },
+        "weapon": {
+          "about": "The id of the Weapon a fighter holds now, or nothing when it fights with a style alone.",
+          "takes": [
+            {
+              "name": "fighter",
+              "kind": "object",
+              "about": "The fighter."
+            }
+          ],
+          "gives": "text"
+        },
         "style": {
           "about": "The style a fighter fights with now, or nothing for anything else.",
           "takes": [
@@ -332,6 +369,11 @@
   },
   "game_parts": [
     {
+      "kind": "data_kind",
+      "id": "weapon",
+      "file": "game/weapon.json"
+    },
+    {
       "kind": "behaviour",
       "id": "fighter",
       "about": "A melee fighter: combos, blocks, parries, dodges and lock-on for a player, an enemy or a practice partner.",
@@ -355,6 +397,12 @@
       "id": "poses",
       "about": "Where a blade, a hand, a foot and the chest are at each moment of a blow, a block or a fall.",
       "code": "game/poses.luau"
+    },
+    {
+      "kind": "module",
+      "id": "weapons",
+      "about": "Reads the game's own Weapons and works out how each lies in a hand.",
+      "code": "game/weapons.luau"
     },
     {
       "kind": "module",
