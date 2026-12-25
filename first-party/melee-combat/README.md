@@ -8,7 +8,7 @@ practice. A player can carry several weapons and change between them. A
 combo editor draws which move follows which and plays the result on a copy
 of the game.
 
-Requires Studio tools 5, sockets 12 and game script API 204 or later.
+Requires Studio tools 5, sockets 28 and game script API 204 or later.
 See `NOTICE-cashel.melee-combat.txt` for the licence terms.
 
 ## What is in it

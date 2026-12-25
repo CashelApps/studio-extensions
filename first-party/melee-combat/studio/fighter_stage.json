@@ -1,6 +1,8 @@
 {
   "viewer": "scene",
   "trial": {"tool": "practice", "values_of": "fight", "args": {"show": "moves", "from": "fighter", "moves": "", "string": "", "drill": "stands"}},
+  "make": false,
+  "play": true,
   "frame": "changed",
   "about": "The fighter you are tuning, as it is set up now, against a partner on a copy of the game. Change a setting and it plays with the new one."
 }

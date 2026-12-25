@@ -92,9 +92,9 @@ it is written. Numbers left out are the blow's own.
 
 Playtest with the buttons it answered. Hold each for a few ticks near a rival
 and read `melee.combo` and the rival's `health.points`. Then take a picture in
-the middle of a swing. `practice` stands a fighter and a partner up to watch,
-with nothing to set up. Its `show` picks what: a move set's strings (`moves`),
-one kind of blow (`blow`), two styles in a bout (`bout`) or the fight bars on
-the player's screen (`bars`). `try_bout` weighs two styles in numbers. If a
-blow never lands, check **Whom it hits**, **Fights only**, the teams, that the
-rival has health and that the fighter faces it.
+the middle of a swing. `practice` adds a fighter and a partner to watch, with
+nothing to set up. Its `show` picks what: a move set's strings (`moves`), one
+kind of blow (`blow`) or two styles in a bout (`bout`). Undo it when you have
+seen enough. The popup plays the same on a copy of the game. `try_bout` weighs
+two styles in numbers. If a blow never lands, check **Whom it hits**, **Fights
+only**, the teams, that the rival has health and that the fighter faces it.

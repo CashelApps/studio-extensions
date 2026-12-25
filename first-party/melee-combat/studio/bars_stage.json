@@ -1,6 +1,8 @@
 {
   "viewer": "scene",
   "trial": {"tool": "practice", "values_of": "fight", "args": {"show": "bars"}},
+  "make": false,
+  "play": true,
   "frame": "changed",
   "about": "The player's own screen with the bars on it, while the player and a rival fight by themselves on a copy of the game. Nothing changes until you press Add the bars."
 }

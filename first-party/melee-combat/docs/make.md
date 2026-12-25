@@ -106,8 +106,7 @@ Showing a style in the popup, as pressing its card does:
     "style": "greatsword"
   },
   "expect": {
-    "changes": false,
-    "says": "Showing Greatsword"
+    "changes": false
   }
 }
 ```

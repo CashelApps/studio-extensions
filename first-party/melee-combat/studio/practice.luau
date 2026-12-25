@@ -1,7 +1,8 @@
 -- The practice tool: two stand-ins who show something of a fight. `show`
 -- says what: a move set's strings or a few of its moves, one kind of blow,
 -- both sides of a bout, or the fight bars on the player's own screen. The
--- popup tries it out on a copy of the game, so it only reads the game and
+-- popup tries it out on a copy of the game, which is the only place the bars
+-- play. Run by itself it adds the pair to the game. So it only reads and
 -- answers edits.
 local Bars = require("./bars")
 local Bouts = require("./bouts")
@@ -120,7 +121,10 @@ local function on_screen(args, outline, node)
 		style, moves, feel = f.style, "", "balanced"
 	end
 	local edits = {}
-	local rival, more = Common.double(node, "Rival", Common.beside(outline, node, 3), ORANGE)
+	-- The camera in a 3D game is often behind the player, who would hide a
+	-- rival straight ahead, so the rival stands to one side there.
+	local place = if outline.deep then Common.beside(outline, node, 1.7, 1.9) else Common.beside(outline, node, 3)
+	local rival, more = Common.double(node, "Rival", place, ORANGE)
 	table.move(more, 1, #more, #edits + 1, edits)
 	fights(edits, outline, node, node.id, { only = rival, style = style, moves = moves, feel = feel, plays = Frames.show_off(f.set, f.rules) })
 	fights(edits, outline, node, rival, { only = node.id, style = f.style, moves = if f.own then f.text else "", feel = "balanced", plays = Common.DRILLS.fights.plays, swing = ORANGE_SWING })
@@ -145,6 +149,10 @@ function run(input)
 	end
 	local player = Common.object(outline.player)
 	if show == "bars" then
+		-- A routine plays the person's own fighter here, which no game wants kept.
+		if not (input.handed or {}).trying then
+			error("The bars play on a copy of the game, on the popup's Bars on screen page. To put them in the game, use add_bars.", 0)
+		end
 		return on_screen(args, outline, player)
 	end
 	local one, two, says = SHOWS[show](args, input.handed)

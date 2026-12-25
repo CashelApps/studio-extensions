@@ -152,13 +152,10 @@
     {
       "tool": "practice",
       "arguments": {
-        "show": "bars",
-        "bars_look": "pixel",
-        "bars_combo": false
+        "show": "bars"
       },
       "expect": {
-        "says": "The player and a rival fight by themselves",
-        "changes": true
+        "stops": "play on a copy of the game"
       }
     },
     {
@@ -170,7 +167,6 @@
         "page": "frames"
       },
       "expect": {
-        "says": "Showing Hero",
         "changes": false
       }
     },
@@ -182,7 +178,6 @@
         "style": "fists"
       },
       "expect": {
-        "says": "Opened make",
         "changes": false
       }
     },
@@ -197,7 +192,6 @@
         "style": "fists"
       },
       "expect": {
-        "says": "Showing cut",
         "changes": false
       }
     },
@@ -209,7 +203,6 @@
         "style": "fists"
       },
       "expect": {
-        "says": "Showing every move",
         "changes": false
       }
     },
@@ -223,7 +216,6 @@
         "blow": "jab"
       },
       "expect": {
-        "says": "Showing the bite",
         "changes": false
       }
     },

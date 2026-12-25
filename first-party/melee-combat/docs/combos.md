@@ -19,7 +19,7 @@ Every button of a fighter's pad is worth filling: a light and a heavy from
 Start, something from a run, from the air, after a dodge and after a parry.
 
 **Practise them** goes to Practice with the moves as they last read, and
-**Back to the drawing** there comes back. In Practice the character holds the
+**Back to the combo editor** there comes back. In Practice the character holds the
 weapon of the style the moves came from.
 
 **In words** holds the same moves as text, to copy into another game. See

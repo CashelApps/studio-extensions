@@ -7,7 +7,7 @@
   "description": "Hand-to-hand fights for any 2D or 3D game: combos, blocks, parries, dodges, hit reactions, lock-on and stamina, with eleven fighting styles and a combo editor to draw your own.",
   "needs": {
     "script_api": 204,
-    "sockets": 12,
+    "sockets": 28,
     "studio_tools": 5
   },
   "reaches": {
@@ -462,7 +462,7 @@
       "id": "practice",
       "code": "studio/practice.luau",
       "input": "studio/practice.json",
-      "description": "Plays part of a fight by itself on a copy of the game: a style's, a fighter's or a move set's strings, one move, one kind of blow, two styles against each other, or the player's screen with the fight bars on it."
+      "description": "Stands two fighters up who fight by themselves: a style's, a fighter's or a move set's strings, one move, one kind of blow, or two styles against each other. The popup plays them on a copy of the game, and the fight bars too. Run by itself it adds the pair to the game, and Undo takes them out."
     },
     {
       "kind": "tool",

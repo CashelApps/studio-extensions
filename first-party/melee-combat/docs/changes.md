@@ -4,6 +4,8 @@
 
 - Its pages show real fighters. A page used to describe a fight with a
   drawing. It now plays one on a copy of your game, with your own character.
+  The fight starts as the page opens and is seen from the side, so neither
+  fighter hides the other.
 - **Fighters** plays the fighter you are tuning, so a change to its power,
   reach or dodge is seen as you make it.
 - **Practice and frame data** lists every string a move set has, with its

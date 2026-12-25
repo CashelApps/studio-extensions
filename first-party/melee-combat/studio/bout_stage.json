@@ -1,6 +1,8 @@
 {
   "viewer": "scene",
   "trial": {"tool": "practice", "values_of": "fight", "args": {"show": "bout"}},
+  "make": false,
+  "play": true,
   "frame": "changed",
   "about": "The two sides you picked, fighting by themselves on a copy of the game: the first in blue and the second in orange."
 }

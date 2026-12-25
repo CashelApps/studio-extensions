@@ -10,7 +10,7 @@
         "bout",
         "bars"
       ],
-      "description": "What to watch. moves, the usual: a style's, a fighter's or a move set's strings. blow: one kind of blow. bout: two styles against each other. bars: the player in a fight with the fight bars on screen."
+      "description": "What to watch. moves, the usual: a style's, a fighter's or a move set's strings. blow: one kind of blow. bout: two styles against each other. bars: the player in a fight with the fight bars on screen, which only the popup plays."
     },
     "style": {
       "type": "string",

@@ -493,11 +493,11 @@
                           "when": {"key": "read.list_fighters.ready"},
                           "props": {"gap": 2},
                           "children": [
-                            {"stage": "fight_stage", "height": 440},
+                            {"stage": "fight_stage", "height": 360},
                             {
                               "astryx": "Text",
                               "props": {"type": "supporting"},
-                              "children": "Your own character throws the style's strings at a partner, on a copy of your game. Make it adds the pair to the game to practise on."
+                              "children": "Your own character throws the style's strings at a partner, on a copy of your game."
                             }
                           ]
                         },
@@ -812,7 +812,7 @@
                                           "run": "pick",
                                           "args": {"show": "page", "page": "combos"},
                                           "props": {
-                                            "label": "Back to the drawing",
+                                            "label": "Back to the combo editor",
                                             "variant": "secondary",
                                             "icon": "gitBranch",
                                             "size": "sm"
@@ -821,10 +821,16 @@
                                       ]
                                     },
                                     {
-                                      "astryx": "Text",
+                                      "astryx": "Collapsible",
                                       "when": {"key": "moves", "not": ""},
-                                      "props": {"type": "supporting", "maxLines": 1},
-                                      "bind": {"children": "moves"}
+                                      "props": {
+                                        "trigger": "These moves in words",
+                                        "kind": "Controls",
+                                        "defaultIsOpen": false
+                                      },
+                                      "children": [
+                                        {"astryx": "Text", "bind": {"children": "moves"}, "props": {"type": "code"}}
+                                      ]
                                     }
                                   ]
                                 }
@@ -1096,7 +1102,7 @@
                                     "size": "sm"
                                   }
                                 },
-                                {"stage": "move_stage", "height": 420},
+                                {"stage": "move_stage", "height": 340},
                                 {
                                   "astryx": "HStack",
                                   "props": {"gap": 2, "vAlign": "center", "wrap": "wrap"},
@@ -1485,7 +1491,7 @@
                               "when": {"key": "read.list_fighters.ready"},
                               "props": {"gap": 2},
                               "children": [
-                                {"stage": "bout_stage", "height": 420},
+                                {"stage": "bout_stage", "height": 360},
                                 {
                                   "astryx": "Text",
                                   "props": {"type": "supporting"},
@@ -1675,7 +1681,7 @@
                               "astryx": "VStack",
                               "when": {"key": "read.list_fighters.ready"},
                               "props": {"gap": 2},
-                              "children": [{"stage": "blow_stage", "height": 380}]
+                              "children": [{"stage": "blow_stage", "height": 360}]
                             },
                             {
                               "astryx": "EmptyState",
@@ -2010,7 +2016,7 @@
                           "when": {"key": "read.list_fighters.ready"},
                           "props": {"gap": 2},
                           "children": [
-                            {"stage": "bars_stage", "height": 440},
+                            {"stage": "bars_stage", "height": 360},
                             {
                               "astryx": "Text",
                               "props": {"type": "supporting"},
