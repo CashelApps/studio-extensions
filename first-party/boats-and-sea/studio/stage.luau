@@ -384,7 +384,7 @@ function stage.ways(k, polar, force, from, at, level)
 	end
 	local knots = Sea.knots
 	-- Its words go past its tip, or on its `beside` side where past the tip
-	-- would be out of the picture.
+	-- would be out of the picture or under the view's own buttons.
 	local function way(angle, speed, words, colour, beside)
 		for side = -1, 1, 2 do
 			if side > 0 or angle < 176 then
@@ -396,7 +396,7 @@ function stage.ways(k, polar, force, from, at, level)
 		if beside then
 			m:say(out(angle, speed * 0.65), words, colour, beside, away(tip, middle))
 		else
-			m:say(tip, words, colour, if angle > 150 then lee else away(tip, middle))
+			m:say(tip, words, colour, away(tip, middle))
 		end
 	end
 	way(polar.up, polar.up_speed, "Upwind", WEIGHT)
@@ -405,7 +405,7 @@ function stage.ways(k, polar, force, from, at, level)
 		local up, down = polar.top_angle - polar.up, polar.down - polar.top_angle
 		way(polar.top_angle, polar.top, "Fastest", WATER, if up > down then wind else lee)
 	end
-	way(polar.down, polar.down_speed, "Downwind", GOOD)
+	way(polar.down, polar.down_speed, "Downwind", GOOD, { -wind[3], 0, wind[1] })
 	local near = out(-polar.up * 0.7, polar.up_speed)
 	m:say(near, "Too near the wind", BAD, away(near, out(polar.up * 0.7, polar.up_speed)))
 	m:arrow(blows, out(0, polar.up_speed + polar.top * 0.08), WHITE)

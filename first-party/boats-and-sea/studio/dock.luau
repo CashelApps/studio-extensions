@@ -177,6 +177,7 @@ function Dock.sizes(d)
 		pump = if d.pump > 0 then `{Hulls.tidy(round(d.pump, 1))} litres a second` else none,
 		crew = if d.crew > 0 then `{math.floor(d.crew + 0.5)} kg of crew leaning out` else none,
 		walls = `{math.floor(d.walls + 0.5)}% of the way up`,
+		planing = if d.planing > 0 then Dock.knots(d.planing) else "Never: she stays down in the water",
 	}
 end
 

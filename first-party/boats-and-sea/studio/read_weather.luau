@@ -33,6 +33,7 @@ function run(input)
 	if not plan then
 		answer.empty = true
 		answer.says = wrong
+		answer.chart, answer.steps, answer.now = {}, {}, ""
 		return answer
 	end
 	local from, waves = args.weather_from or 270, args.weather_waves or 0.5
