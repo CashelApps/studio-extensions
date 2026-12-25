@@ -1,6 +1,6 @@
--- What the Attacks page draws of the attack its fields hold now, saved or
--- not: one moment of it from above, its moments along a line, whether a
--- player can get out, and what the rules say is wrong with it.
+-- What the Attacks page says of the attack its fields hold now, saved or not:
+-- how long each part of it lasts, whether a player can get out, and what the
+-- rules say is wrong with it. The page's live view plays it.
 local Book = require("./book")
 local Game = require("./game")
 local Rules = require("../game/rules")
@@ -11,17 +11,21 @@ local LEVELS = {
 	unfair = { tone = "error", word = "Unfair" }, warn = { tone = "warning", word = "Look at this" }, tip = { tone = "info", word = "Tip" },
 }
 
+local function hundredth(v)
+	return math.floor(v * 100 + 0.5) / 100
+end
+
 function run()
 	local found = Game.book()
 	local state = Game.window()
 	local at = Window.picked(found.book, state)
 	local fighter = found.book.fighters[at.fighter]
-	-- With no attack yet the window draws nothing of this, but every name it
-	-- could draw is still answered.
+	-- With no attack yet the window shows nothing of this, but every name it
+	-- could show is still answered.
 	local there = fighter ~= nil and at.attack_at > 0
 	fighter = fighter or Rules.fighter({}, "fighter")
 	-- The fields count as they stand. Where the book moved on behind them,
-	-- they say what was, so the book's own attack is drawn.
+	-- they say what was, so the book's own attack is shown.
 	local attack = fighter.attacks[at.attack_at] or Rules.attack({})
 	local fits = Window.fits(found.book, state)
 	if there and fits then
@@ -34,22 +38,13 @@ function run()
 	local far = type(state.v_far) == "number" and state.v_far or usual
 	local dodges = state.v_player ~= "stands"
 	local played = View.play(attack, player, far, dodges)
-	local share = type(state.v_at) == "number" and state.v_at / 100 or 0.45
-	local drawn, t = View.moment(attack, player, played, share)
-	local line, given, need = View.moments(attack, player, played, t)
-
-	local lock = attack.at == "self" and attack.shape ~= "shot" and attack.warn or attack.warn - attack.lock
+	local given, need = Rules.dodge(attack, player)
 	local ends = played.strikes + attack.strike
-	local now
-	if t < attack.warn - 1e-6 then
-		now = t + 1e-6 < lock and attack.at ~= "self" and "Follows the player" or attack.at == "self" and "Warning" or "Stays put now"
-	elseif t <= ends + 1e-6 then
-		now = "Strikes"
-	elseif t <= played.over + 1e-6 and attack.shape == "shot" then
-		now = "Flies on"
-	else
-		now = "Rests: time to hit back"
-	end
+	local timing = {
+		{ part = "Warning", seconds = hundredth(attack.warn) },
+		{ part = attack.count > 1 and "Strikes" or "Strike", seconds = hundredth(ends - attack.warn) },
+		{ part = "Open to hits", seconds = hundredth(attack.rest) },
+	}
 	local spare = given - need
 	local verdict, tone
 	if attack.damage <= 0 then
@@ -64,7 +59,7 @@ function run()
 		verdict, tone = `A player gets out with {Rules.tidy(math.floor(spare * 100 + 0.5) / 100)} s to spare.`, "success"
 	end
 
-	-- What the rules say of this attack as it is drawn.
+	-- What the rules say of this attack as it is shown.
 	local sheet = Book.copy(fighter)
 	sheet.attacks[at.attack_at] = there and attack or nil
 	local worst
@@ -86,8 +81,7 @@ function run()
 	}
 	return {
 		says = "", has = has, there = there, none = not there, name = there and attack.name or "", fighter = fighter.name, describe = Rules.describe(attack),
-		draw = drawn, line = line, now = now, at = Rules.tidy(math.floor(t * 100 + 0.5) / 100) .. " s",
-		far = Rules.tidy(far) .. " m", usual = usual,
+		timing = timing, usual = usual,
 		verdict = verdict, tone = tone,
 		outcome = played.hit and (dodges and "Hit, even walking out" or "Hit") or (dodges and "Got out" or "Missed"),
 		outcome_tone = played.hit and (dodges and "error" or "warning") or "success",
