@@ -18,7 +18,8 @@ function Contract.ask(character, what)
   return true
 end
 
--- Keeps a character from any parkour while `held`, as in a cutscene.
+-- Keeps a character from any parkour while `held`, as in a cutscene or a move
+-- of the game's own. Its jumps are not posed either, so its own clips show.
 function Contract.hold(character, held)
   if runs(character) then
     Parkour.hold(character, held)

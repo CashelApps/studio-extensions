@@ -1123,6 +1123,11 @@ function Parkour.hold(o, held)
   game.set(o, OF.ask, (if held then ASK * HELD_OFF else 0) + game.get(o, OF.ask) % ASK)
 end
 
+-- Whether a character is held off its parkour.
+function Parkour.held(o)
+  return game.get(o, OF.ask) // ASK == HELD_OFF
+end
+
 -- What a character is doing by name, how fast that move goes and how much
 -- flow it has built, 0 to 1.
 function Parkour.doing(o)
@@ -1161,7 +1166,7 @@ function Parkour.aimed(o, tall, wide, foot)
     end
     tall, wide, foot = fit_of(o, x, y, z)
   end
-  if game.time() < game.get(o, OF.rests) or game.get(o, OF.ask) // ASK == HELD_OFF then
+  if game.time() < game.get(o, OF.rests) or Parkour.held(o) then
     return nil
   end
   local tuned, read = Parkour.tuned(o, tall)
