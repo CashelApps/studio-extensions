@@ -85,8 +85,9 @@ Rules worth keeping:
 - Sides come from the engine's teams. With none, players are friends of
   players and foes of everyone else.
 - An ability may show the game's own objects: `object` for what it fires or
-  brings, and `burst` for what shows where it lands. An `effect` is an object
-  with the effect behaviour, and `write_book` makes one for each new buff.
+  brings, and `burst` for what shows where it lands. An area with `falls`
+  comes down from above, as a meteor does. An `effect` is an object with the
+  effect behaviour, and `write_book` makes one for each new buff.
 
 ## Screens
 
@@ -107,6 +108,8 @@ person before using that.
   Compare a hero's damage a second with a foe's health at levels 1, 10
   and the last.
 - `read_book` lists what is wrong. Leave nothing on it.
+- `show` belongs to the window's live views, which play an ability, a class, an
+  item or a chest on a copy of the game. To see one yourself, playtest the game.
 - Then play: use each ability on a foe, gain a level, learn a skill, pick up
   and wear a piece of gear, and open a chest. Look at each screen once.
 - Game scripts may use everything in
