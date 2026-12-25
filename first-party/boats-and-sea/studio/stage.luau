@@ -80,29 +80,46 @@ local function facing(shown)
 	}
 end
 
--- How far from its middle the Studio stands to have all of `points` in a
--- look, with `room` times what they take. The page gives a stage about this
--- shape, and most games' cameras see this far up and down.
+-- The narrowest a page's stage is for its height, unless the page puts it
+-- beside something, and how far up and down most games' cameras see.
 local WIDE, SEES = 1.5, math.tan(math.rad(30))
-local function fits(c, points, room)
+-- How wide a letter and how high a line of a stage's words are, as shares of
+-- the picture's height, and the room left round them.
+local LETTER, LINE, ROOM = 0.0175, 0.028, 0.012
+
+-- How far from its middle the Studio stands to have all of `points` in a
+-- look `wide` times as wide as it is high, with `room` times what they take.
+local function fits(c, points, room, wide)
 	local far = 0
 	for _, point in points do
 		local p = away(point, c.middle)
-		local share = math.max(math.abs(dot(p, c.right)) / WIDE, math.abs(dot(p, c.up))) / SEES
+		local share = math.max(math.abs(dot(p, c.right)) / wide, math.abs(dot(p, c.up))) / SEES
 		far = math.max(far, share * room - dot(p, c.ahead))
 	end
 	return far
 end
 
--- Has the Studio stand as near as shows `points` with room round them for
--- their words, where all of a look's box would have it stand further off.
-local function near(shown, points)
-	shown.distance = fits(facing(shown), points, 1.3)
+-- Has the Studio stand as near as shows `points` with room round them, where
+-- all of a look's box would have it stand further off. `words` start at a
+-- place each and run to its right.
+local function near(shown, points, wide, words)
+	local c = facing(shown)
+	wide = wide or WIDE
+	local far = fits(c, points, 1.3, wide)
+	for _, one in words or {} do
+		local p = away(one.at, c.middle)
+		-- What is left of the picture's right half once they are in it.
+		local left = wide - 2 * (utf8.len(one.text) * LETTER + 3 * ROOM)
+		if left > 0.1 then
+			far = math.max(far, dot(p, c.right) / left / SEES - dot(p, c.ahead))
+		end
+	end
+	shown.distance = far
 	return shown
 end
 
 -- Where the Studio stands to take a look in, near enough to set words by.
-local function camera(shown)
+local function camera(shown, wide)
 	local c = facing(shown)
 	local far = shown.distance
 	if not far then
@@ -114,7 +131,7 @@ local function camera(shown)
 			end
 			corners[corner + 1] = p
 		end
-		far = fits(c, corners, 1.1)
+		far = fits(c, corners, 1.1, wide or WIDE)
 	end
 	c.at = {}
 	for k = 1, 3 do
@@ -126,9 +143,10 @@ end
 local Marks = {}
 Marks.__index = Marks
 
--- The marks over a view that looks as `shown` says.
-local function marks(shown)
-	return setmetatable({ list = {}, camera = camera(shown) }, Marks)
+-- The marks over a view that looks as `shown` says, and is `wide` times as
+-- wide as it is high.
+local function marks(shown, wide)
+	return setmetatable({ list = {}, camera = camera(shown, wide) }, Marks)
 end
 
 function Marks:line(from, to, colour)
@@ -142,10 +160,6 @@ end
 function Marks:ball(at, radius, colour)
 	table.insert(self.list, { kind = "sphere", at = at, radius = radius, colour = colour })
 end
-
--- How wide a letter and how high a line of a stage's words are, as shares of
--- the picture's height, and the room left round them.
-local LETTER, LINE, ROOM = 0.022, 0.028, 0.012
 
 -- A way in the world as it runs in the picture from a place, one long: what
 -- goes away from the camera runs in towards the middle too.
@@ -264,6 +278,10 @@ local function reaches(d)
 	return high, aft, fore
 end
 
+-- The narrowest the Design and Weather pages' stages are for their height,
+-- beside the page's settings.
+local BESIDE = 1.15
+
 -- The Design page: her sizes, marked on her as she lies afloat, looked at
 -- `toward` a compass heading, best from off her port bow. `level` is the
 -- sea's height.
@@ -275,23 +293,24 @@ function stage.sizes(k, at, heading, level, toward)
 	local high, aft, fore = reaches(d)
 	local side = -(d.beam / 2 + math.max(d.beam * 0.35, 0.5))
 	local low = line - math.max(f.needs, 0)
+	local tick = math.max(d.length * 0.018, 0.08)
+	local stands = aft + tick * 4
+	local needs = `Needs {Dock.metres(f.needs)} of water`
 	local shown = near(look_at_her(at, heading, d.length / 2, d.beam / 2, low, high, toward, 9), {
 		boat.to(0, high, 0), boat.to(0, high, aft), boat.to(0, low, aft), boat.to(0, high / 2, -fore),
 		boat.to(side, line, -d.length / 2), boat.to(side, line, d.length / 2), boat.to(-side, line, -d.length / 2),
-	})
+	}, BESIDE, if f.floats then { { at = boat.to(0, low, stands), text = needs } } else nil)
 	local m = marks(shown)
-	local tick = math.max(d.length * 0.018, 0.08)
 	hidden(m, d, boat, level)
 	m:size(boat, { side, line + 0.05, -d.length / 2 }, { side, line + 0.05, d.length / 2 }, { tick, 0, 0 }, `{Dock.metres(d.length)} long`, WHITE, { 0, -1, 0 })
 	m:size(boat, { -d.beam / 2, line + 0.05, -d.length / 2 - tick * 3 }, { d.beam / 2, line + 0.05, -d.length / 2 - tick * 3 }, { 0, 0, tick }, `{Dock.metres(d.beam)} wide`, WHITE, { 0, 0, -1 })
-	aft += tick * 4
 	if high > d.depth / 2 + 1.5 then
-		m:size(boat, { 0, line, aft }, { 0, high, aft }, { 0, 0, tick }, `{Dock.metres(high - line)} tall`, WHITE, { 0, 0, 1 })
+		m:size(boat, { 0, line, stands }, { 0, high, stands }, { 0, 0, tick }, `{Dock.metres(high - line)} tall`, WHITE, { 0, 0, 1 })
 	end
 	if f.floats then
-		m:line(boat.to(0, line, aft), boat.to(0, line - f.needs, aft), WATER)
-		m:line(boat.to(0, line - f.needs, aft - tick), boat.to(0, line - f.needs, aft + tick), WATER)
-		m:say(boat.to(0, line - f.needs, aft), `Needs {Dock.metres(f.needs)} of water`, WATER, boat.way(0, 0, 1), { 0, 1, 0 })
+		m:line(boat.to(0, line, stands), boat.to(0, line - f.needs, stands), WATER)
+		m:line(boat.to(0, line - f.needs, stands - tick), boat.to(0, line - f.needs, stands + tick), WATER)
+		m:say(boat.to(0, line - f.needs, stands), needs, WATER, boat.way(0, 0, 1), { 0, 1, 0 })
 	end
 	return m.list, shown
 end
@@ -466,7 +485,7 @@ end
 -- which comes from `from`.
 function stage.weather(at, long, from, words, toward)
 	local shown = look(at, long * 0.9, -long * 0.2, long * 0.9, toward, 7)
-	local m = marks(shown)
+	local m = marks(shown, BESIDE)
 	local a = math.rad(from)
 	local x, z = math.sin(a), -math.cos(a)
 	local high = at[2] + long * 0.9
