@@ -71,6 +71,18 @@ function run(input)
 			}
 		end
 	end
+	-- Each by name with what they fight with, for whoever only reads the words.
+	local named = {}
+	for i = 1, math.min(#fighters, 8) do
+		named[i] = `{fighters[i].name} ({fighters[i].style})`
+	end
+	local says = if #found == 1 then "1 fighter" else `{#found} fighters`
+	if named[1] then
+		says ..= `: {table.concat(named, ", ")}`
+		if #found > #named then
+			says ..= ` and {#found - #named} more`
+		end
+	end
 	local none = #found == 0
 	-- Whether the fighter is in the game yet, which the practice needs.
 	local ready = not none or Common.taken()
@@ -82,6 +94,6 @@ function run(input)
 		not_ready = not ready,
 		says = if none
 			then "The game has no melee fighter yet. make_fighter makes one."
-			else #found .. (if #found == 1 then " fighter" else " fighters") .. (if #found > MOST then ", the first " .. MOST .. " listed" else "") .. ".",
+			else `{says}.`,
 	}
 end

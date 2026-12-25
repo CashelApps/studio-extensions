@@ -96,7 +96,7 @@ function run(input)
 			table.insert(edits, Common.set(id, "clock_time", { number = 10.5 }))
 		end
 	end
-	box("range-floor", "Floor", if deep then { 24, 0.4, 24 } else { 24, 0.6 }, place(0, if deep then -0.2 else -0.3), FLOOR.colour, "static")
+	box("range-floor", "Floor", if deep then { 24, 0.4, 24 } else { 24, 0.6 }, place(0, if deep then -0.2 else -0.3), FLOOR.colour, if deep then "static" else "fixed")
 
 	-- WHO IS IN IT: the player, with the Weapon, and a partner on a drill.
 	local tall = stands(node, deep)

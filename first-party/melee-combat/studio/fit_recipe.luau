@@ -255,7 +255,10 @@ export default function build() {
   if (points.length > width * height / step / step * 0.93) throw new Error('the picture has no see-through background, so its weapon has no outline to measure');
   console.log(`picture: ${width} ${height}`);
   measure(points, true, {});
-  return new Canvas(8, 8);
+  // Something has to be drawn, though nobody keeps it.
+  const canvas = new Canvas(8, 8);
+  canvas.rect(0, 0, 8, 8, { fill: '#ffffff' });
+  return canvas;
 }
 ]==]
 
