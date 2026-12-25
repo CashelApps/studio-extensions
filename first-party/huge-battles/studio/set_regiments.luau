@@ -161,7 +161,7 @@ local function field_view(model, pointer)
 	if kept.field_look == "close" and #chosen == 1 then
 		look = Stage.at(model, chosen[1], math.max(Army.block(model, chosen[1])) * 1.4 + 4, 20)
 	else
-		look = Stage.over(model, if kept.field_look == "close" and #chosen > 0 then chosen else model.regiments, fx, fz, if kept.field_look == "above" then 90 else 22)
+		look = Stage.over(model, if kept.field_look == "close" and #chosen > 0 then chosen else model.regiments, fx, fz, if kept.field_look == "above" then 90 else 30)
 	end
 	local was = Stage.move(model, kept.moves)
 	local sets, words = Stage.order(model, kept, Stage.stroke(pointer))

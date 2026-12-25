@@ -173,6 +173,47 @@ function Stage.over(model, regiments, fx: number, fz: number, down: number)
 	}
 end
 
+-- From just behind the led army and a little to its side, over its own ranks
+-- at the enemy: near enough that soldiers read as soldiers, where a view of
+-- both whole armies has them as specks.
+function Stage.behind(model, regiments, fx: number, fz: number)
+	if not model.three_d then
+		return Stage.over(model, regiments, fx, fz, 0)
+	end
+	-- How far to the right of its middle, how far on towards the enemy and how
+	-- far back it looks from, as shares, and its turn and tilt.
+	local RIGHT, ON, BACK, TURN, DOWN = 0.12, 0.2, 0.1, 20, 15
+	local own, others = {}, {}
+	local lead = model.commanders[1] and model.commanders[1].s.army
+	for _, r in regiments do
+		table.insert(if r.s.army == lead then own else others, r)
+	end
+	if #own == 0 then
+		own, others = {}, {}
+		for _, r in regiments do
+			table.insert(if r.s.army == regiments[1].s.army then own else others, r)
+		end
+	end
+	local left, right, front, rear, enemy = 1e9, -1e9, -1e9, 1e9, 1e9
+	for _, r in own do
+		local hw, hd = Army.block(model, r)
+		local across, ahead = r.z * fx - r.x * fz, r.x * fx + r.z * fz
+		left, right = math.min(left, across - hw), math.max(right, across + hw)
+		front, rear = math.max(front, ahead + hd), math.min(rear, ahead - hd)
+	end
+	for _, r in others do
+		enemy = math.min(enemy, math.max(front, r.x * fx + r.z * fz))
+	end
+	local wide = right - left
+	local across = (left + right) / 2 + wide / 2 * RIGHT
+	local ahead = if #others > 0 then front + (enemy - front) * ON else front
+	local x, z = ahead * fx - across * fz, across * fx + ahead * fz
+	return {
+		at = Stage.point(model, x, Army.ground_y(model, x, z, 0) + 2, z), yaw = Army.turn_of(fx, fz) + TURN, pitch = -DOWN,
+		distance = math.clamp((ahead - rear + math.max(8, wide * BACK)) / math.cos(math.rad(TURN)), 20, 2000),
+	}
+end
+
 -- One regiment from in front of it and a little to its side, `down` degrees
 -- from level.
 function Stage.at(model, r, radius: number, down: number)

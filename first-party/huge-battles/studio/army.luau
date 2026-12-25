@@ -648,18 +648,31 @@ end
 -- Which clip each of a block's motions is, and how it stands, for `ranks`.
 local SHAPE = { block = "block", wedge = "wedge", ring = "ring", hollow = "square", scatter = "scatter" }
 
+-- A regiment's block as the battle works it out: its kind, its formation, how
+-- many files, and half its width and depth.
+local function shaped(model, r): any
+	local sized = {
+		k = model.kinds[Book.name(r.s.kind)] or model.kinds.swordsmen, f = model.forms[Book.name(r.s.formation)] or model.forms.line,
+		strength = Army.soldiers(model, r), want_files = r.s.files,
+	} :: any
+	Battle.shape(sized)
+	return sized
+end
+
 -- What `ranks` is told so the drawn block matches the regiment. `figure` is
 -- a new look for it; whether the army's colour is laid over that goes by the
 -- look's name unless `own_colours` says.
 local function ranks_settings(model, r, figure: string?, own_colours: boolean?)
-	local kind = model.kinds[Book.name(r.s.kind)] or model.kinds.swordsmen
-	local form = model.forms[Book.name(r.s.formation)] or model.forms.line
+	-- They stand as the battle has them, so nobody shifts as it starts.
+	local sized = shaped(model, r)
+	local kind, form = sized.k, sized.f
 	local each = math.max(1, r.s.per_figure)
 	local out: any = {
 		count = math.max(1, math.min(2000, math.ceil(Army.soldiers(model, r) / each))),
 		shape = SHAPE[form.shape] or "block",
-		side_gap = round(kind.file * math.sqrt(each), 0.01),
-		row_gap = round(kind.rank * math.sqrt(each), 0.01),
+		files = math.max(1, math.min(500, math.floor(sized.files / math.sqrt(each) + 0.5))),
+		side_gap = round(kind.file * form.spread * math.sqrt(each), 0.01),
+		row_gap = round(kind.rank * form.spread * math.sqrt(each), 0.01),
 		untidy = if kind.morale >= 100 then 1 elseif form.shape == "scatter" then 0.6 else 0.25,
 		reach = math.max(1, math.min(10, 1 + math.floor(math.max(0, kind.reach - 1.5) / kind.rank))),
 		walk_speed = kind.walk,
@@ -755,10 +768,7 @@ end
 
 -- How much ground a regiment takes up: half its width and half its depth.
 function Army.block(model, r): (number, number)
-	local kind = model.kinds[Book.name(r.s.kind)] or model.kinds.swordsmen
-	local form = model.forms[Book.name(r.s.formation)] or model.forms.line
-	local sized = { k = kind, f = form, strength = Army.soldiers(model, r), want_files = r.s.files } :: any
-	Battle.shape(sized)
+	local sized = shaped(model, r)
 	return sized.hw, sized.hd
 end
 
@@ -834,7 +844,7 @@ function Army.change(model, r, settings, edits, figure: string?, own_colours: bo
 				figure = Army.figure_for(model, r.s.army, r.s.kind, edits)
 			end
 		end
-		if figure or own_colours ~= nil or changed.kind or changed.soldiers or changed.formation or changed.per_figure then
+		if figure or own_colours ~= nil or changed.kind or changed.soldiers or changed.formation or changed.files or changed.per_figure then
 			table.insert(edits, ranks_settings(model, r, figure, own_colours))
 			if figure then
 				r.ranks.s.figure = figure
