@@ -12,7 +12,8 @@ local Moves = require("./moves")
 local Core = Common.Core
 
 -- How a stage looks at the pair: from the side, so neither hides the other,
--- and a little from above.
+-- and a little from above. It goes along with both of them and backs away
+-- when they part.
 local YAW, PITCH = 90, -8
 -- Where the pair stands, in metres or tiles.
 local AHEAD, ASIDE = 2.4, 2.5
@@ -169,7 +170,7 @@ function run(input)
 	studio.apply_game_edits({ edits = edits, reason = "Add a pair to practise with" })
 	return {
 		objects = { first, second },
-		look = { objects = { first, second }, yaw = YAW, pitch = PITCH },
+		look = { follow = { first, second }, yaw = YAW, pitch = PITCH },
 		plays = one.plays,
 		says = says,
 	}

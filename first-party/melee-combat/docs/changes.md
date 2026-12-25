@@ -5,7 +5,8 @@
 - Its pages show real fighters. A page used to describe a fight with a
   drawing. It now plays one on a copy of your game, with your own character.
   The fight starts as the page opens and is seen from the side, so neither
-  fighter hides the other.
+  fighter hides the other. The view goes along with both of them and backs
+  away when they part.
 - **Fighters** plays the fighter you are tuning, so a change to its power,
   reach or dodge is seen as you make it.
 - **Practice and frame data** lists every string a move set has, with its
@@ -17,7 +18,8 @@
 - **Try a bout** shows the two sides fighting in your game, beside the
   result of the ten bouts.
 - **Every blow** throws the blow you pick, and says which styles use it.
-- **Bars on screen** shows the bars themselves in a fight.
+- **Bars on screen** plays a fight on the player's own screen, with the bars
+  on it.
 - A style's speed, reach and power are bars with their numbers.
 - Fixed: **Tune**, **Frame data** and **Make a fighter** on the Fighters
   page went to a style and not to the fighter or page they name.

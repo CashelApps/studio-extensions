@@ -7,7 +7,7 @@
   "description": "Hand-to-hand fights for any 2D or 3D game: combos, blocks, parries, dodges, hit reactions, lock-on and stamina, with eleven fighting styles and a combo editor to draw your own.",
   "needs": {
     "script_api": 204,
-    "sockets": 28,
+    "sockets": 33,
     "studio_tools": 5
   },
   "reaches": {
