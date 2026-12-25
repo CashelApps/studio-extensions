@@ -17,6 +17,9 @@
 - A style's speed, reach and power are bars with their numbers.
 - Fixed: **Tune**, **Frame data** and **Make a fighter** on the Fighters
   page went to a style and not to the fighter or page they name.
+- Fixed: partners and rivals made by the plugin now show their colour on 3D
+  characters, blue for a partner and red for a rival.
+- Fixed: a practice partner or one side of a bout could turn on the player.
 
 ## 1.0.1
 
