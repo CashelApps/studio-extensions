@@ -342,18 +342,27 @@ function stage.ways(k, polar, force, from, at, level)
 		before = tip
 	end
 	local knots = Sea.knots
-	local function way(angle, speed, words, colour)
+	-- Its words go past its tip, or on its `beside` side where past the tip
+	-- would be out of the picture.
+	local function way(angle, speed, words, colour, beside)
 		for side = -1, 1, 2 do
 			if side > 0 or angle < 176 then
 				m:arrow(middle, out(angle * side, speed), colour)
 			end
 		end
+		words = `{words} {math.floor(knots(speed) * 10 + 0.5) / 10} kn`
 		local tip = out(angle, speed)
-		m:say(tip, `{words} {math.floor(knots(speed) * 10 + 0.5) / 10} kn`, colour, if angle > 150 then lee else away(tip, middle))
+		if beside then
+			m:say(out(angle, speed * 0.65), words, colour, beside, away(tip, middle))
+		else
+			m:say(tip, words, colour, if angle > 150 then lee else away(tip, middle))
+		end
 	end
 	way(polar.up, polar.up_speed, "Upwind", WEIGHT)
 	if math.abs(polar.top_angle - polar.up) > 8 and math.abs(polar.top_angle - polar.down) > 8 then
-		way(polar.top_angle, polar.top, "Fastest", WATER)
+		-- On the side with more room to the arrow next to it.
+		local up, down = polar.top_angle - polar.up, polar.down - polar.top_angle
+		way(polar.top_angle, polar.top, "Fastest", WATER, if up > down then wind else lee)
 	end
 	way(polar.down, polar.down_speed, "Downwind", GOOD)
 	local near = out(-polar.up * 0.7, polar.up_speed)
@@ -462,7 +471,8 @@ function stage.weather(at, long, from, words, toward)
 	local x, z = math.sin(a), -math.cos(a)
 	local high = at[2] + long * 0.9
 	m:arrow({ at[1] + x * long * 1.5, high, at[3] + z * long * 1.5 }, { at[1] + x * long * 0.7, high, at[3] + z * long * 0.7 }, WATER)
-	m:say({ at[1] + x * long * 1.1, high, at[3] + z * long * 1.1 }, words, WATER, { 0, 1, 0 })
+	-- Over the arrow, clear of its head.
+	m:say({ at[1] + x * long * 1.1, high + long * 0.05, at[3] + z * long * 1.1 }, words, WATER, { 0, 1, 0 }, { x, 0, z })
 	return m.list, shown
 end
 
