@@ -140,7 +140,7 @@ function Forecast.chart(plan, from, ease, waves, gusty)
 end
 
 -- One moment of the plan, `share` of 100 of the way through it: what the
--- behaviour would be playing then (Sea.now's), and it in words.
+-- behaviour would be playing then (Sea.now's), it in words, and its wind.
 function Forecast.moment(plan, share, from, ease, waves)
 	local at = math.min(plan.seconds * math.clamp(share, 0, 100) / 100, plan.seconds - 0.01)
 	local now = Sea.now(plan, at, from, ease)
@@ -157,7 +157,7 @@ function Forecast.moment(plan, share, from, ease, waves)
 	local high = round(now.waves * waves, 10)
 	local word = string.upper(string.sub(now.word, 1, 1)) .. string.sub(now.word, 2)
 	local wind = `{math.floor(Sea.knots(now.wind) + 0.5)} kn from {string.upper(Sea.compass(now.from, true))}`
-	return now, `{if at < 90 then `{math.floor(at + 0.5)} s` else `{round(at / 60, 10)} min`} in: {word}{if #sky > 0 then " with " .. table.concat(sky, " and ") else ""}, {wind}, {if high < 0.05 then "flat water" else `waves of {high} m`}.`, `{word}, {wind}`
+	return now, `{if at < 90 then `{math.floor(at + 0.5)} s` else `{round(at / 60, 10)} min`} in: {word}{if #sky > 0 then " with " .. table.concat(sky, " and ") else ""}, {wind}, {if high < 0.05 then "flat water" else `waves of {high} m`}.`, wind
 end
 
 -- The rest of the plan after `now`, for a try-out to play on from there.
