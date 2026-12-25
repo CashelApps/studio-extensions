@@ -331,7 +331,7 @@ function Views.phase(edits, look, raw, book, at, state, player)
 	StandIn.put(edits, look, tx, ty, ground, {
 		react = player.react, speed = player.speed, walks = true, fighter = id, far = far, mid_x = (x + tx) / 2, mid_y = (y + ty) / 2,
 	})
-	return { look = camera(look, x, y, ground, angle, 2, far + 2, 3, max(2, min(tall, 9)), 16) }
+	return { look = camera(look, x, y, ground, angle, 1, far, min(3, max(1.5, tall * 0.5)), max(2, min(tall, 9)), 16) }
 end
 
 function Views.fighter(edits, look, raw, book, at, state, player)
@@ -367,7 +367,7 @@ function Views.fighter(edits, look, raw, book, at, state, player)
 	if abs(fighter.wait - fighter.keep) > 0.25 then
 		mark(fighter.wait, "#6fb7ffff", `Waits {tidy(fighter.wait)} m off`, -pi * 0.55)
 	end
-	return { look = camera(look, x, y, ground, angle, 1.5, far + 2, max(2, min(widest, tall * 0.6)), max(2, min(tall, 9)), 20), drawings = drawings }
+	return { look = camera(look, x, y, ground, angle, 1, max(3, far * 0.75), max(1.5, min(widest, tall * 0.45)), max(2, min(tall, 9)), 16), drawings = drawings }
 end
 
 -- Who comes on in a fight: the wave with the most fighters in it, or those
