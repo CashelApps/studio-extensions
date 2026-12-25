@@ -296,7 +296,13 @@ function Stage.move(model, moves)
 				was[r.object] = { x = r.x, y = r.y, z = r.z, fx = r.fx, fz = r.fz, files = r.s.files }
 				r.x, r.z = x, z
 				r.fx, r.fz = Say.number(one.fx) or r.fx, Say.number(one.fz) or r.fz
-				r.s.files = Say.whole(one.files) or r.s.files
+				-- A line drawn for it sets how wide it stands, unless its width
+				-- in the game has been changed since.
+				local files = Say.whole(one.files)
+				if files and one.files_were == r.s.files then
+					r.drawn = { files = files, were = r.s.files }
+					r.s.files = files
+				end
 				r.y = Army.ground_y(model, x, z, r.y)
 			end
 		end
@@ -348,7 +354,8 @@ local function noted(moves, regiments)
 	for _, r in regiments do
 		table.insert(out, {
 			object = r.object, name = Say.cut(r.name or r.object, 60), x = near(r.x, 0.1), z = near(r.z, 0.1),
-			fx = near(r.fx, 0.0001), fz = near(r.fz, 0.0001), files = r.s.files,
+			fx = near(r.fx, 0.0001), fz = near(r.fz, 0.0001),
+			files = r.drawn and r.drawn.files, files_were = r.drawn and r.drawn.were,
 		})
 	end
 	return out
@@ -380,12 +387,12 @@ end
 
 -- Reads one press or drag on the grass. A click picks the regiment under
 -- it. A drag from a regiment takes it along. A drag over open ground is the
--- picked regiment's new front, and a picked army's. Answers the values the
--- planner is to keep, and what to say when there is nothing to do.
+-- picked regiment's new front, and a picked army's; with nothing picked it
+-- does nothing and is let go of. Answers the values the planner is to keep.
 function Stage.order(model, kept, stroke)
 	local points = type(stroke) == "table" and stroke.points
 	if type(points) ~= "table" or #points == 0 then
-		return nil, nil
+		return nil
 	end
 	local ax, az = flat(model, points[1])
 	local bx, bz = flat(model, points[#points])
@@ -393,7 +400,7 @@ function Stage.order(model, kept, stroke)
 	local long = math.sqrt(dx * dx + dz * dz)
 	local at = Stage.under(model, ax, az, 1)
 	if long < 3 then
-		return { unit = if at then at.object else "" }, nil
+		return { unit = if at then at.object else "" }
 	end
 	local chosen = Stage.chosen(model, kept.unit)
 	if at then
@@ -403,10 +410,10 @@ function Stage.order(model, kept, stroke)
 			r.x += dx
 			r.z += dz
 		end
-		return { unit = if #all > 1 then kept.unit else at.object, moves = noted(kept.moves, all) }, nil
+		return { unit = if #all > 1 then kept.unit else at.object, moves = noted(kept.moves, all) }
 	end
 	if #chosen == 0 then
-		return nil, "Click a regiment first. Then a drag over open ground draws its new line."
+		return { unit = "" }
 	end
 	-- The front looks to the side of the line the enemy is on.
 	local fx, fz = dz / long, -dx / long
@@ -418,7 +425,9 @@ function Stage.order(model, kept, stroke)
 	end
 	if #chosen == 1 then
 		local r = chosen[1]
+		local were = if r.drawn then r.drawn.were else r.s.files
 		r.s.files = files_for(model, r, long)
+		r.drawn = { files = r.s.files, were = were }
 		local _, hd = Army.block(model, r)
 		r.fx, r.fz = fx, fz
 		r.x, r.z = front.x - fx * hd, front.z - fz * hd
@@ -432,7 +441,7 @@ function Stage.order(model, kept, stroke)
 			r.fx, r.fz = r.fx * c - r.fz * s, r.fx * s + r.fz * c
 		end
 	end
-	return { unit = kept.unit, moves = noted(kept.moves, chosen) }, nil
+	return { unit = kept.unit, moves = noted(kept.moves, chosen) }
 end
 
 -- The last stroke a person made on a view, if any.

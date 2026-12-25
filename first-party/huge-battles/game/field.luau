@@ -109,11 +109,11 @@ end
 
 -- What doesn't: kind, army, side, general, stands its ground, seconds until
 -- it arrives, whether it is drawn as ranks, soldiers to each figure, whether
--- a flat object stretches to its block, and the formation it came in, which is
--- how far apart its ranks are set to stand.
+-- a flat object stretches to its block, and how far apart its ranks are set to
+-- stand, in centimetres.
 local function pack_made(r): number
 	return r.kind + 128 * (r.army + 8 * (r.side + 8 * ((if r.general then 1 else 0) + 2 * (
-		(if r.stance == "stand" then 1 else 0) + 2 * (min(4095, r.arrive) + 4096 * ((if r.ranked then 1 else 0) + 2 * (min(255, r.per_figure) + 256 * ((if r.fits then 1 else 0) + 2 * r.came))))
+		(if r.stance == "stand" then 1 else 0) + 2 * (min(4095, r.arrive) + 4096 * ((if r.ranked then 1 else 0) + 2 * (min(255, r.per_figure) + 256 * ((if r.fits then 1 else 0) + 2 * min(8191, r.gap)))))
 	))))
 end
 
@@ -289,8 +289,9 @@ local function join(b, book, battle, object, x: number, y: number, z: number)
 		fx = fx,
 		fz = fz,
 	})
-	r.kind, r.form, r.came = kind, form, form
+	r.kind, r.form = kind, form
 	r.ranked = Field.has(object, OfRanks.part)
+	r.gap = if r.ranked then floor(game.setting(object, "side_gap", OfRanks.part) * 100 + 0.5) else 0
 	r.per_figure = said("per_figure")
 	r.fits = b.flat and said("fits")
 	return r
@@ -309,7 +310,7 @@ end
 -- player has picked it.
 local BLANK = table.clone(Battle.blank)
 BLANK.object, BLANK.kind, BLANK.form = 0, 1, 1
-BLANK.ranked, BLANK.per_figure, BLANK.fits, BLANK.came, BLANK.picked = false, 1, false, 1, 0
+BLANK.ranked, BLANK.per_figure, BLANK.fits, BLANK.gap, BLANK.picked = false, 1, false, 0, 0
 
 -- The battle and its regiments, read from shared state into the tables the
 -- battle rules work on. Regiments that haven't joined yet do, unless it
@@ -368,7 +369,7 @@ function Field.load(battle, list, book, dt: number?, joined: boolean?)
 			end
 		else
 			local ammo, files, want_files, form, run, slip, foe_side, routs, seek = read_live(live[i])
-			local kind, army, side, general, stands, arrive, ranked, per_figure, fits, came = read_made(made[i])
+			local kind, army, side, general, stands, arrive, ranked, per_figure, fits, gap = read_made(made[i])
 			local stood, run_up = clocks[i] % CLOCK, charge[i] % RUN_UP
 			local r = table.clone(BLANK)
 			r.object = object
@@ -385,7 +386,7 @@ function Field.load(battle, list, book, dt: number?, joined: boolean?)
 			r.ranked = ranked
 			r.per_figure = per_figure
 			r.fits = fits
-			r.came = came
+			r.gap = gap
 			r.x = xs[i]
 			r.z = zs[i]
 			r.y = ys[i]
@@ -536,8 +537,13 @@ function Field.show(b)
 			counts[i] = if r.arrive > b.time or r.mode == "gone" then 0 else math.ceil(r.strength / each)
 			files[i] = max(1, floor(r.files / sqrt(each) + 0.5))
 			shapes[i] = SHAPES[r.f.shape] or 1
-			-- Against how far apart they stood in the formation they came in.
-			spreads[i] = floor(r.f.spread / (b.book.formations[r.came] or r.f).spread * 100 + 0.5)
+			-- Against how far apart they are set to stand, whichever formation
+			-- that was for. A battle kept before that was noted has them set
+			-- for a spread of 1. A centimetre is as close as the setting says.
+			local apart = r.k.file * sqrt(each) * 100
+			local gap = if r.gap > 0 then r.gap else apart
+			local want = apart * r.f.spread
+			spreads[i] = if abs(want - gap) <= 1 then 100 else floor(want / gap * 100 + 0.5)
 			doing[i] = DOING[r.mode] or 0
 			against[i] = if r.mode == "fighting" then r.foe else 0
 		end

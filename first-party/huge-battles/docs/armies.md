@@ -7,8 +7,7 @@ table, with buttons to copy or remove it.
 ## Lining an army up
 
 The **Line up** page puts a whole army in order where its front stands now.
-Pick a line-up and the view shows the army in it, with an arrow from where
-each regiment stands today:
+Pick a line-up and the view shows your own soldiers standing in it:
 
 | Line-up | What it is good for |
 | --- | --- |

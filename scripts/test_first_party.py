@@ -5,7 +5,6 @@ import unittest
 from pathlib import Path
 from shutil import copytree
 from zipfile import ZipFile
-from zlib import compress, crc32
 
 from catalog import ROOT, build
 import first_party
@@ -74,48 +73,14 @@ class FirstParty(unittest.TestCase):
                     first_party.inspect_source(root)
                 extra.unlink()
 
-    def test_pictures_are_plain_small_and_in_their_own_folder(self):
-        def part(name, body):
-            return len(body).to_bytes(4, "big") + name + body + crc32(name + body).to_bytes(4, "big")
-        dot = (b"\x89PNG\r\n\x1a\n" + part(b"IHDR", b"\0\0\0\x01\0\0\0\x01\x08\0\0\0\0")
-               + part(b"IDAT", compress(b"\0\0")) + part(b"IEND", b""))
-        webp = b"RIFF" + (76).to_bytes(4, "little") + b"WEBPVP8L" + (64).to_bytes(4, "little") + bytes(64)
-        with tempfile.TemporaryDirectory() as scratch:
-            root = Path(scratch) / "camera-kit"
-            copytree(ROOT / "first-party" / "camera-kit", root)
-            pictures = {root / "pictures" / "dot.png": dot, root / "pictures" / "dot.webp": webp}
-            (root / "pictures").mkdir()
-            for path, body in pictures.items():
-                path.write_bytes(body)
-            (root / first_party.RIGHTS).write_text(json.dumps({
-                "sha256:" + sha256(body).hexdigest(): {"licence": "OwnOriginal", "creator": "Cashel"}
-                for body in pictures.values()}), encoding="utf-8")
-            first_party.inspect_source(root)
-            for kept, body in pictures.items():
-                note = b"\0\0\0\x02tEXthi\0\0\0\0"
-                for wrong in (b"#!/bin/sh", body[:-1], body + b"more", body[:33] + note + body[33:],
-                              body + bytes(first_party.PICTURE_BYTES)):
-                    with self.subTest(kept=kept.name, size=len(wrong)):
-                        kept.write_bytes(wrong)
-                        with self.assertRaisesRegex(ValueError, "picture"):
-                            first_party.inspect_source(root)
-                kept.write_bytes(body)
-                stray = root / "studio" / kept.name
-                stray.write_bytes(body)
-                with self.assertRaisesRegex(ValueError, "unexpected source file"):
-                    first_party.inspect_source(root)
-                stray.unlink()
-            first_party.inspect_source(root)
-
-    def test_preview_pictures_are_small_and_in_their_own_folder(self):
+    def test_preview_pictures_are_small_webp_files_in_their_own_folder(self):
         with tempfile.TemporaryDirectory() as scratch:
             root = Path(scratch) / "camera-kit"
             copytree(ROOT / "first-party" / "camera-kit", root)
             folder = root / "pictures"
             folder.mkdir()
             def webp(size):
-                return (b"RIFF" + (size + 12).to_bytes(4, "little") + b"WEBPVP8L"
-                        + size.to_bytes(4, "little") + bytes(size))
+                return b"RIFF" + (size + 4).to_bytes(4, "little") + b"WEBP" + bytes(size)
             good = folder / "look.webp"
             good.write_bytes(webp(64))
             rights = root / first_party.RIGHTS

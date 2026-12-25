@@ -19,7 +19,7 @@ local function way(r): string
 end
 
 -- Everything the pane beside the battlefield says about one regiment.
-local function closely(model, r)
+local function closely(model, r, picked)
 	local kind = model.kinds[Book.name(r.s.kind)] or model.kinds.swordsmen
 	local hw, hd = Army.block(model, r)
 	local soldiers = Army.soldiers(model, r)
@@ -60,6 +60,9 @@ local function closely(model, r)
 		attack = bars.attack or 0, defence = bars.defence or 0, charge = bars.charge or 0, morale = bars.morale or 0,
 		speed = bars.speed or 0, reach = bars.reach or 0, shoots = kind.range > 0, reach_words = bars.reach_words or "",
 		kinds = chips(Window.kinds(model), r.s.kind), forms = chips(Window.forms(model), r.s.formation),
+		-- Whether it is the one chosen in the game's own scene, whose settings
+		-- the page can show whole.
+		in_scene = r.object == picked,
 	}
 end
 
@@ -95,7 +98,7 @@ local function window(model, a)
 			end
 		end
 	end
-	local unit = if #chosen == 1 and not whole then closely(model, chosen[1]) else nil
+	local unit = if #chosen == 1 and not whole then closely(model, chosen[1], a.picked) else nil
 	-- Places tried and not kept, those of regiments that are still here.
 	local pending = {}
 	for _, one in if type(kept.moves) == "table" then kept.moves else {} do

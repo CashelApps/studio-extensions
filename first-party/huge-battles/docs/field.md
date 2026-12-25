@@ -14,9 +14,9 @@ Press **Give orders** in the view, then:
   along the line you drew, as wide as you drew it, looking at the enemy. A
   whole army turns with its new front in the same way.
 
-Nothing you drag is in the game yet. An arrow shows where each regiment came
-from, and **Make it in the game** keeps them there. **Put them back** lets the
-moves go.
+Nothing you drag is in the game yet. **Make it in the game** keeps the
+regiments where you put them, and **Put them back** lets the moves go. When you
+have moved four or fewer, an arrow shows where each one came from.
 
 Press **Play** in the view and both armies fight from where they stand now,
 so you can see what a move did before you keep it.
@@ -40,8 +40,8 @@ A regiment that starts on the high ground fights better, and one with its
 side to a wall is hard to get at from there. For mud, fords, woods and roads,
 put the **Battle ground** behaviour on an object in the middle of the patch:
 it slows or speeds the regiments that cross it, and hides them from arrows.
-The view rings each patch and says what it does. For a river, put several
-along it with their circles overlapping.
+Turn on **Names** and look **From above** to see a ring round each patch with
+what it does. For a river, put several along it with their circles overlapping.
 
 A script can take a patch out of the battle, a wood that burnt down or a
 marsh that dried, and bring it back: send its object the event

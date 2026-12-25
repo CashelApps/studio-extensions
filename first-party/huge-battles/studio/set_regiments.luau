@@ -164,11 +164,12 @@ local function field_view(model, pointer)
 		look = Stage.over(model, if kept.field_look == "close" and #chosen > 0 then chosen else model.regiments, fx, fz, if kept.field_look == "above" then 90 else 30)
 	end
 	local was = Stage.move(model, kept.moves)
-	local sets, words = Stage.order(model, kept, Stage.stroke(pointer))
+	local sets = Stage.order(model, kept, Stage.stroke(pointer))
 	if sets then
 		return { says = "Done.", sets = sets, look = look }
 	end
 	local edits, list = {}, {}
+	local words = "Click a regiment to pick it. Then drag it, or drag over open ground to draw its new line."
 	local moved = Stage.keep(model, was, edits)
 	-- Names only when asked for: the soldiers' colours and the list beside
 	-- the view already say who is who.
@@ -197,13 +198,13 @@ local function field_view(model, pointer)
 		Army.apply(edits, said)
 		local problem = Window.problems(model)[1]
 		Window.show(model, if problem then problem.status else "success", `{said}.`, if problem then `{problem.title}. {problem.text}` else "", { moves = {} })
-		words = words or `{Say.some(moved, "regiment")} would stand here. Make it keeps {if moved == 1 then "it" else "them"} there.`
+		words = `{Say.some(moved, "regiment")} would stand here. Make it keeps {if moved == 1 then "it" else "them"} there.`
 	elseif #chosen == 1 then
-		words = words or `{chosen[1].name} is picked. Drag it to move it, or drag over open ground to draw its new line.`
+		words = `{chosen[1].name} is picked. Drag it to move it, or drag over open ground to draw its new line.`
 	elseif #chosen > 1 then
-		words = words or "The whole army is picked. Drag any of it to move it all, or drag over open ground to draw its new front."
+		words = "The whole army is picked. Drag any of it to move it all, or drag over open ground to draw its new front."
 	end
-	return { says = words or "Click a regiment to pick it.", drawings = if #list > 0 then list else nil, look = look }
+	return { says = words, drawings = if #list > 0 then list else nil, look = look }
 end
 
 -- What the Soldiers and the Formations pages try out: a new regiment of the
