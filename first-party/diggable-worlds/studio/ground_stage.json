@@ -1,0 +1,12 @@
+{
+  "viewer": "scene",
+  "trial": {
+    "tool": "cut_open",
+    "values_of": "kit",
+    "args": {
+      "shows": "ground"
+    }
+  },
+  "about": "The land with these layers and this ore in it, cut open. It follows the lists as they change, and nothing in the game changes.",
+  "make": false
+}

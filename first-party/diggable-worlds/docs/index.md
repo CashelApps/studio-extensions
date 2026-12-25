@@ -26,7 +26,7 @@ Make the place:
 
 - [Start](start.md): what is done, and what comes next.
 - [Worlds](worlds.md): nine ready-made worlds.
-- [Layers and ore](ground.md): what lies under the ground, drawn cut open.
+- [Layers and ore](ground.md): what lies under the ground, with your land cut open beside it.
 - [Land and caves](land.md): the hills on top, the caves below and a look inside.
 
 Decide how it plays:
