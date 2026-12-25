@@ -1,0 +1,112 @@
+{
+  "about": "A model the game has is measured and made a Weapon",
+  "space": "3d",
+  "start": [
+    {
+      "edit": "create_scene",
+      "scene": "main",
+      "name": "Main"
+    },
+    {
+      "edit": "create_object",
+      "object": "hero",
+      "name": "Hero",
+      "parent": {
+        "scene": "main"
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "hero",
+        "key": "position"
+      },
+      "value": {
+        "vector3": [
+          0,
+          0.9,
+          0
+        ]
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "hero",
+        "key": "player"
+      },
+      "value": {
+        "int": 1
+      }
+    }
+  ],
+  "steps": [
+    {
+      "tool": "make_weapon",
+      "arguments": {
+        "name": "Old Axe",
+        "kind": "axe",
+        "style": "axe"
+      },
+      "expect": {
+        "says": "Made Old Axe",
+        "changes": true
+      }
+    },
+    {
+      "tool": "fit_weapon",
+      "arguments": {
+        "model": "no-such-model"
+      },
+      "expect": {
+        "stops": "no-such-model"
+      }
+    },
+    {
+      "tool": "fit_weapon",
+      "arguments": {
+        "model": "old-axe",
+        "name": "Found Axe",
+        "style": "axe"
+      },
+      "expect": {
+        "says": "Found Axe",
+        "changes": true
+      }
+    },
+    {
+      "tool": "fit_weapon",
+      "arguments": {
+        "weapon": "Found Axe",
+        "other_end": true
+      },
+      "expect": {
+        "says": "Found Axe",
+        "changes": true
+      }
+    },
+    {
+      "tool": "make_weapon",
+      "arguments": {
+        "weapon": "Found Axe",
+        "length": 1.2
+      },
+      "expect": {
+        "stops": "model of its own"
+      }
+    },
+    {
+      "tool": "make_weapon",
+      "arguments": {
+        "weapon": "Found Axe",
+        "kind": "axe"
+      },
+      "expect": {
+        "says": "Reshaped Found Axe",
+        "changes": true
+      }
+    }
+  ]
+}

@@ -6,7 +6,9 @@ shows the picked style's speed, reach and power, each out of 100.
 
 **Also carries** gives the player a second and a third weapon, and one
 button that goes through them in turn. Each is a whole style: its own
-moves, reach and combos, and its own weapon in the hand.
+moves, reach and combos, and its own weapon in the hand. The weapons your
+game owns are on [Weapons](weapons.md), and a fighter can hold or carry any
+of them.
 
 Then pick how the fight **feels**:
 

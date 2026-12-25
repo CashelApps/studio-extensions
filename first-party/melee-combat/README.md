@@ -4,11 +4,12 @@ Hand-to-hand fights for any Cashel game: 3D, side-on or from above, with a
 model, a sprite or a plain box. One press gives the player light, heavy and
 special attacks that string into combos, with blocks, parries, dodges,
 stamina and lock-on. Rivals reel, fall and fly, and partners stand in for
-practice. A player can carry several weapons and change between them. A
-combo editor draws which move follows which and plays the result on a copy
+practice. Weapons are assets of the game: a forge draws ten kinds from a few
+choices, a model you bring in is measured and fitted to the hand, and a
+player can carry several and change between them. A combo editor draws which move follows which and plays the result on a copy
 of the game.
 
-Requires Studio tools 5, sockets 12 and game script API 204 or later.
+Requires Studio tools 17, sockets 15 and game script API 251 or later.
 See `NOTICE-cashel.melee-combat.txt` for the licence terms.
 
 ## What is in it
@@ -24,12 +25,22 @@ See `NOTICE-cashel.melee-combat.txt` for the licence terms.
 - `game/looks.luau` and `game/looks.json`: the Fight looks behaviour, which
   draws the weapon, the swings, bursts, guards and the lock-on mark, poses
   the skeleton or plays its clips, and shakes the camera.
+- `game/weapon.json` and `game/weapons.luau`: the Weapon kind of asset, how
+  one is read and how it lies in a hand.
 - `game/contract.luau`: the `melee` contract other scripts and plugins use.
 - `studio/popup.json` and `studio/moves_bar.json`: the popup's pages.
 - `studio/combos.json`: the combo editor's cards. `studio/moves.luau` turns
   the drawing into words and back.
-- `studio/practice_stage.json` and `studio/fight_stage.json`: the two stages
-  that play a fight on a copy of the game.
+- `studio/practice_stage.json`, `studio/fight_stage.json` and
+  `studio/weapon_stage.json`: the stages that play a fight on a copy of the
+  game.
+- `studio/weapon.json` and `studio/weapon_shape.json`: what an open Weapon
+  shows, its fields and the form that shapes it.
+- `studio/forge.luau` and `studio/forge_recipe.luau`: the forge, which turns
+  a few choices into a model and a picture.
+- `studio/fitting.luau` and `studio/fit_recipe.luau`: finding the handle, the
+  tip and the edge of a model somebody brought in.
+- `studio/armoury.luau`: what the weapon tools share.
 - `studio/frames.luau`: frame data and whole bouts, worked out with
   `game/core.luau` and no game.
 - The other files in `studio/`: one file for each tool, with its input.

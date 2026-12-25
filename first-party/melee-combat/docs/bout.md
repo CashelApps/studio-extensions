@@ -1,7 +1,8 @@
 # Try a bout
 
 Two sides fight ten times by the plugin's own rules, with no game running,
-so you can weigh one style against another in a moment. Each bout starts
+so you can weigh one style or one of your game's [Weapons](weapons.md)
+against another in a moment. Each bout starts
 them on other moves and they take turns to go first. The same two sides
 always give the same ten bouts.
 

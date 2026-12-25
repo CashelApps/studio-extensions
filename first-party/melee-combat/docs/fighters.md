@@ -38,8 +38,12 @@ hurt, whether it fights or not. A crate without health is only pushed.
 - **Balance** is what a brute or a boss can take before a blow staggers it.
   At 0 every blow does.
 - **Parry window** and **Dodge safe time** are how forgiving those two are.
+- **Weapon** is the one of your game's [Weapons](weapons.md) it holds. Its
+  numbers count on top of the fighter's own, and its moves take the place of
+  the style's.
 - **Also carries** is what else it can fight with, such as `spear, axe 1.4`,
-  where a number is how hard it hits with that one. **Next weapon button**
+  where a number is how hard it hits with that one. One of your game's Weapons
+  goes there by its id, such as `spear, iron-sword`. **Next weapon button**
   changes to the next. A game where weapons are found or bought leaves both
   blank and has a script call `take_up`, as [the scripts page](scripts.md)
   shows.

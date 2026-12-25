@@ -1,6 +1,6 @@
 # Frame data
 
-How a fighter's moves, or a style's, compare. Times are in ticks, and a
+How a fighter's moves compare, or a Weapon's, or a style's. Times are in ticks, and a
 game runs 60 ticks a second unless its own setting says otherwise.
 
 - The bars show each move's wind-up, the moment it can hit, and its rest.

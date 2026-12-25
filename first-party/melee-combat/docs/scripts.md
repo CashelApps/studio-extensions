@@ -8,8 +8,8 @@ hear what happens in a fight and tell fighters what to do.
 Whoever is struck gets one of these events, with `by`, `who`, `points` and
 `move`: `melee_hit`, `melee_blocked`, `melee_parried`, `melee_dodged` and
 `melee_broken`. `melee_down` says somebody was knocked to the ground, and
-`melee_took`, with `who`, `style` and `power`, that somebody changed what
-they fight with.
+`melee_took`, with `who`, `style`, `power` and `weapon`, that somebody
+changed what they fight with.
 
 ```luau
 function on_event(object, name, source, note)
@@ -54,8 +54,27 @@ declares".
 - `take_up(fighter, style, power)` puts another style in its hands, as when
   it picks up a spear. `power` is how hard it hits with it, and `""` gives it
   back the style it was made with. `style(fighter)` says what it has now.
+- `take_weapon(fighter, weapon, power)` puts one of your game's
+  [Weapons](weapons.md) in its hands, by its id or its name. `power` is how
+  hard it hits with it, and `""` gives back the one it was made with.
+  `weapon(fighter)` answers the id of the one it holds.
 - `doing(fighter)`, `is_guarding(fighter)` and `target(fighter)` say what it
   is up to, and `move(fighter, name)` gives a move's numbers.
+
+A chest that hands over a weapon, whichever one its name says:
+
+```luau
+local Melee = require(game.ReplicatedStorage["contract-melee-1"])
+
+script.Parent.Touched:Connect(function(who)
+	if Melee.take_weapon(who, "Hunter's Spear") then
+		game.destroy(script.Parent)
+	end
+end)
+```
+
+`game.data(Melee.weapon(hero))` reads everything the held one says, such as
+its `power` or its `picture` for a bag or a shop.
 
 Everything a fight changes is kept as the game's own state, so fights play
 the same online, in replays and when rolled back.

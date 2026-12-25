@@ -14,15 +14,18 @@ parry, dodge, lock on and tire. Whoever it hits reels, falls or flies.
    to **A rival** for somebody who fights back, and press it again.
 4. Play. Light and heavy string together, block just before a blow lands to
    parry it, and dodge late for a stronger answer.
-5. Add the health and stamina bars on [Bars on screen](bars.md).
+5. Make weapons of your game's own on [Weapons](weapons.md).
+6. Add the health and stamina bars on [Bars on screen](bars.md).
 
 ## Its pages
 
 - [Make a fighter](make.md): a player, a partner or a rival, in one press.
 - [Fighters](fighters.md): everyone who can fight, and what holds them back.
+- [Weapons](weapons.md): the weapons your game owns, drawn, weighed and handed over.
 - [Combo editor](combos.md): draw which move follows which.
 - [Frame data](frames.md): how fast, how far and how safe every move is.
-- [Try a bout](bout.md): two styles fight ten times, and you see who wins.
+- [Try a bout](bout.md): two styles or Weapons fight ten times, and you see
+  who wins.
 - [Every blow](blows.md): the 24 kinds of blow and the words moves use.
 - [Bars on screen](bars.md): health, stamina, the rival and the combo count.
 

@@ -3,7 +3,8 @@
 A fighter's moves as a drawing. Each card is a move, and each wire is what
 is pressed to go from one move to the next. **Start** holds the first moves.
 
-1. Open a style, or a fighter's own moves.
+1. Open a style, a fighter's own moves, or one of your game's
+   [Weapons](weapons.md).
 2. Add a card and pick its kind of blow. Numbers left empty are the
    blow's own, so change only what you want different.
 3. Under **Follow-ups**, say what is pressed: `light`, `heavy` or `special`.
@@ -13,7 +14,8 @@ is pressed to go from one move to the next. **Start** holds the first moves.
 4. Join each follow-up to the move it leads to.
 5. Press **Check and play**. Mistakes are marked on their cards, and the
    practice stage below plays your moves against a partner.
-6. Press **Give to the fighter**.
+6. Press **Give to the fighter**. Moves that came from a Weapon go back to
+   it, for whoever holds it.
 
 Every button of a fighter's pad is worth filling: a light and a heavy from
 Start, something from a run, from the air, after a dodge and after a parry.

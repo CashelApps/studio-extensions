@@ -1,0 +1,110 @@
+{
+  "about": "A flat game's Weapons are pictures, held and fought with the same way",
+  "space": "2d",
+  "start": [
+    {
+      "edit": "create_scene",
+      "scene": "main",
+      "name": "Main"
+    },
+    {
+      "edit": "create_object",
+      "object": "hero",
+      "name": "Hero",
+      "parent": {
+        "scene": "main"
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "hero",
+        "key": "position"
+      },
+      "value": {
+        "vector": [
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "hero",
+        "key": "player"
+      },
+      "value": {
+        "int": 1
+      }
+    }
+  ],
+  "steps": [
+    {
+      "tool": "make_weapon",
+      "arguments": {
+        "name": "Pixel Sword",
+        "look": "pixel"
+      },
+      "expect": {
+        "says": "Made Pixel Sword, a sword",
+        "changes": true,
+        "game_has": "pixel-sword"
+      }
+    },
+    {
+      "tool": "fit_weapon",
+      "arguments": {
+        "model": "pixel-sword",
+        "name": "Found Sword"
+      },
+      "expect": {
+        "says": "Found Sword",
+        "changes": true
+      }
+    },
+    {
+      "tool": "turn_weapon",
+      "arguments": {
+        "weapon": "Pixel Sword"
+      },
+      "expect": {
+        "says": "turned 180 degrees",
+        "changes": true
+      }
+    },
+    {
+      "tool": "make_fighter",
+      "arguments": {
+        "weapon": "Pixel Sword"
+      },
+      "expect": {
+        "says": "can fight now",
+        "changes": true
+      }
+    },
+    {
+      "tool": "starter_weapons",
+      "arguments": {
+        "look": "hand_drawn",
+        "arm_the_player": true
+      },
+      "expect": {
+        "says": "carries the rest",
+        "changes": true
+      }
+    },
+    {
+      "tool": "practice",
+      "arguments": {
+        "weapon": "Stone Maul"
+      },
+      "expect": {
+        "says": "Stone Maul, played against a partner",
+        "changes": true
+      }
+    }
+  ]
+}

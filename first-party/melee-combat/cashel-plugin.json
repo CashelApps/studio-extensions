@@ -634,6 +634,13 @@
     },
     {
       "kind": "panel",
+      "id": "weapon_stage",
+      "socket": "popup",
+      "label": "Watch the weapon",
+      "stage": "studio/weapon_stage.json"
+    },
+    {
+      "kind": "panel",
       "id": "moves_bar",
       "socket": "popup",
       "label": "Moves",
