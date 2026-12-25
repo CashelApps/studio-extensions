@@ -461,7 +461,7 @@ function Game.templates(edits, look, looks)
 			edits[#edits + 1] = Game.set(id, "material", { material = "boss-warning" })
 		else
 			edits[#edits + 1] = Game.sized(look, id, 1, 1)
-			edits[#edits + 1] = Game.set(id, "colour", { colour = "#ffffff48" })
+			edits[#edits + 1] = Game.set(id, "colour", { colour = "#ffffff30" })
 		end
 		Game.behave(edits, id, "mark", Game.MARK, looks and { look = { text = looks } } or nil)
 	end
@@ -478,7 +478,7 @@ function Game.templates(edits, look, looks)
 			-- A flat game draws round warnings from it too.
 			edits[#edits + 1] = Game.sized(look, id, 1, 1)
 			edits[#edits + 1] = Game.set(id, "shape", { text = "ball" })
-			edits[#edits + 1] = Game.set(id, "colour", { colour = "#ffffff48" })
+			edits[#edits + 1] = Game.set(id, "colour", { colour = "#ffffff30" })
 		end
 		Game.behave(edits, id, "mark", Game.MARK)
 	end

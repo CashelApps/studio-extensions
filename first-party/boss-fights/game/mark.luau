@@ -484,9 +484,12 @@ local function fill(kinds, m, x, y, rows, grown, left, r, g, b)
 		piece(kinds.disc, x, y, 0, across, across, r, g, b)
 		return
 	end
-	local c, s = cos(m.turn), sin(m.turn)
+	-- A ring looks the same whichever way it's turned, so its strips lie
+	-- level: their steps then sit straight on the screen, as pixel art's do.
+	local turn = m.form == FORM.ring and 0 or m.turn
+	local c, s = cos(turn), sin(turn)
 	local function strip(along, across, w, h)
-		piece(kinds.strip, x + along * c - across * s, y + along * s + across * c, m.turn, w, h, r, g, b)
+		piece(kinds.strip, x + along * c - across * s, y + along * s + across * c, turn, w, h, r, g, b)
 	end
 	if m.form == FORM.line or m.form == FORM.shot then
 		local far = m.length * grown
@@ -623,7 +626,7 @@ function on_show(objects, dt)
 			left -= m.form == FORM.cross and 18 or 6
 		end
 	end
-	local rows = max(3, min(56, floor(left / max(1, share))))
+	local rows = max(3, min(80, floor(left / max(1, share))))
 	for i, o in ipairs(shown) do
 		local m = marks[i]
 		local x, y = Stage.place(o, world)
