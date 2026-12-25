@@ -5,8 +5,8 @@ gap it can crouch under. A slide speeds up downhill and slows on the level.
 Jumping out of one goes further than a jump from a run. Crouch pressed in
 the air slides on landing, so nobody has to time it.
 
-The drawing shows how far one slide goes for this character. The blue line
-over it is its speed.
+The page shows a copy of your character sliding under a beam, live. The
+yellow measure is how far one slide goes for it.
 
 - **Push** is how much faster than its run the slide starts.
 - **Grip** is how fast it slows. Turn it down for ice, up for mud.
