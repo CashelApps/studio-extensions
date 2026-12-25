@@ -5,7 +5,7 @@
   "maker": "Cashel",
   "licence": "Proprietary",
   "description": "Quests and stories for any game: draw branching quests with choices, consequences and several endings, try them without starting the game, import Yarn Spinner stories, and give players a talk box, a quest tracker, markers and a journal in one of seven looks.",
-  "needs": { "engines": { "cashel": "0.1.0" }, "studio_tools": 3, "sockets": 12, "script_api": 146 },
+  "needs": { "engines": { "cashel": "0.1.0" }, "studio_tools": 4, "sockets": 29, "script_api": 146 },
   "docs": "docs",
   "skill": "skills/dialogue-quests",
   "reaches": {
@@ -27,6 +27,8 @@
       "description": "Writes a whole quest and puts it in the game: how it starts, its steps (objectives, choices, whichever-comes-first, checks and changes), what each answer changes, and one or more endings. It makes the mission, the conversations, the player's progress and the drawing in the quest editor. Give the id of a quest there already to replace it. What is wrong is answered by step, and then the game stays as it was." },
     { "kind": "tool", "id": "try_quest", "code": "studio/try_quest.luau", "input": "studio/try_quest.json",
       "description": "Plays a quest without the game: what people say, what the journal notes, what changes and which ending it comes to. Give acts for a whole play at once, such as start, task.1, answer.2, and having for what is so beforehand. Without acts it goes one act at a time on the popup's Try it page. The game stays as it is." },
+    { "kind": "tool", "id": "show_play", "code": "studio/show_play.luau", "input": "studio/show_play.json",
+      "description": "What the kit's own pages show: a copy of the game with a look, the quest being tried or a character's story in it. It only runs there, so use add_screens, try_quest or give_talk instead." },
     { "kind": "tool", "id": "check_quest", "code": "studio/check_quest.luau", "input": "studio/check_quest.json",
       "description": "Checks a quest drawn in the editor: what would stop it working or leave a player stuck, marked on its nodes, and the shortest way to each ending. The game stays as it is." },
     { "kind": "tool", "id": "build_quest", "code": "studio/build_quest.luau", "input": "studio/build_quest.json",
@@ -54,6 +56,9 @@
       "description": "Makes a character start a conversation at a Yarn node, pressed or as a player comes near.",
       "faces": [ { "socket": "tab.objects.item", "label": "Make them talk" } ] },
     { "kind": "panel", "id": "kit", "socket": "popup", "label": "Dialogue and Quest Kit", "ui": "studio/popup.json" },
-    { "kind": "panel", "id": "quest_board", "socket": "popup", "label": "Quest editor", "graph": "studio/quest.graph.json" }
+    { "kind": "panel", "id": "quest_board", "socket": "popup", "label": "Quest editor", "graph": "studio/quest.graph.json" },
+    { "kind": "panel", "id": "look_stage", "socket": "popup", "label": "A look on your game", "stage": "studio/look_stage.json" },
+    { "kind": "panel", "id": "try_stage", "socket": "popup", "label": "The quest in your game", "stage": "studio/try_stage.json" },
+    { "kind": "panel", "id": "talk_stage", "socket": "popup", "label": "A character's story in your game", "stage": "studio/talk_stage.json" }
   ]
 }
