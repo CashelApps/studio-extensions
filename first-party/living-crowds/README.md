@@ -8,20 +8,23 @@ run from a blast with no script. A town can have people of its own, each with
 a home, a job, a name and a day to get through. Passers-by become real
 characters up close, and cars keep the roads busy.
 
-The plugin needs Studio tools 5, sockets 12 and game script API 246.
+The plugin needs Studio tools 5, sockets 28 and game script API 246.
 
 ## What is in it
 
 - `studio/crowds.json`: the popup, ten pages in a sidebar.
 - `studio/place.json` and `studio/paint.json`: the stages people are drawn
   and painted on.
+- `studio/*_view.json`: the live views the other pages show, one for each.
+  All six run `show_crowds`, which changes only the copy a view plays.
 - `studio/*.luau`: the tools the popup and the assistant both use, each with
   its input beside it.
 - `studio/core/`: the plugin's rules, in plain Luau that knows nothing of
   Cashel: kinds of place and how many people fit (`kinds`), a day's hours
   (`days`), lines and places from what was drawn (`paths`, `plan`), busy and
   quiet ground (`paint`), stand-in people (`people`), reactions (`cues`),
-  what is wrong with a crowd (`advice`), the town map (`map`), and a town's
+  what is wrong with a crowd (`advice`), where a view looks and what is drawn
+  over it (`view`), numbers in words (`say`), and a town's
   daily life (`town`), names (`names`) and who lives where (`settle`).
 - `studio/cashel/game.luau`: the one file that talks to the Studio. To carry
   the plugin to another engine, write this file again for it.

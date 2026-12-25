@@ -7,6 +7,8 @@ local game = require("./cashel/game")
 local kinds = require("./core/kinds")
 local people = require("./core/people")
 local plan = require("./core/plan")
+local say = require("./core/say")
+local view = require("./core/view")
 
 -- What to draw for each kind of place, said before anything is drawn.
 local DRAW = {
@@ -100,8 +102,14 @@ function run(input)
 			end
 		end
 	end
-	if args.pointer and ask.at == nil and ask.path == nil and kind and kind.place ~= "streets" then
-		return { says = DRAW[kind.place] }
+	-- A stage looks down on the ground to draw on, and stays there as the
+	-- people come.
+	local look
+	if game.trying(input) then
+		look = view.ground(game.start(), if kind and kind.place == "streets" then game.roads() else nil)
+	end
+	if (args.pointer or look) and ask.at == nil and ask.path == nil and kind and kind.place ~= "streets" then
+		return { says = DRAW[kind.place], look = look }
 	end
 
 	local made, why = plan.make(ask)
@@ -149,8 +157,9 @@ function run(input)
 		stand = made.size and string.format("in a stand %.0f metres wide", made.size[1]) or "",
 	}
 	return {
-		says = string.format("%s has %d people %s.%s%s", made.name, made.people, where[made.place], met, whole),
+		says = string.format("%s has %s %s.%s%s", made.name, say.people(made.people), where[made.place], met, whole),
 		crowd = id,
 		people = made.people,
+		look = look,
 	}
 end

@@ -1,9 +1,9 @@
 # People
 
-Pick a crowd, then change it:
+Pick a crowd and you see it at its busiest hour. Then change it:
 
-- **How full** sets how many people it has for the room there is.
-  **Exact number** takes any number up to 20,000.
+- **How full** shows the crowd that full above. **Fill it this much** keeps
+  it. **Exact number** takes any number up to 20,000.
 - **Who is in it** lists the kinds of person it is made of. Press a name
   under **Add from your game** to add one, the plus to have more of them,
   and the bin to take them out. Any object with its Template setting on can

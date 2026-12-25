@@ -6,11 +6,12 @@
 local days = require("../core/days")
 local kinds = require("../core/kinds")
 local paint = require("../core/paint")
+local say = require("../core/say")
 local town = require("../core/town")
 
 local game = {}
 
--- The popup panel the tools keep the chosen crowd and the map in.
+-- The popup panel the tools keep the chosen crowd in.
 game.PANEL = "crowds"
 
 -- How the ids of the people this plugin makes start.
@@ -512,7 +513,7 @@ function game.townsperson(n)
 	}
 end
 
--- The game's roads as lines { points, round }, for a map of the place.
+-- The game's roads as lines { points, round }.
 function game.roads()
 	local lines, by_id = {}, {}
 	local rows = objects({ settings = { "road" }, most = 600 }, { "road", "road_loop", "lane_length" })
@@ -536,19 +537,6 @@ function game.roads()
 	return lines
 end
 
--- The biggest solid things standing in the game, as { at, across, along,
--- turn }, so that a map of its crowds can be recognised.
-function game.blocks()
-	local blocks = {}
-	for _, row in ipairs(objects({ settings = { 'shape = "box"' }, most = 600 }, { "template" })) do
-		local across, up, along = math.abs(row.scale[1]), math.abs(row.scale[2]), math.abs(row.scale[3])
-		if row.values.template ~= true and up > 2 and across > 3 and along > 3 then
-			table.insert(blocks, { at = row.position, across = across, along = along, turn = heading(row.rotation) })
-		end
-	end
-	return blocks
-end
-
 -- How high the ground is at a place, or `unless` where there is none.
 function game.ground(x, z, scene, unless)
 	local ok, hit = pcall(studio.cast_ray, {
@@ -569,6 +557,21 @@ end
 -- The object a tool was pressed on in the Studio, or nil.
 function game.handed(input)
 	return input.handed and input.handed.object
+end
+
+-- Whether a tool runs on a copy of the game that only a live view shows.
+function game.trying(input)
+	return input.handed ~= nil and input.handed.trying == true
+end
+
+-- Where a player of the game begins, or the middle of it.
+function game.start()
+	for _, row in ipairs(objects({ settings = { "player" }, most = 200 }, { "player" })) do
+		if (tonumber(row.values.player) or 0) > 0 then
+			return row.position
+		end
+	end
+	return { 0, 0, 0 }
 end
 
 -- The crowd a tool works on: the one it is given, the one it was pressed
@@ -942,7 +945,7 @@ function edits:show_whole(crowds)
 		return ""
 	end
 	self:set(world.id, "crowd_figures", "int", most)
-	return string.format(" So that everyone shows, the game now draws up to %d people at once: lower it under Speed if it runs slowly.", most)
+	return string.format(" So that everyone shows, the game now draws up to %s people at once: lower it under Speed if it runs slowly.", say.count(most))
 end
 
 -- Has somewhere serve meals, to `room` people at once, each taking
@@ -968,6 +971,11 @@ function edits:forget_town(was)
 	end
 end
 
+-- Sets the hour the game starts at.
+function edits:hour(world, hour)
+	self:set(world, "clock_time", "number", hour % 24)
+end
+
 -- Sets how many minutes of play the world's day takes.
 function edits:day_length(world, minutes)
 	self:set(world, "day_length", "number", minutes)
@@ -990,11 +998,43 @@ function edits:behave(object, part, settings, has)
 	if not has then
 		table.insert(self.list, { edit = "attach_behaviour", object = object, behaviour = part, kind = part_of(part) })
 	end
+	self:configure(object, part, settings)
+end
+
+-- Changes the settings of a game part an object has.
+function edits:configure(object, part, settings)
 	local values = {}
 	for key, value in pairs(settings) do
 		values[key] = { [value[1]] = value[2] }
 	end
 	table.insert(self.list, { edit = "configure_behaviour", object = object, behaviour = part, settings = values })
+end
+
+-- What a rehearsal runs: a crowd told the same thing every so often.
+local REHEARSAL = [[
+function on_tick(self, dt)
+	if game.tick() %% game.ticks(%g) == game.ticks(1) then
+		game.crowd_tell(%s)
+	end
+end
+]]
+
+-- Has a crowd do `cue` (see core/cues) again and again, measured from `at`,
+-- to see how it looks. Only for a copy of the game: it adds a script.
+function edits:rehearse(crowd, cue, at, scene)
+	local id = self:id("crowd rehearsal")
+	self:create(id, "Rehearsal", { scene = scene })
+	self:place(id, at)
+	local tells = string.format("%q, game.find(%q), ", cue.does, crowd.id)
+	if cue.reach > 0 or cue.spreads > 0 then
+		local reach = if cue.reach > 0 then cue.reach else 2000
+		tells ..= string.format("%g, %g, %g, %g, %g, %g", at[1], at[2], at[3], reach, cue.seconds, cue.spreads)
+	else
+		tells ..= string.format("nil, nil, nil, nil, %g", cue.seconds)
+	end
+	local source = string.format(REHEARSAL, cue.seconds + 5, tells)
+	table.insert(self.list, { edit = "replace_script", script = id, source = source, language = "luau" })
+	table.insert(self.list, { edit = "use_script", object = id, script = id })
 end
 
 function edits:apply(reason)

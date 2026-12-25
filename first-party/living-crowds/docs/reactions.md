@@ -8,6 +8,9 @@ happens.
 - **When** something happens in the game, somebody comes near, every so
   often, or at an hour of the day.
 
+The view at the top shows a crowd doing it over and over, with a ring as far
+as it reaches, so you can see it before you add it.
+
 Something that happens is an event your scripts raise with
 `game.emit("goal")`. Many games and plugins raise `goal`, `won`, `lap`,
 `explosion` and the others in the list already.
