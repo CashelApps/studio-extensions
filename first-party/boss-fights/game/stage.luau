@@ -340,16 +340,20 @@ function Stage.stand(o, x, y, height, most, world)
 	return rest
 end
 
+-- How far above a mark's plane a thing may rise and still lift it: paving, a
+-- kerb or a bump, but not a crate that stands on the ground.
+local BUMP = 0.3
+
 -- The ground a mark that reaches `reach` lies on: its height at the middle
--- and the way it faces, fitted to the slope under it. With no reach it is
--- the one spot under its middle.
+-- and the way it faces, fitted to the slope under it and lifted clear of the
+-- paving and the bumps round it. With no reach it is the one spot under its
+-- middle.
 function Stage.lay(x, y, height, reach, world)
 	local middle, nx, ny, nz, held = Stage.floor(x, y, height, world)
 	if reach <= 0 or not held or world ~= GROUND then
 		return middle, nx, ny, nz
 	end
-	local far = min(reach * 0.7, 6)
-	local function at(dx, dy)
+	local function at(dx, dy, far)
 		local floor, _, _, _, on = Stage.floor(x + dx * far, y + dy * far, middle, world)
 		-- Past an edge, or on top of a crate, it keeps to the middle's own.
 		if on and abs(floor - middle) < far * 0.9 then
@@ -357,7 +361,8 @@ function Stage.lay(x, y, height, reach, world)
 		end
 		return nil
 	end
-	local east, west, south, north = at(1, 0), at(-1, 0), at(0, 1), at(0, -1)
+	local far = min(reach * 0.7, 6)
+	local east, west, south, north = at(1, 0, far), at(-1, 0, far), at(0, 1, far), at(0, -1, far)
 	local function slope(ahead, behind)
 		if ahead and behind then
 			return (ahead - behind) / (2 * far)
@@ -365,24 +370,32 @@ function Stage.lay(x, y, height, reach, world)
 		return ahead and (ahead - middle) / far or behind and (middle - behind) / far or 0
 	end
 	local sx, sy = slope(east, west), slope(south, north)
-	-- Lifted so no bump under it comes through, its corners' included.
-	local lift, c = 0, 0.7071
-	for _, spot in ipairs({
-		{ east, sx },
-		{ west, -sx },
-		{ south, sy },
-		{ north, -sy },
-		{ at(c, c), (sx + sy) * c },
-		{ at(c, -c), (sx - sy) * c },
-		{ at(-c, c), (sy - sx) * c },
-		{ at(-c, -c), -(sx + sy) * c },
-	}) do
-		if spot[1] then
-			lift = max(lift, spot[1] - (middle + spot[2] * far))
+	-- How rough the ground is about that slope: the most it rises over it and
+	-- sinks under it, close in, half-way and at the edge. A bump between the
+	-- spots looked at may be higher still, so rough ground gets a little more.
+	local high, low = 0, 0
+	local function see(floor, dx, dy, off)
+		if floor then
+			local rise = floor - (middle + (sx * dx + sy * dy) * off)
+			if abs(rise) <= BUMP then
+				high, low = max(high, rise), min(low, rise)
+			end
+		end
+	end
+	see(east, 1, 0, far)
+	see(west, -1, 0, far)
+	see(south, 0, 1, far)
+	see(north, 0, -1, far)
+	-- Three rings of four, each turned from the one inside it.
+	for ring, angle in ipairs({ 0.4, pi / 4, 1.1 }) do
+		local off = min(reach, 8) * (0.05 + ring * 0.3)
+		for quarter = 0, 3 do
+			local dx, dy = cos(angle + quarter * pi / 2), sin(angle + quarter * pi / 2)
+			see(at(dx, dy, off), dx, dy, off)
 		end
 	end
 	local long = sqrt(sx * sx + sy * sy + 1)
-	return middle + min(lift, 0.4), -sx / long, 1 / long, -sy / long
+	return middle + min(high + min((high - low) * 0.5, 0.06), BUMP), -sx / long, 1 / long, -sy / long
 end
 
 -- The turn, as a quaternion, of a plane that lies on ground facing `nx`,

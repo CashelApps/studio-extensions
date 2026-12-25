@@ -62,15 +62,35 @@ local function read(me)
 	return m
 end
 
--- Lays it on the ground of a 3D game, and gives how high that is.
+-- How high the mark's own plane is above its middle at an offset from it.
+local function rise(me, dx, dy)
+	local x, y, z, w = game.rotation(me)
+	local up = 1 - 2 * (x * x + z * z)
+	if up < 0.2 then
+		return 0
+	end
+	return -(2 * (x * y - w * z) * dx + 2 * (y * z + w * x) * dy) / up
+end
+
+-- Lays it on the ground of a 3D game, and gives how high that is. One that
+-- follows somebody keeps to the plane it lies in between two looks at the
+-- whole ground under it.
 local function lay(me, m, x, y, ground, whole)
 	local cx, cy, reach = middle(m, x, y)
-	local height, nx, ny, nz = Stage.lay(cx, cy, ground, whole and reach or 0, Stage.GROUND)
-	local qx, qy, qz, qw = Stage.lying(nx, ny, nz, m.turn)
 	-- Just clear of the ground, and each a hair from the next, so two that
 	-- cross don't flicker.
-	game.set_position_xyz(me, cx, height + 0.04 + (me % 8) * 0.004, cy)
-	game.set_rotation(me, qx, qy, qz, qw)
+	local clear = 0.04 + (me % 8) * 0.004
+	local height, nx, ny, nz
+	if whole then
+		height, nx, ny, nz = Stage.lay(cx, cy, ground, reach, Stage.GROUND)
+	else
+		local px, py, pz = game.position_xyz(me)
+		local qx, qy, qz, qw = game.rotation(me)
+		height = py - clear + rise(me, cx - px, cy - pz)
+		nx, ny, nz = 2 * (qx * qy - qw * qz), 1 - 2 * (qx * qx + qz * qz), 2 * (qy * qz + qw * qx)
+	end
+	game.set_position_xyz(me, cx, height + clear, cy)
+	game.set_rotation(me, Stage.lying(nx, ny, nz, m.turn))
 	return height
 end
 
@@ -104,16 +124,6 @@ local function still_on(by, began)
 	local mode = game.get(by, bf.mode)
 	local _, now = game.get(by, bf.turns)
 	return (mode == Rules.WARN or mode == Rules.STRIKE) and now == began
-end
-
--- How high the mark's own plane is above its middle at an offset from it.
-local function rise(me, dx, dy)
-	local x, y, z, w = game.rotation(me)
-	local up = 1 - 2 * (x * x + z * z)
-	if up < 0.2 then
-		return 0
-	end
-	return -(2 * (x * y - w * z) * dx + 2 * (y * z + w * x) * dy) / up
 end
 
 -- Strikes everybody in it who has not been struck by it yet.
