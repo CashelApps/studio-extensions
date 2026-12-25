@@ -1,0 +1,252 @@
+{
+  "about": "Each move is shown by a copy of the character, in a place as long, high and far as its own numbers take it",
+  "space": "3d",
+  "start": [
+    {
+      "edit": "create_scene",
+      "scene": "level",
+      "name": "Level"
+    },
+    {
+      "edit": "create_object",
+      "object": "ground",
+      "name": "Ground",
+      "parent": {
+        "scene": "level"
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "ground",
+        "key": "shape"
+      },
+      "value": {
+        "text": "box"
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "ground",
+        "key": "body"
+      },
+      "value": {
+        "text": "static"
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "ground",
+        "key": "position"
+      },
+      "value": {
+        "vector3": [
+          0,
+          -0.5,
+          0
+        ]
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "ground",
+        "key": "scale"
+      },
+      "value": {
+        "vector3": [
+          80,
+          1,
+          80
+        ]
+      }
+    },
+    {
+      "edit": "create_object",
+      "object": "hero",
+      "name": "Hero",
+      "parent": {
+        "scene": "level"
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "hero",
+        "key": "body"
+      },
+      "value": {
+        "text": "kinematic"
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "hero",
+        "key": "collider"
+      },
+      "value": {
+        "text": "capsule"
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "hero",
+        "key": "position"
+      },
+      "value": {
+        "vector3": [
+          0,
+          1.05,
+          20
+        ]
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "hero",
+        "key": "player"
+      },
+      "value": {
+        "int": 1
+      }
+    },
+    {
+      "edit": "attach_behaviour",
+      "object": "hero",
+      "behaviour": "move",
+      "kind": "character.move"
+    }
+  ],
+  "steps": [
+    {
+      "tool": "give_parkour",
+      "arguments": {},
+      "socket": "palette",
+      "expect": {
+        "says": "moves in the arcade style",
+        "changes": true
+      }
+    },
+    {
+      "tool": "show_move",
+      "arguments": {
+        "object": "hero",
+        "move": "slide"
+      },
+      "expect": {
+        "says": "Crouch while running: it slides",
+        "changes": true,
+        "game_has": "cashel.parkour.practice"
+      }
+    },
+    {
+      "tool": "show_move",
+      "arguments": {
+        "object": "hero",
+        "move": "vault"
+      },
+      "expect": {
+        "says": "it goes over what is up to",
+        "changes": true,
+        "game_has": "cashel.parkour.practice"
+      }
+    },
+    {
+      "tool": "show_move",
+      "arguments": {
+        "object": "hero",
+        "move": "wall_run"
+      },
+      "expect": {
+        "says": "Jump beside a wall: it runs",
+        "changes": true,
+        "game_has": "cashel.parkour.practice"
+      }
+    },
+    {
+      "tool": "show_move",
+      "arguments": {
+        "object": "hero",
+        "move": "wall_climb"
+      },
+      "expect": {
+        "says": "it gets up this one",
+        "changes": true,
+        "game_has": "cashel.parkour.practice"
+      }
+    },
+    {
+      "tool": "show_move",
+      "arguments": {
+        "object": "hero",
+        "move": "zipline"
+      },
+      "expect": {
+        "says": "Jump near a line: it takes hold",
+        "changes": true,
+        "game_has": "cashel.parkour.practice"
+      }
+    },
+    {
+      "tool": "show_move",
+      "arguments": {
+        "object": "hero",
+        "move": "grapple"
+      },
+      "expect": {
+        "says": "the rope takes hold",
+        "changes": true,
+        "game_has": "cashel.parkour.practice"
+      }
+    },
+    {
+      "tool": "show_move",
+      "arguments": {
+        "object": "hero",
+        "move": "rail"
+      },
+      "expect": {
+        "says": "Land on a rail and it rides it",
+        "changes": true,
+        "game_has": "cashel.parkour.practice"
+      }
+    },
+    {
+      "tool": "show_move",
+      "arguments": {
+        "object": "hero",
+        "move": "roll"
+      },
+      "expect": {
+        "says": "it rolls and comes out at",
+        "changes": true,
+        "game_has": "cashel.parkour.practice"
+      }
+    },
+    {
+      "tool": "show_move",
+      "arguments": {
+        "object": "hero",
+        "move": "dash"
+      },
+      "expect": {
+        "says": "It is switched off for Hero now.",
+        "changes": true,
+        "game_has": "cashel.parkour.practice"
+      }
+    }
+  ]
+}

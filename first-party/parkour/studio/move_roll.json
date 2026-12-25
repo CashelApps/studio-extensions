@@ -1,0 +1,9 @@
+{
+ "viewer": "scene",
+ "trial": {"tool": "show_move", "values_of": "parkour", "args": {"move": "roll"}},
+ "play": true,
+ "make": false,
+ "tick": 120,
+ "frame": "changed",
+ "about": "Your character running off a ledge as high as a fall that needs a roll, and rolling out of it."
+}
