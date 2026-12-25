@@ -3,6 +3,7 @@
 -- with it.
 local Build = require("./build")
 local Core = require("game/core")
+local Earth = require("./earth")
 local Grounds = require("./grounds")
 local Kit = require("./kit")
 local Presets = require("./presets")
@@ -45,7 +46,10 @@ end
 
 --- Adds the edits that put `preset` in the game, on `read`, what
 --- `World.read` answers. `how` is {cover: "auto"|"all"|"keep", rules,
---- size, deep}. Answers `read` as it is afterwards and what to say.
+--- size, deep, strokes}. With a list as `strokes` it only shows the world:
+--- what covers the land in its ground is added there and not done, and the
+--- edits leave out the rules. Answers `read` as it is
+--- afterwards and what to say.
 function Worlds.use(edits: { any }, read, preset, how)
 	local after = table.clone(read)
 	local notes = {}
@@ -109,15 +113,18 @@ function Worlds.use(edits: { any }, read, preset, how)
 			after.layers = (string.gsub(preset.layers, "^all", preset.surface)) .. "; " .. preset.layers
 		else
 			local cover = how.cover or "auto"
-			local paint = cover == "all" or cover == "auto" and surveyed.kinds == 1
-			if surveyed.surface == preset.surface and surveyed.kinds == 1 then
-				paint = false
-			end
-			if paint then
+			local paint = Earth.covers(read, preset.surface) and cover ~= "keep" or cover == "all" and surveyed.kinds > 1
+			if how.strokes then
+				if paint then
+					table.insert(how.strokes, Earth.cover(preset.surface))
+				else
+					after.surface = surveyed.surface
+				end
+			elseif paint then
 				local ok, answer = pcall(studio.sculpt_terrain, {
 					terrain = land.id,
 					reason = `Cover the land in {Core.said(preset.surface)}`,
-					strokes = { { stroke = "paint", all = true, material = preset.surface } },
+					strokes = { Earth.cover(preset.surface) },
 				})
 				if ok and answer.strokes[1] and answer.strokes[1].status == "applied" then
 					table.insert(notes, `Covered {land.name} in {top}.`)
@@ -137,7 +144,8 @@ function Worlds.use(edits: { any }, read, preset, how)
 		Build.under(edits, land.id, after.layers, after.veins, Build.leaves(read.leaves, read.site and read.ground, after.ground))
 		after.sheer = true
 	end
-	if rules then
+	-- Rules draw nothing, so a view has no need of them.
+	if rules and not how.strokes then
 		local made, shared = Build.rules(edits, texts, host, preset.looks)
 		after.site = after.site or { object = host }
 		if read.blocks then

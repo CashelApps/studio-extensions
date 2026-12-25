@@ -3,6 +3,7 @@
 local Build = require("./build")
 local Core = require("game/core")
 local Dress = require("./dress")
+local Earth = require("./earth")
 local Figures = require("./figures")
 local Grounds = require("./grounds")
 local Kit = require("./kit")
@@ -31,6 +32,8 @@ function run(input)
 	local after, problems = table.clone(read), {}
 	local layers, veins = Kit.given(arguments, "layers"), Kit.given(arguments, "veins")
 	local rows, ores = arguments.layer_list, arguments.ore_list
+	-- The ground the page has on top, where it covers the land in another.
+	local top
 	-- Words that say there are none.
 	local function none(word)
 		return word ~= nil and string.lower(word) == "none"
@@ -43,6 +46,12 @@ function run(input)
 			Page.layers_of(read.layers, surface, rows, Kit.number(arguments, "top_thick", 0, 1000), Kit.number(arguments, "layers_wander", 0, 100))
 		after.layers = text
 		Kit.add(problems, said)
+		-- A flat mine, like bare land, is on top what its first layers say.
+		if read.flat or read.bare then
+			after.layers = Page.on_top(text, surface)
+		elseif Earth.covers(read, surface) then
+			top = surface
+		end
 	end
 	if veins then
 		after.veins = if none(veins) then "" else good(veins, Core.read_veins, "ore")
@@ -52,7 +61,7 @@ function run(input)
 		Kit.add(problems, said)
 	end
 	local sheer, leaves = Kit.yes(arguments, "sheer"), Kit.given(arguments, "leaves")
-	if after.layers == read.layers and after.veins == read.veins and sheer == nil and leaves == nil and #problems == 0 then
+	if after.layers == read.layers and after.veins == read.veins and sheer == nil and leaves == nil and top == nil and #problems == 0 then
 		return { says = "Nothing to change: the ground already is as you say. Give layers or veins to change it." }
 	end
 
@@ -81,12 +90,25 @@ function run(input)
 	end
 	if read.flat or read.bare then
 		after.surface = World.covering(after.layers) or read.surface
+	elseif top then
+		local ok, answer = pcall(studio.sculpt_terrain, {
+			terrain = read.land.id,
+			reason = `Cover the land in {Core.said(top)}`,
+			strokes = { Earth.cover(top) },
+		})
+		if ok and answer.strokes[1] and answer.strokes[1].status == "applied" then
+			after.surface = top
+		else
+			table.insert(problems, `{read.land.name} couldn't be covered in {Core.said(top)}, so it keeps the ground it has on top.`)
+			top = nil
+		end
 	end
 	local figures = Figures.of(after)
 	Dress.again(edits, figures)
 	local down = Place.reach_down(edits, Place.bottom(after))
 	local changed = World.apply(edits, "Change the layers and ore")
 	Show.world(after, figures)
+	changed = changed or top ~= nil
 	local lines = { `Under {if read.flat then "the mine" else read.land.name}: {Figures.layers(figures)}.` }
 	table.insert(lines, deeper)
 	table.insert(lines, down)

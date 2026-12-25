@@ -30,7 +30,7 @@ local function plain_all(fields)
 	return out
 end
 
--- Every object the question `ask` finds.
+--- Every object the question `ask` finds.
 local function every(ask)
 	local found = {}
 	for _ = 1, 40 do
@@ -396,6 +396,20 @@ function World.players()
 		cache.players = every({ settings = { "player > 0" }, fields = { "player", "shape", "size", "scale" } })
 	end
 	return cache.players
+end
+
+--- What the ground on top of the land `plane` is at the place `x`, `z`
+--- metres from its middle, or nil where that can't be told.
+function World.ground_at(plane, x: number, z: number): string?
+	local ok, answer = pcall(studio.check_terrain, {
+		terrain = plane.id,
+		heights_only = true,
+		points = { { x, z } },
+		placement = studio.object(),
+	})
+	local place = ok and type(answer) == "table" and (answer.placements or {})[1]
+	local ground = place and place.ground
+	return if ground and ground ~= "Air" then ground else nil
 end
 
 --- The closer of the two ways a land's places are apart, in metres, from
@@ -769,6 +783,8 @@ local function done(edit, now): boolean
 	end
 	return false
 end
+
+World.every = every
 
 --- Takes the kit's own parts into the game and makes `edits`, as one
 --- change with `reason`, but for those the game needs no more. False when
