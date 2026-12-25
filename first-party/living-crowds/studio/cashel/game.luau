@@ -193,13 +193,13 @@ local function raised(look)
 end
 
 -- What a view shows (see core/view) as this game's stage takes it. A flat
--- one has no height: only names float, over what they name.
+-- one's points are `[x, y, 0]`: only names float, over what they name.
 function game.staged(seen)
 	if seen == nil or not game.flat() then
 		return seen
 	end
 	local function flat(at, up)
-		return at and { at[1], (up or 0) - at[3] }
+		return at and { at[1], (up or 0) - at[3], 0 }
 	end
 	local look, drawings, up = seen.look, {}, raised(seen.look)
 	for _, drawing in ipairs(seen.drawings or {}) do
@@ -213,8 +213,8 @@ function game.staged(seen)
 			at = flat(look.at, up),
 			radius = look.radius,
 			-- Up the picture is the other way round.
-			min = look.min and { look.min[1], up - look.max[3] },
-			max = look.max and { look.max[1], up - look.min[3] },
+			min = look.min and { look.min[1], up - look.max[3], 0 },
+			max = look.max and { look.max[1], up - look.min[3], 0 },
 		},
 		drawings = drawings,
 		unnamed = seen.unnamed,
