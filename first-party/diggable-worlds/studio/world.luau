@@ -292,6 +292,18 @@ function World.with(kind: string)
 	return out
 end
 
+--- How many degrees the game's camera sees from top to bottom, which the
+--- popup's live views look through too.
+function World.lens(): number
+	local ok, rows = pcall(every, { settings = { "camera = true" }, fields = { "fov" }, limit = 100 })
+	for _, row in if ok then rows else {} do
+		if row.parent.kind ~= "scene" or row.parent.id == World.scene() then
+			return tonumber(row.fields.fov) or 60
+		end
+	end
+	return 60
+end
+
 -- The object `own` and its parts, for a ray to pass.
 local function parts_of(own: string): { string }
 	cache.parts_of = cache.parts_of or {}
