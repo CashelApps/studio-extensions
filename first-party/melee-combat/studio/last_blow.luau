@@ -4,7 +4,7 @@ local HIT, STOPPED = "#ffb454", "#8fb8ff"
 local WORDS = { melee_blocked = "Blocked", melee_parried = "Parried", melee_dodged = "Dodged", melee_broken = "Guard broken" }
 
 function run(input)
-	for _, one in (input.play or {}).reports or {} do
+	for _, one in ((input.handed or {}).play or {}).reports or {} do
 		local blow = one.data or {}
 		local word = WORDS[one.event]
 		if blow.at and blow.from and (word or one.event == "melee_hit") then

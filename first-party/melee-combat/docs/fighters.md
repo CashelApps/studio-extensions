@@ -53,3 +53,18 @@ hurt, whether it fights or not. A crate without health is only pushed.
 - **Plays by itself** is a routine, such as `come 1.5, light, light, heavy,
   wait 1`. Its steps are light, heavy, special, dodge, guard, parry, wait,
   near and come. `rise 3` gets a beaten partner back up after 3 seconds.
+
+## Crowds and online games
+
+One swing hits everybody in its way, once each. In a big crowd it meets them
+over a few ticks, so eight round a spin feel it one after another, all inside
+a tenth of a second.
+
+Alone, ten can fight at once with room to spare. Online, a game may have to
+run each tick again, so it gives its scripts about a ninth of the time:
+
+- **Make a fighter** sets the World's **Call share** to what a swing
+  needs there, so no blow is cut off. Changed the World's game steps a second
+  since? Make the fighter again.
+- Four or five can fight at once at 60 steps a second, and two or three at 120.
+  For a bigger fight online, give the World 60.

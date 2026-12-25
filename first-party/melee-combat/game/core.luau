@@ -1293,6 +1293,13 @@ function Core.touches(move, scale, ahead, aside, wide)
 	return angle - spread <= math.rad(move.arc) / 2
 end
 
+-- How many things one blow meets in one tick. A swing into a crowd meets the
+-- rest in the ticks after, while it hangs on the first, so it never asks more
+-- of one tick than a game allows, online too.
+function Core.meets(rate)
+	return max(2, 180 // rate)
+end
+
 -- The share of its stun the nth hit in a row still has.
 function Core.less(taken)
 	return max(0.3, 1 - 0.15 * max(0, taken - 3))

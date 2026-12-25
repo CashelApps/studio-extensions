@@ -4,7 +4,7 @@
 local Core = require("game/core")
 local Weapons = require("game/weapons")
 
-local max = math.max
+local ceil, floor, max, min = math.ceil, math.floor, math.max, math.min
 
 local Common = {}
 Common.Core = Core
@@ -296,6 +296,34 @@ function Common.worlds()
 		found[#found + 1] = string.match(line, "^(%S+)")
 	end
 	return found
+end
+
+-- The work a swing that lands asks of one script call, in the engine's own
+-- units, and what each of those it meets in the same tick adds.
+local SWING_WORK, EACH_WORK = 1700000, 550000
+
+-- Online, a player's computer may run eight ticks again in one, so a script
+-- call has a ninth of the work it has in a game played alone, and one that
+-- needs more is stopped with nothing done: a swing that hits nobody. Gives
+-- the scene's World the `call_share` a swing needs, in percent of a tick's
+-- script work, and answers it, or nil when a call has enough already.
+function Common.make_room(edits, scene)
+	for _, line in ipairs(lines({ settings = { "world" }, fields = { "tick_rate", "script_share", "call_share" } })) do
+		if string.match(line, " scenes/([%w_%-]+)%.json:%d+") == scene then
+			local function whole(key, unset, low, high)
+				return min(high, max(low, floor(tonumber(string.match(line, key .. " (%d+)")) or unset)))
+			end
+			local rate = whole("tick_rate", 60, 10, 240)
+			local each = 1000000 // rate * whole("script_share", 25, 5, 50) // 100
+			local work = max(1000000, each // 9 * 10000)
+			local share = min(100, ceil((SWING_WORK + EACH_WORK * Core.meets(rate)) * 100 / work))
+			if share > whole("call_share", 25, 25, 100) then
+				edits[#edits + 1] = Common.set(string.match(line, "^(%S+)"), "call_share", { int = share })
+				return share
+			end
+		end
+	end
+	return nil
 end
 
 -- Whether the plugin's parts are in the game yet.

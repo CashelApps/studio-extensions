@@ -39,6 +39,10 @@ script beside it, and turn off an older one on the same object.
   is already in the game pass `object`. It keeps its own brain, and hits as
   hard as suits the player's health.
 
+`make_fighter` also raises the World's `call_share`, so a swing into a crowd
+is never cut off online. Changed `tick_rate` afterwards? Run it again. Online,
+four or five fight at once at a `tick_rate` of 60, and two or three at 120.
+
 Run it again on the same object to change the style or the feel. Another style
 or `moves` puts down a Weapon it holds, and the answer says so. For finer
 changes set the Melee fighter behaviour's own settings: `power`, `pace`,

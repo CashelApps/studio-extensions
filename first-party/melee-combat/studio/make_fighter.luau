@@ -264,6 +264,12 @@ function run(input)
 		Common.give_looks(edits, outline, node, id, Common.FEELS[feel or "balanced"].shake)
 	end
 
+	-- ROOM TO FIGHT ONLINE.
+	local share = Common.make_room(edits, if made then outline.scene else string.match(node.line, " scenes/([%w_%-]+)%.json:%d+"))
+	if share then
+		says[#says + 1] = "One script call may use " .. share .. "% of a tick's script work now, so a swing into a crowd fits in online games too."
+	end
+
 	studio.apply_game_edits({ edits = edits, reason = if made then "Make " .. made else "Make " .. id .. " a melee fighter" })
 
 	-- WHAT TO SAY.

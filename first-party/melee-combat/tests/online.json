@@ -1,0 +1,98 @@
+{
+  "about": "A swing has the script work it needs in an online game, at the game's own steps a second",
+  "space": "3d",
+  "start": [
+    {
+      "edit": "create_scene",
+      "scene": "main",
+      "name": "Main"
+    },
+    {
+      "edit": "create_object",
+      "object": "hero",
+      "name": "Hero",
+      "parent": {
+        "scene": "main"
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "hero",
+        "key": "position"
+      },
+      "value": {
+        "vector3": [
+          0,
+          0.9,
+          0
+        ]
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "hero",
+        "key": "player"
+      },
+      "value": {
+        "int": 1
+      }
+    },
+    {
+      "edit": "create_object",
+      "object": "world",
+      "name": "World",
+      "parent": {
+        "scene": "main"
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "world",
+        "key": "world"
+      },
+      "value": {
+        "bool": true
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "world",
+        "key": "tick_rate"
+      },
+      "value": {
+        "int": 60
+      }
+    }
+  ],
+  "steps": [
+    {
+      "tool": "make_fighter",
+      "arguments": {
+        "style": "sword"
+      },
+      "expect": {
+        "says": "One script call may use 73% of a tick's script work now",
+        "changes": true,
+        "game_has": "call_share"
+      }
+    },
+    {
+      "tool": "make_fighter",
+      "arguments": {
+        "feel": "arcade"
+      },
+      "expect": {
+        "says": "set up again",
+        "changes": true
+      }
+    }
+  ]
+}

@@ -163,8 +163,8 @@ function run(input)
 		now[key] = value
 	end
 	local row = Armoury.row({ id = id, name = name, values = now })
-	local first = `{if weapon then "Reshaped" else "Made"} {name}, {if kind.id == "axe" then "an" else "a"} {string.lower(kind.name)}{if holder then `, and {holder.name} holds it` else ""}.`
-	local more = `{Armoury.words(row)}. It is made of: {values.shape}.{if kept then " The grip or the edge you moved is still moved." else ""}`
+	local first = `{if weapon then "Reshaped" else "Made"} {name}, {if kind.id == "axe" then "an" elseif kind.id == "claws" then "a pair of" else "a"} {string.lower(kind.name)}{if holder then `, and {holder.name} holds it` else ""}.`
+	local more = `{Armoury.words(row)}. It is made of: {(string.gsub(values.shape, "_", " "))}.{if kept then " The grip or the edge you moved is still moved." else ""}`
 	Common.show(Common.PANEL, Common.said({ weapon = id }, "forged", "success", first, more))
 	return { weapon = id, name = name, model = values.model, picture = now.picture, shape = values.shape, row = row, says = `{first} {more}` }
 end

@@ -108,15 +108,16 @@ local function kept_rig(o)
 	return if #rig.tops > 0 then rig else nil
 end
 
+local known = {}
 local function rig_of(at, o)
 	if at == WORDED then
 		return kept_rig(o)
 	end
-	local names = RIGS[at]
-	if names == nil then
-		return nil
+	local names, rig = RIGS[at], known[at]
+	if names == nil or rig then
+		return rig
 	end
-	local rig = {}
+	rig = {}
 	for i, bone in ipairs(BONES) do
 		if i <= 3 then
 			rig[bone] = names[i]
@@ -126,6 +127,7 @@ local function rig_of(at, o)
 		end
 	end
 	rig.tops = { rig.hips }
+	known[at] = rig
 	return rig
 end
 
@@ -297,6 +299,12 @@ local MOVING = { wind_up = true, strike = true, recover = true }
 local POSED, PLAYED = 1, 2
 local SHOWS = { "blocked", "parry", "stance", "struck" }
 local HOW = 8192
+-- The marks of the poses that only breathe, a stance and a raised guard, each
+-- with what it is doing then, and how many times a second those are moved.
+local QUIET = { [3 * 1024] = 0, [4] = 4 }
+local BREATHES = 30
+-- How many ticks a crowd's skeletons are found over.
+local SPREAD = 8
 -- How long a blow it stands through rocks it for, in seconds.
 local STRUCK = 0.3
 -- How long it keeps its hands up after a fight, in seconds, and how fast it
@@ -709,21 +717,28 @@ function on_tick(self, dt)
 		tell_bars(self)
 	end
 	local was = game.get(self, FX.was)
-	local now = game.tick()
+	local now, rate = game.tick(), game.tick_rate()
 	local at = game.get(self, FX.when)
 	local at_rig = game.get(self, FX.rig)
-	if at_rig == 0 then
-		-- Before its first blow too, so what it holds is in its hand.
+	-- A pose that only breathes is moved a few times a second, each fighter
+	-- of a crowd on a tick of its own.
+	local beats = (now + self) % max(1, floor(rate / BREATHES)) == 0
+	if at_rig == 0 and (now + self) % SPREAD == 0 then
+		-- Before its first blow too, so what it holds is in its hand. A crowd
+		-- that starts together takes turns, so no one tick has it all to do.
 		local boned, bones = pcall(game.bone_count, self)
 		if boned and bones > 0 then
-			at_rig = find_rig(self)
+			at_rig, beats = find_rig(self), true
 			game.set(self, FX.rig, at_rig)
 		end
 	end
 	if doing == 0 and was == 0 and now - at > 30 and game.get(self, FIGHT.target) == 0 then
-		if played then
+		if played and beats then
 			tell_feet(self)
 		end
+		return
+	end
+	if not beats and QUIET[was - POSED * HOW] == doing and now - at > rate / 2 then
 		return
 	end
 	tell_feet(self)

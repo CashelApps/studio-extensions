@@ -26,6 +26,11 @@
   can hand one over.
 - `melee_hit` and the other blows say which Weapon threw them, where they met
   and how far they could have reached.
+- One swing hits everybody round the fighter. Before, a swing into six or more
+  could hit nobody.
+- Hits land in online games. Making a fighter gives the World the script time
+  a swing needs there: make the fighters of an older game again.
+- The hand holds the weapon by its grip, whatever the move.
 - `melee.balance` is now the second number of `melee.stamina`, so a script
   reads both with `local stamina, balance = game.get(hero, "melee.stamina")`.
 - Needs Studio tools 17, sockets 32 and game script API 251.

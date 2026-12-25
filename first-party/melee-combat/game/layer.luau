@@ -147,24 +147,44 @@ local function rules_of(o, rate)
 	})
 end
 
--- Its moves: its own text's, or its style's. Those who fight with the same
--- text read it once a tick between them.
-local opened = {}
+-- What has been read of the moves and the routines written for fighters, by
+-- their words. The same words always read the same and nobody writes to what
+-- they come to, so a game whose scripts keep their memory reads each once.
+local MOST_READ = 64
+local known = { count = 0, sets = {}, routines = {} }
+local function room()
+	if known.count >= MOST_READ then
+		known.count, known.sets, known.routines = 0, {}, {}
+	end
+	known.count += 1
+end
+
+-- Its moves: its own text's, or its style's.
 local function moves_of(f)
 	if f.set == nil then
 		local style, text = f.rules.style, f.rules.moves
-		if opened.tick ~= f.now then
-			opened.tick, opened.sets = f.now, {}
-		end
 		local key = style .. "|" .. text
-		opened.sets[key] = opened.sets[key] or Core.set_for(style, text)
-		f.set = opened.sets[key]
+		if known.sets[key] == nil then
+			room()
+			known.sets[key] = Core.set_for(style, text)
+		end
+		f.set = known.sets[key]
 	end
 	return f.set
 end
 
+local function routine_of(text)
+	if known.routines[text] == nil then
+		room()
+		known.routines[text] = Core.routine(text)
+	end
+	return known.routines[text]
+end
+
 -- What the blow it is making has met, so one swing hits a thing once: up
--- to six, by the last sixteen bits of their handles, three to a number.
+-- to six, by the last sixteen bits of their handles, three to a number. In
+-- a bigger crowd it meets them in the order of those numbers, and the six
+-- it keeps are the last ones it met: anything before them has been met.
 local MOST_STRUCK = 6
 local function mark_of(t)
 	return t % 65535 + 1
@@ -1100,10 +1120,17 @@ end
 -- A BLOW LANDING -------------------------------------------------------
 
 local function strike_off(me, t)
-	if #me.struck < MOST_STRUCK then
-		me.struck = table.clone(me.struck)
-		me.struck[#me.struck + 1] = mark_of(t)
+	local list = table.clone(me.struck)
+	if #list >= MOST_STRUCK then
+		table.remove(list, table.find(list, min(table.unpack(list))))
 	end
+	list[#list + 1] = mark_of(t)
+	me.struck = list
+end
+
+local function struck_off(me, t)
+	local list, mark = me.struck, mark_of(t)
+	return table.find(list, mark) ~= nil or (#list >= MOST_STRUCK and mark < min(table.unpack(list)))
 end
 
 -- Takes points off something's health, at once.
@@ -1205,13 +1232,18 @@ local function touch_place(f, t)
 	if far < 0.05 then
 		return far, 0.3 * f.scale, f.mx, f.my, f.mz, 0
 	end
-	local ball = 0.08 * f.scale
-	local hit, hx, hy, hz = game.cast_shape(12, nil, f.mx, f.my, f.mz, nil, nil, nil, nil, ball, nil, nil, dx, 0, dz, { t })
+	-- A line asks a quarter of the work a ball does, and nearly always meets it.
+	local hit, hx, hy, hz = game.cast_ray(f.mx, f.my, f.mz, dx, 0, dz, { t }, true)
 	if hit == nil then
 		-- Shorter than its middle, or higher up: the lowest part of it.
 		local ok, under = pcall(game.underside, t)
-		local low = y - (if ok and under then under else 0) + 0.15 * f.scale
-		hit, hx, hy, hz = game.cast_shape(12, nil, f.mx, f.my, f.mz, nil, nil, nil, nil, ball, nil, nil, dx, low - f.my, dz, { t })
+		under = if ok and under then under else 0
+		local up = 0.15 * f.scale
+		local low = y - under + (if under > 0.02 then min(up, under) else up)
+		hit, hx, hy, hz = game.cast_ray(f.mx, f.my, f.mz, dx, low - f.my, dz, { t }, true)
+		if hit == nil then
+			hit, hx, hy, hz = game.cast_shape(12, nil, f.mx, f.my, f.mz, nil, nil, nil, nil, 0.08 * f.scale, nil, nil, dx, low - f.my, dz, { t })
+		end
 	end
 	if hit == nil then
 		return nil
@@ -1236,7 +1268,7 @@ local function shown_at(f, t, move, x, y, z)
 	end
 	local tx, _, tz = place(world, t)
 	local up = f.my + (high - PERSON * 0.6) * f.scale
-	local hit, hx, hy, hz = game.cast_shape(12, nil, f.mx, up, f.mz, nil, nil, nil, nil, 0.08 * f.scale, nil, nil, tx - f.mx, 0, tz - f.mz, { t })
+	local hit, hx, hy, hz = game.cast_ray(f.mx, up, f.mz, tx - f.mx, 0, tz - f.mz, { t }, true)
 	if hit == nil then
 		return x, y, z
 	end
@@ -1293,31 +1325,41 @@ local function blows(f, move)
 	-- A blow brought down from the air meets what is under it too.
 	local round = move.arc >= 360 or (move.path == "over" and in_air(f))
 	local dx, dy, dz = way_of(world, me.angle)
-	local loose = 0
-	-- One tick may meet more than its list holds. After that its blow is
-	-- spent, or whoever isn't on the list would be hit again every tick.
-	local spent = #me.struck >= MOST_STRUCK
-	for _, t in ipairs(if spent then {} else found) do
-		if t ~= o and not table.find(me.struck, mark_of(t)) then
+	-- Whatever stands further round than this isn't met, however wide it is.
+	local behind = if round then 7 else max(120, move.arc / 2 + 90) * PI / 180
+	local met, most = 0, Core.meets(f.rate)
+	if #found > MOST_STRUCK then
+		table.sort(found, function(a, b)
+			return mark_of(a) < mark_of(b)
+		end)
+	end
+	for _, t in ipairs(found) do
+		if t ~= o and not struck_off(me, t) then
 			local living = is_fighter(t) or get(t, PART.points) ~= nil
 			local meant
 			if living then
 				meant = rival(f, t) and standing(t)
 			else
-				meant = loose < 6 and not game.anchored(t) and game.mass(t) > 0 and game.holder(t) == nil
+				meant = not game.anchored(t) and game.mass(t) > 0 and game.holder(t) == nil
 			end
 			if meant then
-				local far, wide, x, y, z, over = touch_place(f, t)
+				local tx, ty, tz = place(world, t)
+				local rx, ry, rz = tx - f.mx, ty - f.my, tz - f.mz
+				local ahead, aside
+				if world == DEEP then
+					ahead, aside = rx * dx + rz * dz, rx * dz - rz * dx
+				elseif world == SIDE then
+					ahead, aside = rx * dx, 0
+				else
+					ahead, aside = rx * dx + ry * dy, ry * dx - rx * dy
+				end
+				local far, wide, x, y, z, over = nil, nil, nil, nil, nil, nil
+				if abs(atan2(aside, ahead)) <= behind then
+					far, wide, x, y, z, over = touch_place(f, t)
+				end
 				if far then
-					local tx, ty, tz = place(world, t)
-					local rx, ry, rz = tx - f.mx, ty - f.my, tz - f.mz
-					local ahead, aside
-					if world == DEEP then
-						ahead, aside = rx * dx + rz * dz, rx * dz - rz * dx
-					elseif world == SIDE then
-						ahead, aside = rx * dx, over
-					else
-						ahead, aside = rx * dx + ry * dy, ry * dx - rx * dy
+					if world == SIDE then
+						aside = over
 					end
 					local meets
 					if round then
@@ -1347,15 +1389,19 @@ local function blows(f, move)
 									reach = floor(reach * 100 + 0.5) / 100,
 								})
 								Core.landed(me, moves_of(f), rules, answer.how, now)
+								met += 1
 								if me.doing ~= "strike" then
 									return
 								end
 							end
 						else
-							loose += 1
 							strike_off(me, t)
 							shove(f, t, move, way, x, y, z)
 							feel(f, t, move, { how = "hit", points = 0 }, x, y, z, 1)
+							met += 1
+						end
+						if met >= most then
+							return
 						end
 					end
 				end
@@ -1624,6 +1670,10 @@ local function step(f)
 	end
 end
 
+-- A crowd that starts together takes turns to be measured, over this many
+-- ticks, so no one tick has it all to do.
+local SPREAD = 4
+
 -- One tick of one fighter.
 function Layer.tick(o, dt)
 	local now = game.tick()
@@ -1634,6 +1684,15 @@ function Layer.tick(o, dt)
 	local points = get(o, PART.points)
 	if input == nil and bit32.btest(bits, REST) and (points == nil or points > 0) and (get(o, PART.locked) or 0) == 0 then
 		return
+	elseif
+		input == nil
+		and bit32.extract(bits, 16, 2) == 0
+		and (now + o) % SPREAD ~= 0
+		and game.get(o, FIGHT.doing) == 0
+		and game.get(o, FIGHT.wants) == 0
+		and (points == nil or points > 0)
+	then
+		return -- it is measured on its own turn
 	end
 
 	local f = { o = o, now = now, rate = rate, rules = rules }
@@ -1646,7 +1705,7 @@ function Layer.tick(o, dt)
 	if me.world == DEEP and me.taken > 0 and now == me.hurt_at + 5 then
 		pcall(game.set_glow, o, nil)
 	end
-	local plays = if (rules.plays or "") ~= "" then Core.routine(rules.plays) else nil
+	local plays = if (rules.plays or "") ~= "" then routine_of(rules.plays) else nil
 	if points ~= nil and points <= 0 then
 		lie(f)
 		if plays and plays.rise and now - me.began >= plays.rise * rate then
@@ -1730,6 +1789,10 @@ function Layer.tick(o, dt)
 	aim(f)
 	step(f)
 	local move = Core.striking(me, moves_of(f), now)
+	if me.doing == "strike" and now < me.freeze and #me.struck >= Core.meets(rate) then
+		-- It hangs on whom it met first, and may have more of a crowd to meet.
+		move = moves_of(f).moves[me.move]
+	end
 	if move then
 		blows(f, move)
 	end
