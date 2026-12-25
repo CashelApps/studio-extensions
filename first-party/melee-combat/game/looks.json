@@ -311,6 +311,18 @@
             "int": 0
           }
         },
+        "hands": {
+          "label": "On tick its hands went up, below 0 when they went down",
+          "kind": {
+            "kind": "number",
+            "min": -1000000000000,
+            "max": 1000000000000,
+            "step": 1
+          },
+          "default": {
+            "number": 0
+          }
+        },
         "health": {
           "label": "Health bar, below 0 when it has none",
           "kind": {

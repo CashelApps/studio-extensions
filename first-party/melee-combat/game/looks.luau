@@ -25,6 +25,7 @@ local FX = {
 	bones = "melee_fx.bones",
 	tops = "melee_fx.tops",
 	was = "melee_fx.was",
+	hands = "melee_fx.hands",
 	health = "melee_fx.health",
 	stamina = "melee_fx.stamina",
 	rival = "melee_fx.rival",
@@ -129,9 +130,6 @@ local function rig_of(at, o)
 end
 
 local function find_rig(o)
-	if game.bone_count(o) == 0 then
-		return NO_RIG
-	end
 	for at = 1, #RIGS do
 		local whole = true
 		for part, name in pairs(rig_of(at)) do
@@ -158,26 +156,64 @@ local CONTROLS = {
 	{ slot = 7, pose = "left_foot", kind = "Position", root = "left_leg", tip = "left_foot", order = 2 },
 }
 
--- Puts a pose on the skeleton. A part the pose leaves out goes back to the
--- model's own animation, over a moment.
-local function strike_pose(f, rig, pose, under)
-	local o, scale = f.o, f.scale
-	for _, control in ipairs(CONTROLS) do
-		local place = if rig[control.root] and rig[control.tip] then pose[control.pose] else nil
-		local kind, _, _, _, _, on, _, target, x, y, z = game.ik(o, control.slot)
-		if place then
-			if kind == nil or not on then
-				game.set_ik(o, control.slot, control.kind, rig[control.root], rig[control.tip], 1, 0.07, true, control.order)
-			end
-			-- A person's right, up and ahead, in the object's own space.
-			local px, py, pz = place[1] * scale, place[2] * scale - under, -place[3] * scale
-			if target == nil or abs(px - x) + abs(py - y) + abs(pz - z) > 0.004 then
-				game.set_ik_goal(o, control.slot, "target", o, px, py, pz)
-			end
-		elseif kind ~= nil and on then
-			game.set_ik(o, control.slot, control.kind, rig[control.root], rig[control.tip], 1, 0.2, false, control.order)
-		end
+-- TURNS ----------------------------------------------------------------
+
+local function times(ax, ay, az, aw, bx, by, bz, bw)
+	return aw * bx + ax * bw + ay * bz - az * by,
+		aw * by - ax * bz + ay * bw + az * bx,
+		aw * bz + ax * by - ay * bx + az * bw,
+		aw * bw - ax * bx - ay * by - az * bz
+end
+
+local function turned_by(qx, qy, qz, qw, x, y, z)
+	local tx, ty, tz = 2 * (qy * z - qz * y), 2 * (qz * x - qx * z), 2 * (qx * y - qy * x)
+	return x + qw * tx + qy * tz - qz * ty, y + qw * ty + qz * tx - qx * tz, z + qw * tz + qx * ty - qy * tx
+end
+
+-- The turn that lays x along `t` and z along `r`, which need not be square
+-- to each other.
+local function turn_along(tx, ty, tz, rx, ry, rz)
+	local yx, yy, yz = ry * tz - rz * ty, rz * tx - rx * tz, rx * ty - ry * tx
+	local long = sqrt(yx * yx + yy * yy + yz * yz)
+	if long < 0.0001 then
+		return 0, 0, 0, 1
 	end
+	yx, yy, yz = yx / long, yy / long, yz / long
+	local zx, zy, zz = ty * yz - tz * yy, tz * yx - tx * yz, tx * yy - ty * yx
+	local trace = tx + yy + zz
+	if trace > 0 then
+		local s = 2 * sqrt(trace + 1)
+		return (yz - zy) / s, (zx - tz) / s, (ty - yx) / s, s / 4
+	elseif tx > yy and tx > zz then
+		local s = 2 * sqrt(1 + tx - yy - zz)
+		return s / 4, (yx + ty) / s, (zx + tz) / s, (yz - zy) / s
+	elseif yy > zz then
+		local s = 2 * sqrt(1 + yy - tx - zz)
+		return (yx + ty) / s, s / 4, (zy + yz) / s, (zx - tz) / s
+	end
+	local s = 2 * sqrt(1 + zz - tx - yy)
+	return (zx + tz) / s, (zy + yz) / s, s / 4, (ty - yx) / s
+end
+
+-- A person's right, up and ahead of the way `a`, as a step in the world. A
+-- flat game keeps the two that show and leans the third a little into
+-- them, so a level swing still reads side-on and a chop from above.
+local function step_of(pen, a, x, y, f)
+	local world, s = pen.world, pen.scale
+	if world == DEEP then
+		return (x * cos(a) - f * sin(a)) * s, y * s, (-x * sin(a) - f * cos(a)) * s
+	elseif world == SIDE then
+		return (if cos(a) < 0 then -1 else 1) * f * s, (y - 0.9 + 0.35 * x) * s, 0
+	end
+	local right = x + (y - 1.2) * 0.3
+	return (f * cos(a) + right * sin(a)) * s, (f * sin(a) - right * cos(a)) * s, 0
+end
+
+-- The same for a way rather than a place.
+local function way_in(pen, a, x, y, f)
+	local px, py, pz = step_of(pen, a, x, y, f)
+	local ox, oy, oz = step_of(pen, a, 0, 0, 0)
+	return px - ox, py - oy, pz - oz
 end
 
 -- CLIPS ----------------------------------------------------------------
@@ -325,6 +361,295 @@ local function pose_for(f, move, shows, since, turned)
 	return nil
 end
 
+-- WHAT IT HOLDS --------------------------------------------------------
+
+local function read_colour(text, r, g, b)
+	if type(text) == "string" then
+		local red, green, blue = string.match(text, "^#(%x%x)(%x%x)(%x%x)")
+		if red then
+			return tonumber(red, 16) / 255, tonumber(green, 16) / 255, tonumber(blue, 16) / 255
+		end
+	end
+	return r, g, b
+end
+
+-- What a fighter holds: what its looks say, or what its style fights with,
+-- as long as the game's own Weapon when it holds one.
+local function weapon_of(pen, looks, f)
+	local kind = looks.weapon
+	if pen.lie then
+		return pen.held
+	end
+	return Poses.WEAPONS[if kind == "auto" or kind == "none" then f.rules.style else kind]
+end
+
+-- Readies the pen for the game's own Weapon in a fighter's hands: how its
+-- model lies, how long it is and the colour of its streak. Looks that name a
+-- plain weapon keep it.
+local function take_weapon(pen, looks, f)
+	local holding = f.rules.holding
+	pen.lie, pen.held, pen.asset, pen.streak = nil, nil, nil, nil
+	if not holding or looks.weapon ~= "auto" then
+		return
+	end
+	local asset = if pen.world == DEEP then holding.model else holding.picture
+	if type(asset) == "string" and asset ~= "" then
+		pen.asset = "asset:" .. asset
+	end
+	pen.lie = Weapons.lie(holding)
+	pen.held = Weapons.shape(holding, pen.lie, Poses.WEAPONS[f.rules.style], pen.asset ~= nil)
+	pen.size, pen.wide = holding.size, holding.wide
+	pen.tint = { read_colour(holding.colour, 1, 1, 1) }
+	if type(holding.streak) == "string" and string.sub(holding.streak, 8, 9) ~= "00" then
+		pen.streak = { read_colour(holding.streak, SWING[1], SWING[2], SWING[3]) }
+	end
+end
+
+-- HANDS ----------------------------------------------------------------
+
+-- How far a wrist bends to bring its fist in line with what it holds, in
+-- radians. Past that the handle lies aslant in the fist.
+local BEND = 0.8
+-- How long the arms take to come up into a pose and to go back to the
+-- model's own animation, in seconds.
+local RAISES, LOWERS = 0.07, 0.2
+-- How far past the wrist, away from the shoulder, a palm is on a body the
+-- engine finds no grips on.
+local PALM = 0.08
+-- A person's own metres, for a way rather than a place.
+local WHOLE = { world = DEEP, scale = 1 }
+
+-- The way a weapon points and the way its edge leads at `now`, in the world.
+-- `place` is where a pose has the hand that holds it, and `raised` whether
+-- one has it up.
+local function weapon_way(pen, f, weapon, move, shows, now, rigged, hand, place, raised)
+	local me = f.me
+	local part, a, u = me.doing, me.angle, through(me, now)
+	if part == "ready" then
+		part = if shows == "parry" then "parry" elseif shows == "stance" or raised then "ready" else "hangs"
+	elseif part == "guard" and shows == "parry" then
+		part = "parry"
+	end
+	if part == "parry" then
+		u = min(1, (now - game.get(f.o, FX.when)) / f.rate / 0.4)
+	end
+	local blow = if MOVING[me.doing] then move else nil
+	if not blow then
+		a = Layer.facing(me.world, f.o) or a
+	end
+	local x, y, z, ex, ey, ez = Poses.weapon(weapon, blow, part, u, Core.LEAD, rigged, hand, place[1], place[2], place[3])
+	x, y, z = way_in(pen, a, x, y, z)
+	return x, y, z, way_in(pen, a, ex, ey, ez)
+end
+
+-- One hand of a model with a skeleton, in the world and as its own animation
+-- has it: its wrist, and the grip the engine finds in every palm, which has
+-- the knuckles ahead of it and the thumb's side up. `out` is the way from
+-- the wrist to the grip and `bone` how the hand's bone is turned, both as
+-- the grip sees them. Nil for a model with no such grip.
+local function hand_of(o, rig, name)
+	local ok, x, y, z, qx, qy, qz, qw = pcall(game.bone_world, o, rig[name .. "_hand"])
+	local marked, gx, gy, gz, px, py, pz, pw = pcall(game.point, o, name .. "Grip")
+	if not ok or not marked or qw == nil or pw == nil then
+		return nil
+	end
+	return {
+		x = x, y = y, z = z,
+		grip = { px, py, pz, pw },
+		out = { turned_by(-px, -py, -pz, pw, gx - x, gy - y, gz - z) },
+		bone = { times(-px, -py, -pz, pw, qx, qy, qz, qw) },
+	}
+end
+
+-- Where a wrist asked to go to a place in the world ends up, and the way the
+-- forearm behind it points. An arm's bones keep their lengths, so one asked
+-- too far stops short, and its elbow hangs down and a little out.
+local function reached(o, rig, name, face, x, y, z)
+	local hand, elbow = game.bone(o, rig[name .. "_hand"])
+	local top = game.bone(o, rig[name .. "_arm"])
+	for _ = 1, 3 do
+		-- Past a bone that only twists the forearm.
+		local _, above = game.bone(o, elbow)
+		if elbow == top or above == nil or above == top then
+			break
+		end
+		elbow = above
+	end
+	local sx, sy, sz = game.bone_world(o, top)
+	local ex, ey, ez = game.bone_world(o, elbow)
+	local hx, hy, hz = game.bone_world(o, hand)
+	local upper = sqrt((ex - sx) ^ 2 + (ey - sy) ^ 2 + (ez - sz) ^ 2)
+	local fore = sqrt((hx - ex) ^ 2 + (hy - ey) ^ 2 + (hz - ez) ^ 2)
+	local dx, dy, dz = x - sx, y - sy, z - sz
+	local far = max(0.0001, sqrt(dx * dx + dy * dy + dz * dz))
+	dx, dy, dz = dx / far, dy / far, dz / far
+	far = min(far, upper + fore)
+	x, y, z = sx + dx * far, sy + dy * far, sz + dz * far
+	local along = (upper * upper - fore * fore + far * far) / (2 * far)
+	local high = sqrt(max(0, upper * upper - along * along))
+	local bx, by, bz = step_of(WHOLE, face, if name == "right" then 0.4 else -0.4, -0.8, -0.3)
+	local on = bx * dx + by * dy + bz * dz
+	bx, by, bz = bx - dx * on, by - dy * on, bz - dz * on
+	high /= max(0.0001, sqrt(bx * bx + by * by + bz * bz))
+	local ax, ay, az = dx * (far - along) - bx * high, dy * (far - along) - by * high, dz * (far - along) - bz * high
+	local long = max(0.0001, sqrt(ax * ax + ay * ay + az * az))
+	return x, y, z, ax / long, ay / long, az / long
+end
+
+-- How a grip is turned in the world to hold something that points along
+-- `t`, at the end of a forearm along `a`: the fist closes square to the arm,
+-- and the wrist bends as far as it can towards the way the thing points.
+local function fist(tx, ty, tz, ax, ay, az)
+	local on = tx * ax + ty * ay + tz * az
+	-- With a thing in line with the arm, the thumb is on top.
+	local lift = 0.15
+	local ux, uy, uz = tx - ax * (on + lift * ay), ty - ay * (on + lift * ay) + lift, tz - az * (on + lift * ay)
+	local long = max(0.0001, sqrt(ux * ux + uy * uy + uz * uz))
+	ux, uy, uz = ux / long, uy / long, uz / long
+	local bend = min(BEND, math.acos(max(-1, min(1, tx * ux + ty * uy + tz * uz))))
+	local s, c = sin(bend) * (if on < 0 then -1 else 1), cos(bend)
+	return turn_along(uy * az - uz * ay, uz * ax - ux * az, ux * ay - uy * ax, ax * c - ux * s, ay * c - uy * s, az * c - uz * s)
+end
+
+-- How a posed hand's bone is turned, as its object sees it, to hold its
+-- weapon. Nil for a hand with none, or one the engine finds no grip in.
+local function turn_to_hold(f, rig, weapon, move, shows, name, place, under)
+	if not (weapon and weapon[name]) then
+		return nil
+	end
+	local hold = hand_of(f.o, rig, name)
+	if hold == nil then
+		return nil
+	end
+	local face = Layer.facing(f.me.world, f.o) or f.me.angle
+	local ox, oy, oz = game.world_position_xyz(f.o)
+	local x, y, z = step_of({ world = DEEP, scale = f.scale }, face, place[1], place[2], place[3])
+	local ax, ay, az
+	x, y, z, ax, ay, az = reached(f.o, rig, name, face, ox + x, oy + y - under, oz + z)
+	local tx, ty, tz = weapon_way(WHOLE, f, weapon, move, shows, f.now, true, if name == "right" then 1 else -1, place, true)
+	local qx, qy, qz, qw = game.world_rotation(f.o)
+	local bone = hold.bone
+	local gx, gy, gz, gw = fist(tx, ty, tz, ax, ay, az)
+	gx, gy, gz, gw = times(gx, gy, gz, gw, bone[1], bone[2], bone[3], bone[4])
+	return { times(-qx, -qy, -qz, qw, gx, gy, gz, gw) }
+end
+
+-- How far the arms are up in a pose, from 0 to 1, as the engine eases them.
+local function arms_up(f, now)
+	local since = game.get(f.o, FX.hands)
+	if since == 0 then
+		return 0
+	end
+	local t = max(0, now - abs(since)) / f.rate
+	return if since > 0 then Poses.ease(t / RAISES) else 1 - Poses.ease(t / LOWERS)
+end
+
+-- Where the grip of a hand is as it is drawn and how it is turned: where the
+-- model's own animation has it, `up` of the way to where the pose does.
+-- With a way for its weapon to point, the animation's wrist bends to it.
+local function grip_of(f, rig, name, slot, up, face, tx, ty, tz)
+	local o = f.o
+	local hold = hand_of(o, rig, name)
+	if hold == nil then
+		return nil
+	end
+	local gx, gy, gz, gw = hold.grip[1], hold.grip[2], hold.grip[3], hold.grip[4]
+	if tx and up < 1 then
+		local ux, uy, uz = turned_by(gx, gy, gz, gw, 0, 1, 0)
+		local cx, cy, cz = uy * tz - uz * ty, uz * tx - ux * tz, ux * ty - uy * tx
+		local s = sqrt(cx * cx + cy * cy + cz * cz)
+		local bend = min(BEND, math.atan2(s, ux * tx + uy * ty + uz * tz))
+		if s > 0.001 and bend > 0.01 then
+			local k = sin(bend / 2) / s
+			local bone = hold.bone
+			local qx, qy, qz, qw = times(gx, gy, gz, gw, bone[1], bone[2], bone[3], bone[4])
+			gx, gy, gz, gw = times(cx * k, cy * k, cz * k, cos(bend / 2), gx, gy, gz, gw)
+			local bx, by, bz, bw = times(cx * k, cy * k, cz * k, cos(bend / 2), qx, qy, qz, qw)
+			local at = game.bone(o, rig[name .. "_hand"])
+			game.set_bone(o, at, 0, 0, 0, times(-qx, -qy, -qz, qw, bx, by, bz, bw))
+		end
+	end
+	local x, y, z = hold.x, hold.y, hold.z
+	if up > 0 then
+		local kind, _, _, _, _, _, _, target, px, py, pz, hx, hy, hz, hw = game.ik(o, slot)
+		if target ~= nil then
+			local qx, qy, qz, qw = game.world_rotation(o)
+			local ox, oy, oz = game.world_position_xyz(o)
+			px, py, pz = turned_by(qx, qy, qz, qw, px, py, pz)
+			x, y, z = Poses.mix(x, ox + px, up), Poses.mix(y, oy + py, up), Poses.mix(z, oz + pz, up)
+			x, y, z = reached(o, rig, name, face, x, y, z)
+			if kind == "Transform" then
+				local bone = hold.bone
+				hx, hy, hz, hw = times(qx, qy, qz, qw, hx, hy, hz, hw)
+				hx, hy, hz, hw = times(hx, hy, hz, hw, -bone[1], -bone[2], -bone[3], bone[4])
+				local near = if gx * hx + gy * hy + gz * hz + gw * hw < 0 then -1 else 1
+				gx, gy, gz, gw = Poses.mix(gx * near, hx, up), Poses.mix(gy * near, hy, up), Poses.mix(gz * near, hz, up), Poses.mix(gw * near, hw, up)
+				local long = max(0.0001, sqrt(gx * gx + gy * gy + gz * gz + gw * gw))
+				gx, gy, gz, gw = gx / long, gy / long, gz / long, gw / long
+			end
+		end
+	end
+	local ox, oy, oz = turned_by(gx, gy, gz, gw, hold.out[1], hold.out[2], hold.out[3])
+	return x + ox, y + oy, z + oz, gx, gy, gz, gw
+end
+
+-- The middle of a palm on a body the engine finds no grip on.
+local function past(x, y, z, sx, sy, sz, s)
+	local dx, dy, dz = x - sx, y - sy, z - sz
+	local far = sqrt(dx * dx + dy * dy + dz * dz)
+	if far < 0.01 then
+		return x, y, z
+	end
+	local on = PALM * s / far
+	return x + dx * on, y + dy * on, z + dz * on
+end
+
+local function palm_of(o, rig, name, s)
+	local ok, x, y, z = pcall(game.bone_world, o, rig[name .. "_hand"])
+	if not ok or x == nil then
+		return nil
+	end
+	local also, ax, ay, az = pcall(game.bone_world, o, rig[name .. "_arm"])
+	if not also or ax == nil then
+		return x, y, z
+	end
+	return past(x, y, z, ax, ay, az, s)
+end
+
+-- Puts a pose on the skeleton, with its hands turned to `weapon`. A part the
+-- pose leaves out goes back to the model's own animation, over a moment.
+local function strike_pose(f, rig, pose, under, weapon, move, shows)
+	local o, scale = f.o, f.scale
+	for _, control in ipairs(CONTROLS) do
+		local place = if rig[control.root] and rig[control.tip] then pose[control.pose] else nil
+		local kind, _, _, _, _, on, _, target, x, y, z, qx, qy, qz, qw = game.ik(o, control.slot)
+		if place then
+			local turn = turn_to_hold(f, rig, weapon, move, shows, control.pose, place, under)
+			local wants = if turn then "Transform" else control.kind
+			if kind ~= wants or not on then
+				game.set_ik(o, control.slot, wants, rig[control.root], rig[control.tip], 1, RAISES, true, control.order)
+			end
+			-- A person's right, up and ahead, in the object's own space.
+			local px, py, pz = place[1] * scale, place[2] * scale - under, -place[3] * scale
+			local tx, ty, tz, tw = 0, 0, 0, 1
+			if turn then
+				tx, ty, tz, tw = turn[1], turn[2], turn[3], turn[4]
+			end
+			if target == nil or abs(px - x) + abs(py - y) + abs(pz - z) > 0.004 or abs(tx * qx + ty * qy + tz * qz + tw * qw) < 0.99999 then
+				game.set_ik_goal(o, control.slot, "target", o, px, py, pz, tx, ty, tz, tw)
+			end
+		elseif kind ~= nil and on then
+			game.set_ik(o, control.slot, kind, rig[control.root], rig[control.tip], 1, LOWERS, false, control.order)
+		end
+	end
+	local since, up = game.get(o, FX.hands), pose.right ~= nil
+	if up ~= (since > 0) then
+		game.set(o, FX.hands, if up then f.now else -f.now)
+	end
+end
+
+-- BARS AND FEET --------------------------------------------------------
+
 -- What the bars on a player's screen show, each from 0 to 1 and below 0
 -- when there is nothing to show: its own health and stamina, and the health
 -- of whoever it fights. Written only when a bar would move.
@@ -386,6 +711,15 @@ function on_tick(self, dt)
 	local was = game.get(self, FX.was)
 	local now = game.tick()
 	local at = game.get(self, FX.when)
+	local at_rig = game.get(self, FX.rig)
+	if at_rig == 0 then
+		-- Before its first blow too, so what it holds is in its hand.
+		local boned, bones = pcall(game.bone_count, self)
+		if boned and bones > 0 then
+			at_rig = find_rig(self)
+			game.set(self, FX.rig, at_rig)
+		end
+	end
 	if doing == 0 and was == 0 and now - at > 30 and game.get(self, FIGHT.target) == 0 then
 		if played then
 			tell_feet(self)
@@ -441,17 +775,17 @@ function on_tick(self, dt)
 	end
 
 	if how ~= PLAYED and me.world == DEEP and poses ~= "clips" then
-		local at_rig = game.get(self, FX.rig)
-		if at_rig == 0 then
-			at_rig = find_rig(self)
-			game.set(self, FX.rig, at_rig)
-		end
 		local rig = rig_of(at_rig, self)
 		if rig then
 			local turned = pcall(game.bone_world, self, rig.tops[1])
 			local pose = pose_for(f, move, shows, since, turned)
 			if pose or how == POSED then
-				strike_pose(f, rig, pose or {}, (game.get(self, FX.under)))
+				local pen = { world = DEEP }
+				if looks.weapon ~= "none" then
+					take_weapon(pen, looks, f)
+					pen.shows = weapon_of(pen, looks, f)
+				end
+				strike_pose(f, rig, pose or {}, (game.get(self, FX.under)), pen.shows, move, shows)
 			end
 			how = if pose then POSED else 0
 		end
@@ -466,45 +800,6 @@ function on_tick(self, dt)
 end
 
 -- EACH FRAME -----------------------------------------------------------
-
--- Turns ---------------------------------------------------------------
-
-local function times(ax, ay, az, aw, bx, by, bz, bw)
-	return aw * bx + ax * bw + ay * bz - az * by,
-		aw * by - ax * bz + ay * bw + az * bx,
-		aw * bz + ax * by - ay * bx + az * bw,
-		aw * bw - ax * bx - ay * by - az * bz
-end
-
-local function turned_by(qx, qy, qz, qw, x, y, z)
-	local tx, ty, tz = 2 * (qy * z - qz * y), 2 * (qz * x - qx * z), 2 * (qx * y - qy * x)
-	return x + qw * tx + qy * tz - qz * ty, y + qw * ty + qz * tx - qx * tz, z + qw * tz + qx * ty - qy * tx
-end
-
--- The turn that lays x along `t` and z along `r`, which need not be square
--- to each other.
-local function turn_along(tx, ty, tz, rx, ry, rz)
-	local yx, yy, yz = ry * tz - rz * ty, rz * tx - rx * tz, rx * ty - ry * tx
-	local long = sqrt(yx * yx + yy * yy + yz * yz)
-	if long < 0.0001 then
-		return 0, 0, 0, 1
-	end
-	yx, yy, yz = yx / long, yy / long, yz / long
-	local zx, zy, zz = ty * yz - tz * yy, tz * yx - tx * yz, tx * yy - ty * yx
-	local trace = tx + yy + zz
-	if trace > 0 then
-		local s = 2 * sqrt(trace + 1)
-		return (yz - zy) / s, (zx - tz) / s, (ty - yx) / s, s / 4
-	elseif tx > yy and tx > zz then
-		local s = 2 * sqrt(1 + tx - yy - zz)
-		return s / 4, (yx + ty) / s, (zx + tz) / s, (yz - zy) / s
-	elseif yy > zz then
-		local s = 2 * sqrt(1 + yy - tx - zz)
-		return (yx + ty) / s, s / 4, (zy + yz) / s, (zx - tz) / s
-	end
-	local s = 2 * sqrt(1 + zz - tx - yy)
-	return (zx + tz) / s, (zy + yz) / s, s / 4, (ty - yx) / s
-end
 
 -- One piece `long` along `t` and `wide` along `r`, middle at a place.
 local function piece(pen, x, y, z, tx, ty, tz, rx, ry, rz, long, wide, r, g, b)
@@ -530,30 +825,6 @@ local function sliver(pen, x, y, z, tx, ty, tz, long, wide, r, g, b)
 	end
 	piece(pen, x, y, z, tx, ty, tz, rx, ry, rz, long, wide, r, g, b)
 	pen.shape, pen.thick = pen.glow, thick
-end
-
-local function read_colour(text, r, g, b)
-	if type(text) == "string" then
-		local red, green, blue = string.match(text, "^#(%x%x)(%x%x)(%x%x)")
-		if red then
-			return tonumber(red, 16) / 255, tonumber(green, 16) / 255, tonumber(blue, 16) / 255
-		end
-	end
-	return r, g, b
-end
-
--- A person's right, up and ahead of the way `a`, as a step in the world. A
--- flat game keeps the two that show and leans the third a little into
--- them, so a level swing still reads side-on and a chop from above.
-local function step_of(pen, a, x, y, f)
-	local world, s = pen.world, pen.scale
-	if world == DEEP then
-		return (x * cos(a) - f * sin(a)) * s, y * s, (-x * sin(a) - f * cos(a)) * s
-	elseif world == SIDE then
-		return (if cos(a) < 0 then -1 else 1) * f * s, (y - 0.9 + 0.35 * x) * s, 0
-	end
-	local right = x + (y - 1.2) * 0.3
-	return (f * cos(a) + right * sin(a)) * s, (f * sin(a) - right * cos(a)) * s, 0
 end
 
 -- Drawing -------------------------------------------------------------
@@ -622,38 +893,6 @@ local function draw_streak(pen, looks, a, ribbon, grow, fx, fy, fz)
 	pen.shape, pen.thick = pen.glow, 0.02 * s
 end
 
--- What a fighter holds: what its looks say, or what its style fights with,
--- as long as the game's own Weapon when it holds one.
-local function weapon_of(pen, looks, f)
-	local kind = looks.weapon
-	if pen.lie then
-		return pen.held
-	end
-	return Poses.WEAPONS[if kind == "auto" or kind == "none" then f.rules.style else kind]
-end
-
--- Readies the pen for the game's own Weapon in a fighter's hands: how its
--- model lies, how long it is and the colour of its streak. Looks that name a
--- plain weapon keep it.
-local function take_weapon(pen, looks, f)
-	local holding = f.rules.holding
-	pen.lie, pen.held, pen.asset, pen.streak = nil, nil, nil, nil
-	if not holding or looks.weapon ~= "auto" then
-		return
-	end
-	local asset = if pen.world == DEEP then holding.model else holding.picture
-	if type(asset) == "string" and asset ~= "" then
-		pen.asset = "asset:" .. asset
-	end
-	pen.lie = Weapons.lie(holding)
-	pen.held = Weapons.shape(holding, pen.lie, Poses.WEAPONS[f.rules.style], pen.asset ~= nil)
-	pen.size, pen.wide = holding.size, holding.wide
-	pen.tint = { read_colour(holding.colour, 1, 1, 1) }
-	if type(holding.streak) == "string" and string.sub(holding.streak, 8, 9) ~= "00" then
-		pen.streak = { read_colour(holding.streak, SWING[1], SWING[2], SWING[3]) }
-	end
-end
-
 -- The streak of a blow, `u` of the way along its path. With `follows` it is
 -- the streak of the weapon, hand or foot the poses move, and `turned` is
 -- whether they turn the whole body too. Without, there is nothing to follow
@@ -670,7 +909,8 @@ local function draw_swing(pen, looks, f, move, u, left, follows, turned, fx, fy,
 	for hand = first, -first, -2 * first do
 		-- The other hand has a streak of its own only with a weapon in it.
 		if hand == first or (both and weapon and weapon[if hand > 0 then "right" else "left"]) then
-			draw_streak(pen, looks, a, Poses.trail(weapon, move, u, left, Core.LEAD, turned, hand), 1, fx, fy, fz)
+			local slip = pen.slips and pen.slips[hand] or { 0, 0, 0 }
+			draw_streak(pen, looks, a, Poses.trail(weapon, move, u, left, Core.LEAD, turned, hand), 1, fx + slip[1], fy + slip[2], fz + slip[3])
 		end
 	end
 end
@@ -866,31 +1106,6 @@ local STUFF = {
 	shine = { 0.95, 0.97, 1 },
 }
 
--- How far past the wrist, away from the shoulder, a palm is.
-local PALM = 0.08
-local function past(x, y, z, sx, sy, sz, s)
-	local dx, dy, dz = x - sx, y - sy, z - sz
-	local far = sqrt(dx * dx + dy * dy + dz * dz)
-	if far < 0.01 then
-		return x, y, z
-	end
-	local on = PALM * s / far
-	return x + dx * on, y + dy * on, z + dz * on
-end
-
--- The middle of a palm in the world as the model's own animation has it.
-local function palm_of(o, rig, name, s)
-	local ok, x, y, z = pcall(game.bone_world, o, rig[name .. "_hand"])
-	if not ok or x == nil then
-		return nil
-	end
-	local also, ax, ay, az = pcall(game.bone_world, o, rig[name .. "_arm"])
-	if not also or ax == nil then
-		return x, y, z
-	end
-	return past(x, y, z, ax, ay, az, s)
-end
-
 -- The game's own Weapon in a hand: its model, or in a flat game its
 -- picture, with its grip at the palm, pointing along `t` and its sharp side
 -- towards `e`, `s` times its size. Answers whether the game has it to draw.
@@ -934,40 +1149,31 @@ local function draw_weapon(pen, looks, f, move, now, turned, fx, fy, fz)
 	end
 	local shown = game.get(f.o, FX.was)
 	local how, shows = floor(shown / HOW), SHOWS[floor(shown / 1024) % 8]
+	local drawn = now
+	if how == POSED then
+		-- The arms are where this tick put them, so the weapon is too.
+		now = f.now
+	end
 	if looks.weapon == "auto" then
-		-- Its own weapon, or clips that show one, come first.
+		-- Its own weapon comes first, and so do clips that may show one, unless
+		-- the game says what it holds.
 		local ok, thing = pcall(game.in_hand, f.o)
-		if (ok and thing) or (pen.world ~= DEEP and how == PLAYED) then
+		if (ok and thing) or (pen.world ~= DEEP and how == PLAYED) or (how == PLAYED and not pen.asset) then
 			return false
 		end
 	end
-	local part = me.doing
-	if part == "ready" then
-		part = if shows == "parry" then "parry" elseif shows == "stance" then "ready" else "hangs"
-	elseif part == "guard" and shows == "parry" then
-		part = "parry"
-	end
-	local u = through(me, now)
-	if part == "parry" then
-		u = min(1, (now - game.get(f.o, FX.when)) / f.rate / 0.4)
-	end
-	local a = if fights or part == "dodge" then me.angle else Layer.facing(me.world, f.o) or me.angle
-	if part == "hurt" or part == "broken" or part == "down" or part == "dodge" then
-		a = Layer.facing(me.world, f.o) or me.angle
-	end
-	local rig = rig_of(game.get(f.o, FX.rig), f.o)
-	-- `game.bone_world` leaves out what a pose asks of the arms, so while one
-	-- is on the hands are where the pose puts them.
+	local rig = if pen.world == DEEP then rig_of(game.get(f.o, FX.rig), f.o) else nil
 	local pose = nil
 	if how == POSED or fights then
 		pose = pose_for(f, move, shows, (now - game.get(f.o, FX.when)) / f.rate, rig ~= nil)
 	end
-	local face = if how == POSED then Layer.facing(me.world, f.o) or a else a
+	local facing = Layer.facing(me.world, f.o) or me.angle
+	local up = if rig then arms_up(f, drawn) else 0
 	local sr, sg, sb = read_colour(looks.weapon_colour, 0.74, 0.79, 0.86)
 	if pen.lie and (pen.tint[1] < 1 or pen.tint[2] < 1 or pen.tint[3] < 1) then
 		sr, sg, sb = pen.tint[1], pen.tint[2], pen.tint[3]
 	end
-	local ox, oy, oz = step_of(pen, a, 0, 0, 0)
+	pen.slips = {}
 	-- Steel and wood take the light; only swings and sparks glow.
 	pen.shape = "box"
 	for hand = 1, -1, -2 do
@@ -975,32 +1181,61 @@ local function draw_weapon(pen, looks, f, move, now, turned, fx, fy, fz)
 		local parts = weapon[name]
 		local shield = weapon.shield and hand < 0
 		if parts or shield then
+			-- Where the pose alone has it.
 			local place = pose and pose[name] or { hand * 0.27, 0.86, 0.1 }
+			local face = if how == POSED or not fights then facing else me.angle
+			local wx, wy, wz = step_of(pen, face, place[1], place[2], place[3])
+			wx, wy, wz = fx + wx, fy + wy, fz + wz
 			local px, py, pf = past(place[1], place[2], place[3], hand * 0.18, 1.42, 0, 1)
 			local hx, hy, hz = step_of(pen, face, px, py, pf)
 			hx, hy, hz = fx + hx, fy + hy, fz + hz
-			if rig and pen.world == DEEP and how ~= POSED then
-				local x, y, z = palm_of(f.o, rig, name, pen.scale)
+
+			local tx, ty, tz, ex, ey, ez
+			if shield then
+				local guards = me.doing == "guard" or shows == "parry"
+				local out = if guards then 0.15 elseif me.doing == "ready" and up == 0 and shows ~= "stance" then -0.9 else -0.45
+				tx, ty, tz = way_in(pen, facing, out, 0, 1)
+				ex, ey, ez = way_in(pen, facing, 0, 1, 0)
+			else
+				tx, ty, tz, ex, ey, ez = weapon_way(pen, f, weapon, move, shows, now, rig ~= nil, hand, place, up > 0)
+				if rig and up < 1 and (how == POSED or me.doing == "ready") then
+					-- On its way between hanging and held up.
+					local x, y, z = way_in(pen, facing, weapon.hangs[1] * hand, weapon.hangs[2], weapon.hangs[3])
+					tx, ty, tz = Poses.mix(x, tx, up), Poses.mix(y, ty, up), Poses.mix(z, tz, up)
+				end
+			end
+			if rig then
+				-- A clip of its own leads the weapon by the hand; anything else
+				-- leads the hand by the weapon.
+				local led = how == PLAYED and not shield
+				local slot = if hand > 0 then 4 else 5
+				local x, y, z, gx, gy, gz, gw
+				if shield or led then
+					x, y, z, gx, gy, gz, gw = grip_of(f, rig, name, slot, up, facing)
+				else
+					x, y, z, gx, gy, gz, gw = grip_of(f, rig, name, slot, up, facing, tx, ty, tz)
+				end
+				if x == nil and up < 1 then
+					x, y, z = palm_of(f.o, rig, name, pen.scale)
+				elseif x and led then
+					tx, ty, tz = turned_by(gx, gy, gz, gw, 0, 1, 0)
+				end
+				if gw and not shield and (led or not fights) then
+					-- Its edge is on the knuckles' side.
+					ex, ey, ez = turned_by(gx, gy, gz, gw, 0, 0, 1)
+				end
 				if x then
 					hx, hy, hz = x, y, z
 				end
 			end
-			local tx, ty, tz, ex, ey, ez
-			if shield then
-				local out = if part == "guard" or part == "parry" then 0.15 elseif part == "hangs" then -0.9 else -0.45
-				tx, ty, tz = step_of(pen, a, out, 0, 1)
-				ex, ey, ez = step_of(pen, a, 0, 1, 0)
-			else
-				local px, py, pf, qx, qy, qf = Poses.weapon(weapon, if fights then move else nil, part, u, Core.LEAD, rig ~= nil, hand, place[1], place[2], place[3])
-				tx, ty, tz = step_of(pen, a, px, py, pf)
-				ex, ey, ez = step_of(pen, a, qx, qy, qf)
-			end
-			tx, ty, tz, ex, ey, ez = tx - ox, ty - oy, tz - oz, ex - ox, ey - oy, ez - oz
 			if turned then
+				wx, wy, wz = turned.place(wx, wy, wz)
 				hx, hy, hz = turned.place(hx, hy, hz)
 				tx, ty, tz = turned.way(tx, ty, tz)
 				ex, ey, ez = turned.way(ex, ey, ez)
 			end
+			-- How far from the pose's own place it is, for its streak to follow.
+			pen.slips[hand] = { hx - wx, hy - wy, hz - wz }
 			local far = sqrt(tx * tx + ty * ty + tz * tz)
 			if far > 0.05 * pen.scale then
 				tx, ty, tz = tx / far, ty / far, tz / far
@@ -1140,7 +1375,7 @@ local function show(o, now, seconds, pen, glows)
 		local follows = how == POSED or (drawn and how ~= PLAYED)
 		local rigged = rig_of(game.get(o, FX.rig), o) ~= nil
 		if me.doing == "wind_up" or me.doing == "strike" then
-			local on = Poses.along(move.path, me.doing, through(me, now), Core.LEAD)
+			local on = Poses.along(move.path, me.doing, through(me, if how == POSED then f.now else now), Core.LEAD)
 			if on then
 				draw_swing(pen, looks, f, move, on, 1, follows, rigged, fx, fy, fz)
 			end

@@ -527,7 +527,7 @@ end
 local DAGGER = sword(0.42, 0.045, 0.07, 0.12)
 local WEAPONS = {
 	sword = { right = sword(0.98, 0.058, 0.1, 0.22), points = UP, hangs = HANGING },
-	greatsword = { right = sword(1.45, 0.095, 0.28, 0.34), points = { -0.3, 0.85, 0.42 }, hangs = { 0.14, -0.42, -0.9 } },
+	greatsword = { right = sword(1.45, 0.095, 0.28, 0.34), points = { -0.3, 0.85, 0.42 }, hangs = HANGING },
 	daggers = { right = DAGGER, left = DAGGER, points = { -0.4, 0.5, 0.75 }, hangs = HANGING },
 	sword_and_shield = { right = sword(0.84, 0.062, 0.09, 0.2), shield = true, points = UP, hangs = HANGING },
 	spear = {
@@ -537,7 +537,7 @@ local WEAPONS = {
 			{ from = 1.24, to = 1.44, wide = 0.085, thick = 0.018, of = "steel" },
 			{ from = 1.44, to = 1.56, wide = 0.045, thick = 0.014, of = "steel" },
 		},
-		points = { -0.16, 0.2, 1 }, hangs = { 0.02, 1, 0.12 },
+		points = { -0.16, 0.2, 1 }, hangs = { 0.03, 0.26, 0.96 },
 	},
 	hammer = {
 		right = {
@@ -566,7 +566,7 @@ local WEAPONS = {
 			{ from = -0.87, to = -0.73, wide = 0.05, thick = 0.05, of = "gold" },
 			{ from = 0.83, to = 0.97, wide = 0.05, thick = 0.05, of = "gold" },
 		},
-		points = { -0.55, 0.62, 0.55 }, hangs = { 0.02, 1, 0.12 },
+		points = { -0.55, 0.62, 0.55 }, hangs = { 0.03, 0.26, 0.96 },
 	},
 }
 Poses.WEAPONS = WEAPONS
