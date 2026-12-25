@@ -1,0 +1,15 @@
+{
+  "type": "object",
+  "properties": {
+    "object": { "type": "string", "description": "The character to describe. Absent, the first that has parkour." },
+    "who": { "type": "string", "description": "The character the plugin's own window shows. Leave it out and use object." },
+    "pick": { "type": "string", "description": "The plugin's own window: the character to show in it. Leave it out." },
+    "show": {
+      "type": "array",
+      "maxItems": 9,
+      "items": { "type": "string", "enum": ["slide", "vault", "wall_run", "wall_climb", "zipline", "grapple", "rail", "roll", "dash"] },
+      "description": "Moves whose drawings the plugin's own window needs. Leave it out."
+    }
+  },
+  "additionalProperties": false
+}

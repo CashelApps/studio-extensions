@@ -23,7 +23,7 @@ with the highest priority and blends between shots with eases.
 
 All the code is boxed Luau. The game parts run in the game's script sandbox.
 The Studio tools reach the game only through the Studio's own calls
-(`query_game`, `read_game_file`, `apply_game_edits` and the panel store).
+(`query_game`, `read_game_json`, `read_game_file`, `apply_game_edits` and the panel store).
 
 ## Where its design comes from
 

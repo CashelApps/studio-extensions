@@ -1,0 +1,55 @@
+{
+  "type": "object",
+  "properties": {
+    "land": {
+      "type": "string",
+      "maxLength": 64,
+      "description": "Which land, by name or id. Left out, the one that already has layers, else the biggest."
+    },
+    "cut_from": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 2,
+      "items": {
+        "type": "number"
+      },
+      "description": "Where the cut starts, as [x, z] in metres from the land's middle."
+    },
+    "cut_to": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 2,
+      "items": {
+        "type": "number"
+      },
+      "description": "Where it ends, as [x, z] in metres from the land's middle."
+    },
+    "cut_way": {
+      "type": "string",
+      "enum": [
+        "across",
+        "along"
+      ],
+      "description": "Without cut_from and cut_to: which way it runs, across (left to right) or along (front to back)."
+    },
+    "cut_at": {
+      "type": "number",
+      "minimum": -100,
+      "maximum": 100,
+      "description": "Without cut_from and cut_to: where on the land, from -100 (one edge) through 0 (the middle) to 100 (the other edge)."
+    },
+    "cut_wide": {
+      "type": "number",
+      "minimum": 4,
+      "maximum": 1000,
+      "description": "How wide the cut is, in metres. 80 when left out."
+    },
+    "cut_depth": {
+      "type": "number",
+      "minimum": 2,
+      "maximum": 512,
+      "description": "How far down it shows, in metres."
+    }
+  },
+  "additionalProperties": false
+}

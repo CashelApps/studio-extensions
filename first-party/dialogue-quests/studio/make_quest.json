@@ -8,8 +8,8 @@
     },
     "quest_id": {
       "type": "string",
-      "maxLength": 40,
-      "description": "Its id, lower-case letters, digits and _. Defaults to an id from the title. Enter an existing id exactly to replace its mission, dialogue and progress definition."
+      "maxLength": 28,
+      "description": "Its id, lower-case letters, digits and _. Made from the title unless you say. Give the exact id of a quest there already to replace that quest."
     },
     "quest_giver": {
       "type": "string",
@@ -18,89 +18,33 @@
     },
     "quest_says": {
       "type": "string",
-      "maxLength": 400,
-      "description": "What the quest is about, in a line the player reads."
+      "maxLength": 200,
+      "description": "What the quest is about, in a line the player reads in the journal."
     },
     "quest_steps": {
       "type": "string",
       "maxLength": 4000,
-      "description": "One step a line: talk <who>, reach <where> [within <metres>], collect <item> [count], deliver <item> [count] to <who>, defeat <who>, defend <what> <seconds>, survive <seconds>. Add ': words' to say what the player is told."
-    },
-    "steps": {
-      "type": "array",
-      "maxItems": 8,
-      "description": "The steps as data, in place of quest_steps.",
-      "items": {
-        "type": "object",
-        "properties": {
-          "do": {
-            "type": "string",
-            "enum": [
-              "talk",
-              "reach",
-              "collect",
-              "deliver",
-              "defeat",
-              "defend",
-              "survive"
-            ]
-          },
-          "object": {
-            "type": "string",
-            "maxLength": 64
-          },
-          "item": {
-            "type": "string",
-            "maxLength": 64
-          },
-          "count": {
-            "type": "integer",
-            "minimum": 1,
-            "maximum": 999
-          },
-          "within": {
-            "type": "number",
-            "minimum": 0.5,
-            "maximum": 100
-          },
-          "seconds": {
-            "type": "number",
-            "minimum": 1,
-            "maximum": 3600
-          },
-          "says": {
-            "type": "string",
-            "maxLength": 200
-          },
-          "line": {
-            "type": "string",
-            "maxLength": 400
-          }
-        },
-        "required": [
-          "do"
-        ]
-      }
+      "description": "One step a line, done one after another: talk <who>, reach <where> [within <metres>], collect <item> [count], deliver <item> [count] to <who>, defeat <who>, defend <what> <seconds>, survive <seconds>, and the other tasks write_quest has. Add ': words' to say what the player is told."
     },
     "quest_rewards": {
       "type": "string",
       "maxLength": 1000,
-      "description": "One reward a line, given to the player: <component>.<field> +<n> to add, or = <n> to set, such as coins.count +10."
+      "description": "What finishing it changes, one a line: coins.count +10, standing.mara +5, facts.lamp_lit, or pack.oil_can +2 to hand over an item."
     },
     "quest_offer": {
       "type": "string",
-      "maxLength": 400,
-      "description": "What the giver says offering it. Made from the title unless you say."
+      "maxLength": 1000,
+      "description": "What the giver says to offer it. Made from what it is about unless you say."
     },
     "quest_thanks": {
       "type": "string",
-      "maxLength": 400,
+      "maxLength": 1000,
       "description": "What the giver says once it is done."
     },
-    "quest_then": {
+    "quest_after": {
       "type": "string",
-      "maxLength": 40,
-      "description": "The quest that follows this one when it is done, by its id."
+      "maxLength": 80,
+      "description": "The quest that must be done before this one is offered, by its title or id."
     }
   }
 }

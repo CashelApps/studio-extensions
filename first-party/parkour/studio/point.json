@@ -1,0 +1,6 @@
+{
+ "viewer": "scene",
+ "trial": {"tool": "add_point", "values_of": "parkour"},
+ "pointer": {"pick": "objects", "label": "Hang one here", "about": "Click a roof, a wall or an object to put a grapple point there."},
+ "about": "The grapple points the plugin would hang where you click."
+}

@@ -1,0 +1,22 @@
+{
+  "type": "object",
+  "properties": {
+    "b_weapon": {"type": "string", "description": "The weapon's id."},
+    "b_id": {"type": "string", "description": "The ready-made build these parts came from, if any."},
+    "b_name": {"type": "string", "description": "What players see that build called."},
+    "b_1": {
+      "type": ["string", "object", "null"],
+      "description": "A part on it, by its id, or none. It goes in its own slot. With no parts named at all, the weapon has what it starts with."
+    },
+    "b_2": {"type": ["string", "object", "null"], "description": "Another part on it, or none."},
+    "b_3": {"type": ["string", "object", "null"], "description": "Another part on it, or none."},
+    "b_4": {"type": ["string", "object", "null"], "description": "Another part on it, or none."},
+    "b_5": {"type": ["string", "object", "null"], "description": "Another part on it, or none."},
+    "b_6": {"type": ["string", "object", "null"], "description": "Another part on it, or none."},
+    "b_7": {"type": ["string", "object", "null"], "description": "Another part on it, or none."},
+    "b_8": {"type": ["string", "object", "null"], "description": "Another part on it, or none."},
+    "b_finish": {"type": ["string", "object", "null"], "description": "The finish it wears, by its id, or none."},
+    "b_far": {"type": "string", "description": "How far away the target is, in metres. 10 when left out."}
+  },
+  "additionalProperties": false
+}

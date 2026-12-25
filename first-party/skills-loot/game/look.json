@@ -1,0 +1,36 @@
+{
+  "label": "Passing look",
+  "version": 1,
+  "description": "A ring, flash, bolt or beam an ability or a rare drop shows for a moment. It leaves play by itself; restyle the object that carries it and every ability wears the new look.",
+  "settings": {},
+  "state": {
+    "rpg_look": {
+      "label": "Passing look",
+      "fields": {
+        "done": {
+          "label": "How far it is",
+          "kind": {
+            "kind": "number",
+            "min": 0,
+            "max": 1,
+            "step": 0.001
+          },
+          "default": {
+            "number": 0
+          }
+        },
+        "of": {
+          "label": "What it stands over",
+          "kind": {
+            "kind": "int",
+            "min": 0,
+            "max": 2147483647
+          },
+          "default": {
+            "int": 0
+          }
+        }
+      }
+    }
+  }
+}

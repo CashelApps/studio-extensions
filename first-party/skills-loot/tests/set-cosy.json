@@ -1,0 +1,61 @@
+{
+  "about": "The cosy set has nobody to fight, so its hero has energy and no health",
+  "space": "2d",
+  "start": [
+    {
+      "edit": "create_scene",
+      "scene": "main",
+      "name": "Main"
+    },
+    {
+      "edit": "create_object",
+      "object": "hero",
+      "name": "Hero",
+      "parent": {
+        "scene": "main"
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "hero",
+        "key": "player"
+      },
+      "value": 1
+    }
+  ],
+  "steps": [
+    {
+      "tool": "start",
+      "arguments": {
+        "book": "cosy",
+        "class": "angler"
+      },
+      "expect": {
+        "changes": true,
+        "says": "Hero now has an energy bar",
+        "game_has": "fishing-rod"
+      }
+    },
+    {
+      "tool": "read_book",
+      "arguments": {},
+      "expect": {
+        "changes": false,
+        "says": "Nothing in the book needs putting right"
+      }
+    },
+    {
+      "tool": "try_book",
+      "arguments": {
+        "class": "gardener",
+        "level": 5
+      },
+      "expect": {
+        "changes": false,
+        "says": "Harvest"
+      }
+    }
+  ]
+}

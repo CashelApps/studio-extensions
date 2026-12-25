@@ -1,0 +1,104 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "of": {
+      "type": "string",
+      "enum": [
+        "ability",
+        "item",
+        "rarities",
+        "loot",
+        "class",
+        "screens"
+      ],
+      "description": "What to play: an ability on straw dummies, an item as it drops at each rarity, every rarity side by side, a chest with a loot table in it, a class using all it knows, or the game with its HUD and one of its screens open."
+    },
+    "id": {
+      "type": "string",
+      "description": "Its id in the book. Left out, the one whose form is open in the window."
+    },
+    "level": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "The level of the hero, or of what drops. Left out, one that suits it."
+    },
+    "tried": {
+      "type": "boolean",
+      "description": "Loot and classes: play what the window's Try it page is set to."
+    },
+    "screen": {
+      "type": "string",
+      "enum": [
+        "hud",
+        "hero",
+        "skills"
+      ],
+      "description": "Screens: which to open over the game. hud: none, only what is always there. hero: the hero and their bag. skills: the skill trees. Left out, hero."
+    },
+    "look": {
+      "type": "string",
+      "enum": [
+        "suits",
+        "dark_fantasy",
+        "sci_fi",
+        "storybook",
+        "pixel",
+        "clean"
+      ],
+      "description": "Screens: the look to draw them in, as add_screens takes it. Left out, or suits, the one they have or one that suits the book."
+    },
+    "book": {
+      "type": "string",
+      "enum": [
+        "fantasy",
+        "sci_fi",
+        "cosy",
+        "empty"
+      ],
+      "description": "The starting book to show it with, in a game that has no book yet."
+    },
+    "leave_out": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "gauges",
+          "hotbar",
+          "level",
+          "effects",
+          "buttons",
+          "numbers",
+          "foes",
+          "drops",
+          "opens",
+          "news"
+        ]
+      },
+      "description": "Screens: the parts of the HUD to leave out, as add_screens takes them."
+    },
+    "buttons_at": {
+      "type": "string",
+      "enum": [
+        "bottom_right",
+        "bottom_left",
+        "top_right",
+        "top_left"
+      ],
+      "description": "Screens: the corner that holds the HUD's buttons, as add_screens takes it."
+    },
+    "lift": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 40,
+      "description": "Screens: how far up to raise the gauges and slots, as add_screens takes it."
+    },
+    "redo": {
+      "type": "boolean",
+      "description": "Screens: show the plugin's own even where somebody changed one by hand."
+    }
+  },
+  "required": [
+    "of"
+  ]
+}
