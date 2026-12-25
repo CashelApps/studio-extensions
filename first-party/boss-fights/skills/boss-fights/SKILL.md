@@ -9,7 +9,8 @@ Each fight, fighter, attack and phase of a game is a line in one plain
 module, `encounters`. Fighters read it as they play. Every attack is drawn
 on the ground before it lands, so a player can see it, move and hit back.
 The tools write the book and make the scene ready. The person has the same
-things in the plugin's window, with a live drawing of each attack.
+things in the plugin's window, where each attack, phase, fighter and fight
+plays live in a copy of their own game.
 
 The player's own attack isn't part of it. Anything that takes a fighter's
 health counts as a hit: `game.damage`, a shot, another plugin's sword.

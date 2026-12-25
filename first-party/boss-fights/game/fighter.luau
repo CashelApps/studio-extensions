@@ -283,7 +283,7 @@ local function happened(me, s, sheet, out, x, y, height, target, gap, now, rate,
 	local event = out.event
 	local phase = sheet.phases[s.phase]
 	if event == "wake" then
-		Stage.act(me, "", "taunt", target, world)
+		Stage.act(me, sheet, "", "taunt", target, world)
 		pcall(game.look_at, me, target ~= 0 and target or nil, 600)
 		tell(me, "wake", { target = target })
 	elseif event == "warn" then
@@ -291,14 +291,14 @@ local function happened(me, s, sheet, out, x, y, height, target, gap, now, rate,
 		warn(me, s, sheet, attack, out.attack, x, y, height, target, now, rate, world)
 		glow(me, world, 0.35, attack)
 		Stage.sound(attack.sound)
-		Stage.act(me, attack.play, "brace", target, world)
+		Stage.act(me, sheet, attack.play, "brace", target, world)
 		tell(me, "warn", { target = target, attack = attack.id, seconds = attack.warn, damage = attack.damage })
 	elseif event == "strike" then
 		local attack = sheet.attacks[out.attack]
 		glow(me, world, nil)
 		Stage.sound(attack.sound_strike)
 		if attack.play_strike ~= "" then
-			Stage.act(me, attack.play_strike, nil, target, world)
+			Stage.act(me, sheet, attack.play_strike, nil, target, world)
 		end
 		-- A charge runs its whole line; any other lunge stops in front of who
 		-- it is after.
@@ -311,7 +311,7 @@ local function happened(me, s, sheet, out, x, y, height, target, gap, now, rate,
 	elseif event == "phase" then
 		glow(me, world, nil)
 		if phase.play ~= "" or phase.roar > 0 then
-			Stage.act(me, phase.play, "taunt", target, world)
+			Stage.act(me, sheet, phase.play, "taunt", target, world)
 		end
 		Stage.sound(phase.sound)
 		if phase.roar > 0 then
@@ -331,7 +331,7 @@ end
 local function broken(me, s, sheet, world)
 	game.set(me, bf.attack, 0, s.last)
 	glow(me, world, nil)
-	Stage.act(me, "", "stagger", 0, world)
+	Stage.act(me, sheet, "", "stagger", 0, world)
 	tell(me, "stagger", { seconds = (s.till - s.from) / game.tick_rate() })
 end
 

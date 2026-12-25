@@ -91,10 +91,12 @@ void main() {
   colour += vec3(0.18) * line;
 
   if (gone > 0.0) {
+    // The blow: its own colour burning hot at the edge, never a white sheet,
+    // which in a dark game would hide the ground and everyone on it.
     float flash = pow(1.0 - gone, 2.5);
     float fade = 1.0 - smoothstep(0.0, 1.0, gone);
-    alpha = inside * (0.85 * flash + 0.18 * fade * rim) + line * fade;
-    colour = mix(tint.rgb * 1.2, vec3(1.0) + tint.rgb * 1.5, flash * 0.75) * (1.0 + 2.2 * flash);
+    alpha = inside * ((0.4 + 0.35 * rim) * flash + 0.18 * fade * rim) + line * fade;
+    colour = tint.rgb * (1.2 + 1.3 * flash) + vec3(0.3) * flash * (0.3 + 0.7 * rim) + vec3(0.4) * line * flash;
   }
   gl_FragColor = vec4(colour, clamp(alpha, 0.0, 1.0) * shown * tint.w);
 }

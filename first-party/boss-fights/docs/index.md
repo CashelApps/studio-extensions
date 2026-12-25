@@ -16,7 +16,7 @@ script hurts a fighter.
 3. Play. Walk into the arena: the walls shut, the bar fills and the boss
    comes for you.
 4. Change what you felt on [Attacks](attacks.md) and [Phases](phases.md).
-   Drag the moment slider to watch an attack land.
+   Each plays live in a copy of your game as you change it.
 5. Press **Fix it all** on [Check](check.md), and see how hard the fight
    is on [Practice](practice.md).
 
@@ -30,8 +30,8 @@ Every press is one change, so one Undo takes it back.
   once.
 - [Fighters](fighters.md): health, role, how far it keeps and how it is
   staggered.
-- [Attacks](attacks.md): the shape, the warning and the strike, with a
-  drawing you can scrub.
+- [Attacks](attacks.md): the shape, the warning and the strike, played
+  live on a copy of your player.
 - [Phases](phases.md): what changes as its health runs down.
 - [Arena](arena.md): the space that shuts while the fight is on.
 - [Traps](traps.md): spikes, flames, beams and mines with the same
