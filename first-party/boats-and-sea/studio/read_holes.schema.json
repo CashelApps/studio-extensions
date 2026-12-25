@@ -34,7 +34,7 @@
       "type": "number",
       "minimum": 0,
       "maximum": 100,
-      "description": "How far through the flooding the drawing shows, from 0 as it is holed to 100 at the end."
+      "description": "How far through the flooding the stage shows, from 0 as it is holed to 100 at the end."
     },
     "kind": {
       "type": "string",

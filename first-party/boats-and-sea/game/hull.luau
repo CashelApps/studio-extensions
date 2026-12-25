@@ -21,23 +21,50 @@ local function clamp(x, low, high)
 	return math.max(low, math.min(high, x))
 end
 
+-- Where the holes of a pair of holds are kept.
+local SPOTS = { "boats_hull.spots12", "boats_hull.spots34", "boats_hull.spots56" }
+
+local function write(self, holds)
+	local function spot(hold)
+		return if hold and hold.hole > 0 then hold.side * SIDE + hold.high else 0
+	end
+	for i, hold in holds do
+		put(self, "boats_hull.hold" .. i, hold.water, hold.hole * 10000)
+		if i % 2 == 1 then
+			put(self, SPOTS[(i + 1) // 2], spot(hold), spot(holds[i + 1]))
+		end
+	end
+end
+
 -- What the rules need to know of her every tick, from her own state: worked
--- out from her design as she comes into play, and only read after.
+-- out from her design as she comes into play, when she takes the damage she
+-- starts with too, and only read after.
 local function figures(self)
 	local length, beam = game.get(self, "boats_hull.size")
 	local depth, mass = game.get(self, "boats_hull.deep")
 	local holds, each = game.get(self, "boats_hull.holds")
-	if length == 0 then
+	local new = length == 0
+	if new then
 		local k = Aboard.known(Aboard.design(self, script.Parent))
 		length, beam, depth, mass, holds, each = k.length, k.beam, k.depth, k.mass, k.holds, k.each
 		put(self, "boats_hull.size", length, beam)
 		put(self, "boats_hull.deep", depth, mass)
 		put(self, "boats_hull.holds", holds, each)
 	end
-	return {
-		length = length, beam = beam, depth = depth, mass = mass,
-		ship = { length = length, beam = beam, depth = depth, holds = holds, each = each },
-	}
+	local ship = { length = length, beam = beam, depth = depth, holds = holds, each = each }
+	if new then
+		local starts = game.setting(self, "starts", KIND)
+		if starts ~= "" and game.setting(self, "flooding", KIND) then
+			local hurt = Damage.hurt(ship, starts)
+			local water = 0
+			for _, hold in hurt do
+				water += hold.water
+			end
+			write(self, hurt)
+			put(self, "boats_hull.water", water / (each * holds))
+		end
+	end
+	return { length = length, beam = beam, depth = depth, mass = mass, ship = ship }
 end
 
 -- And what they need only while there is water about, from her design.
@@ -46,9 +73,6 @@ local function in_trouble(self, k)
 	k.volume, k.spare = all.volume, all.spare
 	k.ship.walls, k.ship.open, k.ship.pump = all.walls, all.open, all.pump
 end
-
--- Where the holes of a pair of holds are kept.
-local SPOTS = { "boats_hull.spots12", "boats_hull.spots34", "boats_hull.spots56" }
 
 local function read(self, k)
 	local holds = Damage.dry(k.ship)
@@ -62,18 +86,6 @@ local function read(self, k)
 		end
 	end
 	return holds
-end
-
-local function write(self, holds)
-	local function spot(hold)
-		return if hold and hold.hole > 0 then hold.side * SIDE + hold.high else 0
-	end
-	for i, hold in holds do
-		put(self, "boats_hull.hold" .. i, hold.water, hold.hole * 10000)
-		if i % 2 == 1 then
-			put(self, SPOTS[(i + 1) // 2], spot(hold), spot(holds[i + 1]))
-		end
-	end
 end
 
 -- How she is, by its place in Damage.STATES, and the event that tells it.

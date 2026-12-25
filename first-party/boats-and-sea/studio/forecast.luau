@@ -139,6 +139,45 @@ function Forecast.chart(plan, from, ease, waves, gusty)
 	return rows
 end
 
+-- One moment of the plan, `share` of 100 of the way through it: what the
+-- behaviour would be playing then (Sea.now's), and it in words.
+function Forecast.moment(plan, share, from, ease, waves)
+	local at = math.min(plan.seconds * math.clamp(share, 0, 100) / 100, plan.seconds - 0.01)
+	local now = Sea.now(plan, at, from, ease)
+	local sky = {}
+	if now.lightning then
+		table.insert(sky, "lightning")
+	end
+	if now.rain > 0.05 then
+		table.insert(sky, "rain")
+	end
+	if plan.steps[now.step].fog then
+		table.insert(sky, "fog")
+	end
+	local high = round(now.waves * waves, 10)
+	local word = string.upper(string.sub(now.word, 1, 1)) .. string.sub(now.word, 2)
+	local wind = `{math.floor(Sea.knots(now.wind) + 0.5)} kn from {string.upper(Sea.compass(now.from, true))}`
+	return now, `{if at < 90 then `{math.floor(at + 0.5)} s` else `{round(at / 60, 10)} min`} in: {word}{if #sky > 0 then " with " .. table.concat(sky, " and ") else ""}, {wind}, {if high < 0.05 then "flat water" else `waves of {high} m`}.`, `{word}, {wind}`
+end
+
+-- The rest of the plan after `now`, for a try-out to play on from there.
+function Forecast.rest(plan, now)
+	local steps, seconds = {}, 0
+	local count = #plan.steps
+	for i = 0, if plan.again then count - 1 else count - now.step do
+		local one = table.clone(plan.steps[(now.step - 1 + i) % count + 1])
+		if i == 0 then
+			one.from = math.floor(now.from + 0.5) % 360
+			if now.left > 0 then
+				one.seconds = math.max(math.floor(now.left), 5)
+			end
+		end
+		seconds += one.seconds
+		table.insert(steps, one)
+	end
+	return { steps = steps, again = plan.again, seconds = seconds }
+end
+
 -- The weathers of a plan told one by one.
 function Forecast.told(plan, from, waves)
 	local out = {}

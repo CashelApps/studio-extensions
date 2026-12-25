@@ -122,7 +122,7 @@ function place.boats(skip_id)
 		if object.id ~= skip_id and not templates[object.id] then
 			local size = object.fields.collider_size
 			local v = size and (size.vector3 or size.vector)
-			table.insert(out, { id = object.id, name = object.name, x = object.position[1], z = object.position[3], long = if v then math.max(v[1], v[3]) else math.max(object.scale[1], object.scale[3]) })
+			table.insert(out, { id = object.id, name = object.name, x = object.position[1], y = object.position[2], z = object.position[3], long = if v then math.max(v[1], v[3]) else math.max(object.scale[1], object.scale[3]) })
 		end
 	end
 	return out
@@ -136,11 +136,11 @@ end
 
 -- The nearest berth to (x, z) on any of `waters` for a boat of `needs`:
 -- { water, x, z, heading, away } or nil. It looks in rings that widen, all
--- round, out to about a mile.
-function place.berth(waters, x, z, needs, others, skip)
+-- round, out to about a mile, at `most` places.
+function place.berth(waters, x, z, needs, others, skip, most)
 	local tried = 0
 	local ring = 0
-	while ring <= 1800 and tried < 420 do
+	while ring <= 1800 and tried < (most or 420) do
 		local round = if ring == 0 then 1 else 12
 		for i = 0, round - 1 do
 			-- Each ring starts a little further round, so they don't line up.
@@ -158,6 +158,29 @@ function place.berth(waters, x, z, needs, others, skip)
 		ring = if ring == 0 then math.max(needs.long * 0.8, 5) else ring * 1.3 + 1
 	end
 	return nil
+end
+
+-- Which way to look, in compass degrees, to see (x, z) from `far` metres off
+-- with none of the `others` standing in between: `toward`, or as little
+-- round from it as will do.
+function place.sight(x, z, far, toward, others)
+	for _, turn in { 0, 30, -30, 60, -60, 90, -90, 135, -135, 180 } do
+		local a = math.rad(toward + turn)
+		local back_x, back_z = -math.sin(a), math.cos(a)
+		local clear = true
+		for _, one in others do
+			local dx, dz = one.x - x, one.z - z
+			local along = dx * back_x + dz * back_z
+			if along > 0 and along < far + one.long and math.abs(dx * back_z - dz * back_x) < one.long * 0.6 + along * 0.12 then
+				clear = false
+				break
+			end
+		end
+		if clear then
+			return (toward + turn) % 360
+		end
+	end
+	return toward % 360
 end
 
 local SIDES = { "north", "north-east", "east", "south-east", "south", "south-west", "west", "north-west" }

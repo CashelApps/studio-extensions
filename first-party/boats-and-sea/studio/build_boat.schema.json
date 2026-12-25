@@ -255,6 +255,10 @@
       "type": "boolean",
       "description": "Adds another boat even if one has this name."
     },
+    "marks": {
+      "type": "boolean",
+      "description": "Marks her sizes on her on the stage. On unless this is false."
+    },
     "trial": {
       "type": "boolean",
       "description": "Tries it on the stage's copy of the game."

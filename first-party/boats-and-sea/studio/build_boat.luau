@@ -7,6 +7,7 @@ local yard = require("./yard")
 local place = require("./place")
 local harbour = require("./harbour")
 local Dock = require("./dock")
+local stage = require("./stage")
 local Hulls = require("game/hulls")
 
 -- The boat this press is about, among the game's own: the one `args.boat`
@@ -105,19 +106,21 @@ local function refit(w, d, boat, args)
 		end
 	end
 	if not where then
-		return "where she lay"
+		return "where she lay", nil
 	end
 	local x, z, facing = asked(args)
 	x, z = x or where.position[1], z or where.position[3]
 	local water = place.water(kit.waters(), x, z)
+	local heading = harbour.heading(where.rotation)
+	local lies = nil
 	if where.parent.kind == "scene" and water then
-		local heading = harbour.heading(where.rotation)
 		local aboard = harbour.aboard(old, where.position, heading)
 		local at = { x, water.level + yard.height(d), z }
 		w:set(boat.id, if facing then { position = at, rotation = { 0, -facing, 0 } } else { position = at })
 		harbour.stand(w, d, at, facing or heading, aboard)
+		lies = { at = at, heading = facing or heading, level = water.level }
 	end
-	return if facing then "where you put her" else "where she lay"
+	return if facing then "where you put her" else "where she lay", lies
 end
 
 local function launch(w, d, name, args)
@@ -146,7 +149,9 @@ local function launch(w, d, name, args)
 	yard.build(w, d, id, name, { scene = berth.water.scene or harbour.scene(waters) }, { berth.x, berth.water.level, berth.z }, heading, {
 		sailing = args.sailing, moors = args.moors,
 	}, { toughness = kit.tough(d) })
-	return id, place.from(berth.x, berth.z, from.x, from.z, if start then "the player" else from.name)
+	return id, place.from(berth.x, berth.z, from.x, from.z, if start then "the player" else from.name), {
+		at = { berth.x, berth.water.level + yard.height(d), berth.z }, heading = heading, level = berth.water.level,
+	}
 end
 
 function run(input)
@@ -165,22 +170,18 @@ function run(input)
 	local w = yard.writer()
 	yard.materials(w, main.materials or {})
 	yard.car(w, (main.state or {}).car)
-	local id, where, reason
+	local id, where, lies, reason
 	if boat then
-		id, where = boat.id, refit(w, d, boat, args)
+		id = boat.id
+		where, lies = refit(w, d, boat, args)
 		if kit.templates()[boat.id] then
 			to_come(w, d, boat)
 		end
 		reason = `Refit {boat.name}`
 	else
-		id, where = launch(w, d, name, args)
+		id, where, lies = launch(w, d, name, args)
 		reason = `Launch {name}`
 	end
-	if args.trial then
-		studio.apply_game_edits({ edits = w.edits, reason = "Try " .. name })
-		return { says = `{name}, tried on the water.` }
-	end
-
 	local keys = harbour.controls(w, args.sailing == "hands")
 	local crewed = harbour.crew(w, false)
 	studio.apply_game_edits({ edits = w.edits, reason = reason })
@@ -198,5 +199,13 @@ function run(input)
 	if #w.added > 0 then
 		table.insert(says, `Added the controls it needs: {string.lower(table.concat(w.added, "; "))}.`)
 	end
-	return { says = table.concat(says, " "), boat = id, name = name }
+	local answer = { says = table.concat(says, " "), boat = id, name = name }
+	if args.trial and lies then
+		-- On the stage she is seen from off her bow, with her sizes on her.
+		local toward = place.sight(lies.at[1], lies.at[3], math.max(d.length * 2, lies.at[2] * 2), lies.heading + 118, place.boats(id))
+		local drawings, look = stage.sizes(Dock.know(d), lies.at, lies.heading, lies.level, toward)
+		answer.look = look
+		answer.drawings = if args.marks == false then nil else drawings
+	end
+	return answer
 end

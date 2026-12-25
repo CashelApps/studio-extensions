@@ -6,6 +6,7 @@ local kit = require("./shared")
 local place = require("./place")
 local Hulls = require("game/hulls")
 local Plan = require("game/plan")
+local Sea = require("game/sea")
 
 local harbour = {}
 
@@ -242,6 +243,81 @@ function harbour.expect(w, waters, scene, designs, gone)
 	end
 	w:give(holder, behaviour, { designs = words })
 	return true
+end
+
+-- Wind and water ------------------------------------------------------------
+
+-- Which way the wind comes from as the game starts, in degrees, and its
+-- force when the game's weather says.
+function harbour.wind_from()
+	local _, _, settings = kit.weather()
+	if settings then
+		local plan = Sea.read_plan(settings.plan or "")
+		local first = plan and plan.steps[1]
+		return first and first.from or settings.from or 270, first and first.force
+	end
+	for _, world in kit.query({ "world" }, { "global_wind" }) do
+		local wind = world.fields.global_wind
+		local v = wind and (wind.vector3 or wind.vector)
+		if v and (v[1] ~= 0 or v[3] ~= 0) then
+			local speed, from = Sea.from_vector(v[1], v[3])
+			return from, Sea.force_of(speed)
+		end
+	end
+	return 270, nil
+end
+
+-- Has a steady wind of `force` blow from `from` on a try-out's copy of the
+-- game: its weather plan's, or a plan of the try-out's own on its water.
+function harbour.blow(w, force, from)
+	local id, behaviour = kit.weather()
+	if not id then
+		id, behaviour = place.widest(kit.waters()).id, "boats_weather"
+		table.insert(w.edits, { edit = "attach_behaviour", object = id, behaviour = behaviour, kind = kit.WEATHER })
+	end
+	w:give(id, behaviour, { plan = `{force} 3600 from {math.floor(from + 0.5) % 360}`, from = from, gusty = 0 })
+end
+
+-- Gives a try-out's copy of the game the wind, sea and sky of one moment of
+-- a weather plan (Sea.now's) from its first tick, as the weather behaviour
+-- would have brought them in by then. `waves` is the page's share of the
+-- open sea's.
+function harbour.sky(w, now, waves, changes)
+	local wx, wz = Sea.vector(now.wind, now.from)
+	local set = { global_wind = { math.clamp(wx, -100, 100), 0, math.clamp(wz, -100, 100) } }
+	if changes then
+		set.cloud_coverage, set.rain, set.ground_wetness = now.cloud, now.rain, math.clamp(now.rain * 1.4, 0, 1)
+		set.fog_density = Sea.fog(now.clear)
+	end
+	for _, world in kit.query({ "world" }, {}) do
+		w:set(world.id, set)
+	end
+	if waves > 0 then
+		local height = math.clamp(now.waves * waves, 0, 20)
+		for _, water in kit.waters() do
+			w:set(water.id, { water_wave_size = height, water_wave_speed = 60 / math.max(3.6 * math.sqrt(math.max(height, 0.05)), 1.6), water_foam = math.clamp(0.15 + now.force / 9, 0, 1) })
+		end
+	end
+end
+
+-- One moment of a flooding (Dock.flooding's) in the words a hull starts from,
+-- for a try-out to go on from there.
+function harbour.hurt(ship, run, frame)
+	local words = {}
+	for i = 1, ship.holds do
+		local water = math.clamp(frame.holds[i] or 0, 0, 1) * 100
+		local holed = i == run.hold and run.area > 0
+		if holed or water > 0.05 then
+			table.insert(words, `hold {i}`)
+			if holed then
+				table.insert(words, string.format("hole %.1f, high %.2f", run.area * 10000, run.high))
+			end
+			if water > 0.05 then
+				table.insert(words, string.format("water %.1f", water))
+			end
+		end
+	end
+	return table.concat(words, ", ")
 end
 
 -- The game itself -------------------------------------------------------------

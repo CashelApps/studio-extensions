@@ -6,7 +6,34 @@ local yard = require("./yard")
 local place = require("./place")
 local harbour = require("./harbour")
 local Forecast = require("./forecast")
+local float = require("./float")
+local stage = require("./stage")
+local Hulls = require("game/hulls")
 local Sea = require("game/sea")
+
+-- On the stage: the moment of the plan the page is at, round the first boat
+-- of the game, or a sloop put there to ride it. It goes on from that moment
+-- when it plays.
+local function try(w, args, plan)
+	local from, waves = args.weather_from or 270, args.weather_waves or 0.5
+	local now, says, words = Forecast.moment(plan, args.weather_at or 0, from, args.weather_ease or 30, waves)
+	harbour.sky(w, now, waves, args.weather_sky ~= false)
+	local at, long
+	local boat = place.boats(nil)[1]
+	if boat then
+		at, long = { boat.x, boat.y, boat.z }, boat.long
+	else
+		local d = Hulls.make("sloop", {})
+		local berth, scene = float.berth(d, d.length * 2)
+		at, long = { berth.x, berth.water.level + yard.height(d), berth.z }, d.length
+		float.build(w, d, { position = at, rotation = { 0, -berth.heading, 0 } }, scene, { moors = false })
+	end
+	long = math.max(long, 4)
+	local others = place.boats(boat and boat.id)
+	local toward = place.sight(at[1], at[3], long * 2.5, now.from + 60, others)
+	local drawings, look = stage.weather(at, long, now.from, words, toward)
+	return Forecast.write(Forecast.rest(plan, now)), { says = says, drawings = drawings, look = look }
+end
 
 function run(input)
 	local args = input.arguments
@@ -44,12 +71,19 @@ function run(input)
 		id, behaviour = place.widest(waters).id, "boats_weather"
 		table.insert(w.edits, { edit = "attach_behaviour", object = id, behaviour = behaviour, kind = kit.WEATHER })
 	end
+	local tried = nil
+	if args.trial then
+		words, tried = try(w, args, plan)
+	end
 	local settings = { plan = words }
 	for _, key in { "from", "gusty", "ease", "waves", "sky", "lightning_every" } do
 		settings[key] = args["weather_" .. key]
 	end
 	w:give(id, behaviour, settings)
 	studio.apply_game_edits({ edits = w.edits, reason = "Set the weather" })
+	if tried then
+		return tried
+	end
 	local told = Forecast.told(plan, args.weather_from or 270, args.weather_waves or 0.5)
 	local names = {}
 	for _, one in told do

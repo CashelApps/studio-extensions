@@ -661,6 +661,23 @@ local function hull_of(d: any): Hull
 	return { form = form, length = d.length, beam = d.beam, depth = d.depth, lines = lines, rail = (lines.rail or 0) * clamp(d.length / 10, 0.4, 2.2) }
 end
 
+-- Each hull a boat of design `d` floats on, where its middle is, and whether
+-- it has holds: one, or the two or three of a catamaran or an outrigger.
+local function floats_of(d: any, h: Hull, boxes: { any }): { { hull: Hull, x: number, y: number, main: boolean } }
+	if d.shape ~= "twin" and d.shape ~= "tri" then
+		return { { hull = h, x = 0, y = 0, main = true } }
+	end
+	local out = {}
+	for _, box in boxes do
+		if box.hull and box.name ~= "deck" then
+			local main = box.name == "hull" or d.shape == "twin"
+			local one: Hull = { form = "round", length = d.length, beam = box.w / 0.86, depth = if main then d.depth else box.h * 1.1, lines = h.lines, rail = 0 }
+			table.insert(out, { hull = one, x = box.x, y = if main then 0 else box.y, main = main })
+		end
+	end
+	return out
+end
+
 -- Every moving piece of a boat's rig.
 function Shapes.rig(d: any): { Piece }
 	local pieces: { Piece } = {}
@@ -981,8 +998,8 @@ end
 -- The lines of the boat's drawing, in metres of its own space: its side
 -- (z along, y up), its stern half and its deck from above, each a list of
 -- points to join.
-function Shapes.blueprint(d: any, boxes: { any }): { side: { { Point } }, end_on: { { Point } }, plan: { { Point } }, sails: { { Point } } }
-	local side, end_on, plan, sails = {}, {}, {}, {}
+function Shapes.blueprint(d: any, boxes: { any }): { side: { { Point } }, end_on: { { Point } }, sails: { { Point } } }
+	local side, end_on, sails = {}, {}, {}
 	local h = hull_of(d)
 	local deck = d.depth / 2
 	if d.shape == "raft" then
@@ -997,7 +1014,6 @@ function Shapes.blueprint(d: any, boxes: { any }): { side: { { Point } }, end_on
 			end
 			table.insert(end_on, ring)
 		end
-		plan[1] = { { -d.length / 2, -d.beam / 2 }, { d.length / 2, -d.beam / 2 }, { d.length / 2, d.beam / 2 }, { -d.length / 2, d.beam / 2 }, { -d.length / 2, -d.beam / 2 } }
 	else
 		local low, high = {}, {}
 		for i = 0, 24 do
@@ -1028,35 +1044,11 @@ function Shapes.blueprint(d: any, boxes: { any }): { side: { { Point } }, end_on
 			end
 			table.insert(end_on, ring)
 		end
-		local function above(one: Hull, x0: number, long: number)
-			local port, starboard = {}, {}
-			for i = 0, 20 do
-				local t = i / 20
-				local y = rail_at(one, t)
-				local z = along(one, t, y) * long
-				table.insert(port, { z, x0 - reach(one, t, y) })
-				table.insert(starboard, { z, x0 + reach(one, t, y) })
-			end
-			local ring = port
-			for i = #starboard, 1, -1 do
-				table.insert(ring, starboard[i])
-			end
-			table.insert(ring, ring[1])
-			table.insert(plan, ring)
+		for _, one in floats_of(d, h, boxes) do
+			section(one.hull, one.x, one.y, h.lines.wide)
 		end
 		if d.shape == "twin" or d.shape == "tri" then
-			for _, box in boxes do
-				if box.hull and box.name ~= "deck" then
-					local main = box.name == "hull" or d.shape == "twin"
-					local one: Hull = { form = "round", length = d.length, beam = box.w / 0.86, depth = if main then d.depth else box.h * 1.1, lines = h.lines, rail = 0 }
-					section(one, box.x, if main then 0 else box.y, h.lines.wide)
-					above(one, box.x, if main then 1 else 0.66)
-				end
-			end
 			table.insert(end_on, { { -d.beam * 0.42, deck }, { d.beam * 0.42, deck } })
-		else
-			section(h, 0, 0, h.lines.wide)
-			above(h, 0, 1)
 		end
 	end
 	for _, box in boxes do
@@ -1064,7 +1056,6 @@ function Shapes.blueprint(d: any, boxes: { any }): { side: { { Point } }, end_on
 			local a, b, y1, y2 = box.z - box.d / 2, box.z + box.d / 2, deck, box.y + box.h / 2
 			table.insert(side, { { a, y1 }, { a + box.d * 0.1, y2 }, { b, y2 }, { b, y1 } })
 			table.insert(end_on, { { -box.w / 2, y1 }, { -box.w * 0.46, y2 }, { box.w * 0.46, y2 }, { box.w / 2, y1 } })
-			table.insert(plan, { { a, -box.w / 2 }, { b, -box.w / 2 }, { b, box.w / 2 }, { a, box.w / 2 }, { a, -box.w / 2 } })
 		end
 	end
 	if d.keel > 0.02 and d.shape ~= "raft" then
@@ -1091,7 +1082,29 @@ function Shapes.blueprint(d: any, boxes: { any }): { side: { { Point } }, end_on
 			table.insert(sails, ring)
 		end
 	end
-	return { side = side, end_on = end_on, plan = plan, sails = sails }
+	return { side = side, end_on = end_on, sails = sails }
+end
+
+-- The room inside her hull from `from` to `to` along it, filled with water
+-- to a height of `level`: blocks that keep within her sides, cut fine enough
+-- to follow her bow and her stern.
+function Shapes.flooded(d: any, boxes: { any }, from: number, to: number, level: number): { { x: number, y: number, z: number, w: number, h: number, d: number } }
+	local out = {}
+	local cuts = math.max(math.ceil((to - from) / (d.length / 12)), 1)
+	local each = (to - from) / cuts
+	for _, one in floats_of(d, hull_of(d), boxes) do
+		for i = 1, if one.main then cuts else 0 do
+			local z = from + each * (i - 0.5)
+			local t = clamp(z / d.length + 0.5, 0, 1)
+			local low = keel_at(one.hull, t)
+			local high = level - low
+			if high > 0.02 then
+				local wide = if d.shape == "raft" then d.beam / 2 else reach(one.hull, t, low + high * 0.55)
+				table.insert(out, { x = one.x, y = one.y + low + high * 0.53, z = z, w = wide * 1.8, h = high * 0.94, d = each })
+			end
+		end
+	end
+	return out
 end
 
 return Shapes

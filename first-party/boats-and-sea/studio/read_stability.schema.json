@@ -10,7 +10,7 @@
       "type": "number",
       "minimum": 0,
       "maximum": 180,
-      "description": "How far the boat is leaned over, in degrees, for its drawing."
+      "description": "How far the boat is leaned over, in degrees."
     },
     "gust_force": {
       "type": "number",

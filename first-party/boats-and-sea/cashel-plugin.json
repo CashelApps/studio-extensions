@@ -8,7 +8,7 @@
   "category": "plugin",
   "needs": {
     "studio_tools": 5,
-    "sockets": 12,
+    "sockets": 28,
     "script_api": 237
   },
   "docs": "docs",
@@ -254,6 +254,19 @@
     },
     {
       "kind": "tool",
+      "id": "show_boat",
+      "code": "studio/show_boat.luau",
+      "input": "studio/show_boat.schema.json",
+      "description": "Draws the Dockyard's live stages of the page's boat: sailing, leaning or holed. It works only on a stage's copy of the game and refuses anywhere else; build_boat puts a boat in the game.",
+      "faces": [
+        {
+          "socket": "popup",
+          "label": "Show the boat"
+        }
+      ]
+    },
+    {
+      "kind": "tool",
       "id": "read_saved",
       "code": "studio/read_saved.luau",
       "input": "studio/read_saved.schema.json",
@@ -423,6 +436,41 @@
       "socket": "popup",
       "label": "On the water",
       "stage": "studio/preview.json"
+    },
+    {
+      "kind": "panel",
+      "id": "sailing",
+      "socket": "popup",
+      "label": "Under sail",
+      "stage": "studio/sailing.json"
+    },
+    {
+      "kind": "panel",
+      "id": "leaning",
+      "socket": "popup",
+      "label": "Leaned over",
+      "stage": "studio/leaning.json"
+    },
+    {
+      "kind": "panel",
+      "id": "holed",
+      "socket": "popup",
+      "label": "Taking on water",
+      "stage": "studio/holed.json"
+    },
+    {
+      "kind": "panel",
+      "id": "weather",
+      "socket": "popup",
+      "label": "Out in it",
+      "stage": "studio/weather.json"
+    },
+    {
+      "kind": "panel",
+      "id": "course",
+      "socket": "popup",
+      "label": "The course",
+      "stage": "studio/course.json"
     }
   ]
 }

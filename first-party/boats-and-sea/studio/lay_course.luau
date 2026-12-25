@@ -7,6 +7,7 @@ local yard = require("./yard")
 local place = require("./place")
 local harbour = require("./harbour")
 local Dock = require("./dock")
+local stage = require("./stage")
 local Course = require("game/course")
 local Hulls = require("game/hulls")
 local Sails = require("game/sails")
@@ -45,24 +46,6 @@ local function last_race()
 		table.insert(old, line)
 	end
 	return line or kit.free(taken, LINE), old
-end
-
--- Which way the wind comes from as the game starts.
-local function wind_from()
-	local _, _, settings = kit.weather()
-	if settings then
-		local plan = Sea.read_plan(settings.plan or "")
-		return plan and plan.steps[1].from or settings.from or 270
-	end
-	for _, world in kit.query({ "world" }, { "global_wind" }) do
-		local wind = world.fields.global_wind
-		local v = wind and (wind.vector3 or wind.vector)
-		if v and (v[1] ~= 0 or v[3] ~= 0) then
-			local _, from = Sea.from_vector(v[1], v[3])
-			return from
-		end
-	end
-	return 270
 end
 
 -- Whether every mark of `laid` and the way between them is open water.
@@ -122,7 +105,7 @@ end
 
 function run(input)
 	local args = input.arguments
-	harbour.parts(false)
+	harbour.parts(args.trial)
 	local name = args.course or "triangle"
 	if not Course.COURSES[name] then
 		error(`There is no course called {name}. The courses are {table.concat(Course.NAMES, ", ")}.`, 0)
@@ -182,7 +165,8 @@ function run(input)
 	local count = math.clamp(math.floor(args.course_rivals or 2), 0, #RIVALS)
 	local size = math.clamp(args.course_size or math.max(d.length * 14, 90), 30, 3000)
 	local from = if args.course_wind and args.course_wind ~= "as it blows" then Sea.read_direction(args.course_wind) else nil
-	from = from or wind_from()
+	local blows, force = harbour.wind_from()
+	from = from or blows
 	local rd = d
 	if args.course_rival and args.course_rival ~= "the same as yours" then
 		local other, wrong = Hulls.read(args.course_rival)
@@ -235,7 +219,7 @@ function run(input)
 
 	-- Yours turns to face the first mark where she lies; the rivals wait
 	-- beside and behind her.
-	local racing = { yours.id }
+	local racing, waiting = { yours.id }, { at }
 	local bow = Course.points(laid, from, if d.sail > 0 then Sails.RIGS[d.rig].upwind else 180)
 	if place.fits(water, at.x, at.z, bow, needs, {}, skip) then
 		w:set(yours.id, { rotation = { 0, -bow, 0 } })
@@ -249,6 +233,7 @@ function run(input)
 		local spot = Course.grid(laid, i + 1, count + 1, wide.length, wide.beam)
 		if place.fits(water, spot.x, spot.z, bow, place.needs(rd), {}, skip) then
 			local id = `{line}-rival{i}`
+			table.insert(waiting, spot)
 			local dressed = Hulls.read(Hulls.write(rd))
 			dressed.paint, dressed.cloth = PAINTS[(i - 1) % #PAINTS + 1][1], PAINTS[(i - 1) % #PAINTS + 1][2]
 			yard.build(w, dressed, id, RIVALS[i], { scene = scene }, { spot.x, water.level, spot.z }, bow, {}, { toughness = kit.tough(rd) })
@@ -284,6 +269,10 @@ function run(input)
 	end
 	if short > 0 then
 		table.insert(says, `{short} more had no room behind the line.`)
+	end
+	if args.trial then
+		local drawings, look = stage.course(laid, waiting, from, force, water.level)
+		return { says = table.concat(says, " "), race = line, drawings = drawings, look = look }
 	end
 	return { says = table.concat(says, " "), race = line, page = "fleet" }
 end
