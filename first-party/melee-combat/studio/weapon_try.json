@@ -2,7 +2,8 @@
   "viewer": "scene",
   "live": "engine",
   "frame": "changed",
-  "trial": {"tool": "weapon_range", "makes": false},
+  "trial": {"tool": "weapon_range"},
+  "make": false,
   "tools": [
     {"kind": "choice", "key": "drill", "label": "The target", "about": "What whoever you swing at does.", "options": ["Stands still", "Blocks", "Swings slowly", "Parries", "Dodges", "Fights back"], "default": "Stands still", "group": "target"},
     {"kind": "button", "label": "Start again", "about": "Puts you, the target and the crate back where they were.", "icon": "restart", "does": "restart", "group": "target"},

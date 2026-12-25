@@ -2,9 +2,10 @@
   "viewer": "model",
   "live": "model",
   "handed": {"model": "model"},
-  "trial": {"tool": "show_swing", "values_of": "weapon_shape", "makes": false},
+  "trial": {"tool": "show_swing", "values_of": "weapon_shape"},
+  "make": false,
   "clock": {"seconds": {"key": "clock", "in": "answer"}, "loop": true},
-  "look": {"shading": "lit", "backdrop": "dark", "lighting": "studio", "grid": true, "shadow": true, "controls": "few"},
+  "style": {"shading": "lit", "backdrop": "dark", "lighting": "studio", "grid": true, "shadow": true, "controls": "few"},
   "views": [
     {"name": "Flat side", "yaw": 0, "pitch": 0},
     {"name": "Edge on", "yaw": 90, "pitch": 0},
