@@ -57,7 +57,7 @@ function Frames.rows(set, rules)
 			damage = move.damage * move.hits * rules.power,
 			on_hit = stun - hit - rest,
 			on_block = held - hit - rest - t(Core.BLOCK_MORE),
-			reach = move.reach,
+			reach = move.reach * rules.reach,
 			stamina = move.stamina,
 			from = from[name] or {},
 			follow = follow,
@@ -126,7 +126,7 @@ function Frames.weigh(set, rules)
 	end
 	for _, name in ipairs(set.order) do
 		if #set.moves[name].links > 0 then
-			reach = max(reach, set.moves[name].reach)
+			reach = max(reach, set.moves[name].reach * rules.reach)
 		end
 	end
 	return { speed = n / max(1, quick), reach = reach, power = hard / max(1, n), best = Frames.best(set, rules) }
@@ -137,7 +137,7 @@ end
 function Frames.show_off(set, rules)
 	local function near(name)
 		local move = set.moves[name]
-		return "come " .. Core.plain(floor(max(0.8, (if move then move.reach else 1.4) * 0.75) * 10 + 0.5) / 10)
+		return "come " .. Core.plain(floor(max(0.8, (if move then move.reach * rules.reach else 1.4) * 0.75) * 10 + 0.5) / 10)
 	end
 	local words = {}
 	local best = Frames.best(set, rules, true)
@@ -283,7 +283,7 @@ function Frames.bout(a, b, seconds)
 				end
 			end
 			local move = Core.striking(me, side.set, now)
-			if move and #me.struck == 0 and Core.touches(move, 1, far, 0, 0.35) then
+			if move and #me.struck == 0 and Core.touches(move, side.rules.reach, far, 0, 0.35) then
 				me.struck = { 1 }
 				local hit = { move = move, charge = me.charge, points = Core.points(move, side.rules, me.charge), from = 0, way = 0 }
 				local got = Core.take(other.me, other.set, other.rules, hit, now)

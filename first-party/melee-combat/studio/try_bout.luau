@@ -30,16 +30,17 @@ local function side(style, feel, moves, weapon)
 		error("There is no feel called " .. feel .. ". Pick " .. Common.list_of(Common.FEEL_ORDER, "or") .. ".", 0)
 	end
 	local f = if weapon then Common.armed(weapon, Common.felt({}, feel)) else Common.meant({ style = style, moves = moves })
+	local rules = if weapon then f.rules else Core.rules(Common.felt({}, feel))
 	local reach = 9
 	for _, link in ipairs(f.set.start) do
 		if #link.when == 0 then
-			reach = math.min(reach, f.set.moves[link.to].reach)
+			reach = math.min(reach, f.set.moves[link.to].reach * rules.reach)
 		end
 	end
 	return {
 		name = f.name,
 		set = f.set,
-		rules = if weapon then f.rules else Core.rules(Common.felt({}, feel)),
+		rules = rules,
 		-- Close enough for its shortest opening.
 		near = Core.plain(math.floor(reach * 8) / 10),
 	}
