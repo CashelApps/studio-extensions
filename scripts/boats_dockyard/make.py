@@ -1212,10 +1212,12 @@ INPUTS = {
 # The manifest -------------------------------------------------------------------
 
 
-def tool(name, description, *faces):
+def tool(name, label, description, *faces):
+    """A tool under its `label`. The pages have every tool's button where it belongs, so none has one in the popup's own row."""
     return {
         "kind": "tool",
         "id": name,
+        "label": label,
         "code": f"studio/{name}.luau",
         "input": f"studio/{name}.schema.json",
         "description": description,
@@ -1228,100 +1230,100 @@ KINDS_SAID = ", ".join(kind["name"] for kind in FACTS["kinds"])
 STUDIO_PARTS = [
     tool(
         "build_boat",
+        "Put the boat in the game",
         "Launches a boat in a 3D game, or refits the one of the same `name` where she lies, keeping what you leave out as she has it. Give `design` in words: a kind, then changes, such as `sloop, length 12, sail 60, paint #1f5a3c`. "
         f"Kinds: {KINDS_SAID}. She gets a hull, cabin, masts and sails drawn from the design, floats, heels and sails by its real sizes and weights, and holes flood her holds. "
         "The players get a Crew and the controls to board and steer her; `sailing: hands` has them trim the sails too. Leave out `at` for the nearest open water to the player. Read a design first with read_design. One change, one Undo.",
-        ("popup", "Put the boat in the game"),
         ("palette", "Put a boat in the game"),
         ("assistant.commands", "boat"),
     ),
     tool(
         "load_design",
+        "Open a design",
         "Opens a design on the Dockyard's Design page for the person to work on: `start` from a kind, `saved` by name, `open` a boat in the game, or `design` in words. Changes nothing in the game.",
-        ("popup", "Open a design"),
     ),
     tool(
         "save_design",
+        "Save the design",
         "Keeps a design under a `name` for this game's Dockyard, or drops one with `forget`. The game itself doesn't change.",
-        ("popup", "Save the design"),
     ),
     tool(
         "read_design",
+        "Read the design",
         "Works out a boat from its `design` in words before it is built: its sizes, how deep it sits, its hull speed and top speed, whether it floats, how stiff it is, and what would be wrong with it at sea. Changes nothing.",
-        ("popup", "Read the design"),
         ("palette", "Read a boat's design"),
     ),
     tool(
         "read_sailing",
+        "Read how she sails",
         "Works out how fast a design goes: at every angle to a wind of `wind_force` (Beaufort), how far she leans, the best ways upwind and downwind, and her speed under power. Changes nothing.",
-        ("popup", "Read how she sails"),
     ),
     tool(
         "read_stability",
+        "Read how steady she is",
         "Works out how hard a design comes back upright at every lean, the lean past which she goes over, and the wind that would do it. Changes nothing.",
-        ("popup", "Read how steady she is"),
     ),
     tool(
         "read_holes",
+        "Try a hole in her",
         "Works out what a hole does to a design: how fast each hold fills, whether her pump keeps up, how she settles, and when she goes under. Changes nothing.",
-        ("popup", "Try a hole in her"),
     ),
     tool(
         "show_boat",
+        "Show the boat",
         "Draws the Dockyard's live stages of the page's boat: sailing, leaning or holed. It works only on a stage's copy of the game and refuses anywhere else; build_boat puts a boat in the game.",
-        ("popup", "Show the boat"),
     ),
-    tool("read_saved", "Lists the designs saved in this game's Dockyard, in words. Changes nothing.", ("popup", "List saved designs")),
+    tool("read_saved", "List saved designs", "Lists the designs saved in this game's Dockyard, in words. Changes nothing."),
     tool(
         "pick_weather",
+        "Open a weather",
         "Puts a weather plan on the Dockyard's Weather page to change: a `ready` one, a `plan` in words, or the game's own when neither is given. Changes nothing in the game.",
-        ("popup", "Open a weather"),
     ),
     tool(
         "read_weather",
+        "Read the forecast",
         "Reads a weather `plan` in words as a forecast: the wind in knots, the waves and the sky of each weather and when it comes, and what the game plays now. Changes nothing.",
-        ("popup", "Read the forecast"),
     ),
     tool(
         "set_weather",
+        "Put the weather in the game",
         "Gives a 3D game with water a weather `plan`, such as `breeze 120 from west, storm 180 from north-west with lightning, repeat`: its wind, waves, clouds, rain and fog change with it as the game plays, and boats and sails feel it. `take_away` removes it. One change, one Undo.",
-        ("popup", "Put the weather in the game"),
         ("palette", "Give the sea weather"),
     ),
     tool(
         "read_fleet",
+        "Look over the fleet",
         "Lists the game's boats with who sails each and how she lies, the race if there is one, and what would stop them being sailed, each with the `fix` that mends it. Run it after building boats. Changes nothing.",
-        ("popup", "Look over the fleet"),
         ("palette", "Look over the boats"),
     ),
     tool(
         "set_skipper",
+        "Set her skipper",
         "Has the game sail a boat by itself, tacking and keeping clear of the rest: `skipper_mode` round (through `skipper_marks`), follow, chase, flee or hold, and none gives her helm back to the players. One change, one Undo.",
-        ("popup", "Set her skipper"),
         ("palette", "Give a boat a skipper"),
     ),
     tool(
         "lay_course",
+        "Lay a race",
         "Lays a race on the water in front of a boat, turned to the wind: a start line, numbered buoys, laps, a countdown that waits for a player at a helm, and up to 7 rivals the game sails. Laying another replaces it; `take_away` removes it. One change, one Undo.",
-        ("popup", "Lay a race"),
         ("palette", "Lay a boat race"),
     ),
     tool(
         "add_gauges",
+        "Add the gauges",
         "Adds the helm's gauges and the race board to the game's own screen, in a `gauges_look`: brass, glass, chart, pixel or cartoon. They show only to a player at a helm or in a race. Their colours are variables at the top of the block they add, for you to restyle to the game. Another look replaces them; `take_away` removes them. One change, one Undo.",
-        ("popup", "Add the gauges"),
         ("palette", "Add a boat's gauges"),
     ),
     tool(
         "fix_boats",
+        "Fix the boats",
         "Mends what read_fleet found: adds a missing sea, controls, crew or sailor, refits a boat built before a change, moves one lying ashore to open water, names a template boat's design in Boats to come and readies a boat of the game's own to take on water. Everything it can, or one `fix` on one `object`. One change, one Undo.",
-        ("popup", "Fix the boats"),
         ("palette", "Fix the boats"),
     ),
     tool(
         "add_sea",
+        "Add a sea",
         "Adds a wide sea to a 3D game that has no water, just under where the player stands, or at a `level` in metres. One change, one Undo.",
-        ("popup", "Add a sea"),
         ("palette", "Add a sea"),
     ),
     {"kind": "panel", "id": "dockyard", "socket": "popup", "label": "Dockyard", "ui": "studio/dockyard.json"},
