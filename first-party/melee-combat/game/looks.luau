@@ -1257,7 +1257,9 @@ local function draw_weapon(pen, looks, f, move, now, turned, fx, fy, fz)
 			local far = sqrt(tx * tx + ty * ty + tz * tz)
 			if far > 0.05 * pen.scale then
 				tx, ty, tz = tx / far, ty / far, tz / far
-				local s = if pen.world == DEEP then pen.scale else far
+				-- Drawn flat, it looks shorter as it swings towards the camera, and
+				-- never longer than it is.
+				local s = if pen.world == DEEP then pen.scale else min(far, pen.scale)
 				if shield then
 					draw_shield(pen, hx, hy, hz, tx, ty, tz, ex, ey, ez, s, sr, sg, sb)
 				elseif not (pen.asset and draw_model(pen, hx, hy, hz, tx, ty, tz, ex, ey, ez, s)) then

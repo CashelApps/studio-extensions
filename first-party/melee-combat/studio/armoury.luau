@@ -243,7 +243,8 @@ end
 
 --- A row's numbers in one line of words.
 function Armoury.words(row): string
-	return `{Core.plain(row.damage)} damage a blow, {Core.plain(row.swings)} blows a second, reaches {Core.plain(row.reach)} m`
+	local swings = Core.plain(row.swings)
+	return `{Core.plain(row.damage)} damage a blow, {swings} {if swings == "1" then "blow" else "blows"} a second, reaches {Core.plain(row.reach)} m`
 end
 
 -- WHAT THE FORGE DREW ---------------------------------------------------

@@ -760,7 +760,7 @@
                               "children": [
                                 {
                                   "astryx": "Thumbnail",
-                                  "bind": {"asset": "item.picture", "label": "item.name"},
+                                  "bind": {"asset": "item.picture", "alt": "item.name"},
                                   "when": {"key": "item.picture"},
                                   "props": {"size": "md"}
                                 },
@@ -1014,7 +1014,7 @@
                             {
                               "astryx": "Text",
                               "props": {"type": "supporting"},
-                              "children": "Open it from the Assets tab to shape its blade, its handle and its colours."
+                              "children": "Press Open it on its card to shape its blade, its handle and its colours."
                             }
                           ]
                         }
@@ -1196,7 +1196,7 @@
                         "dividers": "rows",
                         "columns": [
                           {"key": "picture", "header": "", "kind": "picture", "width": 48},
-                          {"key": "name", "header": "Weapon", "edit": true},
+                          {"key": "name", "header": "Weapon", "width": 170, "edit": true},
                           {"key": "style", "header": "Fights as"},
                           {
                             "key": "damage",
