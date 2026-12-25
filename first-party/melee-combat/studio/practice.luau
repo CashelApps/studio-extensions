@@ -15,8 +15,10 @@ local Core = Common.Core
 local YAW, PITCH = 90, -8
 -- Where the pair stands, in metres or tiles.
 local AHEAD, ASIDE = 2.4, 2.5
--- What tells one side from the other.
+-- What tells one side from the other: a tint on the body, and a stronger
+-- colour for its blade and its swings, which show on clothes of any colour.
 local BLUE, ORANGE = "#bcd6ffff", "#ffc7a6ff"
+local BLUE_SWING, ORANGE_SWING = "#3f8cffff", "#ff7a1aff"
 -- How many throws each side of a bout knows, to fit in a routine.
 local TURNS = 6
 
@@ -44,7 +46,7 @@ local function fights(edits, outline, node, id, as)
 	settings.hits = { text = "everyone" }
 	Common.give(edits, node, id, Common.FIGHT_ID, Common.FIGHTER, settings)
 	Common.give_facing(edits, outline, node, id)
-	Common.give_looks(edits, outline, node, id, 0)
+	Common.give_looks(edits, outline, node, id, 0, as.swing)
 end
 
 -- WHAT IT SHOWS --------------------------------------------------------
@@ -55,7 +57,7 @@ end
 local SHOWS = {}
 
 function SHOWS.moves(args, handed)
-	local drill = Common.given(args.drill) or "stands"
+	local drill = Common.given(args.drill) or Common.given(args.against) or "stands"
 	if Common.DRILLS[drill] == nil then
 		error("Pick a drill from the list: " .. Common.list_of(Common.DRILL_ORDER, "or") .. ".", 0)
 	end
@@ -97,8 +99,8 @@ function SHOWS.bout(args)
 	local a = Bouts.side(Common.given(args.one) or "sword", feels[1])
 	local b = Bouts.side(Common.given(args.two) or "fists", feels[2])
 	local first, second = Bouts.routines(a, b, math.floor(tonumber(args.bout_nth) or 1), TURNS)
-	return { style = a.style, moves = "", feel = feels[1], plays = first .. ", rise 3", apart = 2.6, colour = BLUE },
-		{ style = b.style, moves = "", feel = feels[2], plays = second .. ", rise 3", colour = ORANGE },
+	return { style = a.style, moves = "", feel = feels[1], plays = first .. ", rise 3", apart = 2.6, colour = BLUE, swing = BLUE_SWING },
+		{ style = b.style, moves = "", feel = feels[2], plays = second .. ", rise 3", colour = ORANGE, swing = ORANGE_SWING },
 		a.name .. " in blue against " .. b.name .. " in orange."
 end
 
@@ -115,7 +117,7 @@ local function on_screen(args, outline, node)
 	fights(edits, outline, node, node.id, { style = style, moves = moves, feel = feel, plays = Frames.show_off(f.set, f.rules) })
 	local rival, more = Common.double(node, "Rival", Common.beside(outline, node, 3), ORANGE)
 	table.move(more, 1, #more, #edits + 1, edits)
-	fights(edits, outline, node, rival, { style = f.style, moves = if f.own then f.text else "", feel = "balanced", plays = Common.DRILLS.fights.plays })
+	fights(edits, outline, node, rival, { style = f.style, moves = if f.own then f.text else "", feel = "balanced", plays = Common.DRILLS.fights.plays, swing = ORANGE_SWING })
 	local bars = Bars.wanted(args)
 	edits[#edits + 1] = Bars.edit(bars)
 	studio.apply_game_edits({ edits = edits, reason = "Show the bars in a fight" })

@@ -34,8 +34,7 @@ function run(input)
 		Common.show(Common.PANEL, { fighter = fighter, from = "fighter", string = "" })
 		return { says = "Showing " .. f.name .. ".", page = page }
 	elseif show == "string" then
-		-- The combo editor keeps its own.
-		Common.show(if page == "combos" then Common.BAR else Common.PANEL, { string = string_of })
+		Common.show(Common.PANEL, { string = string_of })
 		return { says = if string_of == "" then "Showing every move." else "Showing " .. string_of .. ".", page = page }
 	elseif show == "blow" then
 		if Core.SHAPES[blow] == nil then

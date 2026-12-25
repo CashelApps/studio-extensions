@@ -79,6 +79,20 @@
       "tool": "practice",
       "arguments": {
         "show": "moves",
+        "from": "style",
+        "style": "sword",
+        "drill": "",
+        "against": "parries"
+      },
+      "expect": {
+        "says": "partner that parries",
+        "changes": true
+      }
+    },
+    {
+      "tool": "practice",
+      "arguments": {
+        "show": "moves",
         "style": "sword",
         "string": "cut, nothing_called_this"
       },

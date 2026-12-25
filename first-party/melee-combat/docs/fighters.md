@@ -7,7 +7,7 @@ health, whether a player or a routine controls it, and its team.
   hits, its stamina, its block, its parry and its dodge. Over them it throws
   its own moves on a copy of your game, so you see what a setting does.
 - **Edit combos** opens its moves in the [Combo editor](combos.md).
-- **Frame data** shows them on [Frame data](frames.md).
+- **Frame data** shows them on [Practice and frame data](frames.md).
 
 Yellow lines say what would stop it fighting well, such as an attack button
 the game doesn't have, or no health to lose.

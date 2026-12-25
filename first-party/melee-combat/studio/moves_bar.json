@@ -1,7 +1,6 @@
 {
   "theme": "studio",
   "mode": "studio",
-  "reads": ["frame_data"],
   "ui": [
     {
       "astryx": "VStack",
@@ -45,6 +44,13 @@
               "run": "load_moves",
               "args": {"from": "fighter", "style": "", "moves": ""},
               "props": {"label": "Open its moves", "variant": "secondary", "icon": "person"}
+            },
+            {
+              "astryx": "Button",
+              "when": {"key": "moves", "not": ""},
+              "run": "pick",
+              "args": {"show": "page", "page": "frames"},
+              "props": {"label": "Practise them", "variant": "secondary", "icon": "play"}
             }
           ]
         },
@@ -78,92 +84,6 @@
               "when": {"key": "notes", "not": []},
               "props": {"density": "compact"},
               "children": [{"astryx": "ListItem", "each": "notes", "bind": {"label": "item.words"}}]
-            }
-          ]
-        },
-        {
-          "astryx": "VStack",
-          "when": {"key": "moves", "not": ""},
-          "props": {"gap": 2},
-          "children": [
-            {
-              "astryx": "HStack",
-              "props": {"gap": 2, "vAlign": "center", "wrap": "wrap"},
-              "children": [
-                {"astryx": "Heading", "props": {"level": 4}, "children": "Practise"},
-                {
-                  "astryx": "Text",
-                  "when": {"key": "string", "is": ""},
-                  "props": {"type": "supporting"},
-                  "children": "Below, your own character throws every string. Press one to see only that."
-                },
-                {
-                  "astryx": "Text",
-                  "when": {"key": "string", "not": ""},
-                  "bind": {"children": "string"},
-                  "props": {"weight": "semibold"}
-                },
-                {
-                  "astryx": "Text",
-                  "when": {"key": "string", "not": ""},
-                  "props": {"type": "supporting"},
-                  "children": "is what your own character throws below."
-                }
-              ]
-            },
-            {
-              "astryx": "Grid",
-              "props": {"columns": {"minWidth": 190, "max": 5}, "gap": 2},
-              "children": [
-                {
-                  "astryx": "ClickableCard",
-                  "run": "pick",
-                  "args": {"show": "string", "string": "", "page": "combos"},
-                  "bind": {"variant": "read.frame_data.whole_look"},
-                  "props": {"padding": 2, "label": "Every string"},
-                  "children": [
-                    {
-                      "astryx": "VStack",
-                      "props": {"gap": 0.5},
-                      "children": [
-                        {"astryx": "Text", "props": {"weight": "semibold"}, "children": "Every string"},
-                        {
-                          "astryx": "Text",
-                          "props": {"type": "supporting"},
-                          "children": "One after another, with a dodge and a guard between"
-                        }
-                      ]
-                    }
-                  ]
-                },
-                {
-                  "astryx": "ClickableCard",
-                  "each": "read.frame_data.strings",
-                  "run": "pick",
-                  "args": {"show": "string", "string": {"bind": "item.moves"}, "page": "combos"},
-                  "bind": {"label": "item.press", "variant": "item.look"},
-                  "props": {"padding": 2},
-                  "children": [
-                    {
-                      "astryx": "VStack",
-                      "props": {"gap": 0.5},
-                      "children": [
-                        {
-                          "astryx": "Text",
-                          "bind": {"children": "item.press"},
-                          "props": {"weight": "semibold", "maxLines": 1}
-                        },
-                        {
-                          "astryx": "Text",
-                          "bind": {"children": "item.moves"},
-                          "props": {"type": "supporting", "maxLines": 1}
-                        },
-                        {"astryx": "Text", "bind": {"children": "item.damage"}, "props": {"type": "supporting"}}
-                      ]
-                    }
-                  ]
-                }
-              ]
             }
           ]
         },
@@ -211,7 +131,7 @@
                     {
                       "astryx": "Text",
                       "props": {"type": "supporting"},
-                      "children": "As last checked, which the practice below throws:"
+                      "children": "As last checked, which Practice throws:"
                     },
                     {"astryx": "Text", "bind": {"children": "moves"}, "props": {"type": "code", "maxLines": 3}}
                   ]

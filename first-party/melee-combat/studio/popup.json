@@ -694,17 +694,11 @@
         }
       ]
     },
-    {
-      "id": "combos",
-      "title": "Combo editor",
-      "icon": "gitBranch",
-      "group": "Moves",
-      "panels": ["moves_bar", "practice_stage", "combos"]
-    },
+    {"id": "combos", "title": "Combo editor", "icon": "gitBranch", "group": "Moves", "panels": ["moves_bar", "combos"]},
     {
       "id": "frames",
-      "title": "Frame data",
-      "icon": "gauge",
+      "title": "Practice and frame data",
+      "icon": "play",
       "group": "Moves",
       "ui": [
         {
@@ -725,12 +719,7 @@
                       "children": [
                         {
                           "astryx": "Section",
-                          "props": {
-                            "title": "Whose moves",
-                            "kind": "Controls",
-                            "padding": 4,
-                            "note": "In frames, 60 a second"
-                          },
+                          "props": {"title": "Whose moves", "kind": "Controls", "padding": 4},
                           "children": [
                             {
                               "astryx": "HStack",
@@ -742,6 +731,10 @@
                                   "default": "style",
                                   "props": {"label": "Whose moves", "size": "sm"},
                                   "children": [
+                                    {
+                                      "astryx": "SegmentedControlItem",
+                                      "props": {"value": "moves", "label": "In the editor", "icon": "gitBranch"}
+                                    },
                                     {
                                       "astryx": "SegmentedControlItem",
                                       "props": {"value": "style", "label": "A style", "icon": "book"}
@@ -804,6 +797,36 @@
                                       }
                                     }
                                   ]
+                                },
+                                {
+                                  "astryx": "VStack",
+                                  "when": {"key": "from", "is": "moves"},
+                                  "props": {"gap": 2},
+                                  "children": [
+                                    {
+                                      "astryx": "HStack",
+                                      "props": {},
+                                      "children": [
+                                        {
+                                          "astryx": "Button",
+                                          "run": "pick",
+                                          "args": {"show": "page", "page": "combos"},
+                                          "props": {
+                                            "label": "Back to the drawing",
+                                            "variant": "secondary",
+                                            "icon": "gitBranch",
+                                            "size": "sm"
+                                          }
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "astryx": "Text",
+                                      "when": {"key": "moves", "not": ""},
+                                      "props": {"type": "supporting", "maxLines": 1},
+                                      "bind": {"children": "moves"}
+                                    }
+                                  ]
                                 }
                               ]
                             }
@@ -812,38 +835,95 @@
                         {
                           "astryx": "Banner",
                           "when": {"key": "read.frame_data.none"},
-                          "props": {
-                            "status": "info",
-                            "title": "No fighter picked yet",
-                            "description": "Press Frame data on one in Fighters, or look at a ready-made style."
-                          }
+                          "bind": {"title": "read.frame_data.title", "description": "read.frame_data.says"},
+                          "props": {"status": "info"}
                         },
                         {
                           "astryx": "Section",
                           "when": {"key": "read.frame_data.ready"},
-                          "props": {"title": "On show", "kind": "Table", "padding": 4},
+                          "props": {
+                            "title": "Strings",
+                            "kind": "Controls",
+                            "padding": 4,
+                            "note": "Press one to watch it"
+                          },
                           "children": [
                             {
                               "astryx": "VStack",
                               "props": {"gap": 3},
                               "children": [
                                 {
-                                  "astryx": "Text",
-                                  "when": {"key": "string", "is": ""},
-                                  "props": {"weight": "semibold"},
-                                  "children": "Every string"
-                                },
-                                {
-                                  "astryx": "Text",
-                                  "when": {"key": "string", "not": ""},
-                                  "bind": {"children": "string"},
-                                  "props": {"weight": "semibold"}
-                                },
-                                {
-                                  "astryx": "Text",
-                                  "when": {"key": "read.frame_data.whole"},
-                                  "props": {"type": "supporting"},
-                                  "children": "Every way a fight starts, one after another. Press Watch on a move to see only that one."
+                                  "astryx": "Grid",
+                                  "props": {"columns": {"minWidth": 180, "max": 3}, "gap": 2},
+                                  "children": [
+                                    {
+                                      "astryx": "ClickableCard",
+                                      "run": "pick",
+                                      "args": {"show": "string", "string": ""},
+                                      "bind": {"variant": "read.frame_data.whole_look"},
+                                      "props": {"padding": 2, "label": "Every string"},
+                                      "children": [
+                                        {
+                                          "astryx": "VStack",
+                                          "props": {"gap": 0.5},
+                                          "children": [
+                                            {
+                                              "astryx": "Text",
+                                              "props": {"weight": "semibold"},
+                                              "children": "Every string"
+                                            },
+                                            {
+                                              "astryx": "Text",
+                                              "props": {"type": "supporting"},
+                                              "children": "One after another, with a dodge and a guard between"
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "astryx": "ClickableCard",
+                                      "each": "read.frame_data.strings",
+                                      "run": "pick",
+                                      "args": {"show": "string", "string": {"bind": "item.moves"}},
+                                      "bind": {"label": "item.press", "variant": "item.look"},
+                                      "props": {"padding": 2},
+                                      "children": [
+                                        {
+                                          "astryx": "VStack",
+                                          "props": {"gap": 0.5},
+                                          "children": [
+                                            {
+                                              "astryx": "Text",
+                                              "bind": {"children": "item.press"},
+                                              "props": {"weight": "semibold", "maxLines": 2}
+                                            },
+                                            {
+                                              "astryx": "Text",
+                                              "bind": {"children": "item.moves"},
+                                              "props": {"type": "supporting", "maxLines": 1}
+                                            },
+                                            {
+                                              "astryx": "HStack",
+                                              "props": {"gap": 1.5, "vAlign": "center"},
+                                              "children": [
+                                                {
+                                                  "astryx": "Text",
+                                                  "bind": {"children": "item.damage"},
+                                                  "props": {"type": "supporting"}
+                                                },
+                                                {
+                                                  "astryx": "Badge",
+                                                  "when": {"key": "item.best"},
+                                                  "props": {"label": "Best", "variant": "green"}
+                                                }
+                                              ]
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    }
+                                  ]
                                 },
                                 {
                                   "astryx": "VStack",
@@ -948,58 +1028,6 @@
                                       ]
                                     }
                                   ]
-                                },
-                                {"astryx": "Divider", "props": {}},
-                                {
-                                  "astryx": "VStack",
-                                  "when": {"key": "read.frame_data.best_presses"},
-                                  "props": {"gap": 1},
-                                  "children": [
-                                    {"astryx": "Text", "props": {"type": "supporting"}, "children": "Best string"},
-                                    {
-                                      "astryx": "Text",
-                                      "bind": {"children": "read.frame_data.best"},
-                                      "props": {"weight": "semibold"}
-                                    },
-                                    {
-                                      "astryx": "HStack",
-                                      "props": {"gap": 2, "vAlign": "center", "wrap": "wrap"},
-                                      "children": [
-                                        {"astryx": "Text", "props": {"type": "supporting"}, "children": "Press"},
-                                        {"astryx": "Text", "bind": {"children": "read.frame_data.best_presses"}}
-                                      ]
-                                    }
-                                  ]
-                                },
-                                {
-                                  "astryx": "HStack",
-                                  "props": {"gap": 2, "vAlign": "center", "wrap": "wrap"},
-                                  "children": [
-                                    {
-                                      "astryx": "Button",
-                                      "when": {"key": "read.frame_data.best_presses"},
-                                      "run": "pick",
-                                      "args": {"show": "string", "string": {"bind": "read.frame_data.best_moves"}},
-                                      "props": {
-                                        "label": "Watch the best string",
-                                        "variant": "secondary",
-                                        "icon": "play",
-                                        "size": "sm"
-                                      }
-                                    },
-                                    {
-                                      "astryx": "Button",
-                                      "when": {"key": "string", "not": ""},
-                                      "run": "pick",
-                                      "args": {"show": "string", "string": ""},
-                                      "props": {
-                                        "label": "Watch them all",
-                                        "variant": "ghost",
-                                        "icon": "loop",
-                                        "size": "sm"
-                                      }
-                                    }
-                                  ]
                                 }
                               ]
                             }
@@ -1027,11 +1055,70 @@
                               "when": {"key": "read.list_fighters.ready"},
                               "props": {"gap": 2},
                               "children": [
+                                {
+                                  "astryx": "Selector",
+                                  "key": "against",
+                                  "default": "stands",
+                                  "props": {
+                                    "label": "What the partner does",
+                                    "options": [
+                                      {
+                                        "value": "stands",
+                                        "label": "Stands still",
+                                        "description": "Takes every blow and gets back up."
+                                      },
+                                      {
+                                        "value": "blocks",
+                                        "label": "Blocks",
+                                        "description": "Holds its guard up, with a short gap to slip through."
+                                      },
+                                      {
+                                        "value": "swings",
+                                        "label": "Swings slowly",
+                                        "description": "One blow at a time, to practise blocks, parries and dodges on."
+                                      },
+                                      {
+                                        "value": "parries",
+                                        "label": "Parries",
+                                        "description": "Parries what it sees coming and answers."
+                                      },
+                                      {
+                                        "value": "dodges",
+                                        "label": "Dodges",
+                                        "description": "Steps out of the way, left, right and back."
+                                      },
+                                      {
+                                        "value": "fights",
+                                        "label": "Fights back",
+                                        "description": "Walks up, strings blows together, guards and rolls away."
+                                      }
+                                    ],
+                                    "size": "sm"
+                                  }
+                                },
                                 {"stage": "move_stage", "height": 420},
                                 {
-                                  "astryx": "Text",
-                                  "props": {"type": "supporting"},
-                                  "children": "Thrown at a partner over and over, on a copy of your game."
+                                  "astryx": "HStack",
+                                  "props": {"gap": 2, "vAlign": "center", "wrap": "wrap"},
+                                  "children": [
+                                    {
+                                      "astryx": "Text",
+                                      "when": {"key": "string", "is": ""},
+                                      "props": {"weight": "semibold"},
+                                      "children": "Every string"
+                                    },
+                                    {
+                                      "astryx": "Text",
+                                      "when": {"key": "string", "not": ""},
+                                      "bind": {"children": "string"},
+                                      "props": {"weight": "semibold"}
+                                    },
+                                    {
+                                      "astryx": "Text",
+                                      "props": {"type": "supporting"},
+                                      "children": "thrown by your own character, on a copy of your game."
+                                    }
+                                  ]
                                 }
                               ]
                             },

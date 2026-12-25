@@ -493,13 +493,6 @@
     },
     {
       "kind": "panel",
-      "id": "practice_stage",
-      "socket": "popup",
-      "label": "Practice",
-      "stage": "studio/practice_stage.json"
-    },
-    {
-      "kind": "panel",
       "id": "fight_stage",
       "socket": "popup",
       "label": "Watch it fight",

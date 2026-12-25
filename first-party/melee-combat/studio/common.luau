@@ -389,6 +389,9 @@ function Common.meant(args, handed)
 		end
 		return Common.fighter(id)
 	end
+	if from == "moves" and moves == nil then
+		error("The combo editor is empty. Open a style or a fighter in it first.", 0)
+	end
 	if from ~= "style" and moves then
 		local f = Common.set_up({ style = style, moves = moves })
 		f.name = "These moves"
@@ -533,11 +536,15 @@ local DRAWN_WITH = {
 
 -- Adds the looks: the drawn swings and bursts, and in 3D what they are
 -- drawn with.
-function Common.give_looks(edits, outline, node, id, shake)
+function Common.give_looks(edits, outline, node, id, shake, swing)
 	local settings = {}
 	local fresh = Common.behaviour(node, Common.LOOKS) == nil
 	if shake then
 		settings.shake = { number = shake }
+	end
+	-- One colour for its blade and the streak it leaves.
+	if swing then
+		settings.swing_colour, settings.weapon_colour = { colour = swing }, { colour = swing }
 	end
 	if fresh and outline.deep then
 		for _, one in ipairs(DRAWN_WITH) do
@@ -598,6 +605,12 @@ function Common.show(panel, values)
 		state[key] = value
 	end
 	studio.write_panel({ part = panel, state = state })
+end
+
+-- Puts the combo editor's moves on show in Practice and Frame data, every
+-- string of them, held as a fighter of `style` holds them.
+function Common.practise(moves, style)
+	Common.show(Common.PANEL, { from = "moves", moves = moves, style = style, string = "" })
 end
 
 return Common

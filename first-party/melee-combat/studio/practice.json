@@ -80,6 +80,19 @@
       ],
       "description": "What the partner does. It stands when left out."
     },
+    "against": {
+      "type": "string",
+      "enum": [
+        "",
+        "stands",
+        "blocks",
+        "swings",
+        "parries",
+        "dodges",
+        "fights"
+      ],
+      "description": "The partner picked on the popup's practice page, used when drill is left out."
+    },
     "plays": {
       "type": "string",
       "maxLength": 400,

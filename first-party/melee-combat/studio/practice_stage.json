@@ -1,6 +1,0 @@
-{
-  "viewer": "scene",
-  "trial": {"tool": "practice", "values_of": "moves_bar", "args": {"show": "moves", "from": "", "drill": "stands"}},
-  "frame": "changed",
-  "about": "The moves in the editor as they last read cleanly, or the one string picked beside it, thrown at a partner on a copy of the game. Press Check and play under the drawing to see your changes."
-}

@@ -29,8 +29,8 @@ See `NOTICE-cashel.melee-combat.txt` for the licence terms.
 - `studio/combos.json`: the combo editor's cards. `studio/moves.luau` turns
   the drawing into words and back.
 - `studio/practice.luau`: puts the fighters the pages watch on a copy of the
-  game. The seven `studio/*_stage.json` files are the views that play it: a
-  style, a fighter, the practice, a move, a blow, a bout and the bars.
+  game. The six `studio/*_stage.json` files are the views that play it: a
+  style, a fighter, a string or a move, a blow, a bout and the bars.
 - `studio/bars.luau` and `studio/bouts.luau`: the bars and the two sides of a
   bout, shared by the tools that make them and the views that show them.
 - `studio/frames.luau`: frame data and whole bouts, worked out with

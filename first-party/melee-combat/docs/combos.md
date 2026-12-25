@@ -11,20 +11,16 @@ is pressed to go from one move to the next. **Start** holds the first moves.
    `parry light` after a parry, `back special` with back held. Of those
    that fit, the one that waits for the most is taken.
 4. Join each follow-up to the move it leads to.
-5. Press **Check and play**. Mistakes are marked on their cards, and the
-   practice plays your moves against a partner.
+5. Press **Check and play**. Mistakes are marked on their cards. With none,
+   [Practice](frames.md) opens and plays your moves against a partner.
 6. Press **Give to the fighter**.
 
 Every button of a fighter's pad is worth filling: a light and a heavy from
 Start, something from a run, from the air, after a dodge and after a parry.
 
-## Practise
-
-Over the drawing is every string the moves make, with the buttons that throw
-it and its damage. Press one, and in the practice below them your own
-character throws only that string, over and over. **Every string** goes
-through them all, with a dodge and a guard between. The character holds the
-weapon of the style chosen at the top.
+**Practise them** goes to Practice with the moves as they last read, and
+**Back to the drawing** there comes back. In Practice the character holds the
+weapon of the style the moves came from.
 
 **In words** holds the same moves as text, to copy into another game. See
 [Moves in words](moves.md).

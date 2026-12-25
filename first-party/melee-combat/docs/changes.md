@@ -6,10 +6,12 @@
   drawing. It now plays one on a copy of your game, with your own character.
 - **Fighters** plays the fighter you are tuning, so a change to its power,
   reach or dodge is seen as you make it.
-- **Combo editor** lists every string a move set has. Press one and the
-  practice throws that string over and over.
-- **Frame data** has a **Watch** button on every move and one for the best
-  string. The numbers of the move you watch are beside it.
+- **Practice and frame data** lists every string a move set has, with its
+  buttons and its damage. Press one and your character throws it over and
+  over beside it, at a partner who stands, blocks, parries, dodges, swings or
+  fights back. Every move has a **Watch** button too.
+- **Check and play** in the **Combo editor** opens Practice on your moves once
+  nothing is wrong with them.
 - **Try a bout** shows the two sides fighting in your game, beside the
   result of the ten bouts.
 - **Every blow** throws the blow you pick, and says which styles use it.
