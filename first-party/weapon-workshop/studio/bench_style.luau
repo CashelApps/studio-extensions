@@ -250,7 +250,10 @@ bench_style.STYLE = [[
 
   .ww-kick { grid-area: 4 / 2 / 5 / 3; width: 17em; min-height: 0; display: flex; flex-direction: column; gap: 0.4em; padding: 0.6em 0.9em 0.7em; }
   .ww-kick .ww-mark { font-weight: 400; }
-  .ww-kick svg { flex: 1; min-height: 0; width: 100%; }
+  .ww-range { flex: 1; min-height: 0; position: relative; }
+  .ww-range svg { position: absolute; left: 0; top: 0; width: 8em; height: 100%; }
+  .ww-range div { position: absolute; left: 8.6em; right: 0; top: 0; bottom: 0; display: flex; flex-direction: column; justify-content: space-between; }
+  .ww-range .ww-sum { background: none; padding: 0; }
 
   @media (orientation: portrait) {
     .ww { font-size: min(2.9vw, 1.42vh); grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto auto auto auto; }
@@ -258,6 +261,7 @@ bench_style.STYLE = [[
     .ww-slots { grid-area: 3 / 1 / 4 / 2; }
     .ww-facts { grid-area: 5 / 1 / 6 / 2; width: auto; margin-top: 0; }
     .ww-kick { grid-area: 6 / 1 / 7 / 2; width: auto; height: 9em; }
+    .ww-range div { left: 6.6em; flex-direction: row; align-items: center; justify-content: space-around; }
     .ww-flat { font-size: 1em; }
     .ww-bars { display: flex; flex-wrap: wrap; column-gap: 1.6em; }
     .ww-bar { flex: 0 0 calc(50% - 0.85em); }

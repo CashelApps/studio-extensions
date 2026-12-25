@@ -431,68 +431,23 @@
 									"astryx": "VStack",
 									"props": {"gap": 3},
 									"children": [
-										{"astryx": "Heading", "props": {"level": 4}, "children": "What players see"},
+										{"astryx": "Heading", "props": {"level": 4}, "children": "Your weapon, live in the game"},
 										{
 											"astryx": "VStack",
-											"when": {"key": "read.read_kit.screen.there"},
+											"when": {"key": "read.read_kit.steps.gun.done"},
 											"props": {"gap": 2},
 											"children": [
-												{
-													"draw": {
-														"w": 1280,
-														"h": 720,
-														"steps": [
-															{"step": "image", "x": 0, "y": 0, "w": 1280, "h": 720, "picture": "pictures/field.webp", "when": {"key": "read.read_kit.screen.look", "is": "field"}},
-															{"step": "image", "x": 0, "y": 0, "w": 1280, "h": 720, "picture": "pictures/sci_fi.webp", "when": {"key": "read.read_kit.screen.look", "is": "sci_fi"}},
-															{"step": "image", "x": 0, "y": 0, "w": 1280, "h": 720, "picture": "pictures/toy.webp", "when": {"key": "read.read_kit.screen.look", "is": "toy"}},
-															{"step": "image", "x": 0, "y": 0, "w": 1280, "h": 720, "picture": "pictures/pixel.webp", "when": {"key": "read.read_kit.screen.look", "is": "pixel"}},
-															{
-																"step": "image",
-																"x": 0,
-																"y": 0,
-																"w": 1280,
-																"h": 720,
-																"picture": "pictures/storybook.webp",
-																"when": {"key": "read.read_kit.screen.look", "is": "storybook"}
-															}
-														]
-													},
-													"label": "The workshop's screen in the look the game uses"
-												},
-												{
-													"astryx": "HStack",
-													"props": {"gap": 2, "vAlign": "center"},
-													"children": [
-														{
-															"astryx": "StackItem",
-															"props": {"size": "fill"},
-															"children": [
-																{
-																	"astryx": "HStack",
-																	"props": {"gap": 1, "vAlign": "center"},
-																	"children": [
-																		{"astryx": "Text", "bind": {"children": "read.read_kit.screen.look_name"}, "props": {"weight": "semibold"}},
-																		{"astryx": "Text", "props": {"color": "secondary"}, "children": "look"}
-																	]
-																}
-															]
-														},
-														{
-															"astryx": "Button",
-															"open": {"page": "screen", "chosen": "screen"},
-															"props": {"label": "Change the look", "variant": "ghost", "size": "sm", "icon": "palette"}
-														}
-													]
-												}
+												{"stage": "kit_stage", "height": 330},
+												{"astryx": "Text", "props": {"type": "supporting"}, "children": "Each mark is where a shot lands."}
 											]
 										},
 										{
 											"astryx": "EmptyState",
-											"when": {"key": "read.read_kit.screen.there", "is": false},
+											"when": {"key": "read.read_kit.steps.gun.done", "is": false},
 											"props": {
-												"title": "No workshop screen yet",
-												"description": "Pick one of five looks and it is in the game with one press.",
-												"icon": "window",
+												"title": "No weapon to show yet",
+												"description": "Give a weapon an object of the game's own, and it stands here ready to fire.",
+												"icon": "cube",
 												"isCompact": true
 											}
 										}
@@ -594,6 +549,14 @@
 																"props": {"gap": 0},
 																"children": [
 																	{"astryx": "Button", "open": {"page": "screen", "chosen": "screen"}, "props": {"label": "Pick a look", "variant": "secondary", "size": "sm"}}
+																]
+															},
+															{
+																"astryx": "VStack",
+																"when": {"key": "read.read_kit.steps.screen.done"},
+																"props": {"gap": 0},
+																"children": [
+																	{"astryx": "Button", "open": {"page": "screen", "chosen": "screen"}, "props": {"label": "Change the look", "variant": "ghost", "size": "sm"}}
 																]
 															}
 														]
@@ -927,12 +890,49 @@
 															"astryx": "VStack",
 															"props": {"gap": 2},
 															"children": [
-																{"stage": "weapon_stage", "height": 300},
+																{"stage": "weapon_stage", "height": 340},
 																{
-																	"astryx": "Text",
-																	"when": {"key": "read.read_kit.going"},
-																	"props": {"type": "supporting"},
-																	"children": "Drag a part to move where it sits, then press Make it. The stand is never part of the game unless you keep it."
+																	"astryx": "HStack",
+																	"when": {"key": "read.rate_weapon.ready"},
+																	"props": {"gap": 3, "vAlign": "center"},
+																	"children": [
+																		{
+																			"astryx": "StackItem",
+																			"props": {"size": "fill"},
+																			"children": [
+																				{
+																					"astryx": "VStack",
+																					"props": {"gap": 0},
+																					"children": [
+																						{"astryx": "Text", "bind": {"children": "read.rate_weapon.shots.says"}, "props": {"weight": "medium"}},
+																						{
+																							"astryx": "Text",
+																							"props": {"type": "supporting"},
+																							"children": "Bright marks are the numbers below, pale ones as you last saved it."
+																						}
+																					]
+																				}
+																			]
+																		},
+																		{
+																			"astryx": "StackItem",
+																			"props": {"size": "hug"},
+																			"children": [
+																				{
+																					"astryx": "SegmentedControl",
+																					"key": "w_far",
+																					"default": "10",
+																					"props": {"label": "How far away the target is", "size": "sm"},
+																					"children": [
+																						{"astryx": "SegmentedControlItem", "props": {"value": "10", "label": "10 m"}},
+																						{"astryx": "SegmentedControlItem", "props": {"value": "25", "label": "25 m"}},
+																						{"astryx": "SegmentedControlItem", "props": {"value": "50", "label": "50 m"}},
+																						{"astryx": "SegmentedControlItem", "props": {"value": "100", "label": "100 m"}}
+																					]
+																				}
+																			]
+																		}
+																	]
 																}
 															]
 														},
@@ -1034,158 +1034,22 @@
 																			"astryx": "VStack",
 																			"props": {"gap": 3},
 																			"children": [
-																				{
-																					"astryx": "HStack",
-																					"props": {"gap": 2, "vAlign": "center"},
-																					"children": [
-																						{"astryx": "StackItem", "props": {"size": "fill"}, "children": [{"astryx": "Heading", "props": {"level": 4}, "children": "Recoil"}]},
-																						{"astryx": "Text", "bind": {"children": "read.rate_weapon.spray_words"}, "props": {"type": "supporting"}}
-																					]
-																				},
-																				{
-																					"draw": {
-																						"w": 100,
-																						"h": 100,
-																						"steps": [
-																							{"step": "rect", "x": 1, "y": 1, "w": 98, "h": 98, "r": 6, "fill": "surface", "stroke": "border", "width": 0.6},
-																							{"step": "line", "x1": 8, "y1": 36, "x2": 92, "y2": 36, "stroke": "border", "width": 0.4},
-																							{"step": "line", "x1": 8, "y1": 64, "x2": 92, "y2": 64, "stroke": "border", "width": 0.4},
-																							{"step": "line", "x1": 50, "y1": 6, "x2": 50, "y2": 94, "stroke": "border", "width": 0.6, "dashed": true},
-																							{
-																								"step": "polyline",
-																								"points": [
-																									[{"of": "read.rate_weapon.spray_was.x1"}, {"of": "read.rate_weapon.spray_was.y1"}],
-																									[{"of": "read.rate_weapon.spray_was.x2"}, {"of": "read.rate_weapon.spray_was.y2"}],
-																									[{"of": "read.rate_weapon.spray_was.x3"}, {"of": "read.rate_weapon.spray_was.y3"}],
-																									[{"of": "read.rate_weapon.spray_was.x4"}, {"of": "read.rate_weapon.spray_was.y4"}],
-																									[{"of": "read.rate_weapon.spray_was.x5"}, {"of": "read.rate_weapon.spray_was.y5"}],
-																									[{"of": "read.rate_weapon.spray_was.x6"}, {"of": "read.rate_weapon.spray_was.y6"}],
-																									[{"of": "read.rate_weapon.spray_was.x7"}, {"of": "read.rate_weapon.spray_was.y7"}],
-																									[{"of": "read.rate_weapon.spray_was.x8"}, {"of": "read.rate_weapon.spray_was.y8"}],
-																									[{"of": "read.rate_weapon.spray_was.x9"}, {"of": "read.rate_weapon.spray_was.y9"}],
-																									[{"of": "read.rate_weapon.spray_was.x10"}, {"of": "read.rate_weapon.spray_was.y10"}]
-																								],
-																								"stroke": "muted",
-																								"width": 0.8,
-																								"opacity": 0.33
-																							},
-																							{
-																								"step": "circle",
-																								"x": {"of": "read.rate_weapon.spray_was.x1"},
-																								"y": {"of": "read.rate_weapon.spray_was.y1"},
-																								"r": 1.5,
-																								"fill": "muted",
-																								"opacity": 0.55
-																							},
-																							{
-																								"step": "circle",
-																								"x": {"of": "read.rate_weapon.spray_was.x2"},
-																								"y": {"of": "read.rate_weapon.spray_was.y2"},
-																								"r": 1.5,
-																								"fill": "muted",
-																								"opacity": 0.55
-																							},
-																							{
-																								"step": "circle",
-																								"x": {"of": "read.rate_weapon.spray_was.x3"},
-																								"y": {"of": "read.rate_weapon.spray_was.y3"},
-																								"r": 1.5,
-																								"fill": "muted",
-																								"opacity": 0.55
-																							},
-																							{
-																								"step": "circle",
-																								"x": {"of": "read.rate_weapon.spray_was.x4"},
-																								"y": {"of": "read.rate_weapon.spray_was.y4"},
-																								"r": 1.5,
-																								"fill": "muted",
-																								"opacity": 0.55
-																							},
-																							{
-																								"step": "circle",
-																								"x": {"of": "read.rate_weapon.spray_was.x5"},
-																								"y": {"of": "read.rate_weapon.spray_was.y5"},
-																								"r": 1.5,
-																								"fill": "muted",
-																								"opacity": 0.55
-																							},
-																							{
-																								"step": "circle",
-																								"x": {"of": "read.rate_weapon.spray_was.x6"},
-																								"y": {"of": "read.rate_weapon.spray_was.y6"},
-																								"r": 1.5,
-																								"fill": "muted",
-																								"opacity": 0.55
-																							},
-																							{
-																								"step": "circle",
-																								"x": {"of": "read.rate_weapon.spray_was.x7"},
-																								"y": {"of": "read.rate_weapon.spray_was.y7"},
-																								"r": 1.5,
-																								"fill": "muted",
-																								"opacity": 0.55
-																							},
-																							{
-																								"step": "circle",
-																								"x": {"of": "read.rate_weapon.spray_was.x8"},
-																								"y": {"of": "read.rate_weapon.spray_was.y8"},
-																								"r": 1.5,
-																								"fill": "muted",
-																								"opacity": 0.55
-																							},
-																							{
-																								"step": "circle",
-																								"x": {"of": "read.rate_weapon.spray_was.x9"},
-																								"y": {"of": "read.rate_weapon.spray_was.y9"},
-																								"r": 1.5,
-																								"fill": "muted",
-																								"opacity": 0.55
-																							},
-																							{
-																								"step": "circle",
-																								"x": {"of": "read.rate_weapon.spray_was.x10"},
-																								"y": {"of": "read.rate_weapon.spray_was.y10"},
-																								"r": 1.5,
-																								"fill": "muted",
-																								"opacity": 0.55
-																							},
-																							{
-																								"step": "polyline",
-																								"points": [
-																									[{"of": "read.rate_weapon.spray.x1"}, {"of": "read.rate_weapon.spray.y1"}],
-																									[{"of": "read.rate_weapon.spray.x2"}, {"of": "read.rate_weapon.spray.y2"}],
-																									[{"of": "read.rate_weapon.spray.x3"}, {"of": "read.rate_weapon.spray.y3"}],
-																									[{"of": "read.rate_weapon.spray.x4"}, {"of": "read.rate_weapon.spray.y4"}],
-																									[{"of": "read.rate_weapon.spray.x5"}, {"of": "read.rate_weapon.spray.y5"}],
-																									[{"of": "read.rate_weapon.spray.x6"}, {"of": "read.rate_weapon.spray.y6"}],
-																									[{"of": "read.rate_weapon.spray.x7"}, {"of": "read.rate_weapon.spray.y7"}],
-																									[{"of": "read.rate_weapon.spray.x8"}, {"of": "read.rate_weapon.spray.y8"}],
-																									[{"of": "read.rate_weapon.spray.x9"}, {"of": "read.rate_weapon.spray.y9"}],
-																									[{"of": "read.rate_weapon.spray.x10"}, {"of": "read.rate_weapon.spray.y10"}]
-																								],
-																								"stroke": "accent",
-																								"width": 1.2,
-																								"opacity": 0.6
-																							},
-																							{"step": "circle", "x": {"of": "read.rate_weapon.spray.x1"}, "y": {"of": "read.rate_weapon.spray.y1"}, "r": 2.1, "fill": "accent", "opacity": 1},
-																							{"step": "circle", "x": {"of": "read.rate_weapon.spray.x2"}, "y": {"of": "read.rate_weapon.spray.y2"}, "r": 2.1, "fill": "accent", "opacity": 1},
-																							{"step": "circle", "x": {"of": "read.rate_weapon.spray.x3"}, "y": {"of": "read.rate_weapon.spray.y3"}, "r": 2.1, "fill": "accent", "opacity": 1},
-																							{"step": "circle", "x": {"of": "read.rate_weapon.spray.x4"}, "y": {"of": "read.rate_weapon.spray.y4"}, "r": 2.1, "fill": "accent", "opacity": 1},
-																							{"step": "circle", "x": {"of": "read.rate_weapon.spray.x5"}, "y": {"of": "read.rate_weapon.spray.y5"}, "r": 2.1, "fill": "accent", "opacity": 1},
-																							{"step": "circle", "x": {"of": "read.rate_weapon.spray.x6"}, "y": {"of": "read.rate_weapon.spray.y6"}, "r": 2.1, "fill": "accent", "opacity": 1},
-																							{"step": "circle", "x": {"of": "read.rate_weapon.spray.x7"}, "y": {"of": "read.rate_weapon.spray.y7"}, "r": 2.1, "fill": "accent", "opacity": 1},
-																							{"step": "circle", "x": {"of": "read.rate_weapon.spray.x8"}, "y": {"of": "read.rate_weapon.spray.y8"}, "r": 2.1, "fill": "accent", "opacity": 1},
-																							{"step": "circle", "x": {"of": "read.rate_weapon.spray.x9"}, "y": {"of": "read.rate_weapon.spray.y9"}, "r": 2.1, "fill": "accent", "opacity": 1},
-																							{"step": "circle", "x": {"of": "read.rate_weapon.spray.x10"}, "y": {"of": "read.rate_weapon.spray.y10"}, "r": 2.1, "fill": "accent", "opacity": 1}
-																						]
-																					},
-																					"height": 190,
-																					"label": "Where ten shots land with the trigger held"
-																				},
+																				{"astryx": "Heading", "props": {"level": 4}, "children": "In a fight"},
 																				{
 																					"astryx": "MetadataList",
 																					"props": {"columns": "single"},
 																					"children": [
+																						{
+																							"astryx": "MetadataListItem",
+																							"props": {"label": "Shots land within"},
+																							"children": [{"astryx": "Text", "bind": {"children": "read.rate_weapon.shots.patch"}, "props": {"weight": "medium", "hasTabularNumbers": true}}]
+																						},
+																						{
+																							"astryx": "MetadataListItem",
+																							"when": {"key": "read.rate_weapon.shots.moved"},
+																							"props": {"label": "Before, within"},
+																							"children": [{"astryx": "Text", "bind": {"children": "read.rate_weapon.shots.patch_was"}, "props": {"color": "secondary", "hasTabularNumbers": true}}]
+																						},
 																						{
 																							"astryx": "MetadataListItem",
 																							"props": {"label": "Hits to drop a player"},
@@ -2152,12 +2016,49 @@
 															"astryx": "VStack",
 															"props": {"gap": 2},
 															"children": [
-																{"stage": "part_stage", "height": 300},
+																{"stage": "part_stage", "height": 340},
 																{
-																	"astryx": "Text",
-																	"when": {"key": "read.read_kit.going"},
-																	"props": {"type": "supporting"},
-																	"children": "Drag a part to move where it sits, then press Make it. The stand is never part of the game unless you keep it."
+																	"astryx": "HStack",
+																	"when": {"key": "read.rate_part.ready"},
+																	"props": {"gap": 3, "vAlign": "center"},
+																	"children": [
+																		{
+																			"astryx": "StackItem",
+																			"props": {"size": "fill"},
+																			"children": [
+																				{
+																					"astryx": "VStack",
+																					"props": {"gap": 0},
+																					"children": [
+																						{"astryx": "Text", "bind": {"children": "read.rate_part.shots.says"}, "props": {"weight": "medium"}},
+																						{
+																							"astryx": "Text",
+																							"props": {"type": "supporting"},
+																							"children": "Bright marks are the numbers below, pale ones the same weapon without this part."
+																						}
+																					]
+																				}
+																			]
+																		},
+																		{
+																			"astryx": "StackItem",
+																			"props": {"size": "hug"},
+																			"children": [
+																				{
+																					"astryx": "SegmentedControl",
+																					"key": "p_far",
+																					"default": "10",
+																					"props": {"label": "How far away the target is", "size": "sm"},
+																					"children": [
+																						{"astryx": "SegmentedControlItem", "props": {"value": "10", "label": "10 m"}},
+																						{"astryx": "SegmentedControlItem", "props": {"value": "25", "label": "25 m"}},
+																						{"astryx": "SegmentedControlItem", "props": {"value": "50", "label": "50 m"}},
+																						{"astryx": "SegmentedControlItem", "props": {"value": "100", "label": "100 m"}}
+																					]
+																				}
+																			]
+																		}
+																	]
 																}
 															]
 														},
@@ -2259,158 +2160,22 @@
 																			"astryx": "VStack",
 																			"props": {"gap": 3},
 																			"children": [
-																				{
-																					"astryx": "HStack",
-																					"props": {"gap": 2, "vAlign": "center"},
-																					"children": [
-																						{"astryx": "StackItem", "props": {"size": "fill"}, "children": [{"astryx": "Heading", "props": {"level": 4}, "children": "Recoil"}]},
-																						{"astryx": "Text", "bind": {"children": "read.rate_part.spray_words"}, "props": {"type": "supporting"}}
-																					]
-																				},
-																				{
-																					"draw": {
-																						"w": 100,
-																						"h": 100,
-																						"steps": [
-																							{"step": "rect", "x": 1, "y": 1, "w": 98, "h": 98, "r": 6, "fill": "surface", "stroke": "border", "width": 0.6},
-																							{"step": "line", "x1": 8, "y1": 36, "x2": 92, "y2": 36, "stroke": "border", "width": 0.4},
-																							{"step": "line", "x1": 8, "y1": 64, "x2": 92, "y2": 64, "stroke": "border", "width": 0.4},
-																							{"step": "line", "x1": 50, "y1": 6, "x2": 50, "y2": 94, "stroke": "border", "width": 0.6, "dashed": true},
-																							{
-																								"step": "polyline",
-																								"points": [
-																									[{"of": "read.rate_part.spray_was.x1"}, {"of": "read.rate_part.spray_was.y1"}],
-																									[{"of": "read.rate_part.spray_was.x2"}, {"of": "read.rate_part.spray_was.y2"}],
-																									[{"of": "read.rate_part.spray_was.x3"}, {"of": "read.rate_part.spray_was.y3"}],
-																									[{"of": "read.rate_part.spray_was.x4"}, {"of": "read.rate_part.spray_was.y4"}],
-																									[{"of": "read.rate_part.spray_was.x5"}, {"of": "read.rate_part.spray_was.y5"}],
-																									[{"of": "read.rate_part.spray_was.x6"}, {"of": "read.rate_part.spray_was.y6"}],
-																									[{"of": "read.rate_part.spray_was.x7"}, {"of": "read.rate_part.spray_was.y7"}],
-																									[{"of": "read.rate_part.spray_was.x8"}, {"of": "read.rate_part.spray_was.y8"}],
-																									[{"of": "read.rate_part.spray_was.x9"}, {"of": "read.rate_part.spray_was.y9"}],
-																									[{"of": "read.rate_part.spray_was.x10"}, {"of": "read.rate_part.spray_was.y10"}]
-																								],
-																								"stroke": "muted",
-																								"width": 0.8,
-																								"opacity": 0.33
-																							},
-																							{
-																								"step": "circle",
-																								"x": {"of": "read.rate_part.spray_was.x1"},
-																								"y": {"of": "read.rate_part.spray_was.y1"},
-																								"r": 1.5,
-																								"fill": "muted",
-																								"opacity": 0.55
-																							},
-																							{
-																								"step": "circle",
-																								"x": {"of": "read.rate_part.spray_was.x2"},
-																								"y": {"of": "read.rate_part.spray_was.y2"},
-																								"r": 1.5,
-																								"fill": "muted",
-																								"opacity": 0.55
-																							},
-																							{
-																								"step": "circle",
-																								"x": {"of": "read.rate_part.spray_was.x3"},
-																								"y": {"of": "read.rate_part.spray_was.y3"},
-																								"r": 1.5,
-																								"fill": "muted",
-																								"opacity": 0.55
-																							},
-																							{
-																								"step": "circle",
-																								"x": {"of": "read.rate_part.spray_was.x4"},
-																								"y": {"of": "read.rate_part.spray_was.y4"},
-																								"r": 1.5,
-																								"fill": "muted",
-																								"opacity": 0.55
-																							},
-																							{
-																								"step": "circle",
-																								"x": {"of": "read.rate_part.spray_was.x5"},
-																								"y": {"of": "read.rate_part.spray_was.y5"},
-																								"r": 1.5,
-																								"fill": "muted",
-																								"opacity": 0.55
-																							},
-																							{
-																								"step": "circle",
-																								"x": {"of": "read.rate_part.spray_was.x6"},
-																								"y": {"of": "read.rate_part.spray_was.y6"},
-																								"r": 1.5,
-																								"fill": "muted",
-																								"opacity": 0.55
-																							},
-																							{
-																								"step": "circle",
-																								"x": {"of": "read.rate_part.spray_was.x7"},
-																								"y": {"of": "read.rate_part.spray_was.y7"},
-																								"r": 1.5,
-																								"fill": "muted",
-																								"opacity": 0.55
-																							},
-																							{
-																								"step": "circle",
-																								"x": {"of": "read.rate_part.spray_was.x8"},
-																								"y": {"of": "read.rate_part.spray_was.y8"},
-																								"r": 1.5,
-																								"fill": "muted",
-																								"opacity": 0.55
-																							},
-																							{
-																								"step": "circle",
-																								"x": {"of": "read.rate_part.spray_was.x9"},
-																								"y": {"of": "read.rate_part.spray_was.y9"},
-																								"r": 1.5,
-																								"fill": "muted",
-																								"opacity": 0.55
-																							},
-																							{
-																								"step": "circle",
-																								"x": {"of": "read.rate_part.spray_was.x10"},
-																								"y": {"of": "read.rate_part.spray_was.y10"},
-																								"r": 1.5,
-																								"fill": "muted",
-																								"opacity": 0.55
-																							},
-																							{
-																								"step": "polyline",
-																								"points": [
-																									[{"of": "read.rate_part.spray.x1"}, {"of": "read.rate_part.spray.y1"}],
-																									[{"of": "read.rate_part.spray.x2"}, {"of": "read.rate_part.spray.y2"}],
-																									[{"of": "read.rate_part.spray.x3"}, {"of": "read.rate_part.spray.y3"}],
-																									[{"of": "read.rate_part.spray.x4"}, {"of": "read.rate_part.spray.y4"}],
-																									[{"of": "read.rate_part.spray.x5"}, {"of": "read.rate_part.spray.y5"}],
-																									[{"of": "read.rate_part.spray.x6"}, {"of": "read.rate_part.spray.y6"}],
-																									[{"of": "read.rate_part.spray.x7"}, {"of": "read.rate_part.spray.y7"}],
-																									[{"of": "read.rate_part.spray.x8"}, {"of": "read.rate_part.spray.y8"}],
-																									[{"of": "read.rate_part.spray.x9"}, {"of": "read.rate_part.spray.y9"}],
-																									[{"of": "read.rate_part.spray.x10"}, {"of": "read.rate_part.spray.y10"}]
-																								],
-																								"stroke": "accent",
-																								"width": 1.2,
-																								"opacity": 0.6
-																							},
-																							{"step": "circle", "x": {"of": "read.rate_part.spray.x1"}, "y": {"of": "read.rate_part.spray.y1"}, "r": 2.1, "fill": "accent", "opacity": 1},
-																							{"step": "circle", "x": {"of": "read.rate_part.spray.x2"}, "y": {"of": "read.rate_part.spray.y2"}, "r": 2.1, "fill": "accent", "opacity": 1},
-																							{"step": "circle", "x": {"of": "read.rate_part.spray.x3"}, "y": {"of": "read.rate_part.spray.y3"}, "r": 2.1, "fill": "accent", "opacity": 1},
-																							{"step": "circle", "x": {"of": "read.rate_part.spray.x4"}, "y": {"of": "read.rate_part.spray.y4"}, "r": 2.1, "fill": "accent", "opacity": 1},
-																							{"step": "circle", "x": {"of": "read.rate_part.spray.x5"}, "y": {"of": "read.rate_part.spray.y5"}, "r": 2.1, "fill": "accent", "opacity": 1},
-																							{"step": "circle", "x": {"of": "read.rate_part.spray.x6"}, "y": {"of": "read.rate_part.spray.y6"}, "r": 2.1, "fill": "accent", "opacity": 1},
-																							{"step": "circle", "x": {"of": "read.rate_part.spray.x7"}, "y": {"of": "read.rate_part.spray.y7"}, "r": 2.1, "fill": "accent", "opacity": 1},
-																							{"step": "circle", "x": {"of": "read.rate_part.spray.x8"}, "y": {"of": "read.rate_part.spray.y8"}, "r": 2.1, "fill": "accent", "opacity": 1},
-																							{"step": "circle", "x": {"of": "read.rate_part.spray.x9"}, "y": {"of": "read.rate_part.spray.y9"}, "r": 2.1, "fill": "accent", "opacity": 1},
-																							{"step": "circle", "x": {"of": "read.rate_part.spray.x10"}, "y": {"of": "read.rate_part.spray.y10"}, "r": 2.1, "fill": "accent", "opacity": 1}
-																						]
-																					},
-																					"height": 190,
-																					"label": "Where ten shots land with the trigger held"
-																				},
+																				{"astryx": "Heading", "props": {"level": 4}, "children": "In a fight"},
 																				{
 																					"astryx": "MetadataList",
 																					"props": {"columns": "single"},
 																					"children": [
+																						{
+																							"astryx": "MetadataListItem",
+																							"props": {"label": "Shots land within"},
+																							"children": [{"astryx": "Text", "bind": {"children": "read.rate_part.shots.patch"}, "props": {"weight": "medium", "hasTabularNumbers": true}}]
+																						},
+																						{
+																							"astryx": "MetadataListItem",
+																							"when": {"key": "read.rate_part.shots.moved"},
+																							"props": {"label": "Without it, within"},
+																							"children": [{"astryx": "Text", "bind": {"children": "read.rate_part.shots.patch_was"}, "props": {"color": "secondary", "hasTabularNumbers": true}}]
+																						},
 																						{
 																							"astryx": "MetadataListItem",
 																							"props": {"label": "Hits to drop a player"},
@@ -3381,13 +3146,7 @@
 															"astryx": "VStack",
 															"props": {"gap": 2},
 															"children": [
-																{"stage": "finish_stage", "height": 300},
-																{
-																	"astryx": "Text",
-																	"when": {"key": "read.read_kit.going"},
-																	"props": {"type": "supporting"},
-																	"children": "Drag a part to move where it sits, then press Make it. The stand is never part of the game unless you keep it."
-																}
+																{"stage": "finish_stage", "height": 300}
 															]
 														},
 														{
@@ -3703,12 +3462,49 @@
 															"astryx": "VStack",
 															"props": {"gap": 2},
 															"children": [
-																{"stage": "build_stage", "height": 300},
+																{"stage": "build_stage", "height": 340},
 																{
-																	"astryx": "Text",
-																	"when": {"key": "read.read_kit.going"},
-																	"props": {"type": "supporting"},
-																	"children": "Drag a part to move where it sits, then press Make it. The stand is never part of the game unless you keep it."
+																	"astryx": "HStack",
+																	"when": {"key": "read.rate_build.ready"},
+																	"props": {"gap": 3, "vAlign": "center"},
+																	"children": [
+																		{
+																			"astryx": "StackItem",
+																			"props": {"size": "fill"},
+																			"children": [
+																				{
+																					"astryx": "VStack",
+																					"props": {"gap": 0},
+																					"children": [
+																						{"astryx": "Text", "bind": {"children": "read.rate_build.shots.says"}, "props": {"weight": "medium"}},
+																						{
+																							"astryx": "Text",
+																							"props": {"type": "supporting"},
+																							"children": "Bright marks are the numbers below, pale ones the weapon as it starts."
+																						}
+																					]
+																				}
+																			]
+																		},
+																		{
+																			"astryx": "StackItem",
+																			"props": {"size": "hug"},
+																			"children": [
+																				{
+																					"astryx": "SegmentedControl",
+																					"key": "b_far",
+																					"default": "10",
+																					"props": {"label": "How far away the target is", "size": "sm"},
+																					"children": [
+																						{"astryx": "SegmentedControlItem", "props": {"value": "10", "label": "10 m"}},
+																						{"astryx": "SegmentedControlItem", "props": {"value": "25", "label": "25 m"}},
+																						{"astryx": "SegmentedControlItem", "props": {"value": "50", "label": "50 m"}},
+																						{"astryx": "SegmentedControlItem", "props": {"value": "100", "label": "100 m"}}
+																					]
+																				}
+																			]
+																		}
+																	]
 																}
 															]
 														},
@@ -3957,158 +3753,22 @@
 																			"astryx": "VStack",
 																			"props": {"gap": 3},
 																			"children": [
-																				{
-																					"astryx": "HStack",
-																					"props": {"gap": 2, "vAlign": "center"},
-																					"children": [
-																						{"astryx": "StackItem", "props": {"size": "fill"}, "children": [{"astryx": "Heading", "props": {"level": 4}, "children": "Recoil"}]},
-																						{"astryx": "Text", "bind": {"children": "read.rate_build.spray_words"}, "props": {"type": "supporting"}}
-																					]
-																				},
-																				{
-																					"draw": {
-																						"w": 100,
-																						"h": 100,
-																						"steps": [
-																							{"step": "rect", "x": 1, "y": 1, "w": 98, "h": 98, "r": 6, "fill": "surface", "stroke": "border", "width": 0.6},
-																							{"step": "line", "x1": 8, "y1": 36, "x2": 92, "y2": 36, "stroke": "border", "width": 0.4},
-																							{"step": "line", "x1": 8, "y1": 64, "x2": 92, "y2": 64, "stroke": "border", "width": 0.4},
-																							{"step": "line", "x1": 50, "y1": 6, "x2": 50, "y2": 94, "stroke": "border", "width": 0.6, "dashed": true},
-																							{
-																								"step": "polyline",
-																								"points": [
-																									[{"of": "read.rate_build.spray_was.x1"}, {"of": "read.rate_build.spray_was.y1"}],
-																									[{"of": "read.rate_build.spray_was.x2"}, {"of": "read.rate_build.spray_was.y2"}],
-																									[{"of": "read.rate_build.spray_was.x3"}, {"of": "read.rate_build.spray_was.y3"}],
-																									[{"of": "read.rate_build.spray_was.x4"}, {"of": "read.rate_build.spray_was.y4"}],
-																									[{"of": "read.rate_build.spray_was.x5"}, {"of": "read.rate_build.spray_was.y5"}],
-																									[{"of": "read.rate_build.spray_was.x6"}, {"of": "read.rate_build.spray_was.y6"}],
-																									[{"of": "read.rate_build.spray_was.x7"}, {"of": "read.rate_build.spray_was.y7"}],
-																									[{"of": "read.rate_build.spray_was.x8"}, {"of": "read.rate_build.spray_was.y8"}],
-																									[{"of": "read.rate_build.spray_was.x9"}, {"of": "read.rate_build.spray_was.y9"}],
-																									[{"of": "read.rate_build.spray_was.x10"}, {"of": "read.rate_build.spray_was.y10"}]
-																								],
-																								"stroke": "muted",
-																								"width": 0.8,
-																								"opacity": 0.33
-																							},
-																							{
-																								"step": "circle",
-																								"x": {"of": "read.rate_build.spray_was.x1"},
-																								"y": {"of": "read.rate_build.spray_was.y1"},
-																								"r": 1.5,
-																								"fill": "muted",
-																								"opacity": 0.55
-																							},
-																							{
-																								"step": "circle",
-																								"x": {"of": "read.rate_build.spray_was.x2"},
-																								"y": {"of": "read.rate_build.spray_was.y2"},
-																								"r": 1.5,
-																								"fill": "muted",
-																								"opacity": 0.55
-																							},
-																							{
-																								"step": "circle",
-																								"x": {"of": "read.rate_build.spray_was.x3"},
-																								"y": {"of": "read.rate_build.spray_was.y3"},
-																								"r": 1.5,
-																								"fill": "muted",
-																								"opacity": 0.55
-																							},
-																							{
-																								"step": "circle",
-																								"x": {"of": "read.rate_build.spray_was.x4"},
-																								"y": {"of": "read.rate_build.spray_was.y4"},
-																								"r": 1.5,
-																								"fill": "muted",
-																								"opacity": 0.55
-																							},
-																							{
-																								"step": "circle",
-																								"x": {"of": "read.rate_build.spray_was.x5"},
-																								"y": {"of": "read.rate_build.spray_was.y5"},
-																								"r": 1.5,
-																								"fill": "muted",
-																								"opacity": 0.55
-																							},
-																							{
-																								"step": "circle",
-																								"x": {"of": "read.rate_build.spray_was.x6"},
-																								"y": {"of": "read.rate_build.spray_was.y6"},
-																								"r": 1.5,
-																								"fill": "muted",
-																								"opacity": 0.55
-																							},
-																							{
-																								"step": "circle",
-																								"x": {"of": "read.rate_build.spray_was.x7"},
-																								"y": {"of": "read.rate_build.spray_was.y7"},
-																								"r": 1.5,
-																								"fill": "muted",
-																								"opacity": 0.55
-																							},
-																							{
-																								"step": "circle",
-																								"x": {"of": "read.rate_build.spray_was.x8"},
-																								"y": {"of": "read.rate_build.spray_was.y8"},
-																								"r": 1.5,
-																								"fill": "muted",
-																								"opacity": 0.55
-																							},
-																							{
-																								"step": "circle",
-																								"x": {"of": "read.rate_build.spray_was.x9"},
-																								"y": {"of": "read.rate_build.spray_was.y9"},
-																								"r": 1.5,
-																								"fill": "muted",
-																								"opacity": 0.55
-																							},
-																							{
-																								"step": "circle",
-																								"x": {"of": "read.rate_build.spray_was.x10"},
-																								"y": {"of": "read.rate_build.spray_was.y10"},
-																								"r": 1.5,
-																								"fill": "muted",
-																								"opacity": 0.55
-																							},
-																							{
-																								"step": "polyline",
-																								"points": [
-																									[{"of": "read.rate_build.spray.x1"}, {"of": "read.rate_build.spray.y1"}],
-																									[{"of": "read.rate_build.spray.x2"}, {"of": "read.rate_build.spray.y2"}],
-																									[{"of": "read.rate_build.spray.x3"}, {"of": "read.rate_build.spray.y3"}],
-																									[{"of": "read.rate_build.spray.x4"}, {"of": "read.rate_build.spray.y4"}],
-																									[{"of": "read.rate_build.spray.x5"}, {"of": "read.rate_build.spray.y5"}],
-																									[{"of": "read.rate_build.spray.x6"}, {"of": "read.rate_build.spray.y6"}],
-																									[{"of": "read.rate_build.spray.x7"}, {"of": "read.rate_build.spray.y7"}],
-																									[{"of": "read.rate_build.spray.x8"}, {"of": "read.rate_build.spray.y8"}],
-																									[{"of": "read.rate_build.spray.x9"}, {"of": "read.rate_build.spray.y9"}],
-																									[{"of": "read.rate_build.spray.x10"}, {"of": "read.rate_build.spray.y10"}]
-																								],
-																								"stroke": "accent",
-																								"width": 1.2,
-																								"opacity": 0.6
-																							},
-																							{"step": "circle", "x": {"of": "read.rate_build.spray.x1"}, "y": {"of": "read.rate_build.spray.y1"}, "r": 2.1, "fill": "accent", "opacity": 1},
-																							{"step": "circle", "x": {"of": "read.rate_build.spray.x2"}, "y": {"of": "read.rate_build.spray.y2"}, "r": 2.1, "fill": "accent", "opacity": 1},
-																							{"step": "circle", "x": {"of": "read.rate_build.spray.x3"}, "y": {"of": "read.rate_build.spray.y3"}, "r": 2.1, "fill": "accent", "opacity": 1},
-																							{"step": "circle", "x": {"of": "read.rate_build.spray.x4"}, "y": {"of": "read.rate_build.spray.y4"}, "r": 2.1, "fill": "accent", "opacity": 1},
-																							{"step": "circle", "x": {"of": "read.rate_build.spray.x5"}, "y": {"of": "read.rate_build.spray.y5"}, "r": 2.1, "fill": "accent", "opacity": 1},
-																							{"step": "circle", "x": {"of": "read.rate_build.spray.x6"}, "y": {"of": "read.rate_build.spray.y6"}, "r": 2.1, "fill": "accent", "opacity": 1},
-																							{"step": "circle", "x": {"of": "read.rate_build.spray.x7"}, "y": {"of": "read.rate_build.spray.y7"}, "r": 2.1, "fill": "accent", "opacity": 1},
-																							{"step": "circle", "x": {"of": "read.rate_build.spray.x8"}, "y": {"of": "read.rate_build.spray.y8"}, "r": 2.1, "fill": "accent", "opacity": 1},
-																							{"step": "circle", "x": {"of": "read.rate_build.spray.x9"}, "y": {"of": "read.rate_build.spray.y9"}, "r": 2.1, "fill": "accent", "opacity": 1},
-																							{"step": "circle", "x": {"of": "read.rate_build.spray.x10"}, "y": {"of": "read.rate_build.spray.y10"}, "r": 2.1, "fill": "accent", "opacity": 1}
-																						]
-																					},
-																					"height": 190,
-																					"label": "Where ten shots land with the trigger held"
-																				},
+																				{"astryx": "Heading", "props": {"level": 4}, "children": "In a fight"},
 																				{
 																					"astryx": "MetadataList",
 																					"props": {"columns": "single"},
 																					"children": [
+																						{
+																							"astryx": "MetadataListItem",
+																							"props": {"label": "Shots land within"},
+																							"children": [{"astryx": "Text", "bind": {"children": "read.rate_build.shots.patch"}, "props": {"weight": "medium", "hasTabularNumbers": true}}]
+																						},
+																						{
+																							"astryx": "MetadataListItem",
+																							"when": {"key": "read.rate_build.shots.moved"},
+																							"props": {"label": "As it starts, within"},
+																							"children": [{"astryx": "Text", "bind": {"children": "read.rate_build.shots.patch_was"}, "props": {"color": "secondary", "hasTabularNumbers": true}}]
+																						},
 																						{
 																							"astryx": "MetadataListItem",
 																							"props": {"label": "Hits to drop a player"},

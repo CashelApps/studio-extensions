@@ -1,0 +1,45 @@
+{
+  "type": "object",
+  "properties": {
+    "how_many_kinds": {
+      "type": "integer",
+      "description": "How many different people, 1 to 12; 6 if unset.",
+      "minimum": 1,
+      "maximum": 12
+    },
+    "style": {
+      "type": "string",
+      "description": "Their shapes: rounded for cartoon and low-poly games, blocky for voxel ones.",
+      "enum": [
+        "rounded",
+        "blocky"
+      ]
+    },
+    "palette": {
+      "type": "string",
+      "description": "Their clothes.",
+      "enum": [
+        "everyday",
+        "festival",
+        "medieval",
+        "future",
+        "plain"
+      ]
+    },
+    "colours": {
+      "type": "array",
+      "description": "Colours for their tops in place of the palette's, such as a team's.",
+      "items": {
+        "type": "string",
+        "description": "A colour, #rrggbb.",
+        "pattern": "^#[0-9a-fA-F]{6}$"
+      },
+      "minItems": 1,
+      "maxItems": 16
+    },
+    "crowd": {
+      "type": "string",
+      "description": "The crowd to make of them. Every crowd that has nobody yet if unset."
+    }
+  }
+}
