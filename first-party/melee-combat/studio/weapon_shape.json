@@ -27,7 +27,13 @@
               "props": {"label": "Read its shape", "variant": "secondary", "icon": "eye"}
             }
           ],
-          "when": {"key": "filled", "not": true}
+          "when": {"key": "drawn_as", "is": null}
+        },
+        {
+          "astryx": "Text",
+          "props": {"type": "supporting"},
+          "bind": {"children": "drawn_as"},
+          "when": {"key": "drawn_as"}
         },
         {
           "astryx": "Grid",

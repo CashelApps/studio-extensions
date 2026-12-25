@@ -365,7 +365,7 @@ end
 --- the Weapon is.
 function Armoury.show_shape(id: string, chosen)
 	local state = Forge.form(chosen)
-	state.filled = true
+	state.drawn_as = `Drawn now: {Forge.words(chosen)}.`
 	studio.write_panel({ part = `{Armoury.SHAPE}@{id}`, state = state })
 end
 
@@ -373,7 +373,7 @@ end
 --- that came from another game, still shows what every form starts as.
 function Armoury.shape_shown(id: string): boolean
 	local state = studio.read_panel({ part = `{Armoury.SHAPE}@{id}` })
-	return type(state) == "table" and state.filled == true
+	return type(state) == "table" and type(state.drawn_as) == "string"
 end
 
 return Armoury

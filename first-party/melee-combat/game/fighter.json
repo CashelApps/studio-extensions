@@ -503,27 +503,18 @@
           }
         },
         "stamina": {
-          "label": "Stamina",
+          "label": "Stamina and balance",
           "kind": {
-            "kind": "number",
+            "kind": "vector",
             "min": -1,
             "max": 1000,
             "step": 0.015625
           },
           "default": {
-            "number": -1
-          }
-        },
-        "balance": {
-          "label": "Balance",
-          "kind": {
-            "kind": "number",
-            "min": -1,
-            "max": 1000,
-            "step": 0.015625
-          },
-          "default": {
-            "number": -1
+            "vector": [
+              -1,
+              -1
+            ]
           }
         },
         "combo": {
@@ -652,20 +643,16 @@
               0
             ]
           }
-        }
-      }
-    },
-    "melee_weapon": {
-      "label": "Weapon it was handed",
-      "fields": {
-        "id": {
-          "label": "The Weapon in its hands, by its id",
+        },
+        "weapon": {
+          "label": "Weapon it was handed, as a number",
           "kind": {
-            "kind": "text",
-            "max_chars": 64
+            "kind": "int",
+            "min": 0,
+            "max": 2147483647
           },
           "default": {
-            "text": ""
+            "int": 0
           }
         }
       }

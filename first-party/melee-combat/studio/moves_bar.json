@@ -35,15 +35,22 @@
             {
               "astryx": "Button",
               "run": "load_moves",
-              "args": {"from": "style", "style": {"bind": "open_style"}, "moves": "", "fighter": ""},
+              "args": {"from": "style", "style": {"bind": "open_style"}, "moves": "", "fighter": "", "weapon": ""},
               "props": {"label": "Open the style", "variant": "secondary", "icon": "book"}
             },
             {"field": {"kind": "object", "key": "fighter", "label": "Fighter"}},
             {
               "astryx": "Button",
               "run": "load_moves",
-              "args": {"from": "fighter", "style": "", "moves": ""},
-              "props": {"label": "Open its moves", "variant": "secondary", "icon": "person"}
+              "args": {"from": "fighter", "style": "", "moves": "", "weapon": ""},
+              "props": {"label": "Open the fighter's", "variant": "secondary", "icon": "person"}
+            },
+            {"field": {"kind": "asset", "key": "weapon", "label": "Weapon", "data": "weapon"}},
+            {
+              "astryx": "Button",
+              "run": "load_moves",
+              "args": {"from": "weapon", "style": "", "moves": "", "fighter": ""},
+              "props": {"label": "Open the weapon's", "variant": "secondary", "icon": "cube"}
             }
           ]
         },
@@ -51,7 +58,7 @@
           "astryx": "Text",
           "when": {"key": "checked_title", "is": ""},
           "props": {"type": "supporting"},
-          "children": "Open a style or a fighter to start from. Each move is a card, joined to the moves that can follow it."
+          "children": "Open a style, a fighter or a weapon to start from. Each move is a card, joined to the moves that can follow it."
         },
         {
           "astryx": "VStack",
@@ -106,7 +113,7 @@
                     {
                       "astryx": "Button",
                       "run": "load_moves",
-                      "args": {"from": "moves", "moves": {"bind": "words"}, "style": "", "fighter": ""},
+                      "args": {"from": "moves", "moves": {"bind": "words"}, "style": "", "fighter": "", "weapon": ""},
                       "props": {"label": "Draw these words", "variant": "secondary", "icon": "gitBranch", "size": "sm"}
                     },
                     {

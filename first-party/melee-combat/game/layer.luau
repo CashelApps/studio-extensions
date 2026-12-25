@@ -48,7 +48,6 @@ local FIGHT = {
 	hold = "melee.hold",
 	open = "melee.open",
 	stamina = "melee.stamina",
-	balance = "melee.balance",
 	combo = "melee.combo",
 	last = "melee.last",
 	hurt = "melee.hurt",
@@ -58,11 +57,9 @@ local FIGHT = {
 	drive = "melee.drive",
 	struck = "melee.struck",
 	step = "melee.step",
+	weapon = "melee.weapon",
 }
 Layer.FIGHT = FIGHT
--- The Weapon a script or a button put in its hands, by its id: empty while
--- it holds the one it was made with.
-local HOLDS = "melee_weapon.id"
 -- What hits, blocks and the rest are to the looks, by number.
 local EFFECT = { hit = 1, heavy = 2, blocked = 3, parried = 4, broken = 5 }
 Layer.EFFECT = EFFECT
@@ -184,8 +181,8 @@ end
 -- What it is asked for, and what it has in its hands when that isn't its
 -- own: `held` is a style by its place in the list and `might` its power in
 -- hundredths, each 0 for the fighter's own. All four are in one number of
--- its state, and `weapon` beside them is the id of one of the game's
--- Weapons, "" for the one it was made with.
+-- its state. `weapon` beside them is the id of one of the game's Weapons, ""
+-- for the one it was made with, kept as a number.
 local function pack_wants(me)
 	return me.want + 8 * me.button + 64 * me.held + 4096 * me.might
 end
@@ -217,8 +214,6 @@ local function load(f)
 	local wants, want_at = game.get(o, FIGHT.wants)
 	local me = {
 		doing = Core.DOING[game.get(o, FIGHT.doing) + 1],
-		stamina = game.get(o, FIGHT.stamina),
-		balance = game.get(o, FIGHT.balance),
 		combo = game.get(o, FIGHT.combo),
 		target = game.get(o, FIGHT.target),
 		want = wants % 8,
@@ -226,7 +221,7 @@ local function load(f)
 		held = floor(wants / 64) % 64,
 		might = floor(wants / 4096),
 		want_at = want_at,
-		weapon = get(o, HOLDS) or "",
+		weapon = Weapons.numbered(game.get(o, FIGHT.weapon)),
 	}
 	f.me = me
 	take_in_hand(f)
@@ -234,6 +229,7 @@ local function load(f)
 	local at = game.get(o, FIGHT.move)
 	me.move = if at > 0 then moves_of(f).order[at] or "" else ""
 	me.struck = unpack_struck(game.get(o, FIGHT.struck))
+	me.stamina, me.balance = game.get(o, FIGHT.stamina)
 	me.began, me.ends = game.get(o, FIGHT.when)
 	me.freeze, me.chain = game.get(o, FIGHT.hold)
 	me.open, me.open_until = game.get(o, FIGHT.open)
@@ -325,8 +321,6 @@ local function save(f)
 	if me.doing ~= was.doing then
 		game.set(o, FIGHT.doing, Core.DOES[me.doing])
 	end
-	one(FIGHT.stamina, "stamina")
-	one(FIGHT.balance, "balance")
 	one(FIGHT.combo, "combo")
 	one(FIGHT.target, "target")
 	if me.move ~= was.move then
@@ -335,6 +329,7 @@ local function save(f)
 	if me.struck ~= was.struck then
 		game.set(o, FIGHT.struck, pack_struck(me.struck))
 	end
+	pair(FIGHT.stamina, "stamina", "balance")
 	pair(FIGHT.when, "began", "ends")
 	pair(FIGHT.hold, "freeze", "chain")
 	pair(FIGHT.open, "open", "open_until")
@@ -346,7 +341,9 @@ local function save(f)
 	if wants ~= pack_wants(was) or me.want_at ~= was.want_at then
 		game.set(o, FIGHT.wants, wants, me.want_at)
 	end
-	one(HOLDS, "weapon")
+	if me.weapon ~= was.weapon then
+		game.set(o, FIGHT.weapon, Weapons.number(me.weapon))
+	end
 	local bits = me.strikes
 		+ me.landed * 16
 		+ me.locked * 64

@@ -14,32 +14,54 @@ Weapons.SHARES = { power = true, pace = true, reach = true, knock = true }
 
 -- READING --------------------------------------------------------------
 
--- What was read this tick, by id: several fighters may hold the same one,
--- and a change made while the game runs shows on the next.
-local read_at, kept = nil, {}
-
 -- A Weapon by its id: its fields, or nil when the game has no such Weapon.
 function Weapons.read(id)
 	if type(id) ~= "string" or id == "" then
 		return nil
 	end
-	local now = game.tick()
-	if read_at ~= now then
-		read_at, kept = now, {}
-	end
-	local weapon = kept[id]
-	if weapon == nil then
-		local ok, held = pcall(game.data, id, nil, KIND)
-		weapon = if ok and type(held) == "table" then held else false
-		kept[id] = weapon
-	end
-	return weapon or nil
+	local ok, held = pcall(game.data, id, nil, KIND)
+	return if ok and type(held) == "table" then held else nil
 end
 
 -- The ids of every Weapon the game has, in the order of their ids.
 function Weapons.list()
 	local ok, list = pcall(game.data_list, KIND)
 	return if ok and type(list) == "table" then list else {}
+end
+
+-- What tells one id from another in a number: 0 to 524286.
+local function mark_of(id)
+	local mark = 0
+	for at = 1, #id do
+		mark = (mark * 131 + string.byte(id, at)) % 524287
+	end
+	return mark
+end
+
+-- One of the game's Weapons as a number, since a behaviour's state keeps no
+-- words: its place in their list and the mark of its id. 0 is none.
+function Weapons.number(id)
+	local at = table.find(Weapons.list(), id)
+	return if at then min(at, 4095) + 4096 * mark_of(id) else 0
+end
+
+-- The id a number stands for, or "" when the game has no such Weapon. It is
+-- where it was in the list, unless others were made or thrown away since.
+function Weapons.numbered(number)
+	if number == 0 then
+		return ""
+	end
+	local list, mark = Weapons.list(), math.floor(number / 4096)
+	local there = list[number % 4096]
+	if there and mark_of(there) == mark then
+		return there
+	end
+	for _, id in ipairs(list) do
+		if mark_of(id) == mark then
+			return id
+		end
+	end
+	return ""
 end
 
 -- The id of the Weapon a script names by its id or its name, or nil.

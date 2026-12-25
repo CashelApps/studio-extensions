@@ -954,7 +954,7 @@
                               "astryx": "TextInput",
                               "key": "forge_name",
                               "default": "",
-                              "props": {"label": "Name", "placeholder": "Iron Sword", "maxLength": 60, "size": "sm"}
+                              "props": {"label": "Name", "placeholder": "Iron Sword", "size": "sm"}
                             },
                             {
                               "astryx": "HStack",
@@ -1066,44 +1066,60 @@
                           "props": {"gap": 3},
                           "children": [
                             {
+                              "field": {
+                                "kind": "asset",
+                                "key": "weapon",
+                                "label": "Weapon",
+                                "about": "Press Watch it on a card, or choose one here.",
+                                "data": "weapon"
+                              }
+                            },
+                            {
                               "astryx": "VStack",
                               "props": {"gap": 2},
                               "children": [
-                                {"stage": "weapon_stage", "height": 400},
                                 {
-                                  "astryx": "HStack",
-                                  "props": {"gap": 2, "vAlign": "center", "wrap": "wrap"},
+                                  "astryx": "VStack",
+                                  "props": {"gap": 2},
                                   "children": [
+                                    {"stage": "weapon_stage", "height": 400},
                                     {
-                                      "astryx": "Button",
-                                      "run": "pick",
-                                      "args": {"weapon": {"bind": "weapon"}, "page": "frames"},
-                                      "props": {"label": "Its frame data", "variant": "ghost", "icon": "chart", "size": "sm"}
-                                    },
-                                    {
-                                      "astryx": "Text",
-                                      "props": {"type": "supporting"},
-                                      "children": "Your own character swings it at a partner. Your game stays as it is."
+                                      "astryx": "HStack",
+                                      "props": {"gap": 2, "vAlign": "center", "wrap": "wrap"},
+                                      "children": [
+                                        {
+                                          "astryx": "Button",
+                                          "run": "pick",
+                                          "args": {"weapon": {"bind": "weapon"}, "page": "frames"},
+                                          "props": {"label": "Its frame data", "variant": "ghost", "icon": "chart", "size": "sm"}
+                                        },
+                                        {
+                                          "astryx": "Text",
+                                          "props": {"type": "supporting"},
+                                          "children": "Your own character swings it at a partner. Your game stays as it is."
+                                        }
+                                      ]
                                     }
-                                  ]
+                                  ],
+                                  "when": {"key": "read.list_fighters.ready"}
+                                },
+                                {
+                                  "astryx": "EmptyState",
+                                  "when": {"key": "read.list_fighters.not_ready"},
+                                  "props": {
+                                    "title": "Make your first fighter to watch it here",
+                                    "icon": "play",
+                                    "isCompact": true,
+                                    "description": "Making one brings the fighter into your game."
+                                  }
                                 }
                               ],
-                              "when": {"key": "read.list_fighters.ready"}
-                            },
-                            {
-                              "astryx": "EmptyState",
-                              "when": {"key": "read.list_fighters.not_ready"},
-                              "props": {
-                                "title": "Make your first fighter to watch it here",
-                                "icon": "play",
-                                "isCompact": true,
-                                "description": "Making one brings the fighter into your game."
-                              }
+                              "when": {"key": "weapon"}
                             }
                           ]
                         }
                       ],
-                      "when": {"key": "weapon", "not": ""}
+                      "when": {"key": "read.list_weapons.some"}
                     }
                   ]
                 }

@@ -14,13 +14,13 @@ local function arm(weapon, set, style, text)
 	local says
 	if weapon.values.style == style and weapon.values.moves == text then
 		says = weapon.name .. " already has these moves."
-		Common.show(Common.BAR, Common.said({ weapon = weapon.id, weapon_name = weapon.name }, "checked", "info", says))
+		Common.show(Common.BAR, Common.said({ weapon = weapon.id }, "checked", "info", says))
 		return { weapon = weapon.id, says = says }
 	end
 	studio.edit_data_assets({ edits = { { asset = weapon.id, values = { style = style, moves = text } } } })
 	local what = if text == "" then "the " .. string.lower(Core.STYLES[style].label) .. " style" else #set.order .. " moves of its own"
 	says = weapon.name .. " is fought with " .. what .. " now."
-	Common.show(Common.BAR, Common.said({ weapon = weapon.id, weapon_name = weapon.name }, "checked", "success", says, "Everybody who holds it swings it so. One Undo takes it back."))
+	Common.show(Common.BAR, Common.said({ weapon = weapon.id }, "checked", "success", says, "Everybody who holds it swings it so. One Undo takes it back."))
 	return { weapon = weapon.id, says = says }
 end
 

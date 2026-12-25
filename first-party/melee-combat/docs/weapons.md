@@ -126,3 +126,152 @@ A chest, a shop or a pick-up gives a fighter a Weapon with one line. See
   "expect": { "changes": true, "says": "Made Sunblade, a greatsword" }
 }
 ```
+
+Four to start with come from one call, each with a model, a picture and
+moves of its own:
+
+```cashel-call
+{
+  "space": "3d",
+  "start": [
+    { "edit": "create_scene", "scene": "main", "name": "Main" }
+  ],
+  "tool": "starter_weapons",
+  "arguments": { "look": "toon" },
+  "expect": { "changes": true, "says": "Hunter's Spear" }
+}
+```
+
+The rest work on Weapons the game has, by their names or their ids.
+`list_weapons` says which those are:
+
+```cashel-call
+{
+  "space": "3d",
+  "start": [
+    { "edit": "create_scene", "scene": "main", "name": "Main" }
+  ],
+  "tool": "list_weapons",
+  "arguments": {},
+  "expect": { "changes": false, "says": "The game has no Weapon yet" }
+}
+```
+
+Where a game has no Weapon of that name, each says so and changes nothing.
+To set the numbers a Weapon comes to, and to bring several level:
+
+```cashel-call
+{
+  "space": "3d",
+  "start": [
+    { "edit": "create_scene", "scene": "main", "name": "Main" }
+  ],
+  "tool": "set_weapon",
+  "arguments": { "weapon": "Iron Sword", "damage": 14, "swings": 1.6, "reach": 2.1 },
+  "expect": { "stops": "has no Weapon called Iron Sword" }
+}
+```
+
+```cashel-call
+{
+  "space": "3d",
+  "start": [
+    { "edit": "create_scene", "scene": "main", "name": "Main" }
+  ],
+  "tool": "even_weapons",
+  "arguments": { "weapons": ["Iron Sword", "Stone Maul"], "by": "per_second" },
+  "expect": { "stops": "has no Weapon called Iron Sword" }
+}
+```
+
+To hand one to a fighter, beside what it holds already, and to change what
+the player holds in the game that is running:
+
+```cashel-call
+{
+  "space": "3d",
+  "start": [
+    { "edit": "create_scene", "scene": "main", "name": "Main" }
+  ],
+  "tool": "give_weapon",
+  "arguments": { "weapon": "Hunter's Spear", "fighter": "hero", "beside": true },
+  "expect": { "stops": "has no Weapon called Hunter's Spear" }
+}
+```
+
+```cashel-call
+{
+  "space": "3d",
+  "start": [
+    { "edit": "create_scene", "scene": "main", "name": "Main" }
+  ],
+  "tool": "try_weapon",
+  "arguments": { "weapon": "Twin Fangs" },
+  "expect": { "stops": "Make the player a fighter with make_fighter first" }
+}
+```
+
+To fit a model you brought in to the hand, and to turn a blade whose edge
+faces the wrong way:
+
+```cashel-call
+{
+  "space": "3d",
+  "start": [
+    { "edit": "create_scene", "scene": "main", "name": "Main" }
+  ],
+  "tool": "fit_weapon",
+  "arguments": { "model": "old-axe", "name": "Found Axe", "style": "axe" },
+  "expect": { "stops": "Bring it in from the Assets tab first" }
+}
+```
+
+```cashel-call
+{
+  "space": "3d",
+  "start": [
+    { "edit": "create_scene", "scene": "main", "name": "Main" }
+  ],
+  "tool": "turn_weapon",
+  "arguments": { "weapon": "Found Axe", "by": 180 },
+  "expect": { "stops": "has no Weapon called Found Axe" }
+}
+```
+
+And to open one, play its blow in its 3D view, or swing it at a target:
+
+```cashel-call
+{
+  "space": "3d",
+  "start": [
+    { "edit": "create_scene", "scene": "main", "name": "Main" }
+  ],
+  "tool": "open_weapon",
+  "arguments": { "weapon": "Iron Sword" },
+  "expect": { "stops": "has no Weapon called Iron Sword" }
+}
+```
+
+```cashel-call
+{
+  "space": "3d",
+  "start": [
+    { "edit": "create_scene", "scene": "main", "name": "Main" }
+  ],
+  "tool": "show_swing",
+  "arguments": { "weapon": "Iron Sword", "blow": "Heavy", "slow": true },
+  "expect": { "stops": "has no Weapon called Iron Sword" }
+}
+```
+
+```cashel-call
+{
+  "space": "3d",
+  "start": [
+    { "edit": "create_scene", "scene": "main", "name": "Main" }
+  ],
+  "tool": "weapon_range",
+  "arguments": { "weapon": "Iron Sword", "drill": "parries" },
+  "expect": { "stops": "has no Weapon called Iron Sword" }
+}
+```

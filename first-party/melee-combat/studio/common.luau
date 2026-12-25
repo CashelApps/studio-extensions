@@ -655,12 +655,16 @@ end
 
 -- POPUP ----------------------------------------------------------------
 
--- Writes some of a panel's values, keeping the rest the person set.
-function Common.show(panel, values)
+-- Writes some of a panel's values and empties the ones `emptied` names,
+-- keeping the rest the person set.
+function Common.show(panel, values, emptied)
 	local state = studio.read_panel({ part = panel })
 	state = if type(state) == "table" then state else {}
 	for key, value in pairs(values) do
 		state[key] = value
+	end
+	for _, key in ipairs(emptied or {}) do
+		state[key] = nil
 	end
 	studio.write_panel({ part = panel, state = state })
 end

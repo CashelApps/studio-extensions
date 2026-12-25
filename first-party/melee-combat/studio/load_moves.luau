@@ -31,8 +31,7 @@ function run(input)
 	local more = #f.set.order .. " moves. Change them, then press Check and play."
 	local shown = {
 		fighter = f.id,
-		weapon = if weapon then weapon.id else "",
-		weapon_name = if weapon then weapon.name else "",
+		weapon = weapon and weapon.id,
 		moves = f.text,
 		words = f.text,
 		notes = {},
@@ -41,6 +40,6 @@ function run(input)
 		shown.open_style = f.style
 	end
 	Common.said(shown, "checked", "info", title, more)
-	Common.show(Common.BAR, shown)
+	Common.show(Common.BAR, shown, if weapon then nil else { "weapon" })
 	return { graph = id, says = title .. ": " .. more, page = "combos" }
 end
