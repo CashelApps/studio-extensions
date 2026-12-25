@@ -1,0 +1,15 @@
+{
+  "viewer": "scene",
+  "trial": { "tool": "add_crowd", "values_of": "crowds" },
+  "frame": "changed",
+  "pointer": [
+    {
+      "brush": "place",
+      "on": "ground",
+      "radius": 2,
+      "label": "Draw where they go",
+      "about": "Drag over the ground: round a place, along a way or along a front row. Each stroke tries again."
+    }
+  ],
+  "about": "The crowd as it would be in your game, tried out before it is kept."
+}

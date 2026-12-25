@@ -13,6 +13,7 @@ These are the plugins made by Cashel. Each folder contains a Studio plugin manif
 | [Dialogue and Quests](dialogue-quests/docs/index.md) | Draw branching quests with choices people remember and several endings, with a talk box, tracker and journal. | A quest with one choice and two endings, played through in Try it |
 | [Diggable Worlds](diggable-worlds/docs/index.md) | Dig, tunnel, blast and mine ground made of layers, ore and caves, in 3D and flat games. | A flat test level, set up in one press |
 | [Houdini Bridge](houdini-bridge/docs/index.md) | Inspect a trusted Houdini Digital Asset and generate a model from its settings. | A local building generator and a copy of a model |
+| [Living Crowds](living-crowds/docs/index.md) | Fill streets, squares and stands with thousands of people who react, a town with homes and jobs, and traffic. | A 3D scene with some open ground |
 | [Melee Combat](melee-combat/docs/index.md) | Give any character strings of blows, blocks, parries, dodges and lock-on, and build your own combos. | A 3D, side-on or top-down game with a player |
 | [Parkour](parkour/docs/index.md) | Give a character slides, vaults, climbs, wall runs, ziplines, a grappling hook and rails, then map where it can go. | A character and a few boxes to climb |
 | [Project Health](project-health/docs/index.md) | Check a game and explain which problems to fix first. | A quick check on a saved game |
