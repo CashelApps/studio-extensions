@@ -4,13 +4,13 @@
   "version": "1.0.0",
   "maker": "Cashel",
   "licence": "Proprietary",
-  "description": "Armies of thousands that march, charge, hold, break and run. Write two armies in plain words and a battle is ready to play in one press, in 3D or 2D and in any art style. Lead it from above with the mouse or a finger, or from the middle of it as a hero. Plan it on a map of the field, see who would win before you press Play, and make your own soldiers, formations and rules.",
+  "description": "Armies of thousands that march, charge, hold, break and run. Write two armies in plain words and a battle is ready to play in one press, in 3D or 2D and in any art style. Lead it from above with the mouse or a finger, or from the middle of it as a hero. Plan it on your own ground with the real armies in front of you, see who would win before you press Play, and make your own soldiers, formations and rules.",
   "category": "plugin",
-  "needs": {"studio_tools": 4, "sockets": 12, "script_api": 246},
+  "needs": {"studio_tools": 4, "sockets": 30, "script_api": 246},
   "docs": "docs",
   "skill": "skills/huge-battles",
   "reaches": {
-    "reads_game": "Finds the game's regiments, the ground they stand on, its players and its screens, to draw the battle's map, forecast it and say what is in its way.",
+    "reads_game": "Finds the game's regiments, the ground they stand on, its players and its screens, to show the battle live, forecast it and say what is in its way.",
     "changes_game": "Sets up, moves and changes the regiments, the battle's rules, the commander, their camera and controls, and the battle's own part of the HUD, as you ask."
   },
   "game_parts": [
@@ -131,7 +131,12 @@
       "description": "Finds what would stop the game's battle, or spoil it: nobody to fight, soldiers the army book doesn't know, regiments that start inside each other. A game with no battle passes."
     },
     {"kind": "panel", "id": "battles", "socket": "popup", "label": "Huge battles", "ui": "studio/battles.json"},
-    {"kind": "panel", "id": "by_hand", "socket": "popup", "label": "Place by hand", "stage": "studio/by_hand.json"}
+    {"kind": "panel", "id": "field", "socket": "popup", "label": "Battlefield", "stage": "studio/field.json"},
+    {"kind": "panel", "id": "new_battle", "socket": "popup", "label": "New battle", "stage": "studio/new_battle.json"},
+    {"kind": "panel", "id": "line_up", "socket": "popup", "label": "Line up", "stage": "studio/line_up.json"},
+    {"kind": "panel", "id": "recruit", "socket": "popup", "label": "New regiments", "stage": "studio/recruit.json"},
+    {"kind": "panel", "id": "formation", "socket": "popup", "label": "Formation", "stage": "studio/formation.json"},
+    {"kind": "panel", "id": "screens", "socket": "popup", "label": "Battle screens", "stage": "studio/screens.json"}
   ],
   "tune": [
     {

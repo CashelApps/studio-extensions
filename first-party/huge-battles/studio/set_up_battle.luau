@@ -8,6 +8,7 @@ local Plan = require("./plan")
 local Say = require("./say")
 local Scene = require("./scene")
 local Screens = require("./screens")
+local Stage = require("./stage")
 local Window = require("./window")
 
 local KEEP = "Leave it"
@@ -38,6 +39,33 @@ local function wanted(a)
 		error('A battle needs at least two armies. Pick a ready-made one, or write two, such as "3 spearmen, 2 archers, heavy cavalry, swordsmen general".', 0)
 	end
 	return out
+end
+
+-- What the New battle page asks for: a ready-made battle, or the armies the
+-- person wrote.
+local function on_the_page()
+	local kept = Say.kept()
+	local a: any = { replace = true, view = kept.new_view }
+	if kept.new_from ~= "own" then
+		a.ready = kept.new_ready
+		return a
+	end
+	a.lead, a.gap = kept.new_lead, kept.new_gap
+	for army = 1, Army.MOST do
+		for _, part in { "army", "style", "plan", "side" } do
+			a[`{part}_{army}`] = kept[`new_{part}_{army}`]
+		end
+	end
+	return a
+end
+
+-- What its live view shows: both armies on the person's own ground, from
+-- behind the one that is led.
+local function seen(model, says: string)
+	local list = {}
+	Stage.names(model, list)
+	local fx, fz = Stage.ours(model)
+	return { drawings = list, look = Stage.over(model, model.regiments, fx, fz, 26), says = says }
 end
 
 -- Looks at the battle from above and behind the led army: a player with no
@@ -114,6 +142,10 @@ function run(input)
 	local model = Army.read()
 	if #model.unread > 0 then
 		error(`Couldn't read {Say.list(model.unread)} in the scene's file. Check that the game opens, then try again. Nothing changed.`, 0)
+	end
+	local view_of = Window.one_of(a.stage, { "new" }, "a view of the planner's")
+	if view_of then
+		a = on_the_page()
 	end
 	local said = wanted(a)
 	local lead = Say.whole(a.lead) or 1
@@ -325,7 +357,7 @@ function run(input)
 		more ..= ` {why}`
 	end
 	Forecast.forget()
-	local values: any = { battle = model.battle.object, new_lead = tostring(lead), new_gap = said.gap }
+	local values: any = { battle = model.battle.object, unit = "", moves = {}, new_lead = tostring(lead), new_gap = said.gap }
 	for army = 1, Army.MOST do
 		values[`new_army_{army}`] = said.armies[army] or ""
 		values[`new_style_{army}`] = said.styles[army] or "line"
@@ -335,5 +367,10 @@ function run(input)
 		values[`new_side_{army}`] = tostring(rules[`side_{army}`] or army)
 	end
 	Window.show(model, "success", title, more, values)
+	if view_of then
+		local shown = seen(model, `{title}. {more}`)
+		shown.page = "field"
+		return shown
+	end
 	return { says = `{title}. {more}`, page = "field" }
 end

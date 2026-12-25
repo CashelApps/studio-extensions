@@ -65,6 +65,6 @@
     {"tool": "add_battle_screens", "expect": {"says": "already there, in the storybook look", "changes": false}},
     {"tool": "set_battle", "arguments": {"pace": 1.5, "lead": 2}, "expect": {"changes": true}},
     {"tool": "set_up_battle", "arguments": {"ready": "horde", "replace": true}, "expect": {"changes": true}},
-    {"tool": "read_battle", "arguments": {"draw": true}, "expect": {"says": "Drew the battle", "changes": false}}
+    {"tool": "read_battle", "arguments": {"put_back": true}, "expect": {"says": "Put them back where they stand in the game", "changes": false}}
   ]
 }

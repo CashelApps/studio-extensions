@@ -122,27 +122,22 @@
       "description": "Which way it looks: north, east, south, west, north east and so on, or degrees.",
       "maxLength": 20
     },
-    "card": {
-      "type": "string",
-      "description": "The card pressed on the planner's map.",
-      "maxLength": 60
-    },
-    "cards": {
-      "type": "array",
-      "items": {
-        "type": "string",
-        "maxLength": 60
-      },
-      "maxItems": 300,
-      "description": "The cards picked on the planner's map."
-    },
     "row": {
       "type": "object",
       "description": "The row pressed in the planner's table."
     },
     "pointer": {
       "type": "object",
-      "description": "What was dragged on the planner's stage."
+      "description": "What the person clicked or dragged on the planner's live view. The Studio fills it in."
+    },
+    "stage": {
+      "type": "string",
+      "description": "Only for the planner's own live views: takes the rest from what its page shows.",
+      "enum": [
+        "field",
+        "recruit",
+        "formation"
+      ]
     }
   },
   "additionalProperties": false

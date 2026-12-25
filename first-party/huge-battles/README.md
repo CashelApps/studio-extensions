@@ -4,11 +4,12 @@ Armies of thousands for any Cashel game, in 3D or 2D and in any art style.
 Write two armies in plain words and a battle is ready to play in one press:
 regiments that march, wheel, charge, hold, tire, lose their nerve, run and
 rally. Lead one from above with the mouse, a finger or a gamepad, or from
-the middle of it as a hero. The planner shows the field from above, plays
-the battle out many times to say who would win, makes the two sides fair,
-and lets a game write its own soldiers, formations and rules.
+the middle of it as a hero. The planner shows the game's own field live, with
+the real armies on it to drag about, plays the battle out many times to say
+who would win, makes the two sides fair, and lets a game write its own
+soldiers, formations and rules.
 
-Requires Studio tools 4, sockets 12 and game script API 246 or later.
+Requires Studio tools 4, sockets 30 and game script API 246 or later.
 Everything here is Cashel's own work. See
 `NOTICE-cashel.huge-battles.txt` for the licence terms.
 
@@ -39,10 +40,13 @@ can be fought in another engine by writing the thin parts again.
 - `game/marks.luau`: the lines and rings drawn under regiments.
 - `studio/army.luau` and `studio/scene.luau`: read the open game's battle
   and write changes to it.
-- `studio/battles.json` and `studio/by_hand.json`: the planner's window and
-  its drag-and-drop stage.
-- `studio/window.luau`, `studio/map.luau`, `studio/say.luau` and
-  `studio/json.luau`: what the window shows and how it says it.
+- `studio/battles.json`: the planner's window. `studio/field.json`,
+  `new_battle.json`, `line_up.json`, `recruit.json`, `formation.json` and
+  `screens.json` beside it are its live views of the game, and
+  `studio/stage.luau` is what they share: where each looks from, the lines
+  round a regiment, and what a click or a drag on the grass asks for.
+- `studio/window.luau`, `studio/say.luau` and `studio/json.luau`: what the
+  window shows and how it says it.
 - `studio/hud.luau` and `studio/screens.luau`: the battle's screens in five
   looks, as one marked block in the HUD whose `--hb-` variables restyle it.
 - `studio/check_battle.luau`: what is in the way of a good battle, for the

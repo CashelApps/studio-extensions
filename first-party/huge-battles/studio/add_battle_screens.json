@@ -31,6 +31,13 @@
     "remove": {
       "type": "boolean",
       "description": "Take the battle's screens out instead."
+    },
+    "stage": {
+      "type": "string",
+      "description": "Only for the planner's own live views: takes the rest from what its page shows.",
+      "enum": [
+        "screens"
+      ]
     }
   },
   "additionalProperties": false

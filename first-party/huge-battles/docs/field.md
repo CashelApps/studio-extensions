@@ -1,30 +1,51 @@
 # Battlefield
 
-The map shows the field from above, north up, like counters on a table. Each
-card is a regiment: a counter in its army's colour, in the shape of its
-formation and turned the way it faces, with the sign of its kind of soldier.
-Long empty stretches of field are drawn short, so no card hides another.
+The Battlefield page shows your own game: the real armies on the real ground,
+with every regiment in a list beside them. Look round it with the mouse, as
+in any other view of the Studio.
 
-Drag a card to move one regiment, or an army's frame to move all of it, then
-press **Move them in the game**. Press a card to see that regiment closely,
-or pick several to change them together.
+Press **Give orders** in the view, then:
 
-If the map is empty but the game has a battle, press **Draw the map**. When
-you change the battle in the scene, the planner says so and offers to draw it
-again.
+- **Click a regiment** to pick it. The list picks it too, and the panel under
+  it shows its numbers.
+- **Drag a regiment** to move it. Pick an army in the list first and a drag
+  takes all of it.
+- **Drag over open ground** to draw the picked regiment's new line. It stands
+  along the line you drew, as wide as you drew it, looking at the enemy. A
+  whole army turns with its new front in the same way.
 
-With regiments picked you can:
+Nothing you drag is in the game yet. An arrow shows where each regiment came
+from, and **Make it in the game** keeps them there. **Put them back** lets the
+moves go.
 
-- change their kind, formation and number of soldiers;
-- turn them left, right, round, or to face the enemy;
-- copy them, or take them off the field;
-- have them stand their ground, or come on later as reinforcements;
-- give them the army's general.
+Press **Play** in the view and both armies fight from where they stand now,
+so you can see what a move did before you keep it.
+
+With a regiment picked you can:
+
+- change its kind, formation and number of soldiers;
+- turn it left, right, round, or to face the enemy;
+- copy it, or take it off the field;
+- have it stand its ground, or come on later as reinforcements;
+- give it the army's general.
 
 Everything one press does is one Undo.
 
 You can say which regiments in words as well. `red archers`, `army 2` and
 `blue heavy cavalry` all work, and so does an object's id.
+
+## Ground that matters
+
+A regiment that starts on the high ground fights better, and one with its
+side to a wall is hard to get at from there. For mud, fords, woods and roads,
+put the **Battle ground** behaviour on an object in the middle of the patch:
+it slows or speeds the regiments that cross it, and hides them from arrows.
+The view rings each patch and says what it does. For a river, put several
+along it with their circles overlapping.
+
+A script can take a patch out of the battle, a wood that burnt down or a
+marsh that dried, and bring it back: send its object the event
+`battle_ground_off` or `battle_ground_on`.
 
 ```cashel-call
 {

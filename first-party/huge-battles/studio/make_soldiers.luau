@@ -164,6 +164,10 @@ function run(input)
 	for _, slider in SLIDERS do
 		values[slider[1]] = 100
 	end
-	Window.show(model, "success", `{words}.`, if a.remove == true then "" else `Give it to a regiment on the Battlefield page, or write it in an army's words.`, values)
+	if a.remove ~= true then
+		-- The page beside it shows the new one.
+		values[if form then "pick_form" else "pick_kind"] = name
+	end
+	Window.show(model, "success", `{words}.`, if a.remove == true then "" else if form then "Give it to a regiment here or on the Battlefield page." else "Add a regiment of them here, or write their name in an army's words.", values)
 	return { says = `{words}.` }
 end

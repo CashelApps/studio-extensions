@@ -1,11 +1,11 @@
 -- Adds, changes, moves, turns, copies and removes regiments. The planner's
--- map, its table and the pane beside them, the stage and the assistant all
--- come through here.
+-- live views, its lists and the pane beside them, and the assistant all come
+-- through here.
 local Army = require("./army")
 local Book = require("game/book")
-local Map = require("./map")
 local Say = require("./say")
 local Screens = require("./screens")
+local Stage = require("./stage")
 local Window = require("./window")
 
 local ACTIONS = { "change", "add", "copy", "remove", "face_enemy", "turn_left", "turn_right", "turn_round" }
@@ -13,53 +13,27 @@ local ACTIONS = { "change", "add", "copy", "remove", "face_enemy", "turn_left", 
 -- Room between a new regiment and the one it goes beside, metres.
 local ASIDE = 5
 
--- Which regiments a press is about: the ones named, the map's cards, a
--- table's row, the ones a person clicked or dragged on the stage, or the
+-- Which regiments a press is about: the ones named, a table's row, or the
 -- object chosen in the scene.
 local function meant(model, a, handed)
 	local named = Say.given(a.which)
 	if named then
 		return Army.pick(model, named)
 	end
-	local ids = {}
-	local function card(id)
-		local object = type(id) == "string" and Map.object_of(id)
-		if object then
-			table.insert(ids, object)
-		end
-	end
-	if type(a.cards) == "table" and #a.cards > 0 then
-		for _, id in a.cards do
-			card(id)
-		end
-	elseif a.card then
-		card(a.card)
-	elseif type(a.row) == "table" and type(a.row.object) == "string" then
-		table.insert(ids, a.row.object)
-	elseif type(a.pointer) == "table" and type(a.pointer.moved) == "table" and #a.pointer.moved > 0 then
-		for _, moved in a.pointer.moved do
-			table.insert(ids, moved.object)
-		end
+	local id
+	if type(a.row) == "table" and type(a.row.object) == "string" then
+		id = a.row.object
 	elseif type(handed) == "table" and type(handed.object) == "string" then
-		table.insert(ids, handed.object)
-	end
-	if #ids == 0 then
+		id = handed.object
+	else
 		return {}
 	end
-	local out = {}
-	for _, id in ids do
-		for _, r in model.regiments do
-			-- A press on the flag is a press on its regiment.
-			if r.object == id or `{r.object}_flag` == id then
-				table.insert(out, r)
-				break
-			end
-		end
+	-- A press on the flag is a press on its regiment.
+	local found = Stage.chosen(model, id)
+	if #found == 0 then
+		error("That regiment isn't in the battle any more. Pick another one.", 0)
 	end
-	if #out == 0 then
-		error("That regiment isn't in the battle any more. Draw the map again, then pick one.", 0)
-	end
-	return out
+	return found
 end
 
 -- The words for a kind or a formation the battle knows.
@@ -176,16 +150,124 @@ local function facing(value): (number?, number?)
 	return -math.sin(turn), -math.cos(turn)
 end
 
+-- The battlefield as the planner's live view shows it: the game's own
+-- armies, with the places a person gave regiments tried out until they are
+-- kept.
+local function field_view(model, pointer)
+	local kept = Say.kept()
+	local fx, fz = Stage.ours(model)
+	local chosen = Stage.chosen(model, kept.unit)
+	local look
+	if kept.field_look == "close" and #chosen == 1 then
+		look = Stage.at(model, chosen[1], math.max(Army.block(model, chosen[1])) * 1.4 + 4, 20)
+	else
+		look = Stage.over(model, if kept.field_look == "close" and #chosen > 0 then chosen else model.regiments, fx, fz, if kept.field_look == "above" then 90 else 32)
+	end
+	local was = Stage.move(model, kept.moves)
+	local sets, words = Stage.order(model, kept, Stage.stroke(pointer))
+	if sets then
+		return { says = "Done.", sets = sets, look = look }
+	end
+	local edits, list = {}, {}
+	local moved = Stage.keep(model, was, edits)
+	if kept.field_names ~= false then
+		Stage.names(model, list)
+		Stage.grounds(model, list)
+	end
+	for _, r in model.regiments do
+		if was[r.object] then
+			Stage.went(model, list, was[r.object], r)
+		end
+	end
+	if #chosen <= 12 then
+		for _, r in chosen do
+			Stage.outline(model, list, r)
+		end
+	end
+	if #chosen == 1 then
+		Stage.label(model, list, chosen[1], chosen[1].name)
+	end
+	if moved > 0 then
+		Screens.refresh(model, edits)
+		local said = `Moved {Say.some(moved, "regiment")}`
+		Army.apply(edits, said)
+		local problem = Window.problems(model)[1]
+		Window.show(model, if problem then problem.status else "success", `{said}.`, if problem then `{problem.title}. {problem.text}` else "", { moves = {} })
+		words = words or `{Say.some(moved, "regiment")} would stand here. Make it keeps {if moved == 1 then "it" else "them"} there.`
+	elseif #chosen == 1 then
+		words = words or `{chosen[1].name} is picked. Drag it to move it, or drag over open ground to draw its new line.`
+	elseif #chosen > 1 then
+		words = words or "The whole army is picked. Drag any of it to move it all, or drag over open ground to draw its new front."
+	end
+	return { says = words or "Click a regiment to pick it.", drawings = list, look = look }
+end
+
+-- What the Soldiers and the Formations pages try out: a new regiment of the
+-- kind picked, or the formation picked on a regiment the battle has.
+local function trial_of(model, view: string, pointer)
+	local kept = Say.kept()
+	if view == "recruit" then
+		local x, z = Stage.spot(model, pointer)
+		return {
+			action = "add", kind = Window.picked(Window.kinds(model), kept.pick_kind).id, army = kept.add_army,
+			formation = kept.add_form, count = kept.add_count, soldiers = kept.add_soldiers, x = x, z = z,
+		}, nil
+	end
+	local x, z = Stage.spot(model, pointer)
+	local other = x and Stage.under(model, x, z :: number, 1)
+	if other then
+		return nil, { unit = other.object }
+	end
+	local chosen = Stage.chosen(model, kept.unit)[1] or model.regiments[1]
+	return { which = chosen and chosen.object, formation = Window.picked(Window.forms(model), kept.pick_form).id }, nil
+end
+
+-- What a live view shows of the regiments a try-out made or changed.
+local function seen(model, view: string, units, says: string)
+	local list, widest = {}, 1
+	for i, r in units do
+		if i <= 12 then
+			Stage.outline(model, list, r)
+		end
+		-- Every formation in turn fits, so picking another one keeps still.
+		local own = table.clone(r)
+		own.s = table.clone(r.s)
+		for _, form in if view == "formation" then model.form_order else { r.s.formation } do
+			own.s.formation = form
+			widest = math.max(widest, Army.block(model, own))
+		end
+	end
+	local look
+	if #units == 1 then
+		look = Stage.at(model, units[1], widest * 1.2, if view == "formation" then 38 else 16)
+	else
+		look = Stage.over(model, units, -units[1].fx, -units[1].fz, 22)
+	end
+	return { says = says, drawings = list, look = look }
+end
+
 function run(input)
 	local a = input.arguments or {}
 	local model = Army.read()
 	Army.need_read(model)
-	local pointer = if type(a.pointer) == "table" then a.pointer else nil
+	local view = Window.one_of(a.stage, { "field", "recruit", "formation" }, "a view of the planner's")
+	if view and view ~= "recruit" and #model.regiments == 0 then
+		return { says = "The game has no battle yet. Set one up on the New battle page.", drawings = {} }
+	elseif view == "field" then
+		return field_view(model, a.pointer)
+	elseif view then
+		local asked_for, sets = trial_of(model, view, a.pointer)
+		if sets then
+			return { says = "Done.", sets = sets }
+		end
+		a = asked_for
+	end
 	local action = Window.one_of(a.action, ACTIONS, "something to do with a regiment") or "change"
 	if action ~= "add" then
 		Army.need_battle(model)
 	end
-	local edits, words = {}, nil
+	local edits, words, touched = {}, nil, nil
+	local placed = false
 	local settings = asked(model, a)
 	local x, z = Say.number(a.x), Say.number(a.z)
 	local fx, fz = facing(a.facing)
@@ -206,6 +288,7 @@ function run(input)
 		end
 		local name = Say.given(a.name)
 		local made
+		touched = {}
 		for i = 1, many do
 			local r: any = { s = Army.filled("regiment", settings), name = if many == 1 then name else nil }
 			r.s.general = i == 1 and settings.general == true
@@ -221,17 +304,17 @@ function run(input)
 			end
 			r.y = Army.ground_y(model, r.x, r.z, 0)
 			made = Army.make(model, r, edits)
+			table.insert(touched, made)
 		end
 		local kind = string.gsub(settings.kind, "_", " ")
 		words = if many == 1 then `Added {made.name} to {Army.name(model, settings.army)}` else `Added {many} regiments of {kind} to {Army.name(model, settings.army)}`
 	else
 		local units = meant(model, a, input.handed)
 		if #units == 0 then
-			if pointer then
-				return { says = "Click one regiment's banner, then drag it by its arrows." }
-			end
-			error("Pick a regiment first: press its card on the map, or say which, such as \"blue archers\".", 0)
+			error("Pick a regiment first, or say which, such as \"blue archers\".", 0)
 		end
+		touched = units
+		placed = (action ~= "change" and action ~= "copy") or x ~= nil or z ~= nil or fx ~= nil
 		local who = if #units == 1 then units[1].name else `{#units} regiments`
 		if action == "remove" then
 			for _, r in units do
@@ -254,12 +337,6 @@ function run(input)
 			end
 			words = `Copied {who}`
 		else
-			local moved = {}
-			if pointer and type(pointer.moved) == "table" then
-				for _, one in pointer.moved do
-					moved[one.object] = one
-				end
-			end
 			if (x or z) and #units > 1 then
 				error("A place is for one regiment at a time. Use arrange_army to line up a whole army.", 0)
 			end
@@ -279,17 +356,8 @@ function run(input)
 					own.soldiers = math.max(1, math.min(2000, math.floor(Army.soldiers(model, r) * percent / 100 + 0.5)))
 				end
 				Army.change(model, r, own, edits, figure, own_colours)
-				local place = moved[r.object]
 				local to_x, to_z = x or r.x, z or r.z
-				if place and place.position then
-					to_x = place.position[1]
-					to_z = if model.three_d then place.position[3] else -place.position[2]
-				end
 				local look_x, look_z = fx or r.fx, fz or r.fz
-				if place and place.rotation and model.three_d then
-					local turn = math.rad(place.rotation[2] or 0)
-					look_x, look_z = -math.sin(turn), -math.cos(turn)
-				end
 				if action == "face_enemy" then
 					look_x, look_z = Window.enemy_way(model, r)
 				elseif action == "turn_round" then
@@ -309,8 +377,8 @@ function run(input)
 				end
 			end
 			if #edits == 0 then
-				if pointer then
-					return { says = `{who} stands where it was.` }
+				if view then
+					return seen(model, view, units, `{who} already stands like this.`)
 				end
 				words = if action ~= "change" and not model.three_d then "In a flat game each army already faces the other" else `{who} is already like that`
 				return { says = words .. "." }
@@ -330,6 +398,15 @@ function run(input)
 	end
 	-- What is worth knowing now, such as two regiments inside each other.
 	local problem = Window.problems(model)[1]
-	Window.show(model, if problem then problem.status else "success", `{words}.`, if problem then `{problem.title}. {problem.text}` else "", { battle = model.battle and model.battle.object or "" })
-	return { says = if problem then `{words}. {problem.title}. {problem.text}` else `{words}.` }
+	local values: any = { battle = model.battle and model.battle.object or "" }
+	if placed then
+		-- They stand where this put them, not where the planner had them wait.
+		values.moves = Stage.forget(Say.kept().moves, touched)
+	end
+	Window.show(model, if problem then problem.status else "success", `{words}.`, if problem then `{problem.title}. {problem.text}` else "", values)
+	local says = if problem then `{words}. {problem.title}. {problem.text}` else `{words}.`
+	if view then
+		return seen(model, view, touched, says)
+	end
+	return { says = says }
 end

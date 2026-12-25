@@ -303,6 +303,13 @@
       "minimum": 1,
       "maximum": 100,
       "description": "How many soldiers each drawn figure stands for; chosen by the battle's size if unset."
+    },
+    "stage": {
+      "type": "string",
+      "description": "Only for the planner's own live views: takes the rest from what its page shows.",
+      "enum": [
+        "new"
+      ]
     }
   },
   "additionalProperties": false

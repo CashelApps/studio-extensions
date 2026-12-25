@@ -1,0 +1,6 @@
+{
+ "viewer": "scene",
+ "frame": "subject",
+ "trial": {"tool": "add_battle_screens", "values_of": "battles", "args": {"stage": "screens"}},
+ "about": "The battle's screens over the game's own battle, as the player sees them."
+}

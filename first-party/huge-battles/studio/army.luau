@@ -687,7 +687,7 @@ end
 function Army.make(model, r, edits)
 	local army = r.s.army
 	local base = `{Army.WORDS[army]}_{Book.name(r.s.kind)}`
-	-- Long names of a game's own still leave room for the board's marks.
+	-- Long names of a game's own still leave room for what the battle adds.
 	local id, n = Army.new_id(string.sub(base, 1, 40))
 	r.object, r.behaviour, r.scene = id, "regiment", model.scene
 	r.name = r.name or usual_name(r, n)
@@ -758,6 +758,26 @@ function Army.block(model, r): (number, number)
 	local sized = { k = kind, f = form, strength = Army.soldiers(model, r), want_files = r.s.files } :: any
 	Battle.shape(sized)
 	return sized.hw, sized.hd
+end
+
+-- Which way an army looks and where the middle of its front is.
+function Army.front_of(model, list): (number, number, number, number)
+	local fx, fz = 0, 0
+	for _, r in list do
+		fx += r.fx
+		fz += r.fz
+	end
+	local long = math.sqrt(fx * fx + fz * fz)
+	fx, fz = if long > 0.1 then fx / long else list[1].fx, if long > 0.1 then fz / long else list[1].fz
+	local left, right, front = 1e9, -1e9, -1e9
+	for _, r in list do
+		local hw, hd = Army.block(model, r)
+		local u, v = r.x * -fz + r.z * fx, r.x * fx + r.z * fz
+		left, right = math.min(left, u - hw), math.max(right, u + hw)
+		front = math.max(front, v + hd)
+	end
+	local u = (left + right) / 2
+	return -fz * u + fx * front, fx * u + fz * front, fx, fz
 end
 
 -- A flat regiment is as big as its block, across and up the picture.

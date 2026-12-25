@@ -1,0 +1,6 @@
+{
+ "viewer": "scene",
+ "frame": "changed",
+ "trial": {"tool": "arrange_army", "values_of": "battles", "args": {"stage": "line_up"}},
+ "about": "The army lined up the way picked, with an arrow from where each regiment stands now."
+}
