@@ -10,7 +10,7 @@ local Core = Common.Core
 local given = Common.given
 
 local WHO = { auto = true, player = true, partner = true, rival = true }
-local COLOURS = { partner = "#9fc6ffff", rival = "#ff9a86ff" }
+local COLOURS = { partner = "#bcd6ffff", rival = "#ffb09eff" }
 
 -- What makes up its own mind already, so a routine would only get in its way.
 local MINDS = { "enem", "%f[%a]ai%f[%A]", "chase", "patrol", "brain", "bot", "hunt", "guard", "flock", "herd" }

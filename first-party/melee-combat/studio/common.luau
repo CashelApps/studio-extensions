@@ -471,7 +471,9 @@ function Common.double(node, name, place, colour, after)
 		Common.set(id, "position", place),
 	}
 	if colour then
-		edits[#edits + 1] = Common.set(id, "colour", { colour = colour })
+		-- A 3D character is drawn by its model, which only a tint colours.
+		local deep = type(node.position) == "table" and #node.position == 3
+		edits[#edits + 1] = Common.set(id, if deep then "material_tint" else "colour", { colour = colour })
 	end
 	-- On the player's own side, nobody could hit it.
 	if type(node.state) == "table" and node.state.team then

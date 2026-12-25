@@ -13,8 +13,10 @@ local Core = Common.Core
 -- How a stage looks at the pair: from the side, so neither hides the other,
 -- and a little from above.
 local YAW, PITCH = 90, -8
+-- Where the pair stands, in metres or tiles.
+local AHEAD, ASIDE = 2.4, 2.5
 -- What tells one side from the other.
-local BLUE, ORANGE = "#9fc6ffff", "#ffc39fff"
+local BLUE, ORANGE = "#bcd6ffff", "#ffc7a6ff"
 -- How many throws each side of a bout knows, to fit in a routine.
 local TURNS = 6
 
@@ -48,8 +50,8 @@ end
 -- WHAT IT SHOWS --------------------------------------------------------
 
 -- Each answers who stands there, `one` and `two`: how each fights, whom it
--- is a copy of when that isn't the player, how far ahead it stands and its
--- colour.
+-- is a copy of when that isn't the player, how far apart they start and
+-- their colours.
 local SHOWS = {}
 
 function SHOWS.moves(args, handed)
@@ -95,8 +97,8 @@ function SHOWS.bout(args)
 	local a = Bouts.side(Common.given(args.one) or "sword", feels[1])
 	local b = Bouts.side(Common.given(args.two) or "fists", feels[2])
 	local first, second = Bouts.routines(a, b, math.floor(tonumber(args.bout_nth) or 1), TURNS)
-	return { style = a.style, moves = "", feel = feels[1], plays = first .. ", rise 3", ahead = 0, colour = BLUE },
-		{ style = b.style, moves = "", feel = feels[2], plays = second .. ", rise 3", ahead = 4, colour = ORANGE },
+	return { style = a.style, moves = "", feel = feels[1], plays = first .. ", rise 3", apart = 2.6, colour = BLUE },
+		{ style = b.style, moves = "", feel = feels[2], plays = second .. ", rise 3", colour = ORANGE },
 		a.name .. " in blue against " .. b.name .. " in orange."
 end
 
@@ -138,11 +140,14 @@ function run(input)
 		return on_screen(args, outline, player)
 	end
 	local one, two, says = SHOWS[show](args, input.handed)
-	-- Both stand beside whoever it is about.
+	-- Both stand ahead of whoever it is about and to one side: out of its way,
+	-- and nearer each other than to it, since a fighter with a routine goes
+	-- for whoever is nearest.
 	local of = one.node or player
-	local first, edits = Common.double(of, "Practice fighter", Common.beside(outline, of, one.ahead or 1, 2.5), one.colour)
+	local first, edits = Common.double(of, "Practice fighter", Common.beside(outline, of, AHEAD, ASIDE), one.colour)
 	local second, more = Common.double(
-		player, "Practice partner", Common.beside(outline, of, two.ahead or 3, 2.5), two.colour, if of.id == player.id then first else nil)
+		player, "Practice partner", Common.beside(outline, of, AHEAD + (one.apart or 2), ASIDE), two.colour,
+		if of.id == player.id then first else nil)
 	table.move(more, 1, #more, #edits + 1, edits)
 	fights(edits, outline, of, first, one)
 	fights(edits, outline, player, second, two)
