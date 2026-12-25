@@ -48,7 +48,10 @@ them out as JSON.
   `remove_quest`, `copy_quests`, `make_quest`, `add_screens`,
   `story_map`, `import_yarn` and `give_talk`.
 - `studio/screens.luau` writes the screens and holds the seven looks.
-  `pictures/` shows each one in the popup.
+  `studio/show_play.luau` puts one on a copy of the game, with sample
+  words where the game has none, and does the same for the quest being
+  tried and a character's story. `look_stage.json`, `try_stage.json` and
+  `talk_stage.json` are the popup's views of that copy.
 - `game/quest.luau` is the Quest behaviour, which hands one quest to as
   many players at once as take it. `game/quest_talk.luau` is worn by
   whoever hands a quest out: it takes the player's yes in a conversation

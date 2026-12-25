@@ -1,9 +1,15 @@
 # Try it
 
-Plays a quest without starting the game. You see what people say, what
-the player can do now, what the journal has noted and what has changed.
+Plays a quest a step at a time. You see what people say, what the
+player can do now, what the journal has noted and what has changed.
 Press a task to do it, or an answer to give it, and the quest goes on as
 it would in the game.
+
+**In your game** shows that step on a copy of your game, as a player
+sees it: the player stands by whoever the quest is waiting on, with the
+talk box, the tracker and the markers up. Each press starts it again from
+the new step. Click in it to play on from there yourself; your game stays
+as it is.
 
 - **What else could happen** holds the other things a game can do to a
   quest: time running out, or one of the ways it fails.

@@ -4,7 +4,6 @@
 local Core = require("game/core")
 local Grounds = require("./grounds")
 local Kit = require("./kit")
-local Strata = require("./strata")
 
 local Figures = {}
 
@@ -17,6 +16,19 @@ function Figures.room(read): number?
 	end
 	local land = read.land
 	return if land and not land.endless and (land.low or 0) < 0 then -land.low else nil
+end
+
+-- How far down a look at these layers and ore goes, in metres.
+local function deepest(bands, veins)
+	local deep = 8
+	local last = bands[#bands]
+	if last then
+		deep = math.max(deep, last.from * 1.45 + 2)
+	end
+	for _, vein in veins do
+		deep = math.max(deep, vein.from * 1.5 + 2, math.min(vein.to or 0, vein.from * 2 + 10))
+	end
+	return math.min(deep, 400)
 end
 
 --- Reads `read`, what `World.read` answers or the same texts from
@@ -37,7 +49,7 @@ function Figures.of(read)
 	out.veins = take(Core.read_veins(read.veins, Grounds.KNOWN))
 	out.stack = Core.stack_under(out.stacks, out.surface)
 	out.bands = Core.bands(out.stack, out.surface, read.height or 0)
-	out.deepest = Strata.deepest(out.bands, out.veins)
+	out.deepest = deepest(out.bands, out.veins)
 	out.room = Figures.room(read)
 	out.colours = Grounds.colours(read.surfaces or "")
 	if read.flat then
@@ -131,22 +143,24 @@ function Figures.check(figures)
 	return out
 end
 
---- The drawing of what lies under the ground, and its colours by name.
-function Figures.draw(figures, how)
-	if figures.blocks then
-		return Strata.blocks(figures.blocks, figures.label, how)
-	end
-	return Strata.draw({
-		bands = figures.bands,
-		veins = figures.veins,
-		colours = figures.colours,
-		label = figures.label,
-	}, how)
-end
-
 --- How deep a player goes for `n` metres, as words.
 function Figures.metres(n: number): string
 	return `{Kit.figure(math.floor(n * 10 + 0.5) / 10)} m`
+end
+
+--- The layers as a person sees them: two of one ground, one right under the
+--- other, are one. Ore still lies by where each really starts.
+function Figures.seen(figures)
+	local out = {}
+	for _, band in figures.bands do
+		local above = out[#out]
+		if above and figures.label(above.ground) == figures.label(band.ground) then
+			above.to = band.to
+		else
+			table.insert(out, table.clone(band))
+		end
+	end
+	return out
 end
 
 --- The layers from the top down as words: "Grass to 0.4 m, Earth to 3 m,
@@ -161,8 +175,9 @@ function Figures.layers(figures): string
 		end
 		return if #words > 0 then table.concat(words, ", ") else "blocks still to be given their ground"
 	end
-	for i, band in figures.bands do
-		if i == #figures.bands then
+	local bands = Figures.seen(figures)
+	for i, band in bands do
+		if i == #bands then
 			table.insert(words, `{if i > 1 then "then " else ""}{figures.label(band.ground)}{if i > 1 then " all the way down" else ""}`)
 		else
 			table.insert(words, `{figures.label(band.ground)} to {Figures.metres(band.to)}`)

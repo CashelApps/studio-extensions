@@ -5,7 +5,7 @@ worlds made of blocks and flat games. Lay it in layers with ore and caves,
 choose what each ground is worth and which tool digs it, and add the player,
 the shop and the digging screen, from nine ready-made worlds or your own.
 
-Requires Studio tools 6, sockets 12 and game script API 238 or later. See
+Requires Studio tools 6, sockets 28 and game script API 238 or later. See
 `NOTICE-cashel.diggable-worlds.txt` for credit and licence terms.
 
 ## What is in it
@@ -18,9 +18,13 @@ Requires Studio tools 6, sockets 12 and game script API 238 or later. See
   `studio/presets.luau`.
 - `studio/set_ground.luau`, `studio/shape_land.luau`,
   `studio/carve_caves.luau` and `studio/make_flat_mine.luau`: the ground.
-- `studio/draw_ground.luau` and `studio/see_inside.luau`: the ground cut
-  open, as planned and as it is. `studio/strata.luau` and
-  `studio/inside.luau` draw them.
+- `studio/cut_open.luau`: the popup's live views, the open game's own land
+  cut open on a copy with its layers and ore named. `studio/earth.luau` is
+  the hills, caves and cover it shares with the tools that make them.
+- `studio/read_ground.luau` and `studio/see_inside.luau`: the ground in
+  words, as it was laid and as it is.
+- `pictures/`: the nine worlds and six screens, taken in games this kit
+  made.
 - `studio/set_rules.luau`, `studio/balance.luau` and
   `studio/check_digging.luau`: prices, tools and bags, how long each takes
   to earn, and what to put right.

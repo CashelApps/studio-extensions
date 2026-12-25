@@ -1,0 +1,7 @@
+{
+  "viewer": "scene",
+  "trial": { "tool": "show_crowds", "values_of": "crowds", "args": { "shows": "traffic" } },
+  "make": false,
+  "play": true,
+  "about": "The rings cars come and go between, round where a player starts."
+}

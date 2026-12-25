@@ -2,6 +2,7 @@
 -- and melt back into the crowd once the player has gone.
 
 local game = require("./cashel/game")
+local say = require("./core/say")
 
 function run(input)
 	local args = input.arguments or {}
@@ -26,7 +27,7 @@ function run(input)
 	change:apply("Living Crowds brings people to life")
 	local kind = if becomes ~= "" then "“" .. becomes .. "”" else "real characters that look the same"
 	return {
-		says = string.format("Up to %d people of “%s” within %g metres of a player become %s, and melt back once the player has gone.", args.most or 6, crowd.name, reach, kind),
+		says = string.format("Up to %s of “%s” within %g metres of a player become %s, and melt back once the player has gone.", say.people(args.most or 6), crowd.name, reach, kind),
 		crowd = crowd.id,
 	}
 end

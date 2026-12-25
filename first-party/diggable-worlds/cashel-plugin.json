@@ -8,7 +8,7 @@
   "description": "Ground players dig, tunnel, blast and mine while they play, in 3D and flat games: lay it in layers with ore and caves, choose what each ground is worth and which tool digs it, and add the player, the shop and the digging screen, from nine ready worlds or your own.",
   "needs": {
     "studio_tools": 6,
-    "sockets": 12,
+    "sockets": 28,
     "script_api": 238
   },
   "docs": "docs",
@@ -160,10 +160,10 @@
     },
     {
       "kind": "tool",
-      "id": "draw_ground",
-      "code": "studio/draw_ground.luau",
-      "input": "studio/draw_ground.json",
-      "description": "Draws the ground cut open in the popup, in the colours the game draws it: layers, ore and how deep each lies, with a person for scale. Says the same in words. Changes nothing in the game."
+      "id": "read_ground",
+      "code": "studio/read_ground.luau",
+      "input": "studio/read_ground.json",
+      "description": "Reads the open game's layers, ore, prices, tools and bags into the popup's lists, and says in words what lies under the ground: each layer, and each ore with how deep it lies and which tool digs it. Changes nothing in the game."
     },
     {
       "kind": "tool",
@@ -177,7 +177,14 @@
       "id": "see_inside",
       "code": "studio/see_inside.luau",
       "input": "studio/see_inside.json",
-      "description": "Cuts the open game's land open along a line and draws what is really there, caves and dug holes too, in the popup. Says how much of it is each ground and how much is open. Changes nothing in the game. Use it to see whether caves came out and whether ore lies where players will dig. For 3D games."
+      "description": "Cuts the open game's land open along a line and says what is really there, caves and dug holes too: how much of it is each ground and how much is open. Changes nothing in the game. Use it to see whether caves came out and whether ore lies where players will dig. For 3D games."
+    },
+    {
+      "kind": "tool",
+      "id": "cut_open",
+      "code": "studio/cut_open.luau",
+      "input": "studio/cut_open.json",
+      "description": "Fills the popup's live views, on a copy of the game: the land with a piece cut out of it, its layers and ore named, as the lists, a ready-made world or the shape and caves settings would make it. Called anywhere else it says so and does nothing: use see_inside to look at the land."
     },
     {
       "kind": "tool",
@@ -258,6 +265,27 @@
       "socket": "popup",
       "label": "Diggable Worlds",
       "ui": "studio/popup.json"
+    },
+    {
+      "kind": "panel",
+      "id": "world_stage",
+      "socket": "popup",
+      "label": "The world under your land",
+      "stage": "studio/world_stage.json"
+    },
+    {
+      "kind": "panel",
+      "id": "ground_stage",
+      "socket": "popup",
+      "label": "The ground, cut open",
+      "stage": "studio/ground_stage.json"
+    },
+    {
+      "kind": "panel",
+      "id": "land_stage",
+      "socket": "popup",
+      "label": "The land, cut open",
+      "stage": "studio/land_stage.json"
     }
   ],
   "tune": [

@@ -1,0 +1,31 @@
+{
+  "type": "object",
+  "properties": {
+    "what": {
+      "type": "string",
+      "enum": ["look", "quest", "talk"],
+      "description": "look (the talk box, tracker or journal in a look), quest (the quest being tried, from the step it is at) or talk (a character starting their story)."
+    },
+    "trial": {
+      "type": "boolean",
+      "description": "True while the window tries it on a copy. The Studio fills it in."
+    },
+    "try_at": { "type": "number", "description": "How many presses the Try it page has had. The page fills it in." },
+    "screens_look": {
+      "type": "string",
+      "enum": ["own", "plain", "minimal", "fantasy", "storybook", "pixel", "sci_fi", "cartoon"],
+      "description": "The look to show; own is the one the game's screens have, or the one that suits how it is drawn."
+    },
+    "look_shows": {
+      "type": "string",
+      "enum": ["talk", "quest", "journal"],
+      "description": "What to show in that look: someone asking for an answer, a quest under way, or the journal."
+    },
+    "screens_talk": { "type": "boolean", "description": "Whether the talk box is in it." },
+    "screens_tracker": { "type": "boolean", "description": "Whether the quest tracker is in it." },
+    "screens_markers": { "type": "boolean", "description": "Whether the markers are in it." },
+    "screens_journal": { "type": "boolean", "description": "Whether the journal's button is in it." },
+    "talk_character": { "type": "string", "maxLength": 64, "description": "Who talks, by object id or name. The first who talks in the game unless you say." },
+    "talk_node": { "type": "string", "maxLength": 64, "description": "The node they start at, by its title." }
+  }
+}

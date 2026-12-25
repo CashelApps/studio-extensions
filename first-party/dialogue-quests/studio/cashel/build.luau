@@ -301,6 +301,22 @@ local function holds(has, wanted): boolean
 	return true
 end
 
+--- The object that hands out the quest `id`: `{id, object?, quest,
+--- quest_has?, mission, mission_has?}`, with the ids its Quest part and its
+--- mission have, or will have once they are put on it.
+function build.holder(game, id: string)
+	local out: any = { id = book.object(id), quest = "quest", mission = "mission" }
+	local object = game.object(out.id)
+	if object then
+		out.object = object
+		out.quest, out.quest_has = game.behaviour_of(object, build.QUEST)
+		out.quest = out.quest or talk.free_behaviour_id(object, "quest")
+		out.mission, out.mission_has = game.behaviour_of(object, "mission")
+		out.mission = out.mission or talk.free_behaviour_id(object, "mission")
+	end
+	return out
+end
+
 --- The edits that put `entry`'s own files and object in the game: only
 --- those that change something, as an unchanged quest needs none.
 local function entry_edits(game, entry, ctx, problems)
@@ -341,16 +357,9 @@ local function entry_edits(game, entry, ctx, problems)
 	if #needs_text > MOST_NEEDS then
 		table.insert(problems, { words = "Its conditions to start are too long: give it fewer", stops = true })
 	end
-	local id = book.object(q.id)
-	local object = game.object(id)
-	local quest_id, mission_id = "quest", "mission"
-	local quest_has, mission_has
-	if object then
-		quest_id, quest_has = game.behaviour_of(object, build.QUEST)
-		quest_id = quest_id or talk.free_behaviour_id(object, "quest")
-		mission_id, mission_has = game.behaviour_of(object, "mission")
-		mission_id = mission_id or talk.free_behaviour_id(object, "mission")
-	else
+	local holder = build.holder(game, q.id)
+	local id = holder.id
+	if not holder.object then
 		local scene = scene_of(game, q)
 		if not scene then
 			table.insert(problems, { words = "The game has no player yet: add one first", stops = true })
@@ -371,8 +380,8 @@ local function entry_edits(game, entry, ctx, problems)
 			table.insert(edits, { edit = "configure_behaviour", object = id, behaviour = behaviour, settings = settings })
 		end
 	end
-	wear(mission_id, "mission", mission_has, { mission = q.id, starts = "when_asked" })
-	wear(quest_id, build.QUEST, quest_has, {
+	wear(holder.mission, "mission", holder.mission_has, { mission = q.id, starts = "when_asked" })
+	wear(holder.quest, build.QUEST, holder.quest_has, {
 		quest = q.id,
 		starts = if q.start.by == "near" then "near" elseif q.start.by == "by_itself" then "by_itself" else "asked",
 		near = if q.start.by == "near" then q.start.who or "" else "",

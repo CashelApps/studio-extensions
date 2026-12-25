@@ -13,15 +13,15 @@ function run(input)
 		game.show({ kind = args.start })
 		return { says = "Draw where they go, then make it.", page = "place" }
 	end
-	-- A card on the town map is the crowd it stands for.
-	local which = args.card or args.crowd
+	local which = args.crowd
 	local page = args.page or "people"
 	if (which == nil or which == "") and game.handed(input) == nil then
 		-- A page about the whole game, or one with its own list to pick from.
 		return { says = "Pick a crowd on the page.", page = page }
 	end
 	local crowd = game.crowd(input, which)
-	game.show({ crowd = crowd.id })
+	-- On the page with the whole town, its view goes to the crowd.
+	game.show({ crowd = crowd.id, map_shows = if page == "town" then "one" else nil })
 	return {
 		says = "“" .. crowd.name .. "” is chosen.",
 		crowd = crowd.id,

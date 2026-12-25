@@ -1,11 +1,7 @@
 {
   "viewer": "scene",
-  "trial": {"tool": "stand", "values_of": "workshop", "args": {"shows": "build", "take_parts": false}},
+  "trial": {"tool": "test_fire", "values_of": "workshop", "args": {"shows": "build", "take_parts": false}},
+  "make": false,
   "frame": "changed",
-  "pointer": [
-    {"handles": "move", "label": "Move a part", "about": "Drag a part to where it sits on the weapon. Every weapon like it takes the change."},
-    {"handles": "turn", "label": "Turn a part", "about": "Turn a part on its slot."},
-    {"handles": "size", "label": "Size a part", "about": "Make a part bigger or smaller on this weapon."}
-  ],
-  "about": "The build the Fitting room has up: its weapon, parts and finish."
+  "about": "The build the Fitting room has up, its weapon, parts and finish, beside a target with a mark where each shot lands. Playing it fires it."
 }

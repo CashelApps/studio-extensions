@@ -1,0 +1,318 @@
+{
+  "about": "What the popup's live views show, on land cut open",
+  "space": "3d",
+  "start": [
+    {
+      "edit": "create_scene",
+      "scene": "main",
+      "name": "Main"
+    },
+    {
+      "edit": "create_object",
+      "object": "hero",
+      "name": "Hero",
+      "parent": {
+        "scene": "main"
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "hero",
+        "key": "player"
+      },
+      "value": 1
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "hero",
+        "key": "position"
+      },
+      "value": {
+        "vector3": [
+          0.0,
+          1.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "edit": "create_object",
+      "object": "land",
+      "name": "Land",
+      "parent": {
+        "scene": "main"
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "land",
+        "key": "shape"
+      },
+      "value": {
+        "text": "plane"
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "land",
+        "key": "scale"
+      },
+      "value": {
+        "vector3": [
+          120.0,
+          1.0,
+          120.0
+        ]
+      }
+    }
+  ],
+  "steps": [
+    {
+      "tool": "cut_open",
+      "arguments": {},
+      "expect": {
+        "stops": "see_inside"
+      }
+    },
+    {
+      "tool": "cut_open",
+      "arguments": {
+        "shows": "world",
+        "world": "Gold rush hills"
+      },
+      "handed": {
+        "trying": true
+      },
+      "expect": {
+        "says": "Gold rush hills: ",
+        "game_has": "dig_layers",
+        "changes": false
+      }
+    },
+    {
+      "tool": "cut_open",
+      "arguments": {
+        "shows": "world",
+        "world": "Moon base"
+      },
+      "handed": {
+        "trying": true
+      },
+      "expect": {
+        "says": "Moon base: ",
+        "game_has": "dig_layers",
+        "changes": false
+      }
+    },
+    {
+      "tool": "set_ground",
+      "arguments": {
+        "layers": "Grass 0.4, Ground 3, Rock",
+        "veins": "Basalt: in Rock, shape seams, share 0.08, size 3, from 4, to 40"
+      },
+      "expect": {
+        "changes": true
+      }
+    },
+    {
+      "tool": "cut_open",
+      "arguments": {
+        "shows": "ground"
+      },
+      "handed": {
+        "trying": true
+      },
+      "expect": {
+        "says": "Rock all the way down",
+        "changes": false
+      }
+    },
+    {
+      "tool": "cut_open",
+      "arguments": {
+        "shows": "ground",
+        "rule_list": [
+          {
+            "ground": "Rock"
+          }
+        ],
+        "surface_name": "Grass",
+        "top_thick": 0.4,
+        "layer_list": [
+          {
+            "ground": "Limestone",
+            "ends": "Metres thick",
+            "amount": 6
+          },
+          {
+            "ground": "Slate",
+            "ends": "All the way down",
+            "amount": 0
+          }
+        ],
+        "ore_list": []
+      },
+      "handed": {
+        "trying": true
+      },
+      "expect": {
+        "says": "Limestone to 6.4 m",
+        "changes": false
+      }
+    },
+    {
+      "tool": "cut_open",
+      "arguments": {
+        "shows": "world",
+        "world": "Gold rush hills",
+        "world_name": "Gold rush hills",
+        "worlds_board": {
+          "chosen": "candy_planet"
+        }
+      },
+      "handed": {
+        "trying": true
+      },
+      "expect": {
+        "says": "Candy planet: ",
+        "changes": false,
+        "game_has": "ground-"
+      }
+    },
+    {
+      "tool": "cut_open",
+      "arguments": {
+        "shows": "world",
+        "world": "Moon base",
+        "cover": "keep"
+      },
+      "handed": {
+        "trying": true
+      },
+      "expect": {
+        "says": "Moon base: Grass to ",
+        "changes": false
+      }
+    },
+    {
+      "tool": "cut_open",
+      "arguments": {
+        "shows": "world",
+        "world": "Moon base",
+        "with_rules": false
+      },
+      "handed": {
+        "trying": true
+      },
+      "expect": {
+        "says": "Moon base: Salt to 3.4 m",
+        "changes": false
+      }
+    },
+    {
+      "tool": "cut_open",
+      "arguments": {
+        "shows": "land",
+        "cut_shows": "both",
+        "cut_way": "along",
+        "cut_at": 40,
+        "cut_wide": 60,
+        "cut_depth": 20,
+        "shape": "hills",
+        "shape_height": 8,
+        "shape_size": 40,
+        "caves_across": 60,
+        "caves_deep": 16
+      },
+      "handed": {
+        "trying": true
+      },
+      "expect": {
+        "changes": false
+      }
+    },
+    {
+      "tool": "use_world",
+      "arguments": {
+        "world": "Moon base",
+        "cover": "all"
+      },
+      "expect": {
+        "changes": true
+      }
+    },
+    {
+      "tool": "cut_open",
+      "arguments": {
+        "shows": "ground",
+        "surface_name": "Grass",
+        "rule_list": []
+      },
+      "handed": {
+        "trying": true
+      },
+      "expect": {
+        "says": "Moon dust to 3.4 m",
+        "changes": false
+      }
+    },
+    {
+      "tool": "cut_open",
+      "arguments": {
+        "shows": "land"
+      },
+      "handed": {
+        "trying": true
+      },
+      "expect": {
+        "says": "Moon dust to 3.4 m",
+        "changes": false
+      }
+    },
+    {
+      "tool": "set_ground",
+      "arguments": {
+        "surface_name": "Snow",
+        "top_thick": 0.5,
+        "layer_list": [
+          {
+            "ground": "Ice",
+            "ends": "Metres thick",
+            "amount": 4
+          },
+          {
+            "ground": "Rock",
+            "ends": "All the way down",
+            "amount": 0
+          }
+        ],
+        "ore_list": []
+      },
+      "expect": {
+        "says": "Snow to 0.5 m",
+        "changes": true
+      }
+    },
+    {
+      "tool": "cut_open",
+      "arguments": {
+        "shows": "ground"
+      },
+      "handed": {
+        "trying": true
+      },
+      "expect": {
+        "says": "Snow to 0.5 m, Buried ice to 4.5 m",
+        "changes": false
+      }
+    }
+  ]
+}
