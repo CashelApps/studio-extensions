@@ -5,6 +5,7 @@ import unittest
 from pathlib import Path
 from shutil import copytree
 from zipfile import ZipFile
+from zlib import compress, crc32
 
 from catalog import ROOT, build
 import first_party
@@ -74,12 +75,23 @@ class FirstParty(unittest.TestCase):
                 extra.unlink()
 
     def test_pictures_are_plain_small_and_in_their_own_folder(self):
+        def part(name, body):
+            return len(body).to_bytes(4, "big") + name + body + crc32(name + body).to_bytes(4, "big")
+        dot = (b"\x89PNG\r\n\x1a\n" + part(b"IHDR", b"\0\0\0\x01\0\0\0\x01\x08\0\0\0\0")
+               + part(b"IDAT", compress(b"\0\0")) + part(b"IEND", b""))
+        webp = b"RIFF" + (76).to_bytes(4, "little") + b"WEBPVP8L" + (64).to_bytes(4, "little") + bytes(64)
         with tempfile.TemporaryDirectory() as scratch:
-            root = Path(scratch) / "huge-battles"
-            copytree(ROOT / "first-party" / "huge-battles", root)
+            root = Path(scratch) / "camera-kit"
+            copytree(ROOT / "first-party" / "camera-kit", root)
+            pictures = {root / "pictures" / "dot.png": dot, root / "pictures" / "dot.webp": webp}
+            (root / "pictures").mkdir()
+            for path, body in pictures.items():
+                path.write_bytes(body)
+            (root / first_party.RIGHTS).write_text(json.dumps({
+                "sha256:" + sha256(body).hexdigest(): {"licence": "OwnOriginal", "creator": "Cashel"}
+                for body in pictures.values()}), encoding="utf-8")
             first_party.inspect_source(root)
-            for kept in (next((root / "pictures").glob("*.png")), next((root / "pictures").glob("*.webp"))):
-                body = kept.read_bytes()
+            for kept, body in pictures.items():
                 note = b"\0\0\0\x02tEXthi\0\0\0\0"
                 for wrong in (b"#!/bin/sh", body[:-1], body + b"more", body[:33] + note + body[33:],
                               body + bytes(first_party.PICTURE_BYTES)):
