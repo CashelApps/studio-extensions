@@ -17,7 +17,7 @@ kinds.FULL = {
 	{ id = "quiet", label = "Quiet", times = 0.35, seats = 0.3 },
 	{ id = "usual", label = "Usual", times = 1, seats = 0.75 },
 	{ id = "busy", label = "Busy", times = 2, seats = 0.92 },
-	{ id = "packed", label = "Packed", times = 4, seats = 1 },
+	{ id = "packed", label = "Full", times = 4, seats = 1 },
 }
 
 kinds.LIST = {

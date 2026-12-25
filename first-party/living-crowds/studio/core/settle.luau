@@ -77,14 +77,16 @@ end
 
 -- Makes the town, or changes the one there is, in one change to the game.
 -- `ask` is { people, rhythm, names, words, leave, looks, style, palette,
--- minutes }. Answers the places and groups it has now.
-function settle.make(game, ask, crowds, reason)
+-- minutes }. The changes join `change` where it is given, for its holder to
+-- apply. Answers the places and groups it has now.
+function settle.make(game, ask, crowds, reason, change)
 	local places = settle.places(game, ask.words, ask.leave)
 	if #places.home == 0 then
 		error("Nothing in this game is called " .. (ask.words.home or settle.WORDS.home) .. ". Say what the homes are called, or give an object its part in the town from its own menu.", 0)
 	end
 	local world, was = game.world(), game.town()
-	local change = game.changes()
+	local joins = change ~= nil
+	change = change or game.changes()
 	local scene = game.scene(places.home[1] and game.object(places.home[1].id))
 
 	local looks, drawn = ask.looks, 0
@@ -127,7 +129,9 @@ function settle.make(game, ask, crowds, reason)
 		names = names.of(ask.names),
 		has = { eat = #places.eat > 0 },
 	}, scene, was)
-	change:apply(reason)
+	if not joins then
+		change:apply(reason)
+	end
 	return {
 		places = places,
 		groups = groups,
