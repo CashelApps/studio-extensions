@@ -23,6 +23,14 @@ local SHARE, NEAR, FAR = 0.6, 2.4, 5.5
 -- What the page's forms are on, for each kind of view.
 local SECTION = { ability = "abilities", item = "items", loot = "loot", class = "classes" }
 
+-- The share of the hero's own health its dummies have: enough to last a few
+-- hits, and little enough for each to show.
+local TOUGH = 0.5
+local AS_TOUGH = "on straw dummies with half as much health"
+
+-- How a hero with nothing to aim at stands, turned to whoever looks.
+local FACING = 160
+
 -- How long before an ability is used or a chest opens, and how long after
 -- it is over the next turn begins.
 local LEAD, REST = 0.9, 2.2
@@ -125,6 +133,16 @@ local function takes(used, most: number): number
 	return used.cast + (if kind == "area" or kind == "summon" then math.min(lasts, most) else 0)
 end
 
+-- Why a hero can't pay for an ability even with a full bar, or nil when it can.
+local function short_of(B, sheet, used): string?
+	local cost = math.floor(used.cost + 0.5)
+	if cost <= 0 or not used.bar or not table.find(Rules.bars(B), used.bar) then
+		return nil
+	end
+	local most = math.floor(Rules.driven(B, sheet, "max_bar", 100, used.bar) + 0.5)
+	return if cost > most then `it costs {cost} {used.bar} and its bar holds {most}` else nil
+end
+
 -- An ability on straw dummies.
 local function show_ability(ground, B, id: string, level: number?)
 	local ability = B.by.abilities[id]
@@ -168,7 +186,7 @@ local function show_ability(ground, B, id: string, level: number?)
 	end
 	ground:mat(right - left + 0.8, away - near + 0.8)
 	ground:hero(-cx, -cy * z, { class = user.class, level = user.level, ranks = user.ranks, begins = if ability.heals then 0.35 else nil })
-	local health = health_of(B, user.class, user.level, if friends then 1 else 0.4)
+	local health = health_of(B, user.class, user.level, if friends then 1 else TOUGH)
 	for i, spot in spots do
 		ground:dummy(spot[1] - cx, (spot[2] - cy) * z, { health = health, friend = friends, begins = if ability.heals then 0.3 else 1, turn = -28 + (i * 37 % 23) - 8 })
 	end
@@ -180,8 +198,11 @@ local function show_ability(ground, B, id: string, level: number?)
 	end
 	local plan = { plays = "abilities", every = LEAD + takes(used, 8) + REST, lead = LEAD, uses = { { id = id, at = at } } }
 	local who = `A level {user.level} {if class then class.name else "hero"}`
-	local says = `{who} uses {ability.name}{if #spots == 0 then "" elseif friends then (if ability.heals then " on hurt friends" else " beside friends") else ` on straw dummies with the health of a level {user.level} foe`}, over and over.`
-	return plan, says
+	local short = short_of(B, sheet, used)
+	if short then
+		return plan, `{who} can't use {ability.name} yet: {short}.`
+	end
+	return plan, `{who} uses {ability.name}{if #spots == 0 then "" elseif friends then (if ability.heals then " on hurt friends" else " beside friends") else " " .. AS_TOUGH}, over and over.`
 end
 
 -- The numbers of a piece at one rarity, the same each time it is laid out.
@@ -310,43 +331,47 @@ local function first_class(B): string?
 	return nil
 end
 
--- A hero of a class that uses all it knows, one after another.
-local MOST_USED = 6
+-- A hero of a class that uses all it knows, one after another. Past so many
+-- its abilities are counted, not named.
+local NAMED = 6
 local function show_class(ground, B, how)
 	local class = B.by.classes[how.class or ""]
 	local hero = Heroes.build(B, how)
 	local sheet = Rules.sheet(B, hero)
-	local uses, fights, far = {}, false, 4
+	-- `outward` is whether any of it goes from the hero to somewhere else.
+	local uses, outward, far = {}, false, 4
 	local every, heals = 0, false
 	for _, id in sheet.known do
 		local used = Rules.ability(B, sheet, id)
 		local entry = used.entry
 		local shows = entry.kind ~= "own" or used.radius > 0
-		if shows and #uses < MOST_USED then
+		if shows and not short_of(B, sheet, used) then
 			table.insert(uses, { id = id, name = entry.name })
 			every = math.max(every, takes(used, 2.5))
 			heals = heals or entry.heals
 			if entry.kind ~= "self" and entry.kind ~= "own" and entry.targets ~= "friends" then
-				fights = true
+				outward = true
 				local reach = if entry.kind == "around" then used.radius * 0.72 elseif entry.kind == "cone" then used.reach * 0.75 else used.reach * SHARE
 				far = math.min(far, math.max(1.9, reach))
 			end
 		end
 	end
 	local z = if ground.flat then 1 else -1
+	-- In a game where nobody is hurt there is nobody to strike.
+	local fights = outward and not Rules.peaceful(B)
 	local spots = if not fights then {} elseif ground.side_on then { { far, 0 }, { far + 1.6, 0 } } else { { far, 0 }, { far + 0.7, 1.35 }, { far + 0.7, -1.35 } }
-	local cx, cy = if fights then (far + 0.7) / 2 else 0, 0
-	ground:mat(if fights then far + 3.4 else 4, if not fights then 3 elseif ground.flat then 5.8 else 4.4)
+	local cx, cy = if outward then (far + 0.7) / 2 else 0, 0
+	ground:mat(if outward then far + 3.4 else 4, if not outward then 3 elseif ground.flat then 5.8 else 4.4)
 	if ground.flat and fights and not ground.side_on then
 		cy = 1.1
 		in_front(spots)
 	end
-	ground:hero(-cx, -cy, { class = hero.class, level = hero.level, ranks = hero.ranks, gear = how.gear, begins = if heals then 0.5 else nil, turn = if fights then nil else 0 })
+	ground:hero(-cx, -cy, { class = hero.class, level = hero.level, ranks = hero.ranks, gear = how.gear, begins = if heals then 0.5 else nil, turn = if outward then nil else FACING })
 	for i, spot in spots do
-		ground:dummy(spot[1] - cx, spot[2] * z - cy, { health = health_of(B, hero.class, hero.level, 0.6), begins = 1, turn = -28 + (i * 37 % 23) - 8 })
+		ground:dummy(spot[1] - cx, spot[2] * z - cy, { health = health_of(B, hero.class, hero.level, TOUGH), begins = 1, turn = -28 + (i * 37 % 23) - 8 })
 	end
 	for _, one in uses do
-		local x = if fights then far - cx else 2
+		local x = if outward then far - cx else 2
 		one.at = if ground.flat then { x, if ground.side_on then 1 else -cy, 0 } else { x, 1, 0 }
 	end
 	local names = {}
@@ -356,7 +381,12 @@ local function show_class(ground, B, how)
 	end
 	local who = `A level {hero.level} {if class then class.name else "hero"}`
 	local plan = { plays = if #uses > 0 then "abilities" else "stands", every = LEAD + every + 1.8, lead = LEAD, uses = uses }
-	return plan, if #uses > 0 then `{who} uses {util.listed(names)}, one after another.` else `{who}, who knows no ability yet.`
+	if #uses == 0 then
+		return plan, if #sheet.known == 0 then `{who}, who knows no ability yet.` else `{who}, whose abilities have nothing to show here.`
+	end
+	local what = if #names > NAMED then `its {#names} abilities` else util.listed(names)
+	local again = if #names > 1 then "one after another" else "over and over"
+	return plan, `{who} uses {what}, {again}{if #spots > 0 then ", " .. AS_TOUGH else ""}.`
 end
 
 -- The game's own screens, by what the window calls them. The HUD is there
@@ -393,11 +423,12 @@ local function kit(B, class: string?)
 end
 
 -- The screens in a look, over the game itself: its player is a hero who has
--- come a little way. `args` is what add_screens takes, and `screen` which to
--- open.
-local function show_screens(args, book, wrote, like)
-	local own = #game.players() > 0
-	local ground = if own then Practice.over(book, wrote, like) else Practice.open(book, wrote, like)
+-- come a little way. A game that starts on a scene with no player in it, such
+-- as its title, shows them over the practice ground. `args` is what
+-- add_screens takes, and `screen` which to open.
+local function show_screens(args, book, like)
+	local own = Practice.first_player() ~= nil
+	local ground = if own then Practice.over(book, like) else Practice.open(book, like)
 	local B = ground.B
 	local class = nil
 	if own then
@@ -408,7 +439,7 @@ local function show_screens(args, book, wrote, like)
 	local level = math.min(FAR_ON, B.levels.most)
 	local hero = Heroes.build(B, { class = class, level = level, keeps = KEEPS })
 	local gear, bag = kit(B, class)
-	local how = { class = class, level = level, ranks = hero.ranks, gear = gear, bag = bag, turn = 0 }
+	local how = { class = class, level = level, ranks = hero.ranks, gear = gear, bag = bag, turn = FACING }
 	local object
 	if own then
 		object = ground:own_hero(how)
@@ -454,21 +485,22 @@ function run(input)
 	end
 	-- A game with no book yet shows what a starting one would give it.
 	local starts = util.given(args.book) ~= nil and Begin.open() == nil
-	local book, like, open, wrote
+	local book, like
+	local id = util.given(args.id)
 	if starts then
 		book, like = Begin.book(args.book)
-		open = {}
 	else
-		book = Change.open()
-		local _, forms, says = Unsaved.book(Unsaved.panels(), book:given())
-		open, wrote = forms, says
+		local about = if args.tried then nil else SECTION[args.of]
+		local _, open, wrote, unread = Unsaved.book(Unsaved.panels(), Change.open():given())
+		book = Unsaved.into(wrote, unread, about)
+		-- What a page tries is what is picked on it, not what is open on another.
+		id = id or (about and open[about])
 	end
 	if args.of == "screens" then
-		local ground, plan, says = show_screens(args, book, wrote, like)
+		local ground, plan, says = show_screens(args, book, like)
 		return { objects = ground:finish(plan), says = says }
 	end
-	local id = util.given(args.id) or open[SECTION[args.of] or ""]
-	local ground = Practice.open(book, wrote, like)
+	local ground = Practice.open(book, like)
 	local B = ground.B
 	local plan, says, drawings
 	if args.of == "ability" then

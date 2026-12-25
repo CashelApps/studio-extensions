@@ -5491,20 +5491,6 @@
            ]
           },
           {
-           "astryx": "VStack",
-           "props": {
-            "padding": 3
-           },
-           "children": []
-          },
-          {
-           "astryx": "VStack",
-           "props": {
-            "padding": 3
-           },
-           "children": []
-          },
-          {
            "astryx": "EmptyState",
            "when": {
             "key": "read.window.nothing_rolled"

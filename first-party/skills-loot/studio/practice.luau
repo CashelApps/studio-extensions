@@ -16,6 +16,10 @@ Practice.__index = Practice
 
 -- What the ground's own things are called in the copy.
 local WORLD, MAT, CHEST, HERO, SCRIPT = "practice-world", "practice-mat", "practice-chest", "practice-hero", "practice"
+-- The scene that holds what the ground has no place for, and never plays.
+local AWAY = "practice-away"
+-- What every name of the ground's own begins with.
+local OURS = "^practice%-"
 -- The object a view's camera looks at: as wide and deep as what happens.
 Practice.MAT = MAT
 
@@ -39,11 +43,25 @@ local function put(edits, id: string, key: string, value)
 	table.insert(edits, { edit = "set_setting", target = { on = "object", object = id, key = key }, value = value })
 end
 
--- A copy of the game with the book as `wrote`, what the window's open forms
--- say by section, would leave it once saved. `like` is what a new book's
--- items and effects are like.
-local function begin(book, wrote, like)
-	Change.write(book, wrote or {})
+-- The most health there can be, as a hero's is. More than that makes each
+-- hit take less instead.
+local MOST_HEALTH = 999
+
+--- The player in the scene the game starts in, or nil.
+function Practice.first_player()
+	local scene = game.start_scene()
+	for _, player in game.players() do
+		if player.scene == scene then
+			return player
+		end
+	end
+	return nil
+end
+
+-- A copy of the game with `book` as its book, with what the window's open
+-- forms say in it already. `like` is what a new book's items and effects are
+-- like.
+local function begin(book, like)
 	local B = Rules.read(book:given())
 	local self = setmetatable({ B = B, edits = {}, flat = game.flat(), dummies = {}, plan = {} }, Practice)
 	local edits = self.edits
@@ -58,24 +76,25 @@ local function begin(book, wrote, like)
 	Begin.shared(edits, B, Begin.parts())
 	Begin.things(edits, B, like)
 	table.insert(edits, { edit = "declare_state", component = "practice", declaration = STATE })
-	local player = game.players()[1]
+	local player = Practice.first_player() or game.players()[1]
 	self.player = player
 	self.side_on = self.flat and player ~= nil and self:_has(player, "platformer")
 	return self
 end
 
 --- Clears the first scene of the copy and lights an empty ground in it.
-function Practice.open(book, wrote, like)
-	local self = begin(book, wrote, like)
+function Practice.open(book, like)
+	local self = begin(book, like)
 	self:_clear()
 	self:_light()
 	return self
 end
 
 --- Leaves the copy's scene as it is, for a view of something in the game
---- itself, such as its screens. The hero is the game's own player.
-function Practice.over(book, wrote, like)
-	local self = begin(book, wrote, like)
+--- itself, such as its screens. The hero is the game's own player, so the
+--- scene must have one.
+function Practice.over(book, like)
+	local self = begin(book, like)
 	self.stays = true
 	self:make({ id = MAT, name = "Practice", set = { visible = false, body = "none" }, keeps = { "practice" } })
 	return self
@@ -91,11 +110,17 @@ function Practice:_has(object, word: string): boolean
 end
 
 -- Takes everything out of the scene but what the book's things are copied
--- from and the player who is to be the hero.
+-- from and the player who is to be the hero. It goes to a scene that never
+-- plays rather than for good, as the game's missions, its situations and its
+-- other objects may name any of it.
 function Practice:_clear()
 	local edits, B = self.edits, self.B
-	for _, rule in game.rules() do
+	for _, rule in game.ids_in("rules") do
 		table.insert(edits, { edit = "remove_rule", rule = rule })
+	end
+	-- An AI character needs its body in the scene it is bound to.
+	for _, one in game.ids_in("ai_players") do
+		table.insert(edits, { edit = "remove_ai_player", player = one })
 	end
 	local needed = {}
 	for _, item in B.items do
@@ -152,15 +177,23 @@ function Practice:_clear()
 	if self.player and (self.player.scene ~= self.scene or self.player.parent) then
 		table.insert(edits, { edit = "reparent_objects", objects = { self.player.id }, parent = { scene = self.scene } })
 	end
-	local goes = {}
+	-- A ground laid out here before goes for good, so this one can have its
+	-- names.
+	local goes, ours = {}, {}
 	for _, object in game.objects() do
 		local stays = object.id == Things.HOME or needed[object.id] or object == self.player
 		if object.scene == self.scene and not object.parent and not stays then
-			table.insert(goes, object.id)
+			table.insert(if string.match(object.id, OURS) then ours else goes, object.id)
 		end
 	end
+	if #ours > 0 then
+		table.insert(edits, { edit = "delete_objects", objects = ours })
+	end
 	if #goes > 0 then
-		table.insert(edits, { edit = "delete_objects", objects = goes })
+		if #game.paths(`scenes/{AWAY}.json`) == 0 then
+			table.insert(edits, { edit = "create_scene", scene = AWAY, name = "Not on the practice ground" })
+		end
+		table.insert(edits, { edit = "reparent_objects", objects = goes, parent = { scene = AWAY } })
 	end
 end
 
@@ -349,13 +382,18 @@ function Practice:dummy(x: number, y: number, how)
 	for _, part in bar(id, 1.42, flat, if how.friend then "#6fc3ff" else "#ff4d3f") do
 		table.insert(holds, part)
 	end
+	local health = math.max(1, math.floor(how.health + 0.5))
 	self:make({
 		id = id,
 		name = if how.friend then "Straw friend" else "Straw dummy",
 		set = if flat
 			then { visible = false, position = { x, y + 1 }, size = { 0.9, 1.9 }, body = "fixed", layer = 4 }
 			else { position = { x, 1, y }, body = "static", collider = "box", collider_size = { 0.7, 2, 0.6 } },
-		does = { { "health", "health", { most = math.clamp(math.floor(how.health + 0.5), 1, 1000000), when_out = "stay" } } },
+		does = {
+			{ "health", "health", { most = math.min(health, MOST_HEALTH), when_out = "stay" } },
+			-- What an ability leaves on whoever it strikes shows on it too.
+			{ "status", "status", { damage_taken = math.clamp(math.floor(100 * MOST_HEALTH / health + 0.5), 1, 100) } },
+		},
 		keeps = if how.friend then { "practice", "rpg" } else { "practice" },
 		holds = holds,
 	})
@@ -447,6 +485,20 @@ function Practice:own_hero(how)
 	return object
 end
 
+-- Leaves the player only what a hero needs: what else it does is about the
+-- rest of its game, which isn't here.
+function Practice:_strip(object)
+	if object.node.script then
+		table.insert(self.edits, { edit = "use_script", object = object.id })
+	end
+	for _, id in util.keys(object.behaviours) do
+		if not kept(object.behaviours[id].kind) then
+			table.insert(self.edits, { edit = "detach_behaviour", object = object.id, behaviour = id })
+			object.behaviours[id] = nil
+		end
+	end
+end
+
 --- Stands the hero with its feet at a place, facing the dummies: the
 --- game's own player, or a plain figure in a game with none yet. `how`:
 --- `class`, `level`, `ranks`, `begins` (its share of health) and `turn`.
@@ -454,15 +506,7 @@ function Practice:hero(x: number, y: number, how)
 	local edits, B, flat = self.edits, self.B, self.flat
 	local object, high = self.player, 1
 	if object then
-		if object.node.script then
-			table.insert(edits, { edit = "use_script", object = object.id })
-		end
-		for _, id in util.keys(object.behaviours) do
-			if not kept(object.behaviours[id].kind) then
-				table.insert(edits, { edit = "detach_behaviour", object = object.id, behaviour = id })
-				object.behaviours[id] = nil
-			end
-		end
+		self:_strip(object)
 		high = if flat then 0 else middle_of(object)
 		local size = object.node.size
 		if flat and self.side_on then
@@ -503,6 +547,7 @@ function Practice:aside()
 	if not object then
 		return
 	end
+	self:_strip(object)
 	local high = 0
 	if not self.flat then
 		high = middle_of(object) + 0.04

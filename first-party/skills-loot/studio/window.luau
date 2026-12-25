@@ -329,7 +329,11 @@ local function is_changed(panel, B, given, section: string): boolean
 	if not Unsaved.is_open(panel, section) then
 		return false
 	end
-	local now = Forms.read(panel, section)
+	local reads, now = pcall(Forms.read, panel, section)
+	if not reads then
+		-- Whatever it says, the book has nothing like it.
+		return true
+	end
 	local as_filled = {}
 	if section == "levels" then
 		Forms.fill(as_filled, B, section, B.levels, "")
@@ -516,7 +520,7 @@ local function look(panel)
 	out.nothing_open = not (Unsaved.is_open(panel, "abilities") or Unsaved.is_open(panel, "buffs"))
 	out.nothing_rolled = not (Unsaved.is_open(panel, "rarities") or Unsaved.is_open(panel, "affixes"))
 
-	local with, open = Unsaved.book(panel, given)
+	local with, open, _, unread = Unsaved.book(panel, given)
 	with = with or B
 	for section, id in open do
 		local entry = with.by[section][id]
@@ -565,6 +569,10 @@ local function look(panel)
 	out.levels.rows = rows
 	out.levels.words = `Level {with.levels.most} takes {Rules.written(total)} experience in all, and gives {Rules.points_at(with, with.levels.most)} skill points.`
 	out.levels.wrong = Uses.wrong(with, "levels", "")
+	for section, says in unread do
+		local into = if section == "loot" then out.loot_table else out[Forms.PREFIX[section]]
+		into.wrong = says
+	end
 	local last = Write.last()
 	if last then
 		local style = Looks.by[last.look or Looks.IDS[1]]

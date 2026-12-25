@@ -257,13 +257,14 @@ function game.start_scene(): string?
 	return if type(start) == "string" then start else game.first_scene()
 end
 
---- The ids of the game's rules, the scripts no object carries.
-function game.rules(): { string }
+--- The ids of what the game keeps in a part of its main file, such as its
+--- `rules`, the scripts no object carries, or its `ai_players`.
+function game.ids_in(part: string): { string }
 	local out = {}
-	local rules = game.main().rules
-	for key, rule in if type(rules) == "table" then rules else {} do
-		if type(rule) == "table" and type(rule.id) == "string" then
-			table.insert(out, rule.id)
+	local list = game.main()[part]
+	for key, one in if type(list) == "table" then list else {} do
+		if type(one) == "table" and type(one.id) == "string" then
+			table.insert(out, one.id)
 		elseif type(key) == "string" then
 			table.insert(out, key)
 		end

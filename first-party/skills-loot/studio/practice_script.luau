@@ -62,7 +62,9 @@ end
 
 -- What a dummy showed last, in hundredths of a hundredth of its health, and
 -- the tick it stands up again after a blow; 0 for none.
-local SHOWN, ROCKS, BEGUN = "practice.shown", "practice.rocks", "practice.begun"
+local SHOWN, ROCKS = "practice.shown", "practice.rocks"
+-- One more than the tick it all began on, as 0 is not begun.
+local BEGUN = "practice.begun"
 
 -- The bar over a dummy, how it stands, and what a blow did to it.
 local function mind(dummy)
@@ -129,6 +131,12 @@ local function again()
 			game.set_position_xyz(hero, plan.at[1], plan.at[2], plan.at[3])
 		end
 		Heroes.apply(hero, true)
+		-- Enough of everything to do it all again.
+		for _, bar in ipairs(Rules.bars(Book)) do
+			if Common.has(hero, bar) then
+				game.set(hero, bar .. ".points", tries(game.setting, hero, "most", bar) or 100)
+			end
+		end
 		if plan.begins and Common.has(hero, "health") then
 			game.set(hero, HEALTH, math.max(1, Common.whole(most_of(hero) * plan.begins)))
 		end
@@ -254,12 +262,12 @@ function on_tick()
 	local ground = game.find("practice-mat")
 	local begun = game.get(ground, BEGUN)
 	if begun == 0 then
-		game.set(ground, BEGUN, game.tick())
+		game.set(ground, BEGUN, game.tick() + 1)
 		begin()
 		return
 	end
 	local every = game.ticks(PLAN.every)
-	local at = game.tick() - begun - 1
+	local at = game.tick() - begun
 	local phase, turn = at % every, at // every + 1
 	if phase == 0 and turn > 1 then
 		again()

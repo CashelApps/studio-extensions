@@ -1,0 +1,44 @@
+{
+  "about": "The screens open for a player who is in no scene of the game yet",
+  "start": [
+    {
+      "edit": "create_scene",
+      "scene": "main",
+      "name": "Main"
+    },
+    {
+      "edit": "create_object",
+      "object": "sign",
+      "name": "Sign",
+      "parent": {
+        "scene": "main"
+      }
+    }
+  ],
+  "steps": [
+    {
+      "tool": "start",
+      "arguments": {
+        "book": "cosy"
+      },
+      "expect": {
+        "changes": true
+      }
+    },
+    {
+      "tool": "show",
+      "arguments": {
+        "of": "screens",
+        "screen": "hero",
+        "look": "storybook"
+      },
+      "handed": {
+        "trying": true
+      },
+      "expect": {
+        "changes": true,
+        "says": "The hero screen in the Storybook look, over a practice ground"
+      }
+    }
+  ]
+}

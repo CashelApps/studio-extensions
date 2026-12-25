@@ -1,6 +1,7 @@
 -- What the window's forms say and nobody has saved yet, for everything that
 -- shows the book as it would be: the window's own words beside its fields,
 -- and the live views, which play it.
+local Change = require("./change")
 local Forms = require("./forms")
 local Rules = require("game/rules")
 local util = require("./util")
@@ -36,18 +37,21 @@ function Unsaved.is_open(panel, section: string): boolean
 end
 
 --- The book as it would be with the open forms saved, or nil when that is
---- as it is, the id of the entry each open form is on, by section, and what
---- each form says, as the book takes it.
+--- as it is, the id of the entry each open form is on, by section, what each
+--- form says, as the book takes it, and why a form can't be read, by section.
 function Unsaved.book(panel, given)
 	local with = table.clone(given)
-	local open, entries = {}, {}
+	local open, entries, unread = {}, {}, {}
 	for section in Forms.PREFIX do
-		if section == "levels" then
-			if Unsaved.is_open(panel, "levels") then
-				with.levels = Forms.read(panel, "levels")
-			end
-		elseif Unsaved.is_open(panel, section) then
-			local entry = Forms.read(panel, section)
+		if not Unsaved.is_open(panel, section) then
+			continue
+		end
+		local reads, entry = pcall(Forms.read, panel, section)
+		if not reads then
+			unread[section] = tostring(entry)
+		elseif section == "levels" then
+			with.levels = entry
+		else
 			for name, value in entry do
 				if type(value) == "table" and next(value) == nil then
 					entry[name] = nil
@@ -105,7 +109,37 @@ function Unsaved.book(panel, given)
 	if with.levels ~= given.levels then
 		wrote.levels = with.levels
 	end
-	return if next(wrote) ~= nil then Rules.read(with) else nil, open, wrote
+	return if next(wrote) ~= nil then Rules.read(with) else nil, open, wrote, unread
+end
+
+--- The game's book with what the open forms say in it. A form still being
+--- filled in may say what no book takes, such as a new skill on no tree
+--- yet. Such a form is left out, unless it is `about`, the section the view
+--- is of: then what is wrong with it is the answer.
+function Unsaved.into(wrote, unread, about: string?)
+	if about and unread[about] then
+		error(unread[about], 0)
+	end
+	local book = Change.open()
+	if pcall(Change.write, book, wrote) then
+		return book
+	end
+	local takes = {}
+	for _, section in Change.SECTIONS do
+		if wrote[section] then
+			takes[section] = wrote[section]
+			local ok, says = pcall(Change.write, Change.open(), takes)
+			if not ok then
+				if section == about then
+					error(says, 0)
+				end
+				takes[section] = nil
+			end
+		end
+	end
+	book = Change.open()
+	Change.write(book, takes)
+	return book
 end
 
 --- A hero to try an ability on: of a class that can come to know it, at the

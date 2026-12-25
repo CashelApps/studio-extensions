@@ -12,8 +12,8 @@ so you can see where a hero falls behind. In a game where nobody fights they
 show the two stats that grow the most instead.
 
 The hero has learnt what its skill points would buy by that level. Beside its
-numbers it wears what you picked and uses all it knows on straw dummies with
-the health of foes of its own level.
+numbers it wears what you picked and uses all it knows, one after another, on
+straw dummies with half as much health as it has.
 
 ## Its loot
 

@@ -726,10 +726,17 @@ function Things.hero(edits, B, object, how): { string }
 			give("abilities", Things.ABILITIES, casts, "abilities")
 		end
 	end
-	if not object.state.stats then
-		table.insert(edits, { edit = "attach_state", object = object.id, component = "stats" })
-	end
+	Things.keep_stats(edits, B, object)
 	return said
+end
+
+--- Has a hero keep its stats where the game's scripts read them, once the
+--- book has a stat to keep.
+function Things.keep_stats(edits, B, object)
+	if not object.state.stats and (#B.stats > 0 or game.declares("stats")) then
+		table.insert(edits, { edit = "attach_state", object = object.id, component = "stats" })
+		object.state.stats = true
+	end
 end
 
 return Things
