@@ -27,10 +27,7 @@ end
 --- player carries, and `$<field>` where only one has that field.
 function talk.player_fields(game): { [string]: boolean }
 	local out = {}
-	local declared = game.main().state
-	if type(declared) ~= "table" then
-		return out
-	end
+	local declared = game.state()
 	local count = {}
 	local carried = {}
 	for _, player in game.players() do
@@ -40,12 +37,9 @@ function talk.player_fields(game): { [string]: boolean }
 	end
 	for component in carried do
 		local decl = declared[component]
-		local fields = type(decl) == "table" and decl.fields
-		if type(fields) == "table" then
-			for field in fields do
-				out[component .. "_" .. field] = true
-				count[field] = (count[field] or 0) + 1
-			end
+		for field in if decl then decl.fields else {} do
+			out[component .. "_" .. field] = true
+			count[field] = (count[field] or 0) + 1
 		end
 	end
 	for field, n in count do
@@ -99,9 +93,9 @@ end
 --- Words for "no object called `wanted`", naming the near ones.
 function talk.missing(wanted: string, near: { string }?): string
 	if near and #near > 0 then
-		return "The game has no object called " .. wanted .. ". Did you mean " .. util.join(near) .. "?"
+		return "The game has no object called " .. wanted .. ". The closest are " .. util.join(near)
 	end
-	return "The game has no object called " .. wanted .. " yet. Add the character first."
+	return "The game has no object called " .. wanted .. " yet. Add it first"
 end
 
 local function split_words(text: any): { string }
@@ -130,6 +124,62 @@ local function free_behaviour_id(object, wanted: string): string
 	error("No free behaviour id for " .. wanted .. " on " .. object.id .. ".", 0)
 end
 talk.free_behaviour_id = free_behaviour_id
+
+-- Every node of `titles`, in order.
+local function in_order(titles): { string }
+	local all = {}
+	for title in titles do
+		table.insert(all, title)
+	end
+	table.sort(all)
+	return all
+end
+
+--- Where `object` starts talking: the node `wanted`, or the likeliest one
+--- when that is nil. Gives it, the commands its story runs and the
+--- dialogue it is in.
+function talk.start(game, object, wanted: string?): (string, { string }, string)
+	local titles = talk.titles(game)
+	local node = wanted
+	if not node then
+		-- The character's own name is the likeliest node, then the only one.
+		local all = in_order(titles)
+		for _, title in all do
+			if string.lower(title) == string.lower(object.name) or string.lower(title) == string.lower(object.id) then
+				node = title
+			end
+		end
+		if not node and #all == 1 then
+			node = all[1]
+		end
+		if not node then
+			if #all == 0 then
+				error("The game has no stories yet: import a Yarn story first, or make a quest.", 0)
+			end
+			error("Say which node " .. object.name .. " starts at: the game's nodes are " .. util.join(all) .. ".", 0)
+		end
+	end
+	local owner = titles[node]
+	if not owner then
+		error("The game's stories have no node called " .. node .. ". Its nodes are " .. util.join(in_order(titles)) .. ".", 0)
+	end
+
+	-- The commands that node's story runs come with it.
+	local commands = {}
+	for _, dialogue in game.dialogues() do
+		if dialogue.id == owner then
+			for _, info in yarn.outline(dialogue.text) do
+				for _, name in info.commands do
+					if not util.has(commands, name) then
+						table.insert(commands, name)
+					end
+				end
+			end
+		end
+	end
+	table.sort(commands)
+	return node, commands, owner
+end
 
 --- The edits that make `object` start its conversation at `node`.
 --- `options`: `starts` ("on_press" or "when_near"), `commands` (names its
@@ -188,9 +238,10 @@ function talk.give(game, object, node: string, options)
 	if next(settings) ~= nil then
 		table.insert(edits, { edit = "configure_behaviour", object = object.id, behaviour = bid, settings = settings })
 	end
-	for _, edit in util.control_edits(game, talk_control) do
+	local controls, pressed = util.control_edits(game, talk_control)
+	for _, edit in controls do
 		table.insert(edits, edit)
-		table.insert(words, "added the Talk control (E, Enter or the pad's left button)")
+		table.insert(words, "added the Talk control (" .. pressed .. ")")
 	end
 	if kept then
 		table.insert(
@@ -203,7 +254,7 @@ function talk.give(game, object, node: string, options)
 			)
 		)
 	end
-	return { edits = edits, words = words, kept = kept, behaviour = bid }
+	return { edits = edits, words = words, kept = kept, behaviour = bid, pressed = pressed }
 end
 
 return talk

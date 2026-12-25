@@ -1,0 +1,41 @@
+{
+  "label": "Boss bar",
+  "version": 1,
+  "description": "Goes on the players. Works out which boss a player is fighting and keeps its health, stance, phase and wave as shared values the HUD draws, so each player sees their own fight. Add boss bar puts the bar itself on screen.",
+  "settings": {
+    "shows": {
+      "label": "Shows",
+      "kind": { "kind": "choice", "options": ["bosses", "bosses_and_elites", "everyone"] },
+      "default": { "text": "bosses" },
+      "description": "Which fighters outside an arena get a bar. Inside an arena its leaders always do."
+    },
+    "reach": {
+      "label": "Reach",
+      "kind": { "kind": "number", "min": 4, "max": 200 },
+      "default": { "number": 45 },
+      "description": "How near a fighter that is awake has to be, in metres, for its bar to show."
+    }
+  },
+  "state": {
+    "boss_bar": {
+      "label": "Boss bar",
+      "fields": {
+        "on": { "label": "Showing", "kind": { "kind": "bool" }, "default": { "bool": false } },
+        "state": { "label": "None, fighting or won", "kind": { "kind": "int", "min": 0, "max": 2 }, "default": { "int": 0 } },
+        "who": { "label": "Boss in the book", "kind": { "kind": "int", "min": 0, "max": 2147483647 }, "default": { "int": 0 } },
+        "health": { "label": "Health out of 100", "kind": { "kind": "number", "min": 0, "max": 100, "step": 0.1 }, "default": { "number": 0 } },
+        "stance": { "label": "Stance out of 100", "kind": { "kind": "number", "min": 0, "max": 100, "step": 1 }, "default": { "number": 0 } },
+        "phase": { "label": "Phase", "kind": { "kind": "int", "min": 0, "max": 6 }, "default": { "int": 0 } },
+        "phases": { "label": "Phases", "kind": { "kind": "int", "min": 0, "max": 6 }, "default": { "int": 0 } },
+        "who_b": { "label": "Second boss in the book", "kind": { "kind": "int", "min": 0, "max": 2147483647 }, "default": { "int": 0 } },
+        "health_b": { "label": "Second boss's health out of 100", "kind": { "kind": "number", "min": 0, "max": 100, "step": 0.1 }, "default": { "number": 0 } },
+        "stance_b": { "label": "Second boss's stance out of 100", "kind": { "kind": "number", "min": 0, "max": 100, "step": 1 }, "default": { "number": 0 } },
+        "fight": { "label": "Fight in the book", "kind": { "kind": "int", "min": 0, "max": 2147483647 }, "default": { "int": 0 } },
+        "wave": { "label": "Wave", "kind": { "kind": "int", "min": 0, "max": 8 }, "default": { "int": 0 } },
+        "waves": { "label": "Waves", "kind": { "kind": "int", "min": 0, "max": 8 }, "default": { "int": 0 } },
+        "left": { "label": "Fighters left", "kind": { "kind": "int", "min": 0, "max": 1000 }, "default": { "int": 0 } },
+        "since": { "label": "Changed on tick", "kind": { "kind": "int", "min": 0, "max": 1000000000000000 }, "default": { "int": 0 } }
+      }
+    }
+  }
+}

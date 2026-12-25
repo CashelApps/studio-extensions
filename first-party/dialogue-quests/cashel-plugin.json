@@ -1,21 +1,52 @@
 {
   "id": "cashel.dialogue-quests",
   "name": "Dialogue and Quest Kit",
-  "version": "1.1.1",
+  "version": "2.0.0",
   "maker": "Cashel",
   "licence": "Proprietary",
-  "description": "Conversations and quests for any game: import Yarn Spinner stories, make quests that characters hand out in talk, see the whole story at a glance and give the game talk and quest screens in its own look.",
-  "needs": { "studio_tools": 3, "sockets": 7, "script_api": 145 },
+  "description": "Quests and stories for any game: draw branching quests with choices, consequences and several endings, try them without starting the game, import Yarn Spinner stories, and give players a talk box, a quest tracker, markers and a journal in one of seven looks.",
+  "needs": { "engines": { "cashel": "0.1.0" }, "studio_tools": 4, "sockets": 29, "script_api": 146 },
   "docs": "docs",
   "skill": "skills/dialogue-quests",
   "reaches": {
-    "reads_game": "Reads the game's characters, dialogue files and missions to list them, check them and see who talks.",
-    "changes_game": "Writes the dialogue files, quests, talk and quest screens and character settings you ask for, and brings its Quest talk behaviour."
+    "reads_game": "Reads the game's characters, places, items, dialogue files, missions and screens to list its quests, check them and see who talks.",
+    "changes_game": "Writes the quests, dialogue files, talk and quest screens and character settings you ask for, keeps players' quest progress, and brings its Quest and Quest talk behaviours."
   },
   "game_parts": [
-    { "kind": "behaviour", "id": "quest_talk", "declaration": "game/quest_talk.json", "code": "game/quest_talk.luau" }
+    { "engine": "cashel", "kind": "behaviour", "id": "quest", "declaration": "game/quest.json", "code": "game/quest.luau",
+      "about": "Hands out one quest to as many players at once as take it: when a talk or a script asks, as a player comes near, or by itself.",
+      "recipe": {
+        "about": "Runs one quest for each player who takes it. A quest is data: a start (by talk, near something, by itself or when asked, with conditions), steps joined by next, and endings. A step is an objective (one to four tasks, all or any, with an optional time limit and where it goes when late), a choice (someone asks, each answer has a reply, changes and conditions and leads its own way), a race (the first task done picks the way), a check (the first condition that holds picks the way), a change, or an ending (done or failed, with its own changes). A player's progress is one whole number a quest: 0 not taken, 1 to 99 the step they are on, 100 and up done and 200 and up failed, with the ending's place added. Feelings (standing.<someone>, -100 to 100) and facts (facts.<name>, yes or no) are kept on the player, so one quest's answers show in the next. The plugin's studio/core folder reads, checks and plays quests with nothing of Cashel's in it; copy_quests writes a game's quests as that data.",
+        "test": "studio/core/quest.test.json"
+      } },
+    { "engine": "cashel", "kind": "behaviour", "id": "quest_talk", "declaration": "game/quest_talk.json", "code": "game/quest_talk.luau",
+      "about": "Lets a character's conversation hand out a quest with the story command <<quest_start>>." }
   ],
   "studio_parts": [
+    { "kind": "tool", "id": "write_quest", "code": "studio/write_quest.luau", "input": "studio/write_quest.json",
+      "description": "Writes a whole quest and puts it in the game: how it starts, its steps (objectives, choices, whichever-comes-first, checks and changes), what each answer changes, and one or more endings. It makes the mission, the conversations, the player's progress and the drawing in the quest editor. Give the id of a quest there already to replace it. What is wrong is answered by step, and then the game stays as it was." },
+    { "kind": "tool", "id": "try_quest", "code": "studio/try_quest.luau", "input": "studio/try_quest.json",
+      "description": "Plays a quest without the game: what people say, what the journal notes, what changes and which ending it comes to. Give acts for a whole play at once, such as start, task.1, answer.2, and having for what is so beforehand. Without acts it goes one act at a time on the popup's Try it page. The game stays as it is." },
+    { "kind": "tool", "id": "show_play", "code": "studio/show_play.luau", "input": "studio/show_play.json",
+      "description": "What the kit's own pages show: a copy of the game with a look, the quest being tried or a character's story in it. It only runs there, so use add_screens, try_quest or give_talk instead." },
+    { "kind": "tool", "id": "check_quest", "code": "studio/check_quest.luau", "input": "studio/check_quest.json",
+      "description": "Checks a quest drawn in the editor: what would stop it working or leave a player stuck, marked on its nodes, and the shortest way to each ending. The game stays as it is." },
+    { "kind": "tool", "id": "build_quest", "code": "studio/build_quest.luau", "input": "studio/build_quest.json",
+      "description": "Puts a quest drawn in the editor in the game, or changes the one there to match its drawing." },
+    { "kind": "tool", "id": "draw_quest", "code": "studio/draw_quest.luau", "input": "studio/draw_quest.json",
+      "description": "Opens a quest in the quest editor, or starts a new drawing there from a title, who gives it and a shape: a job, a choice or a chase." },
+    { "kind": "tool", "id": "list_quests", "code": "studio/list_quests.luau", "input": "studio/list_quests.json",
+      "description": "Lists every quest: who gives it, how many steps, choices and endings it has, whether it is in the game or only drawn, and what stops it.",
+      "faces": [ { "socket": "assistant.commands", "label": "Quests" } ] },
+    { "kind": "tool", "id": "remove_quest", "code": "studio/remove_quest.luau", "input": "studio/remove_quest.json",
+      "description": "Takes a quest out of the game with everything the kit wrote for it. Its drawing stays in the editor unless drawing is true." },
+    { "kind": "tool", "id": "copy_quests", "code": "studio/copy_quests.luau", "input": "studio/copy_quests.json",
+      "description": "Gives the game's quests, or one of them, as plain data to paste into write_quest's quest_text in another game." },
+    { "kind": "tool", "id": "make_quest", "code": "studio/make_quest.luau", "input": "studio/make_quest.json",
+      "description": "Makes a short quest that a character hands out and that has one ending, from steps written a line each. write_quest makes ones with choices and other endings." },
+    { "kind": "tool", "id": "add_screens", "code": "studio/add_screens.luau", "input": "studio/add_screens.json",
+      "description": "Adds the talk box with its choices, the quest tracker, the markers over people and places and the journal to the game's screens, in a look you pick (plain, minimal, fantasy, storybook, pixel, sci_fi or cartoon), or changes the ones there.",
+      "faces": [ { "socket": "tab.screens", "label": "Talk and quest screens" } ] },
     { "kind": "tool", "id": "story_map", "code": "studio/story_map.luau", "input": "studio/story_map.json",
       "description": "Lists the game's conversations, who talks, its quests and anything that would stop them working, into the popup's Overview.",
       "faces": [ { "socket": "assistant.commands", "label": "Story map" } ] },
@@ -24,11 +55,10 @@
     { "kind": "tool", "id": "give_talk", "code": "studio/give_talk.luau", "input": "studio/give_talk.json",
       "description": "Makes a character start a conversation at a Yarn node, pressed or as a player comes near.",
       "faces": [ { "socket": "tab.objects.item", "label": "Make them talk" } ] },
-    { "kind": "tool", "id": "make_quest", "code": "studio/make_quest.luau", "input": "studio/make_quest.json",
-      "description": "Makes a quest a character hands out in conversation: its steps (talk to, reach, collect, deliver, defeat, defend, survive), its reward, the giver's lines for each stage and the player's quest progress." },
-    { "kind": "tool", "id": "add_screens", "code": "studio/add_screens.luau", "input": "studio/add_screens.json",
-      "description": "Adds the talk box, the choices and a quest tracker to the game's HUD, in a look you pick, so its own style can take them from there.",
-      "faces": [ { "socket": "tab.screens", "label": "Talk and quest screens" } ] },
-    { "kind": "panel", "id": "kit", "socket": "popup", "label": "Dialogue and Quest Kit", "ui": "studio/popup.json" }
+    { "kind": "panel", "id": "kit", "socket": "popup", "label": "Dialogue and Quest Kit", "ui": "studio/popup.json" },
+    { "kind": "panel", "id": "quest_board", "socket": "popup", "label": "Quest editor", "graph": "studio/quest.graph.json" },
+    { "kind": "panel", "id": "look_stage", "socket": "popup", "label": "A look on your game", "stage": "studio/look_stage.json" },
+    { "kind": "panel", "id": "try_stage", "socket": "popup", "label": "The quest in your game", "stage": "studio/try_stage.json" },
+    { "kind": "panel", "id": "talk_stage", "socket": "popup", "label": "A character's story in your game", "stage": "studio/talk_stage.json" }
   ]
 }

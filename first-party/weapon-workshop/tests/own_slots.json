@@ -1,0 +1,178 @@
+{
+  "about": "A weapon keeps its slots in its own order, with each part in its own slot, and a part with no slot there says why",
+  "space": "3d",
+  "start": [
+    {
+      "edit": "create_scene",
+      "scene": "main",
+      "name": "Main"
+    },
+    {
+      "edit": "create_object",
+      "object": "hero",
+      "name": "Hero",
+      "parent": {
+        "scene": "main"
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "hero",
+        "key": "player"
+      },
+      "value": 1
+    },
+    {
+      "edit": "create_object",
+      "object": "eyes",
+      "name": "Eyes",
+      "parent": {
+        "scene": "main"
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "eyes",
+        "key": "camera"
+      },
+      "value": true
+    },
+    {
+      "edit": "attach_behaviour",
+      "object": "eyes",
+      "behaviour": "view",
+      "kind": "camera.first_person"
+    }
+  ],
+  "steps": [
+    {
+      "tool": "set_up",
+      "arguments": {
+        "shape": "pistol",
+        "style": "toy",
+        "weapon_name": "Popper"
+      },
+      "expect": {
+        "changes": true,
+        "says": "Popper"
+      }
+    },
+    {
+      "tool": "shape_weapon",
+      "arguments": {
+        "kind": "rifle",
+        "style": "toy",
+        "name": "Long Popper"
+      },
+      "expect": {
+        "changes": true,
+        "says": "Long Popper"
+      }
+    },
+    {
+      "tool": "shape_part",
+      "arguments": {
+        "kinds": [
+          "stock",
+          "scope",
+          "drum"
+        ],
+        "style": "toy"
+      },
+      "expect": {
+        "changes": true
+      }
+    },
+    {
+      "tool": "rate_weapon",
+      "arguments": {
+        "w_id": "long_popper",
+        "b_1": "full_stock"
+      },
+      "expect": {
+        "changes": false,
+        "says": "\"unsaved\":true"
+      }
+    },
+    {
+      "tool": "save_weapon",
+      "arguments": {
+        "w_id": "long_popper",
+        "b_1": "full_stock"
+      },
+      "expect": {
+        "changes": true,
+        "says": "Long Popper is saved"
+      }
+    },
+    {
+      "tool": "rate_weapon",
+      "arguments": {
+        "w_id": "long_popper",
+        "b_1": "full_stock"
+      },
+      "expect": {
+        "changes": false,
+        "says": "\"unsaved\":false"
+      }
+    },
+    {
+      "tool": "rate_weapon",
+      "arguments": {
+        "w_id": "long_popper",
+        "b_1": "full_stock",
+        "b_2": "drum"
+      },
+      "expect": {
+        "changes": false,
+        "says": "\"unsaved\":true"
+      }
+    },
+    {
+      "tool": "save_weapon",
+      "arguments": {
+        "w_id": "long_popper",
+        "w_slots": [
+          "barrel",
+          "grip",
+          "stock",
+          "magazine"
+        ],
+        "b_1": "full_stock",
+        "b_2": "drum"
+      },
+      "expect": {
+        "changes": true,
+        "says": "Long Popper is saved"
+      }
+    },
+    {
+      "tool": "rate_weapon",
+      "arguments": {
+        "w_id": "long_popper",
+        "b_1": "full_stock",
+        "b_2": "drum"
+      },
+      "expect": {
+        "changes": false,
+        "says": "\"unsaved\":false"
+      }
+    },
+    {
+      "tool": "rate_weapon",
+      "arguments": {
+        "w_id": "long_popper",
+        "b_1": "full_stock",
+        "b_2": "scope"
+      },
+      "expect": {
+        "changes": false,
+        "says": "can't go on"
+      }
+    }
+  ]
+}

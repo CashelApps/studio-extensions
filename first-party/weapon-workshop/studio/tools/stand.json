@@ -1,0 +1,37 @@
+{
+  "type": "object",
+  "properties": {
+    "shows": {
+      "type": "string",
+      "enum": ["weapon", "part", "finish", "build"],
+      "description": "What to stand up: a weapon as it starts, a weapon with a part on, one in a finish, or a build."
+    },
+    "w_id": {"type": "string", "description": "The weapon, by its id."},
+    "p_id": {"type": "string", "description": "The part, by its id."},
+    "p_try": {"type": ["string", "object", "null"], "description": "The weapon to put the part on."},
+    "f_on": {"type": ["string", "object", "null"], "description": "The weapon to put the finish on."},
+    "f_id": {"type": "string", "description": "The finish, by its id."},
+    "f_name": {"type": "string", "description": "What players see it called."},
+    "f_main": {"type": "string", "description": "Its main colour, as #RRGGBB."},
+    "f_second": {"type": "string", "description": "Its second colour, as #RRGGBB."},
+    "f_lights": {"type": "boolean", "description": "Whether its lights take a colour of their own."},
+    "f_glow": {"type": "string", "description": "The colour of those lights, as #RRGGBB."},
+    "f_material": {"type": ["string", "object", "null"], "description": "One of the game's materials to wear over the colours, by its id, or none."},
+    "b_weapon": {"type": "string", "description": "The weapon's id."},
+    "b_1": {
+      "type": ["string", "object", "null"],
+      "description": "A part on it, by its id, or none. It goes in its own slot. With no parts named at all, the weapon has what it starts with."
+    },
+    "b_2": {"type": ["string", "object", "null"], "description": "Another part on it, or none."},
+    "b_3": {"type": ["string", "object", "null"], "description": "Another part on it, or none."},
+    "b_4": {"type": ["string", "object", "null"], "description": "Another part on it, or none."},
+    "b_5": {"type": ["string", "object", "null"], "description": "Another part on it, or none."},
+    "b_6": {"type": ["string", "object", "null"], "description": "Another part on it, or none."},
+    "b_7": {"type": ["string", "object", "null"], "description": "Another part on it, or none."},
+    "b_8": {"type": ["string", "object", "null"], "description": "Another part on it, or none."},
+    "b_finish": {"type": ["string", "object", "null"], "description": "The finish it wears, by its id, or none."},
+    "pointer": {"type": "object", "description": "What a person moved on the page's picture. Leave it out."},
+    "take_parts": {"type": "boolean", "description": "Leave it out: the page's picture sets it, as nothing is brought into the game there."}
+  },
+  "additionalProperties": false
+}

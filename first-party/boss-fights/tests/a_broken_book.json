@@ -1,0 +1,63 @@
+{
+  "about": "A book that can't be read is told of, and never written over",
+  "space": "2d",
+  "start": [
+    {
+      "edit": "create_scene",
+      "scene": "main",
+      "name": "Main"
+    },
+    {
+      "edit": "create_object",
+      "object": "hero",
+      "name": "Hero",
+      "parent": {
+        "scene": "main"
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "hero",
+        "key": "player"
+      },
+      "value": {
+        "int": 1
+      }
+    },
+    {
+      "edit": "replace_module",
+      "module": "encounters",
+      "language": "luau",
+      "source": "return {\n\tbook = 1,\n\tfighters = {\n"
+    }
+  ],
+  "steps": [
+    {
+      "tool": "read_fights",
+      "arguments": {},
+      "expect": {
+        "stops": ""
+      }
+    },
+    {
+      "tool": "make_fight",
+      "arguments": {
+        "recipe": "patrol"
+      },
+      "expect": {
+        "stops": ""
+      }
+    },
+    {
+      "tool": "set_fight",
+      "arguments": {
+        "new": true
+      },
+      "expect": {
+        "stops": ""
+      }
+    }
+  ]
+}

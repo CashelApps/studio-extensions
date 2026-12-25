@@ -1,0 +1,4478 @@
+{
+	"theme": "studio",
+	"mode": "studio",
+	"nav": "top",
+	"reads": ["read_kit", "rate_weapon", "rate_part"],
+	"pages": [
+		{
+			"id": "weapons",
+			"title": "Weapons",
+			"icon": "cube",
+			"ui": [
+				{
+					"astryx": "Banner",
+					"when": {"key": "read.read_kit.state", "is": "broken"},
+					"bind": {"description": "read.read_kit.why"},
+					"props": {"status": "error", "title": "The weapons' file can't be read"},
+					"slots": {
+						"endContent": [
+							{
+								"astryx": "Button",
+								"open": {"file": "modules/weapon-kit.luau"},
+								"props": {"label": "Open the file", "variant": "secondary", "size": "sm"}
+							}
+						]
+					}
+				},
+				{
+					"astryx": "Grid",
+					"when": {"key": "read.read_kit.fresh"},
+					"props": {"columns": {"minWidth": 340, "max": 2}, "gap": 8, "align": "center"},
+					"children": [
+						{
+							"astryx": "VStack",
+							"props": {"gap": 5},
+							"children": [
+								{
+									"astryx": "VStack",
+									"when": {"key": "read.read_kit.guns.none"},
+									"props": {"gap": 2},
+									"children": [
+										{"astryx": "Heading", "props": {"level": 1}, "children": "Make your first weapon"},
+										{
+											"astryx": "Text",
+											"props": {"type": "large", "color": "secondary"},
+											"children": "Players change its parts and colours at a workbench."
+										}
+									]
+								},
+								{
+									"astryx": "VStack",
+									"when": {"key": "read.read_kit.guns.any"},
+									"props": {"gap": 2},
+									"children": [
+										{"astryx": "Heading", "bind": {"children": "read.read_kit.guns.title"}, "props": {"level": 1}},
+										{
+											"astryx": "Text",
+											"bind": {"children": "read.read_kit.guns.names"},
+											"props": {"type": "large", "weight": "semibold"}
+										},
+										{
+											"astryx": "Text",
+											"props": {"type": "large", "color": "secondary"},
+											"children": "Players will be able to change its parts and colours. How it shoots stays as it is."
+										}
+									]
+								},
+								{
+									"astryx": "VStack",
+									"when": {"key": "read.read_kit.guns.none"},
+									"props": {"gap": 0},
+									"children": [
+										{
+											"astryx": "Selector",
+											"key": "s_shape",
+											"default": "rifle",
+											"props": {
+												"label": "Kind",
+												"options": [
+													{"value": "pistol", "label": "Pistol"},
+													{"value": "compact", "label": "Compact"},
+													{"value": "rifle", "label": "Rifle"},
+													{"value": "marksman", "label": "Marksman"},
+													{"value": "shotgun", "label": "Shotgun"},
+													{"value": "launcher", "label": "Launcher"},
+													{"value": "ray", "label": "Ray blaster"},
+													{"value": "foam", "label": "Foam blaster"},
+													{"value": "crossbow", "label": "Crossbow"}
+												]
+											}
+										}
+									]
+								},
+								{
+									"astryx": "Selector",
+									"key": "s_style",
+									"default": "field",
+									"props": {
+										"label": "Style",
+										"options": [
+											{"value": "field", "label": "Field"},
+											{"value": "sci_fi", "label": "Sci-fi"},
+											{"value": "toy", "label": "Toy"},
+											{"value": "low_poly", "label": "Low-poly"},
+											{"value": "pixel", "label": "Pixel"},
+											{"value": "storybook", "label": "Storybook"}
+										]
+									}
+								},
+								{
+									"astryx": "Button",
+									"when": {"key": "read.read_kit.guns.none"},
+									"run": "set_up",
+									"args": {"shape": {"bind": "s_shape"}, "style": {"bind": "s_style"}, "short": true},
+									"props": {"label": "Make it", "variant": "primary", "size": "lg", "icon": "wand"}
+								},
+								{
+									"astryx": "Button",
+									"when": {"key": "read.read_kit.guns.any"},
+									"run": "set_up",
+									"args": {"shape": "none", "style": {"bind": "s_style"}, "short": true},
+									"bind": {"label": "read.read_kit.guns.button"},
+									"props": {"variant": "primary", "size": "lg", "icon": "wand"}
+								}
+							]
+						},
+						{
+							"draw": {
+								"w": 1280,
+								"h": 720,
+								"steps": [
+									{
+										"step": "image",
+										"x": 0,
+										"y": 0,
+										"w": 1280,
+										"h": 720,
+										"picture": "pictures/field.webp",
+										"when": {"key": "s_style", "is": "field"}
+									},
+									{
+										"step": "image",
+										"x": 0,
+										"y": 0,
+										"w": 1280,
+										"h": 720,
+										"picture": "pictures/field.webp",
+										"when": {"key": "s_style", "is": "low_poly"}
+									},
+									{
+										"step": "image",
+										"x": 0,
+										"y": 0,
+										"w": 1280,
+										"h": 720,
+										"picture": "pictures/sci_fi.webp",
+										"when": {"key": "s_style", "is": "sci_fi"}
+									},
+									{
+										"step": "image",
+										"x": 0,
+										"y": 0,
+										"w": 1280,
+										"h": 720,
+										"picture": "pictures/toy.webp",
+										"when": {"key": "s_style", "is": "toy"}
+									},
+									{
+										"step": "image",
+										"x": 0,
+										"y": 0,
+										"w": 1280,
+										"h": 720,
+										"picture": "pictures/pixel.webp",
+										"when": {"key": "s_style", "is": "pixel"}
+									},
+									{
+										"step": "image",
+										"x": 0,
+										"y": 0,
+										"w": 1280,
+										"h": 720,
+										"picture": "pictures/storybook.webp",
+										"when": {"key": "s_style", "is": "storybook"}
+									}
+								]
+							},
+							"label": "The players' workshop in this style"
+						}
+					]
+				},
+				{
+					"astryx": "VStack",
+					"when": {"key": "read.read_kit.going"},
+					"props": {"gap": 3},
+					"children": [
+						{
+							"astryx": "Banner",
+							"when": {"key": "read.read_kit.note.draw"},
+							"bind": {"title": "read.read_kit.note.title"},
+							"props": {"status": "info"},
+							"slots": {
+								"endContent": [
+									{
+										"astryx": "Button",
+										"run": "draw_missing",
+										"props": {"label": "Draw them", "variant": "primary", "size": "sm", "icon": "brush"}
+									}
+								]
+							}
+						},
+						{
+							"astryx": "Banner",
+							"when": {"key": "read.read_kit.note.finish"},
+							"bind": {"title": "read.read_kit.note.title", "description": "read.read_kit.note.words"},
+							"props": {"status": "info"},
+							"slots": {
+								"endContent": [
+									{
+										"astryx": "Button",
+										"run": "set_up",
+										"args": {"shape": "none", "parts": true},
+										"props": {"label": "Finish setting up", "variant": "primary", "size": "sm", "icon": "wand"}
+									}
+								]
+							}
+						},
+						{
+							"astryx": "Banner",
+							"when": {"key": "read.read_kit.note.fix"},
+							"bind": {"title": "read.read_kit.note.title", "description": "read.read_kit.note.words"},
+							"props": {"status": "warning"}
+						},
+						{
+							"split": "weapons_split",
+							"panels": [
+								{
+									"label": "Weapons",
+									"min": 170,
+									"start": 210,
+									"ui": [
+										{
+											"astryx": "VStack",
+											"props": {"gap": 3, "padding": 2},
+											"children": [
+												{
+													"astryx": "HStack",
+													"props": {"gap": 2, "vAlign": "center"},
+													"children": [
+														{
+															"astryx": "Dialog",
+															"props": {
+																"button": {"label": "New weapon", "variant": "secondary", "icon": "plus", "size": "sm"},
+																"title": "New weapon",
+																"width": 440
+															},
+															"slots": {
+																"footer": [
+																	{
+																		"astryx": "Button",
+																		"run": "shape_weapon",
+																		"args": {
+																			"kind": {"bind": "n_kind"},
+																			"style": {"bind": "n_style"},
+																			"name": {"bind": "n_name"},
+																			"parts": ["dot", "quiet"],
+																			"give": true
+																		},
+																		"props": {"label": "Make it", "variant": "primary", "icon": "wand"}
+																	}
+																]
+															},
+															"children": [
+																{
+																	"astryx": "Grid",
+																	"props": {"columns": {"minWidth": 170, "max": 2}, "gap": 3},
+																	"children": [
+																		{
+																			"astryx": "Selector",
+																			"key": "n_kind",
+																			"default": "rifle",
+																			"props": {
+																				"label": "Kind",
+																				"options": [
+																					{"value": "pistol", "label": "Pistol"},
+																					{"value": "compact", "label": "Compact"},
+																					{"value": "rifle", "label": "Rifle"},
+																					{"value": "marksman", "label": "Marksman"},
+																					{"value": "shotgun", "label": "Shotgun"},
+																					{"value": "launcher", "label": "Launcher"},
+																					{"value": "ray", "label": "Ray blaster"},
+																					{"value": "foam", "label": "Foam blaster"},
+																					{"value": "crossbow", "label": "Crossbow"}
+																				]
+																			}
+																		},
+																		{
+																			"astryx": "Selector",
+																			"key": "n_style",
+																			"default": "field",
+																			"props": {
+																				"label": "Style",
+																				"options": [
+																					{"value": "field", "label": "Field"},
+																					{"value": "sci_fi", "label": "Sci-fi"},
+																					{"value": "toy", "label": "Toy"},
+																					{"value": "low_poly", "label": "Low-poly"},
+																					{"value": "pixel", "label": "Pixel"},
+																					{"value": "storybook", "label": "Storybook"}
+																				]
+																			}
+																		}
+																	]
+																},
+																{
+																	"astryx": "TextInput",
+																	"key": "n_name",
+																	"props": {"label": "Name", "placeholder": "Its kind, if you leave this empty"}
+																}
+															]
+														}
+													]
+												},
+												{
+													"astryx": "List",
+													"props": {"density": "compact"},
+													"children": [
+														{
+															"astryx": "ListItem",
+															"each": "read.read_kit.weapons",
+															"run": "open_item",
+															"args": {"kind": "weapon", "id": {"bind": "item.id"}},
+															"bind": {"label": "item.name", "isSelected": "item.picked"}
+														}
+													]
+												},
+												{
+													"astryx": "HStack",
+													"props": {"gap": 2, "vAlign": "center"},
+													"children": [
+														{
+															"astryx": "Dialog",
+															"props": {
+																"button": {"label": "Share", "variant": "ghost", "icon": "download", "size": "sm"},
+																"title": "Use these weapons in another game",
+																"width": 520
+															},
+															"slots": {
+																"footer": [
+																	{
+																		"astryx": "Button",
+																		"run": "bring_kit",
+																		"props": {"label": "Bring it in", "variant": "primary", "icon": "download"}
+																	}
+																]
+															},
+															"children": [
+																{
+																	"astryx": "HStack",
+																	"props": {"gap": 3, "vAlign": "end"},
+																	"children": [
+																		{
+																			"astryx": "StackItem",
+																			"props": {"size": "fill"},
+																			"children": [
+																				{
+																					"astryx": "ComplexSelector",
+																					"key": "share_what",
+																					"search": "find_row",
+																					"args": {"list": "weapons", "none": "The whole kit"},
+																					"props": {
+																						"label": "What to copy",
+																						"hasEntriesOnFocus": true,
+																						"placeholder": "The whole kit"
+																					}
+																				}
+																			]
+																		},
+																		{
+																			"astryx": "Button",
+																			"run": "share_kit",
+																			"props": {"label": "Copy it out", "variant": "secondary", "icon": "upload"}
+																		}
+																	]
+																},
+																{
+																	"astryx": "CodeBlock",
+																	"when": {"key": "share_text", "not": ""},
+																	"bind": {"code": "share_text"},
+																	"props": {"language": "json", "isWrapped": true, "title": "Copy this"}
+																},
+																{"astryx": "Divider", "props": {"label": "or bring one in"}},
+																{
+																	"astryx": "TextArea",
+																	"key": "bring_text",
+																	"default": "",
+																	"props": {
+																		"label": "Paste one here",
+																		"rows": 3,
+																		"maxLength": 4000,
+																		"placeholder": "{ \"format\": 1, \"weapons\": [ … ] }"
+																	}
+																},
+																{
+																	"astryx": "FileInput",
+																	"importer": "bring_file",
+																	"props": {"label": "Or pick its file", "placeholder": "A .luau, .json, .txt or .md file"}
+																},
+																{
+																	"astryx": "Switch",
+																	"key": "bring_over",
+																	"default": false,
+																	"props": {"label": "Replace weapons and parts of the same name"}
+																}
+															]
+														}
+													]
+												}
+											]
+										}
+									]
+								},
+								{
+									"label": "The weapon",
+									"min": 380,
+									"start": 690,
+									"ui": [
+										{
+											"astryx": "VStack",
+											"props": {"gap": 3, "padding": 3},
+											"children": [
+												{
+													"astryx": "EmptyState",
+													"when": {"key": "w_id", "is": ""},
+													"props": {
+														"title": "Pick a weapon",
+														"description": "Pick one from the list to change it.",
+														"icon": "pointer"
+													}
+												},
+												{
+													"astryx": "VStack",
+													"when": {"key": "w_id", "not": ""},
+													"props": {"gap": 3},
+													"children": [
+														{
+															"astryx": "HStack",
+															"props": {"gap": 2, "vAlign": "center"},
+															"children": [
+																{
+																	"astryx": "StackItem",
+																	"props": {"size": "fill"},
+																	"children": [
+																		{
+																			"astryx": "Heading",
+																			"bind": {"children": "w_name"},
+																			"props": {"level": 2, "maxLines": 1}
+																		}
+																	]
+																},
+																{
+																	"astryx": "Button",
+																	"when": {"key": "read.rate_weapon.unsaved"},
+																	"run": "open_item",
+																	"args": {"kind": "weapon", "id": {"bind": "w_id"}},
+																	"props": {"label": "Undo", "variant": "ghost", "icon": "undo"}
+																},
+																{
+																	"astryx": "Button",
+																	"when": {"key": "read.rate_weapon.unsaved"},
+																	"run": "save_weapon",
+																	"props": {"label": "Save", "variant": "primary", "icon": "check"}
+																},
+																{
+																	"astryx": "Dialog",
+																	"props": {
+																		"button": {"label": "More", "variant": "ghost", "icon": "more"},
+																		"title": "More for this weapon",
+																		"width": 680
+																	},
+																	"slots": {
+																		"footer": [
+																			{
+																				"astryx": "Button",
+																				"run": "save_weapon",
+																				"props": {"label": "Save", "variant": "primary", "icon": "check"}
+																			}
+																		]
+																	},
+																	"children": [
+																		{
+																			"astryx": "TabList",
+																			"key": "w_tab",
+																			"default": "numbers",
+																			"props": {"hasDivider": true},
+																			"children": [
+																				{
+																					"astryx": "Tab",
+																					"props": {"value": "numbers", "label": "All numbers"}
+																				},
+																				{
+																					"astryx": "Tab",
+																					"props": {"value": "builds", "label": "Ready-made builds"}
+																				},
+																				{"astryx": "Tab", "props": {"value": "look", "label": "Shape"}},
+																				{
+																					"astryx": "Tab",
+																					"props": {"value": "name", "label": "Name and slots"}
+																				}
+																			]
+																		},
+																		{
+																			"astryx": "VStack",
+																			"when": {"key": "w_tab", "is": "numbers"},
+																			"props": {"gap": 3},
+																			"children": [
+																				{
+																					"astryx": "Collapsible",
+																					"props": {"trigger": "Power"},
+																					"children": [
+																						{
+																							"astryx": "Grid",
+																							"props": {"columns": {"minWidth": 190, "max": 3}, "gap": 4},
+																							"children": [
+																								{
+																									"astryx": "NumberInput",
+																									"key": "w_pellets",
+																									"default": 1,
+																									"props": {
+																										"label": "Pellets",
+																										"min": 1,
+																										"max": 32,
+																										"step": 1,
+																										"description": "How many pellets one shot fires.",
+																										"isIntegerOnly": true
+																									}
+																								},
+																								{
+																									"astryx": "NumberInput",
+																									"key": "w_blast",
+																									"default": 0,
+																									"props": {
+																										"label": "Blast",
+																										"min": 0,
+																										"max": 50,
+																										"step": 0.1,
+																										"description": "How far round where it lands is hurt; 0 is no blast.",
+																										"units": "m"
+																									}
+																								},
+																								{
+																									"astryx": "NumberInput",
+																									"key": "w_pierce",
+																									"default": 0,
+																									"props": {
+																										"label": "Pierce",
+																										"min": 0,
+																										"max": 8,
+																										"step": 1,
+																										"description": "How many bodies a shot goes through.",
+																										"isIntegerOnly": true
+																									}
+																								},
+																								{
+																									"astryx": "NumberInput",
+																									"key": "w_knockback",
+																									"default": 0,
+																									"props": {
+																										"label": "Knockback",
+																										"min": 0,
+																										"max": 100,
+																										"step": 0.1,
+																										"description": "How hard a hit pushes.",
+																										"units": "m/s"
+																									}
+																								}
+																							]
+																						}
+																					]
+																				},
+																				{
+																					"astryx": "Collapsible",
+																					"props": {"trigger": "Firing"},
+																					"children": [
+																						{
+																							"astryx": "Grid",
+																							"props": {"columns": {"minWidth": 190, "max": 3}, "gap": 4},
+																							"children": [
+																								{
+																									"astryx": "Selector",
+																									"key": "w_fires",
+																									"default": "trigger",
+																									"props": {
+																										"label": "Fires",
+																										"options": [
+																											{
+																												"value": "trigger",
+																												"label": "One shot a pull"
+																											},
+																											{
+																												"value": "burst",
+																												"label": "A burst a pull"
+																											},
+																											{
+																												"value": "charge",
+																												"label": "Charged and let go"
+																											}
+																										],
+																										"description": "What one pull does: a shot, a burst, or a charge let go."
+																									}
+																								},
+																								{
+																									"astryx": "Switch",
+																									"key": "w_automatic",
+																									"default": true,
+																									"props": {
+																										"label": "Automatic",
+																										"description": "Keeps firing while the trigger is held."
+																									}
+																								},
+																								{
+																									"astryx": "NumberInput",
+																									"key": "w_burst_shots",
+																									"default": 3,
+																									"props": {
+																										"label": "Burst",
+																										"min": 2,
+																										"max": 32,
+																										"step": 1,
+																										"description": "Shots in one burst.",
+																										"units": "shots",
+																										"isIntegerOnly": true
+																									}
+																								},
+																								{
+																									"astryx": "NumberInput",
+																									"key": "w_charge_time",
+																									"default": 1,
+																									"props": {
+																										"label": "Charge time",
+																										"min": 0.05,
+																										"max": 60,
+																										"step": 0.05,
+																										"description": "How long a full charge takes.",
+																										"units": "s"
+																									}
+																								}
+																							]
+																						}
+																					]
+																				},
+																				{
+																					"astryx": "Collapsible",
+																					"props": {"trigger": "Reach"},
+																					"children": [
+																						{
+																							"astryx": "Grid",
+																							"props": {"columns": {"minWidth": 190, "max": 3}, "gap": 4},
+																							"children": [
+																								{
+																									"astryx": "NumberInput",
+																									"key": "w_range",
+																									"default": 150,
+																									"props": {
+																										"label": "Range",
+																										"min": 1,
+																										"max": 5000,
+																										"step": 1,
+																										"description": "How far a shot goes at all.",
+																										"units": "m",
+																										"isIntegerOnly": true
+																									}
+																								},
+																								{
+																									"astryx": "NumberInput",
+																									"key": "w_full_damage_to",
+																									"default": 40,
+																									"props": {
+																										"label": "Full-damage distance",
+																										"min": 0,
+																										"max": 5000,
+																										"step": 1,
+																										"description": "How far a shot keeps all of its damage.",
+																										"units": "m",
+																										"isIntegerOnly": true
+																									}
+																								},
+																								{
+																									"astryx": "NumberInput",
+																									"key": "w_fades_by",
+																									"default": 120,
+																									"props": {
+																										"label": "Fade-out distance",
+																										"min": 0,
+																										"max": 5000,
+																										"step": 1,
+																										"description": "Where its damage has fallen to its least.",
+																										"units": "m",
+																										"isIntegerOnly": true
+																									}
+																								},
+																								{
+																									"astryx": "NumberInput",
+																									"key": "w_least_damage",
+																									"default": 60,
+																									"props": {
+																										"label": "Far damage",
+																										"min": 0,
+																										"max": 100,
+																										"step": 1,
+																										"description": "The share of its damage it keeps far away.",
+																										"units": "%",
+																										"isIntegerOnly": true
+																									}
+																								},
+																								{
+																									"astryx": "NumberInput",
+																									"key": "w_shot_speed",
+																									"default": 60,
+																									"props": {
+																										"label": "Shot speed",
+																										"min": 1,
+																										"max": 1000,
+																										"step": 1,
+																										"description": "How fast a flying shot travels: a dart, a rocket, a bolt.",
+																										"units": "m/s",
+																										"isIntegerOnly": true
+																									}
+																								}
+																							]
+																						}
+																					]
+																				},
+																				{
+																					"astryx": "Collapsible",
+																					"props": {"trigger": "Accuracy"},
+																					"children": [
+																						{
+																							"astryx": "Grid",
+																							"props": {"columns": {"minWidth": 190, "max": 3}, "gap": 4},
+																							"children": [
+																								{
+																									"astryx": "NumberInput",
+																									"key": "w_spread_hip",
+																									"default": 2.5,
+																									"props": {
+																										"label": "Hip spread",
+																										"min": 0,
+																										"max": 45,
+																										"step": 0.05,
+																										"description": "How far shots stray from the hip.",
+																										"units": "°"
+																									}
+																								},
+																								{
+																									"astryx": "NumberInput",
+																									"key": "w_spread_move",
+																									"default": 0.3,
+																									"props": {
+																										"label": "Moving spread",
+																										"min": 0,
+																										"max": 10,
+																										"step": 0.05,
+																										"description": "Spread added for each metre a second of walking.",
+																										"units": "°"
+																									}
+																								},
+																								{
+																									"astryx": "NumberInput",
+																									"key": "w_spread_grow",
+																									"default": 0.15,
+																									"props": {
+																										"label": "Spread growth",
+																										"min": 0,
+																										"max": 45,
+																										"step": 0.05,
+																										"description": "Spread each shot of a spray adds.",
+																										"units": "°"
+																									}
+																								},
+																								{
+																									"astryx": "NumberInput",
+																									"key": "w_spread_most",
+																									"default": 3,
+																									"props": {
+																										"label": "Most growth",
+																										"min": 0,
+																										"max": 45,
+																										"step": 0.1,
+																										"description": "The most a spray adds.",
+																										"units": "°"
+																									}
+																								},
+																								{
+																									"astryx": "NumberInput",
+																									"key": "w_spread_settle",
+																									"default": 10,
+																									"props": {
+																										"label": "Spread settling",
+																										"min": 0,
+																										"max": 720,
+																										"step": 0.5,
+																										"description": "How fast that settles again.",
+																										"units": "°/s"
+																									}
+																								}
+																							]
+																						}
+																					]
+																				},
+																				{
+																					"astryx": "Collapsible",
+																					"props": {"trigger": "Recoil"},
+																					"children": [
+																						{
+																							"astryx": "Grid",
+																							"props": {"columns": {"minWidth": 190, "max": 3}, "gap": 4},
+																							"children": [
+																								{
+																									"astryx": "NumberInput",
+																									"key": "w_kick_side",
+																									"default": 0.2,
+																									"props": {
+																										"label": "Side kick",
+																										"min": 0,
+																										"max": 30,
+																										"step": 0.05,
+																										"description": "How far each shot throws the aim sideways.",
+																										"units": "°"
+																									}
+																								},
+																								{
+																									"astryx": "NumberInput",
+																									"key": "w_kick_run",
+																									"default": 4,
+																									"props": {
+																										"label": "Side run",
+																										"min": 1,
+																										"max": 32,
+																										"step": 1,
+																										"description": "Shots that kick one way before it swings to the other.",
+																										"units": "shots",
+																										"isIntegerOnly": true
+																									}
+																								},
+																								{
+																									"astryx": "NumberInput",
+																									"key": "w_kick_settle",
+																									"default": 5,
+																									"props": {
+																										"label": "Kick settling",
+																										"min": 0,
+																										"max": 720,
+																										"step": 0.5,
+																										"description": "How fast the aim comes back down.",
+																										"units": "°/s"
+																									}
+																								}
+																							]
+																						}
+																					]
+																				},
+																				{
+																					"astryx": "Collapsible",
+																					"props": {"trigger": "Handling"},
+																					"children": [
+																						{
+																							"astryx": "Grid",
+																							"props": {"columns": {"minWidth": 190, "max": 3}, "gap": 4},
+																							"children": [
+																								{
+																									"astryx": "NumberInput",
+																									"key": "w_aim_time",
+																									"default": 0.25,
+																									"props": {
+																										"label": "Aim time",
+																										"min": 0,
+																										"max": 5,
+																										"step": 0.01,
+																										"description": "How long bringing the sights up takes.",
+																										"units": "s"
+																									}
+																								},
+																								{
+																									"astryx": "NumberInput",
+																									"key": "w_zoom",
+																									"default": 1.25,
+																									"props": {
+																										"label": "Zoom",
+																										"min": 1,
+																										"max": 20,
+																										"step": 0.05,
+																										"description": "How much closer aiming brings the view.",
+																										"units": "x"
+																									}
+																								},
+																								{
+																									"astryx": "NumberInput",
+																									"key": "w_sway",
+																									"default": 0.3,
+																									"props": {
+																										"label": "Sway",
+																										"min": 0,
+																										"max": 10,
+																										"step": 0.05,
+																										"description": "How far the aim drifts while aiming.",
+																										"units": "°"
+																									}
+																								},
+																								{
+																									"astryx": "NumberInput",
+																									"key": "w_move_speed",
+																									"default": 100,
+																									"props": {
+																										"label": "Walking speed",
+																										"min": 10,
+																										"max": 200,
+																										"step": 1,
+																										"description": "Walking speed with it in hand, as a share of the usual.",
+																										"units": "%",
+																										"isIntegerOnly": true
+																									}
+																								},
+																								{
+																									"astryx": "NumberInput",
+																									"key": "w_aim_move_speed",
+																									"default": 60,
+																									"props": {
+																										"label": "Aimed walking",
+																										"min": 10,
+																										"max": 200,
+																										"step": 1,
+																										"description": "Walking speed while aiming.",
+																										"units": "%",
+																										"isIntegerOnly": true
+																									}
+																								}
+																							]
+																						}
+																					]
+																				},
+																				{
+																					"astryx": "Collapsible",
+																					"props": {"trigger": "Ammunition"},
+																					"children": [
+																						{
+																							"astryx": "Grid",
+																							"props": {"columns": {"minWidth": 190, "max": 3}, "gap": 4},
+																							"children": [
+																								{
+																									"astryx": "NumberInput",
+																									"key": "w_spare",
+																									"default": 120,
+																									"props": {
+																										"label": "Spare rounds",
+																										"min": 0,
+																										"max": 99999,
+																										"step": 1,
+																										"description": "Rounds carried to reload from.",
+																										"isIntegerOnly": true
+																									}
+																								},
+																								{
+																									"astryx": "NumberInput",
+																									"key": "w_reload_time",
+																									"default": 1.8,
+																									"props": {
+																										"label": "Reload",
+																										"min": 0,
+																										"max": 60,
+																										"step": 0.05,
+																										"description": "How long a reload takes.",
+																										"units": "s"
+																									}
+																								}
+																							]
+																						}
+																					]
+																				},
+																				{
+																					"astryx": "Collapsible",
+																					"props": {"trigger": "Stealth"},
+																					"children": [
+																						{
+																							"astryx": "Grid",
+																							"props": {"columns": {"minWidth": 190, "max": 3}, "gap": 4},
+																							"children": [
+																								{
+																									"astryx": "NumberInput",
+																									"key": "w_loudness",
+																									"default": 200,
+																									"props": {
+																										"label": "Loudness",
+																										"min": 0,
+																										"max": 2000,
+																										"step": 1,
+																										"description": "How far a shot is heard.",
+																										"units": "m",
+																										"isIntegerOnly": true
+																									}
+																								}
+																							]
+																						}
+																					]
+																				}
+																			]
+																		},
+																		{
+																			"astryx": "VStack",
+																			"when": {"key": "w_tab", "is": "builds"},
+																			"props": {"gap": 4},
+																			"children": [
+																				{
+																					"astryx": "Text",
+																					"props": {"color": "secondary"},
+																					"children": "A build is a set of parts players put on with one press."
+																				},
+																				{
+																					"astryx": "List",
+																					"props": {"density": "compact", "hasDividers": true},
+																					"children": [
+																						{
+																							"astryx": "ListItem",
+																							"each": "read.read_kit.builds",
+																							"bind": {"label": "item.name", "description": "item.line"},
+																							"slots": {
+																								"endContent": [
+																									{
+																										"astryx": "HStack",
+																										"props": {"gap": 1, "vAlign": "center"},
+																										"children": [
+																											{
+																												"astryx": "Button",
+																												"run": "open_item",
+																												"args": {
+																													"kind": "build",
+																													"id": {"bind": "item.id"}
+																												},
+																												"props": {
+																													"label": "Put on",
+																													"variant": "secondary",
+																													"size": "sm"
+																												}
+																											},
+																											{
+																												"astryx": "IconButton",
+																												"run": "remove_item",
+																												"args": {
+																													"kind": "build",
+																													"id": {"bind": "item.id"}
+																												},
+																												"props": {
+																													"label": "Take it out",
+																													"icon": "trash",
+																													"variant": "ghost",
+																													"size": "sm"
+																												}
+																											}
+																										]
+																									}
+																								]
+																							}
+																						}
+																					]
+																				},
+																				{
+																					"astryx": "HStack",
+																					"props": {"gap": 3, "vAlign": "end"},
+																					"children": [
+																						{
+																							"astryx": "StackItem",
+																							"props": {"size": "fill"},
+																							"children": [
+																								{
+																									"astryx": "TextInput",
+																									"key": "b_name",
+																									"props": {
+																										"label": "Keep the parts it has on now as",
+																										"placeholder": "Long range"
+																									}
+																								}
+																							]
+																						},
+																						{
+																							"astryx": "Button",
+																							"run": "save_build",
+																							"args": {
+																								"as": "keep",
+																								"b_name": {"bind": "b_name"},
+																								"b_weapon": {"bind": "w_id"},
+																								"b_finish": {"bind": "w_finish"},
+																								"b_1": {"bind": "b_1"},
+																								"b_2": {"bind": "b_2"},
+																								"b_3": {"bind": "b_3"},
+																								"b_4": {"bind": "b_4"},
+																								"b_5": {"bind": "b_5"},
+																								"b_6": {"bind": "b_6"},
+																								"b_7": {"bind": "b_7"},
+																								"b_8": {"bind": "b_8"}
+																							},
+																							"props": {
+																								"label": "Keep it",
+																								"variant": "secondary",
+																								"icon": "plus"
+																							}
+																						}
+																					]
+																				}
+																			]
+																		},
+																		{
+																			"astryx": "VStack",
+																			"when": {"key": "w_tab", "is": "look"},
+																			"props": {"gap": 4},
+																			"children": [
+																				{
+																					"astryx": "VStack",
+																					"when": {"key": "read.read_kit.weapon_shaped"},
+																					"props": {"gap": 4},
+																					"children": [
+																						{
+																							"astryx": "Grid",
+																							"props": {"columns": {"minWidth": 190, "max": 3}, "gap": 4},
+																							"children": [
+																								{
+																									"astryx": "Selector",
+																									"key": "w_kind",
+																									"default": "rifle",
+																									"props": {
+																										"label": "Kind",
+																										"options": [
+																											{"value": "pistol", "label": "Pistol"},
+																											{"value": "compact", "label": "Compact"},
+																											{"value": "rifle", "label": "Rifle"},
+																											{"value": "marksman", "label": "Marksman"},
+																											{"value": "shotgun", "label": "Shotgun"},
+																											{"value": "launcher", "label": "Launcher"},
+																											{"value": "ray", "label": "Ray blaster"},
+																											{"value": "foam", "label": "Foam blaster"},
+																											{"value": "crossbow", "label": "Crossbow"}
+																										]
+																									}
+																								},
+																								{
+																									"astryx": "Selector",
+																									"key": "w_style",
+																									"default": "field",
+																									"props": {
+																										"label": "Style",
+																										"options": [
+																											{"value": "field", "label": "Field"},
+																											{"value": "sci_fi", "label": "Sci-fi"},
+																											{"value": "toy", "label": "Toy"},
+																											{"value": "low_poly", "label": "Low-poly"},
+																											{"value": "pixel", "label": "Pixel"},
+																											{
+																												"value": "storybook",
+																												"label": "Storybook"
+																											}
+																										]
+																									}
+																								},
+																								{
+																									"astryx": "NumberInput",
+																									"key": "w_seed",
+																									"default": 1,
+																									"props": {
+																										"label": "Another of its kind",
+																										"min": 0,
+																										"max": 999999,
+																										"step": 1,
+																										"description": "Each number draws a different one",
+																										"isIntegerOnly": true
+																									}
+																								},
+																								{
+																									"astryx": "Slider",
+																									"key": "w_length",
+																									"default": 1,
+																									"props": {
+																										"label": "Length",
+																										"min": 0.6,
+																										"max": 1.6,
+																										"step": 0.05,
+																										"valueDisplay": "text",
+																										"description": "Beside the usual 1"
+																									}
+																								},
+																								{
+																									"astryx": "Slider",
+																									"key": "w_bulk",
+																									"default": 1,
+																									"props": {
+																										"label": "Thickness",
+																										"min": 0.75,
+																										"max": 1.4,
+																										"step": 0.05,
+																										"valueDisplay": "text",
+																										"description": "Beside the usual 1"
+																									}
+																								},
+																								{
+																									"astryx": "Slider",
+																									"key": "w_barrel",
+																									"default": 1,
+																									"props": {
+																										"label": "Barrel",
+																										"min": 0.7,
+																										"max": 1.8,
+																										"step": 0.05,
+																										"valueDisplay": "text",
+																										"description": "Beside the usual 1"
+																									}
+																								},
+																								{
+																									"astryx": "Slider",
+																									"key": "w_rake",
+																									"default": 17,
+																									"props": {
+																										"label": "Grip lean",
+																										"min": 4,
+																										"max": 32,
+																										"step": 1,
+																										"valueDisplay": "text",
+																										"description": "Degrees back"
+																									}
+																								},
+																								{
+																									"astryx": "Slider",
+																									"key": "w_wear",
+																									"default": 0.25,
+																									"props": {
+																										"label": "Wear",
+																										"min": 0,
+																										"max": 1,
+																										"step": 0.05,
+																										"valueDisplay": "text",
+																										"description": "0 is new, 1 has seen everything"
+																									}
+																								},
+																								{
+																									"astryx": "Switch",
+																									"key": "w_wood",
+																									"default": false,
+																									"props": {"label": "Wooden furniture"}
+																								}
+																							]
+																						},
+																						{
+																							"astryx": "HStack",
+																							"props": {"gap": 3, "vAlign": "center"},
+																							"children": [
+																								{
+																									"astryx": "Button",
+																									"run": "shape_weapon",
+																									"args": {
+																										"id": {"bind": "w_id"},
+																										"kind": {"bind": "w_kind"},
+																										"style": {"bind": "w_style"},
+																										"seed": {"bind": "w_seed"},
+																										"length": {"bind": "w_length"},
+																										"bulk": {"bind": "w_bulk"},
+																										"barrel": {"bind": "w_barrel"},
+																										"rake": {"bind": "w_rake"},
+																										"wear": {"bind": "w_wear"},
+																										"wood": {"bind": "w_wood"}
+																									},
+																									"props": {
+																										"label": "Draw it again",
+																										"variant": "secondary",
+																										"icon": "brush"
+																									}
+																								},
+																								{
+																									"astryx": "Text",
+																									"props": {"color": "secondary"},
+																									"children": "Its numbers and parts stay."
+																								}
+																							]
+																						}
+																					]
+																				},
+																				{
+																					"astryx": "Text",
+																					"when": {"key": "read.read_kit.weapon_shaped", "is": false},
+																					"props": {"color": "secondary"},
+																					"children": "It looks as its object in the game does. Change the model there."
+																				}
+																			]
+																		},
+																		{
+																			"astryx": "VStack",
+																			"when": {"key": "w_tab", "is": "name"},
+																			"props": {"gap": 4},
+																			"children": [
+																				{
+																					"astryx": "Grid",
+																					"props": {"columns": {"minWidth": 230, "max": 2}, "gap": 4},
+																					"children": [
+																						{
+																							"astryx": "TextInput",
+																							"key": "w_name",
+																							"props": {"label": "Name"}
+																						},
+																						{
+																							"astryx": "TextInput",
+																							"key": "w_about",
+																							"props": {
+																								"label": "A line for players",
+																								"placeholder": "Steady at most distances"
+																							}
+																						},
+																						{
+																							"astryx": "TextInput",
+																							"key": "w_class",
+																							"props": {
+																								"label": "Class",
+																								"description": "One word, such as rifle. Parts can be made for a class",
+																								"placeholder": "rifle"
+																							}
+																						},
+																						{
+																							"astryx": "TextInput",
+																							"key": "w_tags",
+																							"props": {
+																								"label": "Tags",
+																								"description": "More words, with commas between"
+																							}
+																						}
+																					]
+																				},
+																				{
+																					"astryx": "Tokenizer",
+																					"key": "w_slots",
+																					"search": "find_row",
+																					"args": {"list": "slots"},
+																					"props": {
+																						"label": "Slots",
+																						"hasEntriesOnFocus": true,
+																						"maxEntries": 8,
+																						"description": "Where parts go on it, up to 8",
+																						"placeholder": "Add a slot"
+																					}
+																				},
+																				{
+																					"astryx": "HStack",
+																					"props": {"gap": 2, "vAlign": "center"},
+																					"children": [
+																						{
+																							"astryx": "StackItem",
+																							"props": {"size": "fill"},
+																							"children": [
+																								{
+																									"astryx": "HStack",
+																									"props": {"gap": 2, "vAlign": "center"},
+																									"children": [
+																										{
+																											"astryx": "Text",
+																											"props": {"color": "secondary"},
+																											"children": "Its name in scripts"
+																										},
+																										{
+																											"astryx": "Text",
+																											"bind": {"children": "w_id"},
+																											"props": {"type": "code"}
+																										}
+																									]
+																								}
+																							]
+																						},
+																						{
+																							"astryx": "AlertDialog",
+																							"run": "remove_item",
+																							"args": {"kind": "weapon", "id": {"bind": "w_id"}},
+																							"props": {
+																								"button": {
+																									"label": "Take out",
+																									"icon": "trash",
+																									"variant": "ghost"
+																								},
+																								"title": "Take this weapon out?",
+																								"description": "Its ready-made builds go too. The object in the game stays, unless the workshop drew it and nothing else uses it. You can undo this.",
+																								"actionLabel": "Take it out",
+																								"cancelLabel": "Keep it",
+																								"actionVariant": "destructive"
+																							}
+																						}
+																					]
+																				}
+																			]
+																		}
+																	]
+																}
+															]
+														},
+														{"stage": "weapon_stage", "height": 316},
+														{
+															"astryx": "Banner",
+															"when": {"key": "read.rate_weapon.any_off"},
+															"bind": {"title": "read.rate_weapon.off"},
+															"props": {"status": "warning"}
+														},
+														{
+															"astryx": "Grid",
+															"when": {"key": "read.rate_weapon.has_slots"},
+															"props": {"columns": {"minWidth": 140, "max": 4}, "gap": 3},
+															"children": [
+																{
+																	"astryx": "VStack",
+																	"when": {"key": "read.rate_weapon.slots.s1.shown"},
+																	"props": {"gap": 1},
+																	"children": [
+																		{
+																			"astryx": "Text",
+																			"bind": {"children": "read.rate_weapon.slots.s1.name"},
+																			"props": {"type": "supporting"}
+																		},
+																		{
+																			"astryx": "ComplexSelector",
+																			"key": "b_1",
+																			"search": "find_row",
+																			"args": {"list": "slot_parts", "none": "Empty", "row": 1},
+																			"props": {
+																				"label": "Slot 1",
+																				"isLabelHidden": true,
+																				"hasEntriesOnFocus": true,
+																				"placeholder": "Empty"
+																			}
+																		}
+																	]
+																},
+																{
+																	"astryx": "VStack",
+																	"when": {"key": "read.rate_weapon.slots.s2.shown"},
+																	"props": {"gap": 1},
+																	"children": [
+																		{
+																			"astryx": "Text",
+																			"bind": {"children": "read.rate_weapon.slots.s2.name"},
+																			"props": {"type": "supporting"}
+																		},
+																		{
+																			"astryx": "ComplexSelector",
+																			"key": "b_2",
+																			"search": "find_row",
+																			"args": {"list": "slot_parts", "none": "Empty", "row": 2},
+																			"props": {
+																				"label": "Slot 2",
+																				"isLabelHidden": true,
+																				"hasEntriesOnFocus": true,
+																				"placeholder": "Empty"
+																			}
+																		}
+																	]
+																},
+																{
+																	"astryx": "VStack",
+																	"when": {"key": "read.rate_weapon.slots.s3.shown"},
+																	"props": {"gap": 1},
+																	"children": [
+																		{
+																			"astryx": "Text",
+																			"bind": {"children": "read.rate_weapon.slots.s3.name"},
+																			"props": {"type": "supporting"}
+																		},
+																		{
+																			"astryx": "ComplexSelector",
+																			"key": "b_3",
+																			"search": "find_row",
+																			"args": {"list": "slot_parts", "none": "Empty", "row": 3},
+																			"props": {
+																				"label": "Slot 3",
+																				"isLabelHidden": true,
+																				"hasEntriesOnFocus": true,
+																				"placeholder": "Empty"
+																			}
+																		}
+																	]
+																},
+																{
+																	"astryx": "VStack",
+																	"when": {"key": "read.rate_weapon.slots.s4.shown"},
+																	"props": {"gap": 1},
+																	"children": [
+																		{
+																			"astryx": "Text",
+																			"bind": {"children": "read.rate_weapon.slots.s4.name"},
+																			"props": {"type": "supporting"}
+																		},
+																		{
+																			"astryx": "ComplexSelector",
+																			"key": "b_4",
+																			"search": "find_row",
+																			"args": {"list": "slot_parts", "none": "Empty", "row": 4},
+																			"props": {
+																				"label": "Slot 4",
+																				"isLabelHidden": true,
+																				"hasEntriesOnFocus": true,
+																				"placeholder": "Empty"
+																			}
+																		}
+																	]
+																},
+																{
+																	"astryx": "VStack",
+																	"when": {"key": "read.rate_weapon.slots.s5.shown"},
+																	"props": {"gap": 1},
+																	"children": [
+																		{
+																			"astryx": "Text",
+																			"bind": {"children": "read.rate_weapon.slots.s5.name"},
+																			"props": {"type": "supporting"}
+																		},
+																		{
+																			"astryx": "ComplexSelector",
+																			"key": "b_5",
+																			"search": "find_row",
+																			"args": {"list": "slot_parts", "none": "Empty", "row": 5},
+																			"props": {
+																				"label": "Slot 5",
+																				"isLabelHidden": true,
+																				"hasEntriesOnFocus": true,
+																				"placeholder": "Empty"
+																			}
+																		}
+																	]
+																},
+																{
+																	"astryx": "VStack",
+																	"when": {"key": "read.rate_weapon.slots.s6.shown"},
+																	"props": {"gap": 1},
+																	"children": [
+																		{
+																			"astryx": "Text",
+																			"bind": {"children": "read.rate_weapon.slots.s6.name"},
+																			"props": {"type": "supporting"}
+																		},
+																		{
+																			"astryx": "ComplexSelector",
+																			"key": "b_6",
+																			"search": "find_row",
+																			"args": {"list": "slot_parts", "none": "Empty", "row": 6},
+																			"props": {
+																				"label": "Slot 6",
+																				"isLabelHidden": true,
+																				"hasEntriesOnFocus": true,
+																				"placeholder": "Empty"
+																			}
+																		}
+																	]
+																},
+																{
+																	"astryx": "VStack",
+																	"when": {"key": "read.rate_weapon.slots.s7.shown"},
+																	"props": {"gap": 1},
+																	"children": [
+																		{
+																			"astryx": "Text",
+																			"bind": {"children": "read.rate_weapon.slots.s7.name"},
+																			"props": {"type": "supporting"}
+																		},
+																		{
+																			"astryx": "ComplexSelector",
+																			"key": "b_7",
+																			"search": "find_row",
+																			"args": {"list": "slot_parts", "none": "Empty", "row": 7},
+																			"props": {
+																				"label": "Slot 7",
+																				"isLabelHidden": true,
+																				"hasEntriesOnFocus": true,
+																				"placeholder": "Empty"
+																			}
+																		}
+																	]
+																},
+																{
+																	"astryx": "VStack",
+																	"when": {"key": "read.rate_weapon.slots.s8.shown"},
+																	"props": {"gap": 1},
+																	"children": [
+																		{
+																			"astryx": "Text",
+																			"bind": {"children": "read.rate_weapon.slots.s8.name"},
+																			"props": {"type": "supporting"}
+																		},
+																		{
+																			"astryx": "ComplexSelector",
+																			"key": "b_8",
+																			"search": "find_row",
+																			"args": {"list": "slot_parts", "none": "Empty", "row": 8},
+																			"props": {
+																				"label": "Slot 8",
+																				"isLabelHidden": true,
+																				"hasEntriesOnFocus": true,
+																				"placeholder": "Empty"
+																			}
+																		}
+																	]
+																}
+															]
+														}
+													]
+												}
+											]
+										}
+									]
+								},
+								{
+									"label": "How it shoots",
+									"min": 240,
+									"start": 300,
+									"ui": [
+										{
+											"astryx": "VStack",
+											"when": {"key": "w_id", "not": ""},
+											"props": {"gap": 4, "padding": 3},
+											"children": [
+												{
+													"astryx": "Text",
+													"when": {"key": "read.rate_weapon.ready", "is": false},
+													"bind": {"children": "read.rate_weapon.why"},
+													"props": {"color": "secondary"}
+												},
+												{
+													"astryx": "VStack",
+													"when": {"key": "read.rate_weapon.ready"},
+													"props": {"gap": 4},
+													"children": [
+														{
+															"astryx": "VStack",
+															"props": {"gap": 2},
+															"children": [
+																{
+																	"astryx": "HStack",
+																	"props": {"gap": 2, "vAlign": "center"},
+																	"children": [
+																		{
+																			"astryx": "StackItem",
+																			"props": {"size": "fill"},
+																			"children": [
+																				{
+																					"astryx": "Text",
+																					"props": {"color": "secondary"},
+																					"children": "Drops a player in"
+																				}
+																			]
+																		},
+																		{
+																			"astryx": "Text",
+																			"bind": {"children": "read.rate_weapon.kill"},
+																			"props": {"weight": "semibold", "hasTabularNumbers": true}
+																		}
+																	]
+																},
+																{
+																	"astryx": "HStack",
+																	"props": {"gap": 2, "vAlign": "center"},
+																	"children": [
+																		{
+																			"astryx": "StackItem",
+																			"props": {"size": "fill"},
+																			"children": [
+																				{
+																					"astryx": "Text",
+																					"props": {"color": "secondary"},
+																					"children": "Damage a second"
+																				}
+																			]
+																		},
+																		{
+																			"astryx": "Text",
+																			"bind": {"children": "read.rate_weapon.a_second"},
+																			"props": {"weight": "semibold", "hasTabularNumbers": true}
+																		}
+																	]
+																},
+																{
+																	"astryx": "HStack",
+																	"props": {"gap": 2, "vAlign": "center"},
+																	"children": [
+																		{
+																			"astryx": "StackItem",
+																			"props": {"size": "fill"},
+																			"children": [
+																				{
+																					"astryx": "Text",
+																					"props": {"color": "secondary"},
+																					"children": "Reaches"
+																				}
+																			]
+																		},
+																		{
+																			"astryx": "Text",
+																			"bind": {"children": "read.rate_weapon.reach"},
+																			"props": {"weight": "semibold", "hasTabularNumbers": true}
+																		}
+																	]
+																}
+															]
+														},
+														{"astryx": "Divider"},
+														{
+															"astryx": "VStack",
+															"props": {"gap": 2},
+															"children": [
+																{
+																	"astryx": "HStack",
+																	"props": {"gap": 2, "vAlign": "center"},
+																	"children": [
+																		{
+																			"astryx": "StackItem",
+																			"props": {"size": "fill"},
+																			"children": [{"astryx": "Text", "children": "Damage"}]
+																		},
+																		{
+																			"astryx": "NumberInput",
+																			"key": "w_damage",
+																			"default": 20,
+																			"props": {
+																				"label": "Damage",
+																				"min": 0,
+																				"max": 9999,
+																				"step": 1,
+																				"isIntegerOnly": true,
+																				"isLabelHidden": true,
+																				"hasNumberSteppers": true,
+																				"width": 116,
+																				"size": "sm"
+																			}
+																		}
+																	]
+																},
+																{
+																	"astryx": "HStack",
+																	"props": {"gap": 2, "vAlign": "center"},
+																	"children": [
+																		{
+																			"astryx": "StackItem",
+																			"props": {"size": "fill"},
+																			"children": [{"astryx": "Text", "children": "Shots a minute"}]
+																		},
+																		{
+																			"astryx": "NumberInput",
+																			"key": "w_fire_rate",
+																			"default": 600,
+																			"props": {
+																				"label": "Shots a minute",
+																				"min": 1,
+																				"max": 3000,
+																				"step": 10,
+																				"units": "/min",
+																				"isIntegerOnly": true,
+																				"isLabelHidden": true,
+																				"hasNumberSteppers": true,
+																				"width": 116,
+																				"size": "sm"
+																			}
+																		}
+																	]
+																},
+																{
+																	"astryx": "HStack",
+																	"props": {"gap": 2, "vAlign": "center"},
+																	"children": [
+																		{
+																			"astryx": "StackItem",
+																			"props": {"size": "fill"},
+																			"children": [{"astryx": "Text", "children": "Kick"}]
+																		},
+																		{
+																			"astryx": "NumberInput",
+																			"key": "w_kick_up",
+																			"default": 0.6,
+																			"props": {
+																				"label": "Kick",
+																				"min": 0,
+																				"max": 30,
+																				"step": 0.05,
+																				"units": "°",
+																				"isLabelHidden": true,
+																				"hasNumberSteppers": true,
+																				"width": 116,
+																				"size": "sm"
+																			}
+																		}
+																	]
+																},
+																{
+																	"astryx": "HStack",
+																	"props": {"gap": 2, "vAlign": "center"},
+																	"children": [
+																		{
+																			"astryx": "StackItem",
+																			"props": {"size": "fill"},
+																			"children": [{"astryx": "Text", "children": "Spread"}]
+																		},
+																		{
+																			"astryx": "NumberInput",
+																			"key": "w_spread_aim",
+																			"default": 0.4,
+																			"props": {
+																				"label": "Spread",
+																				"min": 0,
+																				"max": 45,
+																				"step": 0.05,
+																				"units": "°",
+																				"isLabelHidden": true,
+																				"hasNumberSteppers": true,
+																				"width": 116,
+																				"size": "sm"
+																			}
+																		}
+																	]
+																},
+																{
+																	"astryx": "HStack",
+																	"props": {"gap": 2, "vAlign": "center"},
+																	"children": [
+																		{
+																			"astryx": "StackItem",
+																			"props": {"size": "fill"},
+																			"children": [{"astryx": "Text", "children": "Magazine"}]
+																		},
+																		{
+																			"astryx": "NumberInput",
+																			"key": "w_magazine",
+																			"default": 30,
+																			"props": {
+																				"label": "Magazine",
+																				"min": 0,
+																				"max": 9999,
+																				"step": 1,
+																				"isIntegerOnly": true,
+																				"isLabelHidden": true,
+																				"hasNumberSteppers": true,
+																				"width": 116,
+																				"size": "sm"
+																			}
+																		}
+																	]
+																}
+															]
+														},
+														{"astryx": "Divider"},
+														{
+															"astryx": "ComplexSelector",
+															"key": "w_finish",
+															"search": "find_row",
+															"args": {"list": "finishes", "none": "As it is made"},
+															"props": {"label": "Colours", "hasEntriesOnFocus": true, "placeholder": "As it is made"}
+														}
+													]
+												}
+											]
+										}
+									]
+								}
+							]
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "parts",
+			"title": "Parts",
+			"icon": "blocks",
+			"ui": [
+				{
+					"astryx": "EmptyState",
+					"when": {"key": "read.read_kit.fresh"},
+					"props": {"title": "Make a weapon first", "description": "Parts go on a weapon. Make one on the Weapons page.", "icon": "blocks"},
+					"slots": {"actions": [{"astryx": "Button", "open": {"page": "weapons"}, "props": {"label": "Open Weapons", "variant": "primary"}}]}
+				},
+				{
+					"astryx": "VStack",
+					"when": {"key": "read.read_kit.going"},
+					"props": {"gap": 3},
+					"children": [
+						{
+							"split": "parts_split",
+							"panels": [
+								{
+									"label": "Parts",
+									"min": 170,
+									"start": 210,
+									"ui": [
+										{
+											"astryx": "VStack",
+											"props": {"gap": 3, "padding": 2},
+											"children": [
+												{
+													"astryx": "HStack",
+													"props": {"gap": 2, "vAlign": "center"},
+													"children": [
+														{
+															"astryx": "Dialog",
+															"props": {
+																"button": {"label": "New part", "variant": "secondary", "icon": "plus", "size": "sm"},
+																"title": "New part",
+																"width": 440
+															},
+															"slots": {
+																"footer": [
+																	{
+																		"astryx": "Button",
+																		"when": {"key": "n_from", "is": "shape"},
+																		"run": "shape_part",
+																		"args": {"kinds": {"bind": "n_kinds"}, "style": {"bind": "n_part_style"}},
+																		"props": {"label": "Make it", "variant": "primary", "icon": "wand"}
+																	},
+																	{
+																		"astryx": "Button",
+																		"when": {"key": "n_from", "is": "own"},
+																		"run": "save_part",
+																		"args": {
+																			"as": "new",
+																			"p_name": {"bind": "n_own_name"},
+																			"p_object": {"bind": "n_own_object"},
+																			"p_slot": {"bind": "n_own_slot"}
+																		},
+																		"props": {"label": "Add it", "variant": "primary", "icon": "plus"}
+																	}
+																]
+															},
+															"children": [
+																{
+																	"astryx": "SegmentedControl",
+																	"key": "n_from",
+																	"default": "shape",
+																	"props": {"label": "Its look", "layout": "fill"},
+																	"children": [
+																		{
+																			"astryx": "SegmentedControlItem",
+																			"props": {"value": "shape", "label": "Shape it", "icon": "wand"}
+																		},
+																		{
+																			"astryx": "SegmentedControlItem",
+																			"props": {"value": "own", "label": "Use an object", "icon": "cube"}
+																		}
+																	]
+																},
+																{
+																	"astryx": "VStack",
+																	"when": {"key": "n_from", "is": "shape"},
+																	"props": {"gap": 3},
+																	"children": [
+																		{
+																			"astryx": "MultiSelector",
+																			"key": "n_kinds",
+																			"default": ["scope"],
+																			"props": {
+																				"label": "Kind",
+																				"options": [
+																					{"value": "dot", "label": "Dot sight"},
+																					{"value": "ring", "label": "Ring sight"},
+																					{"value": "scope", "label": "Scope"},
+																					{"value": "quiet", "label": "Quiet barrel"},
+																					{"value": "brake", "label": "Brake"},
+																					{"value": "flare", "label": "Flared barrel"},
+																					{"value": "long_barrel", "label": "Long barrel"},
+																					{"value": "foregrip", "label": "Upright grip"},
+																					{"value": "angled", "label": "Angled grip"},
+																					{"value": "legs", "label": "Folding legs"},
+																					{"value": "light", "label": "Light"},
+																					{"value": "box_mag", "label": "Long magazine"},
+																					{"value": "drum", "label": "Drum"},
+																					{"value": "cell", "label": "Power cell"},
+																					{"value": "stock", "label": "Full stock"},
+																					{"value": "frame_stock", "label": "Frame stock"},
+																					{"value": "charm", "label": "Charm"}
+																				]
+																			}
+																		},
+																		{
+																			"astryx": "Selector",
+																			"key": "n_part_style",
+																			"default": "field",
+																			"props": {
+																				"label": "Style",
+																				"options": [
+																					{"value": "field", "label": "Field"},
+																					{"value": "sci_fi", "label": "Sci-fi"},
+																					{"value": "toy", "label": "Toy"},
+																					{"value": "low_poly", "label": "Low-poly"},
+																					{"value": "pixel", "label": "Pixel"},
+																					{"value": "storybook", "label": "Storybook"}
+																				]
+																			}
+																		}
+																	]
+																},
+																{
+																	"astryx": "VStack",
+																	"when": {"key": "n_from", "is": "own"},
+																	"props": {"gap": 3},
+																	"children": [
+																		{
+																			"astryx": "TextInput",
+																			"key": "n_own_name",
+																			"props": {"label": "Name", "placeholder": "Bayonet, tuning fork, balloon"}
+																		},
+																		{
+																			"astryx": "ComplexSelector",
+																			"key": "n_own_object",
+																			"search": "find_row",
+																			"args": {"list": "objects"},
+																			"props": {
+																				"label": "Object",
+																				"hasEntriesOnFocus": true,
+																				"placeholder": "An object in the game",
+																				"emptySearchText": "No object is called that"
+																			}
+																		},
+																		{
+																			"astryx": "ComplexSelector",
+																			"key": "n_own_slot",
+																			"search": "find_row",
+																			"args": {"list": "slots"},
+																			"props": {"label": "Slot", "hasEntriesOnFocus": true, "placeholder": "Pick one"}
+																		}
+																	]
+																}
+															]
+														}
+													]
+												},
+												{
+													"astryx": "TextInput",
+													"key": "parts_find",
+													"props": {
+														"label": "Find a part",
+														"isLabelHidden": true,
+														"placeholder": "Find a part",
+														"startIcon": "search",
+														"hasClear": true,
+														"size": "sm"
+													}
+												},
+												{
+													"astryx": "List",
+													"props": {"density": "compact"},
+													"children": [
+														{
+															"astryx": "ListItem",
+															"each": "read.read_kit.parts",
+															"run": "open_item",
+															"args": {"kind": "part", "id": {"bind": "item.id"}},
+															"bind": {"label": "item.name", "isSelected": "item.picked", "description": "item.slot"}
+														}
+													]
+												}
+											]
+										}
+									]
+								},
+								{
+									"label": "The part",
+									"min": 380,
+									"start": 690,
+									"ui": [
+										{
+											"astryx": "VStack",
+											"props": {"gap": 3, "padding": 3},
+											"children": [
+												{
+													"astryx": "EmptyState",
+													"when": {"key": "p_id", "is": ""},
+													"props": {"title": "Pick a part", "description": "Pick one from the list to change it.", "icon": "pointer"}
+												},
+												{
+													"astryx": "VStack",
+													"when": {"key": "p_id", "not": ""},
+													"props": {"gap": 3},
+													"children": [
+														{
+															"astryx": "HStack",
+															"props": {"gap": 2, "vAlign": "center"},
+															"children": [
+																{
+																	"astryx": "StackItem",
+																	"props": {"size": "fill"},
+																	"children": [
+																		{
+																			"astryx": "Heading",
+																			"bind": {"children": "p_name"},
+																			"props": {"level": 2, "maxLines": 1}
+																		}
+																	]
+																},
+																{
+																	"astryx": "Button",
+																	"when": {"key": "read.rate_part.unsaved"},
+																	"run": "open_item",
+																	"args": {"kind": "part", "id": {"bind": "p_id"}},
+																	"props": {"label": "Undo", "variant": "ghost", "icon": "undo"}
+																},
+																{
+																	"astryx": "Button",
+																	"when": {"key": "read.rate_part.unsaved"},
+																	"run": "save_part",
+																	"props": {"label": "Save", "variant": "primary", "icon": "check"}
+																},
+																{
+																	"astryx": "Dialog",
+																	"props": {
+																		"button": {"label": "More", "variant": "ghost", "icon": "more"},
+																		"title": "More for this part",
+																		"width": 680
+																	},
+																	"slots": {
+																		"footer": [
+																			{
+																				"astryx": "Button",
+																				"run": "save_part",
+																				"props": {"label": "Save", "variant": "primary", "icon": "check"}
+																			}
+																		]
+																	},
+																	"children": [
+																		{
+																			"astryx": "TabList",
+																			"key": "p_tab",
+																			"default": "fits",
+																			"props": {"hasDivider": true},
+																			"children": [
+																				{"astryx": "Tab", "props": {"value": "fits", "label": "What it fits"}},
+																				{
+																					"astryx": "Tab",
+																					"props": {"value": "own", "label": "How players get it"}
+																				},
+																				{
+																					"astryx": "Tab",
+																					"props": {"value": "look", "label": "Look and name"}
+																				}
+																			]
+																		},
+																		{
+																			"astryx": "VStack",
+																			"when": {"key": "p_tab", "is": "fits"},
+																			"props": {"gap": 4},
+																			"children": [
+																				{
+																					"astryx": "Grid",
+																					"props": {"columns": {"minWidth": 230, "max": 2}, "gap": 4},
+																					"children": [
+																						{
+																							"astryx": "ComplexSelector",
+																							"key": "p_slot",
+																							"search": "find_row",
+																							"args": {"list": "slots"},
+																							"props": {
+																								"label": "Slot",
+																								"hasEntriesOnFocus": true,
+																								"placeholder": "Pick one"
+																							}
+																						},
+																						{
+																							"astryx": "Tokenizer",
+																							"key": "p_fits",
+																							"search": "find_row",
+																							"args": {"list": "fits"},
+																							"props": {
+																								"label": "Only for",
+																								"hasEntriesOnFocus": true,
+																								"maxEntries": 32,
+																								"description": "Weapons, classes or tags",
+																								"placeholder": "Every weapon with that slot"
+																							}
+																						},
+																						{
+																							"astryx": "Tokenizer",
+																							"key": "p_needs",
+																							"search": "find_row",
+																							"args": {"list": "needs"},
+																							"props": {
+																								"label": "Needs",
+																								"hasEntriesOnFocus": true,
+																								"maxEntries": 8,
+																								"description": "Another part, a tag or a weapon",
+																								"placeholder": "Nothing"
+																							}
+																						},
+																						{
+																							"astryx": "Tokenizer",
+																							"key": "p_blocks",
+																							"search": "find_row",
+																							"args": {"list": "blocks"},
+																							"props": {
+																								"label": "Can't be on with",
+																								"hasEntriesOnFocus": true,
+																								"maxEntries": 8,
+																								"description": "A part, a tag or a slot",
+																								"placeholder": "Anything goes"
+																							}
+																						},
+																						{
+																							"astryx": "Tokenizer",
+																							"key": "p_adds",
+																							"search": "find_row",
+																							"args": {"list": "slots"},
+																							"props": {
+																								"label": "Brings its own slots",
+																								"hasEntriesOnFocus": true,
+																								"maxEntries": 4,
+																								"placeholder": "None"
+																							}
+																						},
+																						{
+																							"astryx": "TextInput",
+																							"key": "p_tags",
+																							"props": {
+																								"label": "Tags",
+																								"description": "Words other parts can name"
+																							}
+																						}
+																					]
+																				},
+																				{
+																					"astryx": "HStack",
+																					"props": {"gap": 2, "vAlign": "center"},
+																					"children": [
+																						{
+																							"astryx": "Dialog",
+																							"props": {
+																								"button": {
+																									"label": "Add a kind of slot",
+																									"variant": "ghost",
+																									"icon": "grid"
+																								},
+																								"title": "New kind of slot",
+																								"width": 440,
+																								"description": "A place on a weapon that takes a part."
+																							},
+																							"slots": {
+																								"footer": [
+																									{
+																										"astryx": "Button",
+																										"run": "save_slot",
+																										"args": {
+																											"name": {"bind": "s_name"},
+																											"weapons": {"bind": "s_weapons"}
+																										},
+																										"props": {
+																											"label": "Add it",
+																											"variant": "primary",
+																											"icon": "plus"
+																										}
+																									}
+																								]
+																							},
+																							"children": [
+																								{
+																									"astryx": "TextInput",
+																									"key": "s_name",
+																									"props": {"label": "Name", "placeholder": "Core"}
+																								},
+																								{
+																									"astryx": "Tokenizer",
+																									"key": "s_weapons",
+																									"search": "find_row",
+																									"args": {"list": "weapons"},
+																									"props": {
+																										"label": "Weapons that have it",
+																										"hasEntriesOnFocus": true,
+																										"maxEntries": 64,
+																										"placeholder": "Add a weapon"
+																									}
+																								}
+																							]
+																						}
+																					]
+																				}
+																			]
+																		},
+																		{
+																			"astryx": "VStack",
+																			"when": {"key": "p_tab", "is": "own"},
+																			"props": {"gap": 4},
+																			"children": [
+																				{
+																					"astryx": "Grid",
+																					"props": {"columns": {"minWidth": 170, "max": 3}, "gap": 4},
+																					"children": [
+																						{
+																							"astryx": "NumberInput",
+																							"key": "p_level",
+																							"default": 0,
+																							"props": {
+																								"label": "Level needed",
+																								"min": 0,
+																								"max": 999,
+																								"step": 1,
+																								"description": "0 for none",
+																								"isIntegerOnly": true
+																							}
+																						},
+																						{
+																							"astryx": "NumberInput",
+																							"key": "p_price",
+																							"default": 0,
+																							"props": {
+																								"label": "Price",
+																								"min": 0,
+																								"max": 9999999,
+																								"step": 1,
+																								"description": "0 for nothing",
+																								"isIntegerOnly": true
+																							}
+																						}
+																					]
+																				},
+																				{
+																					"astryx": "Switch",
+																					"key": "p_find",
+																					"default": false,
+																					"props": {
+																						"label": "Has to be found",
+																						"description": "Players own it once they pick it up in the world"
+																					}
+																				},
+																				{
+																					"astryx": "HStack",
+																					"props": {"gap": 2, "vAlign": "center"},
+																					"children": [
+																						{
+																							"astryx": "Button",
+																							"run": "place",
+																							"args": {"what": "part", "gives": {"bind": "p_id"}},
+																							"props": {
+																								"label": "Hide it in the world",
+																								"variant": "secondary",
+																								"icon": "pin"
+																							}
+																						}
+																					]
+																				},
+																				{
+																					"astryx": "Text",
+																					"props": {"type": "supporting"},
+																					"children": "Levels and prices count once the Players' screen page says where the game keeps them."
+																				}
+																			]
+																		},
+																		{
+																			"astryx": "VStack",
+																			"when": {"key": "p_tab", "is": "look"},
+																			"props": {"gap": 4},
+																			"children": [
+																				{
+																					"astryx": "Grid",
+																					"props": {"columns": {"minWidth": 230, "max": 2}, "gap": 4},
+																					"children": [
+																						{
+																							"astryx": "TextInput",
+																							"key": "p_name",
+																							"props": {"label": "Name"}
+																						},
+																						{
+																							"astryx": "TextInput",
+																							"key": "p_about",
+																							"props": {"label": "A line for players"}
+																						},
+																						{
+																							"astryx": "ComplexSelector",
+																							"key": "p_object",
+																							"search": "find_row",
+																							"args": {"list": "objects", "none": "Nothing to see"},
+																							"props": {
+																								"label": "Object",
+																								"hasEntriesOnFocus": true,
+																								"placeholder": "Nothing to see",
+																								"emptySearchText": "No object is called that"
+																							}
+																						},
+																						{
+																							"astryx": "Selector",
+																							"key": "p_paint",
+																							"default": "none",
+																							"props": {
+																								"label": "Painted in",
+																								"options": [
+																									{
+																										"value": "none",
+																										"label": "Nothing: it keeps its own colours"
+																									},
+																									{"value": "main", "label": "Main colour"},
+																									{"value": "second", "label": "Second colour"}
+																								]
+																							}
+																						}
+																					]
+																				},
+																				{
+																					"astryx": "Grid",
+																					"props": {"columns": {"minWidth": 230, "max": 2}, "gap": 4},
+																					"children": [
+																						{
+																							"astryx": "Switch",
+																							"key": "p_overlay",
+																							"default": false,
+																							"props": {
+																								"label": "Fills the screen when aiming",
+																								"description": "As a long scope does"
+																							}
+																						},
+																						{
+																							"astryx": "Switch",
+																							"key": "p_for_looks",
+																							"default": false,
+																							"props": {"label": "Only for looks"}
+																						}
+																					]
+																				},
+																				{
+																					"astryx": "VStack",
+																					"when": {"key": "read.read_kit.part_shaped"},
+																					"props": {"gap": 4},
+																					"children": [
+																						{"astryx": "Divider", "props": {"label": "Draw it again"}},
+																						{
+																							"astryx": "Grid",
+																							"props": {"columns": {"minWidth": 190, "max": 3}, "gap": 4},
+																							"children": [
+																								{
+																									"astryx": "Selector",
+																									"key": "p_kind",
+																									"default": "dot",
+																									"props": {
+																										"label": "Kind",
+																										"options": [
+																											{"value": "dot", "label": "Dot sight"},
+																											{"value": "ring", "label": "Ring sight"},
+																											{"value": "scope", "label": "Scope"},
+																											{
+																												"value": "quiet",
+																												"label": "Quiet barrel"
+																											},
+																											{"value": "brake", "label": "Brake"},
+																											{
+																												"value": "flare",
+																												"label": "Flared barrel"
+																											},
+																											{
+																												"value": "long_barrel",
+																												"label": "Long barrel"
+																											},
+																											{
+																												"value": "foregrip",
+																												"label": "Upright grip"
+																											},
+																											{
+																												"value": "angled",
+																												"label": "Angled grip"
+																											},
+																											{"value": "legs", "label": "Folding legs"},
+																											{"value": "light", "label": "Light"},
+																											{
+																												"value": "box_mag",
+																												"label": "Long magazine"
+																											},
+																											{"value": "drum", "label": "Drum"},
+																											{"value": "cell", "label": "Power cell"},
+																											{"value": "stock", "label": "Full stock"},
+																											{
+																												"value": "frame_stock",
+																												"label": "Frame stock"
+																											},
+																											{"value": "charm", "label": "Charm"}
+																										]
+																									}
+																								},
+																								{
+																									"astryx": "Selector",
+																									"key": "p_style",
+																									"default": "field",
+																									"props": {
+																										"label": "Style",
+																										"options": [
+																											{"value": "field", "label": "Field"},
+																											{"value": "sci_fi", "label": "Sci-fi"},
+																											{"value": "toy", "label": "Toy"},
+																											{"value": "low_poly", "label": "Low-poly"},
+																											{"value": "pixel", "label": "Pixel"},
+																											{
+																												"value": "storybook",
+																												"label": "Storybook"
+																											}
+																										]
+																									}
+																								},
+																								{
+																									"astryx": "NumberInput",
+																									"key": "p_seed",
+																									"default": 1,
+																									"props": {
+																										"label": "Another of its kind",
+																										"min": 0,
+																										"max": 999999,
+																										"step": 1,
+																										"description": "Each number draws a different one",
+																										"isIntegerOnly": true
+																									}
+																								},
+																								{
+																									"astryx": "Slider",
+																									"key": "p_length",
+																									"default": 1,
+																									"props": {
+																										"label": "Length",
+																										"min": 0.6,
+																										"max": 1.6,
+																										"step": 0.05,
+																										"valueDisplay": "text",
+																										"description": "Beside the usual 1"
+																									}
+																								},
+																								{
+																									"astryx": "Slider",
+																									"key": "p_size",
+																									"default": 1,
+																									"props": {
+																										"label": "Size",
+																										"min": 0.5,
+																										"max": 2,
+																										"step": 0.05,
+																										"valueDisplay": "text",
+																										"description": "Beside the usual 1"
+																									}
+																								},
+																								{
+																									"astryx": "Slider",
+																									"key": "p_wear",
+																									"default": 0.25,
+																									"props": {
+																										"label": "Wear",
+																										"min": 0,
+																										"max": 1,
+																										"step": 0.05,
+																										"valueDisplay": "text",
+																										"description": "0 is new, 1 has seen everything"
+																									}
+																								}
+																							]
+																						},
+																						{
+																							"astryx": "HStack",
+																							"props": {"gap": 2, "vAlign": "center"},
+																							"children": [
+																								{
+																									"astryx": "Button",
+																									"run": "shape_part",
+																									"args": {
+																										"id": {"bind": "p_id"},
+																										"kind": {"bind": "p_kind"},
+																										"style": {"bind": "p_style"},
+																										"seed": {"bind": "p_seed"},
+																										"length": {"bind": "p_length"},
+																										"size": {"bind": "p_size"},
+																										"wear": {"bind": "p_wear"}
+																									},
+																									"props": {
+																										"label": "Draw it again",
+																										"variant": "secondary",
+																										"icon": "brush"
+																									}
+																								}
+																							]
+																						}
+																					]
+																				},
+																				{
+																					"astryx": "HStack",
+																					"props": {"gap": 2, "vAlign": "center"},
+																					"children": [
+																						{
+																							"astryx": "StackItem",
+																							"props": {"size": "fill"},
+																							"children": [
+																								{
+																									"astryx": "HStack",
+																									"props": {"gap": 2, "vAlign": "center"},
+																									"children": [
+																										{
+																											"astryx": "Text",
+																											"props": {"color": "secondary"},
+																											"children": "Its name in scripts"
+																										},
+																										{
+																											"astryx": "Text",
+																											"bind": {"children": "p_id"},
+																											"props": {"type": "code"}
+																										}
+																									]
+																								}
+																							]
+																						},
+																						{
+																							"astryx": "AlertDialog",
+																							"run": "remove_item",
+																							"args": {"kind": "part", "id": {"bind": "p_id"}},
+																							"props": {
+																								"button": {
+																									"label": "Take out",
+																									"icon": "trash",
+																									"variant": "ghost"
+																								},
+																								"title": "Take this part out?",
+																								"description": "It comes off every weapon and ready-made build that has it on. You can undo this.",
+																								"actionLabel": "Take it out",
+																								"cancelLabel": "Keep it",
+																								"actionVariant": "destructive"
+																							}
+																						}
+																					]
+																				}
+																			]
+																		}
+																	]
+																}
+															]
+														},
+														{"stage": "part_stage", "height": 380},
+														{
+															"astryx": "HStack",
+															"props": {"gap": 3, "vAlign": "center"},
+															"children": [
+																{
+																	"astryx": "StackItem",
+																	"props": {"size": "fill"},
+																	"children": [
+																		{
+																			"astryx": "Text",
+																			"bind": {"children": "read.rate_part.shots.says"},
+																			"props": {"color": "secondary"}
+																		}
+																	]
+																},
+																{
+																	"astryx": "Dialog",
+																	"props": {
+																		"button": {"label": "Move it", "variant": "ghost", "icon": "axes"},
+																		"title": "Where it sits on the weapon",
+																		"width": 860,
+																		"description": "Drag, turn or size the part, then press Make it. Every weapon like this one takes the change."
+																	},
+																	"children": [{"stage": "part_place", "height": 350}]
+																}
+															]
+														}
+													]
+												}
+											]
+										}
+									]
+								},
+								{
+									"label": "What it changes",
+									"min": 240,
+									"start": 300,
+									"ui": [
+										{
+											"astryx": "VStack",
+											"when": {"key": "p_id", "not": ""},
+											"props": {"gap": 4, "padding": 3},
+											"children": [
+												{
+													"astryx": "VStack",
+													"props": {"gap": 2},
+													"children": [
+														{"astryx": "Heading", "props": {"level": 4}, "children": "What it changes"},
+														{
+															"astryx": "HStack",
+															"props": {"gap": 2, "vAlign": "center"},
+															"children": [
+																{
+																	"astryx": "StackItem",
+																	"props": {"size": "fill"},
+																	"children": [
+																		{
+																			"astryx": "Selector",
+																			"key": "p_stat1",
+																			"default": "none",
+																			"props": {
+																				"label": "Change 1",
+																				"options": [
+																					{"value": "none", "label": "Add a change"},
+																					{"value": "damage", "label": "Damage"},
+																					{"value": "pellets", "label": "Pellets"},
+																					{"value": "blast", "label": "Blast"},
+																					{"value": "pierce", "label": "Pierce"},
+																					{"value": "knockback", "label": "Knockback"},
+																					{"value": "fire_rate", "label": "Fire rate"},
+																					{"value": "fires", "label": "Fires"},
+																					{"value": "automatic", "label": "Automatic"},
+																					{"value": "burst_shots", "label": "Burst"},
+																					{"value": "charge_time", "label": "Charge time"},
+																					{"value": "range", "label": "Range"},
+																					{"value": "full_damage_to", "label": "Full-damage distance"},
+																					{"value": "fades_by", "label": "Fade-out distance"},
+																					{"value": "least_damage", "label": "Far damage"},
+																					{"value": "shot_speed", "label": "Shot speed"},
+																					{"value": "spread_hip", "label": "Hip spread"},
+																					{"value": "spread_aim", "label": "Aimed spread"},
+																					{"value": "spread_move", "label": "Moving spread"},
+																					{"value": "spread_grow", "label": "Spread growth"},
+																					{"value": "spread_most", "label": "Most growth"},
+																					{"value": "spread_settle", "label": "Spread settling"},
+																					{"value": "kick_up", "label": "Kick"},
+																					{"value": "kick_side", "label": "Side kick"},
+																					{"value": "kick_run", "label": "Side run"},
+																					{"value": "kick_settle", "label": "Kick settling"},
+																					{"value": "aim_time", "label": "Aim time"},
+																					{"value": "zoom", "label": "Zoom"},
+																					{"value": "sway", "label": "Sway"},
+																					{"value": "move_speed", "label": "Walking speed"},
+																					{"value": "aim_move_speed", "label": "Aimed walking"},
+																					{"value": "magazine", "label": "Magazine"},
+																					{"value": "spare", "label": "Spare rounds"},
+																					{"value": "reload_time", "label": "Reload"},
+																					{"value": "loudness", "label": "Loudness"}
+																				],
+																				"isLabelHidden": true,
+																				"hasSearch": true
+																			}
+																		}
+																	]
+																},
+																{
+																	"astryx": "TextInput",
+																	"key": "p_change1",
+																	"props": {
+																		"label": "How change 1 works",
+																		"isLabelHidden": true,
+																		"placeholder": "+10%",
+																		"width": 92
+																	}
+																}
+															]
+														},
+														{
+															"astryx": "HStack",
+															"props": {"gap": 2, "vAlign": "center"},
+															"children": [
+																{
+																	"astryx": "StackItem",
+																	"props": {"size": "fill"},
+																	"children": [
+																		{
+																			"astryx": "Selector",
+																			"key": "p_stat2",
+																			"default": "none",
+																			"props": {
+																				"label": "Change 2",
+																				"options": [
+																					{"value": "none", "label": "Add a change"},
+																					{"value": "damage", "label": "Damage"},
+																					{"value": "pellets", "label": "Pellets"},
+																					{"value": "blast", "label": "Blast"},
+																					{"value": "pierce", "label": "Pierce"},
+																					{"value": "knockback", "label": "Knockback"},
+																					{"value": "fire_rate", "label": "Fire rate"},
+																					{"value": "fires", "label": "Fires"},
+																					{"value": "automatic", "label": "Automatic"},
+																					{"value": "burst_shots", "label": "Burst"},
+																					{"value": "charge_time", "label": "Charge time"},
+																					{"value": "range", "label": "Range"},
+																					{"value": "full_damage_to", "label": "Full-damage distance"},
+																					{"value": "fades_by", "label": "Fade-out distance"},
+																					{"value": "least_damage", "label": "Far damage"},
+																					{"value": "shot_speed", "label": "Shot speed"},
+																					{"value": "spread_hip", "label": "Hip spread"},
+																					{"value": "spread_aim", "label": "Aimed spread"},
+																					{"value": "spread_move", "label": "Moving spread"},
+																					{"value": "spread_grow", "label": "Spread growth"},
+																					{"value": "spread_most", "label": "Most growth"},
+																					{"value": "spread_settle", "label": "Spread settling"},
+																					{"value": "kick_up", "label": "Kick"},
+																					{"value": "kick_side", "label": "Side kick"},
+																					{"value": "kick_run", "label": "Side run"},
+																					{"value": "kick_settle", "label": "Kick settling"},
+																					{"value": "aim_time", "label": "Aim time"},
+																					{"value": "zoom", "label": "Zoom"},
+																					{"value": "sway", "label": "Sway"},
+																					{"value": "move_speed", "label": "Walking speed"},
+																					{"value": "aim_move_speed", "label": "Aimed walking"},
+																					{"value": "magazine", "label": "Magazine"},
+																					{"value": "spare", "label": "Spare rounds"},
+																					{"value": "reload_time", "label": "Reload"},
+																					{"value": "loudness", "label": "Loudness"}
+																				],
+																				"isLabelHidden": true,
+																				"hasSearch": true
+																			}
+																		}
+																	]
+																},
+																{
+																	"astryx": "TextInput",
+																	"key": "p_change2",
+																	"props": {
+																		"label": "How change 2 works",
+																		"isLabelHidden": true,
+																		"placeholder": "+10%",
+																		"width": 92
+																	}
+																}
+															],
+															"when": {"key": "p_stat1", "not": "none"}
+														},
+														{
+															"astryx": "HStack",
+															"props": {"gap": 2, "vAlign": "center"},
+															"children": [
+																{
+																	"astryx": "StackItem",
+																	"props": {"size": "fill"},
+																	"children": [
+																		{
+																			"astryx": "Selector",
+																			"key": "p_stat3",
+																			"default": "none",
+																			"props": {
+																				"label": "Change 3",
+																				"options": [
+																					{"value": "none", "label": "Add a change"},
+																					{"value": "damage", "label": "Damage"},
+																					{"value": "pellets", "label": "Pellets"},
+																					{"value": "blast", "label": "Blast"},
+																					{"value": "pierce", "label": "Pierce"},
+																					{"value": "knockback", "label": "Knockback"},
+																					{"value": "fire_rate", "label": "Fire rate"},
+																					{"value": "fires", "label": "Fires"},
+																					{"value": "automatic", "label": "Automatic"},
+																					{"value": "burst_shots", "label": "Burst"},
+																					{"value": "charge_time", "label": "Charge time"},
+																					{"value": "range", "label": "Range"},
+																					{"value": "full_damage_to", "label": "Full-damage distance"},
+																					{"value": "fades_by", "label": "Fade-out distance"},
+																					{"value": "least_damage", "label": "Far damage"},
+																					{"value": "shot_speed", "label": "Shot speed"},
+																					{"value": "spread_hip", "label": "Hip spread"},
+																					{"value": "spread_aim", "label": "Aimed spread"},
+																					{"value": "spread_move", "label": "Moving spread"},
+																					{"value": "spread_grow", "label": "Spread growth"},
+																					{"value": "spread_most", "label": "Most growth"},
+																					{"value": "spread_settle", "label": "Spread settling"},
+																					{"value": "kick_up", "label": "Kick"},
+																					{"value": "kick_side", "label": "Side kick"},
+																					{"value": "kick_run", "label": "Side run"},
+																					{"value": "kick_settle", "label": "Kick settling"},
+																					{"value": "aim_time", "label": "Aim time"},
+																					{"value": "zoom", "label": "Zoom"},
+																					{"value": "sway", "label": "Sway"},
+																					{"value": "move_speed", "label": "Walking speed"},
+																					{"value": "aim_move_speed", "label": "Aimed walking"},
+																					{"value": "magazine", "label": "Magazine"},
+																					{"value": "spare", "label": "Spare rounds"},
+																					{"value": "reload_time", "label": "Reload"},
+																					{"value": "loudness", "label": "Loudness"}
+																				],
+																				"isLabelHidden": true,
+																				"hasSearch": true
+																			}
+																		}
+																	]
+																},
+																{
+																	"astryx": "TextInput",
+																	"key": "p_change3",
+																	"props": {
+																		"label": "How change 3 works",
+																		"isLabelHidden": true,
+																		"placeholder": "+10%",
+																		"width": 92
+																	}
+																}
+															],
+															"when": {"key": "p_stat2", "not": "none"}
+														},
+														{
+															"astryx": "HStack",
+															"props": {"gap": 2, "vAlign": "center"},
+															"children": [
+																{
+																	"astryx": "StackItem",
+																	"props": {"size": "fill"},
+																	"children": [
+																		{
+																			"astryx": "Selector",
+																			"key": "p_stat4",
+																			"default": "none",
+																			"props": {
+																				"label": "Change 4",
+																				"options": [
+																					{"value": "none", "label": "Add a change"},
+																					{"value": "damage", "label": "Damage"},
+																					{"value": "pellets", "label": "Pellets"},
+																					{"value": "blast", "label": "Blast"},
+																					{"value": "pierce", "label": "Pierce"},
+																					{"value": "knockback", "label": "Knockback"},
+																					{"value": "fire_rate", "label": "Fire rate"},
+																					{"value": "fires", "label": "Fires"},
+																					{"value": "automatic", "label": "Automatic"},
+																					{"value": "burst_shots", "label": "Burst"},
+																					{"value": "charge_time", "label": "Charge time"},
+																					{"value": "range", "label": "Range"},
+																					{"value": "full_damage_to", "label": "Full-damage distance"},
+																					{"value": "fades_by", "label": "Fade-out distance"},
+																					{"value": "least_damage", "label": "Far damage"},
+																					{"value": "shot_speed", "label": "Shot speed"},
+																					{"value": "spread_hip", "label": "Hip spread"},
+																					{"value": "spread_aim", "label": "Aimed spread"},
+																					{"value": "spread_move", "label": "Moving spread"},
+																					{"value": "spread_grow", "label": "Spread growth"},
+																					{"value": "spread_most", "label": "Most growth"},
+																					{"value": "spread_settle", "label": "Spread settling"},
+																					{"value": "kick_up", "label": "Kick"},
+																					{"value": "kick_side", "label": "Side kick"},
+																					{"value": "kick_run", "label": "Side run"},
+																					{"value": "kick_settle", "label": "Kick settling"},
+																					{"value": "aim_time", "label": "Aim time"},
+																					{"value": "zoom", "label": "Zoom"},
+																					{"value": "sway", "label": "Sway"},
+																					{"value": "move_speed", "label": "Walking speed"},
+																					{"value": "aim_move_speed", "label": "Aimed walking"},
+																					{"value": "magazine", "label": "Magazine"},
+																					{"value": "spare", "label": "Spare rounds"},
+																					{"value": "reload_time", "label": "Reload"},
+																					{"value": "loudness", "label": "Loudness"}
+																				],
+																				"isLabelHidden": true,
+																				"hasSearch": true
+																			}
+																		}
+																	]
+																},
+																{
+																	"astryx": "TextInput",
+																	"key": "p_change4",
+																	"props": {
+																		"label": "How change 4 works",
+																		"isLabelHidden": true,
+																		"placeholder": "+10%",
+																		"width": 92
+																	}
+																}
+															],
+															"when": {"key": "p_stat3", "not": "none"}
+														},
+														{
+															"astryx": "HStack",
+															"props": {"gap": 2, "vAlign": "center"},
+															"children": [
+																{
+																	"astryx": "StackItem",
+																	"props": {"size": "fill"},
+																	"children": [
+																		{
+																			"astryx": "Selector",
+																			"key": "p_stat5",
+																			"default": "none",
+																			"props": {
+																				"label": "Change 5",
+																				"options": [
+																					{"value": "none", "label": "Add a change"},
+																					{"value": "damage", "label": "Damage"},
+																					{"value": "pellets", "label": "Pellets"},
+																					{"value": "blast", "label": "Blast"},
+																					{"value": "pierce", "label": "Pierce"},
+																					{"value": "knockback", "label": "Knockback"},
+																					{"value": "fire_rate", "label": "Fire rate"},
+																					{"value": "fires", "label": "Fires"},
+																					{"value": "automatic", "label": "Automatic"},
+																					{"value": "burst_shots", "label": "Burst"},
+																					{"value": "charge_time", "label": "Charge time"},
+																					{"value": "range", "label": "Range"},
+																					{"value": "full_damage_to", "label": "Full-damage distance"},
+																					{"value": "fades_by", "label": "Fade-out distance"},
+																					{"value": "least_damage", "label": "Far damage"},
+																					{"value": "shot_speed", "label": "Shot speed"},
+																					{"value": "spread_hip", "label": "Hip spread"},
+																					{"value": "spread_aim", "label": "Aimed spread"},
+																					{"value": "spread_move", "label": "Moving spread"},
+																					{"value": "spread_grow", "label": "Spread growth"},
+																					{"value": "spread_most", "label": "Most growth"},
+																					{"value": "spread_settle", "label": "Spread settling"},
+																					{"value": "kick_up", "label": "Kick"},
+																					{"value": "kick_side", "label": "Side kick"},
+																					{"value": "kick_run", "label": "Side run"},
+																					{"value": "kick_settle", "label": "Kick settling"},
+																					{"value": "aim_time", "label": "Aim time"},
+																					{"value": "zoom", "label": "Zoom"},
+																					{"value": "sway", "label": "Sway"},
+																					{"value": "move_speed", "label": "Walking speed"},
+																					{"value": "aim_move_speed", "label": "Aimed walking"},
+																					{"value": "magazine", "label": "Magazine"},
+																					{"value": "spare", "label": "Spare rounds"},
+																					{"value": "reload_time", "label": "Reload"},
+																					{"value": "loudness", "label": "Loudness"}
+																				],
+																				"isLabelHidden": true,
+																				"hasSearch": true
+																			}
+																		}
+																	]
+																},
+																{
+																	"astryx": "TextInput",
+																	"key": "p_change5",
+																	"props": {
+																		"label": "How change 5 works",
+																		"isLabelHidden": true,
+																		"placeholder": "+10%",
+																		"width": 92
+																	}
+																}
+															],
+															"when": {"key": "p_stat4", "not": "none"}
+														},
+														{
+															"astryx": "HStack",
+															"props": {"gap": 2, "vAlign": "center"},
+															"children": [
+																{
+																	"astryx": "StackItem",
+																	"props": {"size": "fill"},
+																	"children": [
+																		{
+																			"astryx": "Selector",
+																			"key": "p_stat6",
+																			"default": "none",
+																			"props": {
+																				"label": "Change 6",
+																				"options": [
+																					{"value": "none", "label": "Add a change"},
+																					{"value": "damage", "label": "Damage"},
+																					{"value": "pellets", "label": "Pellets"},
+																					{"value": "blast", "label": "Blast"},
+																					{"value": "pierce", "label": "Pierce"},
+																					{"value": "knockback", "label": "Knockback"},
+																					{"value": "fire_rate", "label": "Fire rate"},
+																					{"value": "fires", "label": "Fires"},
+																					{"value": "automatic", "label": "Automatic"},
+																					{"value": "burst_shots", "label": "Burst"},
+																					{"value": "charge_time", "label": "Charge time"},
+																					{"value": "range", "label": "Range"},
+																					{"value": "full_damage_to", "label": "Full-damage distance"},
+																					{"value": "fades_by", "label": "Fade-out distance"},
+																					{"value": "least_damage", "label": "Far damage"},
+																					{"value": "shot_speed", "label": "Shot speed"},
+																					{"value": "spread_hip", "label": "Hip spread"},
+																					{"value": "spread_aim", "label": "Aimed spread"},
+																					{"value": "spread_move", "label": "Moving spread"},
+																					{"value": "spread_grow", "label": "Spread growth"},
+																					{"value": "spread_most", "label": "Most growth"},
+																					{"value": "spread_settle", "label": "Spread settling"},
+																					{"value": "kick_up", "label": "Kick"},
+																					{"value": "kick_side", "label": "Side kick"},
+																					{"value": "kick_run", "label": "Side run"},
+																					{"value": "kick_settle", "label": "Kick settling"},
+																					{"value": "aim_time", "label": "Aim time"},
+																					{"value": "zoom", "label": "Zoom"},
+																					{"value": "sway", "label": "Sway"},
+																					{"value": "move_speed", "label": "Walking speed"},
+																					{"value": "aim_move_speed", "label": "Aimed walking"},
+																					{"value": "magazine", "label": "Magazine"},
+																					{"value": "spare", "label": "Spare rounds"},
+																					{"value": "reload_time", "label": "Reload"},
+																					{"value": "loudness", "label": "Loudness"}
+																				],
+																				"isLabelHidden": true,
+																				"hasSearch": true
+																			}
+																		}
+																	]
+																},
+																{
+																	"astryx": "TextInput",
+																	"key": "p_change6",
+																	"props": {
+																		"label": "How change 6 works",
+																		"isLabelHidden": true,
+																		"placeholder": "+10%",
+																		"width": 92
+																	}
+																}
+															],
+															"when": {"key": "p_stat5", "not": "none"}
+														},
+														{
+															"astryx": "HStack",
+															"props": {"gap": 2, "vAlign": "center"},
+															"children": [
+																{
+																	"astryx": "StackItem",
+																	"props": {"size": "fill"},
+																	"children": [
+																		{
+																			"astryx": "Selector",
+																			"key": "p_stat7",
+																			"default": "none",
+																			"props": {
+																				"label": "Change 7",
+																				"options": [
+																					{"value": "none", "label": "Add a change"},
+																					{"value": "damage", "label": "Damage"},
+																					{"value": "pellets", "label": "Pellets"},
+																					{"value": "blast", "label": "Blast"},
+																					{"value": "pierce", "label": "Pierce"},
+																					{"value": "knockback", "label": "Knockback"},
+																					{"value": "fire_rate", "label": "Fire rate"},
+																					{"value": "fires", "label": "Fires"},
+																					{"value": "automatic", "label": "Automatic"},
+																					{"value": "burst_shots", "label": "Burst"},
+																					{"value": "charge_time", "label": "Charge time"},
+																					{"value": "range", "label": "Range"},
+																					{"value": "full_damage_to", "label": "Full-damage distance"},
+																					{"value": "fades_by", "label": "Fade-out distance"},
+																					{"value": "least_damage", "label": "Far damage"},
+																					{"value": "shot_speed", "label": "Shot speed"},
+																					{"value": "spread_hip", "label": "Hip spread"},
+																					{"value": "spread_aim", "label": "Aimed spread"},
+																					{"value": "spread_move", "label": "Moving spread"},
+																					{"value": "spread_grow", "label": "Spread growth"},
+																					{"value": "spread_most", "label": "Most growth"},
+																					{"value": "spread_settle", "label": "Spread settling"},
+																					{"value": "kick_up", "label": "Kick"},
+																					{"value": "kick_side", "label": "Side kick"},
+																					{"value": "kick_run", "label": "Side run"},
+																					{"value": "kick_settle", "label": "Kick settling"},
+																					{"value": "aim_time", "label": "Aim time"},
+																					{"value": "zoom", "label": "Zoom"},
+																					{"value": "sway", "label": "Sway"},
+																					{"value": "move_speed", "label": "Walking speed"},
+																					{"value": "aim_move_speed", "label": "Aimed walking"},
+																					{"value": "magazine", "label": "Magazine"},
+																					{"value": "spare", "label": "Spare rounds"},
+																					{"value": "reload_time", "label": "Reload"},
+																					{"value": "loudness", "label": "Loudness"}
+																				],
+																				"isLabelHidden": true,
+																				"hasSearch": true
+																			}
+																		}
+																	]
+																},
+																{
+																	"astryx": "TextInput",
+																	"key": "p_change7",
+																	"props": {
+																		"label": "How change 7 works",
+																		"isLabelHidden": true,
+																		"placeholder": "+10%",
+																		"width": 92
+																	}
+																}
+															],
+															"when": {"key": "p_stat6", "not": "none"}
+														},
+														{
+															"astryx": "HStack",
+															"props": {"gap": 2, "vAlign": "center"},
+															"children": [
+																{
+																	"astryx": "StackItem",
+																	"props": {"size": "fill"},
+																	"children": [
+																		{
+																			"astryx": "Selector",
+																			"key": "p_stat8",
+																			"default": "none",
+																			"props": {
+																				"label": "Change 8",
+																				"options": [
+																					{"value": "none", "label": "Add a change"},
+																					{"value": "damage", "label": "Damage"},
+																					{"value": "pellets", "label": "Pellets"},
+																					{"value": "blast", "label": "Blast"},
+																					{"value": "pierce", "label": "Pierce"},
+																					{"value": "knockback", "label": "Knockback"},
+																					{"value": "fire_rate", "label": "Fire rate"},
+																					{"value": "fires", "label": "Fires"},
+																					{"value": "automatic", "label": "Automatic"},
+																					{"value": "burst_shots", "label": "Burst"},
+																					{"value": "charge_time", "label": "Charge time"},
+																					{"value": "range", "label": "Range"},
+																					{"value": "full_damage_to", "label": "Full-damage distance"},
+																					{"value": "fades_by", "label": "Fade-out distance"},
+																					{"value": "least_damage", "label": "Far damage"},
+																					{"value": "shot_speed", "label": "Shot speed"},
+																					{"value": "spread_hip", "label": "Hip spread"},
+																					{"value": "spread_aim", "label": "Aimed spread"},
+																					{"value": "spread_move", "label": "Moving spread"},
+																					{"value": "spread_grow", "label": "Spread growth"},
+																					{"value": "spread_most", "label": "Most growth"},
+																					{"value": "spread_settle", "label": "Spread settling"},
+																					{"value": "kick_up", "label": "Kick"},
+																					{"value": "kick_side", "label": "Side kick"},
+																					{"value": "kick_run", "label": "Side run"},
+																					{"value": "kick_settle", "label": "Kick settling"},
+																					{"value": "aim_time", "label": "Aim time"},
+																					{"value": "zoom", "label": "Zoom"},
+																					{"value": "sway", "label": "Sway"},
+																					{"value": "move_speed", "label": "Walking speed"},
+																					{"value": "aim_move_speed", "label": "Aimed walking"},
+																					{"value": "magazine", "label": "Magazine"},
+																					{"value": "spare", "label": "Spare rounds"},
+																					{"value": "reload_time", "label": "Reload"},
+																					{"value": "loudness", "label": "Loudness"}
+																				],
+																				"isLabelHidden": true,
+																				"hasSearch": true
+																			}
+																		}
+																	]
+																},
+																{
+																	"astryx": "TextInput",
+																	"key": "p_change8",
+																	"props": {
+																		"label": "How change 8 works",
+																		"isLabelHidden": true,
+																		"placeholder": "+10%",
+																		"width": 92
+																	}
+																}
+															],
+															"when": {"key": "p_stat7", "not": "none"}
+														},
+														{
+															"astryx": "Text",
+															"props": {"type": "supporting"},
+															"children": "+5 adds, -10% takes some off, x2 doubles, =4 sets it."
+														}
+													]
+												},
+												{
+													"astryx": "VStack",
+													"when": {"key": "read.rate_part.ready"},
+													"props": {"gap": 4},
+													"children": [
+														{"astryx": "Divider"},
+														{
+															"astryx": "VStack",
+															"props": {"gap": 2},
+															"children": [
+																{
+																	"astryx": "HStack",
+																	"props": {"gap": 2, "vAlign": "center"},
+																	"children": [
+																		{
+																			"astryx": "StackItem",
+																			"props": {"size": "fill"},
+																			"children": [
+																				{
+																					"astryx": "Text",
+																					"props": {"color": "secondary"},
+																					"children": "Drops a player in"
+																				}
+																			]
+																		},
+																		{
+																			"astryx": "Text",
+																			"bind": {"children": "read.rate_part.kill"},
+																			"props": {"weight": "semibold", "hasTabularNumbers": true}
+																		}
+																	]
+																},
+																{
+																	"astryx": "HStack",
+																	"props": {"gap": 2, "vAlign": "center"},
+																	"children": [
+																		{
+																			"astryx": "StackItem",
+																			"props": {"size": "fill"},
+																			"children": [
+																				{
+																					"astryx": "Text",
+																					"props": {"color": "secondary"},
+																					"children": "Damage a second"
+																				}
+																			]
+																		},
+																		{
+																			"astryx": "Text",
+																			"bind": {"children": "read.rate_part.a_second"},
+																			"props": {"weight": "semibold", "hasTabularNumbers": true}
+																		}
+																	]
+																},
+																{
+																	"astryx": "HStack",
+																	"props": {"gap": 2, "vAlign": "center"},
+																	"children": [
+																		{
+																			"astryx": "StackItem",
+																			"props": {"size": "fill"},
+																			"children": [
+																				{
+																					"astryx": "Text",
+																					"props": {"color": "secondary"},
+																					"children": "Reaches"
+																				}
+																			]
+																		},
+																		{
+																			"astryx": "Text",
+																			"bind": {"children": "read.rate_part.reach"},
+																			"props": {"weight": "semibold", "hasTabularNumbers": true}
+																		}
+																	]
+																}
+															]
+														},
+														{
+															"astryx": "ComplexSelector",
+															"key": "p_try",
+															"search": "find_row",
+															"args": {"list": "weapons", "none": "The first it fits"},
+															"props": {"label": "Shown on", "hasEntriesOnFocus": true, "placeholder": "The first it fits"}
+														}
+													]
+												},
+												{
+													"astryx": "Text",
+													"when": {"key": "read.rate_part.ready", "is": false},
+													"bind": {"children": "read.rate_part.why"},
+													"props": {"color": "secondary"}
+												}
+											]
+										}
+									]
+								}
+							]
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "finishes",
+			"title": "Colours",
+			"icon": "palette",
+			"ui": [
+				{
+					"astryx": "EmptyState",
+					"when": {"key": "read.read_kit.fresh"},
+					"props": {"title": "Make a weapon first", "description": "Colours go on a weapon. Make one on the Weapons page.", "icon": "palette"},
+					"slots": {"actions": [{"astryx": "Button", "open": {"page": "weapons"}, "props": {"label": "Open Weapons", "variant": "primary"}}]}
+				},
+				{
+					"astryx": "VStack",
+					"when": {"key": "read.read_kit.going"},
+					"props": {"gap": 3},
+					"children": [
+						{
+							"split": "finishes_split",
+							"panels": [
+								{
+									"label": "Colours",
+									"min": 170,
+									"start": 210,
+									"ui": [
+										{
+											"astryx": "VStack",
+											"props": {"gap": 3, "padding": 2},
+											"children": [
+												{
+													"astryx": "HStack",
+													"props": {"gap": 2, "vAlign": "center"},
+													"children": [
+														{
+															"astryx": "Button",
+															"run": "suggest_finishes",
+															"args": {"count": 1},
+															"props": {"label": "New colours", "variant": "secondary", "size": "sm", "icon": "plus"}
+														}
+													]
+												},
+												{
+													"astryx": "List",
+													"props": {"density": "compact"},
+													"children": [
+														{
+															"astryx": "ListItem",
+															"each": "read.read_kit.finishes",
+															"run": "open_item",
+															"args": {"kind": "finish", "id": {"bind": "item.id"}},
+															"bind": {"label": "item.name", "isSelected": "item.picked"}
+														}
+													]
+												}
+											]
+										}
+									]
+								},
+								{
+									"label": "On the weapon",
+									"min": 380,
+									"start": 690,
+									"ui": [
+										{
+											"astryx": "VStack",
+											"props": {"gap": 3, "padding": 3},
+											"children": [
+												{
+													"astryx": "EmptyState",
+													"when": {"key": "f_id", "is": ""},
+													"props": {
+														"title": "Pick a set of colours",
+														"description": "Pick one from the list to change it.",
+														"icon": "pointer"
+													}
+												},
+												{
+													"astryx": "VStack",
+													"when": {"key": "f_id", "not": ""},
+													"props": {"gap": 3},
+													"children": [
+														{
+															"astryx": "HStack",
+															"props": {"gap": 2, "vAlign": "center"},
+															"children": [
+																{
+																	"astryx": "StackItem",
+																	"props": {"size": "fill"},
+																	"children": [
+																		{
+																			"astryx": "Heading",
+																			"bind": {"children": "f_name"},
+																			"props": {"level": 2, "maxLines": 1}
+																		}
+																	]
+																},
+																{
+																	"astryx": "Button",
+																	"when": {"key": "read.read_kit.finish_unsaved"},
+																	"run": "open_item",
+																	"args": {"kind": "finish", "id": {"bind": "f_id"}},
+																	"props": {"label": "Undo", "variant": "ghost", "icon": "undo"}
+																},
+																{
+																	"astryx": "Button",
+																	"when": {"key": "read.read_kit.finish_unsaved"},
+																	"run": "save_finish",
+																	"props": {"label": "Save", "variant": "primary", "icon": "check"}
+																},
+																{
+																	"astryx": "Dialog",
+																	"props": {
+																		"button": {"label": "More", "variant": "ghost", "icon": "more"},
+																		"title": "More for these colours",
+																		"width": 560
+																	},
+																	"slots": {
+																		"footer": [
+																			{
+																				"astryx": "Button",
+																				"run": "save_finish",
+																				"props": {"label": "Save", "variant": "primary", "icon": "check"}
+																			}
+																		]
+																	},
+																	"children": [
+																		{
+																			"astryx": "Grid",
+																			"props": {"columns": {"minWidth": 230, "max": 2}, "gap": 4},
+																			"children": [
+																				{
+																					"astryx": "ComplexSelector",
+																					"key": "f_material",
+																					"search": "find_row",
+																					"args": {"list": "materials", "none": "Its own"},
+																					"props": {
+																						"label": "Material under them",
+																						"hasEntriesOnFocus": true,
+																						"placeholder": "Its own",
+																						"emptySearchText": "The game has no material called that"
+																					}
+																				},
+																				{
+																					"astryx": "NumberInput",
+																					"key": "f_level",
+																					"default": 0,
+																					"props": {
+																						"label": "Level needed",
+																						"min": 0,
+																						"max": 999,
+																						"step": 1,
+																						"description": "0 for none",
+																						"isIntegerOnly": true
+																					}
+																				},
+																				{
+																					"astryx": "NumberInput",
+																					"key": "f_price",
+																					"default": 0,
+																					"props": {
+																						"label": "Price",
+																						"min": 0,
+																						"max": 9999999,
+																						"step": 1,
+																						"description": "0 for nothing",
+																						"isIntegerOnly": true
+																					}
+																				}
+																			]
+																		},
+																		{
+																			"astryx": "Switch",
+																			"key": "f_find",
+																			"default": false,
+																			"props": {
+																				"label": "Has to be found",
+																				"description": "Players own them once they pick them up in the world"
+																			}
+																		},
+																		{
+																			"astryx": "HStack",
+																			"props": {"gap": 2, "vAlign": "center"},
+																			"children": [
+																				{
+																					"astryx": "Button",
+																					"run": "place",
+																					"args": {"what": "finish", "gives": {"bind": "f_id"}},
+																					"props": {
+																						"label": "Hide them in the world",
+																						"variant": "secondary",
+																						"icon": "pin"
+																					}
+																				}
+																			]
+																		},
+																		{
+																			"astryx": "HStack",
+																			"props": {"gap": 2, "vAlign": "center"},
+																			"children": [
+																				{
+																					"astryx": "StackItem",
+																					"props": {"size": "fill"},
+																					"children": [
+																						{
+																							"astryx": "HStack",
+																							"props": {"gap": 2, "vAlign": "center"},
+																							"children": [
+																								{
+																									"astryx": "Text",
+																									"props": {"color": "secondary"},
+																									"children": "Its name in scripts"
+																								},
+																								{
+																									"astryx": "Text",
+																									"bind": {"children": "f_id"},
+																									"props": {"type": "code"}
+																								}
+																							]
+																						}
+																					]
+																				},
+																				{
+																					"astryx": "AlertDialog",
+																					"run": "remove_item",
+																					"args": {"kind": "finish", "id": {"bind": "f_id"}},
+																					"props": {
+																						"button": {"label": "Take out", "icon": "trash", "variant": "ghost"},
+																						"title": "Take these colours out?",
+																						"description": "Every weapon and ready-made build that wears them goes back to how it was made. You can undo this.",
+																						"actionLabel": "Take it out",
+																						"cancelLabel": "Keep it",
+																						"actionVariant": "destructive"
+																					}
+																				}
+																			]
+																		}
+																	]
+																}
+															]
+														},
+														{"stage": "finish_stage", "height": 440}
+													]
+												}
+											]
+										}
+									]
+								},
+								{
+									"label": "The colours",
+									"min": 240,
+									"start": 300,
+									"ui": [
+										{
+											"astryx": "VStack",
+											"when": {"key": "f_id", "not": ""},
+											"props": {"gap": 4, "padding": 3},
+											"children": [
+												{"astryx": "TextInput", "key": "f_name", "props": {"label": "Name"}},
+												{
+													"astryx": "Colour",
+													"key": "f_main",
+													"default": "#C9B183",
+													"props": {
+														"label": "Main",
+														"swatches": [
+															{"label": "Sand", "hex": "#C9B183"},
+															{"label": "Slate", "hex": "#3A3F45"},
+															{"label": "Moss", "hex": "#5B6B3A"},
+															{"label": "Bone", "hex": "#E9E3D3"},
+															{"label": "Signal", "hex": "#FF6A2B"},
+															{"label": "Lagoon", "hex": "#1FB6C1"},
+															{"label": "Berry", "hex": "#B0306A"},
+															{"label": "Sun", "hex": "#FFC53D"}
+														]
+													}
+												},
+												{
+													"astryx": "Colour",
+													"key": "f_second",
+													"default": "#3A3F45",
+													"props": {
+														"label": "Second",
+														"swatches": [
+															{"label": "Slate", "hex": "#3A3F45"},
+															{"label": "Ink", "hex": "#15181C"},
+															{"label": "Bone", "hex": "#E9E3D3"},
+															{"label": "Walnut", "hex": "#6B4428"},
+															{"label": "Steel", "hex": "#8E979E"},
+															{"label": "Navy", "hex": "#1E2B4A"}
+														]
+													}
+												},
+												{"astryx": "Switch", "key": "f_lights", "default": false, "props": {"label": "Glowing lights"}},
+												{
+													"astryx": "VStack",
+													"when": {"key": "f_lights"},
+													"props": {"gap": 0},
+													"children": [
+														{
+															"astryx": "Colour",
+															"key": "f_glow",
+															"default": "#7DFFA8",
+															"props": {
+																"label": "Lights",
+																"swatches": [
+																	{"label": "Mint", "hex": "#7DFFA8"},
+																	{"label": "Ice", "hex": "#8AE6FF"},
+																	{"label": "Ember", "hex": "#FF7A3D"},
+																	{"label": "Violet", "hex": "#B48CFF"}
+																]
+															}
+														}
+													]
+												},
+												{"astryx": "Divider"},
+												{
+													"astryx": "ComplexSelector",
+													"key": "f_on",
+													"search": "find_row",
+													"args": {"list": "weapons", "none": "The first weapon"},
+													"props": {"label": "Shown on", "hasEntriesOnFocus": true, "placeholder": "The first weapon"}
+												}
+											]
+										}
+									]
+								}
+							]
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "screen",
+			"title": "Players' screen",
+			"icon": "window",
+			"ui": [
+				{
+					"astryx": "EmptyState",
+					"when": {"key": "read.read_kit.fresh"},
+					"props": {
+						"title": "Make a weapon first",
+						"description": "Players change a weapon on this screen. Make one on the Weapons page.",
+						"icon": "window"
+					},
+					"slots": {"actions": [{"astryx": "Button", "open": {"page": "weapons"}, "props": {"label": "Open Weapons", "variant": "primary"}}]}
+				},
+				{
+					"astryx": "VStack",
+					"when": {"key": "read.read_kit.going"},
+					"props": {"gap": 3},
+					"children": [
+						{
+							"split": "screen_split",
+							"panels": [
+								{
+									"label": "Looks",
+									"min": 170,
+									"start": 210,
+									"ui": [
+										{
+											"astryx": "VStack",
+											"props": {"gap": 3, "padding": 2},
+											"children": [
+												{"astryx": "Heading", "props": {"level": 4}, "children": "Look"},
+												{
+													"astryx": "ClickableCard",
+													"run": "add_screen",
+													"args": {"o_look": "field"},
+													"props": {"label": "Use the Field look", "padding": 2},
+													"children": [
+														{
+															"draw": {
+																"w": 1280,
+																"h": 720,
+																"steps": [
+																	{
+																		"step": "image",
+																		"x": 0,
+																		"y": 0,
+																		"w": 1280,
+																		"h": 720,
+																		"picture": "pictures/field.webp"
+																	}
+																]
+															},
+															"label": "The players' screen in the Field look"
+														},
+														{
+															"astryx": "HStack",
+															"props": {"gap": 2, "vAlign": "center"},
+															"children": [
+																{
+																	"astryx": "StackItem",
+																	"props": {"size": "fill"},
+																	"children": [{"astryx": "Text", "props": {"weight": "semibold"}, "children": "Field"}]
+																},
+																{
+																	"astryx": "Icon",
+																	"when": {"key": "read.read_kit.screen.look", "is": "field"},
+																	"props": {"icon": "check", "color": "accent"}
+																}
+															]
+														}
+													]
+												},
+												{
+													"astryx": "ClickableCard",
+													"run": "add_screen",
+													"args": {"o_look": "sci_fi"},
+													"props": {"label": "Use the Sci-fi look", "padding": 2},
+													"children": [
+														{
+															"draw": {
+																"w": 1280,
+																"h": 720,
+																"steps": [
+																	{
+																		"step": "image",
+																		"x": 0,
+																		"y": 0,
+																		"w": 1280,
+																		"h": 720,
+																		"picture": "pictures/sci_fi.webp"
+																	}
+																]
+															},
+															"label": "The players' screen in the Sci-fi look"
+														},
+														{
+															"astryx": "HStack",
+															"props": {"gap": 2, "vAlign": "center"},
+															"children": [
+																{
+																	"astryx": "StackItem",
+																	"props": {"size": "fill"},
+																	"children": [{"astryx": "Text", "props": {"weight": "semibold"}, "children": "Sci-fi"}]
+																},
+																{
+																	"astryx": "Icon",
+																	"when": {"key": "read.read_kit.screen.look", "is": "sci_fi"},
+																	"props": {"icon": "check", "color": "accent"}
+																}
+															]
+														}
+													]
+												},
+												{
+													"astryx": "ClickableCard",
+													"run": "add_screen",
+													"args": {"o_look": "toy"},
+													"props": {"label": "Use the Toy look", "padding": 2},
+													"children": [
+														{
+															"draw": {
+																"w": 1280,
+																"h": 720,
+																"steps": [
+																	{
+																		"step": "image",
+																		"x": 0,
+																		"y": 0,
+																		"w": 1280,
+																		"h": 720,
+																		"picture": "pictures/toy.webp"
+																	}
+																]
+															},
+															"label": "The players' screen in the Toy look"
+														},
+														{
+															"astryx": "HStack",
+															"props": {"gap": 2, "vAlign": "center"},
+															"children": [
+																{
+																	"astryx": "StackItem",
+																	"props": {"size": "fill"},
+																	"children": [{"astryx": "Text", "props": {"weight": "semibold"}, "children": "Toy"}]
+																},
+																{
+																	"astryx": "Icon",
+																	"when": {"key": "read.read_kit.screen.look", "is": "toy"},
+																	"props": {"icon": "check", "color": "accent"}
+																}
+															]
+														}
+													]
+												},
+												{
+													"astryx": "ClickableCard",
+													"run": "add_screen",
+													"args": {"o_look": "pixel"},
+													"props": {"label": "Use the Pixel look", "padding": 2},
+													"children": [
+														{
+															"draw": {
+																"w": 1280,
+																"h": 720,
+																"steps": [
+																	{
+																		"step": "image",
+																		"x": 0,
+																		"y": 0,
+																		"w": 1280,
+																		"h": 720,
+																		"picture": "pictures/pixel.webp"
+																	}
+																]
+															},
+															"label": "The players' screen in the Pixel look"
+														},
+														{
+															"astryx": "HStack",
+															"props": {"gap": 2, "vAlign": "center"},
+															"children": [
+																{
+																	"astryx": "StackItem",
+																	"props": {"size": "fill"},
+																	"children": [{"astryx": "Text", "props": {"weight": "semibold"}, "children": "Pixel"}]
+																},
+																{
+																	"astryx": "Icon",
+																	"when": {"key": "read.read_kit.screen.look", "is": "pixel"},
+																	"props": {"icon": "check", "color": "accent"}
+																}
+															]
+														}
+													]
+												},
+												{
+													"astryx": "ClickableCard",
+													"run": "add_screen",
+													"args": {"o_look": "storybook"},
+													"props": {"label": "Use the Storybook look", "padding": 2},
+													"children": [
+														{
+															"draw": {
+																"w": 1280,
+																"h": 720,
+																"steps": [
+																	{
+																		"step": "image",
+																		"x": 0,
+																		"y": 0,
+																		"w": 1280,
+																		"h": 720,
+																		"picture": "pictures/storybook.webp"
+																	}
+																]
+															},
+															"label": "The players' screen in the Storybook look"
+														},
+														{
+															"astryx": "HStack",
+															"props": {"gap": 2, "vAlign": "center"},
+															"children": [
+																{
+																	"astryx": "StackItem",
+																	"props": {"size": "fill"},
+																	"children": [{"astryx": "Text", "props": {"weight": "semibold"}, "children": "Storybook"}]
+																},
+																{
+																	"astryx": "Icon",
+																	"when": {"key": "read.read_kit.screen.look", "is": "storybook"},
+																	"props": {"icon": "check", "color": "accent"}
+																}
+															]
+														}
+													]
+												}
+											]
+										}
+									]
+								},
+								{
+									"label": "The players' screen",
+									"min": 380,
+									"start": 690,
+									"ui": [
+										{
+											"astryx": "VStack",
+											"props": {"gap": 3, "padding": 3},
+											"children": [
+												{
+													"astryx": "HStack",
+													"props": {"gap": 2, "vAlign": "center"},
+													"children": [
+														{
+															"astryx": "StackItem",
+															"props": {"size": "fill"},
+															"children": [{"astryx": "Heading", "props": {"level": 2}, "children": "What players see"}]
+														},
+														{
+															"astryx": "Dialog",
+															"props": {
+																"button": {"label": "More", "variant": "ghost", "icon": "more"},
+																"title": "More for the players' screen",
+																"width": 600
+															},
+															"children": [
+																{
+																	"astryx": "TabList",
+																	"key": "x_tab",
+																	"default": "play",
+																	"props": {"hasDivider": true},
+																	"children": [
+																		{"astryx": "Tab", "props": {"value": "play", "label": "In play"}},
+																		{"astryx": "Tab", "props": {"value": "earn", "label": "Levels and money"}},
+																		{"astryx": "Tab", "props": {"value": "font", "label": "Letters"}}
+																	]
+																},
+																{
+																	"astryx": "VStack",
+																	"when": {"key": "x_tab", "is": "play"},
+																	"props": {"gap": 4},
+																	"children": [
+																		{
+																			"astryx": "List",
+																			"props": {"density": "balanced", "hasDividers": true},
+																			"children": [
+																				{
+																					"astryx": "ListItem",
+																					"props": {"label": "Aim down the sights"},
+																					"slots": {
+																						"endContent": [
+																							{
+																								"astryx": "Button",
+																								"when": {"key": "read.read_kit.screen.aims"},
+																								"run": "add_screen",
+																								"args": {"o_aims": false},
+																								"props": {
+																									"label": "Turn off",
+																									"variant": "secondary",
+																									"size": "sm"
+																								}
+																							},
+																							{
+																								"astryx": "Button",
+																								"when": {"key": "read.read_kit.screen.aims_off"},
+																								"run": "add_screen",
+																								"args": {"o_aims": true},
+																								"props": {
+																									"label": "Turn on",
+																									"variant": "secondary",
+																									"size": "sm"
+																								}
+																							}
+																						]
+																					}
+																				},
+																				{
+																					"astryx": "ListItem",
+																					"props": {"label": "Heavy weapons slow players down"},
+																					"slots": {
+																						"endContent": [
+																							{
+																								"astryx": "Button",
+																								"when": {"key": "read.read_kit.screen.walking"},
+																								"run": "add_screen",
+																								"args": {"o_walking": false},
+																								"props": {
+																									"label": "Turn off",
+																									"variant": "secondary",
+																									"size": "sm"
+																								}
+																							},
+																							{
+																								"astryx": "Button",
+																								"when": {"key": "read.read_kit.screen.walking_off"},
+																								"run": "add_screen",
+																								"args": {"o_walking": true},
+																								"props": {
+																									"label": "Turn on",
+																									"variant": "secondary",
+																									"size": "sm"
+																								}
+																							}
+																						]
+																					}
+																				},
+																				{
+																					"astryx": "ListItem",
+																					"props": {"label": "Remembered next time they play"},
+																					"slots": {
+																						"endContent": [
+																							{
+																								"astryx": "Button",
+																								"when": {"key": "read.read_kit.screen.remembers"},
+																								"run": "add_screen",
+																								"args": {"o_remembers": false},
+																								"props": {
+																									"label": "Turn off",
+																									"variant": "secondary",
+																									"size": "sm"
+																								}
+																							},
+																							{
+																								"astryx": "Button",
+																								"when": {"key": "read.read_kit.screen.remembers_off"},
+																								"run": "add_screen",
+																								"args": {"o_remembers": true},
+																								"props": {
+																									"label": "Turn on",
+																									"variant": "secondary",
+																									"size": "sm"
+																								}
+																							}
+																						]
+																					}
+																				}
+																			]
+																		},
+																		{"astryx": "Heading", "props": {"level": 4}, "children": "A build stays"},
+																		{
+																			"astryx": "List",
+																			"props": {"density": "balanced", "hasDividers": true},
+																			"children": [
+																				{
+																					"astryx": "ListItem",
+																					"run": "add_screen",
+																					"args": {"o_keeps": "with_weapon"},
+																					"bind": {"isSelected": "read.read_kit.screen.keeps_with_weapon"},
+																					"props": {"label": "With the weapon"}
+																				},
+																				{
+																					"astryx": "ListItem",
+																					"run": "add_screen",
+																					"args": {"o_keeps": "with_player"},
+																					"bind": {"isSelected": "read.read_kit.screen.keeps_with_player"},
+																					"props": {
+																						"label": "With the player",
+																						"description": "On every weapon of that kind they pick up"
+																					}
+																				}
+																			]
+																		},
+																		{
+																			"astryx": "HStack",
+																			"props": {"gap": 2, "vAlign": "center"},
+																			"children": [
+																				{
+																					"astryx": "AlertDialog",
+																					"run": "remove_screen",
+																					"props": {
+																						"button": {
+																							"label": "Take the screen out",
+																							"icon": "trash",
+																							"variant": "ghost"
+																						},
+																						"title": "Take the players' screen out?",
+																						"description": "Players can't change their weapons until it is back. The weapons stay. You can undo this.",
+																						"actionLabel": "Take it out",
+																						"cancelLabel": "Keep it",
+																						"actionVariant": "destructive"
+																					}
+																				}
+																			]
+																		}
+																	]
+																},
+																{
+																	"astryx": "VStack",
+																	"when": {"key": "x_tab", "is": "earn"},
+																	"props": {"gap": 4},
+																	"children": [
+																		{
+																			"astryx": "Text",
+																			"props": {"color": "secondary"},
+																			"children": "A part can wait for a level or cost money, once you say where the game keeps them."
+																		},
+																		{
+																			"astryx": "HStack",
+																			"props": {"gap": 3, "vAlign": "end"},
+																			"children": [
+																				{
+																					"astryx": "StackItem",
+																					"props": {"size": "fill"},
+																					"children": [
+																						{
+																							"astryx": "TextInput",
+																							"key": "x_level",
+																							"props": {"label": "A player's level", "placeholder": "hero.level"}
+																						}
+																					]
+																				},
+																				{
+																					"astryx": "Button",
+																					"run": "add_screen",
+																					"args": {"o_level": {"bind": "x_level"}},
+																					"props": {"label": "Use it", "variant": "secondary"}
+																				}
+																			]
+																		},
+																		{
+																			"astryx": "HStack",
+																			"props": {"gap": 2, "vAlign": "center"},
+																			"children": [
+																				{
+																					"astryx": "Text",
+																					"bind": {"children": "read.read_kit.screen.level"},
+																					"props": {"color": "secondary"}
+																				},
+																				{
+																					"astryx": "Button",
+																					"when": {"key": "read.read_kit.screen.level_kept"},
+																					"run": "add_screen",
+																					"args": {"o_level": "none"},
+																					"props": {"label": "Stop", "variant": "ghost", "size": "sm"}
+																				}
+																			]
+																		},
+																		{
+																			"astryx": "HStack",
+																			"props": {"gap": 3, "vAlign": "end"},
+																			"children": [
+																				{
+																					"astryx": "StackItem",
+																					"props": {"size": "fill"},
+																					"children": [
+																						{
+																							"astryx": "Grid",
+																							"props": {"columns": {"minWidth": 150, "max": 2}, "gap": 3},
+																							"children": [
+																								{
+																									"astryx": "TextInput",
+																									"key": "x_money",
+																									"props": {
+																										"label": "A player's money",
+																										"placeholder": "hero.coins"
+																									}
+																								},
+																								{
+																									"astryx": "TextInput",
+																									"key": "x_money_name",
+																									"props": {"label": "Its name", "placeholder": "coins"}
+																								}
+																							]
+																						}
+																					]
+																				},
+																				{
+																					"astryx": "Button",
+																					"run": "add_screen",
+																					"args": {
+																						"o_money": {"bind": "x_money"},
+																						"o_money_name": {"bind": "x_money_name"}
+																					},
+																					"props": {"label": "Use it", "variant": "secondary"}
+																				}
+																			]
+																		},
+																		{
+																			"astryx": "HStack",
+																			"props": {"gap": 2, "vAlign": "center"},
+																			"children": [
+																				{
+																					"astryx": "Text",
+																					"bind": {"children": "read.read_kit.screen.money"},
+																					"props": {"color": "secondary"}
+																				},
+																				{
+																					"astryx": "Button",
+																					"when": {"key": "read.read_kit.screen.money_kept"},
+																					"run": "add_screen",
+																					"args": {"o_money": "none"},
+																					"props": {"label": "Stop", "variant": "ghost", "size": "sm"}
+																				}
+																			]
+																		}
+																	]
+																},
+																{
+																	"astryx": "VStack",
+																	"when": {"key": "x_tab", "is": "font"},
+																	"props": {"gap": 4},
+																	"children": [
+																		{
+																			"astryx": "List",
+																			"props": {"density": "balanced", "hasDividers": true},
+																			"children": [
+																				{
+																					"astryx": "ListItem",
+																					"run": "add_screen",
+																					"args": {"o_font": "look"},
+																					"bind": {
+																						"isSelected": "read.read_kit.screen.font_look",
+																						"description": "read.read_kit.screen.font_own"
+																					},
+																					"props": {"label": "The look's own"}
+																				},
+																				{
+																					"astryx": "ListItem",
+																					"when": {"key": "read.read_kit.screen.font_held"},
+																					"run": "add_screen",
+																					"args": {"o_font": "game"},
+																					"bind": {
+																						"isSelected": "read.read_kit.screen.font_game",
+																						"description": "read.read_kit.screen.font_theirs"
+																					},
+																					"props": {"label": "The game's own"}
+																				}
+																			]
+																		},
+																		{
+																			"astryx": "HStack",
+																			"props": {"gap": 3, "vAlign": "end"},
+																			"children": [
+																				{
+																					"astryx": "StackItem",
+																					"props": {"size": "fill"},
+																					"children": [
+																						{
+																							"astryx": "TextInput",
+																							"key": "x_font",
+																							"props": {
+																								"label": "Or any free font, by its name",
+																								"placeholder": "Rajdhani"
+																							}
+																						}
+																					]
+																				},
+																				{
+																					"astryx": "Button",
+																					"run": "add_screen",
+																					"args": {"o_font": {"bind": "x_font"}},
+																					"props": {"label": "Use it", "variant": "secondary"}
+																				}
+																			]
+																		},
+																		{
+																			"astryx": "Text",
+																			"bind": {"children": "read.read_kit.screen.font_words"},
+																			"props": {"color": "secondary"}
+																		}
+																	]
+																}
+															]
+														}
+													]
+												},
+												{
+													"astryx": "Banner",
+													"when": {"key": "read.read_kit.screen.older"},
+													"props": {
+														"status": "info",
+														"title": "This screen is from an earlier version",
+														"description": "Make it again to show your weapons as they are now. Changes made to it by hand go, and you can undo it."
+													},
+													"slots": {
+														"endContent": [
+															{
+																"astryx": "Button",
+																"run": "add_screen",
+																"props": {"label": "Make it again", "variant": "primary", "size": "sm", "icon": "wand"}
+															}
+														]
+													}
+												},
+												{
+													"astryx": "VStack",
+													"when": {"key": "read.read_kit.screen.there"},
+													"props": {"gap": 0},
+													"children": [
+														{
+															"draw": {
+																"w": 1280,
+																"h": 720,
+																"steps": [
+																	{
+																		"step": "image",
+																		"x": 0,
+																		"y": 0,
+																		"w": 1280,
+																		"h": 720,
+																		"picture": "pictures/field.webp",
+																		"when": {"key": "read.read_kit.screen.look", "is": "field"}
+																	},
+																	{
+																		"step": "image",
+																		"x": 0,
+																		"y": 0,
+																		"w": 1280,
+																		"h": 720,
+																		"picture": "pictures/sci_fi.webp",
+																		"when": {"key": "read.read_kit.screen.look", "is": "sci_fi"}
+																	},
+																	{
+																		"step": "image",
+																		"x": 0,
+																		"y": 0,
+																		"w": 1280,
+																		"h": 720,
+																		"picture": "pictures/toy.webp",
+																		"when": {"key": "read.read_kit.screen.look", "is": "toy"}
+																	},
+																	{
+																		"step": "image",
+																		"x": 0,
+																		"y": 0,
+																		"w": 1280,
+																		"h": 720,
+																		"picture": "pictures/pixel.webp",
+																		"when": {"key": "read.read_kit.screen.look", "is": "pixel"}
+																	},
+																	{
+																		"step": "image",
+																		"x": 0,
+																		"y": 0,
+																		"w": 1280,
+																		"h": 720,
+																		"picture": "pictures/storybook.webp",
+																		"when": {"key": "read.read_kit.screen.look", "is": "storybook"}
+																	}
+																]
+															},
+															"label": "The players' screen in its look now"
+														}
+													]
+												},
+												{
+													"astryx": "EmptyState",
+													"when": {"key": "read.read_kit.screen.there", "is": false},
+													"props": {
+														"title": "The game has no screen for it yet",
+														"description": "Pick a look to add it.",
+														"icon": "window"
+													}
+												},
+												{
+													"astryx": "Text",
+													"props": {"type": "supporting"},
+													"children": "This is a picture of the look. Your own weapons and colours show in the game."
+												}
+											]
+										}
+									]
+								},
+								{
+									"label": "In the game",
+									"min": 240,
+									"start": 300,
+									"ui": [
+										{
+											"astryx": "VStack",
+											"props": {"gap": 4, "padding": 3},
+											"children": [
+												{
+													"astryx": "VStack",
+													"props": {"gap": 2},
+													"children": [
+														{
+															"astryx": "Colour",
+															"key": "x_accent",
+															"default": "#FFB454",
+															"props": {
+																"label": "Bright colour",
+																"swatches": [
+																	{"label": "Amber", "hex": "#FFB454"},
+																	{"label": "Cyan", "hex": "#45E3FF"},
+																	{"label": "Red", "hex": "#D63A1E"},
+																	{"label": "Gold", "hex": "#FFD166"},
+																	{"label": "Rust", "hex": "#8E3B1F"},
+																	{"label": "Green", "hex": "#58C878"},
+																	{"label": "Violet", "hex": "#9A7BFF"}
+																]
+															}
+														},
+														{
+															"astryx": "HStack",
+															"props": {"gap": 2, "vAlign": "center"},
+															"children": [
+																{
+																	"astryx": "Button",
+																	"run": "add_screen",
+																	"args": {"o_accent": {"bind": "x_accent"}},
+																	"props": {"label": "Use it", "variant": "secondary"}
+																}
+															]
+														}
+													]
+												},
+												{"astryx": "Divider"},
+												{
+													"astryx": "VStack",
+													"props": {"gap": 2},
+													"children": [
+														{"astryx": "Heading", "props": {"level": 4}, "children": "Players open it"},
+														{
+															"astryx": "List",
+															"props": {"density": "compact"},
+															"children": [
+																{
+																	"astryx": "ListItem",
+																	"run": "add_screen",
+																	"args": {"o_opens": "bench"},
+																	"bind": {"isSelected": "read.read_kit.screen.opens_bench"},
+																	"props": {"label": "At a bench"}
+																},
+																{
+																	"astryx": "ListItem",
+																	"run": "add_screen",
+																	"args": {"o_opens": "anywhere"},
+																	"bind": {"isSelected": "read.read_kit.screen.opens_anywhere"},
+																	"props": {"label": "Anywhere"}
+																},
+																{
+																	"astryx": "ListItem",
+																	"run": "add_screen",
+																	"args": {"o_opens": "never"},
+																	"bind": {"isSelected": "read.read_kit.screen.opens_never"},
+																	"props": {"label": "Only from a script"}
+																}
+															]
+														}
+													]
+												},
+												{
+													"astryx": "HStack",
+													"props": {"gap": 2, "vAlign": "center"},
+													"children": [
+														{
+															"astryx": "Button",
+															"run": "place",
+															"args": {"what": "bench"},
+															"props": {"label": "Add a bench", "variant": "secondary", "icon": "plus"}
+														}
+													]
+												}
+											]
+										}
+									]
+								}
+							]
+						}
+					]
+				}
+			]
+		}
+	]
+}
