@@ -41,7 +41,7 @@ local function steps(kit)
 	local gun, bench = game.count_of(common.KINDS.gun), game.count_of(common.KINDS.table)
 	local player, playable = game.count_of(common.KINDS.player), game.count_with("player>0")
 	local opens = player > 0 and game.scenes_say('"opens": "anywhere"')
-	local screen = bench_screen.find(game) ~= nil
+	local screen = bench_screen.find(game)
 	local rows = {
 		{ id = "kit", done = kit ~= nil and #kit.weapons > 0, name = "Weapons",
 			why = if kit and #kit.weapons > 0 then util.count(#kit.weapons, "weapon") .. " in the kit" else "Bring one the game has, or shape a new one" },
@@ -57,8 +57,8 @@ local function steps(kit)
 			why = if bench > 0 then util.count(bench, "workshop bench", "workshop benches")
 				elseif opens then "Players open the workshop anywhere"
 				else "Add a bench, or let players open it anywhere" },
-		{ id = "screen", done = screen, name = "The workshop screen",
-			why = if screen then "Players see the bench when they open it" else "Pick a look and add it" },
+		{ id = "screen", done = screen ~= nil, name = "The workshop screen",
+			why = if screen then `Players work in the {bench_screen.LOOKS[screen.options.look].name} look` else "Pick a look and add it" },
 	}
 	local by_id, done = {}, 0
 	for _, row in rows do

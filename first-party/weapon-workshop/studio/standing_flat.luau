@@ -11,6 +11,7 @@ local common = require("./common")
 local json = require("./json")
 local placing = require("./placing")
 local shapes = require("./shapes")
+local target = require("./target")
 
 local flat = {}
 
@@ -97,8 +98,10 @@ function flat.spot(): { number }
 end
 
 --- Edits that make the board `parent` at `middle` with what shows `build` on
---- it, and what couldn't be shown. Nil and why when nothing can.
-function flat.show(book, build, parent: string, middle: { number })
+--- it, and what couldn't be shown. Nil and why when nothing can. With `shot`
+--- (its `stats`, what they were `before` and how `far` off it is shot at) the
+--- target hangs beside it, and what that shows comes last, in words.
+function flat.show(book, build, parent: string, middle: { number }, shot)
 	local list, says = things(book, build)
 	if #list == 0 then
 		return nil, `{book.weapon[build.weapon].name} has no picture to show yet. Shape it one, or choose its picture on the Weapons page`
@@ -146,6 +149,17 @@ function flat.show(book, build, parent: string, middle: { number })
 		else
 			piece(id, nil, "#ffffff")
 		end
+	end
+	if shot then
+		local more, words = target.show_flat(parent, {
+			stats = shot.stats,
+			before = shot.before,
+			far = shot.far,
+			edge = middle[1] + wide * scale / 2 + ROUND,
+			up = middle[2],
+			layer = layer,
+		})
+		return common.join(edits, more), nil, says, words.says
 	end
 	return edits, nil, says
 end

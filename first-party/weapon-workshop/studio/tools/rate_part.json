@@ -42,7 +42,8 @@
     "p_change7": {"type": "string", "description": "How it changes that one."},
     "p_stat8": {"type": "string", "description": "Another, or none."},
     "p_change8": {"type": "string", "description": "How it changes that one."},
-    "p_try": {"type": "string", "description": "The weapon to try it on, by its id; the first it is made for when left out."}
+    "p_try": {"type": "string", "description": "The weapon to try it on, by its id; the first it is made for when left out."},
+    "p_far": {"type": "string", "description": "How far away the target is, in metres. 10 when left out."}
   },
   "additionalProperties": false
 }

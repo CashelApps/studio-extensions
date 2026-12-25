@@ -16,6 +16,10 @@ local Rules = {
 	MOST_NUMBER = 1023,
 	--- The most of each list a kit holds.
 	MOST = { weapons = 64, slots = 32, parts = 512, finishes = 64, builds = 128 },
+	--- The target weapons are tried at, in metres: how wide and tall its board
+	--- is, and how far up it they are aimed. There is more room above than
+	--- below, as a kick throws the aim up.
+	BOARD = { wide = 1, tall = 1.25, aim = 0.4 },
 }
 
 local floor, min, max, sqrt = math.floor, math.min, math.max, math.sqrt
@@ -990,6 +994,42 @@ function Rules.spray(stats, shots)
 		x += if floor(shot / stats.kick_run) % 2 == 0 then stats.kick_side else -stats.kick_side
 		y = max(0, y - back)
 		x = if x > 0 then max(0, x - back) else min(0, x + back)
+	end
+	return out
+end
+
+-- How far off to the side something `degrees` off is, a metre away. Past 89
+-- it stays there, as it never comes down again.
+local function off_to(degrees)
+	local turn = max(-89, min(89, degrees)) * 0.017453292519943295
+	local square = turn * turn
+	return turn * (15 - square) / (15 - 6 * square)
+end
+
+--- Where `shots` shots of a held trigger nobody steadies land on a target
+--- `metres` away: a list of `{ shot, x, y, on }` in metres right of and above
+--- where it was aimed, one for each pellet, with `on` false for one that
+--- misses `Rules.BOARD`. Where in its spread each goes is the same every time
+--- and evenly shared out, so two builds side by side differ by what they are
+--- and never by luck.
+function Rules.marks(stats, metres, shots)
+	local out = {}
+	local board = Rules.BOARD
+	local side, low, high = board.wide / 2 - 0.01, 0.01 - board.aim, board.tall - board.aim - 0.01
+	local grown, every = 0, 60 / stats.fire_rate
+	-- A direction that turns 137.5 degrees each time, and how far out.
+	local across, up, far = 1, 0, 0.31
+	for shot, aim in Rules.spray(stats, shots) do
+		local spread = stats.spread_aim + grown
+		for _ = 1, stats.pellets do
+			across, up = across * -0.7373688781 - up * 0.6754902942, across * 0.6754902942 + up * -0.7373688781
+			far += 0.6180339887
+			far -= floor(far)
+			local out_by = sqrt(far) * spread
+			local x, y = off_to(aim.x + across * out_by) * metres, off_to(aim.y + up * out_by) * metres
+			table.insert(out, { shot = shot, x = x, y = y, on = max(x, -x) < side and y > low and y < high })
+		end
+		grown = max(0, min(stats.spread_most, grown + stats.spread_grow) - stats.spread_settle * every)
 	end
 	return out
 end

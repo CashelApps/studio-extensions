@@ -1,11 +1,11 @@
 {
   "viewer": "scene",
-  "trial": {"tool": "stand", "values_of": "workshop", "args": {"shows": "weapon", "take_parts": false}},
+  "trial": {"tool": "test_fire", "values_of": "workshop", "args": {"shows": "weapon", "take_parts": false}},
   "frame": "changed",
   "pointer": [
     {"handles": "move", "label": "Move a part", "about": "Drag a part to where it sits on the weapon. Every weapon like it takes the change."},
     {"handles": "turn", "label": "Turn a part", "about": "Turn a part on its slot."},
     {"handles": "size", "label": "Size a part", "about": "Make a part bigger or smaller on this weapon."}
   ],
-  "about": "The weapon the Weapons page has open, on a stand as it starts play, with the finish and parts it starts with."
+  "about": "The weapon the Weapons page has open, on a stand as it starts play, beside a target with a mark where each shot of a spray lands. Playing it fires it."
 }

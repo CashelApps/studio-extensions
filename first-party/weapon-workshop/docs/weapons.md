@@ -18,9 +18,10 @@ number under **Another of its kind** draws a different one.
 }
 ```
 
-Pick a weapon to open it. The stand shows it as it starts play, and **How it
-shoots** follows the fields before you save: its ratings beside how it was,
-where ten shots go, and how long it takes to drop a player.
+Pick a weapon to open it. The stand shows it as it starts play, in your own
+game, beside a [target](#the-target) it is shot at. **How it shoots** follows
+the fields before you save: its ratings beside how it was, how wide its shots
+land, and how long it takes to drop a player.
 
 - **Numbers** holds all 34, in groups. [Every number](numbers.md) says what
   each does.
@@ -111,6 +112,43 @@ such as **Muzzle flash**: recolour a streak or a mark, or give any of them a
 model of your own, and every weapon of that style follows. A brass case takes
 its colour from the **Case brass** material. A weapon that already had its own
 keeps them.
+
+## The target
+
+Weapons, Parts and Fitting room stand a target beside the weapon. It is a board
+a metre wide with a ring every ten centimetres, and each bright mark is where a
+shot lands when the trigger is held and nobody pulls the aim back down. Pale
+marks are what they are held up to: the weapon as it was saved, without the
+part, or as it starts.
+
+- Change a number and the marks move, before anything is saved.
+- **10 m** to **100 m** stands the target further off, so you can see where a
+  weapon stops being any use.
+- **Play** fires it. The marks clear and come back one shot at a time while the
+  weapon kicks.
+
+The line under it says the same in words, such as "Ten shots at 10 m land in a
+patch 43 cm high and 23 cm wide", and how many miss.
+
+```cashel-call
+{
+  "space": "3d",
+  "start": [
+    {"edit": "create_scene", "scene": "main", "name": "Main"},
+    {"edit": "create_object", "object": "hero", "name": "Hero", "parent": {"scene": "main"}},
+    {"edit": "set_setting", "target": {"on": "object", "object": "hero", "key": "player"}, "value": 1},
+    {"edit": "create_object", "object": "popgun", "name": "Popgun", "parent": {"scene": "main"}},
+    {"edit": "attach_behaviour", "object": "popgun", "behaviour": "weapon", "kind": "weapon"},
+    {"edit": "replace_module", "module": "weapon-kit", "source": "return {\n\tformat = 1,\n\tname = \"Toy shop\",\n\thealth = 100,\n\tslots = {\n\t\t{ id = \"sight\", name = \"Sight\" },\n\t\t{ id = \"magazine\", name = \"Magazine\" },\n\t},\n\tweapons = {\n\t\t{\n\t\t\tid = \"popgun\", number = 1, name = \"Popgun\", class = \"toy\", slots = { \"sight\", \"magazine\" },\n\t\t\tstats = { damage = 12, fire_rate = 300, magazine = 8, kick_up = 0.4 },\n\t\t\tlook = { object = \"popgun\" },\n\t\t},\n\t},\n\tparts = {\n\t\t{ id = \"bead\", number = 1, name = \"Bead sight\", slot = \"sight\", changes = { spread_aim = \"-20%\", aim_time = \"+0.05\" } },\n\t\t{ id = \"hopper\", number = 2, name = \"Dart hopper\", slot = \"magazine\", changes = { magazine = \"x2\", reload_time = \"+0.6\" } },\n\t},\n\tfinishes = {\n\t\t{ id = \"mint\", number = 1, name = \"Mint\", colours = { main = \"#8fe3c0\", second = \"#2f6f5e\" } },\n\t},\n\tbuilds = {\n\t\t{ id = \"big_fill\", name = \"Big fill\", weapon = \"popgun\", parts = { magazine = \"hopper\" } },\n\t},\n}\n"}
+  ],
+  "tool": "test_fire",
+  "arguments": {"shows": "weapon", "w_id": "popgun", "w_kick_up": 1.2, "w_far": "25"},
+  "expect": {"says": "at 25 m", "changes": true}
+}
+```
+
+In a flat game the target hangs beside the weapon's own board, and works the
+same way.
 
 ## The stand
 

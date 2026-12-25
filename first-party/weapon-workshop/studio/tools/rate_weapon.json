@@ -41,7 +41,8 @@
     "w_magazine": {"type": "number", "minimum": 0, "maximum": 9999, "description": "Rounds it holds; 0 needs none."},
     "w_spare": {"type": "number", "minimum": 0, "maximum": 99999, "description": "Rounds carried to reload from."},
     "w_reload_time": {"type": "number", "minimum": 0, "maximum": 60, "description": "How long a reload takes, s."},
-    "w_loudness": {"type": "number", "minimum": 0, "maximum": 2000, "description": "How far a shot is heard, m."}
+    "w_loudness": {"type": "number", "minimum": 0, "maximum": 2000, "description": "How far a shot is heard, m."},
+    "w_far": {"type": "string", "description": "How far away the target is, in metres. 10 when left out."}
   },
   "additionalProperties": false
 }

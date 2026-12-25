@@ -6,6 +6,7 @@ local Rules = require("game/rules")
 local common = require("../common")
 local forms = require("../forms")
 local rating = require("../rating")
+local trying = require("../trying")
 local util = require("../util")
 
 function run(input)
@@ -15,10 +16,9 @@ function run(input)
 		return { ready = false, why = "Add a weapon first." }
 	end
 	local book = Rules.open(kit)
-	local build, off = forms.read_build(book, arguments)
-	local weapon = book.weapon[build.weapon]
-	local start = Rules.start(book, weapon.id)
-	local out = rating.of(book, Rules.stats(book, build), Rules.stats(book, start))
+	local now = trying.build(book, arguments)
+	local build, weapon = now.build, now.weapon
+	local out = rating.of(book, now.stats, now.before, arguments.b_far)
 	out.weapon = weapon.name
 	-- What the page is headed: the ready-made build being looked at, or the
 	-- weapon as it starts.
@@ -39,7 +39,7 @@ function run(input)
 		}
 	end
 	local said = {}
-	for _, entry in off or {} do
+	for _, entry in now.off do
 		local part = book.part[entry.part]
 		table.insert(said, `{if part then part.name else tostring(entry.part)} came off: {entry.why}.`)
 	end

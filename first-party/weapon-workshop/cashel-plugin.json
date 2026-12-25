@@ -132,6 +132,7 @@
   ],
   "studio_parts": [
     {"kind": "panel", "id": "workshop", "socket": "popup", "label": "Weapon Workshop", "ui": "studio/popup.json"},
+    {"kind": "panel", "id": "kit_stage", "socket": "popup", "label": "Your weapon", "stage": "studio/kit_stage.json"},
     {"kind": "panel", "id": "weapon_stage", "socket": "popup", "label": "The weapon", "stage": "studio/weapon_stage.json"},
     {"kind": "panel", "id": "part_stage", "socket": "popup", "label": "The part on a weapon", "stage": "studio/part_stage.json"},
     {"kind": "panel", "id": "finish_stage", "socket": "popup", "label": "The finish on a weapon", "stage": "studio/finish_stage.json"},
@@ -289,6 +290,13 @@
       "code": "studio/tools/stand.luau",
       "input": "studio/tools/stand.json",
       "description": "Stands a weapon near the player's start with its parts and finish on, to look at: `shows` says which. Moving a part on it moves where that slot's part sits on the real weapon."
+    },
+    {
+      "kind": "tool",
+      "id": "test_fire",
+      "code": "studio/tools/test_fire.luau",
+      "input": "studio/tools/test_fire.json",
+      "description": "Stands a weapon near the player's start with a target beside it, marked where its shots land when the trigger is held: how it kicks and strays at a distance, with numbers saved or not. Playing the game fires them one by one."
     },
     {"kind": "tool", "id": "clear_stand", "code": "studio/tools/clear_stand.luau", "input": "studio/tools/clear_stand.json", "description": "Takes the stand away."},
     {
