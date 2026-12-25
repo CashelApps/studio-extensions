@@ -1,0 +1,46 @@
+{
+  "type": "object",
+  "properties": {
+    "moves": {
+      "type": "boolean",
+      "description": "Put the regiments dragged on the planner's map where they were dragged to."
+    },
+    "army": {
+      "type": [
+        "string",
+        "integer"
+      ],
+      "description": "Which army to line up or move.",
+      "enum": [
+        "1",
+        "2",
+        "3",
+        "4",
+        1,
+        2,
+        3,
+        4
+      ]
+    },
+    "style": {
+      "type": "string",
+      "description": "How to line it up, where its front stands now.",
+      "enum": [
+        "line",
+        "two_lines",
+        "checkerboard",
+        "strong_centre",
+        "strong_wing",
+        "crescent",
+        "column"
+      ]
+    },
+    "gap": {
+      "type": "number",
+      "minimum": 5,
+      "maximum": 4000,
+      "description": "Metres from the army's front to the enemy's."
+    }
+  },
+  "additionalProperties": false
+}

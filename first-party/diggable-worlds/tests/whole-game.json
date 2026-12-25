@@ -86,7 +86,7 @@
       }
     },
     {
-      "tool": "draw_ground",
+      "tool": "read_ground",
       "arguments": {},
       "expect": {
         "says": "Slate all the way down",

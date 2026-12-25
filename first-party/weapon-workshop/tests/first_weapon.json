@@ -214,6 +214,20 @@
       }
     },
     {
+      "tool": "test_fire",
+      "arguments": {
+        "shows": "weapon",
+        "w_id": "popper",
+        "w_far": "25",
+        "w_kick_up": 0.9
+      },
+      "expect": {
+        "changes": true,
+        "game_has": "weapon_stand_target_board",
+        "says": "at 25 m land in a patch"
+      }
+    },
+    {
       "tool": "stand",
       "arguments": {
         "shows": "finish",

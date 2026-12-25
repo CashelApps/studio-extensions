@@ -1,0 +1,151 @@
+{
+  "type": "object",
+  "properties": {
+    "shows": {
+      "type": "string",
+      "description": "What to show: `town` every crowd from above, `crowd` one crowd as full as `pick_full`, `day` one crowd at an hour, `reaction` one crowd reacting, `traffic` where cars come and go, `homes` a town's homes and workplaces with its people.",
+      "enum": [
+        "town",
+        "crowd",
+        "day",
+        "reaction",
+        "traffic",
+        "homes"
+      ]
+    },
+    "crowd": {
+      "type": "string",
+      "description": "The crowd's object id. The game's first crowd when left out."
+    },
+    "map_shows": {
+      "type": "string",
+      "enum": [
+        "all",
+        "one"
+      ],
+      "description": "What the town's view is on: `all` of it, or only `crowd`."
+    },
+    "map_hour": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 24,
+      "description": "The hour of the day `town` shows. The game's own when left out."
+    },
+    "pick_full": {
+      "type": "string",
+      "description": "How full to show the crowd: quiet, usual, busy or packed. `now`, or left out, shows it as it is."
+    },
+    "day_show": {
+      "type": "string",
+      "description": "Whose day to show: `now` the crowd's own, `picked` the one `pick_day` names, `drawn` the one `pick_curve` draws."
+    },
+    "day_hour": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 24,
+      "description": "The hour `day` shows. The game's own when left out."
+    },
+    "day_runs": {
+      "type": "boolean",
+      "description": "Let the day go by, all of it in 2 minutes."
+    },
+    "pick_day": {
+      "type": "string",
+      "description": "A day by name, as change_crowd's `keeps`."
+    },
+    "pick_opens": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 24,
+      "description": "The hour an event starts."
+    },
+    "pick_closes": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 24,
+      "description": "The hour an event ends."
+    },
+    "pick_curve": {
+      "type": "object",
+      "description": "A day drawn as a curve, as change_crowd's `curve`."
+    },
+    "cue_crowd": {
+      "type": "string",
+      "description": "The crowd that reacts, by its object id."
+    },
+    "reaction": {
+      "type": "string",
+      "description": "What it does, as add_reaction's `reaction`."
+    },
+    "reach": {
+      "type": "number",
+      "description": "Metres it reaches. 0 is all of them."
+    },
+    "lasts": {
+      "type": "number",
+      "description": "Seconds it lasts."
+    },
+    "spreads": {
+      "type": "number",
+      "description": "Metres a second it spreads at. 0 is at once."
+    },
+    "at_object": {
+      "type": "string",
+      "description": "The object it is measured from, by its id. The crowd's middle when left out."
+    },
+    "most_cars": {
+      "type": "integer",
+      "description": "The most cars round a player."
+    },
+    "appear_near": {
+      "type": "number",
+      "description": "Metres from a player that cars appear from."
+    },
+    "appear_far": {
+      "type": "number",
+      "description": "Metres from a player that cars go away at."
+    },
+    "town_hour": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 24,
+      "description": "The hour `homes` shows. The game's own when left out."
+    },
+    "town_people": {
+      "type": "integer",
+      "description": "How many people live in the town."
+    },
+    "town_rhythm": {
+      "type": "string",
+      "description": "How the town lives, as make_town's `rhythm`."
+    },
+    "town_names": {
+      "type": "string",
+      "description": "What its people are called, as make_town's `names`."
+    },
+    "town_minutes": {
+      "type": "number",
+      "description": "Minutes of play its day takes."
+    },
+    "town_homes": {
+      "type": "string",
+      "description": "Words the names of its homes have, with commas between."
+    },
+    "town_work": {
+      "type": "string",
+      "description": "Words the names of its workplaces have."
+    },
+    "town_out": {
+      "type": "string",
+      "description": "Words the names of its places to go have."
+    },
+    "town_food": {
+      "type": "string",
+      "description": "Words the names of its places to eat have."
+    },
+    "town_leave_out": {
+      "type": "string",
+      "description": "Object ids that aren't part of the town, with commas between."
+    }
+  }
+}

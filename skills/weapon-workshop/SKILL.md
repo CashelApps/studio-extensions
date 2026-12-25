@@ -128,7 +128,10 @@ those inputs, and change the key in the game's input map if it has.
 
 1. `read_kit` again: every step done and no problems left.
 2. Look at each weapon: `stand` puts one near the start with its parts on.
-   Move a part there to move where its slot is. `clear_stand` when done.
+   Move a part there to move where its slot is. `test_fire` stands a target
+   beside it with a mark where each shot of a spray lands, and says how high
+   and wide they fall, so use it after changing kick or spread. `clear_stand`
+   when done.
 3. Play. Pick the weapon up, open the workshop, put a part on, close it and
    fire. The kick, the magazine and the part should all have changed.
 4. Try it with a pad as well as a keyboard.
