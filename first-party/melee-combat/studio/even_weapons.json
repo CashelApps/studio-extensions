@@ -1,0 +1,14 @@
+{
+  "type": "object",
+  "properties": {
+    "weapons": {
+      "type": "array",
+      "maxItems": 64,
+      "items": { "type": "string", "maxLength": 128 },
+      "description": "The Weapons to make even, by their ids or names. Every one when left out."
+    },
+    "by": { "type": "string", "enum": ["per_second", "damage", "string"], "description": "What comes out the same: per_second (damage a second, the start), damage (a blow) or string (their best string)." },
+    "to": { "type": "number", "minimum": 0, "maximum": 100000, "description": "What each should come to. The middle of them when left out." }
+  },
+  "additionalProperties": false
+}

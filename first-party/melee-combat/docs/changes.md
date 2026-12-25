@@ -8,8 +8,10 @@
   and draws one again when you change its shape.
 - A model or a picture you brought in is measured and fitted to the hand.
 - Four starter Weapons that fight nothing like each other.
-- A Weapons page that weighs them side by side and plays one on a copy of
-  your game.
+- A Weapons page that plays one on a copy of your game.
+- Compare weapons: every Weapon in one table you can type into, up to four
+  models side by side, two charts, and a button that makes them as strong as
+  each other.
 - A 3D view of the open Weapon, where you set its grip and its sharp edge on
   the model, play each of its blows and reshape it with sliders.
 - A range to try the open Weapon on, which your game never keeps.
@@ -22,7 +24,7 @@
   can hand one over.
 - `melee_hit` and the other blows say which Weapon threw them, where they met
   and how far they could have reached.
-- Needs Studio tools 17, sockets 31 and game script API 251.
+- Needs Studio tools 17, sockets 32 and game script API 251.
 
 ## 1.0.1
 

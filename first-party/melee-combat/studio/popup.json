@@ -853,50 +853,22 @@
                       ]
                     },
                     {
-                      "astryx": "Section",
-                      "props": {
-                        "title": "Side by side",
-                        "kind": "Table",
-                        "padding": 4,
-                        "note": "For somebody whose own numbers are 1"
-                      },
+                      "astryx": "HStack",
+                      "props": {"gap": 2, "vAlign": "center", "wrap": "wrap"},
+                      "when": {"key": "read.list_weapons.some"},
                       "children": [
                         {
-                          "astryx": "VStack",
-                          "props": {"gap": 3},
-                          "children": [
-                            {
-                              "astryx": "Table",
-                              "bind": {"data": "read.list_weapons.weapons"},
-                              "props": {
-                                "columns": [
-                                  {"key": "name", "header": "Weapon"},
-                                  {"key": "damage", "header": "A blow", "align": "end", "width": 80},
-                                  {"key": "swings", "header": "Blows a second", "align": "end", "width": 110},
-                                  {"key": "per_second", "header": "A second", "align": "end", "width": 80},
-                                  {"key": "reach", "header": "Reach, m", "align": "end", "width": 80},
-                                  {"key": "string", "header": "Best string", "align": "end", "width": 90}
-                                ],
-                                "density": "compact",
-                                "dividers": "rows"
-                              }
-                            },
-                            {
-                              "astryx": "Chart",
-                              "bind": {"rows": "read.list_weapons.weapons"},
-                              "props": {
-                                "kind": "bar",
-                                "label": "Damage a second of each weapon",
-                                "x": "name",
-                                "series": [{"field": "per_second", "label": "Damage a second", "colour": "#e5484d"}],
-                                "yLabel": "Damage a second",
-                                "height": 180
-                              }
-                            }
-                          ]
+                          "astryx": "Button",
+                          "run": "pick",
+                          "args": {"page": "compare"},
+                          "props": {"label": "Compare them", "variant": "secondary", "icon": "columns", "size": "sm"}
+                        },
+                        {
+                          "astryx": "Text",
+                          "props": {"type": "supporting"},
+                          "children": "Every weapon in one table, to weigh and to change."
                         }
-                      ],
-                      "when": {"key": "read.list_weapons.some"}
+                      ]
                     }
                   ]
                 }
@@ -1132,6 +1104,245 @@
                         }
                       ],
                       "when": {"key": "weapon", "not": ""}
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "compare",
+      "title": "Compare weapons",
+      "icon": "columns",
+      "group": "Fighters",
+      "ui": [
+        {
+          "astryx": "VStack",
+          "props": {"gap": 4},
+          "children": [
+            {
+              "astryx": "Banner",
+              "bind": {"status": "even_status", "title": "even_title", "description": "even_more"},
+              "when": {"key": "even_title"}
+            },
+            {
+              "astryx": "EmptyState",
+              "when": {"key": "read.list_weapons.none"},
+              "props": {
+                "title": "No weapons to compare",
+                "icon": "columns",
+                "description": "Forge a few on the Weapons page, then weigh them here."
+              },
+              "slots": {
+                "actions": [
+                  {
+                    "astryx": "Button",
+                    "run": "pick",
+                    "args": {"page": "weapons"},
+                    "props": {"label": "Go to Weapons", "variant": "secondary", "icon": "wand"}
+                  }
+                ]
+              }
+            },
+            {
+              "astryx": "Section",
+              "when": {"key": "read.list_weapons.some"},
+              "props": {"title": "Every weapon", "kind": "Table", "padding": 4, "note": "For somebody whose own numbers are 1"},
+              "children": [
+                {
+                  "astryx": "VStack",
+                  "props": {"gap": 3},
+                  "children": [
+                    {
+                      "astryx": "Text",
+                      "props": {"type": "supporting"},
+                      "children": "Tick the ones to compare. Type over a number and the weapon's power, pace or reach is worked out for you."
+                    },
+                    {
+                      "astryx": "Table",
+                      "key": "picked_weapons",
+                      "bind": {"data": "read.list_weapons.weapons"},
+                      "open": {
+                        "data": {"row": "id"}
+                      },
+                      "props": {
+                        "edits": "set_weapon",
+                        "isSortable": true,
+                        "hasSearch": true,
+                        "sort": {"key": "per_second", "isDescending": true},
+                        "density": "compact",
+                        "dividers": "rows",
+                        "columns": [
+                          {"key": "picture", "header": "", "kind": "picture", "width": 48},
+                          {"key": "name", "header": "Weapon", "edit": true},
+                          {"key": "style", "header": "Fights as"},
+                          {
+                            "key": "damage",
+                            "header": "A blow",
+                            "align": "end",
+                            "width": 90,
+                            "edit": {"kind": "number", "min": 0, "max": 10000, "step": 0.1}
+                          },
+                          {
+                            "key": "swings",
+                            "header": "Blows a second",
+                            "align": "end",
+                            "width": 120,
+                            "edit": {"kind": "number", "min": 0, "max": 60, "step": 0.1}
+                          },
+                          {
+                            "key": "per_second",
+                            "header": "A second",
+                            "align": "end",
+                            "width": 90,
+                            "edit": {"kind": "number", "min": 0, "max": 100000, "step": 0.1}
+                          },
+                          {
+                            "key": "reach",
+                            "header": "Reach, m",
+                            "align": "end",
+                            "width": 90,
+                            "edit": {"kind": "number", "min": 0, "max": 100, "step": 0.1}
+                          },
+                          {
+                            "key": "throws",
+                            "header": "Throws, m",
+                            "align": "end",
+                            "width": 90,
+                            "edit": {"kind": "number", "min": 0, "max": 10, "step": 0.1}
+                          },
+                          {"key": "string", "header": "Best string", "align": "end", "width": 100}
+                        ]
+                      }
+                    },
+                    {
+                      "astryx": "HStack",
+                      "props": {"gap": 2, "vAlign": "center", "wrap": "wrap"},
+                      "children": [
+                        {
+                          "astryx": "Selector",
+                          "key": "even_by",
+                          "default": "per_second",
+                          "props": {
+                            "label": "Make even",
+                            "size": "sm",
+                            "options": [
+                              {"value": "per_second", "label": "Damage a second"},
+                              {"value": "damage", "label": "Damage a blow"},
+                              {"value": "string", "label": "Best string"}
+                            ]
+                          }
+                        },
+                        {
+                          "astryx": "Button",
+                          "run": "even_weapons",
+                          "args": {
+                            "weapons": {"bind": "picked_weapons"},
+                            "by": {"bind": "even_by"}
+                          },
+                          "props": {"label": "Even them out", "variant": "secondary", "icon": "tune"}
+                        },
+                        {
+                          "astryx": "Text",
+                          "props": {"type": "supporting"},
+                          "children": "The ticked ones, or all of them, meet in the middle. A quick one stays quick."
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "astryx": "Section",
+              "when": {"key": "read.list_weapons.some"},
+              "props": {"title": "Side by side", "kind": "Stage", "padding": 4, "note": "At one scale"},
+              "children": [
+                {
+                  "astryx": "Compare",
+                  "bind": {"rows": "read.list_weapons.weapons"},
+                  "props": {
+                    "label": "Weapons side by side",
+                    "model": "model",
+                    "picture": "picture",
+                    "pickedIn": "picked_weapons",
+                    "height": 260,
+                    "fields": [
+                      {"field": "damage", "label": "A blow", "better": "more"},
+                      {"field": "swings", "label": "Blows a second", "better": "more"},
+                      {"field": "per_second", "label": "Damage a second", "better": "more"},
+                      {"field": "string", "label": "Best string", "better": "more"},
+                      {"field": "reach", "label": "Reach", "unit": "m", "better": "more"},
+                      {"field": "throws", "label": "Throws", "unit": "m"},
+                      {"field": "style", "label": "Fights as"},
+                      {"field": "moves", "label": "Moves"}
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "astryx": "Grid",
+              "when": {"key": "read.list_weapons.some"},
+              "props": {
+                "columns": {"minWidth": 320, "max": 2},
+                "gap": 4
+              },
+              "children": [
+                {
+                  "astryx": "Section",
+                  "props": {"title": "What each is good at", "kind": "Chart", "padding": 4, "note": "Out of the best there is"},
+                  "children": [
+                    {
+                      "astryx": "Chart",
+                      "bind": {"rows": "read.list_weapons.weapons"},
+                      "open": {
+                        "data": {"row": "id"}
+                      },
+                      "props": {
+                        "kind": "radar",
+                        "label": "What each weapon is good at",
+                        "x": "name",
+                        "height": 260,
+                        "series": [
+                          {"field": "damage", "label": "A blow"},
+                          {"field": "swings", "label": "Speed"},
+                          {"field": "reach", "label": "Reach"},
+                          {"field": "throws", "label": "Throws"},
+                          {"field": "string", "label": "Best string"}
+                        ],
+                        "pickedIn": "picked_weapons"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "astryx": "Section",
+                  "props": {"title": "Quick or heavy", "kind": "Chart", "padding": 4, "note": "A bigger dot reaches further"},
+                  "children": [
+                    {
+                      "astryx": "Chart",
+                      "bind": {"rows": "read.list_weapons.weapons"},
+                      "open": {
+                        "data": {"row": "id"}
+                      },
+                      "props": {
+                        "kind": "scatter",
+                        "label": "Blows a second against damage a blow",
+                        "x": "swings",
+                        "xLabel": "Blows a second",
+                        "yLabel": "Damage a blow",
+                        "name": "name",
+                        "size": "reach",
+                        "height": 260,
+                        "series": [
+                          {"field": "damage", "label": "Damage a blow"}
+                        ],
+                        "pickedIn": "picked_weapons"
+                      }
                     }
                   ]
                 }

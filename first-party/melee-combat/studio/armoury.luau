@@ -134,7 +134,7 @@ end
 --- many of those a second, how far it reaches and what its best string takes.
 function Armoury.row(weapon)
 	local values = weapon.values
-	local own = values.style == "own" or Core.STYLES[values.style] == nil
+	local own = Armoury.own_style(weapon)
 	local style = if own then Core.STYLE_ORDER[1] else values.style
 	local raw = weigh(style, given(values.moves) or "", values.pace)
 	local shaped = Forge.read(values.shape)
@@ -158,6 +158,75 @@ function Armoury.row(weapon)
 		pace = values.pace,
 		problem = if raw.wrong then `Its own moves don't read yet. {raw.wrong}` else nil,
 	}
+end
+
+--- Whether `weapon` is fought in its holder's own style, so its numbers here
+--- are only what a style could make of it.
+function Armoury.own_style(weapon): boolean
+	return weapon.values.style == "own" or Core.STYLES[weapon.values.style] == nil
+end
+
+-- How far each number a Weapon keeps goes, as `game/weapon.json` has it.
+local RANGE = { power = { 0, 100 }, pace = { 0.25, 4 }, reach = { 0.1, 10 }, knock = { 0, 10 } }
+
+-- `value` in the range of `key` and to two places, with whether it fits.
+local function kept(key: string, value: number): (number, boolean)
+	local least, most = RANGE[key][1], RANGE[key][2]
+	return floor(math.clamp(value, least, most) * 100 + 0.5) / 100, value >= least - 0.005 and value <= most + 0.005
+end
+
+--- The power, pace, reach and knock back that make `weapon` come to what
+--- `asked` says a row of it should, with the names of those that can't go so
+--- far. `swings` is set first, as damage a second hangs on it.
+function Armoury.come_to(weapon, asked): ({ [string]: number }, { string })
+	local values, had, short = {}, weapon.values, {}
+	local style = if Armoury.own_style(weapon) then Core.STYLE_ORDER[1] else had.style
+	local moves = given(had.moves) or ""
+	local function fit(key: string, value: number, called: string)
+		local now, fits = kept(key, value)
+		values[key] = now
+		if not fits then
+			table.insert(short, called)
+		end
+	end
+	if asked.swings and tenth(weigh(style, moves, had.pace).speed * 60) ~= tenth(asked.swings) then
+		-- Moves last whole ticks, so the nearest pace is looked for: the first
+		-- that is quick enough, or the one before it.
+		local function at(step: number): number
+			return weigh(style, moves, step / 100).speed * 60
+		end
+		local low, high = RANGE.pace[1] * 100, RANGE.pace[2] * 100
+		if at(low) > asked.swings + 0.05 or at(high) < asked.swings - 0.05 then
+			table.insert(short, "blows a second")
+		end
+		while low < high do
+			local half = (low + high) // 2
+			if at(half) >= asked.swings then
+				high = half
+			else
+				low = half + 1
+			end
+		end
+		if low > RANGE.pace[1] * 100 and asked.swings - at(low - 1) < at(low) - asked.swings then
+			low -= 1
+		end
+		values.pace = low / 100
+	end
+	local raw = weigh(style, moves, values.pace or had.pace)
+	if asked.damage and raw.power > 0 then
+		fit("power", asked.damage / raw.power, "damage")
+	elseif asked.per_second and raw.power * raw.speed > 0 then
+		fit("power", asked.per_second / (raw.power * raw.speed * 60), "damage")
+	elseif asked.string and raw.best.damage > 0 then
+		fit("power", asked.string / raw.best.damage, "damage")
+	end
+	if asked.reach and raw.reach > 0 then
+		fit("reach", asked.reach / raw.reach, "reach")
+	end
+	if asked.throws then
+		fit("knock", asked.throws, "throw")
+	end
+	return values, short
 end
 
 --- A row's numbers in one line of words.

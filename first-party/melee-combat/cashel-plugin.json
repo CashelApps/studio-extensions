@@ -7,7 +7,7 @@
   "description": "Hand-to-hand fights for any 2D or 3D game: combos, blocks, parries, dodges, hit reactions, lock-on and stamina, with eleven fighting styles, a combo editor to draw your own and Weapons of your own in the Assets tab.",
   "needs": {
     "script_api": 251,
-    "sockets": 31,
+    "sockets": 32,
     "studio_tools": 17
   },
   "reaches": {
@@ -623,6 +623,20 @@
       "code": "studio/list_weapons.luau",
       "input": "studio/list_weapons.json",
       "description": "Lists the game's Weapons with what each comes to in a fight: damage, blows a second, reach and its best string, and who holds it."
+    },
+    {
+      "kind": "tool",
+      "id": "set_weapon",
+      "code": "studio/set_weapon.luau",
+      "input": "studio/set_weapon.json",
+      "description": "Sets a Weapon by what it should come to in a fight: damage a blow, blows a second, damage a second, reach or throw. It works out the power, pace, reach and knock back."
+    },
+    {
+      "kind": "tool",
+      "id": "even_weapons",
+      "code": "studio/even_weapons.luau",
+      "input": "studio/even_weapons.json",
+      "description": "Makes several Weapons as strong as each other, by damage a second, a blow or their best string. It changes only how hard each hits, so a quick one stays quick."
     },
     {
       "kind": "tool",

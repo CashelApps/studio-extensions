@@ -189,13 +189,12 @@ local function parts_of(set, rules, names)
 end
 
 -- How the weapon stands through the whole of it: moments with how it is
--- turned and where its own middle is, and the parts it is made of. It starts
+-- turned and where the hand has taken it, and the parts it is made of. It starts
 -- upright, as the view opened it, and ends there.
 local function moments_of(weapon, f, parts)
 	local lie = Weapons.lie(weapon.values)
 	local held = Weapons.shape(weapon.values, lie, Poses.WEAPONS[f.style])
 	local size = max(0.001, weapon.values.size)
-	local grip = lie.grip
 	local rest = Poses.blow(parts[1].move, "recover", 1, Core.LEAD, false)
 	local moments = {}
 	local STILL = { 0, 0, 0, 1 }
@@ -226,13 +225,13 @@ local function moments_of(weapon, f, parts)
 				x, y, ahead = x * (1 - t), y * (1 - t), ahead * (1 - t)
 			end
 			local R = turn_of(q)
-			local gone = along(R, grip)
 			table.insert(moments, {
 				at = one.from + long * u,
 				R = R,
 				q = q,
 				x = x, y = y, f = ahead,
-				place = { grip[1] + x / size - gone[1], grip[2] + y / size - gone[2], grip[3] - ahead / size - gone[3] },
+				-- Where the hand has gone, which it turns about.
+				place = { x / size, y / size, -ahead / size },
 			})
 		end
 		one.last = #moments
@@ -314,9 +313,9 @@ local function lines_of(weapon, f, parts, moments, lie, slower: number)
 	local most = floor(MOST_PIECES / max(1, blows))
 	local tip = lie.to or 0.9 / max(0.001, weapon.values.size)
 	local function tip_at(one)
-		local out = along(one.R, { lie.grip[1] + lie.ahead[1] * tip, lie.grip[2] + lie.ahead[2] * tip, lie.grip[3] + lie.ahead[3] * tip })
+		local out = along(one.R, { lie.ahead[1] * tip, lie.ahead[2] * tip, lie.ahead[3] * tip })
 		for k = 1, 3 do
-			out[k] = floor((out[k] + one.place[k]) * 1000 + 0.5) / 1000
+			out[k] = floor((lie.grip[k] + out[k] + one.place[k]) * 1000 + 0.5) / 1000
 		end
 		return out
 	end
@@ -389,6 +388,6 @@ function run(input)
 			lasts = hundredth(long),
 			clock = floor(long * slower * 1000 + 0.5) / 1000,
 		},
-		stage = { moves = poses_of(moments, slower, weapon.values.size) },
+		stage = { around = lie.grip, moves = poses_of(moments, slower, weapon.values.size) },
 	}
 end

@@ -1,0 +1,16 @@
+{
+  "type": "object",
+  "properties": {
+    "weapon": { "type": "string", "maxLength": 128, "description": "The Weapon to set, by its id or its name." },
+    "name": { "type": "string", "maxLength": 60, "description": "A new name for it." },
+    "damage": { "type": "number", "minimum": 0, "maximum": 10000, "description": "What one opening blow should take from 100 health." },
+    "swings": { "type": "number", "minimum": 0, "maximum": 60, "description": "How many opening blows a second it should make." },
+    "per_second": { "type": "number", "minimum": 0, "maximum": 100000, "description": "What it should take in a second of opening blows. It changes how hard a blow is, not how quick." },
+    "reach": { "type": "number", "minimum": 0, "maximum": 100, "description": "How far its opening blow should reach, in metres." },
+    "throws": { "type": "number", "minimum": 0, "maximum": 10, "description": "How far a blow should throw somebody: 1 is its style's own." },
+    "row": { "type": "object", "description": "The row of the table a person changed. Leave it out." },
+    "field": { "type": "string", "maxLength": 32, "description": "The column a person changed. Leave it out." },
+    "value": { "description": "What they set it to. Leave it out." }
+  },
+  "additionalProperties": false
+}

@@ -74,6 +74,11 @@ its numbers, its sounds and its moves. `list_weapons` says which there are.
   wrong side leads, use `turn_weapon`.
 - `give_weapon` puts one in a fighter's hands from the start, or with `beside`
   adds it to what the player changes between. `make_fighter` takes `weapon` too.
+- `set_weapon` sets one by what it should come to: `damage` a blow, `swings` a
+  second, `per_second`, `reach` in metres or `throws`. It works out the power,
+  pace, reach and knock for you.
+- `even_weapons` makes several as strong as each other by how hard they hit.
+  Use it after you add a few, so that no Weapon is the only one worth holding.
 - `save_moves` with `weapon` gives it moves of its own. `frame_data`,
   `load_moves`, `practice` and `try_bout` (`one_weapon`, `two_weapon`) read them.
 - `show_swing` works out how one moves through its `Light`, `Heavy` or
