@@ -11,6 +11,14 @@ from catalog import MAX_BYTES, ROOT, data, name, require, skill, unique
 from releases import inspect_pack
 
 EXTENSIONS = {".json", ".txt", ".md", ".lua", ".luau", ".py", ".glsl"}
+# A popup's own preview pictures, kept in one folder and small enough to review.
+PICTURES = "pictures"
+PICTURE_KINDS = {".png", ".webp"}
+PICTURE_BYTES = 128 * 1024
+RIGHTS = "cashel-rights.json"
+# A plugin's own window page, which Studio opens sealed off from the network.
+PAGES = "ui"
+PAGE_EXTENSIONS = {".html", ".css", ".js"}
 EXPECTED = {"aseprite-bridge", "behaviour-trees", "blender-bridge", "boss-fights",
             "camera-kit", "dialogue-quests", "houdini-bridge", "project-health", "river-tools",
             "toon-looks", "zbrush-bridge"}
@@ -19,7 +27,7 @@ NOTICES = {
     "aseprite-bridge": "4bc142e0e9777733ff44e441d7f1b43b85647b241c174a0554ca6ab7320df65c",
     "behaviour-trees": "0ae514493f2f4cd4ebc9f8f181a29bac1972237884bff0646e56d7006e908f4a",
     "blender-bridge": "8e64b4d7808736c74fd3e3894c89eaeeb0ca017958f54f92410460a09ba8feb1",
-    "boss-fights": "91d2d48d931520e629a4f02d5a1db0eb578270c90853f0c63c6fafa7265db543",
+    "boss-fights": "59e047d9a852538d2b77c45fabce2a7ee1e429ea99ba4891bd21bc3e326b9849",
     "camera-kit": "5b613e4b352e821abf375e29eb3cfd831926c7bb7ae20884e74c853a4dad9a3c",
     "dialogue-quests": "8417e0959722cbe1badb1e5d22372139ff3dbb6c6d4674a48307513ef38c41ff",
     "houdini-bridge": "79a9b4f46b55262c401763384cd32f968de293e133e3bc1e51f47ee0c78e38b3",
@@ -47,11 +55,49 @@ def regular(path):
     return text
 
 
+def picture(path):
+    """A small PNG or WebP that holds its picture, its colour profile and nothing else, so no file can hide in it."""
+    require(not linked(path) and path.is_file() and path.stat().st_size <= PICTURE_BYTES,
+            f"expected a picture of at most {PICTURE_BYTES // 1024} KiB: {path}")
+    raw = path.read_bytes()
+    parts, ends = [], False
+    if path.suffix == ".png":
+        at, kept = 8, {b"IHDR", b"PLTE", b"tRNS", b"sRGB", b"gAMA", b"cHRM", b"iCCP", b"pHYs", b"IDAT", b"IEND"}
+        good = raw.startswith(b"\x89PNG\r\n\x1a\n")
+        while good and at + 12 <= len(raw):
+            parts.append(raw[at + 4:at + 8])
+            at += 12 + int.from_bytes(raw[at:at + 4], "big")
+        ends = parts[:1] == [b"IHDR"] and parts[-1:] == [b"IEND"] and parts.count(b"IEND") == 1
+    else:
+        at, kept = 12, {b"VP8 ", b"VP8L", b"VP8X", b"ALPH", b"ICCP"}
+        good = raw[:4] == b"RIFF" and raw[8:12] == b"WEBP"
+        while good and at + 8 <= len(raw):
+            size = int.from_bytes(raw[at + 4:at + 8], "little")
+            parts.append(raw[at:at + 4])
+            at += 8 + size + size % 2
+        ends = bool(parts) and int.from_bytes(raw[4:8], "little") + 8 == len(raw)
+    require(good and ends and at == len(raw) and set(parts) <= kept,
+            f"expected a plain PNG or WebP picture, so save it again as one: {path}")
+    return "sha256:" + hashlib.sha256(raw).hexdigest()
+
+
+def rights(folder, pictures):
+    """Who made each picture. Studio packs no picture for the Marketplace without it."""
+    path = folder / RIGHTS
+    declared = data(path) if path.exists() else {}
+    for file, digest in pictures.items():
+        require(digest in declared, f"say who made {file} in {folder.name}/{RIGHTS}, under {digest}")
+    require(set(declared) == set(pictures.values()), f"{folder.name}/{RIGHTS} names a picture that isn't there")
+    require(all(row == {"licence": "OwnOriginal", "creator": "Cashel"} for row in declared.values()),
+            f"review a picture that Cashel didn't make in {folder.name}/{RIGHTS}")
+
+
 def inspect_source(folder):
     slug = folder.name
     name(slug, 64)
     require(not linked(folder) and folder.is_dir(), f"expected a plugin folder: {slug}")
     paths = set()
+    pictures = {}
     for path in folder.rglob("*"):
         rel = path.relative_to(folder).as_posix().casefold()
         require(not linked(path) and not path.name.startswith(".") and rel not in paths,
@@ -59,11 +105,16 @@ def inspect_source(folder):
         paths.add(rel)
         if path.is_dir():
             continue
-        require(path.suffix in EXTENSIONS and path.name.casefold() not in
+        if path.suffix in PICTURE_KINDS and path.parent == folder / PICTURES:
+            pictures[path.relative_to(folder).as_posix()] = picture(path)
+            continue
+        paged = path.suffix in PAGE_EXTENSIONS and path.relative_to(folder).parts[0] == PAGES
+        require((path.suffix in EXTENSIONS or paged) and path.name.casefold() not in
                 {"seal.json", "cashel-plugin-files.json"}, f"unexpected source file: {path}")
         text = regular(path)
         if path.suffix == ".json":
             json.loads(text, object_pairs_hook=unique)
+    rights(folder, pictures)
     manifest = data(folder / "cashel-plugin.json")
     licence = ("Proprietary, with its Blender scripts under the MIT licence"
                if slug in {"blender-bridge", "zbrush-bridge"} else "Proprietary")
@@ -118,8 +169,11 @@ def compare_pack(slug, path, root=ROOT):
     inspect_pack(path, data(folder / "cashel-plugin.json"))
     sources = {p.relative_to(folder).as_posix(): p for p in folder.rglob("*") if p.is_file()}
     generated = {"NOTICE", "cashel-plugin-files.json", "docs/REFERENCE.md"}
+    # Packing with --marketplace also writes the credits and the file measurements.
+    marketplace = {"cashel-credits.json", "cashel-fingerprints.json"}
     with ZipFile(path) as pack:
-        require(set(pack.namelist()) == set(sources) | generated, f"unexpected package contents for {slug}")
+        names = set(pack.namelist()) - (marketplace - set(sources))
+        require(names == set(sources) | generated, f"unexpected package contents for {slug}")
         for key, file in sources.items():
             require(pack.read(key) == file.read_bytes(), f"package differs from source at {slug}/{key}")
 

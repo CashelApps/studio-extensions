@@ -56,7 +56,7 @@
                  "children": [
                   {
                    "astryx": "Picture",
-                   "props": {"picture":"pictures/fights/guardian.webp","alt":"A stone giant swinging at the player, with the glowing circle on the ground where its blow will land"}
+                   "props": {"picture":"pictures/fight-guardian.webp","alt":"A stone giant swinging at the player, with the glowing circle on the ground where its blow will land"}
                   },
                   {
                    "astryx": "VStack",
@@ -78,7 +78,7 @@
                  "astryx": "VStack",
                  "props": {"gap":2},
                  "children": [
-                  {"astryx":"Picture","props":{"picture":"pictures/fights/beast.webp","alt":"A heavy four-legged beast, with the glowing circle on the ground where it is about to land"}},
+                  {"astryx":"Picture","props":{"picture":"pictures/fight-beast.webp","alt":"A heavy four-legged beast, with the glowing circle on the ground where it is about to land"}},
                   {
                    "astryx": "VStack",
                    "props": {"gap":0},
@@ -99,7 +99,7 @@
                  "astryx": "VStack",
                  "props": {"gap":2},
                  "children": [
-                  {"astryx":"Picture","props":{"picture":"pictures/fights/caster.webp","alt":"A robed caster with a staff, and five glowing circles closing round the player"}},
+                  {"astryx":"Picture","props":{"picture":"pictures/fight-caster.webp","alt":"A robed caster with a staff, and five glowing circles closing round the player"}},
                   {
                    "astryx": "VStack",
                    "props": {"gap":0},
@@ -122,7 +122,7 @@
                  "children": [
                   {
                    "astryx": "Picture",
-                   "props": {"picture":"pictures/fights/engine.webp","alt":"A round machine that stands still, with beams marked out from it on every side"}
+                   "props": {"picture":"pictures/fight-engine.webp","alt":"A round machine that stands still, with beams marked out from it on every side"}
                   },
                   {
                    "astryx": "VStack",
@@ -144,7 +144,7 @@
                  "astryx": "VStack",
                  "props": {"gap":2},
                  "children": [
-                  {"astryx":"Picture","props":{"picture":"pictures/fights/duelist.webp","alt":"A knight with a red plume and a drawn sword, with the glowing arc its cut will cover"}},
+                  {"astryx":"Picture","props":{"picture":"pictures/fight-duelist.webp","alt":"A knight with a red plume and a drawn sword, with the glowing arc its cut will cover"}},
                   {
                    "astryx": "VStack",
                    "props": {"gap":0},
@@ -165,7 +165,7 @@
                  "astryx": "VStack",
                  "props": {"gap":2},
                  "children": [
-                  {"astryx":"Picture","props":{"picture":"pictures/fights/summoner.webp","alt":"A summoner with a staff at the point of the glowing wedge her blow will cover, with two of her brood round the player"}},
+                  {"astryx":"Picture","props":{"picture":"pictures/fight-summoner.webp","alt":"A summoner with a staff at the point of the glowing wedge her blow will cover, with two of her brood round the player"}},
                   {
                    "astryx": "VStack",
                    "props": {"gap":0},
@@ -188,7 +188,7 @@
                  "children": [
                   {
                    "astryx": "Picture",
-                   "props": {"picture":"pictures/fights/twins.webp","alt":"A giant and a knight side by side, the knight about to fire three beams while the giant waits"}
+                   "props": {"picture":"pictures/fight-twins.webp","alt":"A giant and a knight side by side, the knight about to fire three beams while the giant waits"}
                   },
                   {
                    "astryx": "VStack",
@@ -210,7 +210,7 @@
                  "astryx": "VStack",
                  "props": {"gap":2},
                  "children": [
-                  {"astryx":"Picture","props":{"picture":"pictures/fights/patrol.webp","alt":"Three soldiers round the player, one of them about to thrust while the others wait their turn"}},
+                  {"astryx":"Picture","props":{"picture":"pictures/fight-patrol.webp","alt":"Three soldiers round the player, one of them about to thrust while the others wait their turn"}},
                   {
                    "astryx": "VStack",
                    "props": {"gap":0},
@@ -231,7 +231,7 @@
                  "astryx": "VStack",
                  "props": {"gap":2},
                  "children": [
-                  {"astryx":"Picture","props":{"picture":"pictures/fights/swarm.webp","alt":"Four small creatures crowding round the player, one of them about to strike"}},
+                  {"astryx":"Picture","props":{"picture":"pictures/fight-swarm.webp","alt":"Four small creatures crowding round the player, one of them about to strike"}},
                   {
                    "astryx": "VStack",
                    "props": {"gap":0},
@@ -1598,7 +1598,7 @@
                "astryx": "VStack",
                "props": {"gap":1},
                "children": [
-                {"astryx":"Picture","props":{"picture":"pictures/bars/plain.webp","alt":"The boss bar over a fight, as a plain bar"}},
+                {"astryx":"Picture","props":{"picture":"pictures/bar-plain.webp","alt":"The boss bar over a fight, as a plain bar"}},
                 {"astryx":"Text","props":{"weight":"semibold"},"children":"Plain"},
                 {"astryx":"Text","props":{"type":"supporting","color":"secondary"},"children":"Clean and quiet, fits anything"}
                ]
@@ -1615,7 +1615,7 @@
                "astryx": "VStack",
                "props": {"gap":1},
                "children": [
-                {"astryx":"Picture","props":{"picture":"pictures/bars/carved.webp","alt":"The boss bar over a fight, as a dark bar with gold edges"}},
+                {"astryx":"Picture","props":{"picture":"pictures/bar-carved.webp","alt":"The boss bar over a fight, as a dark bar with gold edges"}},
                 {"astryx":"Text","props":{"weight":"semibold"},"children":"Carved"},
                 {"astryx":"Text","props":{"type":"supporting","color":"secondary"},"children":"Dark fantasy, thin and gilded"}
                ]
@@ -1632,7 +1632,7 @@
                "astryx": "VStack",
                "props": {"gap":1},
                "children": [
-                {"astryx":"Picture","props":{"picture":"pictures/bars/pixel.webp","alt":"The boss bar over a fight, as a chunky pixel bar"}},
+                {"astryx":"Picture","props":{"picture":"pictures/bar-pixel.webp","alt":"The boss bar over a fight, as a chunky pixel bar"}},
                 {"astryx":"Text","props":{"weight":"semibold"},"children":"Pixel"},
                 {"astryx":"Text","props":{"type":"supporting","color":"secondary"},"children":"Chunky blocks for pixel art"}
                ]
@@ -1649,7 +1649,7 @@
                "astryx": "VStack",
                "props": {"gap":1},
                "children": [
-                {"astryx":"Picture","props":{"picture":"pictures/bars/sci_fi.webp","alt":"The boss bar over a fight, as a thin glowing bar"}},
+                {"astryx":"Picture","props":{"picture":"pictures/bar-sci_fi.webp","alt":"The boss bar over a fight, as a thin glowing bar"}},
                 {"astryx":"Text","props":{"weight":"semibold"},"children":"Sci-fi"},
                 {"astryx":"Text","props":{"type":"supporting","color":"secondary"},"children":"Cut corners and a cold glow"}
                ]
@@ -1666,7 +1666,7 @@
                "astryx": "VStack",
                "props": {"gap":1},
                "children": [
-                {"astryx":"Picture","props":{"picture":"pictures/bars/cartoon.webp","alt":"The boss bar over a fight, as a thick rounded bar"}},
+                {"astryx":"Picture","props":{"picture":"pictures/bar-cartoon.webp","alt":"The boss bar over a fight, as a thick rounded bar"}},
                 {"astryx":"Text","props":{"weight":"semibold"},"children":"Cartoon"},
                 {"astryx":"Text","props":{"type":"supporting","color":"secondary"},"children":"Fat, round and loud"}
                ]
@@ -1702,7 +1702,7 @@
               {
                "astryx": "VStack",
                "props": {"gap":1},
-               "children": [{"astryx":"Picture","props":{"picture":"pictures/warnings/clean.webp","alt":"A clean glowing circle on the ground"}},{"astryx":"Text","props":{"weight":"semibold","justify":"center"},"children":"Clean"}]
+               "children": [{"astryx":"Picture","props":{"picture":"pictures/warning-clean.webp","alt":"A clean glowing circle on the ground"}},{"astryx":"Text","props":{"weight":"semibold","justify":"center"},"children":"Clean"}]
               }
              ]
             },
@@ -1716,7 +1716,7 @@
                "astryx": "VStack",
                "props": {"gap":1},
                "children": [
-                {"astryx":"Picture","props":{"picture":"pictures/warnings/runes.webp","alt":"A glowing circle with runes round its edge"}},
+                {"astryx":"Picture","props":{"picture":"pictures/warning-runes.webp","alt":"A glowing circle with runes round its edge"}},
                 {"astryx":"Text","props":{"weight":"semibold","justify":"center"},"children":"Runes"}
                ]
               }
@@ -1732,7 +1732,7 @@
                "astryx": "VStack",
                "props": {"gap":1},
                "children": [
-                {"astryx":"Picture","props":{"picture":"pictures/warnings/stripes.webp","alt":"A circle filled with warning stripes"}},
+                {"astryx":"Picture","props":{"picture":"pictures/warning-stripes.webp","alt":"A circle filled with warning stripes"}},
                 {"astryx":"Text","props":{"weight":"semibold","justify":"center"},"children":"Stripes"}
                ]
               }
@@ -1748,7 +1748,7 @@
                "astryx": "VStack",
                "props": {"gap":1},
                "children": [
-                {"astryx":"Picture","props":{"picture":"pictures/warnings/pixels.webp","alt":"A circle made of chunky squares"}},
+                {"astryx":"Picture","props":{"picture":"pictures/warning-pixels.webp","alt":"A circle made of chunky squares"}},
                 {"astryx":"Text","props":{"weight":"semibold","justify":"center"},"children":"Pixels"}
                ]
               }
