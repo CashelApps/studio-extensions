@@ -259,11 +259,11 @@ local function lay_out(ground, lays, names)
 	wide = math.max(wide + 0.4, 2.6)
 	ground:aside()
 	if not ground.flat then
-		ground:mat(wide, 1.9, 2, if lines == 1 then 0.75 else 1.65)
+		ground:mat(wide, 1.9, 2, if lines == 1 then 0.75 else 1.85)
 	elseif ground.side_on then
-		ground:mat(wide, 2.2, if lines == 1 then 1.65 else 2.05)
+		ground:mat(wide, 2.2, if lines == 1 then 1.65 else 2.25)
 	else
-		ground:mat(wide, 2.2, nil, if lines == 1 then 0.3 else 1)
+		ground:mat(wide, 2.2, nil, if lines == 1 then 0.3 else 1.15)
 	end
 	local drawings = {}
 	for i, one in lays do
@@ -272,11 +272,11 @@ local function lay_out(ground, lays, names)
 		if names[i] then
 			local at
 			if not ground.flat then
-				at = { x, 0.05 - line * 0.6, 0.7 }
+				at = { x, 0.05 - line * 0.75, 0.7 }
 			elseif ground.side_on then
-				at = { x, 1.42 + line * 0.4, 0 }
+				at = { x, 1.42 + line * 0.6, 0 }
 			else
-				at = { x, -0.75 - line * 0.5, 0 }
+				at = { x, -0.75 - line * 0.6, 0 }
 			end
 			table.insert(drawings, { kind = "label", at = at, text = names[i].name, colour = names[i].colour })
 		end
