@@ -26,7 +26,6 @@ local function hours_of(args)
 end
 
 function run(input)
-	game.needs_3d()
 	local args = input.arguments or {}
 	local chosen = {}
 	if args.crowd == "all" then
