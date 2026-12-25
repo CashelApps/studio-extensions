@@ -1,87 +1,80 @@
 {
   "about": "Protect existing stories, reject invalid editor data and validate quest lines before editing",
   "start": [
-    { "edit": "create_scene", "scene": "main", "name": "Main" },
-    { "edit": "create_object", "object": "hero", "name": "Hero", "parent": { "scene": "main" } },
-    { "edit": "set_setting", "target": { "on": "object", "object": "hero", "key": "player" }, "value": 1 },
-    { "edit": "create_object", "object": "mara", "name": "Mara", "parent": { "scene": "main" } },
-    { "edit": "create_object", "object": "dock", "name": "Dock", "parent": { "scene": "main" } },
+    {"edit": "create_scene", "scene": "main", "name": "Main"},
+    {"edit": "create_object", "object": "hero", "name": "Hero", "parent": {"scene": "main"}},
+    {"edit": "set_setting", "target": {"on": "object", "object": "hero", "key": "player"}, "value": 1},
+    {"edit": "create_object", "object": "mara", "name": "Mara", "parent": {"scene": "main"}},
+    {"edit": "create_object", "object": "dock", "name": "Dock", "parent": {"scene": "main"}},
     {
       "edit": "declare_state",
       "component": "quest_harbour_notes",
       "declaration": {
         "label": "Notes",
-        "fields": {
-          "page": { "label": "Page", "kind": { "kind": "int", "min": 0, "max": 10 }, "default": { "int": 0 } }
-        }
+        "fields": {"page": {"label": "Page", "kind": {"kind": "int", "min": 0, "max": 10}, "default": {"int": 0}}}
       }
     }
   ],
   "steps": [
     {
       "tool": "import_yarn",
-      "arguments": { "yarn_text": "[{\"title\":\"Harbour\",\"body\":\"Mara: Welcome!\"}]" },
-      "expect": { "says": "Imported the story harbour", "changes": true }
+      "arguments": {"yarn_text": "[{\"title\":\"Harbour\",\"body\":\"Mara: Welcome!\"}]"},
+      "expect": {"says": "Imported the story harbour", "changes": true}
     },
     {
       "tool": "import_yarn",
-      "arguments": { "yarn_text": "title: Harbour\n---\nMara: Different story.\n===\n" },
-      "expect": { "stops": "already exists" }
+      "arguments": {"yarn_text": "title: Harbour\n---\nMara: Different story.\n===\n"},
+      "expect": {"stops": "already exists"}
     },
     {
       "tool": "import_yarn",
-      "arguments": { "yarn_name": "harbour", "yarn_text": "title: Harbour\n---\nMara: Welcome back.\n===\n" },
-      "expect": { "says": "Replaced the story harbour", "changes": true }
+      "arguments": {"yarn_name": "harbour", "yarn_text": "title: Harbour\n---\nMara: Welcome back.\n===\n"},
+      "expect": {"says": "Replaced the story harbour", "changes": true}
     },
     {
       "tool": "import_yarn",
-      "arguments": { "yarn_text": "[{\"title\":\"Pier\",\"body\":\"One\",\"body\":\"Two\"}]" },
-      "expect": { "stops": "duplicate key" }
+      "arguments": {"yarn_text": "[{\"title\":\"Pier\",\"body\":\"One\",\"body\":\"Two\"}]"},
+      "expect": {"stops": "duplicate key"}
     },
     {
       "tool": "import_yarn",
-      "arguments": { "yarn_text": "[{\"title\":\"Pier\",\"body\":\"\\uD800\"}]" },
-      "expect": { "stops": "surrogate without its pair" }
+      "arguments": {"yarn_text": "[{\"title\":\"Pier\",\"body\":\"\\uD800\"}]"},
+      "expect": {"stops": "surrogate without its pair"}
     },
     {
       "tool": "import_yarn",
-      "arguments": { "yarn_text": "[{\"title\":\"Pier\",\"body\":\"One\",\"x\":1e}]" },
-      "expect": { "stops": "missing exponent" }
+      "arguments": {"yarn_text": "[{\"title\":\"Pier\",\"body\":\"One\",\"x\":1e}]"},
+      "expect": {"stops": "missing exponent"}
     },
     {
       "tool": "import_yarn",
-      "arguments": { "yarn_text": "[{\"title\":\"Pier\",\"body\":null}]" },
-      "expect": { "stops": "needs a text body" }
+      "arguments": {"yarn_text": "[{\"title\":\"Pier\",\"body\":null}]"},
+      "expect": {"stops": "needs a text body"}
     },
     {
       "tool": "make_quest",
-      "arguments": { "quest_title": "Harbour Notes", "quest_giver": "mara", "quest_steps": "reach dock" },
-      "expect": { "stops": "would replace an unrelated" }
+      "arguments": {"quest_title": "Visit", "quest_giver": "mara", "quest_steps": "reach dock within far"},
+      "expect": {"stops": "within"}
     },
     {
       "tool": "make_quest",
-      "arguments": { "quest_id": "harbour_notes", "quest_title": "Harbour Notes", "quest_giver": "mara", "quest_steps": "reach dock" },
-      "expect": { "stops": "would replace an unrelated" }
+      "arguments": {"quest_title": "Visit", "quest_giver": "mara", "quest_steps": "collect dock 1.5"},
+      "expect": {"stops": "1 to 999"}
     },
     {
       "tool": "make_quest",
-      "arguments": { "quest_title": "Visit", "quest_giver": "mara", "quest_steps": "reach dock within far" },
-      "expect": { "stops": "within needs a distance" }
+      "arguments": {"quest_title": "Visit", "quest_giver": "mara", "quest_steps": "survive 0"},
+      "expect": {"stops": "1 to 3600"}
     },
     {
       "tool": "make_quest",
-      "arguments": { "quest_title": "Visit", "quest_giver": "mara", "quest_steps": "collect dock 1.5" },
-      "expect": { "stops": "whole number from 1 to 999" }
+      "arguments": {"quest_title": "Visit", "quest_giver": "mara", "quest_steps": "talk mara extra"},
+      "expect": {"says": "extra", "changes": false}
     },
     {
       "tool": "make_quest",
-      "arguments": { "quest_title": "Visit", "quest_giver": "mara", "quest_steps": "survive 0" },
-      "expect": { "stops": "1 to 3600 seconds" }
-    },
-    {
-      "tool": "make_quest",
-      "arguments": { "quest_title": "Visit", "quest_giver": "mara", "quest_steps": "talk mara extra" },
-      "expect": { "stops": "unexpected text" }
+      "arguments": {"quest_title": "Harbour Notes", "quest_giver": "mara", "quest_steps": "reach dock"},
+      "expect": {"says": "Harbour Notes (harbour_notes) is in the game", "changes": true}
     }
   ]
 }

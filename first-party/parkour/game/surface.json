@@ -1,0 +1,12 @@
+{
+  "label": "Parkour surface",
+  "version": 1,
+  "description": "Says which moves may use this object, such as a wall too smooth to run along or ice that a slide never slows on. Anything without it allows every move.",
+  "settings": {
+    "vault": {"label": "Can be vaulted", "description": "running goes over it or up onto it as over anything else, jump only when a player jumps at it, as suits a car they may want to get into, and off never.", "kind": {"kind": "choice", "options": ["running", "jump", "off"]}, "default": {"text": "running"}},
+    "wall_run": {"label": "Can be run along", "description": "Off, nobody runs along it.", "kind": {"kind": "bool"}, "default": {"bool": true}},
+    "wall_climb": {"label": "Can be run up", "description": "Off, nobody runs up it.", "kind": {"kind": "bool"}, "default": {"bool": true}},
+    "grapple": {"label": "Holds a rope", "description": "Off, a rope takes no hold of it.", "kind": {"kind": "bool"}, "default": {"bool": true}},
+    "slip": {"label": "Slide grip", "description": "How much it slows a slide: 1 as any ground, 0 not at all, 3 like sand.", "kind": {"kind": "number", "min": 0, "max": 10, "step": 0.05}, "default": {"number": 1}}
+  }
+}

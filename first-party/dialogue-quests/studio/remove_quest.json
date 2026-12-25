@@ -1,0 +1,17 @@
+{
+  "type": "object",
+  "properties": {
+    "quest": {
+      "type": "string",
+      "maxLength": 80,
+      "description": "The quest to take out, by its title or id."
+    },
+    "drawing": {
+      "type": "boolean",
+      "description": "Takes its drawing away too. It stays in the quest editor unless you say, and a quest that is only drawn goes only when you say."
+    }
+  },
+  "required": [
+    "quest"
+  ]
+}

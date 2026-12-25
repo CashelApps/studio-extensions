@@ -1,0 +1,13 @@
+{
+  "type": "object",
+  "properties": {
+    "w_id": {"type": "string", "description": "The weapon the Weapons page has open."},
+    "p_id": {"type": "string", "description": "The part the Parts page has open."},
+    "f_id": {"type": "string", "description": "The finish the Finishes page has open."},
+    "b_id": {"type": "string", "description": "The ready-made build the fitting room has open."},
+    "b_weapon": {"type": "string", "description": "The weapon the fitting room has up."},
+    "parts_in": {"type": ["string", "object", "null"], "description": "Lists only the parts of this slot, by its id."},
+    "parts_find": {"type": "string", "description": "Lists only the parts that say this."}
+  },
+  "additionalProperties": false
+}

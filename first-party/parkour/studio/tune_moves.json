@@ -1,0 +1,29 @@
+{
+  "type": "object",
+  "properties": {
+    "object": { "type": "string", "description": "The character. Absent, the one that has parkour." },
+    "style": { "type": "string", "enum": ["arcade", "realistic", "cartoon"], "description": "A style for every number it hasn't set itself." },
+    "on": {
+      "type": "array", "maxItems": 8,
+      "items": { "type": "string", "enum": ["slide", "vault", "wall_run", "zipline", "grapple", "rail", "roll", "dash"] },
+      "description": "Moves to turn on."
+    },
+    "off": {
+      "type": "array", "maxItems": 8,
+      "items": { "type": "string", "enum": ["slide", "vault", "wall_run", "zipline", "grapple", "rail", "roll", "dash"] },
+      "description": "Moves to turn off."
+    },
+    "settings": {
+      "type": "object",
+      "additionalProperties": { "type": ["number", "string", "boolean"] },
+      "description": "Any numbers of docs/tuning.md by name, such as {\"wall_time\": 2, \"grapple_way\": \"swing\", \"slide_key\": \"roll\"}. Lengths are for a person 1.8 m tall and scale with the character; speeds are shares of its running speed."
+    },
+    "reset": {
+      "type": "array", "maxItems": 8,
+      "items": { "type": "string", "enum": ["all", "slide", "vault", "wall_run", "zipline", "grapple", "rail", "roll", "dash"] },
+      "description": "Moves whose numbers go back to the style's own, or all."
+    },
+    "who": { "type": "string", "description": "The character the plugin's own window shows. Leave it out and use object." }
+  },
+  "additionalProperties": false
+}

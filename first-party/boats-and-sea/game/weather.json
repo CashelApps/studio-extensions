@@ -1,0 +1,36 @@
+{
+  "label": "Weather",
+  "version": 1,
+  "description": "Plays a weather plan written in plain words over the game's own water and sky: the wind rises and turns, the seas build and settle, cloud and rain come in and lightning strikes. Boats feel its gusts where they are. Put it on one object, such as the water.",
+  "settings": {
+    "plan": {"label": "Weather plan", "description": "What the weather does, step by step: a force (calm, light, gentle, breeze, fresh, strong, gale, storm, hurricane or 0 to 12) and how many seconds it lasts, with where the wind comes from and what comes with it when wanted: breeze 120 from west, storm 180 from south-west with lightning, fresh 90, repeat. Without repeat the last one stays.", "kind": {"kind": "text", "max_chars": 384}, "default": {"text": "breeze 180 from west, fresh 120, breeze 180, repeat"}},
+    "from": {"label": "Wind from, degrees", "description": "Where the wind comes from until the plan says, by the compass: 0 north, 90 east, 180 south, 270 west.", "kind": {"kind": "number", "min": 0, "max": 360, "step": 1}, "default": {"number": 270}},
+    "gusty": {"label": "Gusts", "description": "How much stronger and lighter patches of wind cross the water: 0 for a steady wind, 1 for a squally one.", "kind": {"kind": "number", "min": 0, "max": 1, "step": 0.05}, "default": {"number": 0.4}},
+    "ease": {"label": "Seconds to change", "description": "How long each weather takes to build into the next.", "kind": {"kind": "number", "min": 0, "max": 600, "step": 1}, "default": {"number": 30}},
+    "waves": {"label": "Height of the seas", "description": "How high the waves run beside a real open sea's in the same wind: 1 is the real height, lower for a bay or a gentle game, 0 leaves the water's own waves alone.", "kind": {"kind": "number", "min": 0, "max": 3, "step": 0.05}, "default": {"number": 0.5}},
+    "water": {"label": "Which water", "description": "The name of the water whose waves it raises. Empty raises all of it.", "kind": {"kind": "text", "max_chars": 64}, "default": {"text": ""}},
+    "sky": {"label": "Brings cloud, rain and mist", "description": "Whether it changes the world's clouds, rain and mist with the wind.", "kind": {"kind": "bool"}, "default": {"bool": true}},
+    "lightning_every": {"label": "Seconds between lightning", "description": "About how long between strikes while the plan has lightning. 0 for none.", "kind": {"kind": "number", "min": 0, "max": 120, "step": 1}, "default": {"number": 9}}
+  },
+  "state": {
+    "boats_weather": {
+      "label": "Weather",
+      "fields": {
+        "force": {"label": "Wind force, 0 to 12", "kind": {"kind": "number", "min": 0, "max": 12, "step": 0.01}, "default": {"number": 0}},
+        "wind": {"label": "Wind, metres a second", "kind": {"kind": "number", "min": 0, "max": 100, "step": 0.01}, "default": {"number": 0}},
+        "from": {"label": "Where it comes from, degrees", "kind": {"kind": "number", "min": 0, "max": 360, "step": 0.1}, "default": {"number": 0}},
+        "gusty": {"label": "Gusts, 0 to 1", "kind": {"kind": "number", "min": 0, "max": 1, "step": 0.01}, "default": {"number": 0}},
+        "rain": {"label": "Rain, 0 to 1", "kind": {"kind": "number", "min": 0, "max": 1, "step": 0.01}, "default": {"number": 0}},
+        "waves": {"label": "Height of the seas, metres, -1 before it starts", "kind": {"kind": "number", "min": -1, "max": 20, "step": 0.01}, "default": {"number": -1}},
+        "left": {"label": "Seconds left of this weather", "kind": {"kind": "number", "min": 0, "max": 1000000, "step": 0.1}, "default": {"number": 0}},
+        "next": {"label": "The next force, -1 for none", "kind": {"kind": "number", "min": -1, "max": 12, "step": 0.01}, "default": {"number": -1}},
+        "lightning": {"label": "Lightning about", "kind": {"kind": "bool"}, "default": {"bool": false}},
+        "blown": {"label": "Metres of wind gone by", "kind": {"kind": "number", "min": 0, "max": 1000000, "step": 0.01}, "default": {"number": 0}},
+        "moved": {"label": "The tick the wind last moved on", "kind": {"kind": "int", "min": 0, "max": 2000000000}, "default": {"int": 0}},
+        "raised": {"label": "The tick the seas last changed", "kind": {"kind": "int", "min": 0, "max": 2000000000}, "default": {"int": 0}},
+        "began": {"label": "The tick its plan began, -1 before", "kind": {"kind": "int", "min": -1, "max": 2000000000}, "default": {"int": -1}},
+        "flash": {"label": "The tick lightning last lit the sky, 0 for none", "kind": {"kind": "int", "min": 0, "max": 2000000000}, "default": {"int": 0}}
+      }
+    }
+  }
+}

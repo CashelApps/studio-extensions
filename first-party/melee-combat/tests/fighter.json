@@ -1,0 +1,123 @@
+{
+  "about": "The player, a partner and a rival become fighters in a 3D game",
+  "space": "3d",
+  "start": [
+    {
+      "edit": "create_scene",
+      "scene": "main",
+      "name": "Main"
+    },
+    {
+      "edit": "create_object",
+      "object": "hero",
+      "name": "Hero",
+      "parent": {
+        "scene": "main"
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "hero",
+        "key": "position"
+      },
+      "value": {
+        "vector3": [
+          0,
+          0.9,
+          0
+        ]
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "hero",
+        "key": "player"
+      },
+      "value": {
+        "int": 1
+      }
+    }
+  ],
+  "steps": [
+    {
+      "tool": "make_fighter",
+      "arguments": {
+        "style": "sword"
+      },
+      "expect": {
+        "says": "Hero can fight now, with the sword style",
+        "changes": true,
+        "game_has": "cashel.melee_combat.fighter"
+      }
+    },
+    {
+      "tool": "make_fighter",
+      "arguments": {
+        "who": "partner",
+        "drill": "blocks"
+      },
+      "expect": {
+        "says": "Made Sparring partner",
+        "changes": true,
+        "game_has": "Sparring partner"
+      }
+    },
+    {
+      "tool": "make_fighter",
+      "arguments": {
+        "who": "rival",
+        "style": "greatsword",
+        "feel": "weighty"
+      },
+      "expect": {
+        "says": "Made Rival, with the greatsword style",
+        "changes": true
+      }
+    },
+    {
+      "tool": "list_fighters",
+      "expect": {
+        "says": "3 fighters",
+        "changes": false
+      }
+    },
+    {
+      "tool": "make_fighter",
+      "arguments": {
+        "style": "spear",
+        "feel": "arcade"
+      },
+      "expect": {
+        "says": "Hero is set up again, with the spear style",
+        "changes": true
+      }
+    },
+    {
+      "tool": "frame_data",
+      "arguments": {
+        "fighter": "hero"
+      },
+      "expect": {
+        "says": "best string",
+        "changes": false
+      }
+    },
+    {
+      "tool": "make_fighter",
+      "arguments": {
+        "style": "sword",
+        "second": "spear",
+        "third": "axe"
+      },
+      "expect": {
+        "says": "carries the spear and axe too",
+        "changes": true,
+        "game_has": "spear, axe"
+      }
+    }
+  ]
+}

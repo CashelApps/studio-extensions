@@ -1,0 +1,108 @@
+{
+  "about": "A hero with thousands of health is shown, and so is why an ability its bar can't pay for stays unused",
+  "start": [
+    {
+      "edit": "create_scene",
+      "scene": "main",
+      "name": "Main"
+    },
+    {
+      "edit": "create_object",
+      "object": "hero",
+      "name": "Hero",
+      "parent": {
+        "scene": "main"
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "hero",
+        "key": "player"
+      },
+      "value": 1
+    }
+  ],
+  "steps": [
+    {
+      "tool": "write_book",
+      "arguments": {
+        "stats": [
+          {
+            "id": "vigour",
+            "name": "Vigour",
+            "start": 5000,
+            "drives": "max_health"
+          },
+          {
+            "id": "spirit",
+            "name": "Spirit",
+            "start": 20,
+            "drives": "max_bar",
+            "bar": "mana"
+          }
+        ],
+        "abilities": [
+          {
+            "id": "spark",
+            "name": "Spark",
+            "kind": "shot",
+            "reach": 12,
+            "amount": "900"
+          },
+          {
+            "id": "storm",
+            "name": "Storm",
+            "kind": "area",
+            "reach": 9,
+            "radius": 3,
+            "amount": "90",
+            "cost": 60,
+            "bar": "mana"
+          }
+        ],
+        "classes": [
+          {
+            "id": "giant",
+            "name": "Giant",
+            "abilities": [
+              "spark",
+              "storm"
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "changes": true
+      }
+    },
+    {
+      "tool": "show",
+      "arguments": {
+        "of": "ability",
+        "id": "storm"
+      },
+      "handed": {
+        "trying": true
+      },
+      "expect": {
+        "says": "A level 10 Giant can't use Storm yet: it costs 60 mana and its bar holds"
+      }
+    },
+    {
+      "tool": "show",
+      "arguments": {
+        "of": "class",
+        "id": "giant"
+      },
+      "handed": {
+        "trying": true
+      },
+      "expect": {
+        "says": "A level 10 Giant uses Spark, over and over, on straw dummies",
+        "game_has": "practice-dummy-1"
+      }
+    }
+  ]
+}
