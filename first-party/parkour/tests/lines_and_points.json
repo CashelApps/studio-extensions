@@ -1,0 +1,424 @@
+{
+  "about": "Lines and points go in by place or are made of what the game has",
+  "space": "3d",
+  "start": [
+    {
+      "edit": "create_scene",
+      "scene": "level",
+      "name": "Level"
+    },
+    {
+      "edit": "create_object",
+      "object": "ground",
+      "name": "Ground",
+      "parent": {
+        "scene": "level"
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "ground",
+        "key": "shape"
+      },
+      "value": {
+        "text": "box"
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "ground",
+        "key": "body"
+      },
+      "value": {
+        "text": "static"
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "ground",
+        "key": "position"
+      },
+      "value": {
+        "vector3": [
+          0,
+          -0.5,
+          0
+        ]
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "ground",
+        "key": "scale"
+      },
+      "value": {
+        "vector3": [
+          80,
+          1,
+          80
+        ]
+      }
+    },
+    {
+      "edit": "create_object",
+      "object": "hero",
+      "name": "Hero",
+      "parent": {
+        "scene": "level"
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "hero",
+        "key": "body"
+      },
+      "value": {
+        "text": "kinematic"
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "hero",
+        "key": "collider"
+      },
+      "value": {
+        "text": "capsule"
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "hero",
+        "key": "position"
+      },
+      "value": {
+        "vector3": [
+          0,
+          1.05,
+          20
+        ]
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "hero",
+        "key": "player"
+      },
+      "value": {
+        "int": 1
+      }
+    },
+    {
+      "edit": "attach_behaviour",
+      "object": "hero",
+      "behaviour": "move",
+      "kind": "character.move"
+    },
+    {
+      "edit": "create_object",
+      "object": "cable",
+      "name": "Cable",
+      "parent": {
+        "scene": "level"
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "cable",
+        "key": "shape"
+      },
+      "value": {
+        "text": "box"
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "cable",
+        "key": "body"
+      },
+      "value": {
+        "text": "static"
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "cable",
+        "key": "position"
+      },
+      "value": {
+        "vector3": [
+          8,
+          4,
+          0
+        ]
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "cable",
+        "key": "scale"
+      },
+      "value": {
+        "vector3": [
+          0.1,
+          0.1,
+          20
+        ]
+      }
+    },
+    {
+      "edit": "create_object",
+      "object": "lamp",
+      "name": "Lamp",
+      "parent": {
+        "scene": "level"
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "lamp",
+        "key": "shape"
+      },
+      "value": {
+        "text": "box"
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "lamp",
+        "key": "body"
+      },
+      "value": {
+        "text": "static"
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "lamp",
+        "key": "position"
+      },
+      "value": {
+        "vector3": [
+          -8,
+          6,
+          0
+        ]
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "lamp",
+        "key": "scale"
+      },
+      "value": {
+        "vector3": [
+          0.4,
+          0.4,
+          0.4
+        ]
+      }
+    }
+  ],
+  "steps": [
+    {
+      "tool": "add_line",
+      "arguments": {
+        "kind": "rope",
+        "from": [
+          0,
+          3,
+          0
+        ],
+        "to": [
+          0,
+          1,
+          9
+        ]
+      },
+      "socket": "palette",
+      "expect": {
+        "stops": "`kind` should be one of",
+        "changes": false
+      }
+    },
+    {
+      "tool": "add_line",
+      "arguments": {
+        "kind": "zipline",
+        "from": [
+          0,
+          6,
+          -10
+        ],
+        "to": [
+          0,
+          2.5,
+          10
+        ]
+      },
+      "socket": "palette",
+      "expect": {
+        "says": "No character has parkour yet",
+        "changes": true,
+        "game_has": "cashel.parkour.line"
+      }
+    },
+    {
+      "tool": "give_parkour",
+      "arguments": {},
+      "socket": "palette",
+      "expect": {
+        "says": "moves in the arcade style",
+        "changes": true
+      }
+    },
+    {
+      "tool": "add_line",
+      "arguments": {
+        "kind": "rail",
+        "path": [
+          [
+            4,
+            0.6,
+            10
+          ],
+          [
+            4,
+            0.6,
+            0
+          ],
+          [
+            8,
+            1.2,
+            -8
+          ]
+        ],
+        "one_way": true,
+        "speed": 12
+      },
+      "socket": "palette",
+      "expect": {
+        "says": "Added a rail",
+        "changes": true
+      }
+    },
+    {
+      "tool": "add_line",
+      "arguments": {
+        "kind": "zipline",
+        "object": "cable"
+      },
+      "socket": "tab.objects.item",
+      "expect": {
+        "says": "Cable (cable) is a zipline now",
+        "changes": true
+      }
+    },
+    {
+      "tool": "add_line",
+      "arguments": {
+        "object": "nothing"
+      },
+      "socket": "tab.objects.item",
+      "expect": {
+        "stops": "no object nothing",
+        "changes": false
+      }
+    },
+    {
+      "tool": "add_line",
+      "arguments": {
+        "kind": "rail"
+      },
+      "socket": "palette",
+      "expect": {
+        "says": "Added a rail",
+        "changes": true
+      }
+    },
+    {
+      "tool": "add_point",
+      "arguments": {},
+      "socket": "tab.objects.item",
+      "expect": {
+        "stops": "Say where",
+        "changes": false
+      }
+    },
+    {
+      "tool": "add_point",
+      "arguments": {
+        "at": [
+          [
+            0,
+            7,
+            0
+          ],
+          [
+            0,
+            7,
+            -12
+          ]
+        ]
+      },
+      "socket": "tab.objects.item",
+      "expect": {
+        "says": "A rope takes hold of",
+        "changes": true,
+        "game_has": "cashel.parkour.hook"
+      }
+    },
+    {
+      "tool": "add_point",
+      "arguments": {
+        "objects": [
+          "lamp"
+        ]
+      },
+      "socket": "tab.objects.item",
+      "expect": {
+        "says": "lamp",
+        "changes": true
+      }
+    },
+    {
+      "tool": "list_parkour",
+      "arguments": {},
+      "expect": {
+        "says": "3 grapple points",
+        "changes": false
+      }
+    }
+  ]
+}

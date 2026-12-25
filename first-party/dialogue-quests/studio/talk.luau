@@ -27,10 +27,7 @@ end
 --- player carries, and `$<field>` where only one has that field.
 function talk.player_fields(game): { [string]: boolean }
 	local out = {}
-	local declared = game.main().state
-	if type(declared) ~= "table" then
-		return out
-	end
+	local declared = game.state()
 	local count = {}
 	local carried = {}
 	for _, player in game.players() do
@@ -40,12 +37,9 @@ function talk.player_fields(game): { [string]: boolean }
 	end
 	for component in carried do
 		local decl = declared[component]
-		local fields = type(decl) == "table" and decl.fields
-		if type(fields) == "table" then
-			for field in fields do
-				out[component .. "_" .. field] = true
-				count[field] = (count[field] or 0) + 1
-			end
+		for field in if decl then decl.fields else {} do
+			out[component .. "_" .. field] = true
+			count[field] = (count[field] or 0) + 1
 		end
 	end
 	for field, n in count do
@@ -99,9 +93,9 @@ end
 --- Words for "no object called `wanted`", naming the near ones.
 function talk.missing(wanted: string, near: { string }?): string
 	if near and #near > 0 then
-		return "The game has no object called " .. wanted .. ". Did you mean " .. util.join(near) .. "?"
+		return "The game has no object called " .. wanted .. ". The closest are " .. util.join(near)
 	end
-	return "The game has no object called " .. wanted .. " yet. Add the character first."
+	return "The game has no object called " .. wanted .. " yet. Add it first"
 end
 
 local function split_words(text: any): { string }
@@ -188,9 +182,10 @@ function talk.give(game, object, node: string, options)
 	if next(settings) ~= nil then
 		table.insert(edits, { edit = "configure_behaviour", object = object.id, behaviour = bid, settings = settings })
 	end
-	for _, edit in util.control_edits(game, talk_control) do
+	local controls, pressed = util.control_edits(game, talk_control)
+	for _, edit in controls do
 		table.insert(edits, edit)
-		table.insert(words, "added the Talk control (E, Enter or the pad's left button)")
+		table.insert(words, "added the Talk control (" .. pressed .. ")")
 	end
 	if kept then
 		table.insert(
@@ -203,7 +198,7 @@ function talk.give(game, object, node: string, options)
 			)
 		)
 	end
-	return { edits = edits, words = words, kept = kept, behaviour = bid }
+	return { edits = edits, words = words, kept = kept, behaviour = bid, pressed = pressed }
 end
 
 return talk

@@ -1,12 +1,17 @@
 # Overview
 
-The Overview reads the game and changes nothing. It shows how many
-stories, nodes, characters who talk and quests the game has. The tree
-shows up to 20 files and 60 nodes per file. **To fix** shows up to 64
-problems. The sidebar counts problems beyond the visible rows.
-Check for missing start nodes, quests with no giver and missing screens.
-Dynamic jumps can choose a target during play, so test the conversation
-before deciding whether to remove a node.
+Every conversation in the game, not only the kit's: its stories, the
+nodes in each, who starts at them, and the quests. It reads the game and
+changes nothing.
+
+**To fix** lists up to 64 things that would stop a story or quest
+working, such as a character who starts at a node that isn't there, a
+quest whose giver was deleted, or a game with no talk box. The count
+beside the page's name shows how many there are.
+
+The tree shows up to 20 stories and 60 nodes in each. Dynamic jumps can
+pick their node during play, so test the conversation before removing a
+node nothing seems to reach.
 
 ```cashel-call
 {

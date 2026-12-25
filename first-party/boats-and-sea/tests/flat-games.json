@@ -1,0 +1,27 @@
+{
+  "about": "A 2D game, where a boat can be designed but not launched",
+  "space": "2d",
+  "start": [
+    {"edit": "create_scene", "scene": "sea", "name": "Sea"}
+  ],
+  "steps": [
+    {
+      "tool": "read_design",
+      "arguments": {"design": "sloop"},
+      "expect": {"says": "Sloop", "changes": false}
+    },
+    {
+      "tool": "read_fleet",
+      "expect": {"says": "This is a 2D game", "changes": false}
+    },
+    {
+      "tool": "build_boat",
+      "arguments": {"design": "sloop"},
+      "expect": {"stops": "Boats float in 3D games"}
+    },
+    {
+      "tool": "add_sea",
+      "expect": {"stops": "Boats float in 3D games"}
+    }
+  ]
+}

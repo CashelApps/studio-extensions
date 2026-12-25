@@ -1,0 +1,112 @@
+{
+  "about": "A quest with every kind of task and way to fail stays as it is drawn however often it is put in the game, and a line the kit can't read stays in its drawing",
+  "start": [
+    {"edit": "create_scene", "scene": "main", "name": "Main"},
+    {"edit": "create_object", "object": "hero", "name": "Hero", "parent": {"scene": "main"}},
+    {"edit": "set_setting", "target": {"on": "object", "object": "hero", "key": "player"}, "value": 1},
+    {"edit": "create_object", "object": "finn", "name": "Finn", "parent": {"scene": "main"}},
+    {"edit": "create_object", "object": "shell", "name": "Shell", "parent": {"scene": "main"}},
+    {"edit": "create_object", "object": "crab", "name": "Big Crab", "parent": {"scene": "main"}},
+    {"edit": "create_object", "object": "chest", "name": "Chest", "parent": {"scene": "main"}},
+    {
+      "edit": "declare_state",
+      "component": "coins",
+      "declaration": {
+        "label": "Coins",
+        "fields": {"count": {"label": "Count", "kind": {"kind": "int", "min": 0, "max": 9999}, "default": {"int": 0}}}
+      }
+    },
+    {"edit": "attach_state", "object": "hero", "component": "coins"},
+    {"edit": "attach_behaviour", "object": "hero", "behaviour": "pack", "kind": "pack"},
+    {"edit": "attach_behaviour", "object": "shell", "behaviour": "item", "kind": "item"}
+  ],
+  "steps": [
+    {
+      "tool": "write_quest",
+      "arguments": {
+        "quest": {
+          "title": "Everything at Once",
+          "about": "Finn wants it all done.",
+          "together": true,
+          "again": "always",
+          "fails": ["lose finn", "down", "leave chest beyond 60", "coins.count >= 900"],
+          "start": {"by": "near", "who": "finn", "reach": 4, "needs": ["coins.count >= 0"]},
+          "steps": [
+            {
+              "id": "walk",
+              "title": "Look around",
+              "any": true,
+              "note": "Finn is in a hurry.",
+              "tasks": ["talk finn", "reach chest", "stay chest within 5 for 3", "ride chest"]
+            },
+            {
+              "id": "work",
+              "tasks": ["collect shell 2", "deliver shell to chest within 2", "defeat crab", "defend finn for 20"],
+              "seconds": 300,
+              "late": "late"
+            },
+            {
+              "id": "last",
+              "kind": "race",
+              "routes": [
+                {"task": "survive 30", "next": "look"},
+                {"task": "leave chest beyond 20", "next": "pay"},
+                {"task": "until coins.count >= 5: Earn five coins", "next": "done"}
+              ]
+            },
+            {"id": "pay", "kind": "change", "changes": ["coins.count -5", "pack.shell +1"], "next": "done"},
+            {
+              "id": "look",
+              "kind": "check",
+              "cases": [{"test": "pack.shell >= 1", "next": "done"}],
+              "otherwise": "late"
+            },
+            {"id": "late", "kind": "ending", "outcome": "failed", "title": "Too late"},
+            {"id": "done", "kind": "ending", "title": "All done", "changes": ["coins.count +5"]}
+          ]
+        }
+      },
+      "expect": {"says": "Everything at Once (everything_at_once) is in the game", "changes": true}
+    },
+    {"tool": "list_quests", "expect": {"says": "Everything at Once (everything_at_once): in the game", "changes": false}},
+    {
+      "tool": "build_quest",
+      "arguments": {"graph": "everything_at_once"},
+      "expect": {"says": "it was already as it is drawn, so nothing changed", "changes": false}
+    },
+    {
+      "tool": "make_quest",
+      "arguments": {
+        "quest_title": "Plain",
+        "quest_giver": "Finn",
+        "quest_steps": "reach chest\ntalk finn"
+      },
+      "expect": {"says": "Plain (plain) is in the game", "changes": true}
+    },
+    {"tool": "list_quests", "expect": {"says": "Plain (plain): in the game", "changes": false}},
+    {
+      "tool": "build_quest",
+      "arguments": {"graph": "plain"},
+      "expect": {"says": "it was already as it is drawn, so nothing changed", "changes": false}
+    },
+    {
+      "tool": "write_quest",
+      "arguments": {
+        "quest": {
+          "title": "Odd Jobs",
+          "start": {"who": "finn"},
+          "steps": [
+            {"id": "jobs", "tasks": ["talk finn", "dance wildly", "reach chest"]},
+            {"id": "paid", "kind": "ending", "title": "Paid", "changes": ["coins.count +plenty"]}
+          ]
+        }
+      },
+      "expect": {"says": "not \"dance\"", "changes": false}
+    },
+    {
+      "tool": "build_quest",
+      "arguments": {"graph": "odd_jobs"},
+      "expect": {"says": "not \"dance\"", "changes": false}
+    }
+  ]
+}

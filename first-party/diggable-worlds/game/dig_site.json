@@ -1,0 +1,128 @@
+{
+  "label": "Dig rules",
+  "version": 1,
+  "description": "The game's rules for digging: how hard each ground is and what it gives, the tools and the bags. One object holds them for the whole game, most often the terrain.",
+  "settings": {
+    "ground": {
+      "label": "Grounds",
+      "kind": {
+        "kind": "text",
+        "max_chars": 1024
+      },
+      "default": {
+        "text": "Grass: hard 0.4, gives Dirt, worth 0.1; Ground: hard 0.6, gives Dirt, worth 0.1, called Earth; Mud: hard 0.5, gives Dirt, worth 0.1; Sand: hard 0.4, gives Sand, worth 0.2; Snow: hard 0.3, gives Snow; Sandstone: hard 1.2, gives Stone, worth 0.5; Limestone: hard 1.4, gives Stone, worth 0.5; Rock: hard 2, gives Stone, worth 0.5; Slate: hard 2.5, gives Stone, worth 0.5; Basalt: hard 2, gives Coal 4, worth 3, called Coal, colour #3a3a40, ore; Brick: hard 3, tier 1, gives Iron 4, worth 8, called Iron ore, colour #b5653a, ore; CrackedLava: hard 4, tier 2, gives Gold 3, worth 45, called Gold ore, colour #f2b632, ore; Glacier: hard 5, tier 3, gives Crystal 2, worth 120, called Crystal, colour #7fd8ff, ore; Concrete: hard never; all: hard 2, gives Stone, worth 0.5"
+      },
+      "description": "What digging each ground is like, by the terrain material's name: how many seconds a bite takes a tool of power 1 (hard, or hard never), the tool tier it needs, what it gives and how many a cubic metre, what one is worth, and ore for what a detector finds. all covers the rest."
+    },
+    "more_ground": {
+      "label": "More grounds",
+      "kind": {
+        "kind": "text",
+        "max_chars": 1024
+      },
+      "default": {
+        "text": ""
+      },
+      "description": "Where Grounds goes on when its words take more room than it has."
+    },
+    "tools": {
+      "label": "Tools",
+      "kind": {
+        "kind": "text",
+        "max_chars": 800
+      },
+      "default": {
+        "text": "Shovel: power 1, bite 0.9, reach 3.5; Pick: power 2, bite 1, reach 3.5, tier 1, price 60; Drill: power 4, bite 1.2, reach 4, tier 2, price 600; Laser: power 8, bite 1.5, reach 8, tier 3, price 6000"
+      },
+      "description": "The tools from first to best: power (how fast), bite (the radius of what one bite takes, in metres), reach, tier (how hard an ore it can take) and price. A digger starts with the first and buys the next."
+    },
+    "bags": {
+      "label": "Bags",
+      "kind": {
+        "kind": "text",
+        "max_chars": 400
+      },
+      "default": {
+        "text": "Pouch: room 40; Satchel: room 100, price 50; Pack: room 250, price 400; Cart: room 800, price 3000"
+      },
+      "description": "The bags from first to biggest: how much each holds, and its price."
+    },
+    "blocks": {
+      "label": "Blocks",
+      "kind": {
+        "kind": "text",
+        "max_chars": 400
+      },
+      "default": {
+        "text": ""
+      },
+      "description": "For a world of blocks: which ground each block number is, such as 1 Grass, 2 Ground, 3 Rock, 4 Basalt."
+    },
+    "block_size": {
+      "label": "Block size",
+      "kind": {
+        "kind": "number",
+        "min": 0,
+        "max": 100
+      },
+      "default": {
+        "number": 0
+      },
+      "description": "How wide one block is, in metres. 0 for a game with no blocks."
+    },
+    "block_origin": {
+      "label": "Block origin",
+      "kind": {
+        "kind": "text",
+        "max_chars": 60
+      },
+      "default": {
+        "text": "0 0 0"
+      },
+      "description": "Where the corner of block 0 0 0 stands, as x y z."
+    },
+    "detail": {
+      "label": "Land detail",
+      "kind": {
+        "kind": "number",
+        "min": 0,
+        "max": 100
+      },
+      "default": {
+        "number": 0
+      },
+      "description": "How far apart, in metres, the places are that the land keeps its height at. A wide blast digs its hole in smaller pieces on finer land, so the game stays smooth. The popup fills it in. 0 when nobody has said."
+    },
+    "metre": {
+      "label": "Metre",
+      "kind": {
+        "kind": "number",
+        "min": 0.01,
+        "max": 10000
+      },
+      "default": {
+        "number": 1
+      },
+      "description": "How long a metre is in a flat game drawn in pixels, such as 16. Reaches, blasts and shops measure by it. 3D games are in metres already."
+    }
+  },
+  "state": {
+    "dig_site": {
+      "label": "Dig rules",
+      "fields": {
+        "dug": {
+          "label": "Dug in all, in cubic metres",
+          "kind": {
+            "kind": "number",
+            "min": 0,
+            "max": 1000000000.0,
+            "step": 0.01
+          },
+          "default": {
+            "number": 0
+          }
+        }
+      }
+    }
+  }
+}

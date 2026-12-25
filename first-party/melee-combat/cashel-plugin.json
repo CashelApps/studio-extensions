@@ -1,0 +1,517 @@
+{
+  "id": "cashel.melee-combat",
+  "name": "Melee combat",
+  "version": "1.0.1",
+  "maker": "Cashel",
+  "licence": "Proprietary",
+  "description": "Hand-to-hand fights for any 2D or 3D game: combos, blocks, parries, dodges, hit reactions, lock-on and stamina, with eleven fighting styles and a combo editor to draw your own.",
+  "needs": {
+    "script_api": 204,
+    "sockets": 12,
+    "studio_tools": 5
+  },
+  "reaches": {
+    "reads_game": "Finds the fighters, their health and how the game is seen, and reads their moves.",
+    "changes_game": "Turns objects into fighters and sets their moves, buttons and looks."
+  },
+  "docs": "docs",
+  "provides": {
+    "melee": {
+      "version": 1,
+      "about": "Hand-to-hand fights: blows that can be blocked, parried and dodged, and fighters that take orders.",
+      "module": "contract",
+      "events": {
+        "hit": {
+          "about": "A blow landed. Told to whoever was struck.",
+          "data": [
+            {
+              "name": "by",
+              "kind": "object",
+              "about": "Whoever struck. Missing when nobody did, as with a trap."
+            },
+            {
+              "name": "who",
+              "kind": "object",
+              "about": "Whoever was struck at."
+            },
+            {
+              "name": "points",
+              "kind": "number",
+              "about": "The health it cost."
+            },
+            {
+              "name": "move",
+              "kind": "text",
+              "about": "The move's name, empty for a blow that is no fighter's move."
+            }
+          ]
+        },
+        "blocked": {
+          "about": "A blow met a raised guard.",
+          "data": [
+            {
+              "name": "by",
+              "kind": "object",
+              "about": "Whoever struck. Missing when nobody did, as with a trap."
+            },
+            {
+              "name": "who",
+              "kind": "object",
+              "about": "Whoever was struck at."
+            },
+            {
+              "name": "points",
+              "kind": "number",
+              "about": "The health it cost."
+            },
+            {
+              "name": "move",
+              "kind": "text",
+              "about": "The move's name, empty for a blow that is no fighter's move."
+            }
+          ]
+        },
+        "parried": {
+          "about": "A blow met a guard raised at the last moment, which leaves whoever struck open.",
+          "data": [
+            {
+              "name": "by",
+              "kind": "object",
+              "about": "Whoever struck. Missing when nobody did, as with a trap."
+            },
+            {
+              "name": "who",
+              "kind": "object",
+              "about": "Whoever was struck at."
+            },
+            {
+              "name": "points",
+              "kind": "number",
+              "about": "The health it cost."
+            },
+            {
+              "name": "move",
+              "kind": "text",
+              "about": "The move's name, empty for a blow that is no fighter's move."
+            }
+          ]
+        },
+        "dodged": {
+          "about": "A blow passed through a dodge.",
+          "data": [
+            {
+              "name": "by",
+              "kind": "object",
+              "about": "Whoever struck. Missing when nobody did, as with a trap."
+            },
+            {
+              "name": "who",
+              "kind": "object",
+              "about": "Whoever was struck at."
+            },
+            {
+              "name": "points",
+              "kind": "number",
+              "about": "The health it cost."
+            },
+            {
+              "name": "move",
+              "kind": "text",
+              "about": "The move's name, empty for a blow that is no fighter's move."
+            }
+          ]
+        },
+        "broken": {
+          "about": "A blow broke a guard or a fighter's balance.",
+          "data": [
+            {
+              "name": "by",
+              "kind": "object",
+              "about": "Whoever struck. Missing when nobody did, as with a trap."
+            },
+            {
+              "name": "who",
+              "kind": "object",
+              "about": "Whoever was struck at."
+            },
+            {
+              "name": "points",
+              "kind": "number",
+              "about": "The health it cost."
+            },
+            {
+              "name": "move",
+              "kind": "text",
+              "about": "The move's name, empty for a blow that is no fighter's move."
+            }
+          ]
+        },
+        "down": {
+          "about": "A blow knocked a fighter to the ground.",
+          "data": [
+            {
+              "name": "by",
+              "kind": "object",
+              "about": "Whoever struck. Missing when nobody did, as with a trap."
+            },
+            {
+              "name": "who",
+              "kind": "object",
+              "about": "Whoever was struck at."
+            }
+          ]
+        },
+        "took": {
+          "about": "A fighter changed what it fights with.",
+          "data": [
+            {
+              "name": "who",
+              "kind": "object",
+              "about": "The fighter."
+            },
+            {
+              "name": "style",
+              "kind": "text",
+              "about": "The style it fights with now."
+            },
+            {
+              "name": "power",
+              "kind": "number",
+              "about": "How hard it hits with it."
+            }
+          ]
+        }
+      },
+      "functions": {
+        "order": {
+          "about": "Has a fighter nobody plays do something. Answers whether it is a fighter that can.",
+          "takes": [
+            {
+              "name": "fighter",
+              "kind": "object",
+              "about": "The fighter."
+            },
+            {
+              "name": "what",
+              "kind": "text",
+              "about": "light, heavy, special, dodge, parry, guard or stop."
+            },
+            {
+              "name": "seconds",
+              "kind": "number",
+              "about": "How long to hold a guard, 1 when left out and 60 at most."
+            }
+          ],
+          "gives": "bool"
+        },
+        "strike": {
+          "about": "Strikes anything with health. A fighter can block, parry or dodge it. Answers hit, blocked, parried, dodged, broken or missed.",
+          "takes": [
+            {
+              "name": "target",
+              "kind": "object",
+              "about": "Whom to strike."
+            },
+            {
+              "name": "by",
+              "kind": "object",
+              "about": "Whoever strikes, or nothing."
+            },
+            {
+              "name": "points",
+              "kind": "number",
+              "about": "The damage before any guard."
+            },
+            {
+              "name": "shape",
+              "kind": "text",
+              "about": "The kind of blow it lands as, such as kick or slam."
+            }
+          ],
+          "gives": "text"
+        },
+        "stagger": {
+          "about": "Leaves a fighter open to blows.",
+          "takes": [
+            {
+              "name": "fighter",
+              "kind": "object",
+              "about": "The fighter."
+            },
+            {
+              "name": "seconds",
+              "kind": "number",
+              "about": "For how long, 60 at most."
+            }
+          ],
+          "gives": "bool"
+        },
+        "take_up": {
+          "about": "Puts another fighting style in a fighter's hands from now on, as when it picks up a spear. Answers whether it is a fighter and there is such a style.",
+          "takes": [
+            {
+              "name": "fighter",
+              "kind": "object",
+              "about": "The fighter."
+            },
+            {
+              "name": "style",
+              "kind": "text",
+              "about": "The style's name, such as spear. Empty gives back the one it was made with."
+            },
+            {
+              "name": "power",
+              "kind": "number",
+              "about": "How hard it hits with it. Its own when left out."
+            }
+          ],
+          "gives": "bool"
+        },
+        "style": {
+          "about": "The style a fighter fights with now, or nothing for anything else.",
+          "takes": [
+            {
+              "name": "fighter",
+              "kind": "object",
+              "about": "The fighter."
+            }
+          ],
+          "gives": "text"
+        },
+        "doing": {
+          "about": "What a fighter is doing: ready, wind_up, strike, recover, guard, dodge, hurt, broken or down.",
+          "takes": [
+            {
+              "name": "fighter",
+              "kind": "object",
+              "about": "The fighter."
+            }
+          ],
+          "gives": "text"
+        },
+        "is_guarding": {
+          "about": "Whether a fighter's guard is up.",
+          "takes": [
+            {
+              "name": "fighter",
+              "kind": "object",
+              "about": "The fighter."
+            }
+          ],
+          "gives": "bool"
+        },
+        "target": {
+          "about": "Whom a fighter is fighting, or nothing.",
+          "takes": [
+            {
+              "name": "fighter",
+              "kind": "object",
+              "about": "The fighter."
+            }
+          ],
+          "gives": "object"
+        },
+        "move": {
+          "about": "The numbers of one of a fighter's moves, or nothing when it has no such move.",
+          "takes": [
+            {
+              "name": "fighter",
+              "kind": "object",
+              "about": "The fighter."
+            },
+            {
+              "name": "name",
+              "kind": "text",
+              "about": "The move's name."
+            }
+          ],
+          "gives": "table"
+        }
+      }
+    }
+  },
+  "game_parts": [
+    {
+      "kind": "behaviour",
+      "id": "fighter",
+      "about": "A melee fighter: combos, blocks, parries, dodges and lock-on for a player, an enemy or a practice partner.",
+      "declaration": "game/fighter.json",
+      "code": "game/fighter.luau"
+    },
+    {
+      "kind": "module",
+      "id": "core",
+      "about": "The rules of a melee fight, with no game in them: move sets, combos and what a blow does.",
+      "code": "game/core.luau"
+    },
+    {
+      "kind": "module",
+      "id": "layer",
+      "about": "What joins those rules to a Cashel game: aiming, moving, hitting and sounds.",
+      "code": "game/layer.luau"
+    },
+    {
+      "kind": "module",
+      "id": "poses",
+      "about": "Where a blade, a hand, a foot and the chest are at each moment of a blow, a block or a fall.",
+      "code": "game/poses.luau"
+    },
+    {
+      "kind": "module",
+      "id": "contract",
+      "about": "What other plugins and the game's own scripts may ask of a fight: orders, strikes, and what a fighter is doing.",
+      "code": "game/contract.luau"
+    },
+    {
+      "kind": "behaviour",
+      "id": "looks",
+      "about": "Shows a fight on any model or sprite: streaks, bursts, a guard, a lock-on mark, poses for any skeleton, clips, sounds and camera shake.",
+      "declaration": "game/looks.json",
+      "code": "game/looks.luau"
+    }
+  ],
+  "studio_parts": [
+    {
+      "kind": "panel",
+      "id": "fight",
+      "socket": "popup",
+      "label": "Melee combat",
+      "ui": "studio/popup.json"
+    },
+    {
+      "kind": "tool",
+      "id": "make_fighter",
+      "code": "studio/make_fighter.luau",
+      "input": "studio/make_fighter.json",
+      "description": "Turns an object into a melee fighter in one press, or makes a sparring partner or a rival beside the player: a fighting style, how the fight feels, buttons, health when it has none, and drawn blows. Press again to change its style or feel.",
+      "faces": [
+        {
+          "socket": "tab.objects.item",
+          "label": "Make it a fighter"
+        },
+        {
+          "socket": "assistant.commands",
+          "label": "Make the player a melee fighter"
+        }
+      ]
+    },
+    {
+      "kind": "tool",
+      "id": "list_fighters",
+      "code": "studio/list_fighters.luau",
+      "input": "studio/list_fighters.json",
+      "description": "Lists the game's melee fighters: who plays each, its style, feel, health and how hard it hits."
+    },
+    {
+      "kind": "tool",
+      "id": "frame_data",
+      "code": "studio/frame_data.luau",
+      "input": "studio/frame_data.json",
+      "description": "How long each move of a fighter, a style or a move set takes, who can act first after it lands or is blocked, which follow-ups can't be blocked, the best string, and what is worth fixing."
+    },
+    {
+      "kind": "tool",
+      "id": "list_styles",
+      "code": "studio/list_styles.luau",
+      "input": "studio/list_styles.json",
+      "description": "The eleven ready-made fighting styles side by side: speed, reach and power against each other, and the best string of each."
+    },
+    {
+      "kind": "tool",
+      "id": "pick",
+      "code": "studio/pick.luau",
+      "input": "studio/pick.json",
+      "description": "Puts a style or a fighter on show in the plugin's popup. It changes nothing in the game."
+    },
+    {
+      "kind": "tool",
+      "id": "list_blows",
+      "code": "studio/list_blows.luau",
+      "input": "studio/list_blows.json",
+      "description": "Every word a move set can use: the kinds of blow with what each starts from, the numbers and marks a move can change, and when a follow-up may come."
+    },
+    {
+      "kind": "tool",
+      "id": "load_moves",
+      "code": "studio/load_moves.luau",
+      "input": "studio/load_moves.json",
+      "description": "Opens a fighter's moves, a style or a move set in the combo editor.",
+      "faces": [
+        {
+          "socket": "tab.objects.item",
+          "label": "Edit its combos"
+        }
+      ]
+    },
+    {
+      "kind": "tool",
+      "id": "check_moves",
+      "code": "studio/check_moves.luau",
+      "input": "studio/check_moves.json",
+      "description": "Reads a move set, from words or from the combo editor, and says what is wrong or worth fixing. The editor shows each note on its move."
+    },
+    {
+      "kind": "tool",
+      "id": "save_moves",
+      "code": "studio/save_moves.luau",
+      "input": "studio/save_moves.json",
+      "description": "Gives a fighter a move set: from words, from a style, or from what the combo editor holds."
+    },
+    {
+      "kind": "tool",
+      "id": "practice",
+      "code": "studio/practice.luau",
+      "input": "studio/practice.json",
+      "description": "Plays a move set on the game's own player against a partner, on a copy of the game."
+    },
+    {
+      "kind": "tool",
+      "id": "try_bout",
+      "code": "studio/try_bout.luau",
+      "input": "studio/try_bout.json",
+      "description": "Lets two styles or fighters fight a bout by the plugin's own rules, with no game, and shows how it went."
+    },
+    {
+      "kind": "tool",
+      "id": "add_bars",
+      "code": "studio/add_bars.luau",
+      "input": "studio/add_bars.json",
+      "description": "Adds health and stamina bars, a combo counter and the rival's health to the game's HUD, in a look that fits the game.",
+      "faces": [
+        {
+          "socket": "tab.screens",
+          "label": "Fight bars"
+        }
+      ]
+    },
+    {
+      "kind": "panel",
+      "id": "combos",
+      "socket": "popup",
+      "label": "Combo editor",
+      "graph": "studio/combos.json"
+    },
+    {
+      "kind": "panel",
+      "id": "practice_stage",
+      "socket": "popup",
+      "label": "Practice",
+      "stage": "studio/practice_stage.json"
+    },
+    {
+      "kind": "panel",
+      "id": "fight_stage",
+      "socket": "popup",
+      "label": "Watch it fight",
+      "stage": "studio/fight_stage.json"
+    },
+    {
+      "kind": "panel",
+      "id": "moves_bar",
+      "socket": "popup",
+      "label": "Moves",
+      "ui": "studio/moves_bar.json"
+    }
+  ],
+  "skill": "skills/melee-combat"
+}

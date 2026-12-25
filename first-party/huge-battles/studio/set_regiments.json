@@ -1,0 +1,149 @@
+{
+  "type": "object",
+  "properties": {
+    "action": {
+      "type": "string",
+      "description": "What to do; change if unset.",
+      "enum": [
+        "change",
+        "add",
+        "copy",
+        "remove",
+        "face_enemy",
+        "turn_left",
+        "turn_right",
+        "turn_round"
+      ]
+    },
+    "which": {
+      "type": "string",
+      "description": "Which regiments: ids, or words such as \"blue archers\", \"army 2\", \"red heavy cavalry\" or \"all\", parted by commas. Not needed to add one.",
+      "maxLength": 600
+    },
+    "kind": {
+      "type": "string",
+      "description": "The kind of soldier.",
+      "maxLength": 40
+    },
+    "soldiers": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 2000,
+      "description": "How many soldiers; 0 for the kind's usual number."
+    },
+    "percent": {
+      "type": "number",
+      "minimum": 5,
+      "maximum": 1000,
+      "description": "Make it this many per cent of the size it is now."
+    },
+    "army": {
+      "type": [
+        "string",
+        "integer"
+      ],
+      "description": "Which army it fights for.",
+      "enum": [
+        "1",
+        "2",
+        "3",
+        "4",
+        1,
+        2,
+        3,
+        4
+      ]
+    },
+    "formation": {
+      "type": "string",
+      "description": "line, deep, column, square, wedge, loose, shield_wall, ring, or the game's own.",
+      "maxLength": 40
+    },
+    "files": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 500,
+      "description": "How many files wide; 0 for the formation's usual width."
+    },
+    "stands": {
+      "type": "boolean",
+      "description": "Whether it stands its ground until it is told to move."
+    },
+    "general": {
+      "type": "boolean",
+      "description": "Whether the army's general is with it."
+    },
+    "arrive": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 4000,
+      "description": "Seconds before it comes to the field; 0 is from the start."
+    },
+    "per_figure": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 100,
+      "description": "How many soldiers each drawn figure stands for."
+    },
+    "figure": {
+      "type": "string",
+      "description": "An object in the game for its soldiers to look like. An object called figure_<kind>, or figure_<army>_<kind> for one army, is used by itself.",
+      "maxLength": 120
+    },
+    "own_colours": {
+      "type": "boolean",
+      "description": "The figure keeps its own colours, with no army colour laid over it. Set by itself for a figure_<army>_<kind>."
+    },
+    "name": {
+      "type": "string",
+      "description": "What to call it.",
+      "maxLength": 60
+    },
+    "count": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 40,
+      "description": "How many to add."
+    },
+    "x": {
+      "type": "number",
+      "minimum": -20000,
+      "maximum": 20000,
+      "description": "Where it stands, metres."
+    },
+    "z": {
+      "type": "number",
+      "minimum": -20000,
+      "maximum": 20000,
+      "description": "Where it stands, metres."
+    },
+    "facing": {
+      "type": "string",
+      "description": "Which way it looks: north, east, south, west, north east and so on, or degrees.",
+      "maxLength": 20
+    },
+    "card": {
+      "type": "string",
+      "description": "The card pressed on the planner's map.",
+      "maxLength": 60
+    },
+    "cards": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "maxLength": 60
+      },
+      "maxItems": 300,
+      "description": "The cards picked on the planner's map."
+    },
+    "row": {
+      "type": "object",
+      "description": "The row pressed in the planner's table."
+    },
+    "pointer": {
+      "type": "object",
+      "description": "What was dragged on the planner's stage."
+    }
+  },
+  "additionalProperties": false
+}

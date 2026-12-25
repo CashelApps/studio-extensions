@@ -1,0 +1,17 @@
+{
+  "type": "object",
+  "properties": {
+    "most_drawn": {
+      "type": "integer",
+      "description": "The most people drawn at once; past it some may not show. 10,000 until set.",
+      "minimum": 0,
+      "maximum": 32768
+    },
+    "seen_from": {
+      "type": "number",
+      "description": "How far away people are still drawn, in metres; 400 until set.",
+      "minimum": 20,
+      "maximum": 4000
+    }
+  }
+}

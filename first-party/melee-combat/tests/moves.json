@@ -1,0 +1,144 @@
+{
+  "about": "A move set is read, mended, kept, given to a fighter and opened in the editor",
+  "space": "3d",
+  "start": [
+    {
+      "edit": "create_scene",
+      "scene": "main",
+      "name": "Main"
+    },
+    {
+      "edit": "create_object",
+      "object": "hero",
+      "name": "Hero",
+      "parent": {
+        "scene": "main"
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "hero",
+        "key": "position"
+      },
+      "value": {
+        "vector3": [
+          0,
+          0.9,
+          0
+        ]
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "hero",
+        "key": "player"
+      },
+      "value": {
+        "int": 1
+      }
+    }
+  ],
+  "steps": [
+    {
+      "tool": "check_moves",
+      "arguments": {
+        "moves": "start: light cut; cut: slsh > light cut"
+      },
+      "expect": {
+        "says": "slash",
+        "changes": false
+      }
+    },
+    {
+      "tool": "check_moves",
+      "arguments": {
+        "moves": "start: light jab; jab: jab > heavy nowhere"
+      },
+      "expect": {
+        "says": "nowhere",
+        "changes": false
+      }
+    },
+    {
+      "tool": "save_moves",
+      "arguments": {
+        "fighter": "hero",
+        "moves": "start: light jab; jab: jab"
+      },
+      "expect": {
+        "stops": "fighter"
+      }
+    },
+    {
+      "tool": "make_fighter",
+      "expect": {
+        "says": "can fight now",
+        "changes": true
+      }
+    },
+    {
+      "tool": "save_moves",
+      "arguments": {
+        "fighter": "hero",
+        "moves": "start: light jab, heavy hook; jab: jab > light cross; cross: cross; hook: hook"
+      },
+      "expect": {
+        "says": "Hero",
+        "changes": true,
+        "game_has": "heavy hook"
+      }
+    },
+    {
+      "tool": "save_moves",
+      "arguments": {
+        "fighter": "hero",
+        "moves": "start: light jab; jab: jab > heavy nowhere"
+      },
+      "expect": {
+        "stops": "nowhere"
+      }
+    },
+    {
+      "tool": "load_moves",
+      "arguments": {
+        "fighter": "hero"
+      },
+      "expect": {
+        "says": "moves",
+        "changes": false
+      }
+    },
+    {
+      "tool": "load_moves",
+      "arguments": {
+        "style": "staff"
+      },
+      "expect": {
+        "says": "taff",
+        "changes": false
+      }
+    },
+    {
+      "tool": "check_moves",
+      "expect": {
+        "says": "moves",
+        "changes": false
+      }
+    },
+    {
+      "tool": "save_moves",
+      "arguments": {
+        "fighter": "hero",
+        "style": "hammer"
+      },
+      "expect": {
+        "says": "ammer",
+        "changes": true
+      }
+    }
+  ]
+}

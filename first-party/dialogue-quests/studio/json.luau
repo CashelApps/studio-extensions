@@ -1,7 +1,8 @@
 -- A small JSON reader for the game's own files (scenes, missions), which
 -- the Studio hands over as text. It reads what JSON allows and nothing
 -- more, and raises a plain error on anything else. Objects become tables
--- keyed by name, arrays tables from 1, and null `json.null`.
+-- keyed by name, arrays tables from 1, and null `json.null`. `encode`
+-- writes plain tables back, the same text for the same table every time.
 
 local json = {}
 
@@ -185,6 +186,60 @@ function json.decode(text: string): any
 		fail(text, at, "more after the value")
 	end
 	return value
+end
+
+local QUOTED = {
+	['"'] = '\\"',
+	["\\"] = "\\\\",
+	["\n"] = "\\n",
+	["\r"] = "\\r",
+	["\t"] = "\\t",
+}
+
+local function quoted(text: string): string
+	return '"'
+		.. string.gsub(text, '[%c"\\]', function(c)
+			return QUOTED[c] or string.format("\\u%04x", string.byte(c))
+		end)
+		.. '"'
+end
+
+--- Writes `value` as JSON on one line, names in order. An empty table is
+--- a list, and false is written like any other value.
+function json.encode(value: any): string
+	local kind = type(value)
+	if value == json.null or value == nil then
+		return "null"
+	elseif kind == "boolean" then
+		return tostring(value)
+	elseif kind == "number" then
+		if value ~= value or math.abs(value) == math.huge then
+			error("a number JSON can't hold", 0)
+		elseif value % 1 == 0 and math.abs(value) < 2 ^ 53 then
+			return string.format("%d", value)
+		end
+		return string.format("%.17g", value)
+	elseif kind == "string" then
+		return quoted(value)
+	elseif kind ~= "table" then
+		error("JSON holds no " .. kind, 0)
+	end
+	local out = {}
+	if #value > 0 or next(value) == nil then
+		for _, item in value do
+			table.insert(out, json.encode(item))
+		end
+		return "[" .. table.concat(out, ",") .. "]"
+	end
+	local names = {}
+	for name in value do
+		table.insert(names, name)
+	end
+	table.sort(names)
+	for _, name in names do
+		table.insert(out, quoted(name) .. ":" .. json.encode(value[name]))
+	end
+	return "{" .. table.concat(out, ",") .. "}"
 end
 
 return json

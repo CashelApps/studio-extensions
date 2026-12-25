@@ -1,0 +1,108 @@
+{
+  "label": "Workshop part",
+  "version": 1,
+  "description": "Lets an object be shown as a part on a workshop weapon: the weapon makes a copy of it, which hangs where the part goes and leaves when it comes off. Put it on each object the kit names as a part's look, and on an object inside a weapon that takes a finish's second colour.",
+  "settings": {
+    "paints": {
+      "label": "Paint with its weapon",
+      "description": "For an object inside a weapon, at the weapon's own place: which of a finish's colours it takes. Leave it at none for a part that goes on and off.",
+      "kind": {
+        "kind": "choice",
+        "options": [
+          "none",
+          "main",
+          "second"
+        ]
+      },
+      "default": {
+        "text": "none"
+      }
+    }
+  },
+  "state": {
+    "workshop_part": {
+      "label": "Workshop part",
+      "fields": {
+        "gun": {
+          "label": "The weapon it is on, 0 when it is on none",
+          "kind": {
+            "kind": "int",
+            "min": 0,
+            "max": 1000000000
+          },
+          "default": {
+            "int": 0
+          }
+        },
+        "slot": {
+          "label": "Its slot's place in the kit",
+          "kind": {
+            "kind": "int",
+            "min": 0,
+            "max": 64
+          },
+          "default": {
+            "int": 0
+          }
+        },
+        "number": {
+          "label": "Its number in the kit",
+          "kind": {
+            "kind": "int",
+            "min": 0,
+            "max": 1023
+          },
+          "default": {
+            "int": 0
+          }
+        },
+        "step": {
+          "label": "How far it is put on",
+          "kind": {
+            "kind": "int",
+            "min": 0,
+            "max": 9
+          },
+          "default": {
+            "int": 0
+          }
+        },
+        "painted": {
+          "label": "The finish it is painted in",
+          "kind": {
+            "kind": "int",
+            "min": 0,
+            "max": 1023
+          },
+          "default": {
+            "int": 0
+          }
+        },
+        "ahead": {
+          "label": "How far ahead of a flat weapon it sits",
+          "kind": {
+            "kind": "number",
+            "min": -100,
+            "max": 100,
+            "step": 0.001
+          },
+          "default": {
+            "number": 0
+          }
+        },
+        "up": {
+          "label": "How far up a flat weapon it sits",
+          "kind": {
+            "kind": "number",
+            "min": -100,
+            "max": 100,
+            "step": 0.001
+          },
+          "default": {
+            "number": 0
+          }
+        }
+      }
+    }
+  }
+}

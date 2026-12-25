@@ -81,10 +81,44 @@ function game.main()
 	return cache.main
 end
 
+--- The shared state the game declares, by component, in the form an edit
+--- declares it: {label, fields = {[key] = {label, kind = {kind, …},
+--- default}}}. game.json writes a field's type beside its label, and its
+--- default plain.
+function game.state()
+	if cache.state then
+		return cache.state
+	end
+	local out = {}
+	local state = game.main().state
+	for id, component in if type(state) == "table" then state else {} do
+		local fields = {}
+		if type(component) == "table" and type(component.fields) == "table" then
+			for key, field in component.fields do
+				local kind = {}
+				for name, value in field do
+					if name ~= "label" and name ~= "default" and name ~= "type" then
+						kind[name] = value
+					end
+				end
+				kind.kind = field.type
+				fields[key] = {
+					label = field.label,
+					kind = kind,
+					-- A choice's value is words.
+					default = { [if field.type == "choice" then "text" else field.type] = field.default },
+				}
+			end
+		end
+		out[id] = { label = if type(component) == "table" then component.label else nil, fields = fields }
+	end
+	cache.state = out
+	return out
+end
+
 --- Whether the game declares the shared-state component `key`.
 function game.declares(key: string): boolean
-	local state = game.main().state
-	return type(state) == "table" and state[key] ~= nil
+	return game.state()[key] ~= nil
 end
 
 --- Whether the game has the control `id`.
@@ -122,8 +156,8 @@ local function walk(node, scene: string, out)
 		end
 		local state = {}
 		if type(node.state) == "table" then
-			for key in node.state do
-				state[key] = true
+			for key, fields in node.state do
+				state[key] = if type(fields) == "table" then fields else {}
 			end
 		end
 		local player = node.player
@@ -133,6 +167,7 @@ local function walk(node, scene: string, out)
 			scene = scene,
 			player = type(player) == "number" and player >= 1,
 			template = node.template == true or node.player_template == true,
+			joins = node.player_template == true,
 			behaviours = behaviours,
 			state = state,
 			item = node.item ~= nil,
@@ -146,7 +181,7 @@ local function walk(node, scene: string, out)
 end
 
 --- Every object of every scene: {id, name, scene, player, behaviours =
---- {[id] = {kind, settings}}, state = {[component] = true}}.
+--- {[id] = {kind, settings}}, state = {[component] = its fields}}.
 function game.objects()
 	if cache.objects then
 		return cache.objects
@@ -178,11 +213,12 @@ function game.object(id: string)
 	return nil
 end
 
---- The game's player objects.
+--- The game's player objects, and the player template each player who
+--- joins is given a copy of.
 function game.players()
 	local out = {}
 	for _, object in game.objects() do
-		if object.player then
+		if object.player or object.joins then
 			table.insert(out, object)
 		end
 	end
@@ -240,14 +276,19 @@ function game.missions()
 	return out
 end
 
---- The game's screens/hud.html, or nil when it has none.
-function game.hud(): string?
-	for _, path in game.paths("screens/hud.html") do
-		if path == "screens/hud.html" then
+--- The text of the game's file at `path`, or nil when it has none.
+function game.text(path: string): string?
+	for _, found in game.paths(path) do
+		if found == path then
 			return read_whole(path)
 		end
 	end
 	return nil
+end
+
+--- The game's screens/hud.html, or nil when it has none.
+function game.hud(): string?
+	return game.text("screens/hud.html")
 end
 
 return game

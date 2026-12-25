@@ -1,7 +1,6 @@
 -- What every Toon Looks tool shares: the looks, how a game is read, and
 -- the edits that put a look on or take it off. Nothing here names one
 -- game: it reads each game's own materials, shapes, world and cameras.
-local json = require("studio/json")
 local shaders = require("studio/shaders")
 
 local looks = {}
@@ -351,7 +350,7 @@ end
 -- shaders, its worlds and cameras with screen effects, its shapes and
 -- what already wears the pack's paint.
 function looks.read_game()
-	local game = json.read_file("game.json")
+	local game = studio.read_game_json({ path = "game.json" })
 	local files = {}
 	for _, file in studio.list_game_files({}).files or {} do
 		files[file.path] = true
@@ -367,8 +366,8 @@ function looks.read_game()
 		stuck = {},
 		scripted = 0,
 	}
-	local function walk(nodes)
-		for _, node in nodes or {} do
+	local function look_at(nodes)
+		for _, node in nodes do
 			if node.world == true then
 				table.insert(read.worlds, node)
 			elseif type(node.screen_effect) == "string" and node.screen_effect ~= "" then
@@ -396,13 +395,12 @@ function looks.read_game()
 			elseif node.script ~= nil and type(node.shape) == "string" and node.shape ~= "none" and node.material == nil then
 				read.scripted += 1
 			end
-			walk(node.children)
 		end
 	end
 	for _, scene in game.scenes or {} do
 		local file = "scenes/" .. scene .. ".json"
 		if files[file] then
-			walk(json.read_file(file).children)
+			look_at(studio.read_game_json({ path = file, flat = true }))
 		end
 	end
 	return read
@@ -421,6 +419,7 @@ local TOON_IGNORES = {
 	"clearcoat_map", "clearcoat_roughness_map", "clearcoat_normal_map", "clearcoat_normal_scale",
 	"iridescence", "iridescence_ior", "iridescence_thickness_range",
 	"iridescence_map", "iridescence_thickness_map",
+	"subsurface", "subsurface_colour", "subsurface_radius",
 }
 
 -- The values game.json writes for every material, whether set or not: a

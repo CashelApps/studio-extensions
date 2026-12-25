@@ -1,0 +1,114 @@
+{
+  "about": "The same worlds in a flat game, dug block by block",
+  "space": "2d",
+  "start": [
+    {
+      "edit": "create_scene",
+      "scene": "main",
+      "name": "Main"
+    },
+    {
+      "edit": "create_object",
+      "object": "hero",
+      "name": "Hero",
+      "parent": {
+        "scene": "main"
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "hero",
+        "key": "player"
+      },
+      "value": 1
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "hero",
+        "key": "position"
+      },
+      "value": {
+        "vector": [
+          0.0,
+          1.0
+        ]
+      }
+    }
+  ],
+  "steps": [
+    {
+      "tool": "set_up",
+      "arguments": {
+        "world": "Crystal deep"
+      },
+      "expect": {
+        "says": "Made a mine for it to lie in",
+        "changes": true,
+        "game_has": "cashel.diggable_worlds.flat_mine"
+      }
+    },
+    {
+      "tool": "check_digging",
+      "arguments": {},
+      "expect": {
+        "says": "Everything a digging game needs is there",
+        "changes": false
+      }
+    },
+    {
+      "tool": "make_flat_mine",
+      "arguments": {
+        "mine_wide": 30,
+        "mine_deep": 60,
+        "mine_caves": 10
+      },
+      "expect": {
+        "says": "30 blocks wide and 60 deep",
+        "changes": true
+      }
+    },
+    {
+      "tool": "make_flat_mine",
+      "arguments": {},
+      "expect": {
+        "says": "30 blocks wide and 60 deep",
+        "changes": false
+      }
+    },
+    {
+      "tool": "set_ground",
+      "arguments": {
+        "layers": "Grass 1, Ground 5, Rock"
+      },
+      "expect": {
+        "says": "Rock all the way down",
+        "changes": true
+      }
+    },
+    {
+      "tool": "shape_land",
+      "arguments": {},
+      "expect": {
+        "stops": "flat (2D) game"
+      }
+    },
+    {
+      "tool": "carve_caves",
+      "arguments": {},
+      "expect": {
+        "stops": "flat (2D) game"
+      }
+    },
+    {
+      "tool": "see_inside",
+      "arguments": {},
+      "expect": {
+        "stops": "flat (2D) game"
+      }
+    }
+  ]
+}

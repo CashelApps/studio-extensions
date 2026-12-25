@@ -1,0 +1,1580 @@
+{
+ "theme": "studio",
+ "mode": "studio",
+ "reads": [
+  "window"
+ ],
+ "ui": [
+  {
+   "astryx": "EmptyState",
+   "when": {
+    "key": "read.window.empty"
+   },
+   "props": {
+    "title": "Set the game up first",
+    "description": "The Overview page gives this game its book of stats, skills and loot.",
+    "icon": "book"
+   },
+   "slots": {
+    "actions": [
+     {
+      "astryx": "Button",
+      "run": "window",
+      "args": {
+       "do": "open",
+       "page": "overview"
+      },
+      "props": {
+       "label": "Go to the Overview",
+       "variant": "secondary",
+       "size": "sm"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "astryx": "HStack",
+   "when": {
+    "key": "read.window.ready"
+   },
+   "props": {
+    "gap": 5,
+    "vAlign": "start"
+   },
+   "children": [
+    {
+     "astryx": "VStack",
+     "props": {
+      "gap": 3,
+      "width": "260px"
+     },
+     "children": [
+      {
+       "astryx": "Button",
+       "run": "window",
+       "args": {
+        "do": "new",
+        "of": "abilities"
+       },
+       "props": {
+        "label": "New ability",
+        "variant": "secondary",
+        "size": "sm",
+        "icon": "plus"
+       }
+      },
+      {
+       "astryx": "List",
+       "props": {
+        "density": "compact",
+        "hasDividers": false
+       },
+       "children": [
+        {
+         "astryx": "ListItem",
+         "run": "window",
+         "args": {
+          "do": "edit",
+          "of": "abilities",
+          "id": {
+           "bind": "item.id"
+          }
+         },
+         "each": "read.window.abilities",
+         "bind": {
+          "label": "item.name",
+          "description": "item.says",
+          "isSelected": "item.on"
+         },
+         "slots": {
+          "startContent": [
+           {
+            "astryx": "Thumbnail",
+            "bind": {
+             "picture": "item.picture",
+             "alt": "item.name"
+            },
+            "props": {
+             "size": "sm"
+            }
+           }
+          ]
+         }
+        }
+       ]
+      },
+      {
+       "astryx": "Divider"
+      },
+      {
+       "astryx": "Text",
+       "props": {
+        "type": "label"
+       },
+       "children": "Lasting effects"
+      },
+      {
+       "astryx": "Button",
+       "run": "window",
+       "args": {
+        "do": "new",
+        "of": "buffs"
+       },
+       "props": {
+        "label": "New effect",
+        "variant": "secondary",
+        "size": "sm",
+        "icon": "plus"
+       }
+      },
+      {
+       "astryx": "List",
+       "props": {
+        "density": "compact",
+        "hasDividers": false
+       },
+       "children": [
+        {
+         "astryx": "ListItem",
+         "run": "window",
+         "args": {
+          "do": "edit",
+          "of": "buffs",
+          "id": {
+           "bind": "item.id"
+          }
+         },
+         "each": "read.window.buffs",
+         "bind": {
+          "label": "item.name",
+          "description": "item.says",
+          "isSelected": "item.on"
+         },
+         "slots": {
+          "startContent": [
+           {
+            "astryx": "Thumbnail",
+            "bind": {
+             "picture": "item.picture",
+             "alt": "item.name"
+            },
+            "props": {
+             "size": "sm"
+            }
+           }
+          ]
+         }
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "astryx": "StackItem",
+     "props": {
+      "size": "fill"
+     },
+     "children": [
+      {
+       "astryx": "EmptyState",
+       "when": {
+        "key": "read.window.nothing_open"
+       },
+       "props": {
+        "title": "Pick an ability to change it",
+        "description": "Or add one: what heroes and foes do when they fight, heal or move.",
+        "icon": "flame",
+        "isCompact": true
+       }
+      },
+      {
+       "astryx": "VStack",
+       "when": {
+        "key": "ability_title"
+       },
+       "props": {
+        "gap": 4,
+        "padding": 3
+       },
+       "children": [
+        {
+         "astryx": "HStack",
+         "props": {
+          "gap": 2,
+          "vAlign": "center"
+         },
+         "children": [
+          {
+           "astryx": "Thumbnail",
+           "bind": {
+            "picture": "read.window.ability.picture",
+            "alt": "ability_title"
+           },
+           "props": {
+            "size": "md"
+           }
+          },
+          {
+           "astryx": "StackItem",
+           "props": {
+            "size": "fill"
+           },
+           "children": [
+            {
+             "astryx": "VStack",
+             "props": {
+              "gap": 1,
+              "hAlign": "start"
+             },
+             "children": [
+              {
+               "astryx": "Heading",
+               "bind": {
+                "children": "ability_title"
+               },
+               "props": {
+                "level": 3,
+                "maxLines": 1
+               }
+              },
+              {
+               "astryx": "Text",
+               "bind": {
+                "children": "ability_was"
+               },
+               "props": {
+                "type": "code",
+                "maxLines": 1
+               }
+              },
+              {
+               "astryx": "Badge",
+               "when": {
+                "key": "read.window.ability.changed"
+               },
+               "props": {
+                "label": "Not saved yet",
+                "variant": "warning"
+               }
+              }
+             ]
+            }
+           ]
+          },
+          {
+           "astryx": "Button",
+           "run": "window",
+           "args": {
+            "do": "save",
+            "of": "abilities"
+           },
+           "props": {
+            "label": "Save",
+            "variant": "primary",
+            "size": "sm",
+            "icon": "check"
+           }
+          },
+          {
+           "astryx": "IconButton",
+           "run": "window",
+           "args": {
+            "do": "copy",
+            "of": "abilities"
+           },
+           "when": {
+            "key": "read.window.ability.kept"
+           },
+           "props": {
+            "icon": "copy",
+            "label": "Make another like it",
+            "variant": "ghost",
+            "size": "sm"
+           }
+          },
+          {
+           "astryx": "AlertDialog",
+           "run": "window",
+           "args": {
+            "do": "remove",
+            "of": "abilities"
+           },
+           "when": {
+            "key": "read.window.ability.kept"
+           },
+           "props": {
+            "button": {
+             "label": "Take out",
+             "icon": "trash",
+             "variant": "ghost",
+             "size": "sm"
+            },
+            "title": "Take this ability out of the book?",
+            "description": "What uses it is named, so you can put it right. Undo brings it back.",
+            "actionLabel": "Take it out",
+            "actionVariant": "destructive"
+           }
+          },
+          {
+           "astryx": "IconButton",
+           "run": "window",
+           "args": {
+            "do": "close",
+            "of": "abilities"
+           },
+           "props": {
+            "icon": "close",
+            "label": "Close",
+            "variant": "ghost",
+            "size": "sm"
+           }
+          }
+         ]
+        },
+        {
+         "astryx": "Text",
+         "bind": {
+          "children": "read.window.ability.used"
+         },
+         "props": {
+          "type": "supporting",
+          "maxLines": 2
+         }
+        },
+        {
+         "astryx": "Banner",
+         "when": {
+          "key": "read.window.ability.wrong"
+         },
+         "bind": {
+          "description": "read.window.ability.wrong"
+         },
+         "props": {
+          "status": "warning",
+          "title": "Something here needs a look"
+         }
+        },
+        {
+         "astryx": "Grid",
+         "props": {
+          "columns": {
+           "minWidth": 150,
+           "max": 2
+          },
+          "gap": 3
+         },
+         "children": [
+          {
+           "astryx": "TextInput",
+           "key": "ability_name",
+           "default": "",
+           "props": {
+            "label": "Name",
+            "size": "sm"
+           }
+          },
+          {
+           "astryx": "Selector",
+           "key": "ability_kind",
+           "default": "shot",
+           "props": {
+            "label": "How it works",
+            "options": [
+             {
+              "value": "shot",
+              "label": "Shot",
+              "description": "Fires something that flies: a fireball, an arrow, a rocket."
+             },
+             {
+              "value": "area",
+              "label": "Area",
+              "description": "Strikes a place in reach: a meteor, a trap, a rain of arrows."
+             },
+             {
+              "value": "around",
+              "label": "Around its user",
+              "description": "Strikes everything round its user: a shockwave, a nova."
+             },
+             {
+              "value": "cone",
+              "label": "Cone",
+              "description": "Strikes what is in front: a cleave, a breath of fire."
+             },
+             {
+              "value": "chain",
+              "label": "Chain",
+              "description": "Strikes the nearest foe and jumps on to more: lightning."
+             },
+             {
+              "value": "self",
+              "label": "On its user",
+              "description": "Heals or strengthens its user, and friends within its radius."
+             },
+             {
+              "value": "dash",
+              "label": "Dash",
+              "description": "Throws its user forward, striking what it passes."
+             },
+             {
+              "value": "summon",
+              "label": "Summon",
+              "description": "Brings an object into play beside its user."
+             },
+             {
+              "value": "own",
+              "label": "A script of your own",
+              "description": "Only shows where, if it has a radius: one of the game's own scripts hears `ability_used` and does the rest."
+             }
+            ],
+            "size": "sm",
+            "hasSearch": true
+           }
+          }
+         ]
+        },
+        {
+         "astryx": "Text",
+         "bind": {
+          "children": "read.window.ability.about"
+         },
+         "props": {
+          "type": "supporting"
+         }
+        },
+        {
+         "astryx": "TextArea",
+         "key": "ability_about",
+         "default": "",
+         "props": {
+          "label": "What players read about it",
+          "rows": 2,
+          "maxLength": 200
+         }
+        },
+        {
+         "astryx": "Banner",
+         "when": {
+          "key": "read.window.ability.now"
+         },
+         "bind": {
+          "description": "read.window.ability.now"
+         },
+         "props": {
+          "status": "info",
+          "title": "As it plays",
+          "icon": "bolt",
+          "container": "card"
+         }
+        },
+        {
+         "astryx": "Collapsible",
+         "props": {
+          "trigger": "What it does",
+          "defaultIsOpen": true
+         },
+         "children": [
+          {
+           "astryx": "VStack",
+           "props": {
+            "gap": 4,
+            "padding": 2
+           },
+           "children": [
+            {
+             "astryx": "Grid",
+             "props": {
+              "columns": {
+               "minWidth": 150,
+               "max": 3
+              },
+              "gap": 3
+             },
+             "children": [
+              {
+               "astryx": "TextInput",
+               "key": "ability_amount",
+               "default": "",
+               "when": {
+                "key": "read.window.ability.uses.strikes"
+               },
+               "props": {
+                "label": "Damage or healing",
+                "size": "sm",
+                "placeholder": "10 + 1.2 * might"
+               }
+              },
+              {
+               "astryx": "TextInput",
+               "key": "ability_type",
+               "default": "",
+               "when": {
+                "key": "read.window.ability.uses.strikes"
+               },
+               "props": {
+                "label": "Damage type",
+                "size": "sm",
+                "placeholder": "fire"
+               }
+              },
+              {
+               "astryx": "Selector",
+               "key": "ability_targets",
+               "default": "usual",
+               "when": {
+                "key": "read.window.ability.uses.strikes"
+               },
+               "props": {
+                "label": "Reaches",
+                "options": [
+                 {
+                  "value": "usual",
+                  "label": "Whom its kind usually does"
+                 },
+                 {
+                  "value": "foes",
+                  "label": "Foes"
+                 },
+                 {
+                  "value": "friends",
+                  "label": "Friends"
+                 }
+                ],
+                "size": "sm"
+               }
+              }
+             ]
+            },
+            {
+             "astryx": "Text",
+             "bind": {
+              "children": "read.window.formula_words"
+             },
+             "props": {
+              "type": "supporting"
+             }
+            },
+            {
+             "astryx": "Switch",
+             "key": "ability_heals",
+             "default": false,
+             "when": {
+              "key": "read.window.ability.uses.strikes"
+             },
+             "props": {
+              "label": "Heals instead of hurting",
+              "size": "sm"
+             }
+            },
+            {
+             "field": {
+              "kind": "object",
+              "key": "ability_effect",
+              "label": "Lasting effect it gives"
+             }
+            },
+            {
+             "astryx": "NumberInput",
+             "key": "ability_push",
+             "when": {
+              "key": "read.window.ability.uses.strikes"
+             },
+             "props": {
+              "label": "Push",
+              "description": "Below 0 it pulls.",
+              "size": "sm",
+              "min": -100,
+              "max": 100
+             }
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "astryx": "Collapsible",
+         "props": {
+          "trigger": "What it takes",
+          "defaultIsOpen": true
+         },
+         "children": [
+          {
+           "astryx": "VStack",
+           "props": {
+            "gap": 4,
+            "padding": 2
+           },
+           "children": [
+            {
+             "astryx": "Grid",
+             "props": {
+              "columns": {
+               "minWidth": 150,
+               "max": 3
+              },
+              "gap": 3
+             },
+             "children": [
+              {
+               "astryx": "NumberInput",
+               "key": "ability_cost",
+               "props": {
+                "label": "Costs",
+                "size": "sm",
+                "min": 0,
+                "max": 1000000
+               }
+              },
+              {
+               "astryx": "TextInput",
+               "key": "ability_bar",
+               "default": "",
+               "props": {
+                "label": "From the bar",
+                "size": "sm",
+                "placeholder": "The first one"
+               }
+              },
+              {
+               "astryx": "NumberInput",
+               "key": "ability_cooldown",
+               "props": {
+                "label": "Ready again after",
+                "step": 0.1,
+                "size": "sm",
+                "min": 0,
+                "max": 3600,
+                "units": "s"
+               }
+              },
+              {
+               "astryx": "NumberInput",
+               "key": "ability_cast",
+               "props": {
+                "label": "Winds up for",
+                "step": 0.1,
+                "size": "sm",
+                "min": 0,
+                "max": 30,
+                "units": "s"
+               }
+              },
+              {
+               "astryx": "NumberInput",
+               "key": "ability_needs_level",
+               "props": {
+                "label": "From level",
+                "size": "sm",
+                "min": 0,
+                "max": 100000,
+                "isIntegerOnly": true
+               }
+              }
+             ]
+            },
+            {
+             "astryx": "Switch",
+             "key": "ability_everyone",
+             "default": false,
+             "props": {
+              "label": "Every hero knows it",
+              "size": "sm"
+             }
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "astryx": "Collapsible",
+         "props": {
+          "trigger": "How far and how many",
+          "defaultIsOpen": true
+         },
+         "children": [
+          {
+           "astryx": "VStack",
+           "props": {
+            "gap": 4,
+            "padding": 2
+           },
+           "children": [
+            {
+             "astryx": "Grid",
+             "props": {
+              "columns": {
+               "minWidth": 150,
+               "max": 3
+              },
+              "gap": 3
+             },
+             "children": [
+              {
+               "astryx": "NumberInput",
+               "key": "ability_reach",
+               "when": {
+                "key": "read.window.ability.uses.reach"
+               },
+               "props": {
+                "label": "Reach",
+                "size": "sm",
+                "min": 0,
+                "max": 1000,
+                "units": "tiles"
+               }
+              },
+              {
+               "astryx": "NumberInput",
+               "key": "ability_radius",
+               "when": {
+                "key": "read.window.ability.uses.radius"
+               },
+               "props": {
+                "label": "Width",
+                "step": 0.1,
+                "size": "sm",
+                "min": 0,
+                "max": 200,
+                "units": "tiles"
+               }
+              },
+              {
+               "astryx": "NumberInput",
+               "key": "ability_angle",
+               "when": {
+                "key": "read.window.ability.uses.angle"
+               },
+               "props": {
+                "label": "Cone",
+                "size": "sm",
+                "min": 1,
+                "max": 360,
+                "units": "°"
+               }
+              },
+              {
+               "astryx": "NumberInput",
+               "key": "ability_speed",
+               "when": {
+                "key": "read.window.ability.uses.speed"
+               },
+               "props": {
+                "label": "Speed",
+                "size": "sm",
+                "min": 0.1,
+                "max": 500,
+                "units": "tiles/s"
+               }
+              },
+              {
+               "astryx": "NumberInput",
+               "key": "ability_shots",
+               "when": {
+                "key": "read.window.ability.uses.shots"
+               },
+               "props": {
+                "label": "How many",
+                "size": "sm",
+                "min": 1,
+                "max": 24,
+                "isIntegerOnly": true
+               }
+              },
+              {
+               "astryx": "NumberInput",
+               "key": "ability_spread",
+               "when": {
+                "key": "read.window.ability.uses.spread"
+               },
+               "props": {
+                "label": "Degrees between two",
+                "size": "sm",
+                "min": 0,
+                "max": 360,
+                "units": "°"
+               }
+              },
+              {
+               "astryx": "NumberInput",
+               "key": "ability_homing",
+               "when": {
+                "key": "read.window.ability.uses.homing"
+               },
+               "props": {
+                "label": "Homing, 0 to 1",
+                "step": 0.05,
+                "size": "sm",
+                "min": 0,
+                "max": 1
+               }
+              },
+              {
+               "astryx": "NumberInput",
+               "key": "ability_pierces",
+               "when": {
+                "key": "read.window.ability.uses.pierces"
+               },
+               "props": {
+                "label": "Goes through",
+                "size": "sm",
+                "min": 0,
+                "max": 100,
+                "isIntegerOnly": true,
+                "units": "foes"
+               }
+              },
+              {
+               "astryx": "NumberInput",
+               "key": "ability_jumps",
+               "when": {
+                "key": "read.window.ability.uses.jumps"
+               },
+               "props": {
+                "label": "Jumps",
+                "size": "sm",
+                "min": 0,
+                "max": 30,
+                "isIntegerOnly": true
+               }
+              },
+              {
+               "astryx": "NumberInput",
+               "key": "ability_lasts",
+               "when": {
+                "key": "read.window.ability.uses.lasts"
+               },
+               "props": {
+                "label": "Lasts",
+                "size": "sm",
+                "min": 0,
+                "max": 600,
+                "units": "s"
+               }
+              },
+              {
+               "astryx": "NumberInput",
+               "key": "ability_every",
+               "when": {
+                "key": "read.window.ability.uses.every"
+               },
+               "props": {
+                "label": "Strikes every",
+                "step": 0.05,
+                "size": "sm",
+                "min": 0.05,
+                "max": 60,
+                "units": "s"
+               }
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "astryx": "Collapsible",
+         "props": {
+          "trigger": "Its looks and sounds",
+          "defaultIsOpen": false
+         },
+         "children": [
+          {
+           "astryx": "VStack",
+           "props": {
+            "gap": 4,
+            "padding": 2
+           },
+           "children": [
+            {
+             "astryx": "Grid",
+             "props": {
+              "columns": {
+               "minWidth": 150,
+               "max": 3
+              },
+              "gap": 3
+             },
+             "children": [
+              {
+               "astryx": "Colour",
+               "key": "ability_colour",
+               "default": "#d8c08a",
+               "props": {
+                "label": "Colour"
+               }
+              },
+              {
+               "astryx": "Selector",
+               "key": "ability_icon",
+               "default": "suits",
+               "props": {
+                "label": "Drawing",
+                "options": [
+                 {
+                  "value": "suits",
+                  "label": "One that suits"
+                 },
+                 {
+                  "value": "arrow",
+                  "label": "Arrow"
+                 },
+                 {
+                  "value": "axe",
+                  "label": "Axe"
+                 },
+                 {
+                  "value": "bag",
+                  "label": "Bag"
+                 },
+                 {
+                  "value": "bolt",
+                  "label": "Bolt"
+                 },
+                 {
+                  "value": "book",
+                  "label": "Book"
+                 },
+                 {
+                  "value": "bow",
+                  "label": "Bow"
+                 },
+                 {
+                  "value": "box",
+                  "label": "Box"
+                 },
+                 {
+                  "value": "chain",
+                  "label": "Chain"
+                 },
+                 {
+                  "value": "check",
+                  "label": "Check"
+                 },
+                 {
+                  "value": "chest",
+                  "label": "Chest"
+                 },
+                 {
+                  "value": "clover",
+                  "label": "Clover"
+                 },
+                 {
+                  "value": "coin",
+                  "label": "Coin"
+                 },
+                 {
+                  "value": "crown",
+                  "label": "Crown"
+                 },
+                 {
+                  "value": "dagger",
+                  "label": "Dagger"
+                 },
+                 {
+                  "value": "dash",
+                  "label": "Dash"
+                 },
+                 {
+                  "value": "drop",
+                  "label": "Drop"
+                 },
+                 {
+                  "value": "eye",
+                  "label": "Eye"
+                 },
+                 {
+                  "value": "feather",
+                  "label": "Feather"
+                 },
+                 {
+                  "value": "feet",
+                  "label": "Feet"
+                 },
+                 {
+                  "value": "fist",
+                  "label": "Fist"
+                 },
+                 {
+                  "value": "flame",
+                  "label": "Flame"
+                 },
+                 {
+                  "value": "food",
+                  "label": "Food"
+                 },
+                 {
+                  "value": "frost",
+                  "label": "Frost"
+                 },
+                 {
+                  "value": "gem",
+                  "label": "Gem"
+                 },
+                 {
+                  "value": "gun",
+                  "label": "Gun"
+                 },
+                 {
+                  "value": "hammer",
+                  "label": "Hammer"
+                 },
+                 {
+                  "value": "hand",
+                  "label": "Hand"
+                 },
+                 {
+                  "value": "head",
+                  "label": "Head"
+                 },
+                 {
+                  "value": "heal",
+                  "label": "Heal"
+                 },
+                 {
+                  "value": "heart",
+                  "label": "Heart"
+                 },
+                 {
+                  "value": "hero",
+                  "label": "Hero"
+                 },
+                 {
+                  "value": "hourglass",
+                  "label": "Hourglass"
+                 },
+                 {
+                  "value": "key",
+                  "label": "Key"
+                 },
+                 {
+                  "value": "leaf",
+                  "label": "Leaf"
+                 },
+                 {
+                  "value": "legs",
+                  "label": "Legs"
+                 },
+                 {
+                  "value": "lock",
+                  "label": "Lock"
+                 },
+                 {
+                  "value": "material",
+                  "label": "Material"
+                 },
+                 {
+                  "value": "meteor",
+                  "label": "Meteor"
+                 },
+                 {
+                  "value": "moon",
+                  "label": "Moon"
+                 },
+                 {
+                  "value": "neck",
+                  "label": "Neck"
+                 },
+                 {
+                  "value": "nova",
+                  "label": "Nova"
+                 },
+                 {
+                  "value": "orb",
+                  "label": "Orb"
+                 },
+                 {
+                  "value": "potion",
+                  "label": "Potion"
+                 },
+                 {
+                  "value": "ring",
+                  "label": "Ring"
+                 },
+                 {
+                  "value": "roar",
+                  "label": "Roar"
+                 },
+                 {
+                  "value": "scroll",
+                  "label": "Scroll"
+                 },
+                 {
+                  "value": "shield",
+                  "label": "Shield"
+                 },
+                 {
+                  "value": "skull",
+                  "label": "Skull"
+                 },
+                 {
+                  "value": "slash",
+                  "label": "Slash"
+                 },
+                 {
+                  "value": "staff",
+                  "label": "Staff"
+                 },
+                 {
+                  "value": "star",
+                  "label": "Star"
+                 },
+                 {
+                  "value": "sun",
+                  "label": "Sun"
+                 },
+                 {
+                  "value": "sword",
+                  "label": "Sword"
+                 },
+                 {
+                  "value": "up",
+                  "label": "Up"
+                 }
+                ],
+                "hasSearch": true,
+                "size": "sm"
+               }
+              },
+              {
+               "astryx": "TextInput",
+               "key": "ability_clip",
+               "default": "",
+               "props": {
+                "label": "Animation of its user",
+                "size": "sm",
+                "placeholder": "attack"
+               }
+              }
+             ]
+            },
+            {
+             "astryx": "Grid",
+             "props": {
+              "columns": {
+               "minWidth": 150,
+               "max": 3
+              },
+              "gap": 3
+             },
+             "children": [
+              {
+               "field": {
+                "kind": "asset",
+                "key": "ability_picture",
+                "label": "Picture",
+                "kinds": [
+                 "picture"
+                ]
+               }
+              },
+              {
+               "field": {
+                "kind": "asset",
+                "key": "ability_sound",
+                "label": "Sound",
+                "kinds": [
+                 "sound"
+                ]
+               }
+              },
+              {
+               "field": {
+                "kind": "asset",
+                "key": "ability_hit_sound",
+                "label": "Sound as it strikes",
+                "kinds": [
+                 "sound"
+                ]
+               }
+              },
+              {
+               "field": {
+                "kind": "object",
+                "key": "ability_object",
+                "label": "What it fires or makes"
+               },
+               "when": {
+                "key": "read.window.ability.uses.object"
+               }
+              },
+              {
+               "field": {
+                "kind": "object",
+                "key": "ability_burst",
+                "label": "What shows where it strikes"
+               }
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "astryx": "VStack",
+       "when": {
+        "key": "buff_title"
+       },
+       "props": {
+        "gap": 4,
+        "padding": 3
+       },
+       "children": [
+        {
+         "astryx": "HStack",
+         "props": {
+          "gap": 2,
+          "vAlign": "center"
+         },
+         "children": [
+          {
+           "astryx": "Thumbnail",
+           "bind": {
+            "picture": "read.window.buff.picture",
+            "alt": "buff_title"
+           },
+           "props": {
+            "size": "md"
+           }
+          },
+          {
+           "astryx": "StackItem",
+           "props": {
+            "size": "fill"
+           },
+           "children": [
+            {
+             "astryx": "VStack",
+             "props": {
+              "gap": 1,
+              "hAlign": "start"
+             },
+             "children": [
+              {
+               "astryx": "Heading",
+               "bind": {
+                "children": "buff_title"
+               },
+               "props": {
+                "level": 3,
+                "maxLines": 1
+               }
+              },
+              {
+               "astryx": "Text",
+               "bind": {
+                "children": "buff_was"
+               },
+               "props": {
+                "type": "code",
+                "maxLines": 1
+               }
+              },
+              {
+               "astryx": "Badge",
+               "when": {
+                "key": "read.window.buff.changed"
+               },
+               "props": {
+                "label": "Not saved yet",
+                "variant": "warning"
+               }
+              }
+             ]
+            }
+           ]
+          },
+          {
+           "astryx": "Button",
+           "run": "window",
+           "args": {
+            "do": "save",
+            "of": "buffs"
+           },
+           "props": {
+            "label": "Save",
+            "variant": "primary",
+            "size": "sm",
+            "icon": "check"
+           }
+          },
+          {
+           "astryx": "IconButton",
+           "run": "window",
+           "args": {
+            "do": "copy",
+            "of": "buffs"
+           },
+           "when": {
+            "key": "read.window.buff.kept"
+           },
+           "props": {
+            "icon": "copy",
+            "label": "Make another like it",
+            "variant": "ghost",
+            "size": "sm"
+           }
+          },
+          {
+           "astryx": "AlertDialog",
+           "run": "window",
+           "args": {
+            "do": "remove",
+            "of": "buffs"
+           },
+           "when": {
+            "key": "read.window.buff.kept"
+           },
+           "props": {
+            "button": {
+             "label": "Take out",
+             "icon": "trash",
+             "variant": "ghost",
+             "size": "sm"
+            },
+            "title": "Take this effect out of the book?",
+            "description": "What uses it is named, so you can put it right. Undo brings it back.",
+            "actionLabel": "Take it out",
+            "actionVariant": "destructive"
+           }
+          },
+          {
+           "astryx": "IconButton",
+           "run": "window",
+           "args": {
+            "do": "close",
+            "of": "buffs"
+           },
+           "props": {
+            "icon": "close",
+            "label": "Close",
+            "variant": "ghost",
+            "size": "sm"
+           }
+          }
+         ]
+        },
+        {
+         "astryx": "Banner",
+         "when": {
+          "key": "read.window.buff.wrong"
+         },
+         "bind": {
+          "description": "read.window.buff.wrong"
+         },
+         "props": {
+          "status": "warning",
+          "title": "Something here needs a look"
+         }
+        },
+        {
+         "astryx": "TextInput",
+         "key": "buff_name",
+         "default": "",
+         "props": {
+          "label": "Name",
+          "size": "sm"
+         }
+        },
+        {
+         "astryx": "VStack",
+         "props": {
+          "gap": 2
+         },
+         "children": [
+          {
+           "astryx": "Text",
+           "props": {
+            "type": "label"
+           },
+           "children": "What it gives while it lasts"
+          },
+          {
+           "astryx": "Table",
+           "when": {
+            "key": "buff_gives"
+           },
+           "bind": {
+            "data": "buff_gives"
+           },
+           "props": {
+            "columns": [
+             {
+              "key": "what",
+              "header": "What",
+              "pictureKey": "picture"
+             },
+             {
+              "key": "says",
+              "header": "How much"
+             },
+             {
+              "key": "do",
+              "header": "",
+              "kind": "actions",
+              "width": 92,
+              "buttons": [
+               {
+                "label": "Change",
+                "run": "window",
+                "icon": "pencil",
+                "args": {
+                 "do": "change",
+                 "of": "buffs"
+                }
+               },
+               {
+                "label": "Remove",
+                "run": "window",
+                "icon": "trash",
+                "args": {
+                 "do": "drop",
+                 "of": "buffs"
+                }
+               }
+              ]
+             }
+            ],
+            "density": "compact",
+            "dividers": "rows"
+           }
+          },
+          {
+           "astryx": "Grid",
+           "props": {
+            "columns": {
+             "minWidth": 120,
+             "max": 4
+            },
+            "gap": 2,
+            "align": "end"
+           },
+           "children": [
+            {
+             "astryx": "ComplexSelector",
+             "key": "buff_row_what",
+             "args": {
+              "do": "find",
+              "of": "gives"
+             },
+             "search": "window",
+             "props": {
+              "label": "Stat or ability",
+              "size": "sm",
+              "placeholder": "Pick one"
+             }
+            },
+            {
+             "astryx": "Selector",
+             "key": "buff_row_change",
+             "default": "teaches",
+             "props": {
+              "label": "What of it",
+              "size": "sm",
+              "options": [
+               {
+                "value": "teaches",
+                "label": "Teaches it"
+               },
+               {
+                "value": "amount",
+                "label": "Its damage or healing"
+               },
+               {
+                "value": "cost",
+                "label": "Its cost"
+               },
+               {
+                "value": "cooldown",
+                "label": "Seconds to be ready"
+               },
+               {
+                "value": "cast",
+                "label": "Seconds of winding up"
+               },
+               {
+                "value": "reach",
+                "label": "Its reach"
+               },
+               {
+                "value": "radius",
+                "label": "Its width"
+               },
+               {
+                "value": "shots",
+                "label": "Its shots"
+               },
+               {
+                "value": "pierces",
+                "label": "Foes gone through"
+               },
+               {
+                "value": "lasts",
+                "label": "Seconds it lasts"
+               },
+               {
+                "value": "jumps",
+                "label": "Its jumps"
+               },
+               {
+                "value": "push",
+                "label": "Its push"
+               }
+              ]
+             }
+            },
+            {
+             "astryx": "NumberInput",
+             "key": "buff_row_add",
+             "props": {
+              "label": "Points",
+              "size": "sm"
+             }
+            },
+            {
+             "astryx": "NumberInput",
+             "key": "buff_row_percent",
+             "props": {
+              "label": "Percent",
+              "size": "sm",
+              "units": "%"
+             }
+            },
+            {
+             "astryx": "Button",
+             "run": "window",
+             "args": {
+              "do": "add",
+              "of": "buffs"
+             },
+             "bind": {
+              "label": "buff_row_do"
+             },
+             "props": {
+              "variant": "secondary",
+              "size": "sm",
+              "icon": "plus"
+             }
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "astryx": "Text",
+         "props": {
+          "type": "supporting"
+         },
+         "children": "How long it lasts and what it does each second are settings of the effect object of the same name."
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
