@@ -27,9 +27,10 @@ local LINES, LABELS, STOPS = 150, 40, 40
 -- How far over the ground a line lies, and a name floats, in metres.
 local OVER, NAMED = 0.12, 3.2
 
--- How much of a picture's width one letter of a name takes, and how much
--- of it two names one behind the other keep between them, each on a plate.
-local LETTER, ROW = 0.0105, 0.036
+-- How much of a view's width one letter of a name takes on a page, and how
+-- much of it two names one behind the other keep between them, each on a
+-- plate.
+local LETTER, ROW = 0.017, 0.062
 
 -- The start of `name`, at most `most` bytes of it, with no letter cut in two.
 local function short(name, most)
@@ -367,11 +368,12 @@ function view.homes(places)
 		return nil
 	end
 	local look = above(seen, 10, -48)
-	-- Over its ring, or a line of words behind or in front of it.
-	local row = ROW * across(look)
+	-- Just behind its ring or in front of it, which leaves the ring in sight,
+	-- or over it where there is no room for either.
+	local row = ROW * across(look) * 0.75
 	for _, name in ipairs(names) do
 		local x, y, z = name.at[1], name.at[2], name.at[3]
-		name.spots = { name.at, { x, y, z - row }, { x, y, z + row } }
+		name.spots = { { x, y, z - row }, { x, y, z + row }, name.at }
 	end
 	return { look = look, drawings = on.drawings, unnamed = name_all(on, names, look) }
 end
