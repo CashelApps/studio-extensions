@@ -13,7 +13,8 @@
   models side by side, two charts, and a button that makes them as strong as
   each other.
 - A 3D view of the open Weapon, where you set its grip and its sharp edge on
-  the model, play each of its blows and reshape it with sliders.
+  the model, play each of its blows, reshape it with sliders and take the
+  picture that lists show.
 - A range to try the open Weapon on, which your game never keeps.
 - A Weapons button in the game you are playing: try one, keep it, and see how
   far your last blow reached.

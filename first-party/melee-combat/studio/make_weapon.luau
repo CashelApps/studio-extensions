@@ -94,7 +94,8 @@ function run(input)
 	local deep = outline.deep
 
 	-- DRAWN AS: the ids it was drawn as before, unless another Weapon shows
-	-- the same model, which should stay as it is.
+	-- the same model, which should stay as it is. A picture somebody chose
+	-- for a 3D one stays too.
 	local ids, taken = {}, {}
 	for part, ending in { model = "", picture = if deep then "-picture" else "" } do
 		local old = weapon and before and given(weapon.values[part])
@@ -103,7 +104,8 @@ function run(input)
 				old = nil
 			end
 		end
-		if part == "picture" or deep then
+		local theirs = part == "picture" and deep and weapon and given(weapon.values.picture)
+		if not (theirs and Armoury.chosen(theirs)) and (part == "picture" or deep) then
 			ids[part] = old or Armoury.free_id(name .. ending, taken)
 		end
 	end
@@ -153,5 +155,5 @@ function run(input)
 	local first = `{if weapon then "Reshaped" else "Made"} {name}, {if kind.id == "axe" then "an" else "a"} {string.lower(kind.name)}{if holder then `, and {holder.name} holds it` else ""}.`
 	local more = `{Armoury.words(row)}. It is made of: {values.shape}.`
 	Common.show(Common.PANEL, Common.said({ weapon = id }, "forged", "success", first, more))
-	return { weapon = id, name = name, model = values.model, picture = values.picture, shape = values.shape, row = row, says = `{first} {more}` }
+	return { weapon = id, name = name, model = values.model, picture = all.picture, shape = values.shape, row = row, says = `{first} {more}` }
 end

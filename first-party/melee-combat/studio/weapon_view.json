@@ -40,6 +40,7 @@
       {"kind": "button", "label": "Turn it slowly", "icon": "spin", "does": "spin"},
       {"kind": "button", "label": "Show its wires", "icon": "wire", "does": "wireframe"},
       {"kind": "button", "label": "Show the grid", "icon": "grid", "does": "grid"},
+      {"kind": "button", "label": "Use this view as its picture", "about": "Lists show the Weapon as you see it here, and the forge leaves that picture alone. One Undo takes it back.", "icon": "image", "does": "picture", "key": "picture", "in": "asset"},
       {"kind": "button", "label": "Save a picture", "icon": "camera", "does": "picture"}
     ]}
   ],

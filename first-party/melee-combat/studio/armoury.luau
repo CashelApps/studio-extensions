@@ -19,6 +19,9 @@ Armoury.KIND = KIND
 -- The form that shapes the open Weapon keeps its choices under this name.
 Armoury.SHAPE = "weapon_shape"
 
+-- What the name of a picture the forge drew of a 3D Weapon ends with.
+local DRAWN = ", picture"
+
 -- FINDING ONE ----------------------------------------------------------
 
 --- Every Weapon in the game, each `{ id, name, values, own }`.
@@ -86,6 +89,14 @@ function Armoury.free_id(name: string, taken: { [string]: any }?): string
 		taken[id] = true
 	end
 	return id
+end
+
+--- Whether the picture `id` is one somebody chose for a Weapon, such as one
+--- they took of it in its viewer, and not one the forge drew for lists.
+function Armoury.chosen(id: string): boolean
+	local had = Common.head().assets
+	local held = if type(had) == "table" then had[id] else nil
+	return type(held) == "table" and string.sub(tostring(held.name), -#DRAWN) ~= DRAWN
 end
 
 --- `name`, or with a number after it when a Weapon has that name already.
@@ -248,13 +259,15 @@ end
 --- what was drawn in the game, and the fields that show and hold it. In a
 --- flat game that is one picture, tip up, which is what the hand holds; in a
 --- 3D one a model, and a picture for lists. `ids` holds the ids to draw them
---- as: `model` and `picture`.
+--- as, `model` and `picture`. With no `picture`, a 3D one's stays as it is.
 function Armoury.forge(chosen, name: string, deep: boolean, ids)
 	local L = Forge.layout(chosen, name)
 	local places = Forge.places(L)
-	local picture = drawn(studio.draw_game_picture({
-		asset = ids.picture, name = if deep then `{name}, picture` else name, recipe = Forge.picture(L, not deep), seed = chosen.seed,
-	}), name)
+	local picture = if ids.picture
+		then drawn(studio.draw_game_picture({
+			asset = ids.picture, name = if deep then name .. DRAWN else name, recipe = Forge.picture(L, not deep), seed = chosen.seed,
+		}), name)
+		else {}
 	local edits = {}
 	for _, edit in picture.add or {} do
 		table.insert(edits, edit)

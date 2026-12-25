@@ -43,6 +43,9 @@ draws a second.
   it lands and how long it takes from start to end.
 - For a weapon the forge drew, the sliders on the right change its length,
   curve, wear and colours. Each one is drawn as you let go.
+- **More** has **Use this view as its picture**. Turn the model how you like it
+  first. Lists show that picture from then on, and the forge leaves it alone
+  when you reshape the Weapon.
 
 ## Try it on a range
 
@@ -88,8 +91,9 @@ counts. Press a heading to sort by it, and press a row to open that Weapon.
   Weapon's Power is worked out so that it does. Blows a second changes its Pace,
   and Reach and Throws work the same way. Each change is one Undo.
 - **Tick two or more** to turn their models side by side at one scale, with what
-  differs marked. The charts show the ticked ones too: what each is good at,
-  and which are quick and which are heavy.
+  differs marked. **Flat side** and **Edge on** turn them all at once. The
+  charts show the ticked ones too: what each is good at, and which are quick
+  and which are heavy.
 - **Even them out** brings the ticked ones, or all of them, to the same damage
   a second, damage a blow or best string. They meet at the middle one. Only how
   hard they hit changes, so a dagger stays quick and a maul stays slow.

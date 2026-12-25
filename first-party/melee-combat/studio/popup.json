@@ -1165,6 +1165,9 @@
                       "astryx": "Table",
                       "key": "picked_weapons",
                       "bind": {"data": "read.list_weapons.weapons"},
+                      "tools": [
+                        {"kind": "button", "label": "Untick them all", "icon": "close", "does": "clear", "when": {"key": "picked_weapons"}}
+                      ],
                       "open": {
                         "data": {"row": "id"}
                       },
@@ -1264,6 +1267,11 @@
                 {
                   "astryx": "Compare",
                   "bind": {"rows": "read.list_weapons.weapons"},
+                  "tools": [
+                    {"kind": "button", "label": "Flat side", "about": "Looks at every one's broad side.", "does": "view:Front", "group": "look"},
+                    {"kind": "button", "label": "Edge on", "about": "Looks along every one's edge, to see how thick each is.", "does": "view:Side", "group": "look"},
+                    {"kind": "button", "label": "Show their wires", "icon": "wire", "does": "wireframe", "group": "look"}
+                  ],
                   "props": {
                     "label": "Weapons side by side",
                     "model": "model",
