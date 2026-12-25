@@ -7,7 +7,6 @@ local game = require("../game")
 local util = require("../util")
 
 local LISTS = { weapon = "weapons", part = "parts", finish = "finishes", build = "builds", slot = "slots" }
-local PAGES = { weapon = "weapons", part = "parts", finish = "finishes", build = "fitting", slot = "parts" }
 
 -- `list` without `value`, or nil when that leaves it empty.
 local function without(list, value)
@@ -174,5 +173,5 @@ function run(input)
 	elseif kind == "weapon" then
 		shown = { w_id = "" }
 	end
-	return common.tell(arguments, PAGES[kind], common.say(`{entry.name or entry.id} is out of the kit.`, more), shown)
+	return common.tell(arguments, common.say(`{entry.name or entry.id} is out of the kit.`, more), shown)
 end

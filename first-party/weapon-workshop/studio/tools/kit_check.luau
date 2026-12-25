@@ -18,7 +18,7 @@ function run(_input)
 	local findings = {}
 	if kit then
 		for _, entry in checking.all(kit, 40) do
-			-- What only looks odd is on the workshop's Overview.
+			-- What only looks odd is on the workshop's Weapons page.
 			if entry.level == "stops" and #findings < MOST then
 				table.insert(findings, { rule = "weapon_kit_" .. entry.rule, cause = entry.what, suggestion = entry.fix })
 			end

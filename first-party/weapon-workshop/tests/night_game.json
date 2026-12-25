@@ -1,0 +1,133 @@
+{
+  "about": "In a game set at night the stand has a lamp of its own, and by day it has none",
+  "space": "3d",
+  "start": [
+    {
+      "edit": "create_scene",
+      "scene": "main",
+      "name": "Main"
+    },
+    {
+      "edit": "create_object",
+      "object": "hero",
+      "name": "Hero",
+      "parent": {
+        "scene": "main"
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "hero",
+        "key": "player"
+      },
+      "value": 1
+    },
+    {
+      "edit": "create_object",
+      "object": "eyes",
+      "name": "Eyes",
+      "parent": {
+        "scene": "main"
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "eyes",
+        "key": "camera"
+      },
+      "value": true
+    },
+    {
+      "edit": "attach_behaviour",
+      "object": "eyes",
+      "behaviour": "view",
+      "kind": "camera.first_person"
+    },
+    {
+      "edit": "create_object",
+      "object": "world",
+      "name": "World",
+      "parent": {
+        "scene": "main"
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "world",
+        "key": "world"
+      },
+      "value": true
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "world",
+        "key": "sky_nits"
+      },
+      "value": 9
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "world",
+        "key": "auto_exposure_min"
+      },
+      "value": 3.5
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "world",
+        "key": "auto_exposure_max"
+      },
+      "value": 3.5
+    }
+  ],
+  "steps": [
+    {
+      "tool": "set_up",
+      "arguments": {
+        "shape": "ray",
+        "style": "sci_fi",
+        "weapon_name": "Night Ray"
+      },
+      "expect": {
+        "changes": true,
+        "game_has": "weapon-kit"
+      }
+    },
+    {
+      "tool": "test_fire",
+      "arguments": {
+        "shows": "weapon",
+        "w_id": "night_ray",
+        "w_far": "10"
+      },
+      "expect": {
+        "changes": true,
+        "game_has": "weapon_stand_base_lamp"
+      }
+    },
+    {
+      "tool": "test_fire",
+      "arguments": {
+        "shows": "weapon",
+        "w_id": "night_ray",
+        "w_far": "25"
+      },
+      "expect": {
+        "changes": true,
+        "game_has": "weapon_stand_target_board"
+      }
+    }
+  ]
+}

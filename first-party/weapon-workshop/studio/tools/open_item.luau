@@ -1,6 +1,6 @@
--- Opens one of the kit's weapons, parts, finishes or ready-made builds on its
--- page of the workshop: its values go into the page's fields. The fitting room
--- also takes a weapon as it starts, and a player's share code.
+-- Opens one of the kit's weapons, parts or finishes on its page of the
+-- workshop: its values go into the page's fields. A ready-made build, or a
+-- player's share code, goes on its weapon there.
 
 local Rules = require("game/rules")
 local common = require("../common")
@@ -9,34 +9,52 @@ local util = require("../util")
 
 local LISTS = { weapon = "weapons", part = "parts", finish = "finishes", build = "builds" }
 
--- Puts up a weapon as it starts, or the build a share code stands for.
-local function fitting(arguments, kit)
+-- Puts `shown` on the page, or stops: a page that kept another one's numbers
+-- under this one's name would save them over it.
+local function open(shown, name: string)
+	local why = util.show(shown)
+	if why then
+		error(`{name} can't be opened: {why}`, 0)
+	end
+end
+
+-- The Weapons page with a ready-made build on, the build a share code stands
+-- for, or a weapon as it starts.
+local function on_weapon(arguments, kit)
 	local book, wrong = common.book(kit)
 	if not book then
 		error(`{wrong.what} {wrong.fix}`, 0)
 	end
-	local code = util.given(arguments, "code")
+	local id, code = util.given(arguments, "id"), util.given(arguments, "code")
 	local build, says
-	if code then
+	if id then
+		local entry = common.need_entry(kit, "builds", id)
+		build = Rules.settle(book, entry)
+		says = `{entry.name or entry.id} is on {book.weapon[build.weapon].name}. Save to start it like this.`
+	elseif code then
 		local why, off
 		build, why, off = Rules.read_code(book, code)
 		if not build then
 			error(`That share code can't be read: {why}.`, 0)
 		end
-		says = {}
+		local left = {}
 		for _, gone in off or {} do
 			local part = book.part[gone.part]
-			table.insert(says, `Left off {if part then part.name else gone.part}: {gone.why}`)
+			table.insert(left, `Left off {if part then part.name else gone.part}: {gone.why}`)
 		end
-		says = common.say(`That code is {book.weapon[build.weapon].name}. It is up now.`, says)
+		says = common.say(`That code is on {book.weapon[build.weapon].name}.`, left)
 	else
 		local weapon = common.need_entry(kit, "weapons", util.given(arguments, "weapon"))
 		build = Rules.start(book, weapon.id)
+		says = `{weapon.name} is on the page as it starts.`
 	end
-	local shown = forms.build(kit, book, nil, build)
-	shown.b_code = ""
-	util.show(common.saying(shown, "fitting", says or ""))
-	return { says = says or `{book.weapon[build.weapon].name} is up as it starts.`, page = "fitting" }
+	local shown = forms.weapon(kit, build.weapon)
+	for key, value in forms.slots(kit, book, build) do
+		shown[key] = value
+	end
+	shown.w_finish = forms.pick(kit, "finishes", build.finish, "As it is made")
+	open(shown, book.weapon[build.weapon].name)
+	return { says = says, page = "weapons" }
 end
 
 function run(input)
@@ -47,25 +65,20 @@ function run(input)
 	if not list then
 		error("Open a weapon, a part, a finish or a build.", 0)
 	end
-	local id = util.given(arguments, "id")
-	if kind == "build" and not id then
-		return fitting(arguments, kit)
+	if kind == "build" then
+		return on_weapon(arguments, kit)
 	end
-	local entry = common.need_entry(kit, list, id)
+	local entry = common.need_entry(kit, list, util.given(arguments, "id"))
 	local shown
 	if kind == "weapon" then
 		shown = forms.weapon(kit, entry.id)
 	elseif kind == "part" then
 		shown = forms.part(kit, entry.id)
-	elseif kind == "finish" then
-		shown = forms.finish(kit, entry.id)
 	else
-		local book, wrong = common.book(kit)
-		if not book then
-			error(`{wrong.what} {wrong.fix}`, 0)
-		end
-		shown = forms.build(kit, book, entry.id)
+		shown = forms.finish(kit, entry.id)
 	end
-	util.show(common.saying(shown, nil, ""))
-	return { says = `{entry.name or entry.id} is open.`, page = if kind == "build" then "fitting" else list }
+	open(shown, entry.name or entry.id)
+	-- No words: the page shows what it opened, and a notice for each row
+	-- picked would only be in the way.
+	return { opened = entry.name or entry.id, page = list }
 end

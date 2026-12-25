@@ -120,14 +120,14 @@ function lettering.ready(options, edits): string?
 	end
 	local why = string.gsub(tostring(if ok then got.problem else got), "%.?%s*$", "")
 	if #held > 0 then
-		return `The font {family} couldn't be fetched ({why}), so its words are in one the game has. Press Use it on the Workshop screen page to try again`
+		return `The font {family} couldn't be fetched ({why}), so its words are in one the game has. Press its look on the Players' screen page to try again`
 	end
 	local drew, own = pcall(studio.add_game_font, { description = lettering.drawn() })
 	if drew and own.made then
 		for _, edit in own.add or {} do
 			table.insert(edits, edit)
 		end
-		return `The font {family} couldn't be fetched ({why}), so its words are in plain pixel letters for now. Press Use it on the Workshop screen page to try again`
+		return `The font {family} couldn't be fetched ({why}), so its words are in plain pixel letters for now. Press its look on the Players' screen page to try again`
 	end
 	return `The game has no font, so the workshop's screen shows no words: {why}. Add one on the Screens tab`
 end

@@ -115,7 +115,7 @@ function run(input)
 		table.insert(more, `{util.count(bare, "weapon or part", "weapons and parts")} {if bare == 1 then "has" else "have"} no {if flat then "picture" else "model"}: give each a look.shape and run draw_missing, or a {if flat then "look.picture" else "look.object"} of the game's own`)
 	end
 	local first = `The kit has {util.count(#kit.weapons, "weapon")} and {util.count(#kit.parts, "part")}.`
-	local answer = common.tell(arguments, "overview", common.say(first, more))
+	local answer = common.tell(arguments, common.say(first, more))
 	local problems = {}
 	for _, entry in Rules.check(kit, 12) do
 		if entry.rule ~= "no_weapons" then

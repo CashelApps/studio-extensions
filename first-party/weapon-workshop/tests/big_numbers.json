@@ -1,0 +1,100 @@
+{
+  "about": "A weapon with numbers far past the usual ones is kept and opens again with them",
+  "space": "3d",
+  "start": [
+    {
+      "edit": "create_scene",
+      "scene": "main",
+      "name": "Main"
+    },
+    {
+      "edit": "create_object",
+      "object": "hero",
+      "name": "Hero",
+      "parent": {
+        "scene": "main"
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "hero",
+        "key": "player"
+      },
+      "value": 1
+    },
+    {
+      "edit": "create_object",
+      "object": "eyes",
+      "name": "Eyes",
+      "parent": {
+        "scene": "main"
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "eyes",
+        "key": "camera"
+      },
+      "value": true
+    },
+    {
+      "edit": "attach_behaviour",
+      "object": "eyes",
+      "behaviour": "view",
+      "kind": "camera.first_person"
+    }
+  ],
+  "steps": [
+    {
+      "tool": "set_up",
+      "arguments": {
+        "shape": "rifle",
+        "style": "toy",
+        "weapon_name": "Thumper",
+        "parts": false
+      },
+      "expect": {
+        "changes": true,
+        "says": "Thumper"
+      }
+    },
+    {
+      "tool": "save_weapon",
+      "arguments": {
+        "w_id": "thumper",
+        "w_damage": 400,
+        "w_magazine": 0,
+        "w_fire_rate": 1500,
+        "w_kick_up": 12
+      },
+      "expect": {
+        "changes": true,
+        "says": "Thumper"
+      }
+    },
+    {
+      "tool": "rate_weapon",
+      "arguments": {
+        "w_id": "thumper"
+      },
+      "expect": {
+        "changes": false,
+        "says": "\"a_second\":\"10000\""
+      }
+    },
+    {
+      "tool": "open_item",
+      "arguments": {
+        "kind": "weapon",
+        "id": "thumper"
+      },
+      "expect": {
+        "changes": false
+      }
+    }
+  ]
+}

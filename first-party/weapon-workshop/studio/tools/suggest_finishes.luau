@@ -30,7 +30,6 @@ function run(input)
 	local says = common.save(kit, { reason = `Add {util.count(#ideas, "finish", "finishes")}` })
 	return common.tell(
 		arguments,
-		"finishes",
 		common.say(`Added {util.join(names)}.`, says),
 		forms.finish(kit, first)
 	)
