@@ -250,9 +250,11 @@ function Practice:_light()
 end
 
 --- A mat `wide` and `deep` that a view takes in whole, with what stands on
---- it up to `high`: the bar over a dummy's head when nothing is said.
-function Practice:mat(wide: number, deep: number, high: number?)
-	self.wide, self.deep, self.high = wide, deep, high or 2.35
+--- it up to `high`: the bar over a dummy's head when nothing is said. `foot`
+--- is how much further down the view reaches, which keeps what is on the mat
+--- clear of the Studio's own buttons over the middle of a view's foot.
+function Practice:mat(wide: number, deep: number, high: number?, foot: number?)
+	self.wide, self.deep, self.high, self.foot = wide, deep, high or 2.35, foot or 0
 	if self.flat then
 		if self.side_on then
 			self:make({ id = MAT, name = "Floor", set = { shape = "box", size = { wide, 0.5 }, position = { 0, -0.25 }, colour = "#6c7a92", layer = 0, body = "fixed" }, keeps = { "practice" } })
@@ -556,15 +558,16 @@ end
 local TURNED, TILTED = 7, -19
 
 --- Where a view of the ground starts: near enough for the mat, and what
---- stands on it, to fill the picture.
-function Practice:look()
-	local x, z = self.wide / 2, self.deep / 2
+--- stands on it, to fill the picture. It looks from a little to one side
+--- unless `straight`.
+function Practice:look(straight: boolean?)
+	local x, z, foot = self.wide / 2, self.deep / 2, self.foot
 	if not self.flat then
-		return { min = { -x, 0, -z }, max = { x, self.high, z }, yaw = TURNED, pitch = TILTED }
+		return { min = { -x, -foot, -z }, max = { x, self.high, z }, yaw = if straight then 0 else TURNED, pitch = TILTED }
 	elseif self.side_on then
-		return { min = { -x, -0.5 }, max = { x, self.high } }
+		return { min = { -x, -0.5 - foot }, max = { x, self.high } }
 	end
-	return { min = { -x, -z }, max = { x, z } }
+	return { min = { -x, -z - foot }, max = { x, z } }
 end
 
 --- A camera of the ground's own, for a view that looks through the game's.
