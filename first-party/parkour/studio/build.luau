@@ -18,6 +18,8 @@ build.COLOURS = {
 	hook = "#ffc83dff",
 }
 
+build.LINES = { zipline = "Zipline", rail = "Rail" }
+
 function build.shape(edits, scene, id, name, shape, at, size, colour, more)
 	table.insert(edits, { edit = "create_object", object = id, name = name, parent = scene })
 	local function set(key, value)

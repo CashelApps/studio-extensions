@@ -6,7 +6,8 @@ leaves the wall, away from it, so two walls facing each other can be climbed
 from side to side. A player who presses jump again while still pushing up a
 wall they are about to top gets up there, and isn't thrown back off it.
 
-The drawing is seen from the front: the run, and then the jump off it.
+The page shows a copy of your character at a wall, live: **Along a wall** or
+**Up a wall**. The yellow measure is how far along or how high it gets.
 
 - **Longest run** and **Speed** set how far along a wall it gets.
 - **Jump off** is how high it leaves.

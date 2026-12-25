@@ -3,6 +3,8 @@
 Landing on a rail rides it. The character speeds up going down and slows
 going up, and a jump leaves with the speed it has.
 
+The page shows a copy of your character riding a rail down, live.
+
 - **Top speed** is the most it gets to on a long way down.
 
 A rail is any object with the **Zipline or rail** behaviour set to rail: a

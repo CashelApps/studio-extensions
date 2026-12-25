@@ -1,0 +1,9 @@
+{
+ "viewer": "scene",
+ "trial": {"tool": "show_move", "values_of": "parkour", "args": {"move": "slide"}},
+ "play": true,
+ "make": false,
+ "tick": 120,
+ "frame": "changed",
+ "about": "Your character sliding under a beam as far as its own numbers take it, over and over."
+}

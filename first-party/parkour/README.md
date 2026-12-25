@@ -2,10 +2,10 @@
 
 Gives any 3D character eight ways to move: slide, vault, wall run and climb,
 zipline, grapple, rail grind, roll and dash. Each comes in an arcade, a
-realistic and a cartoon style and is tuned on a page of its own, whose drawing
-shows in metres what the character can do as a slider is dragged. A map then
-shows everywhere a player can get to in the level, what is just out of reach
-and by how much, and puts in what is missing.
+realistic and a cartoon style and is tuned on a page of its own, where a copy of
+the character does it live, over and over, as each number changes. The level
+itself is then coloured by everywhere a player can get to, with what is just out
+of reach and by how much, and the plugin puts in what is missing.
 
 ## What is in the folder
 
@@ -19,13 +19,16 @@ and by how much, and puts in what is missing.
 | `game/contract.luau` | What a game's scripts and other plugins may ask: `ask`, `hold`, `doing`, `flow`, `aimed`, `number` |
 | `game/runner.*` | The behaviour that moves a character |
 | `game/looks.*` | The behaviour that shows it |
+| `game/practice.*` | The behaviour that has a character nobody plays do one move over and over |
 | `game/line.*`, `game/hook.*`, `game/surface.*` | The behaviours for ziplines and rails, grapple points, and what a wall or floor allows |
 | `studio/give_parkour.luau`, `tune_moves.luau`, `list_parkour.luau` | Give a character the moves, tune them, and say what they are worth |
 | `studio/map_moves.luau`, `make_way.luau`, `show_reach.luau` | Map where a character can go, make a way to a place, colour the scene by it |
 | `studio/add_line.luau`, `add_point.luau`, `practice_course.luau` | Put in ziplines, rails, grapple points and a course to practise on |
-| `studio/trace.luau` | Runs the rules in a small world of boxes, for the drawings and the map |
-| `studio/reach.luau`, `world.luau`, `build.luau`, `pictures.luau`, `shared.luau` | What the tools share: finding ways, reading the level, building, drawing |
-| `studio/popup.json` | The popup's pages. `reach.json`, `line.json` and `point.json` are its stages in the scene |
+| `studio/show_move.luau`, `sets.luau`, `place.luau` | Put a copy of the character in to do one move, on a set sized by its own numbers, where there is room |
+| `studio/trace.luau` | Runs the rules in a small world of boxes, for the sets and the map |
+| `studio/reach.luau`, `world.luau`, `build.luau`, `shared.luau` | What the tools share: finding ways, reading the level, building |
+| `studio/popup.json` | The popup's pages. `reach.json`, `line.json`, `point.json` and `move_*.json` are its live views of the game |
+| `pictures/` | Pictures of each move and style, drawn by the engine |
 | `portable/moves.json` | Saved cases of what the rules answer, for a version of them in another language |
 | `docs/` | The pages people read, with examples the tests run |
 | `skills/parkour/SKILL.md` | The assistant's skill |
@@ -39,7 +42,7 @@ and the Studio tools reach the game only through the Studio's own calls.
 
 `game/moves.luau` takes a body, what its player wants and a world it can ask
 questions of, and answers how the body moves. It has no Cashel call in it, so
-the same file runs in the game, in the map, in the drawings and in the tests,
+the same file runs in the game, in the map, in the sets and in the tests,
 and it can be carried to another engine. `portable/moves.json` holds 19 cases
 a new version has to answer the same: see `docs/other-engines.md`.
 
