@@ -270,6 +270,21 @@ local function styles(look, parts, how): string
 		c(".dw-buy.dw-dear { opacity: 0.5; }")
 		c(".dw-done { font-size: 0.85em; opacity: 0.75; }")
 	end
+	if parts.tools and parts.bag then
+		-- On a phone held upright the row of tools would reach the bag, so the
+		-- bag goes under the money and the tools take the whole width, on two
+		-- rows when they need them.
+		c("@media (orientation: portrait) {")
+		c(`  .dw-bag \{ top: {if parts.money then 10 else 3}vh; bottom: auto; }`)
+		c("  .dw-tools { left: 3vw; right: 3vw; transform: none; justify-content: center; flex-wrap: wrap; }")
+		if parts.aim and not how.centre then
+			c("  .dw-aim { bottom: calc(3vh + 10em); }")
+		end
+		if parts.detector then
+			c("  .dw-ping { left: 3vh; transform: none; }")
+		end
+		c("}")
+	end
 	return "<style>\n" .. table.concat(out, "\n") .. "\n</style>"
 end
 
