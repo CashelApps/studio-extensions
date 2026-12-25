@@ -144,7 +144,7 @@ return {
 		{ id = "deploy_sentry", name = "Deploy sentry", about = "Unfolds a turret beside you that fights until its cell runs out.", kind = "summon", object = "sentry-turret", lasts = 18, cooldown = 16, cost = 24, colour = "#4fd8ff", icon = "gun" },
 		{ id = "repair_field", name = "Repair field", about = "Mends you and every friend in the field.", kind = "self", amount = "18 + 1.8 * tech", heals = true, radius = 5, cooldown = 12, cost = 18, colour = "#6ee08a", icon = "heal" },
 		{ id = "cryo_mine", name = "Cryo mine", about = "A patch of floor nobody walks quickly across.", kind = "area", amount = "6 + 0.7 * tech", type = "frost", reach = 9, radius = 3, lasts = 5, every = 0.5, cooldown = 11, cost = 16, effect = "chilled", colour = "#a8e8ff", icon = "frost" },
-		{ id = "orbital_strike", name = "Orbital strike", about = "Six hits from very far up.", kind = "area", amount = "20 + 1.7 * tech", type = "heat", reach = 16, radius = 2.4, shots = 6, cooldown = 26, cast = 0.6, cost = 40, push = 5, colour = "#ffb03a", icon = "sun" },
+		{ id = "orbital_strike", name = "Orbital strike", about = "Six hits from very far up.", kind = "area", amount = "20 + 1.7 * tech", type = "heat", reach = 16, radius = 2.4, shots = 6, cooldown = 26, cast = 0.6, cost = 40, push = 5, falls = true, colour = "#ffb03a", icon = "sun" },
 		{ id = "sentry_shot", name = "Sentry shot", about = "What a sentry turret fires.", kind = "shot", amount = "4 + 0.9 * tech", reach = 12, speed = 26, cooldown = 0.7, colour = "#7af0ff", icon = "bolt" },
 	},
 	buffs = {

@@ -12,10 +12,14 @@ screens to play them on and a window to design them in.
 - The rest of `game/` is the thin layer that carries those rules into Cashel:
   six behaviours, the modules they share and three shaders for rings, glows
   and beams. `game/rpg.luau` is what a game's own scripts call.
-- `studio/` holds the eight tools, the window (`popup.json`, with
+- `studio/` holds the nine tools, the window (`popup.json`, with
   `abilities.json`, `try.json` and `screens.json` for its fuller pages), the
   starting books in `studio/books/`, and `studio/screens/`, which writes the
   game's screens in one of five looks.
+- `studio/stages/` holds the window's live views. Each runs the tool `show` on
+  a copy of the game: `studio/practice.luau` clears the copy and builds a
+  plain ground with a hero, straw dummies or a chest, and
+  `studio/practice_script.luau` is the script that plays on it.
 - `pictures/` holds the window's drawings. `scripts/skills_loot_pictures.mjs`
   draws them from `studio/screens/icons.luau`, so the window and the game show
   the same ones.

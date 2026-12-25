@@ -381,6 +381,15 @@ Looks.OWN = {
 	title_font = { "title_font" },
 }
 
+-- The look that suits each starting book.
+local SUITS = { fantasy = "dark_fantasy", sci_fi = "sci_fi", cosy = "storybook", empty = "clean" }
+
+--- The look to draw: the one picked, the one the game's screens have
+--- already, or the one that suits its starting book.
+function Looks.suits(picked: string?, last: string?, book: string?): string
+	return (if picked ~= "suits" then util.given(picked) else nil) or last or SUITS[book or "fantasy"]
+end
+
 -- A look with a game's own colours, corners and fonts put over it.
 function Looks.made(id: string, own)
 	local look = Looks.by[id]

@@ -131,6 +131,10 @@
        }
       },
       {
+       "stage": "try_hero_stage",
+       "height": 340
+      },
+      {
        "astryx": "Grid",
        "props": {
         "columns": {
@@ -372,6 +376,10 @@
        "props": {
         "type": "supporting"
        }
+      },
+      {
+       "stage": "try_loot_stage",
+       "height": 320
       },
       {
        "astryx": "Grid",

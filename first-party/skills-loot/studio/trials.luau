@@ -7,6 +7,35 @@ local util = require("./util")
 
 local Trials = {}
 
+-- What a list or a picker of the window keeps, as an id.
+local function picked(value): string?
+	return util.given(if type(value) == "table" then value.value else value)
+end
+
+--- What the Try it page is set to: a hero's `class`, `level` and `gear`,
+--- and the `table` a chest holds with its `loot_level`, `luck` and `seed`.
+function Trials.chosen(B)
+	local panel = studio.read_panel({ part = "try" }) or {}
+	local class = B.by.classes[picked(panel.try_class) or ""] or B.classes[1]
+	local loot = B.by.loot[picked(panel.roll_table) or ""] or B.loot[1]
+	local gear = {}
+	for _, one in panel.try_gear or {} do
+		local id = picked(one)
+		if id and B.by.items[id] then
+			table.insert(gear, id)
+		end
+	end
+	return {
+		class = class and class.id,
+		level = panel.try_level or 10,
+		gear = gear,
+		table = loot and loot.id,
+		loot_level = panel.roll_level or 10,
+		luck = panel.roll_luck or 0,
+		seed = tonumber(string.match(panel.roll_again or "", "%d+$")) or 0,
+	}
+end
+
 local HURTS = { shot = true, area = true, around = true, cone = true, chain = true, dash = true, self = true }
 
 -- What one ability does each second to one foe when it is used as soon as

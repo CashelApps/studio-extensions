@@ -7,13 +7,11 @@ local Begin = require("./begin")
 local Change = require("./change")
 local Heroes = require("./heroes")
 local Things = require("./things")
+local Looks = require("./screens/looks")
 local Rules = require("game/rules")
 local Write = require("./screens/write")
 local game = require("./game")
 local util = require("./util")
-
--- The look that suits each starting book.
-local SUITS = { fantasy = "dark_fantasy", sci_fi = "sci_fi", cosy = "storybook", empty = "clean" }
 
 local function hero_of(wanted)
 	if util.given(wanted) then
@@ -64,8 +62,7 @@ function run(input)
 	local wrote, left, fonts, wants = {}, {}, {}, nil
 	if hero and hero.player and args.screens ~= false then
 		local how = Write.last() or {}
-		local look = util.given(args.look)
-		how.look = (if look ~= "suits" then look else nil) or how.look or SUITS[args.book or "fantasy"]
+		how.look = Looks.suits(args.look, how.look, args.book)
 		wrote, left = Write.edits(edits, B, hero, how)
 		fonts, wants = Write.fonts(how)
 	end

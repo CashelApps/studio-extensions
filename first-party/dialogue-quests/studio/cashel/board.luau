@@ -154,6 +154,15 @@ function board.pick(doc, list, wanted: string?)
 	error('There is no quest called "' .. wanted .. '". ' .. board.names(doc, list), 0)
 end
 
+--- As [`board.pick`], and nil for both when nothing is called `wanted`.
+function board.known(doc, list, wanted: string?)
+	local one, entry = nil, nil
+	if wanted then
+		one, entry = board.find(doc, list, wanted)
+	end
+	return one or entry and drawing(doc, entry), entry
+end
+
 --- Puts `drawn` among the drawings, in place of the one with its id.
 function board.put(doc, drawn)
 	for n, one in doc.graphs do

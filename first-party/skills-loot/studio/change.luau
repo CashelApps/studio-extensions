@@ -96,8 +96,14 @@ function Change.finish(book, before, how)
 	if game.object(Things.HOME) then
 		made = Begin.things(edits, B, how.makes)
 	end
-	if game.declares("stats") then
+	if game.declares("stats") or game.object(Things.HOME) then
 		Begin.stats(edits, B)
+		-- A book that began empty has its first stat only now.
+		for _, object in game.objects() do
+			if game.behaviour_of(object, Things.LEVELS) then
+				Things.keep_stats(edits, B, object)
+			end
+		end
 	end
 	local wrote, left = {}, {}
 	local hero = Change.hero()

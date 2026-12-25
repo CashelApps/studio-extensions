@@ -90,7 +90,7 @@
           }
         }
       },
-      "description": "What heroes and foes use. Fields: id, name, about, kind, amount, heals, targets, type, cost, bar, cooldown, cast, reach, radius, angle, speed, shots, spread, homing, pierces, jumps, lasts, every, push, effect, object, burst, colour, icon, picture, sound, hit_sound, clip, needs_level, everyone."
+      "description": "What heroes and foes use. Fields: id, name, about, kind, amount, heals, targets, type, cost, bar, cooldown, cast, reach, radius, angle, speed, shots, spread, homing, pierces, jumps, lasts, every, falls, push, effect, object, burst, colour, icon, picture, sound, hit_sound, clip, needs_level, everyone."
     },
     "buffs": {
       "type": "array",

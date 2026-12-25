@@ -18,8 +18,9 @@ model for your own at any time.
 - **Needs level** and **Only for these classes** say who can use it.
 - **Worth** is what a trader would give for a plain one.
 
-**A few of them, as they could drop** rolls it at each rarity, so you see
-the names and numbers a player will.
+Above the form the item lies as it drops, at each rarity it comes in, with
+its own glow and beam. **A few of them, as they could drop** rolls it at each
+rarity, so you see the names and numbers a player will.
 
 Bags and worn slots are your player's pack, so a game that has one already
 keeps it.
