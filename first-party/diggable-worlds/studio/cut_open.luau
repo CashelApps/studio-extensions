@@ -10,6 +10,7 @@ local Figures = require("./figures")
 local Grounds = require("./grounds")
 local Kit = require("./kit")
 local Page = require("./page")
+local Picture = require("./picture")
 local World = require("./world")
 local Worlds = require("./worlds")
 
@@ -26,9 +27,14 @@ local PLACES = 25
 local MOST_ROWS = 48
 -- How many ores a view names; more would hide the ground they are in.
 local MOST_ORES = 8
--- The most characters a drawing's label holds, and the least room a view
--- needs to cut land open in, in metres.
-local MOST_LABEL, LEAST_LAND = 32, 4
+-- The most characters a drawing's label holds, the most of them a layer's
+-- name takes, and the least room a view needs to cut land open in, in metres.
+local MOST_LABEL, MOST_LAYER, LEAST_LAND = 32, 18, 4
+-- Names are light, as the Studio writes them on dark plates.
+local NAMES = "#ffffffff"
+-- Where the ores' names start in a view with room for them, and the room for
+-- the lines to them, both as shares of its height.
+local ORES, MARK = 0.04, 0.12
 
 -- `x` no lower than `low` and no higher than `high`, or halfway between
 -- them where there is no room.
@@ -206,8 +212,8 @@ local function colour_new(edits: { any }, figures, surfaces: string, before: str
 	end
 end
 
--- The colour for what is written over ground of the colour `under`: `own`
--- where it stands out there, else white on dark ground and black on light.
+-- The colour for a line over ground of the colour `under`: `own` where it
+-- stands out there, else white on dark ground and black on light.
 local function over(under: string, own: string?): string
 	if own and Grounds.apart(own, under) >= 0.3 then
 		return own .. "ff"
@@ -215,31 +221,20 @@ local function over(under: string, own: string?): string
 	return if Grounds.bright(under) > 0.6 then "#10151cff" else "#ffffffff"
 end
 
--- How many characters `text` has, in any language.
-local function long(text: string): number
-	return utf8.len(text) or #text
-end
-
--- `name` with `after` behind it, the name cut where the two are more than a
--- drawing's label holds.
-local function short(name: string, after: string?): string
-	local room = MOST_LABEL - long(after or "")
-	local cut = if long(name) > room then utf8.offset(name, room) else nil
-	return (if cut then string.sub(name, 1, cut - 1) .. "…" else name) .. (after or "")
+-- `name` with `after` behind it, the name cut where the two are more than
+-- `most` letters.
+local function short(name: string, after: string, most: number): string
+	local room = math.max(math.min(most, MOST_LABEL) - #after, 4)
+	local cut = if (utf8.len(name) or #name) > room then utf8.offset(name, math.max(room - 2, 2)) else nil
+	return (if cut then string.sub(name, 1, cut - 1) .. "..." else name) .. after
 end
 
 -- Names what a cut shows: each layer down its left side, with a line where
--- the next one starts, and each ore down its right side at the depth it
--- starts at. `at` gives the place `across` metres right of the middle and
+-- the next one starts, and each ore beside them, with a line from the depth
+-- it starts at. `at` gives the place `across` metres right of the middle and
 -- `depth` metres down, and `reach` is how far the cut goes to each side.
-local function names(figures, reach: number, deep: number, at)
+local function names(figures, picture, reach: number, deep: number, at)
 	local out = {}
-	local row = deep * 0.06
-	-- A name is drawn around its middle, so one that starts or ends at a
-	-- side stands half its own length in from there.
-	local function from_side(text: string): number
-		return reach * (0.95 - 0.022 * long(text))
-	end
 	local function under(depth: number): string
 		for _, band in figures.bands do
 			if depth < (band.to or math.huge) then
@@ -248,60 +243,89 @@ local function names(figures, reach: number, deep: number, at)
 		end
 		return "#808080"
 	end
-	local last = -math.huge
-	for i, band in Figures.seen(figures) do
-		local from, to = band.from, math.min(band.to or deep, deep)
-		if from >= deep then
-			break
+	-- How far across the cut is at `x` in the picture, `depth` metres down.
+	local function across_at(x: number, depth: number): number
+		local low, high = -reach, reach
+		for _ = 1, 16 do
+			local middle = (low + high) / 2
+			if picture:at(at(middle, depth)) < x then
+				low = middle
+			else
+				high = middle
+			end
 		end
-		-- A thin one on top is named over the ground.
-		local y = (from + to) / 2
-		if i == 1 and to - from < row then
-			y = -row * 0.8
+		return low
+	end
+	-- Writes `rows` from `x` on, each {text, depth, over}, `over` for one that
+	-- stands on top of its place.
+	local function write(rows, x: number)
+		for _, row in rows do
+			row.across = x + Picture.width(row.text) / 2
+			local _, up, tall = picture:at(at(across_at(row.across, row.depth), row.depth))
+			row.up, row.tall = up + (if row.over then Picture.ROW * 0.6 else 0), tall
 		end
-		y = math.max(y, last + row)
-		if y < deep then
-			local text = short(figures.label(band.ground))
-			table.insert(out, {
-				kind = "label",
-				at = at(-from_side(text), y),
-				text = text,
-				colour = if y < 0 then "#ffffffff" else over(under(y)),
-			})
-			last = y
-		end
-		if band.to and band.to < deep then
-			table.insert(out, {
-				kind = "line",
-				from = at(-reach, band.to),
-				to = at(-reach * 0.5, band.to),
-				colour = over(under(band.to + 0.01)),
-			})
+		Picture.settle(rows)
+		for _, row in rows do
+			table.insert(out, { kind = "label", at = picture:place(row.across, row.up, row.tall), text = row.text, colour = NAMES })
 		end
 	end
-	local rows = Figures.ores(figures)
-	local ores = {}
+
+	local lists, ores = Figures.ores(figures), {}
+	local longest = 0
 	for i, vein in figures.veins do
-		if vein.from < deep and #ores < MOST_ORES then
-			table.insert(ores, { vein = vein, row = rows[i] })
+		if vein.from < deep then
+			local after = ` from {lists[i].from}`
+			longest = math.max(longest, Picture.width(lists[i].ore .. after))
+			table.insert(ores, { ground = vein.ground, name = lists[i].ore, after = after, depth = vein.from })
 		end
 	end
 	table.sort(ores, function(a, b)
-		return a.vein.from < b.vein.from
+		return a.depth < b.depth
 	end)
-	last = -math.huge
+	while #ores > MOST_ORES do
+		table.remove(ores)
+	end
+
+	local layers, widest = {}, 0
+	-- A thin one on top is named over the ground.
+	local _, _, tall = picture:at(at(0, 0))
+	for i, band in Figures.seen(figures) do
+		if band.from >= deep then
+			break
+		end
+		local to = math.min(band.to or deep, deep)
+		local thin = i == 1 and to < Picture.ROW * tall
+		local text = short(figures.label(band.ground), "", MOST_LAYER)
+		widest = math.max(widest, Picture.width(text))
+		table.insert(layers, { text = text, depth = if thin then 0 else (band.from + to) / 2, over = thin })
+		if to < deep then
+			table.insert(out, {
+				kind = "line",
+				from = at(-reach, to),
+				to = at(-reach * 0.5, to),
+				colour = over(under(to + 0.01)),
+			})
+		end
+	end
+
+	-- The layers' names start where the cut does, or before a narrow one, for
+	-- the ores' to have room.
+	local least, right = Picture.sides()
+	local left = math.min((picture:at(at(-reach, 0))) + 0.015, right - longest - MARK - widest)
+	left = math.max(left, least)
+	local start = math.max(math.min(ORES, right - longest), left + widest + MARK)
+	write(layers, left)
 	for _, ore in ores do
-		local text = short(ore.row.ore, ` from {ore.row.from}`)
-		local y = math.max(ore.vein.from, last + row, row * 0.6)
-		local mark = reach * (0.95 - 0.044 * long(text))
-		table.insert(out, { kind = "label", at = at(from_side(text), y), text = text, colour = over(under(y)) })
+		ore.text = short(ore.name, ore.after, Picture.letters(right - start))
+	end
+	write(ores, start)
+	for _, ore in ores do
 		table.insert(out, {
 			kind = "line",
-			from = at(mark - reach * 0.16, ore.vein.from),
-			to = at(mark - reach * 0.04, y),
-			colour = over(under(y), figures.colours[ore.vein.ground]),
+			from = at(across_at(start - MARK * 0.8, ore.depth), ore.depth),
+			to = picture:place(start - 0.005, ore.up, ore.tall),
+			colour = over(under(ore.depth), figures.colours[ore.ground]),
 		})
-		last = y
 	end
 	return out
 end
@@ -350,10 +374,12 @@ local function flat_view(where, read, says: string?)
 	studio.apply_game_edits({ edits = edits, reason = "Show the mine dug open" })
 	local down = rows * metres
 	local reach = columns * size / 2
+	local look = { min = { x, top - rows * size, 0 }, max = { x + columns * size, top + size * 2, 0 } }
+	local picture = Picture.of(look, { look.min, look.max })
 	return {
 		says = `{if says then says .. ": " else ""}{Figures.layers(figures)}.`,
-		look = { min = { x, top - rows * size, 0 }, max = { x + columns * size, top + size * 2, 0 } },
-		drawings = names(figures, reach, down, function(across, depth)
+		look = look,
+		drawings = names(figures, picture, reach, down, function(across, depth)
 			return { mine.position[1] + across, top - depth / metres * size, 0 }
 		end),
 	}
@@ -512,18 +538,27 @@ function run(input)
 	local ax, az = spot(wall, -wall.reach, 0)
 	local bx, bz = spot(wall, wall.reach, 0.5)
 	local x, z = land.position[1], land.position[3]
+	local look = {
+		min = { x + math.min(ax, bx), foot, z + math.min(az, bz) },
+		max = { x + math.max(ax, bx), high + 2, z + math.max(az, bz) },
+		-- A little from one side and above, so the wall reads as land.
+		yaw = (if wall.along then 90 else 0) - TURNED,
+		pitch = -12,
+	}
+	local corners = {}
+	for _, across in { -wall.reach, wall.reach } do
+		local along, out = spot(wall, across, 0.3)
+		for _, up in { foot, look.max[2] } do
+			table.insert(corners, { x + along, up, z + out })
+		end
+	end
+	local picture = Picture.of(look, corners, World.lens())
 	return {
 		says = `{if says then says .. ": " else ""}{Figures.layers(figures)}.`,
-		look = {
-			min = { x + math.min(ax, bx), foot, z + math.min(az, bz) },
-			max = { x + math.max(ax, bx), high + 2, z + math.max(az, bz) },
-			-- A little from one side and above, so the wall reads as land.
-			yaw = (if wall.along then 90 else 0) - TURNED,
-			pitch = -12,
-		},
+		look = look,
 		drawings = if uneven
 			then {}
-			else names(figures, wall.reach, deep, function(across, depth)
+			else names(figures, picture, wall.reach, deep, function(across, depth)
 				local along, out = spot(wall, across, 0.3)
 				return { x + along, height(across) - depth, z + out }
 			end),
