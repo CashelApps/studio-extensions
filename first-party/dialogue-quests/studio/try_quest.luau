@@ -10,11 +10,9 @@ local game = require("./game")
 local place = require("./cashel/place")
 local play = require("./core/play")
 local quest = require("./core/quest")
+local trying = require("./cashel/trying")
 local util = require("./util")
 local words = require("./core/words")
-
--- Where the run is kept between presses: {graph, acts, having}.
-local KEEP = "try"
 
 local MOST_ACTS = 200
 local MOST_SHOWN = 80
@@ -30,53 +28,11 @@ local LOOKS = {
 	["end"] = { icon = "flag", color = "success" },
 }
 
--- What the person says is so before the quest starts: values by name, and
--- how other quests stand.
-local function read_having(text: string?)
-	local values, quests = {}, {}
-	for _, line in words.lines(text) do
-		local test = words.read_test(line)
-		if test and test.quest then
-			if test.is == "ended" then
-				quests[test.quest] = { state = "done", ending = test.ending }
-			else
-				quests[test.quest] = { state = test.is }
-			end
-		elseif test and test.op == "=" then
-			values[play.key(test)] = test.value
-		else
-			error('"' .. line .. '": write what is so before it starts, a line each, such as coins.count = 5, facts.told or quest lamp done', 0)
-		end
-	end
-	return values, quests
-end
-
-local function find(acts, id: string)
-	for _, act in acts do
-		if act.act == id then
-			return act
-		end
-	end
-	return nil
-end
-
 -- Plays `acts` from the start. One that can't be done any more, as the
 -- drawing changed, ends it there. Gives the run, the log, and how many
 -- acts it did.
 local function replay(q, ctx, acts, having)
-	local values, quests = read_having(having)
-	for _, list in { quest.tests(q), quest.changes(q) } do
-		for _, one in list do
-			if one.group then
-				local key = play.key(one)
-				if values[key] == nil then
-					values[key] = ctx.starts(one)
-				end
-			end
-		end
-	end
-	local run = play.new(values)
-	run.quests = quests
+	local run = trying.begin(q, ctx, having)
 	local log = {}
 	local function add(kind: string, what: string, who: string?)
 		local look = LOOKS[kind]
@@ -92,20 +48,14 @@ local function replay(q, ctx, acts, having)
 	for _, line in q.start.offer do
 		add("line", line.says, line.who)
 	end
-	local did = 0
-	for _, act in acts do
-		local one = find(play.acts(q, run, ctx.called), act)
-		if not one or not one.open then
-			break
-		end
+	local did = trying.through(q, run, ctx, acts, function(one, act)
 		local spoken = string.match(act, "^answer%.") or act == "start" and q.start.by == "talk"
 		add(if spoken then "you" else "did", one.words, if spoken then "You" else nil)
-		play.act(q, run, act)
+	end, function()
 		for _, said in run.said do
 			add(said.kind, said.words, if said.kind == "felt" then ctx.person(said.who) else said.who)
 		end
-		did += 1
-	end
+	end)
 	return run, log, did
 end
 
@@ -123,14 +73,11 @@ end
 function run(input)
 	local arguments = input.arguments or {}
 	local act = util.given(arguments, "act") or "look"
-	local kept = studio.read_store({ key = KEEP })
-	if type(kept) ~= "table" or type(kept.acts) ~= "table" then
-		kept = { acts = {} }
-	end
+	local kept = trying.kept()
 	local wanted = util.given(arguments, "graph")
 	local doc = board.read()
 	local list, by, old = build.quests(game)
-	if act == "look" and not wanted and not (kept.graph and (board.find(doc, list, kept.graph))) then
+	if act == "look" and not wanted and not board.known(doc, list, kept.graph) then
 		return {
 			says = "No quest is being tried. Press Try it on one.",
 			trying = false,
@@ -189,7 +136,7 @@ function run(input)
 		acts = table.move(acts, 1, #acts - 1, 1, {})
 	elseif act ~= "look" and act ~= "restart" then
 		local now = through(acts)
-		local chosen = find(play.acts(q, now, ctx.called), act)
+		local chosen = trying.find(q, now, ctx, act)
 		if not chosen then
 			error(act .. " can't be done now.", 0)
 		elseif not chosen.open then
@@ -215,7 +162,9 @@ function run(input)
 		acts = table.move(acts, 1, did, 1, {})
 	end
 	if act ~= "look" and type(arguments.acts) ~= "table" then
-		studio.write_store({ key = KEEP, value = { graph = one.id, acts = acts, having = having or "" } })
+		trying.keep({ graph = one.id, acts = acts, having = having or "" })
+		-- The page's own view of the game starts again from here.
+		util.next("try_at")
 	end
 
 	local answer = {

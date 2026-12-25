@@ -15,7 +15,8 @@ A loot table is what beating, opening or touching something gives.
 A row can be another table. Make one table for any weapon and name it in
 ten others, and a new sword is added in one place.
 
-The percentages follow as you type. [Try it](try.md) rolls the table
+The percentages follow as you type, and the chest above the form opens again
+and again on what one roll gives. [Try it](try.md) rolls the table
 hundreds of times.
 
 Give a table to a foe or a chest on

@@ -1,8 +1,10 @@
 # Stability
 
 Lean the boat with the slider and watch where its weight and the water's
-lift go. While the lift is on the low side it turns the boat back up.
-Once it passes the weight, the boat goes on over.
+lift go. It is your design on your game's own water, marked with both
+forces and the gap between them. While the lift is on the low side it
+turns the boat back up. Once it passes the weight, the boat goes on over.
+Press Play to let her go and see which it is.
 
 The chart draws that turning force at every lean. Under zero, the boat
 capsizes. **Gust** sets the wind that hits the sails square on, with all

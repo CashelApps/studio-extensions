@@ -7,6 +7,10 @@ are part of what they say. **Make them talk** starts a character's conversation 
 node of the game's stories; their Make them talk button in the Objects
 tab does the same for the character it's on.
 
+**Hear them** shows a copy of your game with the player beside the
+character you named, who starts talking. Leave the name empty to hear the
+first who talks in the game. Click in it to answer them.
+
 The first conversation gives the game a Talk control if it has none, on a
 key the game leaves free: E if it can, then F, T, G, R, X or C, with Enter
 and a gamepad button beside it. The kit says which it took, and the

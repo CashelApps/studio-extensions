@@ -513,7 +513,7 @@ function Forms.read(panel, section: string)
 	local was = util.given(panel[`{of}_was`])
 	if section ~= "levels" then
 		-- Items are objects of the game, whose ids have dashes.
-		local id = util.slug(entry.name or "")
+		local id = util.id_of(entry.name or "", of)
 		entry.id = was or if section == "items" then id else (string.gsub(id, "-", "_"))
 		if section == "skills" then
 			local tree = panel[`{of}_tree`]

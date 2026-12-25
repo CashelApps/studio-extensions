@@ -43,7 +43,7 @@
         "patrol",
         "barge"
       ],
-      "description": "The kind of boat it starts from."
+      "description": "The kind of boat it is built from: what 100 on the sliders in percent means."
     },
     "shape": {
       "type": "string",
@@ -254,6 +254,10 @@
     "another": {
       "type": "boolean",
       "description": "Adds another boat even if one has this name."
+    },
+    "marks": {
+      "type": "boolean",
+      "description": "Marks her sizes on her on the stage. On unless this is false."
     },
     "trial": {
       "type": "boolean",

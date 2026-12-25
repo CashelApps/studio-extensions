@@ -333,6 +333,19 @@ function kit.space()
 	return string.match(read.content or "", '"space"%s*:%s*"(%w+)"') or "2d"
 end
 
+-- The scene the game starts in, which every live view of the Dockyard's
+-- shows: the one it chose, or its first.
+function kit.start_scene()
+	local chosen = kit.main().start_scene
+	local scenes = studio.read_game({}).scenes
+	for _, scene in scenes do
+		if scene.id == chosen then
+			return scene
+		end
+	end
+	return scenes[1]
+end
+
 -- Objects matching `ask`, as read lines that show their `fields`.
 function kit.find(ask)
 	ask.fields = ask.fields or { "position" }
@@ -430,14 +443,14 @@ function kit.panel()
 end
 
 -- Sets `values` in the Dockyard's panel and leaves the rest as it was; a
--- control the panel isn't told of would go back to where it starts. A
--- try-out may not write a panel, so a refusal there is let go.
+-- control the panel isn't told of would go back to where it starts, which is
+-- how an empty one is emptied. A try-out may not write a panel.
 function kit.show(values)
 	local state = kit.panel()
 	for k, v in values do
-		state[k] = v
+		state[k] = if v == "" then nil else v
 	end
-	pcall(studio.write_panel, { part = kit.PANEL, state = state })
+	studio.write_panel({ part = kit.PANEL, state = state })
 end
 
 -- What a hull of each kind is made of, as the hardest knock it takes

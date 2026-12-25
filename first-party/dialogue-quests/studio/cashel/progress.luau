@@ -113,9 +113,53 @@ function progress.at_ending(lay, step): number
 	return base + lay.endings[step.id]
 end
 
--- Tests ------------------------------------------------------------------
+-- Where a player stands --------------------------------------------------
 
+-- What a quest of the kit's first version keeps, by how it stands.
 local OLD = { open = 0, taken = 1, done = 2, failed = 3 }
+
+--- What a player carries while the quest `id` stands as `run` says, a
+--- `{state, step?, ending?}` with the ids of its steps: the component, the
+--- field and its number. Nil when the game has no such quest.
+function progress.at(id: string, run, ctx): (string?, string?, number?)
+	local entry = ctx.quests[id]
+	if not entry then
+		if ctx.old[id] then
+			return "quest_" .. id, "status", OLD[run.state]
+		end
+		return nil, nil, nil
+	end
+	local lay = entry.layout
+	local number = 0
+	if run.state == "taken" then
+		number = lay.order[run.step] or 1
+	elseif run.state ~= "open" then
+		local ending = run.ending and quest.step(entry.quest, run.ending)
+		if ending and lay.endings[ending.id] then
+			number = progress.at_ending(lay, ending)
+		else
+			number = if run.state == "failed" then progress.FAILED else progress.DONE
+		end
+	end
+	return progress.STAGE, entry.id, number
+end
+
+--- The quest's log once the player has the notes of the steps `notes` and
+--- gave the answers `answers`, a number by the step that asked.
+function progress.log(lay, notes: { string }, answers: { [string]: number }): number
+	local log = 0
+	for _, id in notes do
+		local bit = lay.notes[id]
+		log += if bit then 2 ^ bit else 0
+	end
+	for id, n in answers do
+		local first = lay.answers[id]
+		log += if first then 2 ^ (first + n - 1) else 0
+	end
+	return log
+end
+
+-- Tests ------------------------------------------------------------------
 
 --- Where a test of another quest looks: the state, the field and the
 --- lowest and highest it may read; or nil and why it can't be tested.

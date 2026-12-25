@@ -9,9 +9,10 @@
         "sci_fi",
         "storybook",
         "pixel",
-        "clean"
+        "clean",
+        "suits"
       ],
-      "description": "How they look. dark_fantasy: Black iron and old gold, serif titles, and two glass orbs for health and mana. sci_fi: Dark glass with cyan light, bracketed corners, scan lines and segmented bars. storybook: Cream paper, thick ink outlines, round corners and big friendly buttons. pixel: Square corners, hard steps, flat colours and blocky drawings, for retro games. clean: Flat dark glass with one bright colour and nothing extra, for modern games. Left out, the look they have, or dark_fantasy."
+      "description": "How they look. dark_fantasy: Black iron and old gold, serif titles, and two glass orbs for health and mana. sci_fi: Dark glass with cyan light, bracketed corners, scan lines and segmented bars. storybook: Cream paper, thick ink outlines, round corners and big friendly buttons. pixel: Square corners, hard steps, flat colours and blocky drawings, for retro games. clean: Flat dark glass with one bright colour and nothing extra, for modern games. Left out, or suits, the look they have, or dark_fantasy."
     },
     "own": {
       "type": "object",

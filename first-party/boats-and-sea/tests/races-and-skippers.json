@@ -47,6 +47,11 @@
     },
     {
       "tool": "lay_course",
+      "arguments": {"course": "round", "course_rivals": 2, "trial": true},
+      "expect": {"says": "Round", "changes": true, "game_has": "cashel.boats_and_sea.race"}
+    },
+    {
+      "tool": "lay_course",
       "arguments": {"take_away": true},
       "expect": {"says": "The race is gone", "changes": true, "game_has": "boat-race-sign"}
     },

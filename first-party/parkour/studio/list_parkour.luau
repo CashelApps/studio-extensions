@@ -1,17 +1,10 @@
 -- The list-parkour tool: who does parkour and how, what each move is worth
 -- in metres for one of them, and every zipline, rail and grapple point.
--- With `show` it also traces those moves for the popup's drawings. It only
--- reads the game.
+-- It only reads the game.
 local kit = require("./shared")
-local Pictures = require("./pictures")
 local Moves = kit.Moves
 
 local STYLE_NAMES = { arcade = "Arcade", realistic = "Realistic", cartoon = "Cartoon" }
--- The switches a drawing turns on for its own moves alone.
-local SWITCHES = { flow = true }
-for _, move in kit.MOVES do
-	SWITCHES[move] = true
-end
 
 local function metres(n)
 	return `{kit.figure(n, if n < 10 then 2 else 1)} m`
@@ -169,22 +162,6 @@ function run(input)
 	out.reaches = reaches(function(move)
 		return out.on[move]
 	end, Moves.tuned(read, me))
-
-	-- The drawings the page asks for, each of its own move alone.
-	local function tuned(only)
-		return Moves.tuned(function(key)
-			if SWITCHES[key] then
-				return only[key] == true
-			end
-			return read(key)
-		end, me)
-	end
-	for _, name in args.show or {} do
-		local draw = Pictures[name]
-		if type(draw) == "function" and name ~= "said" then
-			out[name] = draw(tuned, me)
-		end
-	end
 
 	local words = {}
 	for _, one in out.reaches do
