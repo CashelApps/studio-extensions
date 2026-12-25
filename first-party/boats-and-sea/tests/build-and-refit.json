@@ -59,8 +59,18 @@
       "expect": {"says": "Puffin, a 6.3 m sailing dinghy", "changes": true, "game_has": "seat_exit"}
     },
     {
+      "tool": "build_boat",
+      "arguments": {"design": "sloop", "name": "Tern", "sailing": "crew"},
+      "expect": {"says": "Tern, a", "changes": true, "game_has": "tern-look"}
+    },
+    {
+      "tool": "build_boat",
+      "arguments": {"kind": "sloop", "name": "Tern", "sailing": "crew", "size": 120},
+      "expect": {"says": "Tern is refitted as", "changes": true}
+    },
+    {
       "tool": "read_fleet",
-      "expect": {"says": "3 boats: Kestrel, Gannet, Puffin", "changes": false}
+      "expect": {"says": "4 boats: Kestrel, Gannet, Puffin, Tern", "changes": false}
     },
     {
       "tool": "build_boat",
