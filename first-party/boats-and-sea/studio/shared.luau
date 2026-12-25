@@ -430,14 +430,14 @@ function kit.panel()
 end
 
 -- Sets `values` in the Dockyard's panel and leaves the rest as it was; a
--- control the panel isn't told of would go back to where it starts. A
--- try-out may not write a panel, so a refusal there is let go.
+-- control the panel isn't told of would go back to where it starts, which is
+-- how an empty one is emptied. A try-out may not write a panel.
 function kit.show(values)
 	local state = kit.panel()
 	for k, v in values do
-		state[k] = v
+		state[k] = if v == "" then nil else v
 	end
-	pcall(studio.write_panel, { part = kit.PANEL, state = state })
+	studio.write_panel({ part = kit.PANEL, state = state })
 end
 
 -- What a hull of each kind is made of, as the hardest knock it takes

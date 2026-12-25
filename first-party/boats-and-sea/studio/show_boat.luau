@@ -33,7 +33,12 @@ local function sailing(w, args, d, k)
 	local force = args.wind_force or 5
 	local wind, from = Sea.wind_of(force), harbour.wind_from()
 	local polar = Sails.polar(k.boat, wind, 5)
-	local at, scene = float.berth(d, d.length * 3.4)
+	-- Room for all the arrows, and no mast of another boat's before them.
+	local tall = 0
+	for _, boat in place.boats(nil) do
+		tall = math.max(tall, boat.long * 1.6)
+	end
+	local at, scene = float.berth(d, stage.reach(d) * 2 + tall)
 	local level = at.water.level
 	local angle = polar[WAYS[args.sail_way or "across"] or "top_angle"]
 	local heading = (from + angle) % 360
@@ -66,7 +71,9 @@ local function holed(w, args, d, k)
 	local run = Dock.holed(k, args)
 	local frame = Dock.moment(run, args.hole_at or 50)
 	local at, scene = float.berth(d, d.length * 1.6)
-	local heading = place.sight(at.x, at.z, d.length * 2.5, at.heading + 90, place.boats(nil)) - 90
+	-- Lying straight north, south, east or west, she fills the picture best.
+	local across = math.floor(at.heading / 90 + 0.5) * 90 + 90
+	local heading = place.sight(at.x, at.z, d.length * 2, across, place.boats(nil), { 0, 180, 90, -90 }) - 90
 	local drawings, look, boat = stage.holed(k, run, frame, at.x, at.water.level, at.z, heading)
 	float.build(w, d, boat, scene, { moors = false })
 	w:set(at.water.id, { water_transparency = 1 })

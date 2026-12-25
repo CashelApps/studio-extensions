@@ -162,9 +162,9 @@ end
 
 -- Which way to look, in compass degrees, to see (x, z) from `far` metres off
 -- with none of the `others` standing in between: `toward`, or as little
--- round from it as will do.
-function place.sight(x, z, far, toward, others)
-	for _, turn in { 0, 30, -30, 60, -60, 90, -90, 135, -135, 180 } do
+-- round from it as will do, by one of `turns` if only some will.
+function place.sight(x, z, far, toward, others, turns)
+	for _, turn in turns or { 0, 30, -30, 60, -60, 90, -90, 135, -135, 180 } do
 		local a = math.rad(toward + turn)
 		local back_x, back_z = -math.sin(a), math.cos(a)
 		local clear = true

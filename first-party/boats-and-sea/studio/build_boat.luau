@@ -32,10 +32,11 @@ end
 -- stands, whatever they leave out as she has it.
 local function wanted(args, boat)
 	local old = boat and Hulls.read(boat.settings.design or "sloop")
-	if not old or args.kind or string.match(args.design or "", "%S") then
+	if not old or (args.kind and args.kind ~= old.kind) or string.match(args.design or "", "%S") then
 		return kit.design(args, Dock)
 	end
 	local values, over = Dock.values(old)
+	local before = table.clone(values)
 	local some = false
 	for key in values do
 		if args[key] ~= nil then
@@ -49,7 +50,8 @@ local function wanted(args, boat)
 	-- What she has past the sliders' ends stays too, unless its slider moved.
 	local kept = {}
 	for _, key in over do
-		if args[if key == "length" then "size" else key .. "_share"] == nil then
+		local slider = if key == "length" then "size" else key .. "_share"
+		if args[slider] == nil or args[slider] == before[slider] then
 			kept[key] = old[key]
 		end
 	end
@@ -85,12 +87,15 @@ local function asked(args)
 	return nil, nil, args.facing
 end
 
+-- What a press says of how she handles, as the Boat part's own settings.
+local function handles(args)
+	return { sailing = if args.sailing == "crew" then "auto" else args.sailing, moors = args.moors }
+end
+
 local function refit(w, d, boat, args)
-	local settings = {}
-	for _, key in { "sailing", "moors" } do
-		if args[key] ~= nil then
-			settings[key] = args[key]
-		end
+	local settings = handles(args)
+	if boat.settings.sailing == "none" and args.sailing ~= "hands" then
+		settings.sailing = nil
 	end
 	yard.refit(w, d, boat.id, boat.name, boat.behaviour, settings)
 	-- A hull nobody has toughened takes the knocks its new kind takes.
@@ -146,9 +151,7 @@ local function launch(w, d, name, args)
 		taken[kit.line(line).id] = true
 	end
 	local id = kit.free(taken, kit.slug(name))
-	yard.build(w, d, id, name, { scene = berth.water.scene or harbour.scene(waters) }, { berth.x, berth.water.level, berth.z }, heading, {
-		sailing = args.sailing, moors = args.moors,
-	}, { toughness = kit.tough(d) })
+	yard.build(w, d, id, name, { scene = berth.water.scene or harbour.scene(waters) }, { berth.x, berth.water.level, berth.z }, heading, handles(args), { toughness = kit.tough(d) })
 	return id, place.from(berth.x, berth.z, from.x, from.z, if start then "the player" else from.name), {
 		at = { berth.x, berth.water.level + yard.height(d), berth.z }, heading = heading, level = berth.water.level,
 	}
@@ -185,7 +188,13 @@ function run(input)
 	local keys = harbour.controls(w, args.sailing == "hands")
 	local crewed = harbour.crew(w, false)
 	studio.apply_game_edits({ edits = w.edits, reason = reason })
-	kit.show({ name = name, boat = id })
+	if not args.trial then
+		-- A boat asked for in words is on the page's sliders from now on, or
+		-- they would refit her as the boat they last showed.
+		local show = if args.kind or string.match(args.design or "", "%S") then Dock.values(d) else {}
+		show.name, show.boat, show.sailing, show.moors = name, id, args.sailing, args.moors
+		pcall(kit.show, show)
+	end
 
 	local says = { if boat then `{name} is refitted as {Dock.called(d)} {where}.` else `{name}, {Dock.called(d)}, lies {where}.` }
 	if #harbour.players() == 0 then

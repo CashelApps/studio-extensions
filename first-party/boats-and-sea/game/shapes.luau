@@ -1085,6 +1085,25 @@ function Shapes.blueprint(d: any, boxes: { any }): { side: { { Point } }, end_on
 	return { side = side, end_on = end_on, sails = sails }
 end
 
+-- Where her port side is at a place along her and a height, as x and y, the
+-- height kept off the bottom edge where she has no side.
+function Shapes.port(d: any, boxes: { any }, z: number, y: number): (number, number)
+	if d.shape == "raft" then
+		return -d.beam / 2, y
+	end
+	local t = clamp(z / d.length + 0.5, 0, 1)
+	local side, at = 0, y
+	for _, one in floats_of(d, hull_of(d), boxes) do
+		local low = keel_at(one.hull, t)
+		local high = math.max(y - one.y, low + (rail_at(one.hull, t) - low) * 0.12)
+		local x = one.x - reach(one.hull, t, high)
+		if one.main and x < side then
+			side, at = x, one.y + high
+		end
+	end
+	return side, at
+end
+
 -- The room inside her hull from `from` to `to` along it, filled with water
 -- to a height of `level`: blocks that keep within her sides, cut fine enough
 -- to follow her bow and her stern.

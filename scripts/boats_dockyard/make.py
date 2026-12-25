@@ -252,7 +252,7 @@ def object_field(key, label, about, tip=None):
 
 def picture(where, name, alt, height):
     """A picture of the real thing, shipped with the plugin."""
-    return part("Picture", {"picture": f"pictures/{where}/{name}.webp", "alt": alt, "height": height, "fit": "cover"})
+    return part("Picture", {"picture": f"pictures/{where}-{name}.webp", "alt": alt, "height": height, "fit": "cover"})
 
 
 # What stands in a stage's place until the game can show one.
@@ -333,7 +333,7 @@ def boats_page():
                 {"label": f"Start from {an(kind['label'].lower())}", "padding": 3},
                 [
                     column(
-                        picture("boats", kind["name"], BOATS_SHOWN[kind["name"]], 138),
+                        picture("boat", kind["name"], BOATS_SHOWN[kind["name"]], 138),
                         row(heading(kind["label"], level=4), words(kind["title"].split(", ")[1], kind="supporting"), between=True, wrap=False),
                         words(kind["about"], kind="supporting"),
                         gap=1.5,
@@ -386,6 +386,14 @@ def design_page():
             object_field("boat", "Boat in the game", "The boat in the game this design refits, by its id. Empty for a new one.", "The one this design refits. Empty, the design is a new boat."),
             row(words(bind=f"{D}.title", kind="label"), button("Change kind", icon="grid", size="sm", open=opens("boats")), between=True),
             slider("size", "Size", 50, 200, 100, "The boat's length as a percentage of its kind's usual length. The whole boat grows with it.", says=f"{D}.sizes.length", input_low=25, input_high=400),
+            selector(
+                "kind",
+                "Compared with a usual",
+                [(kind["name"], kind["label"]) for kind in FACTS["kinds"]],
+                "sloop",
+                "The kind of boat it is built from: what 100 on the sliders in percent means.",
+                "What 100% on these sliders means. Change kind starts over from a whole boat.",
+            ),
             note="Everything grows with its size",
         ),
         folded(
@@ -1083,7 +1091,6 @@ SLIDERS = ["size", *(f"{key}_share" for key in ("beam", "depth", "weight", "keel
 DESIGN = ["shape", "top", "rig", "motor", "masts", "holds", *SLIDERS, "ballast", "crew", "walls", "cabin_at", "paint", "stripe", "deck", "cloth"]
 WEATHER = [f"weather_{key}" for key in ("steps", "again", "from", "gusty", "ease", "waves", "sky", "lightning_every")]
 
-takes("kind", {"type": "string", "enum": KINDS}, "The kind of boat it starts from.")
 takes(
     "design",
     {"type": "string", "maxLength": 400},
