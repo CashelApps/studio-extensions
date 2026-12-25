@@ -56,12 +56,12 @@ function run(input)
 	if #names == 0 and left > 0 then
 		error("The Studio had no time to draw a whole one. Try again when the computer is less busy.", 0)
 	elseif #names == 0 then
-		return common.tell(arguments, "overview", `Every weapon and part that says how it is drawn has its {if flat then "picture" else "model"}.`)
+		return common.tell(arguments, `Every weapon and part that says how it is drawn has its {if flat then "picture" else "model"}.`)
 	end
 	common.take(arguments, common.CORE)
 	if left > 0 then
 		table.insert(more, `{util.count(left, "more is", "more are")} left, so press it again`)
 	end
 	common.join(more, common.save(kit, { edits = edits, reason = `Draw {util.count(#names, if flat then "picture" else "model")}` }))
-	return common.tell(arguments, "overview", common.say(`Drew {util.join(names)}.`, more), forms.weapon(kit, kit.weapons[1] and kit.weapons[1].id))
+	return common.tell(arguments, common.say(`Drew {util.join(names)}.`, more), forms.weapon(kit, kit.weapons[1] and kit.weapons[1].id))
 end

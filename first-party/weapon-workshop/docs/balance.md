@@ -1,8 +1,9 @@
 # Balance
 
-**Try every build** puts together the builds a player could make, up to a few
-hundred for each weapon, and times how long each takes to drop a player at the
-distance the weapon is made for. It changes nothing in the game.
+Ask your assistant whether your weapons are balanced. It puts together the
+builds a player could make, up to a few hundred for each weapon, and times how
+long each takes to drop a player at the distance the weapon is made for. It
+changes nothing in the game.
 
 It points out:
 

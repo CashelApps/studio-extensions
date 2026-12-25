@@ -88,9 +88,9 @@ function run(input)
 			else `{util.count(#findings, "thing")} to look at.`)
 	local more = {}
 	if mistakes > 0 then
-		table.insert(more, `The kit also has {util.count(mistakes, "mistake")}, on the Overview`)
+		table.insert(more, `The kit also has {util.count(mistakes, "mistake")}, on the Weapons page`)
 	end
-	local answer = common.tell(arguments, "balance", common.say(first, more), {
+	local answer = common.tell(arguments, common.say(first, more), {
 		balance_rows = rows,
 		balance_bars = bars,
 		balance_found = findings,

@@ -411,7 +411,7 @@ function shaping.left(left): string?
 	if #left == 0 then
 		return nil
 	end
-	return `{util.join(left)} {if #left == 1 then "has its" else "have their"} stats and no {if common.flat() then "picture" else "model"} yet: press Draw them on the Overview page`
+	return `{util.join(left)} {if #left == 1 then "has its" else "have their"} stats and no {if common.flat() then "picture" else "model"} yet: press Draw them on the Weapons page`
 end
 
 -- A bench of plain boxes, for a Studio that draws no models or a run with no

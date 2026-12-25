@@ -34,7 +34,7 @@ function checking.all(kit, most: number)
 			local look = entry.look
 			for _, key in { "object", "second" } do
 				if look and look[key] and not game.object(look[key]) then
-					local fix = if look.shape then "Press Draw missing models on the Overview." else "Choose another object for it, or put that one back."
+					local fix = if look.shape then "Press Draw them on the Weapons page." else "Choose another object for it, or put that one back."
 					add(looks, "look", "no_object", entry.id, `{entry.name or entry.id} looks like the object {look[key]}, which the game doesn't have.`, fix)
 					break
 				end
@@ -61,12 +61,12 @@ function checking.all(kit, most: number)
 			if from and from ~= "" and not (component and game.declares(component)) then
 				add(stops, "stops", "no_state", object.id,
 					`{object.name} keeps its {if name == "level_from" then "level" else "money"} in {from}, which the game doesn't declare.`,
-					"Name a field of the game's shared state on the Workshop screen page, such as hero.level.")
+					"Name a field of the game's shared state on the Players' screen page, such as hero.level.")
 			end
 		end
 	end
 	if #states.lacking({ "gun", "player", "part", "blaster" }) > 0 then
-		add(stops, "stops", "no_memory", "game", "The game doesn't have all its weapons need to remember, so they can't change in play.", "Press Set up on the Overview (set_up) to give it back.")
+		add(stops, "stops", "no_memory", "game", "The game doesn't have all its weapons need to remember, so they can't change in play.", "Press Finish setting up on the Weapons page (set_up) to give it back.")
 	end
 	local all = {}
 	for _, list in { stops, out, looks } do

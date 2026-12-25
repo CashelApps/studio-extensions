@@ -476,7 +476,7 @@ end
 -- game that was never given the text it remembers.
 local function remembers(object, field)
 	if not pcall(game.get, object, field) then
-		error("Weapon workshop: this game isn't ready for its weapons yet. Press Set up on the Weapon workshop's Overview.", 0)
+		error("Weapon workshop: this game isn't ready for its weapons yet. Open the Weapon Workshop and press Finish setting up.", 0)
 	end
 end
 
@@ -858,7 +858,7 @@ end
 
 -- Text -----------------------------------------------------------------------
 
-local TEXTS = { "fit", "view", "cards", "marks", "bars", "facts", "spray", "code", "says", "note" }
+local TEXTS = { "fit", "view", "cards", "marks", "bars", "spray", "code", "says", "note" }
 
 -- As much of `text` as fits in `room` bytes, never half a letter.
 local function clipped(text, room)
@@ -890,26 +890,21 @@ end
 
 -- What the bench shows is worked out a pane at a time, one each tick, so it
 -- stays inside what a script may do in a tick of an online game.
-local PANES = { b = "build", c = "cards", m = "marks", r = "ratings", f = "facts", s = "spray" }
-local ALL = "bcmrfs"
+local PANES = { b = "build", c = "cards", m = "marks", r = "ratings", s = "spray" }
+local ALL = "bcmrs"
 
 -- Puts a pane of what the bench shows on the player's object, where their
--- screen reads it. The cards, the ratings and the facts may take a few ticks:
--- `sofar` is what the ones before gave, and what it answers is to be handed
--- to the next, or nothing once the pane is up.
+-- screen reads it. The cards and the ratings may take a few ticks: `sofar` is
+-- what the ones before gave, and what it answers is to be handed to the next,
+-- or nothing once the pane is up.
 local function show(body, build, session, holder, letter, sofar)
 	local pane = PANES[letter]
 	local from = #sofar + 1
 	if pane == "ratings" then
 		-- Two digits each.
 		from = #sofar // 2 + 1
-	elseif pane == "facts" and sofar ~= "" then
-		from = sofar
 	end
 	local view = Bench.view(book, build, session, holder, pane, from)
-	if pane == "facts" and view.more then
-		return view.more
-	end
 	local packed = Bench.pack(book, build, view, pane)
 	if pane == "cards" or pane == "ratings" then
 		local field = if pane == "cards" then "cards" else "bars"
@@ -936,7 +931,7 @@ local function show(body, build, session, holder, letter, sofar)
 		local showing = book.slots[session.slot]
 		local cards = showing and #book.parts_in[showing.id] or 0
 		room -= math.max(cards, #game.get(body, ME.cards)) + #book.finishes + #book.builds
-		room -= 4 * #book.ratings + 11 * #Bench.FACTS + 10 + 4 * Bench.SPRAY
+		room -= 4 * #book.ratings + 4 + 4 * Bench.SPRAY
 		packed.note = clipped(view.note, math.min(72, room))
 		packed.says = clipped(view.says, math.min(96, room - #packed.note))
 		put(body, ME.weapon, table.find(book.weapons, view.weapon) or 0)
@@ -1069,7 +1064,7 @@ end
 
 -- What each press changes of what the bench shows, in the order it is
 -- worked out; any other changes all of it.
-local CHANGES = { look = "brfs", look_off = "brfs", look_finish = "b", look_build = "brfs", rest = "brfs", slot = "cbrfs" }
+local CHANGES = { look = "brs", look_off = "brs", look_finish = "b", look_build = "brs", rest = "brs", slot = "cbrs" }
 
 -- One tick of the bench: the key that opens it, and what its screen sends.
 local function bench_tick(body, player, gun, dt)

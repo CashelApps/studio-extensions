@@ -3,6 +3,7 @@
   "properties": {
     "shows": {"type": "string", "enum": ["weapon", "part", "build"], "description": "What to fire: a weapon as it starts, a weapon with only a part on, or a build."},
     "w_id": {"type": "string", "description": "The weapon, by its id."},
+    "w_finish": {"type": ["string", "object", "null"], "description": "The finish the weapon wears, by its id, or none for as it is made."},
     "w_far": {"type": "string", "description": "How far away the target is, in metres. 10 when left out."},
     "w_fire_rate": {"type": "number", "minimum": 1, "maximum": 3000, "description": "Shots a minute with the trigger held, /min."},
     "w_fires": {"type": "string", "enum": ["trigger", "burst", "charge"], "description": "What one pull does: a shot, a burst, or a charge let go."},

@@ -10,5 +10,5 @@ function run(input)
 		error("The game has no workshop screen to take out.", 0)
 	end
 	common.apply(edits, "Take out the weapon workshop's screen")
-	return common.tell(input.arguments or {}, "screen", "The workshop's screen is out of the game. The kit and its weapons stay.")
+	return common.tell(input.arguments or {}, "The workshop's screen is out of the game. The kit and its weapons stay.")
 end

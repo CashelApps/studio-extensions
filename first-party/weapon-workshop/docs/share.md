@@ -1,7 +1,8 @@
 # Share
 
-**Write it out** gives the whole kit, or one weapon with its parts and builds,
-as plain words another game can take. Models stay behind: a piece the workshop
+**Share**, under the list on the [Weapons](weapons.md) page, takes your weapons
+to another game. **Copy it out** gives all of them, or one with its parts and
+builds, as plain words the other game can take. Models stay behind: a piece the workshop
 drew is drawn again over there from the same numbers, and any other keeps its
 place in the kit until you give it an object.
 
@@ -22,7 +23,8 @@ place in the kit until you give it an object.
 }
 ```
 
-Bring one in from its file or paste it. What this game has already stays
+In the other game, paste them in the same place or pick their file, and press
+**Bring it in**. What this game has already stays
 unless you say it should be replaced, and every new entry gets a number of its
 own, so old saves and share codes here keep working. In a game with no kit yet
 they keep the numbers they had, so a code from the other game works there too.
