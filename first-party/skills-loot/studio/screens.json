@@ -61,420 +61,183 @@
      "props": {
       "color": "secondary"
      },
-     "children": "Pick a look and the game gets its HUD, hero and bag, skills, chest and class screens in it. They are the game's own afterwards: change them by hand or with the assistant."
+     "children": "This is your own game with its hero a few levels on. Pick a look, open its screens, then put them in the game. They are the game's own afterwards: change them by hand or with the assistant."
     },
     {
-     "astryx": "Grid",
+     "astryx": "VStack",
      "props": {
-      "columns": {
-       "minWidth": 280,
-       "max": 3
-      },
-      "gap": 4
+      "gap": 3
      },
      "children": [
       {
-       "astryx": "ClickableCard",
-       "run": "add_screens",
-       "args": {
-        "look": "dark_fantasy"
-       },
+       "astryx": "SegmentedControl",
+       "key": "look",
+       "default": "suits",
        "props": {
-        "label": "Use the Dark fantasy look",
-        "padding": 3
+        "label": "Look",
+        "size": "md",
+        "layout": "fill"
        },
        "children": [
         {
-         "astryx": "VStack",
+         "astryx": "SegmentedControlItem",
          "props": {
-          "gap": 3
-         },
-         "children": [
-          {
-           "draw": {
-            "w": 960,
-            "h": 540,
-            "steps": [
-             {
-              "step": "image",
-              "x": 0,
-              "y": 0,
-              "w": 960,
-              "h": 540,
-              "picture": "pictures/look-dark_fantasy.webp"
-             }
-            ]
-           },
-           "height": 170,
-           "label": "The hero screen in the Dark fantasy look"
-          },
-          {
-           "astryx": "HStack",
-           "props": {
-            "gap": 2,
-            "vAlign": "center"
-           },
-           "children": [
-            {
-             "astryx": "StackItem",
-             "props": {
-              "size": "fill"
-             },
-             "children": [
-              {
-               "astryx": "Text",
-               "props": {
-                "weight": "semibold"
-               },
-               "children": "Dark fantasy"
-              }
-             ]
-            },
-            {
-             "astryx": "Badge",
-             "when": {
-              "key": "read.window.screens.look",
-              "is": "dark_fantasy"
-             },
-             "props": {
-              "label": "In the game",
-              "variant": "success"
-             }
-            }
-           ]
-          },
-          {
-           "astryx": "Text",
-           "props": {
-            "type": "supporting"
-           },
-           "children": "Black iron and old gold, serif titles, and two glass orbs for health and mana."
-          }
-         ]
+          "value": "suits",
+          "label": "As they are"
+         }
+        },
+        {
+         "astryx": "SegmentedControlItem",
+         "props": {
+          "value": "dark_fantasy",
+          "label": "Dark fantasy"
+         }
+        },
+        {
+         "astryx": "SegmentedControlItem",
+         "props": {
+          "value": "sci_fi",
+          "label": "Sci-fi"
+         }
+        },
+        {
+         "astryx": "SegmentedControlItem",
+         "props": {
+          "value": "storybook",
+          "label": "Storybook"
+         }
+        },
+        {
+         "astryx": "SegmentedControlItem",
+         "props": {
+          "value": "pixel",
+          "label": "Pixel"
+         }
+        },
+        {
+         "astryx": "SegmentedControlItem",
+         "props": {
+          "value": "clean",
+          "label": "Clean"
+         }
         }
        ]
       },
       {
-       "astryx": "ClickableCard",
-       "run": "add_screens",
-       "args": {
-        "look": "sci_fi"
-       },
+       "astryx": "Text",
        "props": {
-        "label": "Use the Sci-fi look",
-        "padding": 3
+        "color": "secondary"
        },
-       "children": [
-        {
-         "astryx": "VStack",
-         "props": {
-          "gap": 3
-         },
-         "children": [
-          {
-           "draw": {
-            "w": 960,
-            "h": 540,
-            "steps": [
-             {
-              "step": "image",
-              "x": 0,
-              "y": 0,
-              "w": 960,
-              "h": 540,
-              "picture": "pictures/look-sci_fi.webp"
-             }
-            ]
-           },
-           "height": 170,
-           "label": "The hero screen in the Sci-fi look"
-          },
-          {
-           "astryx": "HStack",
-           "props": {
-            "gap": 2,
-            "vAlign": "center"
-           },
-           "children": [
-            {
-             "astryx": "StackItem",
-             "props": {
-              "size": "fill"
-             },
-             "children": [
-              {
-               "astryx": "Text",
-               "props": {
-                "weight": "semibold"
-               },
-               "children": "Sci-fi"
-              }
-             ]
-            },
-            {
-             "astryx": "Badge",
-             "when": {
-              "key": "read.window.screens.look",
-              "is": "sci_fi"
-             },
-             "props": {
-              "label": "In the game",
-              "variant": "success"
-             }
-            }
-           ]
-          },
-          {
-           "astryx": "Text",
-           "props": {
-            "type": "supporting"
-           },
-           "children": "Dark glass with cyan light, bracketed corners, scan lines and segmented bars."
-          }
-         ]
-        }
-       ]
+       "children": "Black iron and old gold, serif titles, and two glass orbs for health and mana.",
+       "when": {
+        "key": "look",
+        "is": "dark_fantasy"
+       }
       },
       {
-       "astryx": "ClickableCard",
-       "run": "add_screens",
-       "args": {
-        "look": "storybook"
-       },
+       "astryx": "Text",
        "props": {
-        "label": "Use the Storybook look",
-        "padding": 3
+        "color": "secondary"
        },
-       "children": [
-        {
-         "astryx": "VStack",
-         "props": {
-          "gap": 3
-         },
-         "children": [
-          {
-           "draw": {
-            "w": 960,
-            "h": 540,
-            "steps": [
-             {
-              "step": "image",
-              "x": 0,
-              "y": 0,
-              "w": 960,
-              "h": 540,
-              "picture": "pictures/look-storybook.webp"
-             }
-            ]
-           },
-           "height": 170,
-           "label": "The hero screen in the Storybook look"
-          },
-          {
-           "astryx": "HStack",
-           "props": {
-            "gap": 2,
-            "vAlign": "center"
-           },
-           "children": [
-            {
-             "astryx": "StackItem",
-             "props": {
-              "size": "fill"
-             },
-             "children": [
-              {
-               "astryx": "Text",
-               "props": {
-                "weight": "semibold"
-               },
-               "children": "Storybook"
-              }
-             ]
-            },
-            {
-             "astryx": "Badge",
-             "when": {
-              "key": "read.window.screens.look",
-              "is": "storybook"
-             },
-             "props": {
-              "label": "In the game",
-              "variant": "success"
-             }
-            }
-           ]
-          },
-          {
-           "astryx": "Text",
-           "props": {
-            "type": "supporting"
-           },
-           "children": "Cream paper, thick ink outlines, round corners and big friendly buttons."
-          }
-         ]
-        }
-       ]
+       "children": "Dark glass with cyan light, bracketed corners, scan lines and segmented bars.",
+       "when": {
+        "key": "look",
+        "is": "sci_fi"
+       }
       },
       {
-       "astryx": "ClickableCard",
-       "run": "add_screens",
-       "args": {
-        "look": "pixel"
-       },
+       "astryx": "Text",
        "props": {
-        "label": "Use the Pixel look",
-        "padding": 3
+        "color": "secondary"
        },
-       "children": [
-        {
-         "astryx": "VStack",
-         "props": {
-          "gap": 3
-         },
-         "children": [
-          {
-           "draw": {
-            "w": 960,
-            "h": 540,
-            "steps": [
-             {
-              "step": "image",
-              "x": 0,
-              "y": 0,
-              "w": 960,
-              "h": 540,
-              "picture": "pictures/look-pixel.webp"
-             }
-            ]
-           },
-           "height": 170,
-           "label": "The hero screen in the Pixel look"
-          },
-          {
-           "astryx": "HStack",
-           "props": {
-            "gap": 2,
-            "vAlign": "center"
-           },
-           "children": [
-            {
-             "astryx": "StackItem",
-             "props": {
-              "size": "fill"
-             },
-             "children": [
-              {
-               "astryx": "Text",
-               "props": {
-                "weight": "semibold"
-               },
-               "children": "Pixel"
-              }
-             ]
-            },
-            {
-             "astryx": "Badge",
-             "when": {
-              "key": "read.window.screens.look",
-              "is": "pixel"
-             },
-             "props": {
-              "label": "In the game",
-              "variant": "success"
-             }
-            }
-           ]
-          },
-          {
-           "astryx": "Text",
-           "props": {
-            "type": "supporting"
-           },
-           "children": "Square corners, hard steps, flat colours and blocky drawings, for retro games."
-          }
-         ]
-        }
-       ]
+       "children": "Cream paper, thick ink outlines, round corners and big friendly buttons.",
+       "when": {
+        "key": "look",
+        "is": "storybook"
+       }
       },
       {
-       "astryx": "ClickableCard",
-       "run": "add_screens",
-       "args": {
-        "look": "clean"
-       },
+       "astryx": "Text",
        "props": {
-        "label": "Use the Clean look",
-        "padding": 3
+        "color": "secondary"
+       },
+       "children": "Square corners, hard steps, flat colours and blocky drawings, for retro games.",
+       "when": {
+        "key": "look",
+        "is": "pixel"
+       }
+      },
+      {
+       "astryx": "Text",
+       "props": {
+        "color": "secondary"
+       },
+       "children": "Flat dark glass with one bright colour and nothing extra, for modern games.",
+       "when": {
+        "key": "look",
+        "is": "clean"
+       }
+      },
+      {
+       "stage": "screens_stage",
+       "height": 460
+      },
+      {
+       "astryx": "HStack",
+       "props": {
+        "gap": 2,
+        "vAlign": "center"
        },
        "children": [
         {
-         "astryx": "VStack",
+         "astryx": "StackItem",
          "props": {
-          "gap": 3
+          "size": "fill"
          },
          "children": [
           {
-           "draw": {
-            "w": 960,
-            "h": 540,
-            "steps": [
-             {
-              "step": "image",
-              "x": 0,
-              "y": 0,
-              "w": 960,
-              "h": 540,
-              "picture": "pictures/look-clean.webp"
-             }
-            ]
-           },
-           "height": 170,
-           "label": "The hero screen in the Clean look"
-          },
-          {
-           "astryx": "HStack",
+           "astryx": "SegmentedControl",
+           "key": "screen",
+           "default": "hero",
            "props": {
-            "gap": 2,
-            "vAlign": "center"
+            "label": "Open",
+            "size": "sm"
            },
            "children": [
             {
-             "astryx": "StackItem",
+             "astryx": "SegmentedControlItem",
              "props": {
-              "size": "fill"
-             },
-             "children": [
-              {
-               "astryx": "Text",
-               "props": {
-                "weight": "semibold"
-               },
-               "children": "Clean"
-              }
-             ]
+              "value": "hero",
+              "label": "Hero and bag"
+             }
             },
             {
-             "astryx": "Badge",
-             "when": {
-              "key": "read.window.screens.look",
-              "is": "clean"
-             },
+             "astryx": "SegmentedControlItem",
              "props": {
-              "label": "In the game",
-              "variant": "success"
+              "value": "skills",
+              "label": "Skills"
+             }
+            },
+            {
+             "astryx": "SegmentedControlItem",
+             "props": {
+              "value": "hud",
+              "label": "Only the HUD"
              }
             }
            ]
-          },
-          {
-           "astryx": "Text",
-           "props": {
-            "type": "supporting"
-           },
-           "children": "Flat dark glass with one bright colour and nothing extra, for modern games."
           }
          ]
+        },
+        {
+         "astryx": "Button",
+         "run": "add_screens",
+         "props": {
+          "label": "Put these in the game",
+          "variant": "primary",
+          "size": "md",
+          "icon": "screens"
+         }
         }
        ]
       }
@@ -632,25 +395,6 @@
           "label": "Write screens I changed by hand anew too",
           "size": "sm"
          }
-        },
-        {
-         "astryx": "HStack",
-         "props": {
-          "gap": 2,
-          "vAlign": "center"
-         },
-         "children": [
-          {
-           "astryx": "Button",
-           "run": "add_screens",
-           "props": {
-            "label": "Write the screens again",
-            "variant": "secondary",
-            "size": "sm",
-            "icon": "restart"
-           }
-          }
-         ]
         }
        ]
       }

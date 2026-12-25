@@ -284,6 +284,9 @@ function GOES.area(hero, used, _, _, _, tx, ty, tz)
 				Looks.change(copy, "shader_parameter/progress", lands, "Linear", 1)
 			end
 		end
+		if used.entry.falls then
+			Looks.fall(px, Looks.ground(px, py, pz), pz, math.clamp(radius * 0.35, 0.4, 1.6), used.entry.colour, lands)
+		end
 	end
 end
 

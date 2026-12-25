@@ -2,8 +2,8 @@
 -- bolts, glints and the numbers over a hit.
 --
 -- Every look is a copy of one of the game's own objects, `rpg-ring`,
--- `rpg-area`, `rpg-flash`, `rpg-line`, `rpg-beam` and `rpg-shot`, which the Studio's start tool
--- makes once and anyone may restyle: give one another material, model,
+-- `rpg-area`, `rpg-flash`, `rpg-fall`, `rpg-line`, `rpg-beam` and `rpg-shot`,
+-- which the Studio's start tool makes once and anyone may restyle: give one another material, model,
 -- light or particles and every ability wears it, in its own colour. A
 -- game without one plays the same, unseen.
 --
@@ -47,10 +47,9 @@ function Looks.put(kind, x, y, z, how)
 		return nil
 	end
 	if how.colour then
-		local r, g, b = Common.rgb(how.colour)
-		tries(game.set_copy_colour, copy, r, g, b)
+		tries(game.set_copy_colour, copy, Common.rgb(how.colour))
 		if not FLAT then
-			tries(game.set_shader_parameter, copy, "tint", r, g, b)
+			tries(game.set_shader_parameter, copy, "tint", Common.light(how.colour))
 		end
 	end
 	if how.size then
@@ -133,6 +132,22 @@ function Looks.flash(x, y, z, size, colour, seconds, kind)
 		if not FLAT then
 			tries(game.set_shader_parameter, copy, "progress", 0)
 			change(copy, "shader_parameter/progress", seconds, "Linear", 1)
+		end
+	end
+end
+
+-- How far up something that comes down on a place starts.
+local ABOVE = 7
+
+-- A streak of light that comes down on a place and is there in `seconds`,
+-- `size` wide.
+function Looks.fall(x, y, z, size, colour, seconds)
+	local copy = put("rpg-fall", x, y + ABOVE, z, { size = { size, size * 2.4, size }, colour = colour, lasts = seconds })
+	if copy then
+		if FLAT then
+			change(copy, "position", seconds, "Linear", x, y)
+		else
+			change(copy, "position", seconds, "Linear", x, y, z)
 		end
 	end
 end

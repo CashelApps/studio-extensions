@@ -92,6 +92,16 @@ function Common.rgb(hex)
 	return part(2), part(4), part(6)
 end
 
+-- The same colour as light, which is what a shader draws with: its written
+-- numbers would come out pale.
+function Common.light(hex)
+	local function lit(part)
+		return part * (part * (part * 0.305306 + 0.682171) + 0.012523)
+	end
+	local r, g, b = Common.rgb(hex)
+	return lit(r), lit(g), lit(b)
+end
+
 -- The way from one place to another, one long, and how far it is.
 function Common.toward(ax, ay, az, bx, by, bz)
 	local dx, dy, dz = bx - ax, by - ay, bz - az

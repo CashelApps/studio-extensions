@@ -25,6 +25,11 @@ its screens and its foes all follow.
 
 One Undo takes back any press.
 
+The pages show what they are about as it plays: an ability on straw dummies,
+a sword as it drops, a chest being opened. Drag to look round one. They play
+on a copy of your game, with what the form says whether you have saved it or
+not, so nothing in the game changes.
+
 ## Its pages
 
 - [Overview](overview.md): what the book holds, who uses it, and giving
@@ -41,7 +46,7 @@ One Undo takes back any press.
 - [Try it](try.md): a hero's numbers and a table's rolls, with no need to
   play.
 - [Screens](screens.md): the HUD and the hero, skills, chest and class
-  screens, in five looks.
+  screens in five looks, seen in your own game before you pick one.
 
 More to read:
 

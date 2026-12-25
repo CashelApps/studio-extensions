@@ -3,8 +3,8 @@
   "properties": {
     "screens_look": {
       "type": "string",
-      "enum": ["plain", "minimal", "fantasy", "storybook", "pixel", "sci_fi", "cartoon"],
-      "description": "The look to start from. Left out, it keeps the look the screens have, or picks the one that suits how the game is drawn. The game's theme can restyle it after."
+      "enum": ["own", "plain", "minimal", "fantasy", "storybook", "pixel", "sci_fi", "cartoon"],
+      "description": "The look to start from. own, or left out, keeps the look the screens have, or picks the one that suits how the game is drawn. The game's theme can restyle it after."
     },
     "screens_talk": {
       "type": "boolean",

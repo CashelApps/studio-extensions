@@ -117,6 +117,11 @@ and Enter, or a gamepad. Talk takes a key the game leaves free, and the
 marker over whoever has a quest shows it. The kit writes only between its
 own marks, so keep custom markup outside them.
 
+To see a look, a quest or a talk on the game before adding it, open the
+kit's page with `preview_plugin`: Screens, Try it and Who talks each hold
+a view of a copy of the game with the player's screens on. `show_play`
+is what those views run, and does nothing anywhere else.
+
 ## Import and connect a story
 
 Use `import_yarn` with a whole Yarn 1, 2 or 3 file or the Yarn editor's

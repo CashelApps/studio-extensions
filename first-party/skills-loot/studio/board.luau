@@ -12,32 +12,71 @@ local Board = {}
 --- The panel that keeps it.
 Board.PART = "book"
 
--- How far apart two places of a tree are on the canvas.
-local WIDE, TALL = 216, 236
+-- How far apart two rows of a tree are on the canvas. A card is a low row,
+-- 176 by 48, so a whole tree fits with its words still big enough to read.
+local TALL = 84
+
+-- How many letters a card has room for under its name.
+local LINE = 24
+
+-- How far apart two columns are: half a card, as most trees put a skill
+-- under the gap between the two it follows, or a whole card for a tree with
+-- two skills side by side in columns next to each other.
+local function wide_of(placed): number
+	local at = {}
+	for _, one in placed do
+		at[`{one.x} {one.y}`] = true
+	end
+	for _, one in placed do
+		if at[`{one.x + 1} {one.y}`] then
+			return 192
+		end
+	end
+	return 96
+end
+
+-- What a card says under its name: what the skill gives first, then what it
+-- needs, as far as there is room. Opening it says the rest.
+local function line_of(B, skill): string
+	local first = skill.gives[1]
+	local ability = first and first.ability and B.by.abilities[first.ability]
+	local line = Rules.gives_lines(B, skill.gives, 1)[1] or "Gives nothing yet"
+	if ability and first.change == "" and ability.name == skill.name then
+		line = "New ability"
+	end
+	local more = {}
+	if skill.needs_level > 0 then
+		table.insert(more, `level {skill.needs_level}`)
+	end
+	if skill.ranks > 1 then
+		table.insert(more, `{skill.ranks} ranks`)
+	end
+	if skill.needs_points > 0 then
+		table.insert(more, `{skill.needs_points} points`)
+	end
+	for _, words in more do
+		if utf8.len(line) + 3 + #words <= LINE then
+			line = `{line} · {words}`
+		end
+	end
+	return string.sub(line, 1, 160)
+end
 
 --- The cards and arrows of a tree.
 function Board.of(B, id: string)
 	local cards, items = {}, {}
-	for _, one in Trees.placed(B, id) do
+	local placed = Trees.placed(B, id)
+	local wide = wide_of(placed)
+	for _, one in placed do
 		local skill = one.skill
-		local more = {}
-		if skill.ranks > 1 then
-			table.insert(more, `{skill.ranks} ranks`)
-		end
-		if skill.needs_level > 0 then
-			table.insert(more, `level {skill.needs_level}`)
-		end
-		if skill.needs_points > 0 then
-			table.insert(more, `{skill.needs_points} points`)
-		end
-		local line = Rules.gives_lines(B, skill.gives, 1)[1] or "Gives nothing yet"
 		local wrong = Uses.wrong(B, "skills", skill.id)
 		table.insert(cards, {
 			id = skill.id,
+			look = "row",
 			title = string.sub(skill.name, 1, 80),
-			line = string.sub(if #more > 0 then `{line} · {table.concat(more, " · ")}` else line, 1, 160),
+			line = line_of(B, skill),
 			picture = Forms.picture(Icons.of_skill(B, skill)),
-			position = { x = (one.x - 1) * WIDE, y = (one.y - 1) * TALL },
+			position = { x = (one.x - 1) * wide, y = (one.y - 1) * TALL },
 			mark = if wrong ~= "" then "warning" else nil,
 			why = if wrong ~= "" then wrong else nil,
 		})
@@ -81,9 +120,11 @@ end
 function Board.places(panel, B)
 	local moved = type(panel.board) == "table" and type(panel.board.places) == "table" and panel.board.places or {}
 	local taken, out = {}, {}
-	for _, card in (Board.of(B, Board.tree(panel) or "")) do
+	local tree = Board.tree(panel) or ""
+	local wide = wide_of(Trees.placed(B, tree))
+	for _, card in (Board.of(B, tree)) do
 		local place = moved[card.id] or card.position
-		local x = math.clamp(math.floor(place.x / WIDE + 0.5) + 1, 1, 24)
+		local x = math.clamp(math.floor(place.x / wide + 0.5) + 1, 1, 24)
 		local y = math.clamp(math.floor(place.y / TALL + 0.5) + 1, 1, 24)
 		while taken[`{x} {y}`] do
 			x += 1
