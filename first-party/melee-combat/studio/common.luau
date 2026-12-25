@@ -283,6 +283,13 @@ function Common.taken()
 	return false
 end
 
+-- Whether the fighter this game has knows a setting. A game keeps the parts
+-- it took until the person takes a newer version.
+function Common.knows(setting)
+	local file = studio.read_game_file({ path = "behaviours/" .. Common.FIGHTER .. ".json", limit = 2000 })
+	return string.find(file.content or "", '"' .. setting .. '"', 1, true) ~= nil
+end
+
 -- What the tools need to know of the whole game.
 function Common.outline()
 	local read = studio.read_game({})

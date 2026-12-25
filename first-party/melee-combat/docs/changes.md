@@ -21,6 +21,8 @@
   page went to a style and not to the fighter or page they name.
 - Fixed: partners and rivals made by the plugin now show their colour on 3D
   characters, blue for a partner and red for a rival.
+- **Fights only** is a new setting of the Melee fighter behaviour. It names
+  the one object a fighter goes for, for a duel or a hunter.
 - Fixed: a practice partner or one side of a bout could turn on the player.
 
 ## 1.0.1

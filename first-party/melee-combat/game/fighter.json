@@ -342,6 +342,13 @@
       },
       "description": "rivals: another team, or players against everyone else where no team is set. everyone: whoever is near. players: only those a player controls. others: only those nobody does. Two of one team never hurt each other."
     },
+    "only": {
+      "label": "Fights only",
+      "kind": {
+        "kind": "object"
+      },
+      "description": "The one object it fights, such as the other side of a duel or a hero it hunts. It goes for that one and its blows pass everyone else by, whatever Whom it hits and the teams say. Blank: anyone those allow."
+    },
     "slows": {
       "label": "Pace while blocking",
       "kind": {

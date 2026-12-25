@@ -23,6 +23,9 @@ the game doesn't have, or no health to lose.
 Two fighters of one team never hurt each other. Anything with health can be
 hurt, whether it fights or not. A crate without health is only pushed.
 
+**Fights only** names one object and comes before all of that, for a duel or
+a hunter. The fighter goes for that one, and its blows pass everyone else by.
+
 ```cashel-call
 {
   "tool": "list_fighters",

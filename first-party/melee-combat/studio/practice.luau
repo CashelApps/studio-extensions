@@ -42,8 +42,14 @@ local function fights(edits, outline, node, id, as)
 		settings.moves = { text = as.moves }
 	end
 	settings.plays = { text = string.sub(as.plays, 1, 400) }
-	-- Nobody plays either of them, so each has to be told to fight.
-	settings.hits = { text = "everyone" }
+	-- Nobody plays either of them, so each has to be told whom to fight. With
+	-- one name to go by, neither turns on whoever is watching. A game with an
+	-- older fighter in it only knows how to fight everyone.
+	if Common.knows("only") then
+		settings.only = { object = as.only }
+	else
+		settings.hits = { text = "everyone" }
+	end
 	Common.give(edits, node, id, Common.FIGHT_ID, Common.FIGHTER, settings)
 	Common.give_facing(edits, outline, node, id)
 	Common.give_looks(edits, outline, node, id, 0, as.swing)
@@ -114,10 +120,10 @@ local function on_screen(args, outline, node)
 		style, moves, feel = f.style, "", "balanced"
 	end
 	local edits = {}
-	fights(edits, outline, node, node.id, { style = style, moves = moves, feel = feel, plays = Frames.show_off(f.set, f.rules) })
 	local rival, more = Common.double(node, "Rival", Common.beside(outline, node, 3), ORANGE)
 	table.move(more, 1, #more, #edits + 1, edits)
-	fights(edits, outline, node, rival, { style = f.style, moves = if f.own then f.text else "", feel = "balanced", plays = Common.DRILLS.fights.plays, swing = ORANGE_SWING })
+	fights(edits, outline, node, node.id, { only = rival, style = style, moves = moves, feel = feel, plays = Frames.show_off(f.set, f.rules) })
+	fights(edits, outline, node, rival, { only = node.id, style = f.style, moves = if f.own then f.text else "", feel = "balanced", plays = Common.DRILLS.fights.plays, swing = ORANGE_SWING })
 	local bars = Bars.wanted(args)
 	edits[#edits + 1] = Bars.edit(bars)
 	studio.apply_game_edits({ edits = edits, reason = "Show the bars in a fight" })
@@ -142,15 +148,14 @@ function run(input)
 		return on_screen(args, outline, player)
 	end
 	local one, two, says = SHOWS[show](args, input.handed)
-	-- Both stand ahead of whoever it is about and to one side: out of its way,
-	-- and nearer each other than to it, since a fighter with a routine goes
-	-- for whoever is nearest.
+	-- Both stand ahead of whoever it is about and to one side, out of its way.
 	local of = one.node or player
 	local first, edits = Common.double(of, "Practice fighter", Common.beside(outline, of, AHEAD, ASIDE), one.colour)
 	local second, more = Common.double(
 		player, "Practice partner", Common.beside(outline, of, AHEAD + (one.apart or 2), ASIDE), two.colour,
 		if of.id == player.id then first else nil)
 	table.move(more, 1, #more, #edits + 1, edits)
+	one.only, two.only = second, first
 	fights(edits, outline, of, first, one)
 	fights(edits, outline, player, second, two)
 	studio.apply_game_edits({ edits = edits, reason = "Add a pair to practise with" })

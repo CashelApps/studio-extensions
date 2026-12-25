@@ -72,7 +72,8 @@
       },
       "expect": {
         "says": "only cut, rise, cleave",
-        "changes": true
+        "changes": true,
+        "game_has": "object(hero-3)"
       }
     },
     {

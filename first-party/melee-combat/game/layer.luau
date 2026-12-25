@@ -530,13 +530,24 @@ local function standing(t)
 	return points == nil or points > 0
 end
 
--- Whether its blows are meant for something. Two of one team never fight.
--- `rivals` are another team, or, where a team isn't said, anyone a player
--- controls to those nobody does and the other way round.
+-- The one thing it was told to fight, by the object it is made from, or "".
+local function sole(f)
+	if f.only == nil then
+		f.only = f.rules.only or ""
+	end
+	return f.only
+end
+
+-- Whether its blows are meant for something. One told to fight a single
+-- thing fights that and nothing else. Otherwise two of one team never fight,
+-- and `rivals` are another team, or, where a team isn't said, anyone a
+-- player controls to those nobody does and the other way round.
 local function rival(f, t)
 	local o = f.o
 	if t == o then
 		return false
+	elseif sole(f) ~= "" then
+		return game.kind(t) == f.only
 	end
 	local hits = f.rules.hits
 	local mine, its = get(o, PART.team) or 0, get(t, PART.team) or 0
@@ -555,11 +566,24 @@ local function rival(f, t)
 end
 
 -- Everything standing it may fight within `far`, other fighters first and
--- then anything else with health.
+-- then anything else with health. What it was told to fight is looked up by
+-- name, so a crowd in between never hides it.
 local FOUGHT = { "melee", "health" }
 local function foes(f, far)
 	stand(f)
 	local found, seen = {}, {}
+	if sole(f) ~= "" then
+		local known, all = pcall(game.find_all, f.only)
+		for i, t in ipairs(if known then all else {}) do
+			if i > 32 then
+				break
+			end
+			if rival(f, t) and standing(t) then
+				found[#found + 1] = t
+			end
+		end
+		return found
+	end
 	for _, part in ipairs(FOUGHT) do
 		for i, t in ipairs(near(f.me.world, f.x, f.y, f.z, far, part)) do
 			if i > 32 then

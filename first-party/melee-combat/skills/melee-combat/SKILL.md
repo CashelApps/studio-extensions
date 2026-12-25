@@ -43,7 +43,8 @@ Run it again on the same object to change the style or the feel. For finer
 changes set the Melee fighter behaviour's own settings: `power`, `pace`,
 `reach`, `stamina`, `balance` (for bosses), `guards`, `parry`, `dodge_safe`,
 `snap`, `tough`, `knock` and `hits`. Fighters with the same `team.number`
-never hurt each other.
+never hurt each other. `only` names the one object a fighter goes for, for a
+duel or a hunter, and its blows pass everyone else by.
 
 An enemy that needs patrols, phases or tactics keeps them in its own script
 or behaviour tree. That script walks it about and sends it `fight_light`,
@@ -95,5 +96,5 @@ the middle of a swing. `practice` stands a fighter and a partner up to watch,
 with nothing to set up. Its `show` picks what: a move set's strings (`moves`),
 one kind of blow (`blow`), two styles in a bout (`bout`) or the fight bars on
 the player's screen (`bars`). `try_bout` weighs two styles in numbers. If a
-blow never lands, check **Whom it hits**, the teams, that the rival has health
-and that the fighter faces it.
+blow never lands, check **Whom it hits**, **Fights only**, the teams, that the
+rival has health and that the fighter faces it.
