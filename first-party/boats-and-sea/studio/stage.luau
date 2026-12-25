@@ -94,8 +94,10 @@ function stage.lens(degrees)
 end
 
 -- How wide a letter and how high a line of a stage's words are, as shares of
--- the picture's height, and the room left round them.
-local LETTER, LINE, ROOM = 0.0175, 0.028, 0.012
+-- the picture's height, and the room left round them. The words stay as tall
+-- as a page's own however small the stage is, each on a dark plate, so these
+-- are their shares of the lowest stage and of a picture.
+local LETTER, LINE, ROOM = 0.03, 0.035, 0.02
 
 -- How far from its middle the Studio stands to have all of `points` in a
 -- look `wide` times as wide as it is high, with `room` times what they take.
@@ -156,7 +158,7 @@ Marks.__index = Marks
 -- The marks over a view that looks as `shown` says, and is `wide` times as
 -- wide as it is high.
 local function marks(shown, wide)
-	return setmetatable({ list = {}, camera = camera(shown, wide) }, Marks)
+	return setmetatable({ list = {}, plates = {}, camera = camera(shown, wide) }, Marks)
 end
 
 function Marks:line(from, to, colour)
@@ -188,7 +190,8 @@ end
 -- Words beside a place, on its `out` side: a way in the world, away from
 -- what they must not cover. Words are drawn round their middle and as large
 -- from any distance, so they are moved until the place is clear of them, or
--- all of the line through it that runs `along`, a way in the world.
+-- all of the line through it that runs `along`, a way in the world. They go
+-- on the same way past any words already there.
 function Marks:say(at, text, colour, out, along)
 	local c = self.camera
 	local x, y = seen(c, at, out)
@@ -204,6 +207,21 @@ function Marks:say(at, text, colour, out, along)
 	else
 		step = math.min(wide / math.max(math.abs(x), 1e-6), high / math.max(math.abs(y), 1e-6)) * tall
 	end
+	local p = away(at, c.at)
+	local across, up = dot(p, c.right) / tall, dot(p, c.up) / tall
+	-- Moving clear of one may run into another, so each is looked at again.
+	for _ = 1, #self.plates do
+		for _, other in self.plates do
+			local dx, dy = across + x * step / tall - other.across, up + y * step / tall - other.up
+			local over_x, over_y = wide + other.wide - math.abs(dx), high + other.high - math.abs(dy)
+			if over_x > 1e-4 and over_y > 1e-4 then
+				local by_x = if x == 0 then math.huge else (wide + other.wide - dx * math.sign(x)) / math.abs(x)
+				local by_y = if y == 0 then math.huge else (high + other.high - dy * math.sign(y)) / math.abs(y)
+				step += math.min(by_x, by_y) * tall
+			end
+		end
+	end
+	table.insert(self.plates, { across = across + x * step / tall, up = up + y * step / tall, wide = wide, high = high })
 	local moved = {}
 	for k = 1, 3 do
 		moved[k] = at[k] + (c.right[k] * x + c.up[k] * y) * step
@@ -305,22 +323,23 @@ function stage.sizes(k, at, heading, level, toward)
 	local low = line - math.max(f.needs, 0)
 	local tick = math.max(d.length * 0.018, 0.08)
 	local stands = aft + tick * 4
-	local needs = `Needs {Dock.metres(f.needs)} of water`
+	local needs = `Needs {Dock.metres(f.needs)}`
 	local shown = near(look_at_her(at, heading, d.length / 2, d.beam / 2, low, high, toward, 9), {
 		boat.to(0, high, 0), boat.to(0, high, aft), boat.to(0, low, aft), boat.to(0, high / 2, -fore),
 		boat.to(side, line, -d.length / 2), boat.to(side, line, d.length / 2), boat.to(-side, line, -d.length / 2),
 	}, BESIDE, if f.floats then { { at = boat.to(0, low, stands), text = needs } } else nil)
 	local m = marks(shown)
 	hidden(m, d, boat, level)
-	m:size(boat, { side, line + 0.05, -d.length / 2 }, { side, line + 0.05, d.length / 2 }, { tick, 0, 0 }, `{Dock.metres(d.length)} long`, WHITE, { 0, -1, 0 })
-	m:size(boat, { -d.beam / 2, line + 0.05, -d.length / 2 - tick * 3 }, { d.beam / 2, line + 0.05, -d.length / 2 - tick * 3 }, { 0, 0, tick }, `{Dock.metres(d.beam)} wide`, WHITE, { 0, 0, -1 })
-	if high > d.depth / 2 + 1.5 then
-		m:size(boat, { 0, line, stands }, { 0, high, stands }, { 0, 0, tick }, `{Dock.metres(high - line)} tall`, WHITE, { 0, 0, 1 })
-	end
+	-- First, as its words have the least room to move.
 	if f.floats then
 		m:line(boat.to(0, line, stands), boat.to(0, line - f.needs, stands), WATER)
 		m:line(boat.to(0, line - f.needs, stands - tick), boat.to(0, line - f.needs, stands + tick), WATER)
 		m:say(boat.to(0, line - f.needs, stands), needs, WATER, boat.way(0, 0, 1), { 0, 1, 0 })
+	end
+	m:size(boat, { side, line + 0.05, -d.length / 2 }, { side, line + 0.05, d.length / 2 }, { tick, 0, 0 }, `{Dock.metres(d.length)} long`, WHITE, { 0, -1, 0 })
+	m:size(boat, { -d.beam / 2, line + 0.05, -d.length / 2 - tick * 3 }, { d.beam / 2, line + 0.05, -d.length / 2 - tick * 3 }, { 0, 0, tick }, `{Dock.metres(d.beam)} wide`, WHITE, { 0, 0, -1 })
+	if high > d.depth / 2 + 1.5 then
+		m:size(boat, { 0, line, stands }, { 0, high, stands }, { 0, 0, tick }, `{Dock.metres(high - line)} tall`, WHITE, { 0, 0, 1 })
 	end
 	return m.list, shown
 end
@@ -384,8 +403,9 @@ function stage.ways(k, polar, force, from, at, level)
 	end
 	local knots = Sea.knots
 	-- Its words go past its tip, or on its `beside` side where past the tip
-	-- would be out of the picture or under the view's own buttons.
-	local function way(angle, speed, words, colour, beside)
+	-- would be out of the picture or under the view's own buttons, `share` of
+	-- the way out along it.
+	local function way(angle, speed, words, colour, beside, share)
 		for side = -1, 1, 2 do
 			if side > 0 or angle < 176 then
 				m:arrow(middle, out(angle * side, speed), colour)
@@ -394,7 +414,7 @@ function stage.ways(k, polar, force, from, at, level)
 		words = `{words} {math.floor(knots(speed) * 10 + 0.5) / 10} kn`
 		local tip = out(angle, speed)
 		if beside then
-			m:say(out(angle, speed * 0.65), words, colour, beside, away(tip, middle))
+			m:say(out(angle, speed * share), words, colour, beside, away(tip, middle))
 		else
 			m:say(tip, words, colour, away(tip, middle))
 		end
@@ -403,9 +423,9 @@ function stage.ways(k, polar, force, from, at, level)
 	if math.abs(polar.top_angle - polar.up) > 8 and math.abs(polar.top_angle - polar.down) > 8 then
 		-- On the side with more room to the arrow next to it.
 		local up, down = polar.top_angle - polar.up, polar.down - polar.top_angle
-		way(polar.top_angle, polar.top, "Fastest", WATER, if up > down then wind else lee)
+		way(polar.top_angle, polar.top, "Fastest", WATER, if up > down then wind else lee, 0.65)
 	end
-	way(polar.down, polar.down_speed, "Downwind", GOOD, { -wind[3], 0, wind[1] })
+	way(polar.down, polar.down_speed, "Downwind", GOOD, { -wind[3], 0, wind[1] }, 0.85)
 	local near = out(-polar.up * 0.7, polar.up_speed)
 	m:say(near, "Too near the wind", BAD, away(near, out(polar.up * 0.7, polar.up_speed)))
 	m:arrow(blows, out(0, polar.up_speed + polar.top * 0.08), WHITE)
@@ -497,8 +517,8 @@ function stage.holed(k, run, frame, x, level, z, heading)
 		local along = Damage.along(ship, i)
 		local colour = if full > 0.66 then BAD elseif full > 0.02 then WATER else WHITE
 		m:line(boat.to(0, -d.depth * 0.3, along), boat.to(0, under, along), colour)
-		-- Many holds lie close together, with room for the number alone.
-		m:say(boat.to(0, under, along), `{math.floor(full * 100 + 0.5)}%{if d.holds > 4 then "" else " full"}`, colour, down)
+		-- Three holds or more lie close together, with room for the number alone.
+		m:say(boat.to(0, under, along), `{math.floor(full * 100 + 0.5)}%{if d.holds > 2 then "" else " full"}`, colour, down)
 	end
 	if run.area > 0 then
 		local along = Damage.along(ship, run.hold)
@@ -515,9 +535,9 @@ function stage.holed(k, run, frame, x, level, z, heading)
 end
 
 -- The Weather page: the sea of one moment round a boat `long` metres long
--- at `at`, looked at `toward` a compass heading. `words` say the weather,
--- which comes from `from`.
-function stage.weather(at, long, from, words, toward)
+-- at `at`, looked at `toward` a compass heading. `wind` says how
+-- hard it blows, and it comes from `from`.
+function stage.weather(at, long, from, wind, toward)
 	local shown = look(at, long * 0.9, -long * 0.2, long * 0.9, toward, 7)
 	local m = marks(shown, BESIDE)
 	local a = math.rad(from)
@@ -525,7 +545,7 @@ function stage.weather(at, long, from, words, toward)
 	local high = at[2] + long * 0.9
 	m:arrow({ at[1] + x * long * 1.5, high, at[3] + z * long * 1.5 }, { at[1] + x * long * 0.7, high, at[3] + z * long * 0.7 }, WATER)
 	-- Over the arrow, clear of its head.
-	m:say({ at[1] + x * long * 1.1, high + long * 0.05, at[3] + z * long * 1.1 }, words, WATER, { 0, 1, 0 }, { x, 0, z })
+	m:say({ at[1] + x * long * 1.1, high + long * 0.05, at[3] + z * long * 1.1 }, wind, WATER, { 0, 1, 0 }, { x, 0, z })
 	return m.list, shown
 end
 

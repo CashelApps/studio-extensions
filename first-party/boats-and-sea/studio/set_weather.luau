@@ -16,7 +16,7 @@ local Sea = require("game/sea")
 -- when it plays.
 local function try(w, args, plan)
 	local from, waves = args.weather_from or 270, args.weather_waves or 0.5
-	local now, says, words = Forecast.moment(plan, args.weather_at or 0, from, args.weather_ease or 30, waves)
+	local now, says, wind = Forecast.moment(plan, args.weather_at or 0, from, args.weather_ease or 30, waves)
 	harbour.sky(w, now, waves, args.weather_sky ~= false)
 	local at, long
 	stage.lens(harbour.lens())
@@ -38,7 +38,7 @@ local function try(w, args, plan)
 	long = math.max(long, 4)
 	local others = place.boats(boat and boat.id)
 	local toward = place.sight(at[1], at[3], long * 2.5, now.from + 60, others)
-	local drawings, look = stage.weather(at, long, now.from, words, toward)
+	local drawings, look = stage.weather(at, long, now.from, wind, toward)
 	return Forecast.write(Forecast.rest(plan, now)), { says = says, drawings = drawings, look = look }
 end
 
