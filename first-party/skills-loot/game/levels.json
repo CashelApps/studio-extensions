@@ -1,0 +1,327 @@
+{
+  "label": "Level and stats",
+  "version": 1,
+  "description": "Gives a character a level, experience, stats, a class and skills from the game's Skills and Loot book, and works what it wears and the effects on it into them: its health, bars, speed, and the hits it deals and takes. For players, companions, foes and bosses.",
+  "settings": {
+    "class": {
+      "label": "Class",
+      "kind": {
+        "kind": "text",
+        "max_chars": 64
+      },
+      "default": {
+        "text": ""
+      },
+      "description": "The class it starts as, by its id in the book, such as knight. Empty lets a player choose on the class screen."
+    },
+    "level": {
+      "label": "Level",
+      "kind": {
+        "kind": "int",
+        "min": 1,
+        "max": 100000
+      },
+      "default": {
+        "int": 1
+      },
+      "description": "The level it starts at."
+    },
+    "varies": {
+      "label": "Level varies by",
+      "kind": {
+        "kind": "int",
+        "min": 0,
+        "max": 1000
+      },
+      "default": {
+        "int": 0
+      },
+      "description": "Up to this many more levels, picked as it comes into play."
+    },
+    "tough": {
+      "label": "Health beside a hero",
+      "kind": {
+        "kind": "int",
+        "min": 1,
+        "max": 100000
+      },
+      "default": {
+        "int": 100
+      },
+      "description": "Its health, in percent of what its class and level give: 40 for one of many foes, 100 for a hero, 1000 for a boss."
+    },
+    "fierce": {
+      "label": "Damage beside a hero",
+      "kind": {
+        "kind": "int",
+        "min": 0,
+        "max": 1000
+      },
+      "default": {
+        "int": 100
+      },
+      "description": "The damage it deals, in percent of what its class and level give."
+    },
+    "numbers": {
+      "label": "Shows hits",
+      "kind": {
+        "kind": "bool"
+      },
+      "default": {
+        "bool": true
+      },
+      "description": "Shows the points of each hit it takes over it, when the HUD has the hit numbers."
+    },
+    "resets": {
+      "label": "May reset",
+      "kind": {
+        "kind": "bool"
+      },
+      "default": {
+        "bool": true
+      },
+      "description": "Whether its player may take back every skill and stat point they spent."
+    },
+    "saves": {
+      "label": "Saves itself",
+      "kind": {
+        "kind": "bool"
+      },
+      "default": {
+        "bool": false
+      },
+      "description": "Keeps a player's hero on their computer, with all it carries, for the next time they play. A match online keeps nothing."
+    }
+  },
+  "state": {
+    "rpg": {
+      "label": "Level and stats",
+      "fields": {
+        "level": {
+          "label": "Level",
+          "kind": {
+            "kind": "int",
+            "min": 0,
+            "max": 100000
+          },
+          "default": {
+            "int": 0
+          }
+        },
+        "xp": {
+          "label": "Experience, and what the next level takes",
+          "kind": {
+            "kind": "vector",
+            "min": 0,
+            "max": 9007199254740991,
+            "step": 1
+          },
+          "default": {
+            "vector": [
+              0,
+              0
+            ]
+          }
+        },
+        "points": {
+          "label": "Skill points to spend",
+          "kind": {
+            "kind": "int",
+            "min": 0,
+            "max": 2147483647
+          },
+          "default": {
+            "int": 0
+          }
+        },
+        "raises": {
+          "label": "Stat points to spend",
+          "kind": {
+            "kind": "int",
+            "min": 0,
+            "max": 2147483647
+          },
+          "default": {
+            "int": 0
+          }
+        },
+        "class": {
+          "label": "Class, by its number in the book",
+          "kind": {
+            "kind": "int",
+            "min": 0,
+            "max": 999
+          },
+          "default": {
+            "int": 0
+          }
+        },
+        "ranks_1": {
+          "label": "Skills learnt, 1 to 30",
+          "kind": {
+            "kind": "vector",
+            "min": 0,
+            "max": 9007199254740991,
+            "step": 1
+          },
+          "default": {
+            "vector": [
+              0,
+              0
+            ]
+          }
+        },
+        "ranks_2": {
+          "label": "Skills learnt, 31 to 60",
+          "kind": {
+            "kind": "vector",
+            "min": 0,
+            "max": 9007199254740991,
+            "step": 1
+          },
+          "default": {
+            "vector": [
+              0,
+              0
+            ]
+          }
+        },
+        "ranks_3": {
+          "label": "Skills learnt, 61 to 90",
+          "kind": {
+            "kind": "vector",
+            "min": 0,
+            "max": 9007199254740991,
+            "step": 1
+          },
+          "default": {
+            "vector": [
+              0,
+              0
+            ]
+          }
+        },
+        "ranks_4": {
+          "label": "Skills learnt, 91 to 120",
+          "kind": {
+            "kind": "vector",
+            "min": 0,
+            "max": 9007199254740991,
+            "step": 1
+          },
+          "default": {
+            "vector": [
+              0,
+              0
+            ]
+          }
+        },
+        "raised_1": {
+          "label": "Stat points spent, stats 1 to 10",
+          "kind": {
+            "kind": "vector",
+            "min": 0,
+            "max": 9007199254740991,
+            "step": 1
+          },
+          "default": {
+            "vector": [
+              0,
+              0
+            ]
+          }
+        },
+        "raised_2": {
+          "label": "Stat points spent, stats 11 to 20",
+          "kind": {
+            "kind": "vector",
+            "min": 0,
+            "max": 9007199254740991,
+            "step": 1
+          },
+          "default": {
+            "vector": [
+              0,
+              0
+            ]
+          }
+        },
+        "seen": {
+          "label": "What its stats were last worked out from",
+          "kind": {
+            "kind": "vector",
+            "min": 0,
+            "max": 9007199254740991,
+            "step": 1
+          },
+          "default": {
+            "vector": [
+              0,
+              0
+            ]
+          }
+        },
+        "open": {
+          "label": "The chest it has open, and when it opened it",
+          "kind": {
+            "kind": "vector",
+            "min": -1,
+            "max": 9007199254740991,
+            "step": 1
+          },
+          "default": {
+            "vector": [
+              -1,
+              0
+            ]
+          }
+        },
+        "news": {
+          "label": "The slot last filled, and when",
+          "kind": {
+            "kind": "vector",
+            "min": 0,
+            "max": 9007199254740991,
+            "step": 1
+          },
+          "default": {
+            "vector": [
+              0,
+              0
+            ]
+          }
+        },
+        "rose": {
+          "label": "When it last rose a level, and what it can open beside it",
+          "kind": {
+            "kind": "vector",
+            "min": -1,
+            "max": 9007199254740991,
+            "step": 1
+          },
+          "default": {
+            "vector": [
+              0,
+              -1
+            ]
+          }
+        },
+        "master": {
+          "label": "Who summoned it, and when it leaves",
+          "kind": {
+            "kind": "vector",
+            "min": -1,
+            "max": 9007199254740991,
+            "step": 1
+          },
+          "default": {
+            "vector": [
+              -1,
+              0
+            ]
+          }
+        }
+      }
+    }
+  }
+}

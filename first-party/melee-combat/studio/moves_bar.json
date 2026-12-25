@@ -1,0 +1,135 @@
+{
+  "theme": "studio",
+  "mode": "studio",
+  "ui": [
+    {
+      "astryx": "VStack",
+      "props": {"gap": 3},
+      "children": [
+        {
+          "astryx": "HStack",
+          "props": {"gap": 2, "vAlign": "end", "wrap": "wrap"},
+          "children": [
+            {
+              "astryx": "Selector",
+              "key": "open_style",
+              "default": "fists",
+              "props": {
+                "label": "Style",
+                "options": [
+                  {"value": "fists", "label": "Fists"},
+                  {"value": "kickboxer", "label": "Kickboxer"},
+                  {"value": "sword", "label": "Sword"},
+                  {"value": "greatsword", "label": "Greatsword"},
+                  {"value": "daggers", "label": "Daggers"},
+                  {"value": "spear", "label": "Spear"},
+                  {"value": "sword_and_shield", "label": "Sword and shield"},
+                  {"value": "hammer", "label": "Hammer"},
+                  {"value": "axe", "label": "Axe"},
+                  {"value": "claws", "label": "Claws"},
+                  {"value": "staff", "label": "Staff"}
+                ],
+                "width": 190
+              }
+            },
+            {
+              "astryx": "Button",
+              "run": "load_moves",
+              "args": {"from": "style", "style": {"bind": "open_style"}, "moves": "", "fighter": ""},
+              "props": {"label": "Open the style", "variant": "secondary", "icon": "book"}
+            },
+            {"field": {"kind": "object", "key": "fighter", "label": "Fighter"}},
+            {
+              "astryx": "Button",
+              "run": "load_moves",
+              "args": {"from": "fighter", "style": "", "moves": ""},
+              "props": {"label": "Open its moves", "variant": "secondary", "icon": "person"}
+            }
+          ]
+        },
+        {
+          "astryx": "Text",
+          "when": {"key": "checked_title", "is": ""},
+          "props": {"type": "supporting"},
+          "children": "Open a style or a fighter to start from. Each move is a card, joined to the moves that can follow it."
+        },
+        {
+          "astryx": "VStack",
+          "when": {"key": "checked_title", "not": ""},
+          "props": {"gap": 2},
+          "children": [
+            {
+              "astryx": "HStack",
+              "when": {"key": "checked_status", "is": "info"},
+              "props": {"gap": 1, "vAlign": "center", "wrap": "wrap"},
+              "children": [
+                {"astryx": "Text", "bind": {"children": "checked_title"}, "props": {"weight": "semibold"}},
+                {"astryx": "Text", "bind": {"children": "checked_more"}, "props": {"type": "supporting"}}
+              ]
+            },
+            {
+              "astryx": "Banner",
+              "when": {"key": "checked_status", "not": "info"},
+              "bind": {"status": "checked_status", "title": "checked_title", "description": "checked_more"}
+            },
+            {
+              "astryx": "List",
+              "when": {"key": "notes", "not": []},
+              "props": {"density": "compact"},
+              "children": [{"astryx": "ListItem", "each": "notes", "bind": {"label": "item.words"}}]
+            }
+          ]
+        },
+        {
+          "astryx": "Collapsible",
+          "props": {"trigger": "In words", "kind": "Controls", "defaultIsOpen": false},
+          "children": [
+            {
+              "astryx": "VStack",
+              "props": {"gap": 2},
+              "children": [
+                {
+                  "astryx": "TextArea",
+                  "key": "words",
+                  "default": "",
+                  "props": {
+                    "label": "The moves in words",
+                    "rows": 8,
+                    "maxLength": 4000,
+                    "placeholder": "start: light jab, heavy hook; jab: jab > light cross; cross: cross damage 10; hook: hook"
+                  }
+                },
+                {
+                  "astryx": "HStack",
+                  "props": {"gap": 2, "vAlign": "center", "wrap": "wrap"},
+                  "children": [
+                    {
+                      "astryx": "Button",
+                      "run": "load_moves",
+                      "args": {"from": "moves", "moves": {"bind": "words"}, "style": "", "fighter": ""},
+                      "props": {"label": "Draw these words", "variant": "secondary", "icon": "gitBranch", "size": "sm"}
+                    },
+                    {
+                      "astryx": "Text",
+                      "props": {"type": "supporting"},
+                      "children": "The same set, to copy between games or write by hand."
+                    }
+                  ]
+                },
+                {
+                  "astryx": "VStack",
+                  "when": {"key": "moves", "not": ""},
+                  "props": {"gap": 0},
+                  "children": [
+                    {"astryx": "Text", "props": {"type": "supporting"}, "children": "The practice below plays:"},
+                    {"astryx": "Text", "bind": {"children": "moves"}, "props": {"type": "code", "maxLines": 3}}
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

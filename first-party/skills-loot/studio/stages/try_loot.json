@@ -1,0 +1,15 @@
+{
+ "viewer": "scene",
+ "trial": {
+  "tool": "show",
+  "values_of": "try",
+  "args": {
+   "of": "loot",
+   "tried": true
+  }
+ },
+ "make": false,
+ "play": true,
+ "tick": 120,
+ "about": "A chest with this loot in it, opened again and again. Drag to look round it."
+}

@@ -1,0 +1,559 @@
+{
+  "type": "object",
+  "properties": {
+    "fighters": {
+      "type": "array",
+      "maxItems": 24,
+      "description": "The fighters to add or change.",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "maxLength": 24,
+            "description": "The fighter's id, such as stone_knight: small letters, digits and _."
+          },
+          "body": {
+            "type": "string",
+            "enum": [
+              "giant",
+              "beast",
+              "robed",
+              "engine",
+              "knight",
+              "soldier",
+              "archer",
+              "critter"
+            ],
+            "description": "The plain body it stands in until the game has a model of its own. By its role if absent."
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 40,
+            "description": "What it is called."
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 60,
+            "description": "The line under a boss's name on its bar."
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "boss",
+              "elite",
+              "soldier",
+              "shooter",
+              "helper"
+            ],
+            "description": "boss, elite, soldier, shooter or helper. A boss has the big bar and never waits for its turn."
+          },
+          "object": {
+            "type": "string",
+            "maxLength": 64,
+            "description": "The id of the template object that waves and helpers copy."
+          },
+          "health": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 999,
+            "description": "How much health it has."
+          },
+          "sight": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 500,
+            "description": "How far off it notices a player. In metres."
+          },
+          "keep": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 200,
+            "description": "How far from the player it fights. In metres."
+          },
+          "wait": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 200,
+            "description": "How far off it circles while others have their turn. In metres."
+          },
+          "speed": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 60,
+            "description": "How fast it walks. In metres a second."
+          },
+          "turn": {
+            "type": "number",
+            "minimum": 10,
+            "maximum": 3600,
+            "description": "How fast it turns. Slower is easier to get behind. In degrees a second."
+          },
+          "stance": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9999,
+            "description": "How many points of hits stagger it. 0 means never."
+          },
+          "stance_back": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 9999,
+            "description": "How fast its stance fills again. In points a second."
+          },
+          "stagger": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 20,
+            "description": "How long it stands helpless once its stance breaks. In seconds."
+          },
+          "attacks": {
+            "type": "array",
+            "maxItems": 12,
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "maxLength": 24,
+                  "description": "Its id, for next and the other tools, such as ground_slam."
+                },
+                "name": {
+                  "type": "string",
+                  "maxLength": 40,
+                  "description": "What it is called."
+                },
+                "shape": {
+                  "type": "string",
+                  "enum": [
+                    "circle",
+                    "ring",
+                    "cone",
+                    "line",
+                    "cross",
+                    "shot"
+                  ],
+                  "description": "The warned shape: circle, ring (safe in the middle), cone, line, cross or shot (something thrown)."
+                },
+                "at": {
+                  "type": "string",
+                  "enum": [
+                    "self",
+                    "ahead",
+                    "target",
+                    "around"
+                  ],
+                  "description": "Where it lands: self (round the fighter), ahead (from it towards the player), target (where the player stands) or around (scattered near the player)."
+                },
+                "radius": {
+                  "type": "number",
+                  "minimum": 0.1,
+                  "maximum": 60,
+                  "description": "How far a circle, ring or cone reaches, or how big a shot is. In metres."
+                },
+                "inner": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 59,
+                  "description": "The safe middle of a ring. In metres."
+                },
+                "angle": {
+                  "type": "number",
+                  "minimum": 5,
+                  "maximum": 360,
+                  "description": "How wide a cone opens. In degrees."
+                },
+                "length": {
+                  "type": "number",
+                  "minimum": 0.2,
+                  "maximum": 200,
+                  "description": "How long a line or each arm of a cross is, or how far a shot flies. In metres."
+                },
+                "width": {
+                  "type": "number",
+                  "minimum": 0.1,
+                  "maximum": 60,
+                  "description": "How wide a line or cross is. In metres."
+                },
+                "speed": {
+                  "type": "number",
+                  "minimum": 0.2,
+                  "maximum": 200,
+                  "description": "How fast a shot flies. In metres a second."
+                },
+                "near": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 200,
+                  "description": "It is used only from this far away. In metres."
+                },
+                "far": {
+                  "type": "number",
+                  "minimum": 0.2,
+                  "maximum": 200,
+                  "description": "It is used only up to this far away. In metres."
+                },
+                "warn": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 10,
+                  "description": "How long the warning shows before the strike. In seconds."
+                },
+                "lock": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 10,
+                  "description": "How long before the strike the warning stops following the player. More is easier to dodge. In seconds."
+                },
+                "strike": {
+                  "type": "number",
+                  "minimum": 0.02,
+                  "maximum": 10,
+                  "description": "How long the strike hurts for. In seconds."
+                },
+                "rest": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 10,
+                  "description": "How long the fighter stands open afterwards. This is the player's turn to hit back. In seconds."
+                },
+                "cooldown": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 120,
+                  "description": "How long before it is used again. In seconds."
+                },
+                "damage": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9999,
+                  "description": "How much health it takes."
+                },
+                "push": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 100,
+                  "description": "How hard it throws whoever it hits. In metres a second."
+                },
+                "tall": {
+                  "type": "number",
+                  "minimum": 0.1,
+                  "maximum": 100,
+                  "description": "How high it reaches. A player who jumps higher is safe. In metres."
+                },
+                "count": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 12,
+                  "description": "How many warnings it lays, one after another."
+                },
+                "every": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 5,
+                  "description": "The time from one warning to the next, when there are several. In seconds."
+                },
+                "spread": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 60,
+                  "description": "How far apart several warnings land. In metres."
+                },
+                "fan": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 180,
+                  "description": "How far several cones, lines or shots spread to the sides. In degrees."
+                },
+                "lunge": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 60,
+                  "description": "How far the fighter leaps as it strikes. In metres."
+                },
+                "weight": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 100,
+                  "description": "How often it is picked next to the others. 0 keeps it for the end of a combo."
+                },
+                "next": {
+                  "type": "string",
+                  "maxLength": 24,
+                  "description": "The id of the attack that always follows: a combo."
+                },
+                "play": {
+                  "type": "string",
+                  "maxLength": 40,
+                  "description": "The animation while it warns, by its name on the model."
+                },
+                "play_strike": {
+                  "type": "string",
+                  "maxLength": 40,
+                  "description": "The animation as it strikes."
+                },
+                "sound": {
+                  "type": "string",
+                  "maxLength": 80,
+                  "description": "The sound as the warning shows, by its file in the game."
+                },
+                "sound_strike": {
+                  "type": "string",
+                  "maxLength": 80,
+                  "description": "The sound as it strikes."
+                },
+                "effect": {
+                  "type": "string",
+                  "maxLength": 80,
+                  "description": "The particle effect as it strikes, by its file in the game."
+                },
+                "colour": {
+                  "type": "string",
+                  "maxLength": 9,
+                  "description": "The warning's own colour as #rrggbb."
+                },
+                "phases": {
+                  "type": "array",
+                  "maxItems": 6,
+                  "items": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 6
+                  },
+                  "description": "The phases it is used in, 1 for the first. Absent or empty, all of them."
+                }
+              },
+              "additionalProperties": false
+            },
+            "description": "Its attacks, all of them."
+          },
+          "phases": {
+            "type": "array",
+            "maxItems": 6,
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "maxLength": 40,
+                  "description": "What the phase is called. The boss bar shows it."
+                },
+                "at": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1,
+                  "description": "The share of health it starts at, 1 being full."
+                },
+                "speed": {
+                  "type": "number",
+                  "minimum": 0.1,
+                  "maximum": 10,
+                  "description": "Walking speed times this."
+                },
+                "damage": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 20,
+                  "description": "Damage times this."
+                },
+                "pace": {
+                  "type": "number",
+                  "minimum": 0.1,
+                  "maximum": 10,
+                  "description": "Attacks come this many times as quickly."
+                },
+                "roar": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 10,
+                  "description": "How long it stands and roars as the phase starts. It can't be hurt then. In seconds."
+                },
+                "play": {
+                  "type": "string",
+                  "maxLength": 40,
+                  "description": "The animation while it roars."
+                },
+                "sound": {
+                  "type": "string",
+                  "maxLength": 80,
+                  "description": "The sound of the roar."
+                },
+                "call": {
+                  "type": "string",
+                  "maxLength": 24,
+                  "description": "The id of the fighter it calls to help as the phase starts."
+                },
+                "count": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 12,
+                  "description": "How many of them come."
+                }
+              },
+              "additionalProperties": false
+            },
+            "description": "Its phases in order, the first at full health. None for a fighter that never changes."
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "fights": {
+      "type": "array",
+      "maxItems": 24,
+      "description": "The fights to add or change.",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "maxLength": 24,
+            "description": "The fight's id, such as bridge_battle."
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 40,
+            "description": "What it is called."
+          },
+          "turns": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 12,
+            "description": "How many fighters may attack each player at once."
+          },
+          "far_turns": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 12,
+            "description": "How many more may shoot from far off."
+          },
+          "rest": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 10,
+            "description": "How long a turn stays empty before the next fighter takes it. In seconds."
+          },
+          "hold": {
+            "type": "number",
+            "minimum": 0.5,
+            "maximum": 30,
+            "description": "The longest a fighter may keep a turn without attacking. In seconds."
+          },
+          "leash": {
+            "type": "number",
+            "minimum": 2,
+            "maximum": 500,
+            "description": "How far they chase before they go home. In metres."
+          },
+          "win": {
+            "type": "string",
+            "enum": [
+              "all",
+              "boss"
+            ],
+            "description": "When it is won: all (everyone is down) or boss (the boss is down)."
+          },
+          "between": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 60,
+            "description": "The pause before the next wave. In seconds."
+          },
+          "waves": {
+            "type": "array",
+            "maxItems": 8,
+            "items": {
+              "type": "array",
+              "maxItems": 12,
+              "items": {
+                "type": "object",
+                "properties": {
+                  "fighter": {
+                    "type": "string",
+                    "maxLength": 24,
+                    "description": "The fighter's id."
+                  },
+                  "count": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 12,
+                    "description": "How many come."
+                  }
+                },
+                "required": [
+                  "fighter"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "description": "Who comes in, wave by wave. None when whoever stands in the arena is the fight."
+          },
+          "stands": {
+            "type": "array",
+            "maxItems": 12,
+            "items": {
+              "type": "string",
+              "maxLength": 24,
+              "description": "A fighter's id."
+            },
+            "description": "The fighters that stand in the arena from the start, such as a boss."
+          },
+          "arena": {
+            "type": "boolean",
+            "description": "Whether it gets an arena when it has none. True if absent."
+          },
+          "wide": {
+            "type": "number",
+            "minimum": 4,
+            "maximum": 200,
+            "description": "How far across a new arena is, metres. 24 if absent."
+          },
+          "x": {
+            "type": "number",
+            "minimum": -100000,
+            "maximum": 100000,
+            "description": "Where, in the game's own metres. Give x and z in a 3D game, x and y in a 2D one."
+          },
+          "y": {
+            "type": "number",
+            "minimum": -100000,
+            "maximum": 100000,
+            "description": "See x. In a 3D game it finds the ground by itself."
+          },
+          "z": {
+            "type": "number",
+            "minimum": -100000,
+            "maximum": 100000,
+            "description": "See x."
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "remove": {
+      "type": "array",
+      "maxItems": 24,
+      "items": {
+        "type": "string",
+        "maxLength": 24,
+        "description": "An id."
+      },
+      "description": "Ids of fights and fighters to take out of the book. What stands in the scene stays; set_fight and set_fighter take that out too."
+    },
+    "fair": {
+      "type": "boolean",
+      "description": "Whether attacks this game's player can't get out of are put right. True if absent."
+    },
+    "scene": {
+      "type": "boolean",
+      "description": "Whether the scene is made ready too. True if absent."
+    }
+  },
+  "additionalProperties": false
+}

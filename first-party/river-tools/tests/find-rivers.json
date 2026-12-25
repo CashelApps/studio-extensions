@@ -1,0 +1,52 @@
+{
+  "about": "Flat land has no rivers of its own, so there is none to show or carve",
+  "space": "3d",
+  "start": [
+    {"edit": "create_scene", "scene": "main", "name": "Main"},
+    {"edit": "create_object", "object": "land", "name": "Land", "parent": {"scene": "main"}},
+    {"edit": "set_setting", "target": {"on": "object", "object": "land", "key": "shape"}, "value": {"text": "plane"}},
+    {"edit": "set_setting", "target": {"on": "object", "object": "land", "key": "scale"}, "value": {"vector3": [200.0, 1.0, 200.0]}}
+  ],
+  "steps": [
+    {
+      "tool": "find_rivers",
+      "socket": "palette",
+      "expect": {
+        "says": "too flat for rain to gather",
+        "changes": false
+      }
+    },
+    {
+      "tool": "carve_river",
+      "socket": "palette",
+      "arguments": {
+        "river": 1
+      },
+      "expect": {
+        "stops": "No river would run on land",
+        "changes": false
+      }
+    },
+    {
+      "tool": "carve_river",
+      "socket": "palette",
+      "arguments": {
+        "river": 1,
+        "path": [
+          [
+            -80,
+            0
+          ],
+          [
+            80,
+            0
+          ]
+        ]
+      },
+      "expect": {
+        "stops": "Give `path` or `river`, not both",
+        "changes": false
+      }
+    }
+  ]
+}

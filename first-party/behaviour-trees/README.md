@@ -30,8 +30,7 @@ is guarded: a stage that has used all its rays leaves the brain seeing
 nothing new that tick instead of stopping the script.
 
 The tools take the plugin's game parts into the game with
-`take_own_parts` where the Studio has it (Studio tools version 3).
-In a Studio without it, take the parts from the Plugins list first.
+`take_own_parts`, in the same change as the enemy or tree they make.
 
 The words follow the designs of Beehave and LimboAI (both MIT), with no
 code taken from either; see `NOTICE-cashel.behaviour-trees.txt`.

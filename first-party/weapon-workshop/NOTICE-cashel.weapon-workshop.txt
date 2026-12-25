@@ -1,0 +1,9 @@
+Weapon Workshop (cashel.weapon-workshop), made by Cashel.
+
+It is written from scratch in Luau for Cashel, and its weapons, parts and
+bench are drawn by its own recipe from numbers and a seed. No code, model,
+picture or name was copied from any other weapon tool, game or real maker of
+weapons, and none of them made or endorse it.
+
+Like Cashel Studio and its engine, the plugin may not be copied, passed on,
+taken apart, or used to build or train another engine, tool or AI model.

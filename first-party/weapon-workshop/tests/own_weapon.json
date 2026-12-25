@@ -1,0 +1,130 @@
+{
+  "about": "A weapon the game has already becomes customisable, and nothing else is shaped",
+  "space": "3d",
+  "start": [
+    {
+      "edit": "create_scene",
+      "scene": "main",
+      "name": "Main"
+    },
+    {
+      "edit": "create_object",
+      "object": "hero",
+      "name": "Hero",
+      "parent": {
+        "scene": "main"
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "hero",
+        "key": "player"
+      },
+      "value": 1
+    },
+    {
+      "edit": "create_object",
+      "object": "popgun",
+      "name": "Popgun",
+      "parent": {
+        "scene": "main"
+      }
+    },
+    {
+      "edit": "attach_behaviour",
+      "object": "popgun",
+      "behaviour": "weapon",
+      "kind": "weapon"
+    },
+    {
+      "edit": "create_object",
+      "object": "guard",
+      "name": "Guard",
+      "parent": {
+        "scene": "main"
+      }
+    }
+  ],
+  "steps": [
+    {
+      "tool": "set_up",
+      "arguments": {
+        "objects": [
+          "popgun"
+        ],
+        "parts": false
+      },
+      "expect": {
+        "changes": true,
+        "says": "Popgun",
+        "game_has": "cashel.weapon_workshop.gun"
+      }
+    },
+    {
+      "tool": "save_slot",
+      "arguments": {
+        "name": "Nozzle",
+        "weapons": [
+          "popgun"
+        ]
+      },
+      "expect": {
+        "changes": true,
+        "says": "Nozzle"
+      }
+    },
+    {
+      "tool": "save_part",
+      "arguments": {
+        "as": "new",
+        "p_name": "Wide nozzle",
+        "p_slot": "nozzle",
+        "p_object": "guard",
+        "p_stat1": "pellets",
+        "p_change1": "+3",
+        "p_stat2": "damage",
+        "p_change2": "-40%"
+      },
+      "expect": {
+        "changes": true,
+        "says": "Wide nozzle"
+      }
+    },
+    {
+      "tool": "rate_build",
+      "arguments": {
+        "b_weapon": "popgun",
+        "b_1": "wide_nozzle"
+      },
+      "expect": {
+        "changes": false
+      }
+    },
+    {
+      "tool": "save_build",
+      "arguments": {
+        "as": "start",
+        "b_weapon": "popgun",
+        "b_1": "wide_nozzle"
+      },
+      "expect": {
+        "changes": true,
+        "says": "starts like this"
+      }
+    },
+    {
+      "tool": "save_weapon",
+      "arguments": {
+        "w_id": "popgun",
+        "w_name": "Puffer",
+        "w_damage": 18
+      },
+      "expect": {
+        "changes": true,
+        "says": "Puffer"
+      }
+    }
+  ]
+}

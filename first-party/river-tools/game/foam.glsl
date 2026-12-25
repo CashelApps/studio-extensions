@@ -6,8 +6,9 @@
 varying vec3 vWorldNormal;
 varying vec3 vWorldPosition;
 
-// How much white water to draw, 0 to 1.
-const float FOAM = 1.0;
+// How much white water to draw: 0 for none, 1 for all of it. It is a
+// knob tune_game_settings tries.
+uniform float foam_amount = 1.0;
 
 float hash(vec2 p) {
   p = fract(p * vec2(123.34, 456.21));
@@ -38,7 +39,7 @@ void main() {
   float shallow = 1.0 - smoothstep(0.15, 0.9, cashel_waterDepth);
   float rough = smoothstep(0.02, 0.12, steep);
   float churn = noise((p - current * time) * 1.7);
-  float foam = clamp(streaks * 0.35 + (shallow * 0.6 + rough * 0.8) * churn, 0.0, 1.0) * FOAM;
+  float foam = clamp(streaks * 0.35 + (shallow * 0.6 + rough * 0.8) * churn, 0.0, 1.0) * foam_amount;
   cashel_foam = max(cashel_foam, foam);
   csm_Roughness = mix(csm_Roughness, max(csm_Roughness, 0.25), foam);
   csm_DiffuseColor.rgb *= 1.0 + 0.15 * streaks;

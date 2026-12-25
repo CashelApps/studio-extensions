@@ -1,0 +1,2954 @@
+{
+  "theme": "studio",
+  "mode": "studio",
+  "nav": "sidebar",
+  "reads": ["check_digging", "balance"],
+  "pages": [
+    {
+      "id": "start",
+      "title": "Start",
+      "icon": "home",
+      "group": "Make",
+      "ui": [
+        {
+          "astryx": "VStack",
+          "props": {"gap": 4},
+          "children": [
+            {
+              "astryx": "Banner",
+              "when": {"key": "read.check_digging.next", "is": "play"},
+              "props": {
+                "status": "success",
+                "title": "Ready to dig",
+                "description": "The game has all it needs. Press Play, walk out and dig."
+              },
+              "slots": {
+                "endContent": [
+                  {
+                    "astryx": "Button",
+                    "open": {"page": "balance", "chosen": "climb"},
+                    "props": {"label": "See how it plays out", "variant": "secondary", "icon": "chart"}
+                  }
+                ]
+              }
+            },
+            {
+              "astryx": "Banner",
+              "when": {"key": "read.check_digging.next", "is": "land"},
+              "props": {
+                "status": "info",
+                "title": "New here? Set it all up at once",
+                "description": "Pick a world below and press Set up digging. Or begin with land of your own."
+              },
+              "slots": {
+                "endContent": [
+                  {
+                    "astryx": "Button",
+                    "open": {"page": "land", "chosen": "land"},
+                    "props": {"label": "Shape some land", "variant": "secondary", "icon": "mountain"}
+                  }
+                ]
+              }
+            },
+            {
+              "astryx": "Banner",
+              "when": {"key": "read.check_digging.next", "is": "ground"},
+              "props": {
+                "status": "info",
+                "title": "Next: layers and ore",
+                "description": "Pick a ready-made world, or lay your own layers."
+              },
+              "slots": {
+                "endContent": [
+                  {
+                    "astryx": "Button",
+                    "open": {"page": "worlds", "chosen": "world"},
+                    "props": {"label": "Pick a world", "variant": "primary", "icon": "layers"}
+                  }
+                ]
+              }
+            },
+            {
+              "astryx": "Banner",
+              "when": {"key": "read.check_digging.next", "is": "rules"},
+              "props": {
+                "status": "info",
+                "title": "Next: rules, tools and bags",
+                "description": "A ready-made world brings them, or set your own prices."
+              },
+              "slots": {
+                "endContent": [
+                  {
+                    "astryx": "Button",
+                    "open": {"page": "worlds", "chosen": "world"},
+                    "props": {"label": "Pick a world", "variant": "primary", "icon": "layers"}
+                  }
+                ]
+              }
+            },
+            {
+              "astryx": "Banner",
+              "when": {"key": "read.check_digging.next", "is": "digger"},
+              "props": {
+                "status": "info",
+                "title": "Next: someone who digs",
+                "description": "Give the player tools, a bag and the keys to use them."
+              },
+              "slots": {
+                "endContent": [
+                  {
+                    "astryx": "Button",
+                    "run": "make_digger",
+                    "props": {"label": "Make the player dig", "variant": "primary", "icon": "person"}
+                  }
+                ]
+              }
+            },
+            {
+              "astryx": "Banner",
+              "when": {"key": "read.check_digging.next", "is": "shop"},
+              "props": {
+                "status": "info",
+                "title": "Next: somewhere to sell",
+                "description": "A stall by the player that buys what they dig. Skip it if your game has no money."
+              },
+              "slots": {
+                "endContent": [
+                  {
+                    "astryx": "Button",
+                    "run": "make_shop",
+                    "props": {"label": "Add a shop", "variant": "primary", "icon": "store"}
+                  }
+                ]
+              }
+            },
+            {
+              "astryx": "Banner",
+              "when": {"key": "read.check_digging.next", "is": "hud"},
+              "props": {
+                "status": "info",
+                "title": "Next: digging on screen",
+                "description": "The bag, the tools and the shop, in one of six looks."
+              },
+              "slots": {
+                "endContent": [
+                  {
+                    "astryx": "Button",
+                    "open": {"page": "screen", "chosen": "look"},
+                    "props": {"label": "Pick a look", "variant": "primary", "icon": "screens"}
+                  }
+                ]
+              }
+            },
+            {
+              "astryx": "Grid",
+              "props": {"columns": {"minWidth": 340, "max": 2}, "gap": 4},
+              "children": [
+                {
+                  "astryx": "Section",
+                  "props": {
+                    "title": "Set it all up at once",
+                    "kind": "Controls",
+                    "padding": 4,
+                    "note": "New games start here"
+                  },
+                  "children": [
+                    {
+                      "astryx": "VStack",
+                      "props": {"gap": 3},
+                      "children": [
+                        {
+                          "astryx": "Text",
+                          "props": {"type": "supporting"},
+                          "children": "Land, layers, ore, a player who digs, a shop and the screen, in one step. One Undo takes it back."
+                        },
+                        {
+                          "astryx": "Selector",
+                          "key": "world",
+                          "default": "Gold rush hills",
+                          "props": {
+                            "label": "World",
+                            "options": [
+                              "Gold rush hills",
+                              "The deep mine",
+                              "Ice caverns",
+                              "Desert tombs",
+                              "Candy planet",
+                              "Volcano island",
+                              "Moon base",
+                              "Crystal deep",
+                              "Free digging"
+                            ]
+                          }
+                        },
+                        {
+                          "astryx": "Text",
+                          "when": {"key": "world", "is": "Gold rush hills"},
+                          "props": {"type": "supporting"},
+                          "children": "Green hills over earth, sandstone and rock. Coal near the top, gold and crystal for those who go deep."
+                        },
+                        {
+                          "astryx": "Text",
+                          "when": {"key": "world", "is": "The deep mine"},
+                          "props": {"type": "supporting"},
+                          "children": "Two hundred metres down, layer after layer, each harder and richer. Made for games about going one step deeper."
+                        },
+                        {
+                          "astryx": "Text",
+                          "when": {"key": "world", "is": "Ice caverns"},
+                          "props": {"type": "supporting"},
+                          "children": "Deep snow over blue ice. Soft going at first, then slick tunnels with frost gems frozen into the walls."
+                        },
+                        {
+                          "astryx": "Text",
+                          "when": {"key": "world", "is": "Desert tombs"},
+                          "props": {"type": "supporting"},
+                          "children": "Metres of loose sand over old sandstone. Pottery and bronze near the top, turquoise and gold where the tombs lie."
+                        },
+                        {
+                          "astryx": "Text",
+                          "when": {"key": "world", "is": "Candy planet"},
+                          "props": {"type": "supporting"},
+                          "children": "Pink icing, mint sponge, chocolate and wafer, with jelly and honeycomb to dig out. Best in a cartoon game."
+                        },
+                        {
+                          "astryx": "Text",
+                          "when": {"key": "world", "is": "Volcano island"},
+                          "props": {"type": "supporting"},
+                          "children": "Black ash and basalt over hot rock. Quick to start, tough at the bottom, with glowing ember stone in long threads."
+                        },
+                        {
+                          "astryx": "Text",
+                          "when": {"key": "world", "is": "Moon base"},
+                          "props": {"type": "supporting"},
+                          "children": "Grey dust over broken rock. Dig out buried ice for the base and star metal for the way home."
+                        },
+                        {
+                          "astryx": "Text",
+                          "when": {"key": "world", "is": "Crystal deep"},
+                          "props": {"type": "supporting"},
+                          "children": "Moss and mud over dark purple stone, thick with amethyst, moonstone and sunstone. A place to wander and gather."
+                        },
+                        {
+                          "astryx": "Text",
+                          "when": {"key": "world", "is": "Free digging"},
+                          "props": {"type": "supporting"},
+                          "children": "No ore, no shop and nothing too hard: quick, soft ground for building games, hide and seek, or tunnels in a battle."
+                        },
+                        {
+                          "astryx": "Switch",
+                          "key": "with_charges",
+                          "default": false,
+                          "props": {
+                            "label": "Blasting charges",
+                            "description": "Players throw them, and the shop sells more."
+                          }
+                        },
+                        {
+                          "astryx": "HStack",
+                          "props": {"gap": 2, "hAlign": "start", "vAlign": "center"},
+                          "children": [
+                            {
+                              "astryx": "Button",
+                              "run": "set_up",
+                              "props": {"label": "Set up digging", "variant": "primary", "icon": "sparkles"}
+                            },
+                            {
+                              "astryx": "Button",
+                              "open": {"page": "worlds", "chosen": "world"},
+                              "props": {"label": "See every world", "variant": "secondary", "icon": "layers"}
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "astryx": "Section",
+                  "props": {
+                    "title": "What your game has",
+                    "kind": "Table",
+                    "padding": 4,
+                    "note": "Read from the open game"
+                  },
+                  "children": [
+                    {
+                      "astryx": "VStack",
+                      "props": {"gap": 1},
+                      "children": [
+                        {
+                          "astryx": "Item",
+                          "each": "read.check_digging.steps",
+                          "bind": {"label": "item.title", "description": "item.note"},
+                          "props": {"density": "compact"},
+                          "slots": {
+                            "endContent": [
+                              {
+                                "astryx": "Badge",
+                                "when": {"key": "item.done", "is": true},
+                                "props": {"label": "Done", "variant": "success", "icon": "check"}
+                              },
+                              {
+                                "astryx": "Badge",
+                                "when": {"key": "item.done", "is": false},
+                                "props": {"label": "To do", "variant": "neutral"}
+                              }
+                            ]
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "worlds",
+      "title": "Worlds",
+      "icon": "map",
+      "group": "Make",
+      "ui": [
+        {
+          "astryx": "VStack",
+          "props": {"gap": 4},
+          "children": [
+            {
+              "astryx": "Text",
+              "props": {"type": "supporting"},
+              "children": "Use world puts its layers, ore, prices and tools under your land, which keeps its shape. Set up all adds the player, the shop and the screen too. You can change anything afterwards."
+            },
+            {
+              "astryx": "Banner",
+              "when": {"key": "world_name", "not": ""},
+              "bind": {"description": "world_name"},
+              "props": {"status": "success", "title": "Your game uses this world"},
+              "slots": {
+                "endContent": [
+                  {
+                    "astryx": "Button",
+                    "open": {"page": "ground", "chosen": "surface_name"},
+                    "props": {"label": "See its layers and ore", "variant": "secondary", "icon": "layers"}
+                  }
+                ]
+              }
+            },
+            {
+              "split": "worlds_split",
+              "direction": "across",
+              "panels": [
+                {
+                  "label": "Ready-made worlds",
+                  "min": 340,
+                  "start": 480,
+                  "ui": [
+                    {
+                      "board": "worlds_board",
+                      "label": "Ready-made worlds",
+                      "height": 640,
+                      "layout": "grid",
+                      "groups": [
+                        {"id": "earth", "title": "Down to earth", "icon": "mountain"},
+                        {"id": "far", "title": "Hot and cold", "icon": "compass"},
+                        {"id": "beyond", "title": "Out of this world", "icon": "sparkles"}
+                      ],
+                      "cards": [
+                        {
+                          "id": "gold_rush",
+                          "group": "earth",
+                          "title": "Gold rush hills",
+                          "line": "Coal, iron, gold and crystal under green hills",
+                          "picture": "pictures/gold_rush.webp"
+                        },
+                        {
+                          "id": "deep_mine",
+                          "group": "earth",
+                          "title": "The deep mine",
+                          "line": "Two hundred metres of harder, richer rock",
+                          "picture": "pictures/deep_mine.webp"
+                        },
+                        {
+                          "id": "sandpit",
+                          "group": "earth",
+                          "title": "Free digging",
+                          "line": "Soft ground, no ore and no shop",
+                          "picture": "pictures/sandpit.webp"
+                        },
+                        {
+                          "id": "ice_caverns",
+                          "group": "far",
+                          "title": "Ice caverns",
+                          "line": "Frost gems frozen into blue ice",
+                          "picture": "pictures/ice_caverns.webp"
+                        },
+                        {
+                          "id": "volcano",
+                          "group": "far",
+                          "title": "Volcano island",
+                          "line": "Ember stone in long threads through basalt",
+                          "picture": "pictures/volcano.webp"
+                        },
+                        {
+                          "id": "desert_tombs",
+                          "group": "far",
+                          "title": "Desert tombs",
+                          "line": "Pottery, bronze and gold under loose sand",
+                          "picture": "pictures/desert_tombs.webp"
+                        },
+                        {
+                          "id": "crystal_deep",
+                          "group": "beyond",
+                          "title": "Crystal deep",
+                          "line": "Amethyst and sunstone in dark purple stone",
+                          "picture": "pictures/crystal_deep.webp"
+                        },
+                        {
+                          "id": "moon_base",
+                          "group": "beyond",
+                          "title": "Moon base",
+                          "line": "Buried ice and star metal under grey dust",
+                          "picture": "pictures/moon_base.webp"
+                        },
+                        {
+                          "id": "candy_planet",
+                          "group": "beyond",
+                          "title": "Candy planet",
+                          "line": "Icing, sponge, chocolate and honeycomb",
+                          "picture": "pictures/candy_planet.webp"
+                        }
+                      ],
+                      "buttons": [
+                        {"label": "Use world", "run": "use_world"},
+                        {"label": "Set up all", "run": "set_up"}
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "label": "Under your land",
+                  "min": 320,
+                  "start": 560,
+                  "ui": [
+                    {
+                      "astryx": "VStack",
+                      "props": {"gap": 3},
+                      "children": [
+                        {
+                          "astryx": "VStack",
+                          "when": {"key": "read.check_digging.blocks", "not": true},
+                          "props": {"gap": 3},
+                          "children": [
+                            {"stage": "world_stage", "height": 420},
+                            {
+                              "astryx": "Text",
+                              "props": {"type": "supporting"},
+                              "children": "Pick a card to see that world under your own land. Nothing changes in the game until you use it."
+                            }
+                          ]
+                        },
+                        {
+                          "astryx": "Text",
+                          "when": {"key": "read.check_digging.blocks", "is": true},
+                          "props": {"type": "supporting"},
+                          "children": "Your game's own scripts lay its blocks, so they stay as they are. A world brings its prices, tools and bags."
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "astryx": "Section",
+              "when": {"key": "read.check_digging.blocks", "not": true},
+              "props": {"title": "When you use one", "kind": "Controls", "padding": 4},
+              "children": [
+                {
+                  "astryx": "VStack",
+                  "props": {"gap": 3},
+                  "children": [
+                    {
+                      "astryx": "Selector",
+                      "when": {
+                        "key": "read.check_digging.land",
+                        "is": true
+                      },
+                      "key": "cover",
+                      "default": "auto",
+                      "props": {
+                        "label": "The ground on top",
+                        "options": [
+                          {
+                            "value": "auto",
+                            "label": "Work it out",
+                            "description": "Covers plain land, leaves painted land"
+                          },
+                          {
+                            "value": "all",
+                            "label": "Cover it all",
+                            "description": "The whole land takes the world's own ground"
+                          },
+                          {
+                            "value": "keep",
+                            "label": "Leave it as it is",
+                            "description": "Only what lies underneath changes"
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "astryx": "Switch",
+                      "key": "with_rules",
+                      "default": true,
+                      "props": {
+                        "label": "Bring its prices, tools and bags",
+                        "description": "Off keeps your game's own."
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ground",
+      "title": "Layers and ore",
+      "icon": "layers",
+      "group": "Make",
+      "ui": [
+        {
+          "astryx": "VStack",
+          "when": {"key": "read.check_digging.blocks", "not": true},
+          "props": {"gap": 4},
+          "children": [
+            {
+              "astryx": "HStack",
+              "when": {"key": "rule_list", "not": []},
+              "props": {"gap": 3, "hAlign": "between", "vAlign": "center"},
+              "children": [
+                {
+                  "astryx": "StackItem",
+                  "props": {"size": "fill"},
+                  "children": [
+                    {
+                      "astryx": "Text",
+                      "props": {"type": "supporting"},
+                      "children": "Holes, caves and cliffs show them. The view follows your lists as you change them."
+                    }
+                  ]
+                },
+                {
+                  "astryx": "StackItem",
+                  "props": {"size": "hug"},
+                  "children": [
+                    {
+                      "astryx": "HStack",
+                      "props": {"gap": 2, "hAlign": "end", "vAlign": "center"},
+                      "children": [
+                        {
+                          "astryx": "Button",
+                          "run": "read_ground",
+                          "props": {
+                            "label": "Read the game",
+                            "variant": "secondary",
+                            "icon": "restart"
+                          }
+                        },
+                        {
+                          "astryx": "Button",
+                          "when": {"key": "rule_list", "not": []},
+                          "run": "set_ground",
+                          "props": {
+                            "label": "Put it in the land",
+                            "variant": "primary",
+                            "icon": "check"
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "split": "ground_split",
+              "direction": "across",
+              "panels": [
+                {
+                  "label": "What it is made of",
+                  "min": 330,
+                  "start": 430,
+                  "ui": [
+                    {
+                      "astryx": "EmptyState",
+                      "when": {"key": "rule_list", "is": []},
+                      "props": {
+                        "title": "Change what lies there",
+                        "icon": "layers",
+                        "description": "Reads your game's layers and ore into lists you can edit. It changes nothing.",
+                        "isCompact": true
+                      },
+                      "slots": {
+                        "actions": [
+                          {
+                            "astryx": "Button",
+                            "run": "read_ground",
+                            "props": {
+                              "label": "Read the game",
+                              "variant": "primary",
+                              "icon": "search"
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "astryx": "Section",
+                      "when": {"key": "rule_list", "not": []},
+                      "props": {
+                        "title": "Layers, from the top down",
+                        "kind": "Controls",
+                        "padding": 4,
+                        "note": "The last one goes all the way"
+                      },
+                      "children": [
+                        {
+                          "astryx": "VStack",
+                          "props": {"gap": 3},
+                          "children": [
+                            {
+                              "field": {
+                                "kind": "choice",
+                                "key": "surface_name",
+                                "label": "Ground on top",
+                                "about": "What players walk on.",
+                                "options": [
+                                  "Grass",
+                                  "Leafy grass",
+                                  "Ground",
+                                  "Mud",
+                                  "Sand",
+                                  "Sandstone",
+                                  "Limestone",
+                                  "Rock",
+                                  "Slate",
+                                  "Basalt",
+                                  "Snow",
+                                  "Ice",
+                                  "Glacier",
+                                  "Salt",
+                                  "Cracked lava",
+                                  "Brick",
+                                  "Cobblestone",
+                                  "Pavement",
+                                  "Concrete",
+                                  "Asphalt",
+                                  "Wood planks",
+                                  "Water"
+                                ]
+                              }
+                            },
+                            {
+                              "field": {
+                                "kind": "number",
+                                "key": "top_thick",
+                                "label": "How thick it is",
+                                "min": 0,
+                                "max": 1000,
+                                "step": 0.1,
+                                "unit": "m"
+                              }
+                            },
+                            {
+                              "field": {
+                                "kind": "slider",
+                                "key": "layers_wander",
+                                "label": "Layers wander up and down",
+                                "about": "How far from level they run.",
+                                "min": 0,
+                                "max": 10,
+                                "step": 0.1,
+                                "unit": "m"
+                              }
+                            },
+                            {
+                              "field": {
+                                "kind": "list",
+                                "key": "layer_list",
+                                "label": "Under it",
+                                "item": [
+                                  {
+                                    "kind": "choice",
+                                    "key": "ground",
+                                    "label": "Ground",
+                                    "options": [
+                                      "Grass",
+                                      "Leafy grass",
+                                      "Ground",
+                                      "Mud",
+                                      "Sand",
+                                      "Sandstone",
+                                      "Limestone",
+                                      "Rock",
+                                      "Slate",
+                                      "Basalt",
+                                      "Snow",
+                                      "Ice",
+                                      "Glacier",
+                                      "Salt",
+                                      "Cracked lava",
+                                      "Brick",
+                                      "Cobblestone",
+                                      "Pavement",
+                                      "Concrete",
+                                      "Asphalt",
+                                      "Wood planks",
+                                      "Water"
+                                    ]
+                                  },
+                                  {
+                                    "kind": "choice",
+                                    "key": "ends",
+                                    "label": "Ends",
+                                    "options": [
+                                      "Metres thick",
+                                      "Down to a height",
+                                      "All the way down"
+                                    ],
+                                    "default": "Metres thick"
+                                  },
+                                  {
+                                    "kind": "number",
+                                    "key": "amount",
+                                    "label": "Metres",
+                                    "step": 0.1,
+                                    "default": 5
+                                  }
+                                ]
+                              }
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "label": "The ground",
+                  "min": 320,
+                  "start": 520,
+                  "ui": [{"stage": "ground_stage", "height": 420}]
+                }
+              ]
+            },
+            {
+              "astryx": "Section",
+              "when": {"key": "rule_list", "not": []},
+              "props": {
+                "title": "Ore",
+                "kind": "Table",
+                "padding": 4,
+                "note": "Its price and name are under Grounds and prices"
+              },
+              "children": [
+                {
+                  "field": {
+                    "kind": "list",
+                    "key": "ore_list",
+                    "label": "What hides in the layers",
+                    "item": [
+                      {
+                        "kind": "choice",
+                        "key": "ground",
+                        "label": "Made of",
+                        "options": [
+                          "Grass",
+                          "Leafy grass",
+                          "Ground",
+                          "Mud",
+                          "Sand",
+                          "Sandstone",
+                          "Limestone",
+                          "Rock",
+                          "Slate",
+                          "Basalt",
+                          "Snow",
+                          "Ice",
+                          "Glacier",
+                          "Salt",
+                          "Cracked lava",
+                          "Brick",
+                          "Cobblestone",
+                          "Pavement",
+                          "Concrete",
+                          "Asphalt",
+                          "Wood planks",
+                          "Water"
+                        ]
+                      },
+                      {
+                        "kind": "text",
+                        "key": "inside",
+                        "label": "Runs through",
+                        "about": "The layers it is found in, with commas between them. Empty is any of them."
+                      },
+                      {
+                        "kind": "choice",
+                        "key": "shape",
+                        "label": "Shape",
+                        "options": ["Pockets", "Seams", "Threads"],
+                        "default": "Pockets"
+                      },
+                      {
+                        "kind": "number",
+                        "key": "share",
+                        "label": "Share at the top, %",
+                        "about": "How much of the ground is this ore where it starts.",
+                        "min": 0,
+                        "max": 12,
+                        "step": 0.1,
+                        "default": 3
+                      },
+                      {
+                        "kind": "number",
+                        "key": "deep_share",
+                        "label": "Share at the bottom, %",
+                        "about": "How much of the ground is this ore where it ends.",
+                        "min": 0,
+                        "max": 12,
+                        "step": 0.1,
+                        "default": 3
+                      },
+                      {
+                        "kind": "number",
+                        "key": "size",
+                        "label": "Size, m",
+                        "about": "About how big one pocket is, or how thick a seam or thread.",
+                        "min": 0.1,
+                        "max": 500,
+                        "step": 0.1,
+                        "default": 2.5
+                      },
+                      {
+                        "kind": "number",
+                        "key": "from",
+                        "label": "Starts, m down",
+                        "min": 0,
+                        "max": 10000,
+                        "step": 0.5,
+                        "default": 5
+                      },
+                      {
+                        "kind": "number",
+                        "key": "to",
+                        "label": "Ends, m down",
+                        "about": "0 never ends.",
+                        "min": 0,
+                        "max": 10000,
+                        "step": 0.5,
+                        "default": 0
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "astryx": "VStack",
+          "when": {"key": "read.check_digging.blocks", "is": true},
+          "props": {"gap": 4},
+          "children": [
+            {
+              "astryx": "EmptyState",
+              "when": {"key": "rule_list", "is": []},
+              "props": {
+                "title": "See what your blocks are",
+                "icon": "layers",
+                "description": "Reads the blocks your world is made of, and which ground each one is to dig. It changes nothing."
+              },
+              "slots": {
+                "actions": [
+                  {
+                    "astryx": "Button",
+                    "run": "read_ground",
+                    "props": {"label": "Read the game", "variant": "primary", "icon": "search"}
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "astryx": "VStack",
+          "when": {"key": "read.check_digging.blocks", "is": true},
+          "props": {"gap": 4},
+          "children": [
+            {
+              "astryx": "VStack",
+              "when": {"key": "rule_list", "not": []},
+              "props": {"gap": 4},
+              "children": [
+                {
+                  "astryx": "HStack",
+                  "props": {"gap": 3, "hAlign": "between", "vAlign": "center"},
+                  "children": [
+                    {
+                      "astryx": "StackItem",
+                      "props": {"size": "fill"},
+                      "children": [
+                        {
+                          "astryx": "Text",
+                          "props": {"type": "supporting"},
+                          "children": "The game's own scripts lay its blocks. Say what each one is to dig."
+                        }
+                      ]
+                    },
+                    {
+                      "astryx": "StackItem",
+                      "props": {"size": "hug"},
+                      "children": [
+                        {
+                          "astryx": "HStack",
+                          "props": {"gap": 2, "hAlign": "end", "vAlign": "center"},
+                          "children": [
+                            {
+                              "astryx": "Button",
+                              "run": "read_ground",
+                              "props": {
+                                "label": "Read the game",
+                                "variant": "secondary",
+                                "icon": "restart"
+                              }
+                            },
+                            {
+                              "astryx": "Button",
+                              "run": "set_rules",
+                              "props": {
+                                "label": "Put it in the game",
+                                "variant": "primary",
+                                "icon": "check"
+                              }
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "astryx": "Section",
+                  "props": {
+                    "title": "What each block is",
+                    "kind": "Controls",
+                    "padding": 4,
+                    "note": "One left out digs as Ground"
+                  },
+                  "children": [
+                    {
+                      "field": {
+                        "kind": "list",
+                        "key": "block_list",
+                        "label": "Blocks",
+                        "item": [
+                          {
+                            "kind": "number",
+                            "key": "block",
+                            "label": "Block",
+                            "about": "Its number, as your scripts lay it.",
+                            "min": 1,
+                            "max": 255,
+                            "step": 1,
+                            "default": 1
+                          },
+                          {
+                            "kind": "choice",
+                            "key": "ground",
+                            "label": "Digs as",
+                            "about": "What it gives and sells for is under Grounds and prices.",
+                            "options": [
+                              "Grass",
+                              "Leafy grass",
+                              "Ground",
+                              "Mud",
+                              "Sand",
+                              "Sandstone",
+                              "Limestone",
+                              "Rock",
+                              "Slate",
+                              "Basalt",
+                              "Snow",
+                              "Ice",
+                              "Glacier",
+                              "Salt",
+                              "Cracked lava",
+                              "Brick",
+                              "Cobblestone",
+                              "Pavement",
+                              "Concrete",
+                              "Asphalt",
+                              "Wood planks",
+                              "Water"
+                            ]
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "land",
+      "title": "Land and caves",
+      "icon": "mountain",
+      "group": "Make",
+      "ui": [
+        {
+          "astryx": "VStack",
+          "when": {"key": "read.check_digging.flat", "is": true},
+          "props": {"gap": 4},
+          "children": [
+            {
+              "astryx": "Section",
+              "props": {
+                "title": "The mine",
+                "kind": "Controls",
+                "padding": 4,
+                "note": "Pressing it again changes the mine you have"
+              },
+              "children": [
+                {
+                  "astryx": "VStack",
+                  "props": {"gap": 3},
+                  "children": [
+                    {
+                      "astryx": "Text",
+                      "props": {"type": "supporting"},
+                      "children": "A flat game digs a mine made of blocks, seen from the side. Its layers and ore are under Layers and ore."
+                    },
+                    {
+                      "astryx": "Grid",
+                      "props": {"columns": {"minWidth": 260, "max": 2}, "gap": 3},
+                      "children": [
+                        {
+                          "field": {
+                            "kind": "number",
+                            "key": "mine_wide",
+                            "label": "Blocks wide",
+                            "min": 3,
+                            "max": 400,
+                            "whole": true,
+                            "about": "Empty keeps it. A new mine fits the room."
+                          }
+                        },
+                        {
+                          "field": {
+                            "kind": "number",
+                            "key": "mine_deep",
+                            "label": "Blocks deep",
+                            "min": 3,
+                            "max": 5000,
+                            "whole": true,
+                            "about": "Empty keeps it. A new mine reaches its lowest ore."
+                          }
+                        },
+                        {
+                          "field": {
+                            "kind": "number",
+                            "key": "mine_cell",
+                            "label": "Size of a block",
+                            "about": "In the game's own units.",
+                            "min": 0.01,
+                            "max": 10000
+                          }
+                        },
+                        {
+                          "field": {
+                            "kind": "number",
+                            "key": "mine_cell_metres",
+                            "label": "Counts as",
+                            "about": "How many metres one block is worth of digging.",
+                            "min": 0.01,
+                            "max": 1000,
+                            "unit": "m"
+                          }
+                        },
+                        {
+                          "field": {
+                            "kind": "number",
+                            "key": "mine_caves",
+                            "label": "Open caves",
+                            "min": 0,
+                            "max": 30,
+                            "unit": "%",
+                            "about": "How much of it is hollow. Empty keeps it.",
+                            "whole": true
+                          }
+                        },
+                        {
+                          "field": {
+                            "kind": "number",
+                            "key": "mine_seed",
+                            "label": "Pattern",
+                            "about": "Another number gives another mine. Empty keeps it.",
+                            "min": 0,
+                            "max": 65535,
+                            "whole": true
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "astryx": "HStack",
+                      "props": {"gap": 2, "hAlign": "start", "vAlign": "center"},
+                      "children": [
+                        {
+                          "astryx": "Button",
+                          "run": "make_flat_mine",
+                          "props": {"label": "Make the mine", "variant": "primary", "icon": "blocks"}
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "astryx": "VStack",
+          "when": {"key": "read.check_digging.land", "is": true},
+          "props": {"gap": 4},
+          "children": [
+            {
+              "split": "land_split",
+              "direction": "across",
+              "panels": [
+                {
+                  "label": "Shape and caves",
+                  "min": 330,
+                  "start": 380,
+                  "ui": [
+                    {
+                      "astryx": "VStack",
+                      "props": {"gap": 4},
+                      "children": [
+                        {
+                          "astryx": "Section",
+                          "props": {
+                            "title": "The land on top",
+                            "kind": "Controls",
+                            "padding": 4,
+                            "note": "Before you put things on it"
+                          },
+                          "children": [
+                            {
+                              "astryx": "VStack",
+                              "props": {"gap": 3},
+                              "children": [
+                                {
+                                  "field": {
+                                    "kind": "object",
+                                    "key": "land",
+                                    "label": "Land",
+                                    "about": "None picks the one that already has layers, or the biggest."
+                                  }
+                                },
+                                {
+                                  "astryx": "Selector",
+                                  "key": "shape",
+                                  "default": "hills",
+                                  "props": {
+                                    "label": "Shape",
+                                    "options": [
+                                      {"value": "flat", "label": "Flat"},
+                                      {"value": "hills", "label": "Rolling hills"},
+                                      {"value": "mountains", "label": "Mountains"},
+                                      {"value": "plateau", "label": "Flat-topped hill"}
+                                    ]
+                                  }
+                                },
+                                {
+                                  "field": {
+                                    "kind": "slider",
+                                    "key": "shape_height",
+                                    "label": "How high",
+                                    "min": 0,
+                                    "max": 120,
+                                    "step": 1,
+                                    "default": 8,
+                                    "unit": "m"
+                                  }
+                                },
+                                {
+                                  "field": {
+                                    "kind": "slider",
+                                    "key": "shape_size",
+                                    "label": "How wide is one hill",
+                                    "min": 4,
+                                    "max": 400,
+                                    "step": 2,
+                                    "default": 60,
+                                    "unit": "m"
+                                  }
+                                },
+                                {
+                                  "field": {
+                                    "kind": "number",
+                                    "key": "shape_seed",
+                                    "label": "Pattern",
+                                    "about": "Another number gives other hills.",
+                                    "min": 0,
+                                    "max": 1000000,
+                                    "whole": true,
+                                    "default": 1
+                                  }
+                                },
+                                {
+                                  "field": {
+                                    "kind": "switch",
+                                    "key": "add",
+                                    "label": "Add another piece of land",
+                                    "about": "A game with no land gets one either way.",
+                                    "default": false
+                                  }
+                                },
+                                {
+                                  "field": {
+                                    "kind": "number",
+                                    "key": "land_size",
+                                    "label": "New land, each way",
+                                    "min": 10,
+                                    "max": 2000,
+                                    "default": 200,
+                                    "unit": "m"
+                                  }
+                                },
+                                {
+                                  "field": {
+                                    "kind": "number",
+                                    "key": "land_deep",
+                                    "label": "New land, how deep to dig",
+                                    "min": 5,
+                                    "max": 500,
+                                    "default": 40,
+                                    "unit": "m"
+                                  }
+                                },
+                                {
+                                  "astryx": "HStack",
+                                  "props": {"gap": 2, "hAlign": "start", "vAlign": "center"},
+                                  "children": [
+                                    {
+                                      "astryx": "Button",
+                                      "run": "shape_land",
+                                      "props": {"label": "Shape the land", "variant": "primary", "icon": "mountain"}
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "astryx": "Section",
+                          "props": {
+                            "title": "Caves",
+                            "kind": "Controls",
+                            "padding": 4,
+                            "note": "One Undo fills them in"
+                          },
+                          "children": [
+                            {
+                              "astryx": "VStack",
+                              "props": {"gap": 3},
+                              "children": [
+                                {
+                                  "astryx": "Selector",
+                                  "key": "caves_way",
+                                  "default": "rooms",
+                                  "props": {
+                                    "label": "Kind",
+                                    "options": [
+                                      {
+                                        "value": "rooms",
+                                        "label": "Rooms and tunnels",
+                                        "description": "Rooms joined by winding ways"
+                                      },
+                                      {
+                                        "value": "broken",
+                                        "label": "Broken ground",
+                                        "description": "Pockets and cracks"
+                                      },
+                                      {
+                                        "value": "worn",
+                                        "label": "Worn by water",
+                                        "description": "Long, smooth halls"
+                                      }
+                                    ]
+                                  }
+                                },
+                                {
+                                  "field": {
+                                    "kind": "object",
+                                    "key": "caves_near",
+                                    "label": "Under",
+                                    "about": "What to carve them under and around. None is the middle of the land."
+                                  }
+                                },
+                                {
+                                  "field": {
+                                    "kind": "slider",
+                                    "key": "caves_across",
+                                    "label": "How far across",
+                                    "min": 10,
+                                    "max": 400,
+                                    "step": 5,
+                                    "default": 100,
+                                    "unit": "m"
+                                  }
+                                },
+                                {
+                                  "field": {
+                                    "kind": "slider",
+                                    "key": "caves_deep",
+                                    "label": "How far down",
+                                    "min": 6,
+                                    "max": 200,
+                                    "step": 1,
+                                    "default": 30,
+                                    "unit": "m"
+                                  }
+                                },
+                                {
+                                  "field": {
+                                    "kind": "slider",
+                                    "key": "caves_open",
+                                    "label": "Hollow",
+                                    "min": 2,
+                                    "max": 80,
+                                    "step": 1,
+                                    "default": 30,
+                                    "unit": "%"
+                                  }
+                                },
+                                {
+                                  "field": {
+                                    "kind": "slider",
+                                    "key": "caves_room",
+                                    "label": "Size of a room",
+                                    "min": 3,
+                                    "max": 40,
+                                    "step": 0.5,
+                                    "default": 8,
+                                    "unit": "m"
+                                  }
+                                },
+                                {
+                                  "field": {
+                                    "kind": "slider",
+                                    "key": "caves_roof",
+                                    "label": "Ground left above",
+                                    "min": 1,
+                                    "max": 50,
+                                    "step": 0.5,
+                                    "default": 4,
+                                    "unit": "m"
+                                  }
+                                },
+                                {
+                                  "field": {
+                                    "kind": "number",
+                                    "key": "caves_ways_in",
+                                    "label": "Ways in",
+                                    "min": 0,
+                                    "max": 64,
+                                    "whole": true,
+                                    "default": 3
+                                  }
+                                },
+                                {
+                                  "field": {
+                                    "kind": "number",
+                                    "key": "caves_seed",
+                                    "label": "Pattern",
+                                    "about": "Another number gives other caves.",
+                                    "min": 0,
+                                    "max": 1000000,
+                                    "whole": true,
+                                    "default": 1
+                                  }
+                                },
+                                {
+                                  "astryx": "HStack",
+                                  "props": {"gap": 2, "hAlign": "start", "vAlign": "center"},
+                                  "children": [
+                                    {
+                                      "astryx": "Button",
+                                      "run": "carve_caves",
+                                      "props": {"label": "Carve caves", "variant": "primary", "icon": "brush"}
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "label": "Cut open",
+                  "min": 340,
+                  "start": 580,
+                  "ui": [
+                    {
+                      "astryx": "VStack",
+                      "props": {"gap": 4},
+                      "children": [
+                        {"stage": "land_stage", "height": 420},
+                        {
+                          "astryx": "Section",
+                          "props": {
+                            "title": "Look inside",
+                            "kind": "Controls",
+                            "padding": 4,
+                            "note": "Tries it on a copy"
+                          },
+                          "children": [
+                            {
+                              "astryx": "VStack",
+                              "props": {"gap": 3},
+                              "children": [
+                                {
+                                  "astryx": "Selector",
+                                  "key": "cut_shows",
+                                  "default": "now",
+                                  "props": {
+                                    "label": "Show it",
+                                    "options": [
+                                      {"value": "now", "label": "As it is"},
+                                      {
+                                        "value": "hills",
+                                        "label": "With this shape",
+                                        "description": "The land on top, as set here"
+                                      },
+                                      {
+                                        "value": "caves",
+                                        "label": "With these caves",
+                                        "description": "The caves, as set here"
+                                      },
+                                      {"value": "both", "label": "With this shape and these caves"}
+                                    ]
+                                  }
+                                },
+                                {
+                                  "astryx": "Selector",
+                                  "key": "cut_way",
+                                  "default": "across",
+                                  "props": {
+                                    "label": "Cut it",
+                                    "options": [
+                                      {"value": "across", "label": "Left to right"},
+                                      {"value": "along", "label": "Front to back"}
+                                    ]
+                                  }
+                                },
+                                {
+                                  "field": {
+                                    "kind": "slider",
+                                    "key": "cut_at",
+                                    "label": "Where on the land",
+                                    "about": "0 is the middle, 100 and -100 its edges.",
+                                    "min": -100,
+                                    "max": 100,
+                                    "step": 1,
+                                    "default": 0
+                                  }
+                                },
+                                {
+                                  "field": {
+                                    "kind": "slider",
+                                    "key": "cut_wide",
+                                    "label": "How wide",
+                                    "min": 10,
+                                    "max": 300,
+                                    "step": 5,
+                                    "default": 80,
+                                    "unit": "m"
+                                  }
+                                },
+                                {
+                                  "field": {
+                                    "kind": "number",
+                                    "key": "cut_depth",
+                                    "label": "How far down",
+                                    "about": "Empty shows all of it.",
+                                    "min": 2,
+                                    "max": 512,
+                                    "unit": "m"
+                                  }
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "astryx": "EmptyState",
+          "when": {"key": "read.check_digging.blocks", "is": true},
+          "props": {
+            "title": "This world is made of blocks",
+            "icon": "layers",
+            "description": "Its hills, caves and ore are what the game's own scripts lay, so there is no land to shape here. Say what each block is instead."
+          },
+          "slots": {
+            "actions": [
+              {
+                "astryx": "Button",
+                "open": {"page": "ground", "chosen": "block_list"},
+                "props": {"label": "Say what each block is", "variant": "primary", "icon": "layers"}
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "prices",
+      "title": "Grounds and prices",
+      "icon": "coin",
+      "group": "Play",
+      "ui": [
+        {
+          "astryx": "EmptyState",
+          "when": {"key": "rule_list", "is": []},
+          "props": {
+            "title": "What each ground gives",
+            "icon": "coin",
+            "description": "Reads each ground's hardness, what it gives and what that sells for. It changes nothing."
+          },
+          "slots": {
+            "actions": [
+              {
+                "astryx": "Button",
+                "run": "read_ground",
+                "props": {"label": "Read the game", "variant": "primary", "icon": "search"}
+              }
+            ]
+          }
+        },
+        {
+          "astryx": "VStack",
+          "when": {"key": "rule_list", "not": []},
+          "props": {"gap": 4},
+          "children": [
+            {
+              "astryx": "HStack",
+              "props": {"gap": 3, "hAlign": "between", "vAlign": "center"},
+              "children": [
+                {
+                  "astryx": "StackItem",
+                  "props": {"size": "fill"},
+                  "children": [
+                    {
+                      "astryx": "Text",
+                      "props": {"type": "supporting"},
+                      "children": "The digging screen follows these."
+                    }
+                  ]
+                },
+                {
+                  "astryx": "StackItem",
+                  "props": {"size": "hug"},
+                  "children": [
+                    {
+                      "astryx": "HStack",
+                      "props": {"gap": 2, "hAlign": "end", "vAlign": "center"},
+                      "children": [
+                        {
+                          "astryx": "Button",
+                          "run": "read_ground",
+                          "props": {"label": "Read the game", "variant": "secondary", "icon": "restart"}
+                        },
+                        {
+                          "astryx": "Button",
+                          "open": {"page": "balance", "chosen": "climb"},
+                          "props": {"label": "Check the balance", "variant": "secondary", "icon": "chart"}
+                        },
+                        {
+                          "astryx": "Button",
+                          "run": "set_rules",
+                          "props": {"label": "Put it in the game", "variant": "primary", "icon": "check"}
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "astryx": "Section",
+              "props": {
+                "title": "What digging it gives",
+                "kind": "Table",
+                "padding": 4,
+                "note": "Everything else is any ground not listed"
+              },
+              "children": [
+                {
+                  "field": {
+                    "kind": "list",
+                    "key": "rule_list",
+                    "label": "Grounds",
+                    "item": [
+                      {
+                        "kind": "choice",
+                        "key": "ground",
+                        "label": "Ground",
+                        "options": [
+                          "Grass",
+                          "Leafy grass",
+                          "Ground",
+                          "Mud",
+                          "Sand",
+                          "Sandstone",
+                          "Limestone",
+                          "Rock",
+                          "Slate",
+                          "Basalt",
+                          "Snow",
+                          "Ice",
+                          "Glacier",
+                          "Salt",
+                          "Cracked lava",
+                          "Brick",
+                          "Cobblestone",
+                          "Pavement",
+                          "Concrete",
+                          "Asphalt",
+                          "Wood planks",
+                          "Water",
+                          "Everything else"
+                        ]
+                      },
+                      {
+                        "kind": "text",
+                        "key": "gives",
+                        "label": "Gives",
+                        "about": "What lands in the bag. Empty gives nothing."
+                      },
+                      {"kind": "number", "key": "worth", "label": "Sells for", "about": "What one of them is worth in the shop.", "min": 0, "max": 1000000, "step": 0.1, "default": 1},
+                      {"kind": "number", "key": "hard", "label": "Hardness", "about": "How long it takes to dig: 2 takes twice as long as 1.", "min": 0, "max": 600, "step": 0.1, "default": 1},
+                      {
+                        "kind": "number",
+                        "key": "tier",
+                        "label": "Tool tier",
+                        "about": "Only tools of this tier and up can dig it.",
+                        "min": 0,
+                        "max": 20,
+                        "whole": true,
+                        "default": 0
+                      },
+                      {
+                        "kind": "switch",
+                        "key": "ore",
+                        "label": "Ore",
+                        "about": "The detector finds it and the screen makes a fuss of it."
+                      },
+                      {
+                        "kind": "switch",
+                        "key": "never",
+                        "label": "Never",
+                        "about": "Nothing digs or blasts it."
+                      }
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "astryx": "Collapsible",
+              "props": {
+                "trigger": "Names, colours and amounts",
+                "defaultIsOpen": false,
+                "kind": "Table",
+                "note": "Gold ore can be made of any ground"
+              },
+              "children": [
+                {
+                  "field": {
+                    "kind": "list",
+                    "key": "name_list",
+                    "label": "What players see",
+                    "item": [
+                      {
+                        "kind": "choice",
+                        "key": "ground",
+                        "label": "Ground",
+                        "options": [
+                          "Grass",
+                          "Leafy grass",
+                          "Ground",
+                          "Mud",
+                          "Sand",
+                          "Sandstone",
+                          "Limestone",
+                          "Rock",
+                          "Slate",
+                          "Basalt",
+                          "Snow",
+                          "Ice",
+                          "Glacier",
+                          "Salt",
+                          "Cracked lava",
+                          "Brick",
+                          "Cobblestone",
+                          "Pavement",
+                          "Concrete",
+                          "Asphalt",
+                          "Wood planks",
+                          "Water"
+                        ]
+                      },
+                      {
+                        "kind": "text",
+                        "key": "called",
+                        "label": "Players call it",
+                        "about": "Empty is what it gives, or its own name."
+                      },
+                      {
+                        "kind": "colour",
+                        "key": "colour",
+                        "label": "Colour on screen",
+                        "about": "Also a flat mine's blocks. Empty is its own colour."
+                      },
+                      {"kind": "number", "key": "count", "label": "From each cubic metre", "about": "How many of what it gives come out.", "min": 0.01, "max": 1000, "step": 0.1, "default": 1}
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tools",
+      "title": "Tools and bags",
+      "icon": "bag",
+      "group": "Play",
+      "ui": [
+        {
+          "astryx": "EmptyState",
+          "when": {"key": "rule_list", "is": []},
+          "props": {
+            "title": "Tools and bags",
+            "icon": "bag",
+            "description": "Reads the tools and bags players start with and buy. It changes nothing."
+          },
+          "slots": {
+            "actions": [
+              {
+                "astryx": "Button",
+                "run": "read_ground",
+                "props": {"label": "Read the game", "variant": "primary", "icon": "search"}
+              }
+            ]
+          }
+        },
+        {
+          "astryx": "VStack",
+          "when": {"key": "rule_list", "not": []},
+          "props": {"gap": 4},
+          "children": [
+            {
+              "astryx": "HStack",
+              "props": {"gap": 3, "hAlign": "between", "vAlign": "center"},
+              "children": [
+                {
+                  "astryx": "StackItem",
+                  "props": {"size": "fill"},
+                  "children": [
+                    {
+                      "astryx": "Text",
+                      "props": {"type": "supporting"},
+                      "children": "Players start with the first of each and buy the rest in order."
+                    }
+                  ]
+                },
+                {
+                  "astryx": "StackItem",
+                  "props": {"size": "hug"},
+                  "children": [
+                    {
+                      "astryx": "HStack",
+                      "props": {"gap": 2, "hAlign": "end", "vAlign": "center"},
+                      "children": [
+                        {
+                          "astryx": "Button",
+                          "run": "read_ground",
+                          "props": {"label": "Read the game", "variant": "secondary", "icon": "restart"}
+                        },
+                        {
+                          "astryx": "Button",
+                          "open": {"page": "balance", "chosen": "climb"},
+                          "props": {"label": "Check the balance", "variant": "secondary", "icon": "chart"}
+                        },
+                        {
+                          "astryx": "Button",
+                          "run": "set_rules",
+                          "props": {"label": "Put it in the game", "variant": "primary", "icon": "check"}
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "astryx": "Section",
+              "props": {"title": "Tools", "kind": "Table", "padding": 4, "note": "At most 8"},
+              "children": [
+                {
+                  "field": {
+                    "kind": "list",
+                    "key": "tool_list",
+                    "label": "From the first to the best",
+                    "item": [
+                      {"kind": "text", "key": "name", "label": "Name"},
+                      {"kind": "number", "key": "power", "label": "Speed", "about": "How many times faster it digs than 1.", "min": 0.05, "max": 1000, "step": 0.1, "default": 1},
+                      {"kind": "number", "key": "bite", "label": "Bite, m", "about": "How far one bite reaches each way.", "min": 0.1, "max": 16, "step": 0.1, "default": 1},
+                      {"kind": "number", "key": "reach", "label": "Reach, m", "about": "How far away it digs.", "min": 0.2, "max": 200, "step": 0.5, "default": 3.5},
+                      {
+                        "kind": "number",
+                        "key": "tier",
+                        "label": "Tier",
+                        "about": "It digs grounds that ask for this tier or less.",
+                        "min": 0,
+                        "max": 20,
+                        "whole": true,
+                        "default": 0
+                      },
+                      {
+                        "kind": "number",
+                        "key": "price",
+                        "label": "Price",
+                        "about": "0 is one players start with.",
+                        "min": 0,
+                        "max": 1000000000,
+                        "default": 0
+                      },
+                      {
+                        "kind": "choice",
+                        "key": "shape",
+                        "label": "Bite shape",
+                        "options": ["Round", "Square", "Upright shaft"],
+                        "default": "Round"
+                      }
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "astryx": "Section",
+              "props": {"title": "Bags", "kind": "Table", "padding": 4, "note": "At most 8"},
+              "children": [
+                {
+                  "field": {
+                    "kind": "list",
+                    "key": "bag_list",
+                    "label": "From the first to the biggest",
+                    "item": [
+                      {"kind": "text", "key": "name", "label": "Name"},
+                      {
+                        "kind": "number",
+                        "key": "room",
+                        "label": "Room",
+                        "about": "How many things it holds.",
+                        "min": 1,
+                        "max": 1000000,
+                        "whole": true,
+                        "default": 40
+                      },
+                      {
+                        "kind": "number",
+                        "key": "price",
+                        "label": "Price",
+                        "min": 0,
+                        "max": 1000000000,
+                        "default": 0
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "balance",
+      "title": "Balance",
+      "icon": "chart",
+      "group": "Play",
+      "ui": [
+        {
+          "astryx": "EmptyState",
+          "when": {"key": "read.balance.empty", "is": true},
+          "props": {
+            "title": "Nothing to balance yet",
+            "icon": "chart",
+            "description": "Put a world in the game, and this page works out what each tool earns, how long the next one takes and how deep it pays to go."
+          },
+          "slots": {
+            "actions": [
+              {
+                "astryx": "Button",
+                "open": {"page": "worlds", "chosen": "world"},
+                "props": {"label": "Pick a world", "variant": "primary", "icon": "layers"}
+              }
+            ]
+          }
+        },
+        {
+          "astryx": "VStack",
+          "when": {"key": "read.balance.empty", "is": false},
+          "props": {"gap": 4},
+          "children": [
+            {
+              "astryx": "HStack",
+              "props": {"gap": 3, "hAlign": "between", "vAlign": "center"},
+              "children": [
+                {
+                  "astryx": "StackItem",
+                  "props": {"size": "fill"},
+                  "children": [
+                    {
+                      "astryx": "HStack",
+                      "when": {"key": "read.balance.sells", "is": true},
+                      "props": {"gap": 2, "hAlign": "start", "vAlign": "center"},
+                      "children": [
+                        {
+                          "astryx": "Badge",
+                          "bind": {"label": "read.balance.whole"},
+                          "props": {"variant": "info", "icon": "coin"}
+                        },
+                        {
+                          "astryx": "Text",
+                          "props": {"type": "supporting"},
+                          "children": "of digging buys every tool and bag. Walking comes on top."
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "astryx": "StackItem",
+                  "props": {"size": "hug"},
+                  "children": [
+                    {
+                      "astryx": "HStack",
+                      "props": {"gap": 2, "hAlign": "end", "vAlign": "center"},
+                      "children": [
+                        {
+                          "astryx": "Button",
+                          "open": {"page": "prices", "chosen": "rule_list"},
+                          "props": {"label": "Change prices", "variant": "secondary", "icon": "coin"}
+                        },
+                        {
+                          "astryx": "Button",
+                          "open": {"page": "tools", "chosen": "tool_list"},
+                          "props": {"label": "Change tools", "variant": "secondary", "icon": "bag"}
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "astryx": "Section",
+              "props": {
+                "title": "The climb",
+                "kind": "Table",
+                "padding": 4,
+                "note": "What each tool earns, and what it saves up for"
+              },
+              "children": [
+                {
+                  "astryx": "Table",
+                  "bind": {"data": "read.balance.climb"},
+                  "props": {
+                    "columns": [
+                      {"key": "tool", "header": "Tool"},
+                      {"key": "earns", "header": "Earns a minute", "align": "end", "width": 130},
+                      {"key": "depth", "header": "Best place to dig", "width": 160},
+                      {"key": "after", "header": "Saves up for"},
+                      {"key": "wait", "header": "Which takes", "width": 130},
+                      {
+                        "key": "pace",
+                        "header": "Pace",
+                        "kind": "badge",
+                        "width": 130,
+                        "tones": {
+                          "Good": "success",
+                          "Slow": "warning",
+                          "Very quick": "warning",
+                          "Earns nothing": "error",
+                          "Top": "info"
+                        }
+                      }
+                    ],
+                    "density": "compact",
+                    "dividers": "rows",
+                    "textOverflow": "wrap",
+                    "verticalAlign": "top"
+                  }
+                }
+              ]
+            },
+            {
+              "astryx": "Grid",
+              "when": {"key": "read.balance.sells", "is": true},
+              "props": {"columns": {"minWidth": 340, "max": 2}, "gap": 4},
+              "children": [
+                {
+                  "astryx": "Section",
+                  "props": {
+                    "title": "Time to each upgrade",
+                    "kind": "Curve",
+                    "padding": 4,
+                    "note": "A little longer each time"
+                  },
+                  "children": [
+                    {
+                      "astryx": "Chart",
+                      "bind": {"rows": "read.balance.waits"},
+                      "props": {
+                        "kind": "bar",
+                        "label": "Minutes of digging",
+                        "x": "name",
+                        "unit": "min",
+                        "height": 240,
+                        "series": [{"field": "minutes", "label": "Minutes"}],
+                        "limit": 30,
+                        "limitLabel": "A long wait"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "astryx": "Section",
+                  "when": {"key": "read.balance.has_depths", "is": true},
+                  "props": {
+                    "title": "How deep it pays to dig",
+                    "kind": "Curve",
+                    "padding": 4,
+                    "note": "Better tools should pay off deeper"
+                  },
+                  "children": [
+                    {
+                      "astryx": "Chart",
+                      "bind": {"rows": "read.balance.depths"},
+                      "props": {
+                        "kind": "bar",
+                        "label": "Where each tool earns most",
+                        "x": "name",
+                        "unit": "m",
+                        "height": 240,
+                        "series": [{"field": "depth", "label": "Metres down"}]
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "astryx": "Section",
+              "when": {"key": "read.balance.has_ores", "is": true},
+              "props": {"title": "Ore", "kind": "Table", "padding": 4, "note": "Where each is and what it takes"},
+              "children": [
+                {
+                  "astryx": "Table",
+                  "bind": {"data": "read.balance.ores"},
+                  "props": {
+                    "columns": [
+                      {"key": "ore", "header": "Ore"},
+                      {"key": "from", "header": "From", "width": 90},
+                      {"key": "to", "header": "To", "width": 110},
+                      {"key": "gives", "header": "Gives"},
+                      {"key": "worth", "header": "Sells for", "align": "end", "width": 100},
+                      {"key": "tool", "header": "First tool that digs it"},
+                      {"key": "seconds", "header": "Seconds a bite", "align": "end", "width": 120},
+                      {
+                        "key": "state",
+                        "header": "",
+                        "kind": "badge",
+                        "width": 120,
+                        "tones": {"Found": "success", "Out of reach": "error"}
+                      }
+                    ],
+                    "density": "compact",
+                    "dividers": "rows",
+                    "textOverflow": "wrap",
+                    "verticalAlign": "top"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "people",
+      "title": "Player and shop",
+      "icon": "person",
+      "group": "Finish",
+      "ui": [
+        {
+          "astryx": "Grid",
+          "props": {"columns": {"minWidth": 340, "max": 2}, "gap": 4},
+          "children": [
+            {
+              "astryx": "Section",
+              "props": {"title": "Who digs", "kind": "Controls", "padding": 4},
+              "children": [
+                {
+                  "astryx": "VStack",
+                  "props": {"gap": 3},
+                  "children": [
+                    {
+                      "astryx": "Text",
+                      "props": {"type": "supporting"},
+                      "children": "The player, a mining car, a drill or a creature. A player gets keys nothing else uses, on keyboard and controller."
+                    },
+                    {
+                      "field": {"kind": "object", "key": "digger", "label": "Who", "about": "None is every player."}
+                    },
+                    {
+                      "astryx": "Selector",
+                      "key": "aim",
+                      "props": {
+                        "label": "Digs",
+                        "options": [
+                          {
+                            "value": "camera",
+                            "label": "Where the camera looks",
+                            "description": "For 3D games"
+                          },
+                          {
+                            "value": "pointer",
+                            "label": "At the pointer",
+                            "description": "The mouse or the right stick, for flat games"
+                          },
+                          {"value": "forward", "label": "Straight ahead of it"},
+                          {"value": "down", "label": "Straight down"},
+                          {
+                            "value": "steer",
+                            "label": "The way it is steered",
+                            "description": "For drills and mining cars"
+                          }
+                        ],
+                        "placeholder": "What suits the game"
+                      }
+                    },
+                    {
+                      "astryx": "Selector",
+                      "key": "detects",
+                      "props": {
+                        "label": "Finds ore with a ping",
+                        "options": [
+                          {
+                            "value": "on",
+                            "label": "Yes"
+                          },
+                          {
+                            "value": "off",
+                            "label": "No"
+                          }
+                        ],
+                        "placeholder": "As it is, or yes"
+                      }
+                    },
+                    {
+                      "field": {
+                        "kind": "number",
+                        "key": "detect_reach",
+                        "label": "How far a ping reaches",
+                        "min": 1,
+                        "max": 64,
+                        "unit": "m",
+                        "about": "Empty keeps it, or 24 m for someone new."
+                      }
+                    },
+                    {
+                      "astryx": "Selector",
+                      "key": "puts_back",
+                      "props": {
+                        "label": "Puts ground back from the bag",
+                        "options": [
+                          {
+                            "value": "on",
+                            "label": "Yes"
+                          },
+                          {
+                            "value": "off",
+                            "label": "No"
+                          }
+                        ],
+                        "placeholder": "As it is, or no"
+                      }
+                    },
+                    {
+                      "astryx": "Collapsible",
+                      "props": {
+                        "trigger": "A drill, a car or a creature",
+                        "defaultIsOpen": false,
+                        "kind": "Controls",
+                        "note": "Optional"
+                      },
+                      "children": [
+                        {
+                          "astryx": "VStack",
+                          "props": {"gap": 3},
+                          "children": [
+                            {
+                              "field": {
+                                "kind": "text",
+                                "key": "own_tool",
+                                "label": "A tool of its own",
+                                "about": "Such as \"power 6, bite 1.6, reach 4, tier 2\". \"none\" goes back to the game's tools."
+                              }
+                            },
+                            {
+                              "field": {
+                                "kind": "text",
+                                "key": "seat",
+                                "label": "Worked from the seat",
+                                "about": "The seat's name, for one that somebody drives."
+                              }
+                            },
+                            {
+                              "astryx": "Selector",
+                              "key": "always",
+                              "props": {
+                                "label": "Digs by itself",
+                                "description": "With nobody pressing anything.",
+                                "options": [
+                                  {
+                                    "value": "on",
+                                    "label": "Yes"
+                                  },
+                                  {
+                                    "value": "off",
+                                    "label": "No"
+                                  }
+                                ],
+                                "placeholder": "As it is, or no"
+                              }
+                            },
+                            {
+                              "field": {"kind": "number", "key": "power_times", "label": "Times as fast", "min": 0.01, "max": 100, "step": 0.1}
+                            },
+                            {
+                              "field": {
+                                "kind": "number",
+                                "key": "throws",
+                                "label": "Loose pieces from a bite",
+                                "min": 0,
+                                "max": 6,
+                                "whole": true
+                              }
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "astryx": "HStack",
+                      "props": {"gap": 2, "hAlign": "start", "vAlign": "center"},
+                      "children": [
+                        {
+                          "astryx": "Button",
+                          "run": "make_digger",
+                          "props": {"label": "Make it dig", "variant": "primary", "icon": "person"}
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "astryx": "Section",
+              "props": {"title": "Shop", "kind": "Controls", "padding": 4},
+              "children": [
+                {
+                  "astryx": "VStack",
+                  "props": {"gap": 3},
+                  "children": [
+                    {
+                      "astryx": "Text",
+                      "props": {"type": "supporting"},
+                      "children": "Buys what players dig and sells better tools and bags. A stall, a person, a truck, anything they can walk up to."
+                    },
+                    {
+                      "field": {
+                        "kind": "object",
+                        "key": "shop",
+                        "label": "Shop",
+                        "about": "None adds a stall near the player."
+                      }
+                    },
+                    {
+                      "field": {
+                        "kind": "number",
+                        "key": "shop_reach",
+                        "label": "How near players come",
+                        "min": 1,
+                        "max": 20,
+                        "unit": "m",
+                        "about": "Empty keeps it, or 5 m for a new stall."
+                      }
+                    },
+                    {
+                      "astryx": "Selector",
+                      "key": "sells_itself",
+                      "props": {
+                        "label": "Buys the haul by itself",
+                        "description": "With no button to press.",
+                        "options": [
+                          {
+                            "value": "on",
+                            "label": "Yes"
+                          },
+                          {
+                            "value": "off",
+                            "label": "No"
+                          }
+                        ],
+                        "placeholder": "As it is, or no"
+                      }
+                    },
+                    {
+                      "field": {
+                        "kind": "number",
+                        "key": "price_times",
+                        "label": "Pays",
+                        "about": "How many times an item's worth. Empty keeps it, or 1.",
+                        "min": 0,
+                        "max": 5,
+                        "step": 0.1,
+                        "unit": "x"
+                      }
+                    },
+                    {
+                      "field": {
+                        "kind": "text",
+                        "key": "money",
+                        "label": "Money the game already has",
+                        "about": "Such as wallet.coins. Empty keeps its own."
+                      }
+                    },
+                    {
+                      "astryx": "HStack",
+                      "props": {"gap": 2, "hAlign": "start", "vAlign": "center"},
+                      "children": [
+                        {
+                          "astryx": "Button",
+                          "run": "make_shop",
+                          "props": {"label": "Add the shop", "variant": "primary", "icon": "store"}
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "astryx": "Section",
+              "props": {"title": "Blasting", "kind": "Controls", "padding": 4},
+              "children": [
+                {
+                  "astryx": "VStack",
+                  "props": {"gap": 3},
+                  "children": [
+                    {
+                      "astryx": "Text",
+                      "props": {"type": "supporting"},
+                      "children": "A blast digs a round hole, leaves ore too hard for it standing, and pushes and hurts what is near."
+                    },
+                    {
+                      "astryx": "Selector",
+                      "key": "charge_way",
+                      "default": "thrown",
+                      "props": {
+                        "label": "Kind",
+                        "options": [
+                          {"value": "thrown", "label": "Charges players throw"},
+                          {"value": "barrel", "label": "Barrels that wait for a blast"}
+                        ]
+                      }
+                    },
+                    {
+                      "field": {
+                        "kind": "number",
+                        "key": "charges",
+                        "label": "How many",
+                        "about": "What players start with, or how many barrels. Empty keeps it, or 1 barrel.",
+                        "min": 1,
+                        "max": 20,
+                        "whole": true
+                      }
+                    },
+                    {
+                      "field": {
+                        "kind": "number",
+                        "key": "charge_radius",
+                        "label": "Hole",
+                        "about": "How far it reaches each way. Empty keeps it, or 3 m.",
+                        "min": 0.5,
+                        "max": 16,
+                        "unit": "m"
+                      }
+                    },
+                    {
+                      "when": {
+                        "key": "charge_way",
+                        "is": "thrown"
+                      },
+                      "field": {
+                        "kind": "number",
+                        "key": "charge_fuse",
+                        "label": "Fuse",
+                        "min": 0,
+                        "max": 10,
+                        "unit": "s",
+                        "about": "Empty keeps it, or 2 s."
+                      }
+                    },
+                    {
+                      "when": {
+                        "key": "charge_way",
+                        "is": "thrown"
+                      },
+                      "field": {
+                        "kind": "number",
+                        "key": "charge_price",
+                        "label": "Price in the shop",
+                        "about": "0 sells none.",
+                        "min": 0,
+                        "max": 1000000000
+                      }
+                    },
+                    {
+                      "astryx": "Collapsible",
+                      "props": {
+                        "trigger": "How hard it hits",
+                        "defaultIsOpen": false,
+                        "kind": "Controls",
+                        "note": "Optional"
+                      },
+                      "children": [
+                        {
+                          "astryx": "VStack",
+                          "props": {"gap": 3},
+                          "children": [
+                            {
+                              "field": {
+                                "kind": "number",
+                                "key": "charge_tier",
+                                "label": "Tier",
+                                "about": "How hard an ore it blasts.",
+                                "min": 0,
+                                "max": 9,
+                                "whole": true
+                              }
+                            },
+                            {
+                              "field": {
+                                "kind": "number",
+                                "key": "charge_damage",
+                                "label": "Damage",
+                                "min": 0,
+                                "max": 100000
+                              }
+                            },
+                            {
+                              "field": {
+                                "kind": "number",
+                                "key": "charge_harm",
+                                "label": "Damage reaches",
+                                "min": 0,
+                                "max": 100,
+                                "unit": "m"
+                              }
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "astryx": "HStack",
+                      "props": {"gap": 2, "hAlign": "start", "vAlign": "center"},
+                      "children": [
+                        {
+                          "astryx": "Button",
+                          "run": "make_charge",
+                          "props": {"label": "Add blasting", "variant": "primary", "icon": "flame"}
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "astryx": "Section",
+              "props": {"title": "Rocks to dig up", "kind": "Controls", "padding": 4},
+              "children": [
+                {
+                  "astryx": "VStack",
+                  "props": {"gap": 3},
+                  "children": [
+                    {
+                      "astryx": "Text",
+                      "props": {"type": "supporting"},
+                      "children": "Single rocks, crystals, wrecks or stumps that break in a few bites, in 3D and flat games."
+                    },
+                    {
+                      "field": {
+                        "kind": "object",
+                        "key": "rock",
+                        "label": "Make this one",
+                        "about": "None scatters new rocks."
+                      }
+                    },
+                    {
+                      "field": {
+                        "kind": "text",
+                        "key": "rock_ground",
+                        "label": "Made of",
+                        "about": "A ground, or a name such as Gold ore. Empty is the first ore."
+                      }
+                    },
+                    {
+                      "field": {
+                        "kind": "number",
+                        "key": "rock_count",
+                        "label": "How many",
+                        "min": 1,
+                        "max": 60,
+                        "whole": true,
+                        "default": 8
+                      }
+                    },
+                    {
+                      "field": {"kind": "slider", "key": "rock_across", "label": "Spread over", "min": 2, "max": 400, "step": 2, "default": 40, "unit": "m"}
+                    },
+                    {
+                      "field": {
+                        "kind": "number",
+                        "key": "rock_bites",
+                        "label": "Bites to break",
+                        "min": 1,
+                        "max": 1000,
+                        "whole": true,
+                        "about": "Empty keeps it, or 4 for new ones."
+                      }
+                    },
+                    {
+                      "field": {
+                        "kind": "number",
+                        "key": "rock_returns",
+                        "label": "Grows back after",
+                        "about": "0 never does. Empty keeps it.",
+                        "min": 0,
+                        "max": 1000000,
+                        "unit": "s"
+                      }
+                    },
+                    {
+                      "astryx": "Collapsible",
+                      "props": {"trigger": "More", "defaultIsOpen": false, "kind": "Controls", "note": "Optional"},
+                      "children": [
+                        {
+                          "astryx": "VStack",
+                          "props": {"gap": 3},
+                          "children": [
+                            {
+                              "field": {"kind": "number", "key": "rock_volume", "label": "Ground it stands for", "about": "Cubic metres, which sets how much it gives.", "min": 0.01, "max": 10000, "step": 0.1}
+                            },
+                            {
+                              "field": {
+                                "kind": "number",
+                                "key": "rock_seed",
+                                "label": "Pattern",
+                                "about": "Another number scatters them differently.",
+                                "min": 0,
+                                "max": 1000000,
+                                "whole": true
+                              }
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "astryx": "HStack",
+                      "props": {"gap": 2, "hAlign": "start", "vAlign": "center"},
+                      "children": [
+                        {
+                          "astryx": "Button",
+                          "run": "make_ore_rocks",
+                          "props": {"label": "Add rocks", "variant": "primary", "icon": "plus"}
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "screen",
+      "title": "On screen",
+      "icon": "screens",
+      "group": "Finish",
+      "ui": [
+        {
+          "astryx": "VStack",
+          "props": {"gap": 4},
+          "children": [
+            {
+              "astryx": "HStack",
+              "props": {"gap": 3, "hAlign": "between", "vAlign": "center"},
+              "children": [
+                {
+                  "astryx": "StackItem",
+                  "props": {"size": "fill"},
+                  "children": [
+                    {
+                      "astryx": "Text",
+                      "props": {"type": "supporting"},
+                      "children": "Pick a card, then use it. It goes on the screen your game has and leaves the rest as it is."
+                    }
+                  ]
+                },
+                {
+                  "astryx": "StackItem",
+                  "props": {"size": "hug"},
+                  "children": [
+                    {
+                      "astryx": "HStack",
+                      "props": {"gap": 2, "hAlign": "end", "vAlign": "center"},
+                      "children": []
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "board": "looks_board",
+              "label": "Looks for the digging screen",
+              "height": 390,
+              "layout": "grid",
+              "groups": [
+                {"id": "clean", "title": "Clean", "icon": "window"},
+                {"id": "chunky", "title": "Chunky", "icon": "blocks"},
+                {"id": "drawn", "title": "Drawn", "icon": "pencil"}
+              ],
+              "cards": [
+                {
+                  "id": "plain",
+                  "group": "clean",
+                  "title": "Plain",
+                  "line": "Quiet dark panels that suit anything",
+                  "size": "wide",
+                  "picture": "pictures/screen_plain.webp"
+                },
+                {
+                  "id": "sci_fi",
+                  "group": "clean",
+                  "title": "Sci-fi",
+                  "line": "Glass and thin bright lines",
+                  "size": "wide",
+                  "picture": "pictures/screen_sci_fi.webp"
+                },
+                {
+                  "id": "pixel",
+                  "group": "chunky",
+                  "title": "Pixel",
+                  "line": "Square and chunky, for retro games",
+                  "size": "wide",
+                  "picture": "pictures/screen_pixel.webp"
+                },
+                {
+                  "id": "industrial",
+                  "group": "chunky",
+                  "title": "Industrial",
+                  "line": "Steel and hazard stripes",
+                  "size": "wide",
+                  "picture": "pictures/screen_industrial.webp"
+                },
+                {
+                  "id": "cartoon",
+                  "group": "drawn",
+                  "title": "Cartoon",
+                  "line": "Thick lines and round corners",
+                  "size": "wide",
+                  "picture": "pictures/screen_cartoon.webp"
+                },
+                {
+                  "id": "storybook",
+                  "group": "drawn",
+                  "title": "Storybook",
+                  "line": "Parchment and ink",
+                  "size": "wide",
+                  "picture": "pictures/screen_storybook.webp"
+                }
+              ],
+              "buttons": [{"label": "Use this look", "icon": "check", "run": "add_dig_hud"}]
+            },
+            {
+              "astryx": "Section",
+              "props": {"title": "What it shows", "kind": "Controls", "padding": 4, "note": "Keeps the look you have"},
+              "children": [
+                {
+                  "astryx": "VStack",
+                  "props": {"gap": 3},
+                  "children": [
+                    {
+                      "astryx": "Text",
+                      "when": {
+                        "key": "read.check_digging.on_screen"
+                      },
+                      "bind": {
+                        "children": "read.check_digging.on_screen"
+                      },
+                      "props": {
+                        "type": "supporting"
+                      },
+                      "children": "On screen now"
+                    },
+                    {
+                      "astryx": "Grid",
+                      "props": {"columns": {"minWidth": 260, "max": 2}, "gap": 3},
+                      "children": [
+                        {
+                          "astryx": "MultiSelector",
+                          "key": "hud_parts",
+                          "props": {
+                            "label": "Show only",
+                            "description": "None picked keeps what shows now.",
+                            "options": [
+                              {
+                                "value": "money",
+                                "label": "Money"
+                              },
+                              {
+                                "value": "bag",
+                                "label": "Bag",
+                                "description": "What it holds and how full it is"
+                              },
+                              {
+                                "value": "tools",
+                                "label": "Tools",
+                                "description": "And how to buy the next"
+                              },
+                              {
+                                "value": "depth",
+                                "label": "Depth",
+                                "description": "And the layer they are in"
+                              },
+                              {
+                                "value": "aim",
+                                "label": "The bite",
+                                "description": "How far it is, and when a ground is too hard"
+                              },
+                              {
+                                "value": "detector",
+                                "label": "Ore detector",
+                                "description": "Which way, and how far"
+                              },
+                              {
+                                "value": "shop",
+                                "label": "Shop",
+                                "description": "Shown while they stand at it"
+                              }
+                            ],
+                            "placeholder": "What shows now",
+                            "hasSelectAll": true
+                          }
+                        },
+                        {
+                          "field": {
+                            "kind": "number",
+                            "key": "autosave",
+                            "label": "Save the game every",
+                            "about": "Holes, bags and money. Empty leaves it as it is.",
+                            "min": 10,
+                            "max": 3600,
+                            "whole": true,
+                            "unit": "s"
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "astryx": "HStack",
+                      "props": {"gap": 2, "hAlign": "start", "vAlign": "center"},
+                      "children": [
+                        {
+                          "astryx": "Button",
+                          "run": "add_dig_hud",
+                          "props": {"label": "Put these on screen", "variant": "primary", "icon": "screens"}
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "check",
+      "title": "Check",
+      "icon": "circleCheck",
+      "group": "Finish",
+      "ui": [
+        {
+          "astryx": "EmptyState",
+          "when": {"key": "read.check_digging.begun", "is": false},
+          "props": {
+            "title": "Nothing to check yet",
+            "icon": "search",
+            "description": "Once the game has a world to dig, this page lists anything that would spoil it: ore no tool can dig, a bag too small, tools nobody can pay for, a shop out of reach."
+          },
+          "slots": {
+            "actions": [
+              {
+                "astryx": "Button",
+                "open": {"page": "start", "chosen": "world"},
+                "props": {"label": "Go to Start", "variant": "primary", "icon": "home"}
+              }
+            ]
+          }
+        },
+        {
+          "astryx": "VStack",
+          "when": {"key": "read.check_digging.begun", "is": true},
+          "props": {"gap": 4},
+          "children": [
+            {
+              "astryx": "HStack",
+              "props": {"gap": 3, "hAlign": "between", "vAlign": "center"},
+              "children": [
+                {
+                  "astryx": "StackItem",
+                  "props": {"size": "fill"},
+                  "children": [
+                    {
+                      "astryx": "Text",
+                      "bind": {"children": "read.check_digging.layers"},
+                      "props": {"type": "supporting"}
+                    }
+                  ]
+                },
+                {
+                  "astryx": "StackItem",
+                  "props": {"size": "hug"},
+                  "children": [
+                    {
+                      "astryx": "HStack",
+                      "props": {"gap": 2, "hAlign": "end", "vAlign": "center"},
+                      "children": [
+                        {
+                          "astryx": "Button",
+                          "refresh": true,
+                          "props": {"label": "Check again", "variant": "secondary", "icon": "restart"}
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "astryx": "Banner",
+              "when": {"key": "read.check_digging.clear", "is": true},
+              "props": {
+                "status": "success",
+                "title": "Nothing is in the way",
+                "description": "Every ore can be dug and every tool can be bought. Play it to feel how it goes."
+              }
+            },
+            {
+              "astryx": "Section",
+              "when": {"key": "read.check_digging.clear", "is": false},
+              "props": {
+                "title": "Fixes and tips",
+                "kind": "Table",
+                "padding": 4,
+                "note": "A fix stops something working, a tip is a matter of taste"
+              },
+              "children": [
+                {
+                  "astryx": "Table",
+                  "bind": {"data": "read.check_digging.problems"},
+                  "props": {
+                    "columns": [
+                      {
+                        "key": "kind",
+                        "header": "",
+                        "kind": "badge",
+                        "width": 80,
+                        "tones": {"Fix": "error", "Tip": "info"}
+                      },
+                      {"key": "says", "header": "What, and how to put it right"}
+                    ],
+                    "density": "balanced",
+                    "dividers": "rows",
+                    "textOverflow": "wrap",
+                    "verticalAlign": "top"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

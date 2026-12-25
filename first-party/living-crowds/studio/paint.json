@@ -1,0 +1,35 @@
+{
+  "viewer": "scene",
+  "trial": { "tool": "paint_crowd", "values_of": "crowds" },
+  "frame": "subject",
+  "pointer": [
+    {
+      "brush": "more",
+      "on": "ground",
+      "radius": 6,
+      "strength": 1,
+      "colour": "#3b82f6",
+      "label": "Busier",
+      "about": "People gather where you paint."
+    },
+    {
+      "brush": "fewer",
+      "on": "ground",
+      "radius": 6,
+      "strength": 1,
+      "colour": "#f59e0b",
+      "label": "Quieter",
+      "about": "People keep away from where you paint."
+    },
+    {
+      "brush": "wipe",
+      "on": "ground",
+      "radius": 6,
+      "strength": 1,
+      "colour": "#9ca3af",
+      "label": "Wipe",
+      "about": "Takes paint off."
+    }
+  ],
+  "about": "The chosen crowd, busier and quieter where you paint it."
+}
