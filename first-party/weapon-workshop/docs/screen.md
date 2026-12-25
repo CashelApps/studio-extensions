@@ -5,8 +5,9 @@ Pixel and Storybook. The weapon fills the screen, turns under a drag and wears
 the build. Its slots run along underneath with what is on each. Picking a slot
 shows every part that goes there, what each would change, and how to get the
 ones that aren't theirs yet. Resting on a part tries it: the numbers show what
-they were beside what they would be, and the bars and the recoil pattern move
-with them. **Finishes** shows the weapon in each colour, and **Builds** holds the
+they were beside what they would be, and the bars move with them. A target 10
+metres away has a mark where each of ten shots lands, with how high and wide they
+spread and how many are on it. **Finishes** shows the weapon in each colour, and **Builds** holds the
 ready-made ones with a code to share. It works with a mouse, a pad and touch. In
 a flat game the build is laid out in its own side-on pictures, in the finish the
 player picked.

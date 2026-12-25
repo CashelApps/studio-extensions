@@ -854,22 +854,32 @@ function screen.make(book, options)
 	add("    </div>")
 	add("  </aside>")
 	add('  <div class="ww-kick ww-panel">')
-	add('    <p class="ww-line"><span class="ww-head">Recoil</span><span class="ww-mark">Ten shots</span></p>')
-	local points, dots = {}, {}
-	for shot = 1, Bench.SPRAY do
-		local at = 2 + (shot - 1) * 4
-		local x, y = `6 + ({two("spray", at)}) * 0.88`, `94 - ({two("spray", at + 2)}) * 0.88`
-		table.insert(points, `({x}) + ',' + ({y})`)
-		table.insert(dots, `<circle :cx="{x}" :cy="{y}" r="{if shot == 1 then "4.4" else "3"}" fill="{if shot == 1 then "var(--ww-accent)" else "var(--ww-ink)"}"></circle>`)
+	-- A target it is shot at, the board as tall as the panel, and what it says.
+	local board = Rules.BOARD
+	local tall = board.tall / board.wide * 100
+	local middle = tall - board.aim / board.wide * 100
+	add(`    <p class="ww-line"><span class="ww-head">Target</span><span class="ww-mark">{Bench.FAR} m away</span></p>`)
+	add('    <div class="ww-range">')
+	add(`    <svg viewBox="0 0 100 {number(tall)}" preserveAspectRatio="xMinYMid meet" aria-label="Where its shots land on a target {Bench.FAR} metres away">`)
+	add(`      <rect x="0.5" y="0.5" width="99" height="{number(tall - 1)}" fill="var(--ww-raise)" stroke="var(--ww-edge)"></rect>`)
+	for ring = 3, 1, -1 do
+		add(`      <circle cx="50" cy="{number(middle)}" r="{ring * 10}" fill="{if ring == 2 then "var(--ww-panel)" else "var(--ww-raise)"}" stroke="var(--ww-soft)" stroke-width="0.8"></circle>`)
 	end
-	add('    <svg viewBox="-42 0 184 100" aria-label="Where ten shots climb to">')
-	add('      <path d="M-42 25H142M-42 50H142M-42 75H142M-25 0V100M0 0V100M25 0V100M75 0V100M100 0V100M125 0V100" fill="none" stroke="var(--ww-edge)" stroke-width="0.7"></path>')
-	add('      <path d="M-42 94H142M50 0V100" fill="none" stroke="var(--ww-edge)" stroke-width="1.6"></path>')
-	add(`      <polyline :points="{table.concat(points, " + ' ' + ")}" fill="none" stroke="var(--ww-soft)" stroke-width="1.6"></polyline>`)
-	for _, dot in dots do
-		add("      " .. dot)
+	add(`      <circle cx="50" cy="{number(middle)}" r="2.6" fill="var(--ww-accent)"></circle>`)
+	for shot = 1, Bench.SPRAY do
+		local at = 10 + (shot - 1) * 4
+		local x, y = two("spray", at), two("spray", at + 2)
+		add(`      <circle v-if="{letter("spray", at)} + {letter("spray", at + 1)} != '99'" :cx="({x}) / 0.98" :cy="{number(tall)} - ({y}) * {number(tall / 98)}" r="2.5" fill="var(--ww-ink)" stroke="var(--ww-raise)" stroke-width="0.9"></circle>`)
 	end
 	add("    </svg>")
+	add("    <div>")
+	local function said(value: string, unit: string, name: string)
+		add(`      <p class="ww-sum"><b>{value}</b><i> {unit}</i><span>{name}</span></p>`)
+	end
+	said(`\{\{ ({run_of("spray", 0, 3)}) * 1 }}`, "cm", "High")
+	said(`\{\{ ({run_of("spray", 3, 3)}) * 1 }}`, "cm", "Wide")
+	said(`\{\{ {two("spray", 6)} }}`, `of \{\{ {two("spray", 8)} }}`, "On target")
+	add("    </div></div>")
 	add("  </div>")
 	add("</section>")
 

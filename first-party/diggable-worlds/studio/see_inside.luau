@@ -1,13 +1,14 @@
--- Cuts the open game's land open and draws what is really there: layers,
--- ore and caves, where a player who digs will find them. Changes nothing
--- in the game.
+-- Cuts the open game's land open and says what is really there: how much of
+-- it is each layer and ore, and how much is open caves. Changes nothing in
+-- the game.
 local Core = require("game/core")
 local Figures = require("./figures")
 local Grounds = require("./grounds")
-local Inside = require("./inside")
 local Kit = require("./kit")
-local Show = require("./show")
 local World = require("./world")
+
+-- How many places are read along the cut and down it.
+local ACROSS, DOWN = 96, 72
 
 -- A place `{x, z}` from the argument `name`, or nil.
 local function place(arguments, name: string): { number }?
@@ -43,8 +44,8 @@ function run(input)
 		terrain = land.id,
 		path = { from, to },
 		section = {
-			across = Inside.ACROSS,
-			down = Inside.DOWN,
+			across = ACROSS,
+			down = DOWN,
 			depth = Kit.number(arguments, "cut_depth", 2, 512) or math.min(figures.deepest, 120),
 		},
 	})
@@ -52,7 +53,6 @@ function run(input)
 	if type(section) ~= "table" or type(section.columns) ~= "table" or #section.columns < 2 then
 		Kit.stop(`{land.name} couldn't be cut open there.`)
 	end
-	local drawing, swatches = Inside.draw(section, figures.colours, figures.label)
 
 	-- What it is made of, the most first.
 	local shares = {}
@@ -81,7 +81,6 @@ function run(input)
 	if (section.caves or 0) > 0 then
 		table.insert(lines, `Open caves: {Kit.figure(section.caves)}%`)
 	end
-	Kit.show(Show.board(Kit.shown(), "inside", drawing, swatches, lines))
 	return {
 		says = `Cut {land.name} open for {Kit.figure(section.length)} m, from {Core.short(section.from[1])}, {Core.short(section.from[2])} to {Core.short(section.to[1])}, {Core.short(section.to[2])}.\n{table.concat(lines, "\n")}`
 			.. (if (section.caves or 0) > 0 then "" else "\nNo open caves there."),

@@ -1,0 +1,7 @@
+Living Crowds (cashel.living-crowds), made by Cashel.
+
+It is written from scratch in Luau for Cashel. It holds no code, models,
+pictures or words from any other crowd or traffic plugin.
+
+Like Cashel Studio and its engine, it may not be copied, passed on,
+taken apart, or used to build or train another engine, tool or AI model.

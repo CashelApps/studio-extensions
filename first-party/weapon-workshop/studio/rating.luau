@@ -1,15 +1,13 @@
 -- How a build does, as the workshop's pages show it: its bars beside another
--- build's, its figures in words, where its shots climb to and its damage at
--- each distance. The pages read these while a person changes a field, so
+-- build's, its figures in words, where its shots land and its damage at each
+-- distance. The pages read these while a person changes a field, so
 -- each answer is ready to show and holds no more than a page draws.
 
 local Rules = require("game/rules")
 local Balance = require("./balance")
+local target = require("./target")
 
-local rating = {
-	--- How many shots of a spray are drawn.
-	SHOTS = 10,
-}
+local rating = {}
 
 local function short(value: number): string
 	return Rules.plain(math.floor(value * 100 + 0.5) / 100)
@@ -22,25 +20,6 @@ end
 
 local function seconds(value: number?): string
 	return if value then short(value) .. " s" else "Never"
-end
-
--- The spray's shots inside a drawing 100 units wide and high, all of them in
--- sight whatever the weapon: `most` is the degrees that reach its edge.
-local function drawn(shots, most: number)
-	local out = {}
-	for at, shot in shots do
-		out["x" .. at] = math.clamp(math.floor((50 + shot.x / most * 44) * 10 + 0.5) / 10, 4, 96)
-		out["y" .. at] = math.clamp(math.floor((92 - shot.y / most * 84) * 10 + 0.5) / 10, 4, 96)
-	end
-	return out
-end
-
-local function widest(shots): number
-	local most = 0
-	for _, shot in shots do
-		most = math.max(most, math.abs(shot.x), math.abs(shot.y))
-	end
-	return most
 end
 
 --- The figures a weapon is told by, in words, from its `figures` and `stats`.
@@ -57,8 +36,9 @@ function rating.words(figures, stats)
 	}
 end
 
---- What a page shows for `stats` beside `before`, which may be the same.
-function rating.of(book, stats, before)
+--- What a page shows for `stats` beside `before`, which may be the same, with
+--- the target `far_away` metres off.
+function rating.of(book, stats, before, far_away)
 	before = before or stats
 	local now, was = Rules.ratings(book, stats), Rules.ratings(book, before)
 	local bars = {}
@@ -76,11 +56,6 @@ function rating.of(book, stats, before)
 	end
 	local figures = Rules.figures(stats, book.health)
 	local old = Rules.figures(before, book.health)
-
-	local spray, spray_was = Rules.spray(stats, rating.SHOTS), Rules.spray(before, rating.SHOTS)
-	-- A gentle weapon's shots still read as gentle: the drawing never closes
-	-- in past two degrees.
-	local most = math.max(2, widest(spray), widest(spray_was))
 
 	-- To where the longer of the two stops doing anything new.
 	local far = 0
@@ -101,17 +76,31 @@ function rating.of(book, stats, before)
 	end
 
 	local out = rating.words(figures, stats)
-	out.ready = true
+	out.ready, out.why = true, ""
 	out.score = math.floor(Balance.overall(now) + 0.5)
 	out.bars = bars
 	out.changes = changes
 	out.changed = #changes > 0
-	out.spray = drawn(spray, most)
-	out.spray_was = drawn(spray_was, most)
-	out.spray_words = `{about(widest(spray))}° over {rating.SHOTS} shots`
+	-- What the target beside the weapon shows, in words.
+	local far_off = target.far(far_away)
+	out.shots = target.words(stats, far_off, target.marks(stats, far_off))
+	local then_ = target.words(before, far_off, target.marks(before, far_off))
+	out.shots.patch_was = then_.patch
+	out.shots.moved = then_.patch ~= out.shots.patch
 	out.damage = rows
 	out.kill_was = seconds(old.kill_time)
 	return out
+end
+
+--- The same answer with nothing in it, and `why`, for a page that has nothing
+--- to try yet: every figure it shows is there, and empty.
+function rating.none(why: string)
+	return {
+		ready = false, why = why, score = 0,
+		kill = "", kill_was = "", hits = "", a_second = "", kept_up = "", reach = "", aim = "", reload = "", rounds = "",
+		bars = {}, changes = {}, changed = false, damage = {},
+		shots = { says = "", patch = "", patch_was = "", moved = false },
+	}
 end
 
 return rating

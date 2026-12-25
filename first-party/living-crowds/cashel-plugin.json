@@ -1,0 +1,507 @@
+{
+  "id": "cashel.living-crowds",
+  "name": "Living Crowds",
+  "version": "1.0.0",
+  "maker": "Cashel",
+  "licence": "Proprietary",
+  "description": "Fill a game with people. Draw a street, market, stand or parade and watch it fill, with thousands who walk, wait at crossings, stop at stalls and keep daily hours. Give a town people with homes, jobs, names and a day of their own. Paint where it is busy, and have a crowd cheer a goal, gather round a busker or run from a blast with no script. Passers-by can become real characters up close, and cars keep the roads busy.",
+  "category": "plugin",
+  "needs": {
+    "studio_tools": 5,
+    "sockets": 28,
+    "script_api": 246
+  },
+  "docs": "docs",
+  "skill": "skills/living-crowds",
+  "reaches": {
+    "reads_game": "Finds the game's crowds, roads, people, cars, homes and workplaces, and the ground's height, to place people and to show and check them.",
+    "changes_game": "Adds crowds, what they do and when, a town's people, stand-in people and traffic, has places to eat serve meals, and sets how long a day lasts and how many people are drawn."
+  },
+  "game_parts": [
+    {
+      "kind": "behaviour",
+      "id": "cue",
+      "about": "Makes a crowd cheer, wave, gather, look or run when an event is raised, somebody comes near, an hour strikes or a beat falls.",
+      "declaration": "game/cue.json",
+      "code": "game/cue.luau"
+    },
+    {
+      "kind": "behaviour",
+      "id": "passers",
+      "about": "Turns the few people a player is beside into real characters, and back into the crowd once the player has gone.",
+      "declaration": "game/passers.json",
+      "code": "game/passers.luau"
+    },
+    {
+      "kind": "behaviour",
+      "id": "traffic",
+      "about": "Keeps cars driving the roads round every player, more in the rush hours and fewer at night.",
+      "declaration": "game/traffic.json",
+      "code": "game/traffic.luau"
+    }
+  ],
+  "studio_parts": [
+    {
+      "kind": "tool",
+      "id": "add_crowd",
+      "code": "studio/add_crowd.luau",
+      "input": "studio/add_crowd.schema.json",
+      "description": "Fills a place with people: `kind` is a street, market, square, stadium, concert, rally, queue, stroll, parade, race, park or station. Say where with `at` and `size`, a `path` for a route, or `on` an object. It works out how many fit, their day and how they behave. One change, one Undo.",
+      "faces": [
+        {
+          "socket": "tab.objects.item",
+          "label": "Fill this with people"
+        },
+        {
+          "socket": "palette",
+          "label": "Add a crowd"
+        },
+        {
+          "socket": "assistant.commands",
+          "label": "crowd"
+        }
+      ]
+    },
+    {
+      "kind": "tool",
+      "id": "change_crowd",
+      "code": "studio/change_crowd.luau",
+      "input": "studio/change_crowd.schema.json",
+      "description": "Changes a crowd, or every crowd: how full it is, the hours it keeps, who is in it, its colours, its pace and what it does about a loud noise. Only what is given changes."
+    },
+    {
+      "kind": "tool",
+      "id": "paint_crowd",
+      "code": "studio/paint_crowd.luau",
+      "input": "studio/paint_crowd.schema.json",
+      "description": "Makes parts of a street or an open place busier, quieter or as they were, along strokes given as points or painted on the stage."
+    },
+    {
+      "kind": "tool",
+      "id": "make_people",
+      "code": "studio/make_people.luau",
+      "input": "studio/make_people.schema.json",
+      "description": "Builds up to 12 different people out of plain shapes as templates, in a style and clothes that suit the game, and makes a crowd of them. They stand in until the game has people of its own.",
+      "faces": [
+        {
+          "socket": "palette",
+          "label": "Make people for the crowds"
+        }
+      ],
+      "examples": [
+        {
+          "input": {
+            "how_many_kinds": 4,
+            "palette": "medieval"
+          },
+          "answers": "Made 4 different people.",
+          "space": "3d",
+          "start": [
+            {"edit": "create_scene", "scene": "main", "name": "Main"}
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "tool",
+      "id": "add_stop",
+      "code": "studio/add_stop.luau",
+      "input": "studio/add_stop.schema.json",
+      "description": "Makes a stall, a busker, a shop window or a bench somewhere that people of the crowds round it stop for a while.",
+      "faces": [
+        {
+          "socket": "tab.objects.item",
+          "label": "Make people stop here"
+        }
+      ],
+      "examples": [
+        {
+          "input": {
+            "object": "stall",
+            "share": 0.4
+          },
+          "answers": "About 40 in 100 people passing “Fruit stall” stop there.",
+          "space": "3d",
+          "start": [
+            {"edit": "create_scene", "scene": "main", "name": "Main"},
+            {"edit": "create_object", "object": "market", "name": "Fruit market", "parent": {"scene": "main"}},
+            {"edit": "set_setting", "target": {"on": "object", "object": "market", "key": "crowd"}, "value": {"text": "area"}},
+            {"edit": "set_setting", "target": {"on": "object", "object": "market", "key": "crowd_people"}, "value": {"int": 40}},
+            {"edit": "set_setting", "target": {"on": "object", "object": "market", "key": "crowd_size"}, "value": {"vector3": [24.0, 0.0, 18.0]}},
+            {"edit": "create_object", "object": "stall", "name": "Fruit stall", "parent": {"scene": "main"}},
+            {"edit": "set_setting", "target": {"on": "object", "object": "stall", "key": "shape"}, "value": {"text": "box"}},
+            {"edit": "set_setting", "target": {"on": "object", "object": "stall", "key": "position"}, "value": {"vector3": [2.0, 0.5, 0.0]}}
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "tool",
+      "id": "add_reaction",
+      "code": "studio/add_reaction.luau",
+      "input": "studio/add_reaction.schema.json",
+      "description": "Makes a crowd cheer, do the wave, clap, gather, look, duck, calm down or run when something happens, with no script to write: an event such as goal, somebody coming near, an hour or a steady beat.",
+      "faces": [
+        {
+          "socket": "tab.objects.item",
+          "label": "Make a crowd react to this"
+        }
+      ]
+    },
+    {
+      "kind": "tool",
+      "id": "bring_to_life",
+      "code": "studio/bring_to_life.luau",
+      "input": "studio/bring_to_life.schema.json",
+      "description": "Turns the few people of a crowd nearest a player into real characters that can be bumped into, talked to or hurt, and melts them back once the player has gone.",
+      "faces": [
+        {
+          "socket": "tab.objects.item",
+          "label": "Bring its people to life"
+        }
+      ],
+      "examples": [
+        {
+          "input": {
+            "crowd": "market",
+            "becomes": "sam",
+            "within": 5
+          },
+          "answers": "Up to 6 people of “Fruit market” within 5 metres of a player become “sam”",
+          "space": "3d",
+          "start": [
+            {"edit": "create_scene", "scene": "main", "name": "Main"},
+            {"edit": "create_object", "object": "market", "name": "Fruit market", "parent": {"scene": "main"}},
+            {"edit": "set_setting", "target": {"on": "object", "object": "market", "key": "crowd"}, "value": {"text": "area"}},
+            {"edit": "set_setting", "target": {"on": "object", "object": "market", "key": "crowd_people"}, "value": {"int": 40}},
+            {"edit": "set_setting", "target": {"on": "object", "object": "market", "key": "crowd_size"}, "value": {"vector3": [24.0, 0.0, 18.0]}},
+            {"edit": "create_object", "object": "sam", "name": "Sam", "parent": {"scene": "main"}},
+            {"edit": "set_setting", "target": {"on": "object", "object": "sam", "key": "template"}, "value": {"bool": true}},
+            {"edit": "set_setting", "target": {"on": "object", "object": "sam", "key": "shape"}, "value": {"text": "capsule"}}
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "tool",
+      "id": "add_traffic",
+      "code": "studio/add_traffic.luau",
+      "input": "studio/add_traffic.schema.json",
+      "description": "Keeps cars on the roads round every player, made from the game's own car templates: more in the rush hours, fewer at night.",
+      "faces": [
+        {
+          "socket": "palette",
+          "label": "Add traffic to the roads"
+        },
+        {
+          "socket": "assistant.commands",
+          "label": "traffic"
+        }
+      ],
+      "examples": [
+        {
+          "input": {
+            "cars": [
+              "taxi"
+            ],
+            "most_cars": 10
+          },
+          "answers": "Up to 10 cars drive the roads round each player, from 1 kind.",
+          "space": "3d",
+          "start": [
+            {"edit": "create_scene", "scene": "main", "name": "Main"},
+            {"edit": "create_object", "object": "road", "name": "High Street", "parent": {"scene": "main"}},
+            {"edit": "set_setting", "target": {"on": "object", "object": "road", "key": "road"}, "value": {"text": "road"}},
+            {"edit": "set_setting", "target": {"on": "object", "object": "road", "key": "road_strips"}, "value": {"text": "pavement 2.5, lane 3.5, lane 3.5, pavement 2.5"}},
+            {"edit": "create_object", "object": "p0", "name": "P0", "parent": {"object": "road"}},
+            {"edit": "set_setting", "target": {"on": "object", "object": "p0", "key": "road"}, "value": {"text": "point"}},
+            {"edit": "set_setting", "target": {"on": "object", "object": "p0", "key": "position"}, "value": {"vector3": [-150.0, 0.0, 0.0]}},
+            {"edit": "create_object", "object": "p1", "name": "P1", "parent": {"object": "road"}},
+            {"edit": "set_setting", "target": {"on": "object", "object": "p1", "key": "road"}, "value": {"text": "point"}},
+            {"edit": "set_setting", "target": {"on": "object", "object": "p1", "key": "position"}, "value": {"vector3": [150.0, 0.0, 0.0]}},
+            {"edit": "create_object", "object": "taxi", "name": "Taxi", "parent": {"scene": "main"}},
+            {"edit": "set_setting", "target": {"on": "object", "object": "taxi", "key": "template"}, "value": {"bool": true}},
+            {"edit": "set_setting", "target": {"on": "object", "object": "taxi", "key": "vehicle"}, "value": {"text": "car"}}
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "tool",
+      "id": "set_limits",
+      "code": "studio/set_limits.luau",
+      "input": "studio/set_limits.schema.json",
+      "description": "Sets how many of a game's crowds are drawn at once and how far away they are seen. Past the most, some may not show."
+    },
+    {
+      "kind": "tool",
+      "id": "take_away",
+      "code": "studio/take_away.luau",
+      "input": "studio/take_away.schema.json",
+      "description": "Takes a crowd, a reaction or the traffic out of the game. Undo brings it back.",
+      "examples": [
+        {
+          "input": {
+            "what": "market"
+          },
+          "answers": "“Fruit market” is gone. Undo brings it back.",
+          "space": "3d",
+          "start": [
+            {"edit": "create_scene", "scene": "main", "name": "Main"},
+            {"edit": "create_object", "object": "market", "name": "Fruit market", "parent": {"scene": "main"}},
+            {"edit": "set_setting", "target": {"on": "object", "object": "market", "key": "crowd"}, "value": {"text": "area"}},
+            {"edit": "set_setting", "target": {"on": "object", "object": "market", "key": "crowd_people"}, "value": {"int": 40}},
+            {"edit": "set_setting", "target": {"on": "object", "object": "market", "key": "crowd_size"}, "value": {"vector3": [24.0, 0.0, 18.0]}}
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "tool",
+      "id": "make_town",
+      "code": "studio/make_town.luau",
+      "input": "studio/make_town.schema.json",
+      "description": "Gives the game's houses and shops the people who live and work in them: each has a home, a job, a name and a day of their own, and walks to work, to lunch and out in the evening. It finds the places by what they are called, or takes object ids. Changes the town it made when asked again.",
+      "faces": [
+        {
+          "socket": "palette",
+          "label": "Bring the town to life"
+        },
+        {
+          "socket": "assistant.commands",
+          "label": "town"
+        }
+      ]
+    },
+    {
+      "kind": "tool",
+      "id": "town_place",
+      "code": "studio/town_place.luau",
+      "input": "studio/town_place.schema.json",
+      "description": "Says what one object is to the town, whatever it is called: a home, a workplace, somewhere to go, somewhere to eat, or nothing. A town that has its people settles them again.",
+      "faces": [
+        {
+          "socket": "tab.objects.item",
+          "label": "Give it a part in the town"
+        }
+      ],
+      "examples": [
+        {
+          "input": {
+            "object": "mill",
+            "as": "work"
+          },
+          "answers": "“Mill” is a workplace now.",
+          "space": "3d",
+          "start": [
+            {"edit": "create_scene", "scene": "main", "name": "Main"},
+            {"edit": "create_object", "object": "world", "name": "World", "parent": {"scene": "main"}},
+            {"edit": "set_setting", "target": {"on": "object", "object": "world", "key": "world"}, "value": {"bool": true}},
+            {"edit": "create_object", "object": "house", "name": "House", "parent": {"scene": "main"}},
+            {"edit": "set_setting", "target": {"on": "object", "object": "house", "key": "shape"}, "value": {"text": "box"}},
+            {"edit": "set_setting", "target": {"on": "object", "object": "house", "key": "position"}, "value": {"vector3": [-12.0, 2.0, 0.0]}},
+            {"edit": "set_setting", "target": {"on": "object", "object": "house", "key": "scale"}, "value": {"vector3": [6.0, 4.0, 6.0]}},
+            {"edit": "create_object", "object": "mill", "name": "Mill", "parent": {"scene": "main"}},
+            {"edit": "set_setting", "target": {"on": "object", "object": "mill", "key": "shape"}, "value": {"text": "box"}},
+            {"edit": "set_setting", "target": {"on": "object", "object": "mill", "key": "position"}, "value": {"vector3": [12.0, 2.0, 0.0]}},
+            {"edit": "set_setting", "target": {"on": "object", "object": "mill", "key": "scale"}, "value": {"vector3": [6.0, 4.0, 6.0]}}
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "tool",
+      "id": "meet_person",
+      "code": "studio/meet_person.luau",
+      "input": "studio/meet_person.schema.json",
+      "description": "Tells who one of the town's people is: their name, home, job, who they live with, their day and what they would say of their life. It changes nothing.",
+      "faces": [
+        {
+          "socket": "palette",
+          "label": "Meet somebody in the town"
+        }
+      ],
+      "examples": [
+        {
+          "input": {
+            "number": 2
+          },
+          "answers": "My name is Ana Reed",
+          "space": "3d",
+          "start": [
+            {"edit": "create_scene", "scene": "main", "name": "Main"},
+            {"edit": "create_object", "object": "world", "name": "World", "parent": {"scene": "main"}},
+            {"edit": "set_setting", "target": {"on": "object", "object": "world", "key": "world"}, "value": {"bool": true}},
+            {"edit": "create_object", "object": "house", "name": "House", "parent": {"scene": "main"}},
+            {"edit": "set_setting", "target": {"on": "object", "object": "house", "key": "shape"}, "value": {"text": "box"}},
+            {"edit": "set_setting", "target": {"on": "object", "object": "house", "key": "position"}, "value": {"vector3": [-12.0, 2.0, 0.0]}},
+            {"edit": "set_setting", "target": {"on": "object", "object": "house", "key": "scale"}, "value": {"vector3": [6.0, 4.0, 6.0]}},
+            {"edit": "create_object", "object": "mill", "name": "Mill", "parent": {"scene": "main"}},
+            {"edit": "set_setting", "target": {"on": "object", "object": "mill", "key": "shape"}, "value": {"text": "box"}},
+            {"edit": "set_setting", "target": {"on": "object", "object": "mill", "key": "position"}, "value": {"vector3": [12.0, 2.0, 0.0]}},
+            {"edit": "set_setting", "target": {"on": "object", "object": "mill", "key": "scale"}, "value": {"vector3": [6.0, 4.0, 6.0]}},
+            {"edit": "create_object", "object": "townspeople", "name": "Townspeople", "parent": {"scene": "main"}},
+            {"edit": "set_setting", "target": {"on": "object", "object": "townspeople", "key": "template"}, "value": {"bool": true}},
+            {"edit": "set_ai_player", "player": "townspeople-1", "definition": {"name": "Townspeople", "scene": "main", "object": "townspeople", "life": {"day_plan": [{"from": "08:00", "doing": "work", "role": "work"}, {"from": "18:00", "doing": "sleep", "role": "home"}]}, "population": {"count": 2, "places": {"home": ["house"], "work": ["mill"]}, "looks": [], "names": {"given": ["Ana"], "family": ["Reed"]}}}}
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "tool",
+      "id": "read_town",
+      "code": "studio/read_town.luau",
+      "input": "studio/read_town.schema.json",
+      "description": "Reads the town as the page would make it: the homes, workplaces and other places it finds, who does what at each hour, and what is missing. It changes nothing.",
+      "examples": [
+        {
+          "input": {
+            "town_people": 40
+          },
+          "answers": "\"homes_count\":1",
+          "space": "3d",
+          "start": [
+            {"edit": "create_scene", "scene": "main", "name": "Main"},
+            {"edit": "create_object", "object": "world", "name": "World", "parent": {"scene": "main"}},
+            {"edit": "set_setting", "target": {"on": "object", "object": "world", "key": "world"}, "value": {"bool": true}},
+            {"edit": "create_object", "object": "house", "name": "House", "parent": {"scene": "main"}},
+            {"edit": "set_setting", "target": {"on": "object", "object": "house", "key": "shape"}, "value": {"text": "box"}},
+            {"edit": "set_setting", "target": {"on": "object", "object": "house", "key": "position"}, "value": {"vector3": [-12.0, 2.0, 0.0]}},
+            {"edit": "set_setting", "target": {"on": "object", "object": "house", "key": "scale"}, "value": {"vector3": [6.0, 4.0, 6.0]}},
+            {"edit": "create_object", "object": "mill", "name": "Mill", "parent": {"scene": "main"}},
+            {"edit": "set_setting", "target": {"on": "object", "object": "mill", "key": "shape"}, "value": {"text": "box"}},
+            {"edit": "set_setting", "target": {"on": "object", "object": "mill", "key": "position"}, "value": {"vector3": [12.0, 2.0, 0.0]}},
+            {"edit": "set_setting", "target": {"on": "object", "object": "mill", "key": "scale"}, "value": {"vector3": [6.0, 4.0, 6.0]}}
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "tool",
+      "id": "read_crowds",
+      "code": "studio/read_crowds.luau",
+      "input": "studio/read_crowds.schema.json",
+      "description": "Reads every crowd: who is about at each hour, what is wrong and how to put it right, its people, the reactions, the cars and the limits. It changes nothing.",
+      "faces": [
+        {
+          "socket": "palette",
+          "label": "Check the crowds"
+        }
+      ]
+    },
+    {
+      "kind": "tool",
+      "id": "show_crowds",
+      "code": "studio/show_crowds.luau",
+      "input": "studio/show_crowds.schema.json",
+      "description": "Says what the popup's live views show: the town from above, one crowd at an hour, as full as it could be or reacting, where cars come and go, or a town's homes. It changes nothing in the game."
+    },
+    {
+      "kind": "tool",
+      "id": "choose_crowd",
+      "code": "studio/choose_crowd.luau",
+      "input": "studio/choose_crowd.schema.json",
+      "description": "Opens one of the plugin's pages with a crowd chosen on it, or the page that starts a new one of a `start` kind.",
+      "examples": [
+        {
+          "input": {
+            "crowd": "market",
+            "page": "day"
+          },
+          "answers": "“Fruit market” is chosen.",
+          "space": "3d",
+          "start": [
+            {"edit": "create_scene", "scene": "main", "name": "Main"},
+            {"edit": "create_object", "object": "market", "name": "Fruit market", "parent": {"scene": "main"}},
+            {"edit": "set_setting", "target": {"on": "object", "object": "market", "key": "crowd"}, "value": {"text": "area"}},
+            {"edit": "set_setting", "target": {"on": "object", "object": "market", "key": "crowd_people"}, "value": {"int": 40}},
+            {"edit": "set_setting", "target": {"on": "object", "object": "market", "key": "crowd_size"}, "value": {"vector3": [24.0, 0.0, 18.0]}}
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "panel",
+      "id": "crowds",
+      "socket": "popup",
+      "label": "Living Crowds",
+      "ui": "studio/crowds.json"
+    },
+    {
+      "kind": "panel",
+      "id": "place",
+      "socket": "popup",
+      "label": "Draw a crowd",
+      "stage": "studio/place.json"
+    },
+    {
+      "kind": "panel",
+      "id": "paint",
+      "socket": "popup",
+      "label": "Paint a crowd",
+      "stage": "studio/paint.json"
+    },
+    {
+      "kind": "panel",
+      "id": "town_view",
+      "socket": "popup",
+      "label": "See the town from above",
+      "stage": "studio/town_view.json"
+    },
+    {
+      "kind": "panel",
+      "id": "people_view",
+      "socket": "popup",
+      "label": "See a crowd at its busiest",
+      "stage": "studio/people_view.json"
+    },
+    {
+      "kind": "panel",
+      "id": "day_view",
+      "socket": "popup",
+      "label": "See a crowd at any hour",
+      "stage": "studio/day_view.json"
+    },
+    {
+      "kind": "panel",
+      "id": "reaction_view",
+      "socket": "popup",
+      "label": "See a crowd react",
+      "stage": "studio/reaction_view.json"
+    },
+    {
+      "kind": "panel",
+      "id": "traffic_view",
+      "socket": "popup",
+      "label": "See where cars come and go",
+      "stage": "studio/traffic_view.json"
+    },
+    {
+      "kind": "panel",
+      "id": "life_view",
+      "socket": "popup",
+      "label": "See the town with its people",
+      "stage": "studio/life_view.json"
+    }
+  ],
+  "tune": [
+    {
+      "key": "most",
+      "trades": "How many passers-by are real characters at once, or cars on the roads: more is livelier up close, and each one costs as a character or a car does.",
+      "try": [
+        12,
+        6,
+        3
+      ]
+    },
+    {
+      "key": "every",
+      "trades": "Ticks between looks for who is near: fewer swap people and cars sooner, more do less script work.",
+      "try": [
+        5,
+        10,
+        20
+      ]
+    }
+  ]
+}

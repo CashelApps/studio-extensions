@@ -10,8 +10,9 @@ it:
   first-person camera draw what is held right up to the eye,
 - adds the workshop's screen in the look nearest the style.
 
-After that it shows the six things a workshop needs, with a button for any
-that isn't there, and a table of what to put right. **Finish setting up** adds
+After that it stands one of the game's weapons beside a target, live, and playing
+it fires the weapon. Next to it are the six things a workshop needs, with a button
+for any that isn't there, and below is a table of what to put right. **Finish setting up** adds
 only what is missing.
 
 Choose an object in the scene and **Make it customisable** gives that weapon
