@@ -152,9 +152,10 @@ same way.
 
 ## The stand
 
-Drag, turn or size a part on the stand and press **Make it**: every weapon
-like it wears the part there from then on. **Make it** also leaves the stand
-in the game as a showpiece, near where the player starts.
+On the Parts page, drag, turn or size the part on the stand and press **Make
+it**: every weapon like it wears the part there from then on. **Make it** also
+leaves the stand in the game as a showpiece, near where the player starts. The
+other pages only show the weapon and leave the game as it is.
 
 ```cashel-call
 {

@@ -5,5 +5,5 @@
 local showing = require("../showing")
 
 function run(input)
-	return showing.run(input.arguments or {})
+	return showing.run(input.arguments or {}, false, input.handed ~= nil and input.handed.trying == true)
 end

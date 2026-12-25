@@ -46,7 +46,7 @@ local function steps(kit)
 		{ id = "kit", done = kit ~= nil and #kit.weapons > 0, name = "Weapons",
 			why = if kit and #kit.weapons > 0 then util.count(#kit.weapons, "weapon") .. " in the kit" else "Bring one the game has, or shape a new one" },
 		{ id = "gun", done = gun > 0, name = "Weapon objects",
-			why = if gun > 0 then util.count(gun, "object") .. " in the game wear their parts" else "No object in the game is one of the kit's weapons" },
+			why = if gun == 1 then "1 object in the game wears its parts" elseif gun > 1 then util.count(gun, "object") .. " in the game wear their parts" else "No object in the game is one of the kit's weapons" },
 		{ id = "parts", done = kit ~= nil and #kit.parts > 0, name = "Parts",
 			why = if kit and #kit.parts > 0 then util.count(#kit.parts, "part") .. " to put on them" else "Shape a few, or add your own" },
 		{ id = "player", done = player > 0, name = "The player",

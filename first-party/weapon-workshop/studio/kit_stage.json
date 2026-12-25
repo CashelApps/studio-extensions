@@ -1,6 +1,7 @@
 {
   "viewer": "scene",
   "trial": {"tool": "test_fire", "values_of": "workshop", "args": {"shows": "weapon", "take_parts": false}},
+  "make": false,
   "frame": "changed",
   "about": "One of the game's weapons on a stand as it starts play, beside a target with a mark where each shot of a spray lands. Playing it fires it."
 }

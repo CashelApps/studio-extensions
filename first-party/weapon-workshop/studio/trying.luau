@@ -30,6 +30,9 @@ function trying.part(kit, book, arguments)
 	if not ok then
 		return nil, tostring(part)
 	end
+	if not part.slot then
+		return nil, "Open a part, or pick the slot a new one goes in, to see what it does."
+	end
 	for id, change in part.changes or {} do
 		local read, why = Rules.read_change(id, change)
 		if not read then

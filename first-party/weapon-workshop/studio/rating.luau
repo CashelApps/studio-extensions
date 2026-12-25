@@ -76,7 +76,7 @@ function rating.of(book, stats, before, far_away)
 	end
 
 	local out = rating.words(figures, stats)
-	out.ready = true
+	out.ready, out.why = true, ""
 	out.score = math.floor(Balance.overall(now) + 0.5)
 	out.bars = bars
 	out.changes = changes
@@ -90,6 +90,17 @@ function rating.of(book, stats, before, far_away)
 	out.damage = rows
 	out.kill_was = seconds(old.kill_time)
 	return out
+end
+
+--- The same answer with nothing in it, and `why`, for a page that has nothing
+--- to try yet: every figure it shows is there, and empty.
+function rating.none(why: string)
+	return {
+		ready = false, why = why, score = 0,
+		kill = "", kill_was = "", hits = "", a_second = "", kept_up = "", reach = "", aim = "", reload = "", rounds = "",
+		bars = {}, changes = {}, changed = false, damage = {},
+		shots = { says = "", patch = "", patch_was = "", moved = false },
+	}
 end
 
 return rating

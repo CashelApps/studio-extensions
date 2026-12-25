@@ -253,10 +253,10 @@ function standing.show(book, build, shot)
 	end
 	local edits, says = {}, {}
 	local group = standing.find()
-	local look = { objects = { standing.ID }, yaw = 0, pitch = -6 }
+	local turn
 	if group then
 		-- Its place and its base stay as they were put.
-		look.yaw = (util.three(group.settings.rotation) or { 0, 0, 0 })[2]
+		turn = (util.three(group.settings.rotation) or { 0, 0, 0 })[2]
 		local gone, base = {}, {}
 		for _, piece in BASE do
 			base[`{standing.ID}_{piece.id}`] = true
@@ -272,7 +272,7 @@ function standing.show(book, build, shot)
 		common.join(edits, target.quiet(standing.ID))
 	else
 		local spot = placing.near(1)
-		look.yaw = spot.turn
+		turn = spot.turn
 		common.join(edits, common.create({ id = standing.ID, name = "Weapon stand", settings = { position = spot.at, rotation = { 0, spot.turn, 0 } } }))
 		for _, piece in BASE do
 			common.join(edits, common.create({
@@ -283,6 +283,8 @@ function standing.show(book, build, shot)
 			}))
 		end
 	end
+	-- From in front, a little above: its front is the side it is turned by.
+	local look = { objects = { standing.ID }, yaw = (turn + 180) % 360, pitch = -6 }
 	-- Its side is turned to whoever looks at the stand, muzzle to their left,
 	-- its middle over the stand's.
 	local finish = book.finish[build.finish or ""]

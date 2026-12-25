@@ -14,7 +14,9 @@ function run(input)
 	local book = Rules.open(kit)
 	local now, why = trying.weapon(kit, arguments)
 	if not now then
-		return { ready = false, why = why }
+		local none = rating.none(why)
+		none.unsaved, none.settled = false, false
+		return none
 	end
 	local saved = now.saved
 	local out = rating.of(book, now.stats, now.before, arguments.w_far)

@@ -438,7 +438,7 @@
 											"props": {"gap": 2},
 											"children": [
 												{"stage": "kit_stage", "height": 330},
-												{"astryx": "Text", "props": {"type": "supporting"}, "children": "Press Play to fire it. Each mark is where a shot lands."}
+												{"astryx": "Text", "props": {"type": "supporting"}, "children": "Each mark is where a shot lands."}
 											]
 										},
 										{
@@ -908,7 +908,7 @@
 																						{
 																							"astryx": "Text",
 																							"props": {"type": "supporting"},
-																							"children": "Play fires it. Bright marks are the numbers below, pale ones as you last saved it."
+																							"children": "Bright marks are the numbers below, pale ones as you last saved it."
 																						}
 																					]
 																				}
@@ -933,12 +933,6 @@
 																			]
 																		}
 																	]
-																},
-																{
-																	"astryx": "Text",
-																	"when": {"key": "read.read_kit.going"},
-																	"props": {"type": "supporting"},
-																	"children": "Drag a part to move where it sits, then press Make it. The stand is never part of the game unless you keep it."
 																}
 															]
 														},
@@ -2040,7 +2034,7 @@
 																						{
 																							"astryx": "Text",
 																							"props": {"type": "supporting"},
-																							"children": "Play fires it. Bright marks are the numbers below, pale ones the same weapon without this part."
+																							"children": "Bright marks are the numbers below, pale ones the same weapon without this part."
 																						}
 																					]
 																				}
@@ -2065,12 +2059,6 @@
 																			]
 																		}
 																	]
-																},
-																{
-																	"astryx": "Text",
-																	"when": {"key": "read.read_kit.going"},
-																	"props": {"type": "supporting"},
-																	"children": "Drag a part to move where it sits, then press Make it. The stand is never part of the game unless you keep it."
 																}
 															]
 														},
@@ -3158,13 +3146,7 @@
 															"astryx": "VStack",
 															"props": {"gap": 2},
 															"children": [
-																{"stage": "finish_stage", "height": 300},
-																{
-																	"astryx": "Text",
-																	"when": {"key": "read.read_kit.going"},
-																	"props": {"type": "supporting"},
-																	"children": "Drag a part to move where it sits, then press Make it. The stand is never part of the game unless you keep it."
-																}
+																{"stage": "finish_stage", "height": 300}
 															]
 														},
 														{
@@ -3498,7 +3480,7 @@
 																						{
 																							"astryx": "Text",
 																							"props": {"type": "supporting"},
-																							"children": "Play fires it. Bright marks are the numbers below, pale ones the weapon as it starts."
+																							"children": "Bright marks are the numbers below, pale ones the weapon as it starts."
 																						}
 																					]
 																				}
@@ -3523,12 +3505,6 @@
 																			]
 																		}
 																	]
-																},
-																{
-																	"astryx": "Text",
-																	"when": {"key": "read.read_kit.going"},
-																	"props": {"type": "supporting"},
-																	"children": "Drag a part to move where it sits, then press Make it. The stand is never part of the game unless you keep it."
 																}
 															]
 														},

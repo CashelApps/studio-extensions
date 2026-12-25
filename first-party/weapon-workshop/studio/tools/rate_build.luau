@@ -13,7 +13,12 @@ function run(input)
 	local arguments = input.arguments or {}
 	local kit = common.read()
 	if not kit or #kit.weapons == 0 then
-		return { ready = false, why = "Add a weapon first." }
+		local none = rating.none("Add a weapon first.")
+		none.weapon, none.title, none.code, none.off, none.any_off, none.slots = "", "", "", "", false, {}
+		for row = 1, forms.SLOTS do
+			none.slots["s" .. row] = { shown = false, name = "Slot" }
+		end
+		return none
 	end
 	local book = Rules.open(kit)
 	local now = trying.build(book, arguments)

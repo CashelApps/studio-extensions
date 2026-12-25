@@ -8,16 +8,24 @@ local rating = require("../rating")
 local trying = require("../trying")
 local util = require("../util")
 
+-- What the page shows when there is nothing to try the part on, and `why`.
+local function none(why: string)
+	local out = rating.none(why)
+	out.weapon, out.chips, out.chip_count, out.no_chips = "", {}, 0, true
+	out.unsaved, out.settled = false, false
+	return out
+end
+
 function run(input)
 	local arguments = input.arguments or {}
 	local kit = common.read()
 	if not kit or #kit.weapons == 0 then
-		return { ready = false, why = "Add a weapon to see what a part does to it." }
+		return none("Add a weapon to see what a part does to it.")
 	end
 	local book = Rules.open(kit)
 	local now, why = trying.part(kit, book, arguments)
 	if not now then
-		return { ready = false, why = why }
+		return none(why)
 	end
 	local saved, part = now.saved, now.part
 	local out = rating.of(book, now.stats, now.before, arguments.p_far)

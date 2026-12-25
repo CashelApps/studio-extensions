@@ -95,7 +95,8 @@ end
 
 --- Stands up what `arguments` asks for, saving where a person moved a part on
 --- it, and says so. With `fires` the target it is shot at stands beside it.
-function showing.run(arguments, fires: boolean?)
+--- In a `trial` it is only on a page, and the game is as it was.
+function showing.run(arguments, fires: boolean?, trial: boolean?)
 	local kit = common.need()
 	if #kit.weapons == 0 then
 		error("The kit has no weapon to show yet.", 0)
@@ -140,7 +141,14 @@ function showing.run(arguments, fires: boolean?)
 		answer = common.tell(arguments, "fitting", common.say(`What goes in {name}'s {string.lower(util.join(moved))} slot sits there now, and {name} is on a stand near where the player starts.`, more))
 	else
 		common.apply(edits, `Stand up {name}`)
-		answer = common.tell(arguments, "fitting", common.say(`{name} is on a stand near where the player starts.`, more))
+		-- Tried out on a page, nothing has gone in the game yet.
+		local first = `{name} is on a stand near where the player starts.`
+		if trial and arguments.shows == "part" then
+			first = `Press Play to fire {name} at the target. Drag a part to move where it sits, then press Make it.`
+		elseif trial then
+			first = if fires then `Press Play to fire {name} at the target.` else `{name} wears this finish.`
+		end
+		answer = common.tell(arguments, "fitting", common.say(first, more))
 	end
 	-- A page's live view looks from here, in a Studio that can be told.
 	answer.look = look

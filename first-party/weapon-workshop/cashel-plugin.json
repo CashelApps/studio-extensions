@@ -6,7 +6,7 @@
   "licence": "Proprietary",
   "description": "Players take their weapon apart at a workbench: swap its sight, barrel, grip, magazine and stock, colour it, and feel each change in how it kicks, aims, handles and reaches. For anything that shoots, from a service rifle to a foam dart blaster, in first person, third person and flat games. Makers get a workshop of their own that draws weapons and parts in six styles, shows what every number does as they change it, tries out every build for balance, and restyles the players' screen.",
   "category": "plugin",
-  "needs": {"studio_tools": 17, "sockets": 12, "script_api": 230, "engines": {"cashel": "0.1.0"}},
+  "needs": {"studio_tools": 17, "sockets": 28, "script_api": 230, "engines": {"cashel": "0.1.0"}},
   "docs": "docs",
   "skill": "skills/weapon-workshop",
   "reaches": {
