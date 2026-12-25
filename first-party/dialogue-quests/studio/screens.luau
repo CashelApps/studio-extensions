@@ -265,6 +265,14 @@ function screens.look_of(game): string?
 	return if name and screens.LOOKS[name] then name else nil
 end
 
+--- Whether `game`'s theme gives a look's own values again below the kit's
+--- block, so that its colours and lettering lie over every look.
+function screens.restyled(game): boolean
+	local theme = source_of(game, screens.THEME)
+	local _, last = string.find(theme or "", MARKS.look[2], 1, true)
+	return last ~= nil and string.find(theme :: string, "%-%-dq%-%a+%s*:", last + 1) ~= nil
+end
+
 --- The look that goes with how `game` says it is drawn.
 function screens.look_for(game): string
 	local art = game.main().art
@@ -1118,7 +1126,9 @@ local function literal(value: any): string
 end
 
 -- `body` with the names in `values` standing for those instead of for what
--- the game holds.
+-- the game holds. It adds no box of its own: a box would put the kit's
+-- parts under a health bar or a map the game's HUD places itself, and in
+-- the game they stand over them.
 local function standing_in(body: string, values: { [string]: any }): string
 	local names = {}
 	for name in values do
@@ -1126,7 +1136,7 @@ local function standing_in(body: string, values: { [string]: any }): string
 	end
 	table.sort(names)
 	for _, name in names do
-		body = '<div v-for="' .. name .. " in [ " .. html(literal(values[name])) .. ' ]">' .. body .. "</div>"
+		body = '<template v-for="' .. name .. " in [ " .. html(literal(values[name])) .. ' ]">' .. body .. "</template>"
 	end
 	return body
 end

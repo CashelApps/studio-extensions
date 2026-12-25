@@ -142,7 +142,9 @@ function run(input)
 		-- The look the players' screens have, for the popup's looks.
 		look = look or "",
 		look_words = if look
-			then "In the game now: the " .. screens.called(look) .. " look."
+			then "In the game now: the " .. screens.called(look) .. " look" .. (if screens.restyled(game)
+				then ", under your game's own colours and lettering. Those stay over any look you pick."
+				else ".")
 			else "The game has none of these screens yet.",
 	}
 end

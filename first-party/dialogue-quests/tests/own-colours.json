@@ -1,0 +1,13 @@
+{
+  "about": "A game that gives a look's values again keeps its own colours over every look, and the preview says so",
+  "start": [
+    {"edit": "create_scene", "scene": "main", "name": "Main"},
+    {"edit": "create_object", "object": "hero", "name": "Hero", "parent": {"scene": "main"}},
+    {"edit": "set_setting", "target": {"on": "object", "object": "hero", "key": "player"}, "value": 1},
+    {"edit": "replace_screen", "screen": "theme", "source": "/* dialogue-quests:look */\n/* The plain look of the Dialogue and Quest Kit's screens. */\n:root { --dq-accent: #8ecbff; }\n/* /dialogue-quests:look */\n:root { --dq-accent: #ff7a3d; }"}
+  ],
+  "steps": [
+    {"tool": "show_play", "arguments": {"what": "look", "screens_look": "storybook", "trial": true}, "expect": {"says": "in the storybook look, under the game's own colours", "changes": true, "game_has": "--dq-accent: #ff7a3d"}},
+    {"tool": "show_play", "arguments": {"what": "look", "look_shows": "journal", "screens_look": "fantasy", "trial": true}, "expect": {"says": "The journal in the fantasy look, under the game's own colours and lettering. The words are an example.", "changes": true}}
+  ]
+}

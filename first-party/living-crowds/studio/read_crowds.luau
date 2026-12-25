@@ -110,6 +110,8 @@ function run(input)
 	local reactions = game.carrying("cue")
 	local traffic = game.traffic()
 	return {
+		-- Every page says so in place of what it holds.
+		flat = game.flat(),
 		some = #crowds > 0,
 		none = #crowds == 0,
 		crowds = #crowds,

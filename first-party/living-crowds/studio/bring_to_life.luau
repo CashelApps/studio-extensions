@@ -5,6 +5,7 @@ local game = require("./cashel/game")
 local say = require("./core/say")
 
 function run(input)
+	game.needs_3d()
 	local args = input.arguments or {}
 	local crowd = game.crowd(input, args.crowd)
 	local becomes = args.becomes or ""
