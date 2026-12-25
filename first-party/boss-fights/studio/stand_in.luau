@@ -5,7 +5,6 @@
 -- of the game and is never put into the game itself.
 local Figures = require("./figures")
 local Game = require("./game")
-local Json = require("./json")
 
 local StandIn = {}
 
@@ -216,9 +215,7 @@ function StandIn.side(edits)
 	for _, line in ipairs(found or {}) do
 		local at = string.match(line, "^game%.json:(%d+) ")
 		if at then
-			local text = studio.read_game_file({ path = "game.json", offset = tonumber(at), limit = 200 }).content or ""
-			local open = string.find(text, "{", 1, true)
-			local team = open and Json.read(text, open)
+			local team = Game.written_at("game.json", tonumber(at))
 			local fields = type(team) == "table" and type(team.fields) == "table" and team.fields
 			local number = fields and fields.number
 			if type(number) == "table" and number.type == "int" then

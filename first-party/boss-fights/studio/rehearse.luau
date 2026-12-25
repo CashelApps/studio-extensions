@@ -232,9 +232,10 @@ local function room(attack, far)
 end
 
 -- The camera: everything from `back` behind the fighter to `on` past the
--- stand-in, `side` to either hand and `tall` high, seen from beside the line
--- between them and from above, on the side with nothing in the way.
-local function camera(look, x, y, ground, angle, back, on, side, tall)
+-- stand-in, `side` to either hand and `tall` high. It looks at the fighter's
+-- face, past the stand-in's shoulder and `down` degrees from above, from
+-- whichever side has nothing in the way.
+local function camera(look, x, y, ground, angle, back, on, side, tall, down)
 	local low, high = { math.huge, math.huge }, { -math.huge, -math.huge }
 	for _, along in ipairs({ -back, on }) do
 		for _, across in ipairs({ -side, side }) do
@@ -249,16 +250,16 @@ local function camera(look, x, y, ground, angle, back, on, side, tall)
 	elseif look.world == "top" then
 		return { min = { low[1], low[2], 0 }, max = { high[1], high[2], 0 } }
 	end
-	local out = { min = { low[1], ground, low[2] }, max = { high[1], ground + tall, high[2] }, pitch = -34 }
+	local out = { min = { low[1], ground, low[2] }, max = { high[1], ground + tall, high[2] }, pitch = -down }
 	local mx, my = x + cos(angle) * (on - back) / 2, y + sin(angle) * (on - back) / 2
 	local reach = (on + back + tall) * 1.1
 	local best, most
-	for _, off in ipairs({ 62, -62, 90, -90, 35, -35 }) do
+	for _, off in ipairs({ 125, -125, 150, -150, 95, -95 }) do
 		-- The way the camera looks, and back along it to where it stands.
 		local a = angle + off * pi / 180
 		local ok, hit = pcall(studio.cast_ray, {
 			from = { x = mx, y = ground + 1.5, z = my },
-			toward = { x = -cos(a), y = 0.67, z = -sin(a) }, reach = reach, scene = look.scene,
+			toward = { x = -cos(a), y = math.tan(down * pi / 180), z = -sin(a) }, reach = reach, scene = look.scene,
 		})
 		local free = ok and hit and hit.hit and (tonumber(hit.distance) or 0) or reach
 		if not most or free > most + 0.5 then
@@ -298,7 +299,7 @@ function Views.attack(edits, look, raw, book, at, state, player)
 	})
 	local back, on, side = room(attack, far)
 	return {
-		look = camera(look, x, y, ground, angle, back, far + on, side, max(2, min(tall, 9))),
+		look = camera(look, x, y, ground, angle, back, far + on, side, max(2, min(tall, 9)), 26),
 		drawings = { ring(look, tx, ty, ground + 0.05, 0.6, "#6fb7ffcc") },
 	}
 end
@@ -330,7 +331,7 @@ function Views.phase(edits, look, raw, book, at, state, player)
 	StandIn.put(edits, look, tx, ty, ground, {
 		react = player.react, speed = player.speed, walks = true, fighter = id, far = far, mid_x = (x + tx) / 2, mid_y = (y + ty) / 2,
 	})
-	return { look = camera(look, x, y, ground, angle, 3, far + 3, 4, max(2, min(tall, 9))) }
+	return { look = camera(look, x, y, ground, angle, 2, far + 2, 3, max(2, min(tall, 9)), 16) }
 end
 
 function Views.fighter(edits, look, raw, book, at, state, player)
@@ -366,7 +367,7 @@ function Views.fighter(edits, look, raw, book, at, state, player)
 	if abs(fighter.wait - fighter.keep) > 0.25 then
 		mark(fighter.wait, "#6fb7ffff", `Waits {tidy(fighter.wait)} m off`, -pi * 0.55)
 	end
-	return { look = camera(look, x, y, ground, angle, 1.5, far + widest, max(2, widest), max(2, min(tall, 9))), drawings = drawings }
+	return { look = camera(look, x, y, ground, angle, 1.5, far + 2, max(2, min(widest, tall * 0.6)), max(2, min(tall, 9)), 20), drawings = drawings }
 end
 
 -- Who comes on in a fight: the wave with the most fighters in it, or those
@@ -439,7 +440,8 @@ function Views.fight(edits, look, raw, book, at, state, player)
 	StandIn.put(edits, look, x, y, ground, {
 		react = player.react, speed = player.speed, walks = state.v_player ~= "stands", fighter = first, far = wait, mid_x = x, mid_y = y, stays = true,
 	})
-	return { look = camera(look, x, y, ground, -pi / 2, wait * 0.6, wait + 1.5, wait + 1, tall) }
+	-- From the fighters to whoever faces them, so the camera sees every face.
+	return { look = camera(look, x, y, ground, pi / 2, wait + 1.5, wait * 0.6, wait + 1, tall, 26) }
 end
 
 function run(input)
