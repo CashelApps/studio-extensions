@@ -28,11 +28,11 @@ function run(input)
 	for _, look in ipairs(looks) do
 		table.insert(ids, look.id)
 	end
-	local says = string.format("Made %d different people.", #persons)
+	local says = if #persons == 1 then "Made 1 person." else string.format("Made %d different people.", #persons)
 	if crowd then
 		says ..= " “" .. crowd.name .. "” is made of them now."
 	elseif wearing > 0 then
-		says ..= string.format(" %d crowds with nobody in them are made of them now.", wearing)
+		says ..= if wearing == 1 then " The crowd with nobody in it is made of them now." else string.format(" %d crowds with nobody in them are made of them now.", wearing)
 	else
 		says ..= " Add them to a crowd under People."
 	end

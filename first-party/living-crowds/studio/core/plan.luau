@@ -27,6 +27,35 @@ local function front_row(points, watched)
 	return middle, math.deg(math.atan2(-fx, -fz)), wide
 end
 
+-- The kind an existing crowd fills its place like: of those that go where it
+-- does, the one whose people move and stand most as its own do. A packed
+-- market holds more people than a packed square its size, and a park fewer.
+local function like(crowd)
+	local nearest, least = nil, math.huge
+	for _, kind in ipairs(kinds.LIST) do
+		if kind.place == crowd.place then
+			local apart = math.abs(kind.pace - crowd.pace) + math.abs(kind.together - crowd.together)
+			if kind.standing then
+				apart += math.abs(kind.standing - crowd.standing)
+			end
+			if kind.act and kind.act ~= crowd.act then
+				apart += 0.2
+			end
+			if apart < least then
+				nearest, least = kind, apart
+			end
+		end
+	end
+	return nearest
+end
+
+-- How many people make a crowd there already is as `full` as asked.
+function plan.many(crowd, full)
+	local kind = table.clone(like(crowd))
+	kind.seat, kind.row = crowd.seat, crowd.row
+	return kinds.people(kind, full, crowd.size, paths.length(crowd.points, crowd.round), crowd.width)
+end
+
 -- The way from one place to another as degrees turned left from -z.
 function plan.towards(from, to)
 	local dx, dz = to[1] - from[1], to[3] - from[3]

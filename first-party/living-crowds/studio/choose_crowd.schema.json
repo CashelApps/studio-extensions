@@ -5,10 +5,6 @@
       "type": "string",
       "description": "The crowd's object id. The game's only crowd, or the chosen object, when left out."
     },
-    "card": {
-      "type": "string",
-      "description": "The crowd's card on the map, which is its object id."
-    },
     "page": {
       "type": "string",
       "description": "The popup page to open.",

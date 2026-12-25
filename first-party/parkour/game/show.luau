@@ -40,11 +40,15 @@ local COMES, GOES = 0.12, 0.18
 local OUT = { slide = 0.36, vault = 0.24, roll = 0.26, dash = 0.16, land = 0.12 }
 local FULL = { slide = 0.5, vault = 0.3, roll = 0.4 }
 -- What it does in the air between its moves, and as it comes down, by the
--- number `parkour_looks.flight` keeps, and how long each goes on.
-local FLIGHT = { "leap", "wall_jump", "flip", "back_flip", "land" }
-local LEAP, KICK, FLIP, LAND = 1, 2, 3, 5
+-- number `parkour_looks.flight` keeps, and how long each goes on. `gone` is
+-- the last of any of them, as it fades from a character held off its parkour.
+local FLIGHT = { "leap", "wall_jump", "flip", "back_flip", "land", "gone" }
+local LEAP, KICK, FLIP, LAND, GONE = 1, 2, 3, 5, 6
 local LEADS, FROM, WISH = 8, 16, 128
 local KICKS, LANDS = 0.3, 0.38
+-- And how long `gone` is kept: until the way out of any move is over, so that
+-- none of one it leapt out of shows again after it.
+local LINGERS = max(GOES, OUT.slide)
 
 -- Its skeleton ------------------------------------------------------------
 
@@ -305,6 +309,23 @@ local function fly(o, doing, now)
       game.set(o, KEPT.flight, 0)
     end
     return
+  elseif kind == GONE then
+    if now - since > LINGERS then
+      game.set(o, KEPT.flight, 0)
+    end
+    return
+  elseif Parkour.held(o) then
+    -- A cutscene or a move of the game's own has it, and shows it its own
+    -- way: nothing begins here, and what it was in goes once it has come all
+    -- the way in, with when it began in place of how fast it fell.
+    if kind == LAND then
+      if now - since > LANDS then
+        game.set(o, KEPT.flight, 0)
+      end
+    elseif kind > 0 and now - since >= COMES then
+      begin(o, GONE, kind, lead, now, since)
+    end
+    return
   elseif grounded then
     if kind ~= LAND then
       begin(o, LAND, kind, lead, now, fell)
@@ -343,7 +364,7 @@ local OFF = {
 
 local function take_off(o, what)
   local off = OFF[what]
-  if not off or game.setting(o, "leaps", LOOKS) == false or game.setting(o, "poses", LOOKS) == false then
+  if not off or Parkour.held(o) or game.setting(o, "leaps", LOOKS) == false or game.setting(o, "poses", LOOKS) == false then
     return
   end
   local flips = game.setting(o, "flips", LOOKS) or "sometimes"
@@ -583,6 +604,15 @@ local function showing(o, now)
     flown, fell = game.get(o, KEPT.flown)
   end
   local foot = 1 - 2 * lead
+  if kind == "gone" then
+    if doing < 2 then
+      local left = max(0, now - flown)
+      return if left < GOES
+        then { move = FLIGHT[flight // FROM % 8], age = max(0, now - fell), foot = foot, k = 1, weight = 1 - smooth(left / GOES) }
+        else nil
+    end
+    kind = nil
+  end
   if doing >= 2 then
     local age = max(0, now - (game.get(o, OF.times)))
     local come = smooth(age / COMES)

@@ -17,7 +17,10 @@ home at night, and you can walk behind any of them to see it.
 3. Say how many people live there and how the town lives: a working town, a
    market town, a quiet village, a city that stays up or a holiday
    resort.
-4. Press **Bring the town to life**.
+4. The view below shows them living there. Homes have a blue ring,
+   workplaces yellow, places to go green and places to eat pink. Slide
+   through the hours to follow their day.
+5. Press **Bring the town to life** to keep them.
 
 Press the same button again after building more. The town settles again,
 and everybody new gets a home.

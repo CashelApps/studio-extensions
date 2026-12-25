@@ -2,6 +2,7 @@
 -- or the page's own fields change. It changes nothing.
 
 local game = require("./cashel/game")
+local say = require("./core/say")
 local settle = require("./core/settle")
 local town = require("./core/town")
 
@@ -65,7 +66,7 @@ function run(input)
 		some = now ~= nil,
 		none = now == nil,
 		ready = #places.home > 0,
-		headline = if now then string.format("%d people live in this town.", now.people) else "Nobody lives in this town yet.",
+		headline = if now then string.format("%s in this town.", if now.people == 1 then "1 person lives" else say.count(now.people) .. " people live") else "Nobody lives in this town yet.",
 		press = if now then "Change the town" else "Bring the town to life",
 		homes = named(places.home, "None found"),
 		homes_count = #places.home,

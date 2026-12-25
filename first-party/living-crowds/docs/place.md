@@ -9,6 +9,10 @@ Pick a kind of place, then drag over the ground:
 | Stadium stand | Along the front row, from one end to the other. |
 | Queue, stroll, parade, race | Along the way they go. End where you began and they go round and round. |
 
+The view looks down on the ground where the player starts, so there is room
+to draw. Hold the right button to look round and walk with W, A, S and D,
+or drag with the middle one to slide the ground along.
+
 You see the real crowd before you keep it, and each new line replaces the
 last try. **Make it** keeps exactly what you saw, as one change.
 

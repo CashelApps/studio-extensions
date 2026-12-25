@@ -25,7 +25,7 @@ each can hold.
 ## Its pages
 
 - [Overview](overview.md): who is about, and anything that needs fixing.
-- [Town map](town.md): every crowd from above.
+- [Town map](town.md): the whole town from above, live, at any hour.
 - [Town life](life.md): people with homes, jobs, names and a day of their own.
 - [Place a crowd](place.md): the stage to draw on, and what to fill it with.
 - [People](people.md): how many, who they are and how they behave.

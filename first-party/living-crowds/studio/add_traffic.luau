@@ -3,6 +3,7 @@
 
 local game = require("./cashel/game")
 local days = require("./core/days")
+local say = require("./core/say")
 
 function run(input)
 	local args = input.arguments or {}
@@ -59,7 +60,7 @@ function run(input)
 	}, holder ~= nil)
 	change:apply("Living Crowds adds traffic")
 	return {
-		says = string.format("Up to %d cars drive the roads round each player, from %d kinds. They appear %g metres away or more, and there are fewer at night.", args.most_cars or 24, #ids, near),
+		says = string.format("Up to %s drive the roads round each player, from %s. They appear %g metres away or more, and there are fewer at night.", say.some(args.most_cars or 24, "car"), say.some(#ids, "kind"), near),
 		object = id,
 	}
 end

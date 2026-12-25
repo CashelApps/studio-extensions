@@ -1,0 +1,37 @@
+{
+  "type": "object",
+  "properties": {
+    "look": {
+      "type": "string",
+      "description": "How the screens look. Unset keeps their look; new ones are plain.",
+      "enum": [
+        "plain",
+        "pixel",
+        "storybook",
+        "sci_fi",
+        "cartoon"
+      ]
+    },
+    "show_map": {
+      "type": "boolean",
+      "description": "A map of the field; on unless you turn it off."
+    },
+    "show_signs": {
+      "type": "boolean",
+      "description": "A sign over each regiment, up to 30; on unless you turn it off."
+    },
+    "show_pace": {
+      "type": "boolean",
+      "description": "Buttons to slow, speed up and stop the battle; on unless you turn it off."
+    },
+    "show_begin": {
+      "type": "boolean",
+      "description": "A Begin battle button when the battle waits for one; on unless you turn it off."
+    },
+    "remove": {
+      "type": "boolean",
+      "description": "Take the battle's screens out instead."
+    }
+  },
+  "additionalProperties": false
+}

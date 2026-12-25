@@ -3,17 +3,8 @@
 
 local game = require("./cashel/game")
 local days = require("./core/days")
-local kinds = require("./core/kinds")
-local paths = require("./core/paths")
-
--- The kind whose way of filling is nearest an existing crowd's.
-local LIKE = { streets = "street", area = "square", route = "stroll", stand = "stadium" }
-
-local function many_for(crowd, full)
-	local kind = table.clone(kinds.of(LIKE[crowd.place]))
-	kind.seat, kind.row = crowd.seat, crowd.row
-	return kinds.people(kind, full, crowd.size, paths.length(crowd.points, crowd.round), crowd.width, crowd.deep)
-end
+local plan = require("./core/plan")
+local say = require("./core/say")
 
 local function hours_of(args)
 	if args.curve and args.curve.points then
@@ -67,11 +58,11 @@ function run(input)
 	for _, crowd in ipairs(chosen) do
 		local people = args.people
 		if people == nil and args.how_full then
-			people = many_for(crowd, args.how_full)
+			people = plan.many(crowd, args.how_full)
 		end
 		if people then
 			change:field(crowd.id, "people", people)
-			note(string.format("has %d people", people))
+			note("has " .. say.people(people))
 			if people > crowd.people and game.SEEN_WHOLE[crowd.place] then
 				fuller[crowd.id] = people
 			end
@@ -124,11 +115,11 @@ function run(input)
 				error("A crowd is made of up to 32 kinds of person.", 0)
 			end
 			change:looks(crowd.id, looks)
-			note(string.format("is made of %d kinds of person", #looks))
+			note("is made of " .. say.some(#looks, "kind") .. " of person")
 		end
 		if args.tints then
 			change:tints(crowd.id, args.tints)
-			note(if #args.tints == 0 then "wears its own colours" else string.format("wears %d colours", #args.tints))
+			note(if #args.tints == 0 then "wears its own colours" else "wears " .. say.some(#args.tints, "colour"))
 		end
 		for _, field in ipairs({ "pace", "together", "standing", "act", "gives_way" }) do
 			if args[field] ~= nil then
@@ -162,6 +153,13 @@ function run(input)
 		whole = change:show_whole(crowds)
 	end
 	change:apply("Living Crowds changes " .. (if #chosen == 1 then chosen[1].name else "every crowd"))
+	-- What was picked is how it is now, so the views go back to that.
+	if args.how_full or args.keeps or args.hours or args.curve then
+		game.show({
+			pick_full = if args.how_full then "now" else nil,
+			day_show = if args.keeps or args.hours or args.curve then "now" else nil,
+		})
+	end
 	local who = if #chosen == 1 then "“" .. chosen[1].name .. "”" else "Every crowd"
 	return { says = who .. " " .. table.concat(did, " and ") .. "." .. whole, crowd = chosen[1].id }
 end

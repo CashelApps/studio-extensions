@@ -121,7 +121,7 @@ game's scripts may do.
     "seen_from": 200
   },
   "expect": {
-    "says": "At most 3000",
+    "says": "At most 3,000",
     "changes": true,
     "game_has": "crowd_figures"
   }

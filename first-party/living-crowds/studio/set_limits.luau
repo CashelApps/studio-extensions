@@ -2,6 +2,7 @@
 -- away.
 
 local game = require("./cashel/game")
+local say = require("./core/say")
 
 function run(input)
 	local args = input.arguments or {}
@@ -24,5 +25,5 @@ function run(input)
 		error(if far then "Give `most_drawn`, `seen_from` or both." else "Give `most_drawn`.", 0)
 	end
 	change:apply("Living Crowds sets how many people are drawn")
-	return { says = string.format("At most %d people are drawn at once%s.", most, if far then string.format(", out to %g metres", far) else "") }
+	return { says = string.format("At most %s people are drawn at once%s.", say.count(most), if far then string.format(", out to %g metres", far) else "") }
 end
