@@ -13,6 +13,7 @@ kit.LOOKS = "cashel.parkour.looks"
 kit.LINE = "cashel.parkour.line"
 kit.HOOK = "cashel.parkour.hook"
 kit.SURFACE = "cashel.parkour.surface"
+kit.PRACTICE = "cashel.parkour.practice"
 kit.WALK = "character.move"
 kit.PANEL = "parkour"
 
@@ -348,29 +349,104 @@ end
 -- What a character's body is read from.
 kit.BODY = { "player", "collider", "collider_size", "collider_offset", "shape", "body" }
 
--- How big an object's model was measured before it is scaled, as x, y and z
--- in metres, and how far its lowest point is over its origin, from the
--- game's own list of its files, or nil.
+-- What each model was measured as in this run, by its name: many things
+-- in a level show the same one.
+local measured = {}
+
+-- How big a model was measured before it is scaled, as x, y and z in
+-- metres, and how far its lowest point is over its origin, from the game's
+-- own list of its files, or nil.
+local function measure(model)
+	local known = measured[model]
+	if known == nil then
+		known = false
+		local ok, listed = pcall(studio.query_game, { ask = "text", text = `"{model}": \{`, files = { "game.json" } })
+		for _, one in ok and listed.lines or {} do
+			local at = tonumber(string.match(one, "^game%.json:(%d+)"))
+			local good, read = pcall(studio.read_game_file, { path = "game.json", offset = at, limit = 60 })
+			local size, rest = string.match(good and read.content or "", '"triangles".-"size"%s*:%s*%[([^%]]*)%]([^{}]*)')
+			local wide, tall, deep = string.match(size or "", "([%d%.e+-]+)%s*,%s*([%d%.e+-]+)%s*,%s*([%d%.e+-]+)")
+			wide, tall, deep = tonumber(wide), tonumber(tall), tonumber(deep)
+			if wide and tall and deep then
+				known = { size = { wide, tall, deep }, lowest = tonumber(string.match(rest, '"lowest"%s*:%s*(-?[%d%.]+)')) or 0 }
+				break
+			end
+		end
+		measured[model] = known
+	end
+	if known then
+		return known.size, known.lowest
+	end
+	return nil
+end
+
+-- The same for the model an object shows.
 function kit.model_size(id)
 	local ok, found = pcall(studio.query_game, { ask = "objects", name = id, group = false, limit = 20, fields = { "model" } })
 	for _, line in ok and found.objects or {} do
 		local model = string.match(line, "^(%S+)") == id and string.match(line, "; model ([%w_%-]+)")
 		if model then
-			local listed
-			ok, listed = pcall(studio.query_game, { ask = "text", text = `"{model}": \{`, files = { "game.json" } })
-			for _, one in ok and listed.lines or {} do
-				local at = tonumber(string.match(one, "^game%.json:(%d+)"))
-				local good, read = pcall(studio.read_game_file, { path = "game.json", offset = at, limit = 60 })
-				local size, rest = string.match(good and read.content or "", '"triangles".-"size"%s*:%s*%[([^%]]*)%]([^{}]*)')
-				local wide, tall, deep = string.match(size or "", "([%d%.e+-]+)%s*,%s*([%d%.e+-]+)%s*,%s*([%d%.e+-]+)")
-				wide, tall, deep = tonumber(wide), tonumber(tall), tonumber(deep)
-				if wide and tall and deep then
-					return { wide, tall, deep }, tonumber(string.match(rest, '"lowest"%s*:%s*(-?[%d%.]+)')) or 0
-				end
-			end
+			return measure(model)
 		end
 	end
 	return nil
+end
+
+-- Three numbers written `(1, 2, 3)` after a field's name on a line of the
+-- game's own list, or the usual ones when it sets none.
+local function three(line, key, usual)
+	local x, y, z = string.match(line, `; {key} %(([%d%.e+-]+), ([%d%.e+-]+), ([%d%.e+-]+)%)`)
+	x, y, z = tonumber(x), tonumber(y), tonumber(z)
+	return if x and y and z then { x, y, z } else usual
+end
+
+-- What stands within `reach` of an object and only shows, nearest first: a
+-- model with no collision shape of its own, which a ray goes through. Each
+-- is the box it fills, as its lowest and highest points and the corners it
+-- stands on. One the object is itself inside is left out, as a whole
+-- island in one model is.
+function kit.only_shown(object, reach)
+	local out = {}
+	local ask = {
+		ask = "objects", near = { object = object.id, radius = reach }, settings = { "model" }, group = false, limit = 200,
+		fields = { "model", "collider", "position", "rotation", "scale" },
+	}
+	for _ = 1, 8 do
+		local ok, page = pcall(studio.query_game, ask)
+		for _, line in ok and page.objects or {} do
+			local id, model = string.match(line, "^(%S+)"), string.match(line, "; model ([%w_%-]+)")
+			local collider = string.match(line, '; collider "?([%w_]+)')
+			local size, lowest
+			if model and id ~= object.id and (collider == "unset" or collider == "none" or collider == "shape") then
+				size, lowest = measure(model)
+			end
+			if size then
+				local at, turned, scale = three(line, "position", { 0, 0, 0 }), three(line, "rotation", { 0, 0, 0 }), three(line, "scale", { 1, 1, 1 })
+				if not string.find(line, " in scene ", 1, true) then
+					-- One that something else holds: where that puts it.
+					local held = kit.object(id)
+					at, turned, scale = held and held.position or at, held and held.rotation or turned, held and held.scale or scale
+				end
+				local turn, wide, deep = math.rad(turned[2]), size[1] * scale[1] / 2, size[3] * scale[3] / 2
+				local c, s = math.cos(turn), math.sin(turn)
+				local low = at[2] + lowest * scale[2]
+				local x, z = object.position[1] - at[1], object.position[3] - at[3]
+				if math.abs(x * c - z * s) > wide or math.abs(x * s + z * c) > deep then
+					local corners = {}
+					for _, corner in { { -1, -1 }, { 1, -1 }, { 1, 1 }, { -1, 1 } } do
+						local a, b = corner[1] * wide, corner[2] * deep
+						table.insert(corners, { at[1] + a * c + b * s, at[3] - a * s + b * c })
+					end
+					table.insert(out, { id = id, low = low, high = low + size[2] * scale[2], corners = corners })
+				end
+			end
+		end
+		if not ok or not page.next then
+			break
+		end
+		ask.cursor = page.next
+	end
+	return out
 end
 
 -- Whether an object that shows a model stops anything: a model does only by
@@ -511,6 +587,45 @@ function kit.behave(edits, object, kind, id, settings, already)
 	end
 end
 
+-- The rules' numbers for a character when just the moves in `only` are on,
+-- so what is shown of one move never turns into another.
+function kit.alone(read, me)
+	return function(only)
+		return Moves.tuned(function(key)
+			if key == "flow" or kit.MOVE_NAMES[key] then
+				return only[key] == true
+			end
+			return read(key)
+		end, me)
+	end
+end
+
+-- Adds the edits that make a copy of the character `walker` moves for nobody
+-- to play: how it looks, walks and is animated, and nothing else it does, so
+-- no script of the game's own gets in its way. Answers the copy's id.
+function kit.stand_in(edits, walker, name, keeps)
+	local n = 2
+	while kit.exists(`{walker.id}-{n}`) do
+		n += 1
+	end
+	local id = `{walker.id}-{n}`
+	table.insert(edits, { edit = "duplicate_objects", objects = { walker.id } })
+	table.insert(edits, { edit = "rename_object", object = id, name = name })
+	table.insert(edits, kit.set(id, "player", { int = 0 }))
+	local behaviours = {}
+	for behaviour, one in walker.node.behaviours or {} do
+		local kind = type(one) == "table" and one.type or ""
+		if not (kind == kit.WALK or keeps[kind] or string.find(kind, "anim")) then
+			table.insert(behaviours, behaviour)
+		end
+	end
+	table.sort(behaviours)
+	for _, behaviour in behaviours do
+		table.insert(edits, { edit = "detach_behaviour", object = id, behaviour = behaviour })
+	end
+	return id
+end
+
 -- The scene an object from `kit.objects` is in, up through what holds it.
 function kit.scene_of(object)
 	for _ = 1, 32 do
@@ -530,11 +645,16 @@ function kit.exists(id)
 	return kit.object(id) ~= nil
 end
 
--- A new id from `word` that no object has: `word`, `word-2`, `word-3`.
+-- A new id from `word` that no object has: `word`, `word-2`, `word-3`. A line
+-- somebody deleted can have left its posts, which still have its id in theirs.
 function kit.new_id(word)
 	local taken = {}
 	for _, object in kit.objects({ name = word, limit = 200 }) do
 		taken[object.id] = true
+		local line = string.match(object.id, "^(.+)%-post%-%d+$") or string.match(object.id, "^(.+)%-arm%-%d+$")
+		if line then
+			taken[line] = true
+		end
 	end
 	if not taken[word] then
 		return word
