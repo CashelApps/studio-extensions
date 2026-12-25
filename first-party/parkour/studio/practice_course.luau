@@ -4,62 +4,9 @@
 -- or deleting that one moves or deletes it all.
 local kit = require("./shared")
 local build = require("./build")
+local Place = require("./place")
 local Trace = require("./trace")
 local Moves = kit.Moves
-
--- How far a strip as wide as the course can be looked along from `at`, the
--- way `yaw` faces, before anything stands in it, up to `long`.
-local function clear_for(at, yaw, long, wide, size, skip)
-	local turn = math.rad(yaw)
-	local ax, az = -math.sin(turn), -math.cos(turn)
-	local far = long
-	for _, up in { 1, 0.3, 2.2, 4, 6 } do
-		for _, side in { 0, -0.5, 0.5, -0.25, 0.25 } do
-			local met = studio.cast_ray({
-				from = { x = at[1] - az * wide * side, y = at[2] + up * size, z = at[3] + ax * wide * side },
-				toward = { x = ax, y = 0, z = az },
-				reach = far,
-				skip = skip,
-			})
-			if met.hit then
-				far = math.max(0, met.distance)
-				if far < 1 then
-					return 0
-				end
-			end
-		end
-	end
-	return far
-end
-
--- Which ways the course is tried, from the character's own, and how far to
--- its side, in the order a person would look for it.
-local WAYS = { 0, 90, -90, 180 }
-local SIDES = { 0, 8, -8, 16, -16, 28, -28, 44, -44 }
-
--- The nearest place with room for it, or the roomiest.
-local function room_for(object, foot, yaw, long, wide, size)
-	local best, place, turned, off = -1, nil, yaw, 0
-	for _, side in SIDES do
-		for _, way in WAYS do
-			local turn = math.rad(yaw + way)
-			local ax, az = -math.sin(turn), -math.cos(turn)
-			local at = {
-				object.position[1] + ax * 4 * size - az * side * size,
-				object.position[2] - foot,
-				object.position[3] + az * 4 * size + ax * side * size,
-			}
-			local far = clear_for(at, yaw + way, long, wide, size, { object.id })
-			if far > best + 1 then
-				best, place, turned, off = far, at, yaw + way, math.max(math.abs(way), side ~= 0 and 45 or 0)
-			end
-			if far >= long then
-				return place, turned, nil, off
-			end
-		end
-	end
-	return place, turned, best, off
-end
 
 function run(input)
 	local args = input.arguments or {}
@@ -205,7 +152,7 @@ function run(input)
 	if type(args.at) == "table" and #args.at == 3 then
 		where = args.at
 	else
-		where, facing[2], blocked, off = room_for(object, foot, yaw, f, wide + 3 * s, s)
+		where, facing[2], blocked, off = Place.room(object, foot, yaw, f, wide + 3 * s, s)
 	end
 	at[1], at[2], at[3] = where[1], where[2], where[3]
 	studio.apply_game_edits({ edits = edits, reason = `Add a parkour course for {object.name}` })

@@ -7,6 +7,21 @@ local Moves = kit.Moves
 local world = { Reach = Reach }
 local sin, cos, rad, min, max, abs = math.sin, math.cos, math.rad, math.min, math.max, math.abs
 
+-- Each way to a place: its name, the colour it has in the level and beside
+-- it, one of it and many.
+world.WAYS = {
+	{ name = "Walk", colour = "#8a94a6ff", tone = "neutral", one = "walk", many = "walking" },
+	{ name = "Jump", colour = "#38c172ff", tone = "green", one = "jump", many = "jumps" },
+	{ name = "Vault or climb", colour = "#f6c33cff", tone = "yellow", one = "vault", many = "vaults" },
+	{ name = "Slide and jump", colour = "#3b9bffff", tone = "blue", one = "slide jump", many = "slide jumps" },
+	{ name = "Wall run or climb", colour = "#9b6bffff", tone = "purple", one = "wall", many = "wall runs and climbs" },
+	{ name = "Zipline or rail", colour = "#22c7d6ff", tone = "cyan", one = "line", many = "ziplines and rails" },
+	{ name = "Rope", colour = "#ff8a2eff", tone = "orange", one = "rope", many = "its rope" },
+	{ name = "Out of reach", colour = "#f0483eff", tone = "red", one = "out of reach", many = "nothing it has" },
+}
+-- The last of them: what it can't get to.
+world.LEFT = 8
+
 -- One of an object's own directions in the world: it is turned about y,
 -- then x, then z.
 local function axis(rotation, which)
@@ -205,6 +220,80 @@ function world.map(input, with)
 	map.from = from
 	map.scene, map.object, map.me, map.settings = scene, object, me, settings
 	return map
+end
+
+function world.metres(n)
+	return `{kit.figure(n, 1)} m`
+end
+
+-- Where a foothold of the map is.
+function world.spot(map, a)
+	local function r(n)
+		return math.floor(n * 100 + 0.5) / 100
+	end
+	return { r(map.x[a]), r(map.y[a]), r(map.z[a]) }
+end
+
+function world.names()
+	local names = {}
+	for _, one in kit.objects({ limit = 200 }) do
+		names[one.id] = one.name
+	end
+	return names
+end
+
+-- What a place is called: the object it is on.
+function world.named(names, map, a)
+	local id = map.over[a]
+	return names[id] or id
+end
+
+-- Why a place is out of reach, in words, how far off it is in a few of them,
+-- and in metres when that can be said.
+local function missing(map, one)
+	local m, near = world.metres, one.near
+	if not near then
+		return "Something stands in the way of every jump to it.", "Blocked"
+	end
+	local rise = map.y[near.b] - map.y[near.a]
+	local far = map:furthest(rise)
+	local level = if rise > 0.3 then ` and {m(rise)} up` elseif rise < -0.3 then ` and {m(-rise)} down` else ""
+	if near.high > 0 then
+		local bare = near.most < map.r.edge_up and map.t.wall_run and map.t.wall_climb > 0 and near.gap <= map.ask.cell * 1.05
+		return `It is {m(rise)} above the nearest place to stand, and {m(near.most)} is as high as it gets there{if bare then ", with no wall to climb" else ""}.`,
+			`{m(near.high)} too high`, near.high
+	elseif far and near.gap > far then
+		return `It is {m(near.gap)} away{level}, and {m(far)} is as far as it gets there.`, `{m(near.gap - far)} too far`, near.gap - far
+	end
+	return `It is {m(near.gap)} away{level}, near enough, but something is in the way.`, "Blocked"
+end
+
+-- What the map found out of reach, the nearest first, by the number the
+-- plugin's window and the level both give it.
+function world.misses(map, names)
+	local misses = {}
+	for i, one in map.missed do
+		if i > 12 then
+			break
+		end
+		local why, by, short = missing(map, one)
+		local near = one.near
+		local top = near and near.b or one.place.feet[1]
+		table.insert(misses, {
+			id = `m{i}`,
+			number = tostring(i),
+			title = world.named(names, map, top),
+			why = why,
+			by = by,
+			close = short ~= nil and short <= map.me.tall,
+			from = if near then world.spot(map, near.a) else nil,
+			to = world.spot(map, top),
+			object = map.over[top],
+			fixable = near ~= nil,
+			area = math.floor(one.place.area + 0.5),
+		})
+	end
+	return misses
 end
 
 return world
