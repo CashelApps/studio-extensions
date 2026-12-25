@@ -6,6 +6,7 @@ local days = require("./core/days")
 local say = require("./core/say")
 
 function run(input)
+	game.needs_3d()
 	local args = input.arguments or {}
 	if not game.has_lanes() then
 		error("There are no roads for cars yet. Draw some first.", 0)
