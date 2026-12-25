@@ -1126,7 +1126,9 @@ local function literal(value: any): string
 end
 
 -- `body` with the names in `values` standing for those instead of for what
--- the game holds.
+-- the game holds. It adds no box of its own: a box would put the kit's
+-- parts under a health bar or a map the game's HUD places itself, and in
+-- the game they stand over them.
 local function standing_in(body: string, values: { [string]: any }): string
 	local names = {}
 	for name in values do
@@ -1134,7 +1136,7 @@ local function standing_in(body: string, values: { [string]: any }): string
 	end
 	table.sort(names)
 	for _, name in names do
-		body = '<div v-for="' .. name .. " in [ " .. html(literal(values[name])) .. ' ]">' .. body .. "</div>"
+		body = '<template v-for="' .. name .. " in [ " .. html(literal(values[name])) .. ' ]">' .. body .. "</template>"
 	end
 	return body
 end
