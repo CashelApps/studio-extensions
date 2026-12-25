@@ -1,6 +1,7 @@
 -- What the Dockyard's pages show, worked out from a design: the sliders
--- turned into a boat and back, the lines of its drawings, its figures and
--- charts, and what is good or bad about it in plain words.
+-- turned into a boat and back, its figures and charts, and what is good or
+-- bad about it in plain words. What its stages mark over the game is
+-- stage.luau's.
 --
 -- Plain rules and numbers, touching no game: the read tools beside it
 -- answer with these, and any other engine's Dockyard could too.
@@ -8,7 +9,6 @@
 local Hulls = require("game/hulls")
 local Sails = require("game/sails")
 local Damage = require("game/damage")
-local Shapes = require("game/shapes")
 local Sea = require("game/sea")
 
 local Dock = {}
@@ -177,6 +177,7 @@ function Dock.sizes(d)
 		pump = if d.pump > 0 then `{Hulls.tidy(round(d.pump, 1))} litres a second` else none,
 		crew = if d.crew > 0 then `{math.floor(d.crew + 0.5)} kg of crew leaning out` else none,
 		walls = `{math.floor(d.walls + 0.5)}% of the way up`,
+		planing = if d.planing > 0 then Dock.knots(d.planing) else "Never: she stays down in the water",
 	}
 end
 
@@ -307,175 +308,6 @@ function Dock.figures(k)
 	return out
 end
 
--- Drawings ----------------------------------------------------------------
---
--- A drawing in a panel has the same lines whatever the boat, and only their
--- numbers move, so each line here has a fixed count of points. A line a
--- boat doesn't have is drawn at nothing.
-
-local function put(out, name, ring, count, to)
-	for i = 1, count do
-		local p = ring[math.min(i, #ring)] or { 0, 0 }
-		local x, y = to(p[1], p[2])
-		out[name .. "x" .. i], out[name .. "y" .. i] = round(x, 1), round(y, 1)
-	end
-end
-
-Dock.SIDE = { w = 640, h = 380, hull = 51, sails = 10, masts = 3, walls = 5 }
-
--- The boat from its side, bow to the left, afloat at rest.
-function Dock.side(k)
-	local d, f = k.d, k.f
-	local size = Dock.SIDE
-	local lines = Shapes.blueprint(d, Hulls.boxes(d))
-	local left, right, low, high = math.huge, -math.huge, math.huge, -math.huge
-	for _, group in { lines.side, lines.sails } do
-		for _, ring in group do
-			for _, p in ring do
-				left, right = math.min(left, p[1]), math.max(right, p[1])
-				low, high = math.min(low, p[2]), math.max(high, p[2])
-			end
-		end
-	end
-	local middle = if f.floats then f.middle else d.depth / 2
-	-- Room for a person beside it, and for the marks of its sizes.
-	high = math.max(high, middle + 2.4)
-	local scale = math.min((size.w - 150) / (right - left), (size.h - 84) / (high - low))
-	local spare = (size.h - 84) - (high - low) * scale
-	local water = 26 + (high - middle) * scale + spare * 0.7
-	local centre = (left + right) / 2
-	local mid = size.w / 2 + 18
-	local function to(z, y)
-		return mid + (z - centre) * scale, water - (y - middle) * scale
-	end
-	local out = { water = round(water, 1), scale = round(scale, 3) }
-	put(out, "h", lines.side[1], size.hull, to)
-	-- The rest of the side lines by what they are, in the order drawn.
-	local at = 2
-	local box = nil
-	for _, one in Hulls.boxes(d) do
-		if one.name == "top" then
-			box = one
-		end
-	end
-	out.top = if box then 1 else 0
-	put(out, "c", if box then lines.side[at] else { { 0, 0 } }, 4, to)
-	if box then
-		at += 1
-	end
-	local keel = d.keel > 0.02 and d.shape ~= "raft"
-	out.fin = if keel then 1 else 0
-	put(out, "k", if keel then lines.side[at] else { { 0, 0 } }, 4, to)
-	if keel then
-		at += 1
-	end
-	for i = 1, size.masts do
-		local mast = lines.side[at + i - 1]
-		out["m" .. i] = if mast then 1 else 0
-		put(out, "m" .. i, mast or { { 0, 0 } }, 2, to)
-	end
-	for i = 1, size.sails do
-		local sail = lines.sails[i]
-		out["s" .. i] = if sail then 1 else 0
-		put(out, "s" .. i, sail or { { 0, 0 } }, 4, to)
-	end
-	for i = 1, size.walls do
-		local shown = i < d.holds and d.walls > 0
-		local z = (i / d.holds - 0.5) * d.length * 0.9
-		out["w" .. i] = if shown then 1 else 0
-		put(out, "w" .. i, { { z, -d.depth * 0.42 }, { z, -d.depth * 0.42 + d.depth * 0.84 * d.walls / 100 } }, 2, to)
-	end
-	-- Its sizes, marked under and beside it.
-	local x1 = to(-d.length / 2, 0)
-	local x2 = to(d.length / 2, 0)
-	local deep = water + f.needs * scale
-	out.x1, out.x2, out.deep, out.under = round(x1, 1), round(x2, 1), round(deep, 1), round(math.min(math.max(deep, water + 14) + 20, size.h - 20), 1)
-	out.middle = round((x1 + x2) / 2, 1)
-	out.length_words = `{Hulls.tidy(round(d.length, 1))} m`
-	out.needs_words = metres(f.needs)
-	out.needs_y = round((water + deep) / 2 + 4, 1)
-	local _, balance = to(0, f.centre)
-	local weight_x = to(0, 0)
-	out.gx, out.gy = round(weight_x, 1), round(balance, 1)
-	-- A person 1.75 m tall, standing at the water's edge for size.
-	out.person = round(scale * 1.75, 2)
-	return out
-end
-
-Dock.END = { w = 440, h = 300, rings = 3, ring = 22 }
-
--- The boat from astern, leaned over by `heel` degrees, with the push of the
--- water and its weight: to the drawing's own scale.
-function Dock.leaning(k, heel)
-	local d, f = k.d, k.f
-	local size = Dock.END
-	local a = Hulls.floats(d)
-	local boxes = Hulls.boxes(d)
-	local lines = Shapes.blueprint(d, boxes)
-	local wide = math.max(d.beam, (d.depth + d.keel) * 1.3, 0.5)
-	local scale = math.min(size.w * 0.46 / wide, size.h * 0.42 / (d.depth + d.keel))
-	local surface, arm, deep = Hulls.lean(a, heel)
-	local water = size.h * 0.56
-	local cx = size.w / 2
-	local g = water + (surface or 0) * scale
-	local out = { water = water, gx = cx, gy = round(g, 1), turn = heel }
-	-- Drawn about its balance point, so the drawing turns as the boat does.
-	local function to(x, y)
-		return x * scale, -(y - a.centre) * scale
-	end
-	local rings, posts, cabin, deck = {}, {}, nil, nil
-	for _, ring in lines.end_on do
-		if #ring == 4 then
-			cabin = ring
-		elseif #ring == 2 and ring[1][2] == ring[2][2] then
-			deck = ring
-		elseif #ring == 2 then
-			table.insert(posts, ring)
-		else
-			table.insert(rings, ring)
-		end
-	end
-	if d.shape == "raft" then
-		local w, h = d.beam / 2, d.depth / 2
-		rings = { { { -w, h }, { -w, -h }, { w, -h }, { w, h } } }
-	end
-	for i = 1, size.rings do
-		local ring = rings[i]
-		out["r" .. i] = if ring then 1 else 0
-		put(out, "r" .. i, ring or { { 0, 0 } }, size.ring, to)
-	end
-	out.top = if cabin then 1 else 0
-	put(out, "c", cabin or { { 0, 0 } }, 4, to)
-	out.deck = if deck then 1 else 0
-	put(out, "d", deck or { { 0, 0 } }, 2, to)
-	local fin, mast = nil, nil
-	for _, post in posts do
-		if post[2][2] < post[1][2] then
-			fin = post
-		else
-			mast = post
-		end
-	end
-	out.fin = if fin then 1 else 0
-	put(out, "k", fin or { { 0, 0 } }, 2, to)
-	out.mast = if mast then 1 else 0
-	if mast then
-		-- A tall mast is drawn as long as the sheet has room for.
-		local up, side = math.cos(math.rad(heel)), math.abs(math.sin(math.rad(heel)))
-		local room = math.min((if up > 0 then g else size.h - g) / math.max(math.abs(up), 0.01), size.w / 2 / math.max(side, 0.01)) - 10
-		mast = { mast[1], { mast[2][1], math.min(mast[2][2], a.centre + room / scale) } }
-	end
-	put(out, "m", mast or { { 0, 0 } }, 2, to)
-	local rights = arm > 0 or math.abs(heel) < 0.5
-	out.up = if rights then 1 else 0
-	out.over = if rights then 0 else 1
-	out.bx = round(clamp(cx + arm * scale, 20, size.w - 20), 1)
-	out.by = round(clamp(g - deep * scale, 20, size.h - 20), 1)
-	out.arm = arm
-	out.floats = surface ~= nil
-	return out
-end
-
 -- Charts ------------------------------------------------------------------
 
 -- How hard the boat comes back at each lean, and the lean a wind on its
@@ -511,66 +343,6 @@ function Dock.righting(k, force)
 	return rows, at_rest
 end
 
--- The boat's speed at every angle to the wind, as a drawing in rings of
--- speed and as words. The wind comes from the top.
-Dock.POLAR = { w = 440, h = 440, points = 72 }
-
-function Dock.polar(k, force)
-	local size = Dock.POLAR
-	local out = {}
-	local wind = wind_of(force)
-	local cx, cy = size.w / 2, size.h / 2
-	local far = size.w / 2 - 34
-	if not k.sails then
-		for i = 1, size.points do
-			out["px" .. i], out["py" .. i] = cx, cy
-		end
-		out.ring1, out.ring2, out.ring3, out.up, out.ux, out.uy, out.dx, out.dy = "", "", "", 0, cx, cy, cx, cy
-		return out, nil
-	end
-	local polar = Sails.polar(k.boat, wind, 5)
-	local top = math.max(Sea.knots(polar.top), 0.5)
-	-- Three rings at whole numbers of knots that hold the fastest point.
-	local step = 1
-	for _, by in { 1, 2, 3, 4, 5, 8, 10, 15, 20, 30 } do
-		step = by
-		if by * 3 >= top then
-			break
-		end
-	end
-	local scale = far / (step * 3)
-	local function speed_at(angle)
-		local size_of = math.abs(angle)
-		if size_of < 30 then
-			-- Closer than any boat sails: it slows to nothing in the wind's eye.
-			local first = polar.points[1]
-			return Sea.knots(first.speed) * clamp((size_of - 12) / 18, 0, 1)
-		end
-		local i = math.min(math.floor((size_of - 30) / 5) + 1, #polar.points - 1)
-		local a, b = polar.points[i], polar.points[i + 1]
-		return Sea.knots(a.speed + (b.speed - a.speed) * (size_of - a.angle) / 5)
-	end
-	local function at(angle, speed)
-		local r = math.rad(angle)
-		return cx + math.sin(r) * speed * scale, cy - math.cos(r) * speed * scale
-	end
-	for i = 1, size.points do
-		local angle = (i - 1) * 360 / size.points
-		local x, y = at(angle, speed_at(if angle > 180 then 360 - angle else angle))
-		out["px" .. i], out["py" .. i] = round(x, 1), round(y, 1)
-	end
-	for ring = 1, 3 do
-		out["ring" .. ring] = `{step * ring} kn`
-	end
-	out.up = 1
-	out.ux, out.uy = at(polar.up, Sea.knots(polar.up_speed))
-	out.dx, out.dy = at(polar.down, Sea.knots(polar.down_speed))
-	for _, key in { "ux", "uy", "dx", "dy" } do
-		out[key] = round(out[key], 1)
-	end
-	return out, polar
-end
-
 -- What the motor pushes and what the water holds back, by speed.
 function Dock.pushing(k)
 	local d, f = k.d, k.f
@@ -593,8 +365,6 @@ function Dock.pushing(k)
 end
 
 -- Holes -------------------------------------------------------------------
-
-Dock.HOLD = { w = 640, h = 300 }
 
 -- Plays a holed boat's flooding in still water: how full each hold is and
 -- how low and how far down by the bow it lies, moment by moment.
@@ -673,110 +443,24 @@ function Dock.flooding(k, hold, share, low, bail)
 	return { state = state, seconds = seconds, water = water, frames = frames, rate = rate0 or 0, area = area, hold = index, high = high, all = all }
 end
 
--- The boat in the flooding's drawing at a share of the way through it.
--- How many points across a hold's water is drawn with.
-local TANK = 12
-
--- Where an outline's bottom and top are at `z` along it.
-local function within(ring, z)
-	local low, high = math.huge, -math.huge
-	for i, a in ring do
-		local b = ring[i % #ring + 1]
-		if (a[1] <= z) ~= (b[1] <= z) then
-			local y = a[2] + (b[2] - a[2]) * (z - a[1]) / (b[1] - a[1])
-			low, high = math.min(low, y), math.max(high, y)
-		end
-	end
-	if low > high then
-		return 0, 0
-	end
-	return low, high
+-- The flooding the Holes page asks for, by the names of its sliders: which
+-- hold, how big and how low the hole is, and who bails. The answer's second
+-- word is how much the pump and the people clear, kilograms a second.
+function Dock.holed(k, args)
+	-- A pair of hands bails about half a litre a second with a bucket.
+	local bail = k.d.pump + (args.hole_crew or 0) * 0.5
+	return Dock.flooding(k, math.min(args.hole_hold or 1, k.d.holds), args.hole_size or 40, args.hole_low or 60, bail), bail
 end
 
-function Dock.holed(k, run, share)
-	local d = k.d
-	local size = Dock.HOLD
+-- The flooding's moment a share of the way through it, in hundredths.
+function Dock.moment(run, share)
 	local at = run.seconds * share / 100
-	local frame = run.frames[#run.frames]
 	for i = 1, #run.frames - 1 do
 		if run.frames[i + 1].seconds > at then
-			frame = run.frames[i]
-			break
+			return run.frames[i]
 		end
 	end
-	local lines = Shapes.blueprint(d, Hulls.boxes(d))
-	local scale = math.min((size.w - 90) / d.length, (size.h * 0.62) / (d.depth + d.keel + 0.5))
-	local water = size.h * 0.52
-	local middle = frame.middle or (d.depth / 2 + d.depth * 0.35)
-	local out = { water = water, turn = round(-frame.pitch, 2), cx = size.w / 2, cy = round(water + middle * scale, 1) }
-	local function to(z, y)
-		return z * scale, -y * scale
-	end
-	local hull = lines.side[1]
-	put(out, "h", hull, Dock.SIDE.hull, to)
-	-- Water lies level however the hull does, so its surface slopes across
-	-- the hull's own lines by as much as the hull is pitched.
-	local slope = math.tan(math.rad(out.turn))
-	local bow, stern = math.huge, -math.huge
-	for _, p in hull do
-		bow, stern = math.min(bow, p[1]), math.max(stern, p[1])
-	end
-	for i = 1, 6 do
-		local there = i <= d.holds
-		out["o" .. i] = if there then 1 else 0
-		-- The end holds run out to the bow and the stern.
-		local z1 = if i == 1 then bow + 0.01 else ((i - 1) / d.holds - 0.5) * d.length * 0.86
-		local z2 = if i == d.holds then stern - 0.01 else (i / d.holds - 0.5) * d.length * 0.86
-		local full = if there then clamp(frame.holds[i] or 0, 0, 1) else 0
-		local floors, tops, wide, room = {}, {}, {}, 0
-		for j = 1, TANK do
-			-- Closer together towards the bow and the stern, where the hull bends.
-			local t = (j - 1) / (TANK - 1)
-			if i == 1 and i == d.holds then
-				t = t * t * (3 - 2 * t)
-			elseif i == 1 then
-				t = t * t
-			elseif i == d.holds then
-				t = 1 - (1 - t) * (1 - t)
-			end
-			local z = z1 + (z2 - z1) * t
-			local low, high = within(hull, z)
-			floors[j] = { z, low }
-			tops[j] = high
-		end
-		for j = 1, TANK do
-			wide[j] = (floors[math.min(j + 1, TANK)][1] - floors[math.max(j - 1, 1)][1]) / 2
-			room += (tops[j] - floors[j][2]) * wide[j]
-		end
-		local low, high = -d.depth * 2, d.depth * 2
-		for _ = 1, 24 do
-			local level, held = (low + high) / 2, 0
-			for j, at_ in floors do
-				held += (clamp(level + at_[1] * slope, at_[2], tops[j]) - at_[2]) * wide[j]
-			end
-			if held < room * full then
-				low = level
-			else
-				high = level
-			end
-		end
-		local ring = table.clone(floors)
-		for j = TANK, 1, -1 do
-			table.insert(ring, { floors[j][1], if full > 0 then clamp(low + floors[j][1] * slope, floors[j][2], tops[j]) else floors[j][2] })
-		end
-		put(out, "t" .. i, ring, TANK * 2, to)
-		local wall = i < d.holds and d.walls > 0
-		out["w" .. i] = if wall then 1 else 0
-		out["wx" .. i] = round(z2 * scale, 1)
-		out["wy" .. i] = round(-(floors[TANK][2] + (tops[TANK] - floors[TANK][2]) * d.walls / 100) * scale, 1)
-		out["wf" .. i] = round(-floors[TANK][2] * scale, 1)
-	end
-	local hole = ((run.hold - 0.5) / d.holds - 0.5) * d.length * 0.86
-	local low, high = within(hull, hole)
-	out.hx = round(hole * scale, 1)
-	out.hy = round(-clamp(run.high, low, high) * scale, 1)
-	out.hr = round(clamp(math.sqrt(run.area / math.pi) * scale * 1.6, 4, 22), 1)
-	return out, frame
+	return run.frames[#run.frames]
 end
 
 return Dock

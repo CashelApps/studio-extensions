@@ -7,6 +7,7 @@
     "flooding": {"label": "Takes on water", "description": "Whether holes and seas over the side fill its holds, list it and in the end sink it. Off, it can't sink.", "kind": {"kind": "bool"}, "default": {"bool": true}},
     "toughness": {"label": "Blow its hull takes, metres a second", "description": "The hardest knock its hull takes without a hole: about 3 for planks, 5 for a cruising yacht, 9 for steel. 0 is a hull nothing can hole.", "kind": {"kind": "number", "min": 0, "max": 60, "step": 0.5}, "default": {"number": 4}},
     "shot_hole": {"label": "Hole a shot makes, square centimetres", "description": "What a weapon's hit on the hull opens: 5 for a bullet, 400 for a cannonball, 0 for none.", "kind": {"kind": "number", "min": 0, "max": 20000, "step": 5}, "default": {"number": 60}},
+    "starts": {"label": "Damage it starts with", "description": "How badly hurt the boat is when the game starts, in words: a hold, counted from the bow, then the hole in it in square centimetres, how high up the hull the hole is in metres from the middle, and how full of water the hold is, 0 to 100. Such as: hold 2, hole 60, high -0.4, water 35, hold 3, water 5. Empty is a sound, dry boat.", "kind": {"kind": "text", "max_chars": 256}, "default": {"text": ""}},
     "crew_work": {"label": "How fast people mend and bail", "description": "How fast each person aboard plugs holes and bails water while they work, where 1 is a strong pair of hands. 0 and nobody can.", "kind": {"kind": "number", "min": 0, "max": 50, "step": 0.1}, "default": {"number": 1}}
   },
   "state": {

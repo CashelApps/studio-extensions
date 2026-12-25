@@ -35,7 +35,6 @@ function run(input)
 		sizes = Dock.sizes(d),
 		verdicts = verdicts,
 		figures = figures,
-		side = Dock.side(k),
 		sails = d.rig ~= "none",
 		engine = d.motor ~= "none",
 		divided = d.holds > 1,

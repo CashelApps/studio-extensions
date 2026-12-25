@@ -1,0 +1,54 @@
+{
+  "viewer": "scene",
+  "trial": {
+    "tool": "show_boat",
+    "values_of": "dockyard",
+    "args": {
+      "show": "holed",
+      "trial": true
+    }
+  },
+  "frame": "changed",
+  "make": false,
+  "views": [
+    {
+      "name": "Her side",
+      "shortcut": "1",
+      "yaw": -90,
+      "pitch": 4
+    },
+    {
+      "name": "Off her bow",
+      "shortcut": "2",
+      "yaw": -118,
+      "pitch": 14
+    },
+    {
+      "name": "From above",
+      "shortcut": "3",
+      "yaw": -90,
+      "pitch": 80
+    }
+  ],
+  "tools": [
+    {
+      "kind": "button",
+      "label": "Her side",
+      "place": "top",
+      "does": "view:Her side"
+    },
+    {
+      "kind": "button",
+      "label": "Off her bow",
+      "place": "top",
+      "does": "view:Off her bow"
+    },
+    {
+      "kind": "button",
+      "label": "From above",
+      "place": "top",
+      "does": "view:From above"
+    }
+  ],
+  "about": "Your design holed on a copy of the game, her side seen through. Play carries on from the moment you chose."
+}

@@ -83,6 +83,10 @@
     "take_away": {
       "type": "boolean",
       "description": "Takes the race out of the game instead."
+    },
+    "trial": {
+      "type": "boolean",
+      "description": "Tries it on the stage's copy of the game."
     }
   }
 }

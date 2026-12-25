@@ -4,7 +4,7 @@ Boats you can sail, motor, hole and sink on any water in a 3D game, and
 the Dockyard, a screen to design and test them in. [Its docs](docs/index.md)
 say how to use it. This page is for reading or changing the source.
 
-The plugin needs Studio tools 5, sockets 12 and game script API 237.
+The plugin needs Studio tools 5, sockets 30 and game script API 237.
 
 ## What is in it
 
@@ -26,6 +26,8 @@ and runs them in Cashel, so another engine needs only that layer again.
 | `game/boat.luau`, `hull.luau`, `crew.luau`, `skipper.luau`, `weather.luau`, `race.luau`, `racer.luau`, `buoy.luau`, `to_come.luau` | The behaviours that run those rules as a game plays. |
 | `game/aboard.luau`, `dress.luau`, `fleet.luau`, `shaders/` | Reading the engine's boat, and drawing the shapes. |
 | `studio/yard.luau`, `pose.luau`, `harbour.luau`, `place.luau` | Writing a boat into a game, its controls and players, and finding open water. |
+| `studio/stage.luau`, `float.luau`, `show_boat.luau` | What the Dockyard's live views show, and the marks and words on them. |
+| `pictures/` | The boats, weathers and gauges on the pages' cards, all rendered in Cashel. |
 | `studio/dock.luau`, `forecast.luau`, `checks.luau`, `shared.luau` | What the Dockyard's pages and tools share. |
 | `studio/*.luau` with a `.schema.json` | One tool each, for the person's buttons and the assistant. |
 
