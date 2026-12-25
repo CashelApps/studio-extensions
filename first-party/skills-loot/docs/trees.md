@@ -7,10 +7,10 @@ Pick a tree at the top to see it drawn. Then:
 
 - **Move** a skill by dragging it. When it looks right, press **Keep these
   places**, and players see it that way.
-- **Open** a skill to change it beside the board.
+- Click a skill and press **Edit** to change it beside the board.
 - **Add a skill** makes one on this tree. **New tree** makes another tree,
   with a name, colour and drawing for its tab.
-- Right-click a skill to copy it or take it out.
+- **Copy** and **Take out** are beside **Edit**, and on a right-click.
 
 ## A skill
 

@@ -20,10 +20,10 @@ function run(input)
 	local k = Dock.know(d)
 	local force = args.wind_force or 5
 	local wind = Sea.wind_of(force)
-	local lines, polar = Dock.polar(k, force)
+	local polar = k.sails and Sails.polar(k.boat, wind, 5) or nil
 	local out = {
 		wind = `Force {whole(force)}, {Sea.word(force)}: {whole(Sea.knots(wind))} knots of wind`,
-		polar = lines, sails = polar ~= nil, engine = d.motor ~= "none" and k.f.floats,
+		sails = polar ~= nil, engine = d.motor ~= "none" and k.f.floats,
 		ways = {}, forces = {}, upwind = "", downwind = "", fastest = "", push = {}, unit = "N", engine_words = "",
 	}
 	local told = {}

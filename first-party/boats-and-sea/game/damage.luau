@@ -69,6 +69,28 @@ function Damage.dry(ship: Ship): { Hold }
 	return holds
 end
 
+-- The holds of a boat hurt before the game starts, from the words for it:
+-- a hold, then what is wrong in it, such as
+-- `hold 2, hole 60, high -0.4, water 35, hold 3, water 5`, with holes in
+-- square centimetres and water as how full of a hundred the hold is.
+function Damage.hurt(ship: Ship, words: string): { Hold }
+	local holds = Damage.dry(ship)
+	local hold = nil
+	for key, said in string.gmatch(words, "(%a+)%s+(%-?[%d%.]+)") do
+		local value = tonumber(said) or 0
+		if key == "hold" then
+			hold = holds[value]
+		elseif hold and key == "hole" then
+			hold.hole = math.max(value, 0) / 10000
+		elseif hold and key == "high" then
+			hold.high = clamp(value, -ship.depth / 2, ship.depth / 2)
+		elseif hold and key == "water" then
+			hold.water = clamp(value, 0, 100) / 100 * ship.each
+		end
+	end
+	return holds
+end
+
 -- Where a hold's middle is along the hull (z: negative towards the bow).
 function Damage.along(ship: Ship, hold: number): number
 	return ((hold - 0.5) / ship.holds - 0.5) * ship.length * 0.9

@@ -7,6 +7,7 @@ local yard = require("./yard")
 local place = require("./place")
 local harbour = require("./harbour")
 local Dock = require("./dock")
+local stage = require("./stage")
 local Hulls = require("game/hulls")
 
 -- The boat this press is about, among the game's own: the one `args.boat`
@@ -31,10 +32,11 @@ end
 -- stands, whatever they leave out as she has it.
 local function wanted(args, boat)
 	local old = boat and Hulls.read(boat.settings.design or "sloop")
-	if not old or args.kind or string.match(args.design or "", "%S") then
+	if not old or (args.kind and args.kind ~= old.kind) or string.match(args.design or "", "%S") then
 		return kit.design(args, Dock)
 	end
 	local values, over = Dock.values(old)
+	local before = table.clone(values)
 	local some = false
 	for key in values do
 		if args[key] ~= nil then
@@ -48,7 +50,8 @@ local function wanted(args, boat)
 	-- What she has past the sliders' ends stays too, unless its slider moved.
 	local kept = {}
 	for _, key in over do
-		if args[if key == "length" then "size" else key .. "_share"] == nil then
+		local slider = if key == "length" then "size" else key .. "_share"
+		if args[slider] == nil or args[slider] == before[slider] then
 			kept[key] = old[key]
 		end
 	end
@@ -84,12 +87,15 @@ local function asked(args)
 	return nil, nil, args.facing
 end
 
+-- What a press says of how she handles, as the Boat part's own settings.
+local function handles(args)
+	return { sailing = if args.sailing == "crew" then "auto" else args.sailing, moors = args.moors }
+end
+
 local function refit(w, d, boat, args)
-	local settings = {}
-	for _, key in { "sailing", "moors" } do
-		if args[key] ~= nil then
-			settings[key] = args[key]
-		end
+	local settings = handles(args)
+	if boat.settings.sailing == "none" and args.sailing ~= "hands" then
+		settings.sailing = nil
 	end
 	yard.refit(w, d, boat.id, boat.name, boat.behaviour, settings)
 	-- A hull nobody has toughened takes the knocks its new kind takes.
@@ -105,19 +111,21 @@ local function refit(w, d, boat, args)
 		end
 	end
 	if not where then
-		return "where she lay"
+		return "where she lay", nil
 	end
 	local x, z, facing = asked(args)
 	x, z = x or where.position[1], z or where.position[3]
 	local water = place.water(kit.waters(), x, z)
+	local heading = harbour.heading(where.rotation)
+	local lies = nil
 	if where.parent.kind == "scene" and water then
-		local heading = harbour.heading(where.rotation)
 		local aboard = harbour.aboard(old, where.position, heading)
 		local at = { x, water.level + yard.height(d), z }
 		w:set(boat.id, if facing then { position = at, rotation = { 0, -facing, 0 } } else { position = at })
 		harbour.stand(w, d, at, facing or heading, aboard)
+		lies = { at = at, heading = facing or heading, level = water.level, scene = where.parent.id }
 	end
-	return if facing then "where you put her" else "where she lay"
+	return if facing then "where you put her" else "where she lay", lies
 end
 
 local function launch(w, d, name, args)
@@ -143,10 +151,10 @@ local function launch(w, d, name, args)
 		taken[kit.line(line).id] = true
 	end
 	local id = kit.free(taken, kit.slug(name))
-	yard.build(w, d, id, name, { scene = berth.water.scene or harbour.scene(waters) }, { berth.x, berth.water.level, berth.z }, heading, {
-		sailing = args.sailing, moors = args.moors,
-	}, { toughness = kit.tough(d) })
-	return id, place.from(berth.x, berth.z, from.x, from.z, if start then "the player" else from.name)
+	yard.build(w, d, id, name, { scene = berth.water.scene or harbour.scene(waters) }, { berth.x, berth.water.level, berth.z }, heading, handles(args), { toughness = kit.tough(d) })
+	return id, place.from(berth.x, berth.z, from.x, from.z, if start then "the player" else from.name), {
+		at = { berth.x, berth.water.level + yard.height(d), berth.z }, heading = heading, level = berth.water.level, scene = berth.water.scene,
+	}
 end
 
 function run(input)
@@ -165,26 +173,28 @@ function run(input)
 	local w = yard.writer()
 	yard.materials(w, main.materials or {})
 	yard.car(w, (main.state or {}).car)
-	local id, where, reason
+	local id, where, lies, reason
 	if boat then
-		id, where = boat.id, refit(w, d, boat, args)
+		id = boat.id
+		where, lies = refit(w, d, boat, args)
 		if kit.templates()[boat.id] then
 			to_come(w, d, boat)
 		end
 		reason = `Refit {boat.name}`
 	else
-		id, where = launch(w, d, name, args)
+		id, where, lies = launch(w, d, name, args)
 		reason = `Launch {name}`
 	end
-	if args.trial then
-		studio.apply_game_edits({ edits = w.edits, reason = "Try " .. name })
-		return { says = `{name}, tried on the water.` }
-	end
-
 	local keys = harbour.controls(w, args.sailing == "hands")
 	local crewed = harbour.crew(w, false)
 	studio.apply_game_edits({ edits = w.edits, reason = reason })
-	kit.show({ name = name, boat = id })
+	if not args.trial then
+		-- A boat asked for in words is on the page's sliders from now on, or
+		-- they would refit her as the boat they last showed.
+		local show = if args.kind or string.match(args.design or "", "%S") then Dock.values(d) else {}
+		show.name, show.boat, show.sailing, show.moors = name, id, args.sailing, args.moors
+		pcall(kit.show, show)
+	end
 
 	local says = { if boat then `{name} is refitted as {Dock.called(d)} {where}.` else `{name}, {Dock.called(d)}, lies {where}.` }
 	if #harbour.players() == 0 then
@@ -198,5 +208,15 @@ function run(input)
 	if #w.added > 0 then
 		table.insert(says, `Added the controls it needs: {string.lower(table.concat(w.added, "; "))}.`)
 	end
-	return { says = table.concat(says, " "), boat = id, name = name }
+	local answer = { says = table.concat(says, " "), boat = id, name = name }
+	if args.trial and lies then
+		-- On the stage she is seen from off her bow, with her sizes on her.
+		harbour.in_view(lies.scene)
+		stage.lens(harbour.lens())
+		local toward = place.sight(lies.at[1], lies.at[3], math.max(d.length * 2, lies.at[2] * 2), lies.heading + 118, place.boats(id))
+		local drawings, look = stage.sizes(Dock.know(d), lies.at, lies.heading, lies.level, toward)
+		answer.look = look
+		answer.drawings = if args.marks == false then nil else drawings
+	end
+	return answer
 end

@@ -121,7 +121,8 @@ end
 
 --- A hero for the rules to work out, levelled up sensibly: every skill
 --- point it would have by then spent on what opens first, one tree after
---- another. `gear` is a list of item ids, worn at the hero's level.
+--- another, but for the `keeps` points it has still to spend. `gear` is a
+--- list of item ids, worn at the hero's level.
 function Heroes.build(B, how)
 	local level = math.clamp(math.floor(how.level or 1), 1, B.levels.most)
 	local class = B.by.classes[how.class or ""]
@@ -147,11 +148,11 @@ function Heroes.build(B, how)
 			end
 		end
 		skills = if #skills > 0 then skills else B.skills
-		local more = true
-		while more and left > 0 do
+		local more, keeps = true, how.keeps or 0
+		while more and left > keeps do
 			more = false
 			for _, skill in skills do
-				if left > 0 and Rules.can_learn(B, hero, left, skill.id) then
+				if left - skill.cost >= keeps and Rules.can_learn(B, hero, left, skill.id) then
 					hero.ranks[skill.id] = (hero.ranks[skill.id] or 0) + 1
 					left -= skill.cost
 					more = true

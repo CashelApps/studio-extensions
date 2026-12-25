@@ -88,6 +88,10 @@ Send `boats_hole` to a boat to hole it, `boats_mend` to mend it, and
 your scripts" has them all. Read `boats_crew` on the player for the boat
 they are on, rather than working it out.
 
+A boat that starts the game hurt, for a rescue or a wreck, takes it in
+words in its Hull behaviour's `starts`, such as `hold 2, hole 60, high
+-0.4, water 35`.
+
 To add boats as the game plays, build one, set its `template` to true and
 run `fix_boats`, which names its design in Boats to come. Then a script
 copies it with `game.spawn_xyz(id, x, y, z)`.

@@ -8,7 +8,7 @@ grapple, a turbo boost.
 | Kind | What it does |
 | --- | --- |
 | Shot | Fires something that flies: a fireball, an arrow, a rocket. |
-| Area | Strikes a place in reach: a meteor, a trap, a rain of arrows. |
+| Area | Strikes a place in reach: a meteor, a trap, a rain of arrows. It can be seen coming down from above. |
 | Around its user | Strikes everything round its user: a shockwave. |
 | Cone | Strikes what is in front: a cleave, a breath of fire. |
 | Chain | Strikes the nearest foe and jumps on to more: lightning. |
@@ -17,8 +17,10 @@ grapple, a turbo boost.
 | Summon | Brings an object into play beside its user. |
 | A script of your own | Shows where it lands, and [your script](scripts.md#an-ability-of-your-own) does the rest: watering a bed, casting a line, calling a horse. |
 
-The form shows only what that kind uses. **As it plays** works out what a
-hero of level 10 would do with it.
+The form shows only what that kind uses. Above it a hero uses the ability
+over and over on straw dummies, or on friends when it is one that helps, so
+you see its reach, its ring and its colour as you change them. **As it
+plays** works out what a hero of level 10 would do with it.
 
 - **Damage or healing** is a number or a [formula](formulas.md), such as
   `12 + 1.8 * mind + weapon`. `weapon` is the damage of what they hold.
