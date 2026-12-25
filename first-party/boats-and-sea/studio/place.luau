@@ -122,7 +122,7 @@ function place.boats(skip_id)
 		if object.id ~= skip_id and not templates[object.id] then
 			local size = object.fields.collider_size
 			local v = size and (size.vector3 or size.vector)
-			table.insert(out, { id = object.id, name = object.name, x = object.position[1], y = object.position[2], z = object.position[3], long = if v then math.max(v[1], v[3]) else math.max(object.scale[1], object.scale[3]) })
+			table.insert(out, { id = object.id, name = object.name, scene = object.parent.kind == "scene" and object.parent.id or nil, x = object.position[1], y = object.position[2], z = object.position[3], long = if v then math.max(v[1], v[3]) else math.max(object.scale[1], object.scale[3]) })
 		end
 	end
 	return out

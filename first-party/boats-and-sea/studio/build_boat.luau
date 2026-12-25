@@ -123,7 +123,7 @@ local function refit(w, d, boat, args)
 		local at = { x, water.level + yard.height(d), z }
 		w:set(boat.id, if facing then { position = at, rotation = { 0, -facing, 0 } } else { position = at })
 		harbour.stand(w, d, at, facing or heading, aboard)
-		lies = { at = at, heading = facing or heading, level = water.level }
+		lies = { at = at, heading = facing or heading, level = water.level, scene = where.parent.id }
 	end
 	return if facing then "where you put her" else "where she lay", lies
 end
@@ -153,7 +153,7 @@ local function launch(w, d, name, args)
 	local id = kit.free(taken, kit.slug(name))
 	yard.build(w, d, id, name, { scene = berth.water.scene or harbour.scene(waters) }, { berth.x, berth.water.level, berth.z }, heading, handles(args), { toughness = kit.tough(d) })
 	return id, place.from(berth.x, berth.z, from.x, from.z, if start then "the player" else from.name), {
-		at = { berth.x, berth.water.level + yard.height(d), berth.z }, heading = heading, level = berth.water.level,
+		at = { berth.x, berth.water.level + yard.height(d), berth.z }, heading = heading, level = berth.water.level, scene = berth.water.scene,
 	}
 end
 
@@ -211,6 +211,8 @@ function run(input)
 	local answer = { says = table.concat(says, " "), boat = id, name = name }
 	if args.trial and lies then
 		-- On the stage she is seen from off her bow, with her sizes on her.
+		harbour.in_view(lies.scene)
+		stage.lens(harbour.lens())
 		local toward = place.sight(lies.at[1], lies.at[3], math.max(d.length * 2, lies.at[2] * 2), lies.heading + 118, place.boats(id))
 		local drawings, look = stage.sizes(Dock.know(d), lies.at, lies.heading, lies.level, toward)
 		answer.look = look

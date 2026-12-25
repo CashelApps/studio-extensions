@@ -353,6 +353,35 @@ function harbour.scene(waters)
 	return studio.read_game({}).scenes[1].id
 end
 
+-- How many degrees the game's camera sees from top to bottom in the scene it
+-- starts in, which the Dockyard's live views look through.
+function harbour.lens()
+	local first = kit.start_scene()
+	for _, camera in kit.query({ "camera" }, { "camera", "fov" }) do
+		local on, fov = camera.fields.camera, camera.fields.fov
+		if on and on.bool and (camera.parent.kind ~= "scene" or camera.parent.id == first.id) then
+			return fov and (fov.number or fov.int) or 60
+		end
+	end
+	return 60
+end
+
+-- Stops a live view whose water is in another scene than the one it shows:
+-- it would be a picture of something else with her marks on it. A `scene`
+-- nobody knows is taken to be the right one.
+function harbour.in_view(scene)
+	local first = kit.start_scene()
+	if scene and scene ~= first.id then
+		local name = scene
+		for _, one in studio.read_game({}).scenes do
+			if one.id == scene then
+				name = one.name or scene
+			end
+		end
+		error(`This view shows {first.name or first.id}, the scene the game starts in, and the water is in {name}. The buttons beside it still work there.`, 0)
+	end
+end
+
 -- A sea for a game with none, a metre under the feet of whoever plays, so
 -- land stays dry. Answers it as `kit.waters` lists one.
 function harbour.sea(w, level)

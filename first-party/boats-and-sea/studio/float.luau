@@ -20,6 +20,18 @@ function float.berth(d, clear)
 	if #waters == 0 then
 		error("This game has no water to show her on. Press Add a sea first.", 0)
 	end
+	-- What the view shows is the scene the game starts in.
+	local first = kit.start_scene().id
+	local seen = {}
+	for _, water in waters do
+		if not water.scene or water.scene == first then
+			table.insert(seen, water)
+		end
+	end
+	if #seen == 0 then
+		harbour.in_view(waters[1].scene)
+	end
+	waters = seen
 	local start = place.start()
 	local from = start or { x = 0, z = 0 }
 	local others = place.boats(nil)

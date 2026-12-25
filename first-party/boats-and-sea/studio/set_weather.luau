@@ -12,14 +12,21 @@ local Hulls = require("game/hulls")
 local Sea = require("game/sea")
 
 -- On the stage: the moment of the plan the page is at, round the first boat
--- of the game, or a sloop put there to ride it. It goes on from that moment
+-- of the scene it starts in, or a sloop put there to ride it. It goes on from that moment
 -- when it plays.
 local function try(w, args, plan)
 	local from, waves = args.weather_from or 270, args.weather_waves or 0.5
 	local now, says, words = Forecast.moment(plan, args.weather_at or 0, from, args.weather_ease or 30, waves)
 	harbour.sky(w, now, waves, args.weather_sky ~= false)
 	local at, long
-	local boat = place.boats(nil)[1]
+	stage.lens(harbour.lens())
+	local first, boat = kit.start_scene().id, nil
+	for _, one in place.boats(nil) do
+		if not one.scene or one.scene == first then
+			boat = one
+			break
+		end
+	end
 	if boat then
 		at, long = { boat.x, boat.y, boat.z }, boat.long
 	else

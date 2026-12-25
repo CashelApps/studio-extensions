@@ -333,6 +333,20 @@ function kit.space()
 	return string.match(read.content or "", '"space"%s*:%s*"(%w+)"') or "2d"
 end
 
+-- The scene the game starts in, which every live view of the Dockyard's
+-- shows: the one it chose, or its first.
+function kit.start_scene()
+	local read = studio.read_game_file({ path = "game.json", limit = 400 })
+	local chosen = string.match(read.content or "", '"start_scene"%s*:%s*"([^"]+)"')
+	local scenes = studio.read_game({}).scenes
+	for _, scene in scenes do
+		if scene.id == chosen then
+			return scene
+		end
+	end
+	return scenes[1]
+end
+
 -- Objects matching `ask`, as read lines that show their `fields`.
 function kit.find(ask)
 	ask.fields = ask.fields or { "position" }

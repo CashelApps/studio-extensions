@@ -81,8 +81,18 @@ local function facing(shown)
 end
 
 -- The narrowest a page's stage is for its height, unless the page puts it
--- beside something, and how far up and down most games' cameras see.
-local WIDE, SEES = 1.5, math.tan(math.rad(30))
+-- beside something.
+local WIDE = 1.5
+-- How far up and down the game's camera sees at one metre off, as a stage's
+-- view looks through its lens. Most see 60 degrees.
+local SEES = math.tan(math.rad(30))
+
+-- Takes the lens of the camera the view is drawn through: how many degrees
+-- it sees from top to bottom.
+function stage.lens(degrees)
+	SEES = math.tan(math.rad(math.clamp(degrees or 60, 10, 150) / 2))
+end
+
 -- How wide a letter and how high a line of a stage's words are, as shares of
 -- the picture's height, and the room left round them.
 local LETTER, LINE, ROOM = 0.0175, 0.028, 0.012
@@ -320,6 +330,11 @@ function stage.reach(d)
 	return math.max(d.length * 3.2, 12)
 end
 
+-- Whether there is too little wind to sail in at all.
+function stage.becalmed(polar)
+	return polar.top < 0.05
+end
+
 -- The Sailing page: how far she gets in the same time on every heading, as
 -- arrows on the water round her, looked at up the wind from above.
 --
@@ -335,10 +350,17 @@ function stage.ways(k, polar, force, from, at, level)
 	end
 	local middle = { at[1], high, at[3] }
 	local blows = out(0, polar.up_speed + polar.top * 0.5)
+	-- Never nearer than has all of her in it, whichever way she lies.
+	local top, half = at[2] + reaches(d), d.length / 2
 	local shown = near(look({ at[1], level, at[3] }, reach * 0.86, 0, 2, from, 46), {
 		blows, out(polar.top_angle, polar.top), out(-polar.top_angle, polar.top), out(polar.down, polar.down_speed),
+		{ at[1], top, at[3] }, { at[1] + half, high, at[3] }, { at[1] - half, high, at[3] }, { at[1], high, at[3] + half }, { at[1], high, at[3] - half },
 	})
 	local m = marks(shown)
+	if stage.becalmed(polar) then
+		m:say({ at[1], top, at[3] }, "No wind, so she lies still", WHITE, { 0, 1, 0 })
+		return m.list, shown
+	end
 	local wind = { math.sin(math.rad(from)), 0, -math.cos(math.rad(from)) }
 	local lee = { -wind[1], 0, -wind[3] }
 	-- The line the tips of all the arrows would draw, from the nearest to
@@ -414,13 +436,24 @@ function stage.leaning(k, x, level, z, heading, heel)
 	local function at(across, high)
 		return { x + math.cos(h) * across, high, z + math.sin(h) * across }
 	end
-	for _, ring in Shapes.blueprint(d, Hulls.boxes(d)).end_on do
+	-- A wide raft's many logs are drawn with fewer sides, as a list of marks
+	-- holds only so many lines.
+	local rings = Shapes.blueprint(d, Hulls.boxes(d)).end_on
+	local each = if #rings > 12 then 3 else 1
+	for _, ring in rings do
 		local low = math.huge
 		for _, p in ring do
 			low = math.min(low, p[2])
 		end
 		if low < d.depth * 0.4 then
-			m:below(ring, level, function(p)
+			local drawn = ring
+			if each > 1 and #ring > 4 then
+				drawn = {}
+				for i = 1, #ring, each do
+					table.insert(drawn, ring[i])
+				end
+			end
+			m:below(drawn, level, function(p)
 				return boat.to(p[1], p[2], 0)
 			end, BELOW)
 		end
@@ -464,7 +497,8 @@ function stage.holed(k, run, frame, x, level, z, heading)
 		local along = Damage.along(ship, i)
 		local colour = if full > 0.66 then BAD elseif full > 0.02 then WATER else WHITE
 		m:line(boat.to(0, -d.depth * 0.3, along), boat.to(0, under, along), colour)
-		m:say(boat.to(0, under, along), `{math.floor(full * 100 + 0.5)}% full`, colour, down)
+		-- Many holds lie close together, with room for the number alone.
+		m:say(boat.to(0, under, along), `{math.floor(full * 100 + 0.5)}%{if d.holds > 4 then "" else " full"}`, colour, down)
 	end
 	if run.area > 0 then
 		local along = Damage.along(ship, run.hold)

@@ -202,6 +202,9 @@ function run(input)
 		table.insert(w.edits, { edit = "delete_objects", objects = old })
 	end
 	local scene = water.scene or harbour.scene(waters)
+	if args.trial then
+		harbour.in_view(scene)
+	end
 	local ids = {}
 	for i, mark in laid.marks do
 		if i < #laid.marks then
@@ -271,6 +274,7 @@ function run(input)
 		table.insert(says, `{short} more had no room behind the line.`)
 	end
 	if args.trial then
+		stage.lens(harbour.lens())
 		local drawings, look = stage.course(laid, waiting, from, force, water.level)
 		return { says = table.concat(says, " "), race = line, drawings = drawings, look = look }
 	end

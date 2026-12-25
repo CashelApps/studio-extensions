@@ -53,6 +53,9 @@ local function sailing(w, args, d, k)
 	w:give(BOAT, "boats_skipper", { mode = "round", marks = BOAT .. "-mark", power = "sails" })
 	harbour.blow(w, force, from)
 	local drawings, look = stage.ways(k, polar, force, from, { at.x, spot[2], at.z }, level)
+	if stage.becalmed(polar) then
+		return drawings, look, `{Dock.title(d)} in {Sea.word(force)}. There is no wind to sail in, so she lies still.`
+	end
 	return drawings, look, `{Dock.title(d)} in {Sea.word(force)}. Each arrow is how far she gets in the same time. Press Play to watch her sail.`
 end
 
@@ -109,6 +112,7 @@ function run(input)
 	if not k.f.floats then
 		error("This boat is too heavy to float. Make it lighter, wider or deeper on the Design page.", 0)
 	end
+	stage.lens(harbour.lens())
 	local w = yard.writer()
 	local drawings, look, says = (SHOWS[args.show or "sailing"] or sailing)(w, args, d, k)
 	studio.apply_game_edits({ edits = w.edits, reason = "Show " .. Dock.title(d) })
