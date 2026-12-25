@@ -8,6 +8,7 @@ local Rules = require("game/rules")
 local Mounts = require("game/mounts")
 local common = require("./common")
 local game = require("./game")
+local night = require("./night")
 local placing = require("./placing")
 local sizes = require("./sizes")
 local standing_flat = require("./standing_flat")
@@ -282,6 +283,18 @@ function standing.show(book, build, shot)
 				settings = { shape = "box", position = piece.position, scale = piece.scale, colour = piece.colour, body = "static", collider = "box" },
 			}))
 		end
+	end
+	-- In a game set for the dark it has a lamp, in front and above, so it can be
+	-- seen as it is. Named after its base, apart from the slots.
+	local lamp = { 0.2, HIGH + 0.7, -0.9 }
+	local lit = night.lamp(1.15)
+	if lit then
+		common.join(edits, common.create({
+			id = `{standing.ID}_base_lamp`,
+			name = "Lamp",
+			parent = standing.ID,
+			settings = { light = "point", position = lamp, intensity = lit, light_colour = "#fff3e2", range = 3, cast_shadow = false },
+		}))
 	end
 	-- From in front, a little above: its front is the side it is turned by.
 	local look = { objects = { standing.ID }, yaw = (turn + 180) % 360, pitch = -6 }

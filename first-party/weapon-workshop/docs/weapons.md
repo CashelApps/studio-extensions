@@ -158,6 +158,9 @@ same way.
 The pages only show the weapon and leave the game as it is. Your assistant can
 leave the stand in the game as a showpiece, near where the player starts.
 
+In a game set at night or in a dim room the stand has a small lamp of its own
+and the marks glow less, so both read as they do by day.
+
 ```cashel-call
 {
   "space": "3d",

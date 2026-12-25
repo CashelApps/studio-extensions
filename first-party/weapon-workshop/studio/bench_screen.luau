@@ -779,7 +779,8 @@ function screen.make(book, options)
 			for _, line in worn_in(book, finish, options, limits) do
 				add("        " .. line)
 			end
-			add(`        <span class="ww-of"><span class="ww-line"><span class="ww-called">{safe(finish.name)}</span>{worn("marks", at - 1, "On")}</span>`)
+			-- The wide picture leaves a line of words little room, so "On" goes under the name.
+			add(`        <span class="ww-of"><span class="ww-line"><span class="ww-called">{safe(finish.name)}</span></span>{worn("marks", at - 1, "On")}`)
 			add(`        {marks("marks", at - 1, finish.unlock, {})}</span></button>`)
 			local sold = buy("marks", at - 1, "buy_finish", finish, options.money_name)
 			if sold ~= "" then

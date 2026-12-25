@@ -8,6 +8,7 @@
 local Rules = require("game/rules")
 local common = require("./common")
 local game = require("./game")
+local night = require("./night")
 local util = require("./util")
 
 local target = {
@@ -327,6 +328,7 @@ function target.show(parent: string, options)
 
 	local marks = target.marks(stats, options.far)
 	local pieces = face(options, marks, wide)
+	local glows = night.share()
 	for _, piece in pieces do
 		-- Left on the stand is right on the board, which faces whoever looks at it.
 		local id = add(piece.id, piece.name, {
@@ -334,7 +336,7 @@ function target.show(parent: string, options)
 			position = { short(across - piece.x * wide), short(aim + piece.y * wide), short(-0.012 - piece.layer * STEP) },
 			scale = { short(piece.size[1] * wide), short(piece.size[2] * wide), THIN },
 			colour = piece.colour,
-			glow_strength = piece.glow,
+			glow_strength = if piece.glow then piece.glow * glows else nil,
 			glow_colour = if piece.glow then piece.colour else nil,
 			cast_shadow = false,
 			animation = if piece.shot then `{parent}_shot_{piece.shot}` else nil,
@@ -359,7 +361,7 @@ function target.show(parent: string, options)
 		position = { short(weapon.tip + flash[1] * 0.45), short(weapon.muzzle), 0 },
 		scale = { 0.001, 0.001, 0.001 },
 		colour = COLOURS.flash,
-		glow_strength = 30,
+		glow_strength = 30 * glows,
 		glow_colour = "#ffb35c",
 		cast_shadow = false,
 		animation = `{parent}_flash`,
