@@ -1,6 +1,6 @@
 ---
 name: melee-combat
-description: Use the Melee combat plugin in Cashel Studio to give a player or an enemy hand-to-hand fights with combos, blocks, parries, dodges, lock-on and stamina, add a sparring partner or a rival, write or edit a combo set, weigh styles against each other, and add health and stamina bars.
+description: Use the Melee combat plugin in Cashel Studio to give a player or an enemy hand-to-hand fights with combos, blocks, parries, dodges, lock-on and stamina, add a sparring partner or a rival, make weapons of the game's own (draw a sword, an axe or a staff, or fit a model the person brought in) and hand them over, write or edit a combo set, weigh styles and weapons against each other, and add health and stamina bars.
 ---
 
 # Melee combat
@@ -50,6 +50,42 @@ or behaviour tree. That script walks it about and sends it `fight_light`,
 `fight_heavy`, `fight_special`, `fight_dodge`, `fight_parry`, `fight_guard`
 or `fight_stop` with `game.emit`.
 
+## Make the game's own weapons
+
+A Weapon is an asset of the game: a model or a picture with how it is held,
+its numbers, its sounds and its moves. `list_weapons` says which there are.
+
+```json
+{ "name": "Sunblade", "kind": "greatsword", "made_of": "crystal", "glow": "#ffcf6b", "look": "realistic" }
+```
+
+- `make_weapon` draws one with the forge. Kinds: `sword`, `greatsword`,
+  `curved_sword`, `dagger`, `spear`, `axe`, `hammer`, `mace`, `staff` and
+  `claws`. Give it the game's own `look`: `realistic`, `toon`, `low_poly`,
+  `pixel` or `hand_drawn`. Shape it to what was asked for, with its sizes, colours,
+  `curve`, `wave`, `teeth`, `beard`, `guard` and `pommel`, rather than leave
+  every weapon its kind's plain one.
+- With `weapon`, it reshapes that one: send only what changes. Its power, pace,
+  reach and knock follow its shape unless you set them.
+- `starter_weapons` makes four at once, and `arm_the_player` hands them to the
+  player with a button to change between them.
+- `fit_weapon` makes one of a `model` the game has, by measuring it. Look at
+  the result in the hand. When it is held by its tip, send `other_end`. When the
+  wrong side leads, use `turn_weapon`.
+- `give_weapon` puts one in a fighter's hands from the start, or with `beside`
+  adds it to what the player changes between. `make_fighter` takes `weapon` too.
+- `save_moves` with `weapon` gives it moves of its own. `frame_data`,
+  `load_moves`, `practice` and `try_bout` (`one_weapon`, `two_weapon`) read them.
+- `show_swing` works out how one moves through its `Light`, `Heavy` or
+  `Special` blow or its `Best string`, with the damage, reach and seconds of
+  each. The person sees it played in the Weapon's 3D view. `weapon_range` sets
+  up a range of its own to swing it on.
+- `try_weapon` is for the person's own game as they play. It keeps nothing, so
+  use `give_weapon` to change what somebody holds from the start.
+- In play, a script hands one over by its name:
+  `require(game.ReplicatedStorage["contract-melee-1"]).take_weapon(hero, "Sunblade")`.
+  Use it for chests, shops, crafting and pick-ups.
+
 ## Write a move set
 
 Check first, then give it:
@@ -78,8 +114,9 @@ it is written. Numbers left out are the blow's own.
   set `clips` on Fight looks, such as `light: Slash, guard: Block, hurt: Hit`.
   `struck` is a blow it stands through, and plays `hurt` when it isn't named.
   Worked-out poses use rig controls 3 to 7.
-- A plain weapon of its style is drawn in its hand until the game gives it
-  one of its own. `weapon` on Fight looks picks another or `none`.
+- A plain weapon of its style is drawn in its hand until it holds one of the
+  game's Weapons, or the game gives it a held object. `weapon` on Fight looks
+  picks another plain one or `none`.
 - `add_bars` adds health, stamina, the rival and the combo count, in the look
   that fits the game: `plain`, `pixel`, `storybook`, `sci_fi` or `cartoon`,
   in the `corner` or `versus`. It replaces its own marked block only.
