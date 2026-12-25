@@ -1,0 +1,366 @@
+{
+  "label": "Regiment",
+  "version": 1,
+  "description": "One block of soldiers in a huge battle: it marches, charges, fights, shoots, tires, loses heart, runs and rallies as one. Put it on an object that faces the way it looks, give it the ranks behaviour to draw its soldiers, and put one Battle in the scene.",
+  "settings": {
+    "kind": {
+      "label": "Kind of soldier",
+      "description": "Which soldiers they are: militia, swordsmen, spearmen, pikemen, heavy_infantry, archers, crossbowmen, skirmishers, light_cavalry, heavy_cavalry, gunners, riflemen, artillery, beasts, giants or horde, or one of the battle's own kinds. The name says how they fight; the ranks' figure says what they look like.",
+      "kind": {
+        "kind": "text",
+        "max_chars": 64
+      },
+      "default": {
+        "text": "swordsmen"
+      }
+    },
+    "soldiers": {
+      "label": "Soldiers",
+      "description": "How many soldiers it starts with. 0 takes its kind's usual number.",
+      "kind": {
+        "kind": "int",
+        "min": 0,
+        "max": 2000
+      },
+      "default": {
+        "int": 0
+      }
+    },
+    "army": {
+      "label": "Army",
+      "description": "Which army it is in, 1 to 4.",
+      "kind": {
+        "kind": "int",
+        "min": 1,
+        "max": 4
+      },
+      "default": {
+        "int": 1
+      }
+    },
+    "formation": {
+      "label": "Formation",
+      "description": "How it stands: line, deep, column, square, wedge, loose, shield_wall or ring, or one of the battle's own formations.",
+      "kind": {
+        "kind": "text",
+        "max_chars": 64
+      },
+      "default": {
+        "text": "line"
+      }
+    },
+    "files": {
+      "label": "Files wide",
+      "description": "How many soldiers stand side by side. 0 takes the formation's own width.",
+      "kind": {
+        "kind": "int",
+        "min": 0,
+        "max": 500
+      },
+      "default": {
+        "int": 0
+      }
+    },
+    "stands": {
+      "label": "Stands its ground",
+      "description": "Fights only what comes to it and never goes for an enemy by itself.",
+      "kind": {
+        "kind": "bool"
+      },
+      "default": {
+        "bool": false
+      }
+    },
+    "general": {
+      "label": "Holds the general",
+      "description": "The army's general rides with it: regiments near it hold their nerve longer, until it falls.",
+      "kind": {
+        "kind": "bool"
+      },
+      "default": {
+        "bool": false
+      }
+    },
+    "arrive": {
+      "label": "Arrives after",
+      "description": "Seconds into the battle before it comes on, for reinforcements. 0 is there from the start.",
+      "kind": {
+        "kind": "int",
+        "min": 0,
+        "max": 4000
+      },
+      "default": {
+        "int": 0
+      }
+    },
+    "per_figure": {
+      "label": "Soldiers to a figure",
+      "description": "How many soldiers each drawn figure stands for. 1 draws every one; 5 draws a fifth of them, for the biggest battles.",
+      "kind": {
+        "kind": "int",
+        "min": 1,
+        "max": 100
+      },
+      "default": {
+        "int": 1
+      }
+    },
+    "fits": {
+      "label": "Stretches to its block",
+      "description": "In a flat game, sizes its object to the ground its soldiers take up, so a plain box or picture shows the block widen, deepen and thin out. A 3D game draws the soldiers with ranks instead.",
+      "kind": {
+        "kind": "bool"
+      },
+      "default": {
+        "bool": false
+      }
+    }
+  },
+  "state": {
+    "regiment": {
+      "label": "Regiment",
+      "fields": {
+        "men": {
+          "label": "Soldiers left, soldiers at the start",
+          "kind": {
+            "kind": "vector",
+            "min": -1000000,
+            "max": 1000000,
+            "step": 0.001
+          },
+          "default": {
+            "vector": [
+              0,
+              0
+            ]
+          }
+        },
+        "heart": {
+          "label": "Morale, tiredness",
+          "kind": {
+            "kind": "vector",
+            "min": -1000000,
+            "max": 1000000,
+            "step": 0.001
+          },
+          "default": {
+            "vector": [
+              0,
+              0
+            ]
+          }
+        },
+        "doing": {
+          "label": "What it does, its order (numbers in the plugin's docs)",
+          "kind": {
+            "kind": "vector",
+            "min": 0,
+            "max": 64,
+            "step": 1
+          },
+          "default": {
+            "vector": [
+              1,
+              1
+            ]
+          }
+        },
+        "foes": {
+          "label": "The regiment it was sent at, the one it fights",
+          "kind": {
+            "kind": "vector",
+            "min": 0,
+            "max": 9007199254740991,
+            "step": 1
+          },
+          "default": {
+            "vector": [
+              0,
+              0
+            ]
+          }
+        },
+        "goal": {
+          "label": "Where it goes",
+          "kind": {
+            "kind": "vector",
+            "min": -1000000,
+            "max": 1000000,
+            "step": 0.001
+          },
+          "default": {
+            "vector": [
+              0,
+              0
+            ]
+          }
+        },
+        "face": {
+          "label": "Which way it will face",
+          "kind": {
+            "kind": "vector",
+            "min": -1,
+            "max": 1,
+            "step": 0.0001
+          },
+          "default": {
+            "vector": [
+              0,
+              -1
+            ]
+          }
+        },
+        "heading": {
+          "label": "Which way it faces",
+          "kind": {
+            "kind": "vector",
+            "min": -1,
+            "max": 1,
+            "step": 0.0001
+          },
+          "default": {
+            "vector": [
+              0,
+              -1
+            ]
+          }
+        },
+        "speed": {
+          "label": "How fast it moves",
+          "kind": {
+            "kind": "vector",
+            "min": -1000,
+            "max": 1000,
+            "step": 0.001
+          },
+          "default": {
+            "vector": [
+              0,
+              0
+            ]
+          }
+        },
+        "home": {
+          "label": "Where it started",
+          "kind": {
+            "kind": "vector",
+            "min": -1000000,
+            "max": 1000000,
+            "step": 0.001
+          },
+          "default": {
+            "vector": [
+              0,
+              0
+            ]
+          }
+        },
+        "via": {
+          "label": "The next corner of its way",
+          "kind": {
+            "kind": "vector",
+            "min": -1000000,
+            "max": 1000000,
+            "step": 0.001
+          },
+          "default": {
+            "vector": [
+              0,
+              0
+            ]
+          }
+        },
+        "wear": {
+          "label": "Wounds, shock",
+          "kind": {
+            "kind": "vector",
+            "min": 0,
+            "max": 1000000,
+            "step": 0.001
+          },
+          "default": {
+            "vector": [
+              0,
+              0
+            ]
+          }
+        },
+        "clocks": {
+          "label": "Packed: its clocks, its run-up and charge",
+          "kind": {
+            "kind": "vector",
+            "min": 0,
+            "max": 9007199254740991,
+            "step": 1
+          },
+          "default": {
+            "vector": [
+              36000015000,
+              0
+            ]
+          }
+        },
+        "place": {
+          "label": "Where it stands, for maps",
+          "kind": {
+            "kind": "vector",
+            "min": -1000000,
+            "max": 1000000,
+            "step": 0.1
+          },
+          "default": {
+            "vector": [
+              0,
+              0
+            ]
+          }
+        },
+        "luck": {
+          "label": "Fortune, seconds to the next volley",
+          "kind": {
+            "kind": "vector",
+            "min": -10,
+            "max": 10000,
+            "step": 0.0001
+          },
+          "default": {
+            "vector": [
+              1,
+              0
+            ]
+          }
+        },
+        "score": {
+          "label": "Enemies felled, the player who picked it",
+          "kind": {
+            "kind": "vector",
+            "min": 0,
+            "max": 1000000000,
+            "step": 0.001
+          },
+          "default": {
+            "vector": [
+              0,
+              0
+            ]
+          }
+        },
+        "block": {
+          "label": "Packed: its formation, its kind and army",
+          "kind": {
+            "kind": "vector",
+            "min": 0,
+            "max": 9007199254740991,
+            "step": 1
+          },
+          "default": {
+            "vector": [
+              0,
+              0
+            ]
+          }
+        }
+      }
+    }
+  }
+}

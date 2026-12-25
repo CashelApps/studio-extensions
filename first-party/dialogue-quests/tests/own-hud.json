@@ -1,0 +1,13 @@
+{
+  "about": "On a look's preview the kit's parts stand on the game's HUD itself, in no box of their own, so they go over the game's own health bar and map as they do in the game",
+  "start": [
+    {"edit": "create_scene", "scene": "main", "name": "Main"},
+    {"edit": "create_object", "object": "hero", "name": "Hero", "parent": {"scene": "main"}},
+    {"edit": "set_setting", "target": {"on": "object", "object": "hero", "key": "player"}, "value": 1},
+    {"edit": "replace_screen", "screen": "hud", "source": "<style>.map { position: absolute; right: 5vw; bottom: 6vh; width: 12em; height: 12em; background: #1c4b5a; }</style>\n<div class=\"map\"></div>"}
+  ],
+  "steps": [
+    {"tool": "show_play", "arguments": {"what": "look", "screens_look": "sci_fi", "trial": true}, "expect": {"says": "Someone asking in the sci-fi look", "changes": true, "game_has": "<template v-for=\"story in ["}},
+    {"tool": "show_play", "arguments": {"what": "look", "look_shows": "journal", "screens_look": "sci_fi", "trial": true}, "expect": {"says": "The journal in the sci-fi look", "changes": true, "game_has": "<template v-for=\"missions in ["}}
+  ]
+}

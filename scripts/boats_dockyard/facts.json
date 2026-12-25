@@ -1,0 +1,490 @@
+{
+ "brings": [
+  "its usual sky",
+  "rain",
+  "thunder, rain",
+  "thunder",
+  "a dry sky",
+  "fog"
+ ],
+ "courses": [
+  {
+   "about": "Beat up into the wind and run home: the course real dinghies race.",
+   "label": "Up and down",
+   "name": "upwind"
+  },
+  {
+   "about": "A beat, then two fast reaches with a turn between them.",
+   "label": "Triangle",
+   "name": "triangle"
+  },
+  {
+   "about": "An even ring, fair to motor boats and every wind.",
+   "label": "Round",
+   "name": "round"
+  },
+  {
+   "about": "Weave through a row of buoys, round the last and home.",
+   "label": "Slalom",
+   "name": "slalom"
+  },
+  {
+   "about": "Across the wind to a far buoy and home again, both ways a reach.",
+   "label": "Out and back",
+   "name": "out_and_back"
+  }
+ ],
+ "forces": [
+  "0 calm",
+  "1 light air",
+  "2 light",
+  "3 gentle",
+  "4 moderate",
+  "5 fresh",
+  "6 strong",
+  "7 near gale",
+  "8 gale",
+  "9 strong gale",
+  "10 storm",
+  "11 violent storm",
+  "12 hurricane"
+ ],
+ "kinds": [
+  {
+   "about": "Logs lashed together. Carries anything, goes nowhere fast.",
+   "label": "Raft",
+   "motor": "oars",
+   "name": "raft",
+   "rig": "lug",
+   "title": "Raft, 4 m"
+  },
+  {
+   "about": "A light open boat with a pair of oars.",
+   "label": "Rowing boat",
+   "motor": "oars",
+   "name": "rowboat",
+   "rig": "none",
+   "title": "Rowing boat, 3.8 m"
+  },
+  {
+   "about": "Quick, light and easy to tip. The boat most people learn in.",
+   "label": "Sailing dinghy",
+   "motor": "none",
+   "name": "dinghy",
+   "rig": "cat",
+   "title": "Sailing dinghy, 4.2 m"
+  },
+  {
+   "about": "A flat working boat with a motor on the back.",
+   "label": "Outboard skiff",
+   "motor": "outboard",
+   "name": "skiff",
+   "rig": "none",
+   "title": "Outboard skiff, 5 m"
+  },
+  {
+   "about": "Leaps onto the water and stays there.",
+   "label": "Speedboat",
+   "motor": "jet",
+   "name": "speedboat",
+   "rig": "none",
+   "title": "Speedboat, 7.2 m"
+  },
+  {
+   "about": "A cruising yacht that heels, digs in and goes.",
+   "label": "Sloop",
+   "motor": "inboard",
+   "name": "sloop",
+   "rig": "sloop",
+   "title": "Sloop, 9.4 m"
+  },
+  {
+   "about": "An old smuggler's hull with a big four-cornered sail.",
+   "label": "Gaff cutter",
+   "motor": "none",
+   "name": "cutter",
+   "rig": "gaff",
+   "title": "Gaff cutter, 13 m"
+  },
+  {
+   "about": "Two slim hulls, hardly any lean, quick on a reach.",
+   "label": "Catamaran",
+   "motor": "outboard",
+   "name": "catamaran",
+   "rig": "sloop",
+   "title": "Catamaran, 11.5 m"
+  },
+  {
+   "about": "A slim hull and two floats, built for warm water and long reaches.",
+   "label": "Outrigger canoe",
+   "motor": "oars",
+   "name": "outrigger",
+   "rig": "lateen",
+   "title": "Outrigger canoe, 8 m"
+  },
+  {
+   "about": "Long, light and shallow, under one wide sail or thirty oars.",
+   "label": "Longship",
+   "motor": "oars",
+   "name": "longship",
+   "rig": "square",
+   "title": "Longship, 19 m"
+  },
+  {
+   "about": "Two masts of square sails and a crew to work them.",
+   "label": "Brig",
+   "motor": "none",
+   "name": "brig",
+   "rig": "square",
+   "title": "Brig, 29 m"
+  },
+  {
+   "about": "Heavy, slow and happy in bad weather.",
+   "label": "Trawler",
+   "motor": "inboard",
+   "name": "trawler",
+   "rig": "none",
+   "title": "Trawler, 17 m"
+  },
+  {
+   "about": "All engine. Pulls ships ten times its size.",
+   "label": "Tug",
+   "motor": "inboard",
+   "name": "tug",
+   "rig": "none",
+   "title": "Tug, 23 m"
+  },
+  {
+   "about": "Goes out when others come in, and rolls back upright by itself.",
+   "label": "Lifeboat",
+   "motor": "jet",
+   "name": "lifeboat",
+   "rig": "none",
+   "title": "Lifeboat, 14 m"
+  },
+  {
+   "about": "Fast, steady and divided into many holds.",
+   "label": "Patrol boat",
+   "motor": "inboard",
+   "name": "patrol",
+   "rig": "none",
+   "title": "Patrol boat, 21 m"
+  },
+  {
+   "about": "A long flat box for cargo.",
+   "label": "Barge",
+   "motor": "inboard",
+   "name": "barge",
+   "rig": "none",
+   "title": "Barge, 30 m"
+  }
+ ],
+ "limits": {
+  "ballast": {
+   "least": 0,
+   "most": 70,
+   "step": 1,
+   "unit": "%"
+  },
+  "beam": {
+   "least": 0.5,
+   "most": 30,
+   "step": 0.05,
+   "unit": "m"
+  },
+  "cabin_at": {
+   "least": -34,
+   "most": 38,
+   "step": 1,
+   "unit": "%"
+  },
+  "crew": {
+   "least": 0,
+   "most": 2000,
+   "step": 5,
+   "unit": "kg"
+  },
+  "depth": {
+   "least": 0.2,
+   "most": 14,
+   "step": 0.05,
+   "unit": "m"
+  },
+  "holds": {
+   "least": 1,
+   "most": 6,
+   "step": 1,
+   "unit": ""
+  },
+  "keel": {
+   "least": 0,
+   "most": 8,
+   "step": 0.05,
+   "unit": "m"
+  },
+  "length": {
+   "least": 1.5,
+   "most": 90,
+   "step": 0.1,
+   "unit": "m"
+  },
+  "mast": {
+   "least": 0,
+   "most": 70,
+   "step": 0.1,
+   "unit": "m"
+  },
+  "masts": {
+   "least": 1,
+   "most": 3,
+   "step": 1,
+   "unit": ""
+  },
+  "planing": {
+   "least": 0,
+   "most": 30,
+   "step": 0.5,
+   "unit": "m/s"
+  },
+  "power": {
+   "least": 0,
+   "most": 60000,
+   "step": 1,
+   "unit": "kW"
+  },
+  "pump": {
+   "least": 0,
+   "most": 5000,
+   "step": 0.1,
+   "unit": "kg/s"
+  },
+  "rudder": {
+   "least": 0,
+   "most": 60,
+   "step": 0.01,
+   "unit": "m²"
+  },
+  "sail": {
+   "least": 0,
+   "most": 3000,
+   "step": 1,
+   "unit": "m²"
+  },
+  "walls": {
+   "least": 0,
+   "most": 100,
+   "step": 5,
+   "unit": "%"
+  },
+  "weight": {
+   "least": 30,
+   "most": 9000000,
+   "step": 10,
+   "unit": "kg"
+  }
+ },
+ "motors": [
+  {
+   "label": "None",
+   "value": "none"
+  },
+  {
+   "label": "Oars",
+   "value": "oars"
+  },
+  {
+   "label": "Outboard motor",
+   "value": "outboard"
+  },
+  {
+   "label": "Engine and propeller",
+   "value": "inboard"
+  },
+  {
+   "label": "Water jet",
+   "value": "jet"
+  }
+ ],
+ "ready": [
+  {
+   "about": "Glassy water and a light air, for a gentle game.",
+   "id": "calm",
+   "name": "Calm bay",
+   "plan": "light 240 from west, light air 120, repeat",
+   "waves": 0.4
+  },
+  {
+   "about": "A steady warm breeze from the east that never drops.",
+   "id": "trade",
+   "name": "Trade winds",
+   "plan": "fresh 300 from east dry, breeze 180 dry, repeat",
+   "waves": 0.6
+  },
+  {
+   "about": "Sun, showers and squalls that swing the wind about.",
+   "id": "changeable",
+   "name": "Changeable",
+   "plan": "breeze 150 from west, strong 60 from north-west with rain, fresh 120 from west, near gale 45 from north-west with rain, repeat",
+   "waves": 0.6
+  },
+  {
+   "about": "A fair day broken by a wall of wind and rain.",
+   "id": "squall",
+   "name": "Squall line",
+   "plan": "gentle 120 from south, gale 75 from north-west with lightning and rain, breeze 180 from west, repeat",
+   "waves": 0.6
+  },
+  {
+   "about": "Every few minutes worse, until it breaks over you.",
+   "id": "building",
+   "name": "Building storm",
+   "plan": "breeze 90 from south-west, strong 90, gale 120 from west, storm 240 from north-west with lightning, gale 90, breeze 120",
+   "waves": 0.7
+  },
+  {
+   "about": "Hardly a wind and hardly a view.",
+   "id": "fog",
+   "name": "Fog bank",
+   "plan": "light 180 from south-east with fog, gentle 120, repeat",
+   "waves": 0.4
+  },
+  {
+   "about": "The worst sea there is, with the eye in the middle.",
+   "id": "hurricane",
+   "name": "Hurricane",
+   "plan": "gale 60 from south-east with rain, hurricane 180 from east with lightning, light air 60 dry, hurricane 180 from west with lightning, gale 90",
+   "waves": 0.8
+  }
+ ],
+ "rigs": [
+  {
+   "label": "No sails",
+   "value": "none"
+  },
+  {
+   "label": "One sail",
+   "value": "cat"
+  },
+  {
+   "label": "Sloop: mainsail and jib",
+   "value": "sloop"
+  },
+  {
+   "label": "Gaff: four-cornered mainsail",
+   "value": "gaff"
+  },
+  {
+   "label": "Lateen: long slanting yard",
+   "value": "lateen"
+  },
+  {
+   "label": "Lug: a square sail set fore and aft",
+   "value": "lug"
+  },
+  {
+   "label": "Square sails on yards",
+   "value": "square"
+  }
+ ],
+ "shapes": [
+  {
+   "about": "Eases through waves and rolls gently. Yachts, fishing boats, old ships.",
+   "label": "Round",
+   "value": "round"
+  },
+  {
+   "about": "Cuts through chop and rises onto the water at speed. Speedboats, patrol boats.",
+   "label": "Deep V",
+   "value": "vee"
+  },
+  {
+   "about": "Steady, roomy and shallow. Punts, skiffs, barges.",
+   "label": "Flat",
+   "value": "flat"
+  },
+  {
+   "about": "A floating platform of logs or drums. Slow and very hard to tip.",
+   "label": "Raft",
+   "value": "raft"
+  },
+  {
+   "about": "Wide, fast and nearly level. Catamarans and ferries.",
+   "label": "Two hulls",
+   "value": "twin"
+  },
+  {
+   "about": "A slim hull held up by a float each side. Outrigger canoes, trimarans.",
+   "label": "Hull and outriggers",
+   "value": "tri"
+  }
+ ],
+ "start": {
+  "ballast": 40,
+  "beam_share": 100,
+  "cabin_at": -6,
+  "cloth": "#f7f5ef",
+  "crew": 0,
+  "deck": "#c79a63",
+  "depth_share": 100,
+  "holds": "3",
+  "keel_share": 100,
+  "kind": "sloop",
+  "mast_share": 100,
+  "masts": "1",
+  "motor": "inboard",
+  "paint": "#1f3a5f",
+  "planing_share": 100,
+  "power_share": 100,
+  "pump_share": 100,
+  "rig": "sloop",
+  "rudder_share": 100,
+  "sail_share": 100,
+  "shape": "round",
+  "size": 100,
+  "stripe": "#f4efe2",
+  "top": "cabin",
+  "walls": 60,
+  "weight_share": 100
+ },
+ "tops": [
+  {
+   "label": "Open",
+   "value": "open"
+  },
+  {
+   "label": "Small cabin forward",
+   "value": "cuddy"
+  },
+  {
+   "label": "Low cabin",
+   "value": "cabin"
+  },
+  {
+   "label": "Wheelhouse",
+   "value": "wheelhouse"
+  },
+  {
+   "label": "Deckhouse and bridge",
+   "value": "bridge"
+  },
+  {
+   "label": "Raised stern",
+   "value": "castle"
+  },
+  {
+   "label": "Sealed cabin",
+   "value": "sealed"
+  }
+ ],
+ "ways": [
+  "as it was",
+  "north",
+  "north-east",
+  "east",
+  "south-east",
+  "south",
+  "south-west",
+  "west",
+  "north-west"
+ ]
+}

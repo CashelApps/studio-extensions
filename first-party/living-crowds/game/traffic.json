@@ -1,0 +1,24 @@
+{
+  "label": "Traffic",
+  "version": 1,
+  "description": "Keeps cars driving the roads round every player: they appear out of sight, drive as the engine's own traffic does, stop for the lights and for people crossing, and leave play once they are far behind. Name your own cars and how many of each; the hours make rush hours and quiet nights.",
+  "settings": {
+    "cars": {
+      "label": "Cars",
+      "kind": { "kind": "text", "max_chars": 600 },
+      "default": { "text": "" },
+      "description": "The object ids of car templates with a driver, each with its share, such as taxi 1, van 2, hatchback 5."
+    },
+    "most": { "label": "Most cars at once", "kind": { "kind": "int", "min": 0, "max": 200 }, "default": { "int": 24 } },
+    "near": { "label": "Never appear nearer than, metres", "kind": { "kind": "number", "min": 20, "max": 1000 }, "default": { "number": 90 } },
+    "far": { "label": "Appear no further than, metres", "kind": { "kind": "number", "min": 40, "max": 2000 }, "default": { "number": 220 } },
+    "hours": {
+      "label": "How busy by the hour",
+      "kind": { "kind": "text", "max_chars": 300 },
+      "default": { "text": "4.5 0.1, 7 0.6, 8.5 1, 11 0.6, 17 1, 20 0.5, 23.5 0.15" },
+      "description": "An hour and a share of the cars, such as 8.5 1, 23 0.1. Empty is always all of them."
+    },
+    "speed": { "label": "Speed they appear at, metres a second", "kind": { "kind": "number", "min": 0, "max": 40 }, "default": { "number": 8 } },
+    "every": { "label": "Ticks between looks", "kind": { "kind": "int", "min": 2, "max": 120 }, "default": { "int": 15 } }
+  }
+}

@@ -1,0 +1,53 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "do": {
+      "type": "string",
+      "enum": [
+        "find",
+        "open",
+        "edit",
+        "copy",
+        "new",
+        "close",
+        "save",
+        "remove",
+        "add",
+        "change",
+        "drop",
+        "tree",
+        "places",
+        "again",
+        "hero",
+        "loot"
+      ],
+      "description": "What to do. Left out, it answers what the window shows."
+    },
+    "of": {
+      "type": "string",
+      "description": "The section it is about."
+    },
+    "id": {
+      "type": "string",
+      "description": "The entry it is about."
+    },
+    "card": {
+      "type": "string",
+      "description": "The card of the board it was pressed on."
+    },
+    "row": {
+      "type": "object",
+      "additionalProperties": true,
+      "description": "The row it was pressed on."
+    },
+    "page": {
+      "type": "string",
+      "description": "The page to open."
+    },
+    "search": {
+      "type": "string",
+      "description": "The words to find."
+    }
+  }
+}

@@ -1,0 +1,5 @@
+{
+  "type": "object",
+  "properties": {"weapon": {"type": ["string", "object", "null"], "description": "One weapon to try, by its id. Left out, every weapon."}},
+  "additionalProperties": false
+}

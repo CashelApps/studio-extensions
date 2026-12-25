@@ -1,0 +1,87 @@
+{
+  "about": "A form still being filled in keeps no other view from showing",
+  "start": [
+    {
+      "edit": "create_scene",
+      "scene": "main",
+      "name": "Main"
+    },
+    {
+      "edit": "create_object",
+      "object": "hero",
+      "name": "Hero",
+      "parent": {
+        "scene": "main"
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "hero",
+        "key": "player"
+      },
+      "value": 1
+    }
+  ],
+  "steps": [
+    {
+      "tool": "start",
+      "arguments": {
+        "book": "fantasy",
+        "class": "mage"
+      },
+      "expect": {
+        "changes": true
+      }
+    },
+    {
+      "tool": "window",
+      "arguments": {
+        "do": "new",
+        "of": "skills"
+      },
+      "socket": "popup",
+      "expect": {
+        "changes": false
+      }
+    },
+    {
+      "tool": "window",
+      "arguments": {
+        "do": "new",
+        "of": "items"
+      },
+      "socket": "popup",
+      "expect": {
+        "changes": false
+      }
+    },
+    {
+      "tool": "show",
+      "arguments": {
+        "of": "ability",
+        "id": "meteor"
+      },
+      "handed": {
+        "trying": true
+      },
+      "expect": {
+        "says": "uses Meteor on straw dummies"
+      }
+    },
+    {
+      "tool": "show",
+      "arguments": {
+        "of": "loot",
+        "id": "chest"
+      },
+      "handed": {
+        "trying": true
+      },
+      "expect": {
+        "says": "opened again and again"
+      }
+    }
+  ]
+}

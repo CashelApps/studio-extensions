@@ -1,0 +1,473 @@
+{
+  "about": "What the pages that show the game put on a copy of it: a look, the quest being tried from its step, and someone starting their story",
+  "start": [
+    {
+      "edit": "create_scene",
+      "scene": "main",
+      "name": "Main"
+    },
+    {
+      "edit": "create_object",
+      "object": "hero",
+      "name": "Hero",
+      "parent": {
+        "scene": "main"
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "hero",
+        "key": "player"
+      },
+      "value": 1
+    },
+    {
+      "edit": "create_object",
+      "object": "mara",
+      "name": "Mara",
+      "parent": {
+        "scene": "main"
+      }
+    },
+    {
+      "edit": "create_object",
+      "object": "miller",
+      "name": "Old Miller",
+      "parent": {
+        "scene": "main"
+      }
+    },
+    {
+      "edit": "create_object",
+      "object": "collector",
+      "name": "The Collector",
+      "parent": {
+        "scene": "main"
+      }
+    },
+    {
+      "edit": "create_object",
+      "object": "mill",
+      "name": "Mill",
+      "parent": {
+        "scene": "main"
+      }
+    },
+    {
+      "edit": "declare_state",
+      "component": "coins",
+      "declaration": {
+        "label": "Coins",
+        "fields": {
+          "count": {
+            "label": "Count",
+            "kind": {
+              "kind": "int",
+              "min": 0,
+              "max": 9999
+            },
+            "default": {
+              "int": 0
+            }
+          }
+        }
+      }
+    },
+    {
+      "edit": "attach_state",
+      "object": "hero",
+      "component": "coins"
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "miller",
+        "key": "position"
+      },
+      "value": {
+        "vector": [
+          6,
+          0
+        ]
+      }
+    }
+  ],
+  "steps": [
+    {
+      "tool": "show_play",
+      "arguments": {
+        "what": "look"
+      },
+      "expect": {
+        "stops": "only shows a copy of the game"
+      }
+    },
+    {
+      "tool": "show_play",
+      "arguments": {
+        "what": "quest",
+        "trial": true
+      },
+      "expect": {
+        "stops": "Pick a quest to try first"
+      }
+    },
+    {
+      "tool": "show_play",
+      "arguments": {
+        "what": "talk",
+        "trial": true
+      },
+      "expect": {
+        "stops": "Nobody talks in the game yet"
+      }
+    },
+    {
+      "tool": "show_play",
+      "arguments": {
+        "what": "look",
+        "trial": true
+      },
+      "expect": {
+        "says": "Someone asking in the",
+        "changes": true,
+        "game_has": "You look like someone who can help. Will you?"
+      }
+    },
+    {
+      "tool": "show_play",
+      "arguments": {
+        "what": "look",
+        "look_shows": "journal",
+        "screens_look": "fantasy",
+        "trial": true
+      },
+      "expect": {
+        "says": "The journal in the fantasy look",
+        "changes": true,
+        "game_has": "A Helping Hand"
+      }
+    },
+    {
+      "tool": "write_quest",
+      "arguments": {
+        "quest": {
+          "id": "the_millers_debt",
+          "title": "The Miller's Debt",
+          "about": "The miller swears he paid. The collector swears he didn't.",
+          "start": {
+            "who": "Mara",
+            "offer": [
+              "The collector is at the mill again.",
+              "Will you find out who is lying?"
+            ],
+            "yes": "I'll go and ask him.",
+            "no": "Not my business.",
+            "accepted": "Bless you.",
+            "waiting": "Have you seen the miller yet?"
+          },
+          "steps": [
+            {
+              "id": "ask",
+              "title": "Find the truth",
+              "tasks": [
+                "reach mill within 4: Go to the mill",
+                "talk miller: Hear the miller out"
+              ],
+              "lines": [
+                "Old Miller: I did pay. Then I took it back out of his bag."
+              ],
+              "note": "The miller stole his own payment back."
+            },
+            {
+              "id": "decide",
+              "kind": "choice",
+              "who": "miller",
+              "asks": "You won't tell Mara, will you?",
+              "title": "Decide what to do",
+              "options": [
+                {
+                  "words": "Your secret is safe.",
+                  "reply": "You're a good soul.",
+                  "changes": [
+                    "standing.miller +20",
+                    "standing.mara -5"
+                  ],
+                  "next": "collector"
+                },
+                {
+                  "words": "She deserves the truth.",
+                  "reply": "Then I'm finished.",
+                  "changes": [
+                    "standing.miller -20",
+                    "facts.told_mara"
+                  ],
+                  "next": "tell"
+                },
+                {
+                  "words": "Here, pay him with this.",
+                  "needs": [
+                    "coins.count >= 10"
+                  ],
+                  "reply": "I won't forget it.",
+                  "changes": [
+                    "coins.count -10",
+                    "standing.miller +40"
+                  ],
+                  "next": "paid"
+                }
+              ]
+            },
+            {
+              "id": "collector",
+              "kind": "race",
+              "title": "Deal with the collector",
+              "routes": [
+                {
+                  "task": "defeat collector: Drive the collector off",
+                  "next": "driven_off"
+                },
+                {
+                  "task": "leave mill beyond 40: Walk away",
+                  "next": "burned"
+                }
+              ]
+            },
+            {
+              "id": "tell",
+              "title": "Tell Mara",
+              "tasks": [
+                "talk mara: Tell Mara"
+              ],
+              "lines": [
+                "Mara: So he lied to me."
+              ],
+              "seconds": 120,
+              "late": "burned",
+              "next": "judge"
+            },
+            {
+              "id": "judge",
+              "kind": "check",
+              "cases": [
+                {
+                  "test": "standing.mara >= 10",
+                  "next": "paid"
+                }
+              ],
+              "otherwise": "burned"
+            },
+            {
+              "id": "driven_off",
+              "kind": "ending",
+              "title": "The collector ran",
+              "lines": [
+                "Mara: Nobody has seen the collector since."
+              ],
+              "changes": [
+                "coins.count +25"
+              ]
+            },
+            {
+              "id": "paid",
+              "kind": "ending",
+              "title": "The debt is settled",
+              "lines": [
+                "Mara: You settled it. I knew I'd asked the right person."
+              ],
+              "changes": [
+                "coins.count +5",
+                "standing.mara +10"
+              ]
+            },
+            {
+              "id": "burned",
+              "kind": "ending",
+              "outcome": "failed",
+              "title": "The mill burned",
+              "lines": [
+                "Mara: The mill is gone."
+              ]
+            }
+          ]
+        }
+      },
+      "expect": {
+        "says": "is in the game",
+        "changes": true
+      }
+    },
+    {
+      "tool": "show_play",
+      "arguments": {
+        "what": "talk",
+        "trial": true
+      },
+      "expect": {
+        "says": "Mara",
+        "changes": true
+      }
+    },
+    {
+      "tool": "show_play",
+      "arguments": {
+        "what": "look",
+        "screens_look": "storybook",
+        "trial": true
+      },
+      "expect": {
+        "says": "Someone asking in the storybook look",
+        "changes": true,
+        "game_has": "You won't tell Mara, will you?"
+      }
+    },
+    {
+      "tool": "show_play",
+      "arguments": {
+        "what": "look",
+        "screens_look": "sci_fi",
+        "look_shows": "quest",
+        "trial": true
+      },
+      "expect": {
+        "says": "A quest under way in the sci-fi look",
+        "changes": true,
+        "game_has": "Tell Mara"
+      }
+    },
+    {
+      "tool": "show_play",
+      "arguments": {
+        "what": "look",
+        "screens_look": "own",
+        "look_shows": "journal",
+        "trial": true
+      },
+      "expect": {
+        "says": "The journal in the",
+        "changes": true,
+        "game_has": "The miller stole his own payment back."
+      }
+    },
+    {
+      "tool": "try_quest",
+      "arguments": {
+        "graph": "the_millers_debt",
+        "act": "restart"
+      },
+      "expect": {
+        "changes": false
+      }
+    },
+    {
+      "tool": "try_quest",
+      "arguments": {
+        "graph": "the_millers_debt",
+        "act": "start"
+      },
+      "expect": {
+        "changes": false
+      }
+    },
+    {
+      "tool": "try_quest",
+      "arguments": {
+        "graph": "the_millers_debt",
+        "act": "task.1"
+      },
+      "expect": {
+        "changes": false
+      }
+    },
+    {
+      "tool": "try_quest",
+      "arguments": {
+        "graph": "the_millers_debt",
+        "act": "task.2"
+      },
+      "expect": {
+        "changes": false
+      }
+    },
+    {
+      "tool": "show_play",
+      "arguments": {
+        "what": "quest",
+        "trial": true
+      },
+      "expect": {
+        "says": "The Miller's Debt: Decide what to do, with Old Miller",
+        "changes": true,
+        "game_has": "kit_shown"
+      }
+    },
+    {
+      "tool": "try_quest",
+      "arguments": {
+        "graph": "the_millers_debt",
+        "act": "answer.2"
+      },
+      "expect": {
+        "changes": false
+      }
+    },
+    {
+      "tool": "show_play",
+      "arguments": {
+        "what": "quest",
+        "trial": true
+      },
+      "expect": {
+        "says": "with Mara",
+        "changes": true
+      }
+    },
+    {
+      "tool": "try_quest",
+      "arguments": {
+        "graph": "the_millers_debt",
+        "act": "restart"
+      },
+      "expect": {
+        "changes": false
+      }
+    },
+    {
+      "tool": "show_play",
+      "arguments": {
+        "what": "quest",
+        "trial": true
+      },
+      "expect": {
+        "says": "before it is taken, with Mara",
+        "changes": true
+      }
+    },
+    {
+      "tool": "show_play",
+      "arguments": {
+        "what": "talk",
+        "talk_character": "Old Miller",
+        "trial": true
+      },
+      "expect": {
+        "says": "Old Miller",
+        "changes": true
+      }
+    },
+    {
+      "tool": "show_play",
+      "arguments": {
+        "what": "talk",
+        "talk_character": "nobody",
+        "trial": true
+      },
+      "expect": {
+        "stops": "no object called nobody"
+      }
+    }
+  ]
+}

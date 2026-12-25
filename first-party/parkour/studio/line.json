@@ -1,0 +1,6 @@
+{
+ "viewer": "scene",
+ "trial": {"tool": "add_line", "values_of": "parkour"},
+ "pointer": {"pick": "objects", "label": "Start, then end", "about": "Click where the line starts, then where it ends. More clicks bend it."},
+ "about": "The zipline or rail the plugin would add between the places you click."
+}

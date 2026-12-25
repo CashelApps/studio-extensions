@@ -42,7 +42,8 @@ class FirstParty(unittest.TestCase):
         files = {path.relative_to(plugin).as_posix(): path.read_bytes()
                  for path in plugin.rglob("*") if path.is_file()}
         manifest = json.loads(files["cashel-plugin.json"])
-        files.update({"NOTICE": b"test", "docs/REFERENCE.md": b"example"})
+        files.update({"NOTICE": b"test", "docs/REFERENCE.md": b"example",
+                      "cashel-credits.json": b"{}", "cashel-fingerprints.json": b"{}"})
         with tempfile.TemporaryDirectory() as scratch:
             path = Path(scratch) / "fixture.zip"
             for change in (False, True):
@@ -69,6 +70,82 @@ class FirstParty(unittest.TestCase):
                 extra = root / filename
                 extra.write_bytes(b"{}")
                 with self.assertRaises(ValueError):
+                    first_party.inspect_source(root)
+                extra.unlink()
+
+    def test_pictures_are_plain_small_and_in_their_own_folder(self):
+        with tempfile.TemporaryDirectory() as scratch:
+            root = Path(scratch) / "huge-battles"
+            copytree(ROOT / "first-party" / "huge-battles", root)
+            first_party.inspect_source(root)
+            for kept in (next((root / "pictures").glob("*.png")), next((root / "pictures").glob("*.webp"))):
+                body = kept.read_bytes()
+                note = b"\0\0\0\x02tEXthi\0\0\0\0"
+                for wrong in (b"#!/bin/sh", body[:-1], body + b"more", body[:33] + note + body[33:],
+                              body + bytes(first_party.PICTURE_BYTES)):
+                    with self.subTest(kept=kept.name, size=len(wrong)):
+                        kept.write_bytes(wrong)
+                        with self.assertRaisesRegex(ValueError, "picture"):
+                            first_party.inspect_source(root)
+                kept.write_bytes(body)
+                stray = root / "studio" / kept.name
+                stray.write_bytes(body)
+                with self.assertRaisesRegex(ValueError, "unexpected source file"):
+                    first_party.inspect_source(root)
+                stray.unlink()
+            first_party.inspect_source(root)
+
+    def test_preview_pictures_are_small_and_in_their_own_folder(self):
+        with tempfile.TemporaryDirectory() as scratch:
+            root = Path(scratch) / "camera-kit"
+            copytree(ROOT / "first-party" / "camera-kit", root)
+            folder = root / "pictures"
+            folder.mkdir()
+            def webp(size):
+                return (b"RIFF" + (size + 12).to_bytes(4, "little") + b"WEBPVP8L"
+                        + size.to_bytes(4, "little") + bytes(size))
+            good = folder / "look.webp"
+            good.write_bytes(webp(64))
+            rights = root / first_party.RIGHTS
+            digest = "sha256:" + sha256(good.read_bytes()).hexdigest()
+            ours = {"licence": "OwnOriginal", "creator": "Cashel"}
+            for declared, says in (
+                (None, "say who made pictures/look.webp"),
+                ({digest: ours, "sha256:" + "0" * 64: ours}, "isn't there"),
+                ({digest: ours | {"licence": "CC-BY-4.0"}}, "didn't make"),
+            ):
+                if declared is not None:
+                    rights.write_text(json.dumps(declared), encoding="utf-8")
+                with self.subTest(says), self.assertRaisesRegex(ValueError, says):
+                    first_party.inspect_source(root)
+            rights.write_text(json.dumps({digest: ours}), encoding="utf-8")
+            first_party.inspect_source(root)
+            for where, body in (
+                (good, b"GIF89a"), (good, webp(64) + b"PK"),
+                (good, webp(first_party.PICTURE_BYTES)), (folder / "look.png", webp(64)),
+                (root / "studio" / "look.webp", webp(64)),
+            ):
+                with self.subTest(where=where.name, bytes=len(body)):
+                    kept = good.read_bytes()
+                    where.write_bytes(body)
+                    with self.assertRaisesRegex(ValueError, "expected"):
+                        first_party.inspect_source(root)
+                    where.unlink()
+                    good.write_bytes(kept)
+
+    def test_a_window_page_is_kept_in_the_ui_folder_alone(self):
+        with tempfile.TemporaryDirectory() as scratch:
+            root = Path(scratch) / "camera-kit"
+            copytree(ROOT / "first-party" / "camera-kit", root)
+            page = root / "ui" / "shape"
+            page.mkdir(parents=True)
+            for ending in ("html", "css", "js"):
+                (page / f"shape.{ending}").write_text("/* a page */\n", encoding="utf-8")
+            first_party.inspect_source(root)
+            for wrong in ("shape.js", "studio/shape.js", "docs/shape.html", "ui/shape.wasm"):
+                extra = root / wrong
+                extra.write_text("/* a page */\n", encoding="utf-8")
+                with self.subTest(wrong), self.assertRaisesRegex(ValueError, "unexpected source file"):
                     first_party.inspect_source(root)
                 extra.unlink()
 

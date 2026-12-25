@@ -1,0 +1,59 @@
+{
+  "type": "object",
+  "properties": {
+    "style": {
+      "type": "string",
+      "enum": [
+        "",
+        "fists",
+        "kickboxer",
+        "sword",
+        "greatsword",
+        "daggers",
+        "spear",
+        "sword_and_shield",
+        "hammer",
+        "axe",
+        "claws",
+        "staff"
+      ],
+      "description": "A ready-made style's moves."
+    },
+    "moves": {
+      "type": "string",
+      "maxLength": 8000,
+      "description": "A move set in words, such as \"start: light jab, heavy hook; jab: jab > light cross; cross: cross damage 10; hook: hook\". list_blows has every word."
+    },
+    "feel": {
+      "type": "string",
+      "enum": [
+        "",
+        "balanced",
+        "arcade",
+        "weighty",
+        "duel",
+        "brawl"
+      ],
+      "description": "How the fight feels. balanced when left out."
+    },
+    "drill": {
+      "type": "string",
+      "enum": [
+        "",
+        "stands",
+        "blocks",
+        "swings",
+        "parries",
+        "dodges",
+        "fights"
+      ],
+      "description": "What the partner does. It stands when left out."
+    },
+    "plays": {
+      "type": "string",
+      "maxLength": 400,
+      "description": "What the fighter does over and over, such as \"come 1.3, light, light, heavy, wait 1\". Its best string when left out."
+    }
+  },
+  "additionalProperties": false
+}

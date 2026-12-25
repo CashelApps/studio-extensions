@@ -1,0 +1,297 @@
+{
+  "id": "cashel.huge-battles",
+  "name": "Huge battles",
+  "version": "1.0.0",
+  "maker": "Cashel",
+  "licence": "Proprietary",
+  "description": "Armies of thousands that march, charge, hold, break and run. Write two armies in plain words and a battle is ready to play in one press, in 3D or 2D and in any art style. Lead it from above with the mouse or a finger, or from the middle of it as a hero. Plan it on a map of the field, see who would win before you press Play, and make your own soldiers, formations and rules.",
+  "category": "plugin",
+  "needs": {"studio_tools": 4, "sockets": 12, "script_api": 246},
+  "docs": "docs",
+  "skill": "skills/huge-battles",
+  "reaches": {
+    "reads_game": "Finds the game's regiments, the ground they stand on, its players and its screens, to draw the battle's map, forecast it and say what is in its way.",
+    "changes_game": "Sets up, moves and changes the regiments, the battle's rules, the commander, their camera and controls, and the battle's own part of the HUD, as you ask."
+  },
+  "game_parts": [
+    {
+      "kind": "module",
+      "id": "book",
+      "about": "The army book: every kind of soldier and formation in numbers, and how a game's own are written. It knows nothing of any engine.",
+      "code": "game/book.luau"
+    },
+    {
+      "kind": "module",
+      "id": "core",
+      "about": "The rules of battle: marching, charging, fighting, shooting, morale, routs, rallies and generals. It knows nothing of any engine.",
+      "code": "game/core.luau"
+    },
+    {
+      "kind": "module",
+      "id": "field",
+      "about": "Carries a game's regiments into the rules of battle and back, and gives scripts their orders, strikes and questions.",
+      "code": "game/field.luau"
+    },
+    {
+      "kind": "module",
+      "id": "marks",
+      "about": "What is drawn on the field for a player: rings, arrows and where a line would stand.",
+      "code": "game/marks.luau"
+    },
+    {"kind": "behaviour", "id": "battle", "declaration": "game/battle.json", "code": "game/battle.luau"},
+    {"kind": "behaviour", "id": "regiment", "declaration": "game/regiment.json", "code": "game/regiment.luau"},
+    {"kind": "behaviour", "id": "commander", "declaration": "game/commander.json", "code": "game/commander.luau"},
+    {"kind": "behaviour", "id": "hero", "declaration": "game/hero.json", "code": "game/hero.luau"},
+    {"kind": "behaviour", "id": "ground", "declaration": "game/ground.json", "code": "game/ground.luau"}
+  ],
+  "studio_parts": [
+    {
+      "kind": "tool",
+      "id": "set_up_battle",
+      "code": "studio/set_up_battle.luau",
+      "input": "studio/set_up_battle.json",
+      "description": "Sets up a whole battle in one change, one Undo: armies lined up facing each other, who leads each, the battle's rules, a camera and controls to command with, and its screens. Give `ready` for a ready-made one, or an army in words for each side, such as \"3 spearmen, 2 archers, heavy cavalry wedge, swordsmen general\". It replaces the battle the game has only when told to.",
+      "faces": [
+        {"socket": "popup", "label": "Set up a battle"},
+        {"socket": "palette", "label": "Set up a battle"},
+        {"socket": "tab.objects.item", "label": "Set up a battle here"},
+        {"socket": "assistant.commands", "label": "battle"}
+      ]
+    },
+    {
+      "kind": "tool",
+      "id": "set_regiments",
+      "code": "studio/set_regiments.luau",
+      "input": "studio/set_regiments.json",
+      "description": "Changes the regiments you name: their soldiers, kind, formation, army, place, facing, general and when they come to the field. It also adds, copies, removes and turns them. Say which by id or in words, such as \"red archers\" or \"army 2 heavy cavalry\".",
+      "faces": [{"socket": "popup", "label": "Change regiments"}, {"socket": "tab.objects.item", "label": "Face the enemy"}]
+    },
+    {
+      "kind": "tool",
+      "id": "arrange_army",
+      "code": "studio/arrange_army.luau",
+      "input": "studio/arrange_army.json",
+      "description": "Lines a whole army up again: a battle line, two lines, a checkerboard, a strong centre or wing, a crescent or a marching column, and how far from the enemy it starts. It keeps the army's place and front.",
+      "faces": [{"socket": "popup", "label": "Line up an army"}]
+    },
+    {
+      "kind": "tool",
+      "id": "set_battle",
+      "code": "studio/set_battle.luau",
+      "input": "studio/set_battle.json",
+      "description": "Sets how the battle feels and who leads: the killing pace, nerve, flank attacks, tiredness, rallies and luck, each army's name, side and battle plan, and which army the player leads. `feel` sets every rule at once.",
+      "faces": [{"socket": "popup", "label": "Set the battle's rules"}]
+    },
+    {
+      "kind": "tool",
+      "id": "make_soldiers",
+      "code": "studio/make_soldiers.luau",
+      "input": "studio/make_soldiers.json",
+      "description": "Makes the game's own kind of soldier or formation from one the army book has, in numbers or as a little more or less of each, and keeps it with the battle. Say what kind it is like, such as ogres like beasts.",
+      "faces": [{"socket": "popup", "label": "Make soldiers"}]
+    },
+    {
+      "kind": "tool",
+      "id": "forecast_battle",
+      "code": "studio/forecast_battle.luau",
+      "input": "studio/forecast_battle.json",
+      "description": "Plays the battle many times with the game's own rules, without starting the game: who wins and how often, what it costs, how long it takes and what decides it. `fair` changes the enemy's numbers until the fight is as hard as you ask.",
+      "faces": [{"socket": "popup", "label": "Forecast the battle"}, {"socket": "palette", "label": "Forecast the battle"}]
+    },
+    {
+      "kind": "tool",
+      "id": "add_battle_screens",
+      "code": "studio/add_battle_screens.luau",
+      "input": "studio/add_battle_screens.json",
+      "description": "Puts the battle's screens in the game's HUD, or takes them out: army strength, a map, a card for each regiment, orders and formations, in one of five looks. It replaces only its own part of the HUD.",
+      "faces": [{"socket": "popup", "label": "Add battle screens"}]
+    },
+    {
+      "kind": "tool",
+      "id": "read_battle",
+      "code": "studio/read_battle.luau",
+      "input": "studio/read_battle.json",
+      "description": "Reads the battle in the game: each army's regiments, soldiers, worth and leader, where every regiment stands and faces, and what would stop or spoil the battle. It changes nothing in the game.",
+      "faces": [{"socket": "popup", "label": "Read the battle"}]
+    },
+    {
+      "kind": "check",
+      "id": "check_battle_play",
+      "code": "studio/check_battle.luau",
+      "socket": "checks.playtest",
+      "label": "Huge battles",
+      "description": "Finds what would stop the game's battle, or spoil it: nobody to fight, soldiers the army book doesn't know, regiments that start inside each other. A game with no battle passes."
+    },
+    {
+      "kind": "check",
+      "id": "check_battle_publish",
+      "code": "studio/check_battle.luau",
+      "socket": "checks.publish",
+      "label": "Huge battles",
+      "description": "Finds what would stop the game's battle, or spoil it: nobody to fight, soldiers the army book doesn't know, regiments that start inside each other. A game with no battle passes."
+    },
+    {"kind": "panel", "id": "battles", "socket": "popup", "label": "Huge battles", "ui": "studio/battles.json"},
+    {"kind": "panel", "id": "by_hand", "socket": "popup", "label": "Place by hand", "stage": "studio/by_hand.json"}
+  ],
+  "tune": [
+    {
+      "key": "per_figure",
+      "trades": "On Regiment: each figure drawn stands for this many soldiers. More draws far fewer figures and the battle plays the same.",
+      "try": [1, 2, 4, 8]
+    },
+    {
+      "key": "routes",
+      "trades": "On Battle: regiments find their way round walls and through gates. Off saves that search on an open field.",
+      "try": [true, false]
+    }
+  ],
+  "provides": {
+    "battle": {
+      "version": 1,
+      "about": "A huge battle other plugins and the game's own scripts can hear and take part in.",
+      "module": "field",
+      "events": {
+        "began": {"about": "The fighting starts, once Begin is pressed or a script begins it."},
+        "charge": {
+          "about": "A regiment's charge goes home.",
+          "data": [
+            {"name": "regiment", "kind": "object", "about": "The regiment."},
+            {"name": "other", "kind": "object", "about": "The regiment it charged."},
+            {"name": "army", "kind": "int", "about": "Its army, 1 to 4."},
+            {"name": "count", "kind": "int", "about": "How hard, 100 for a usual charge."},
+            {"name": "x", "kind": "number", "about": "Where, metres."},
+            {"name": "z", "kind": "number", "about": "Where in a 3D game; a flat one gives y."}
+          ]
+        },
+        "broke": {
+          "about": "A regiment loses its nerve and runs.",
+          "data": [
+            {"name": "regiment", "kind": "object", "about": "The regiment."},
+            {"name": "other", "kind": "object", "about": "The regiment that broke it."},
+            {"name": "army", "kind": "int", "about": "Its army, 1 to 4."},
+            {"name": "count", "kind": "int", "about": "How many soldiers it still had."},
+            {"name": "x", "kind": "number", "about": "Where, metres."},
+            {"name": "z", "kind": "number", "about": "Where in a 3D game; a flat one gives y."}
+          ]
+        },
+        "rallied": {
+          "about": "A regiment that ran stops and forms up again.",
+          "data": [
+            {"name": "regiment", "kind": "object", "about": "The regiment."},
+            {"name": "army", "kind": "int", "about": "Its army, 1 to 4."},
+            {"name": "count", "kind": "int", "about": "How many soldiers came back."},
+            {"name": "x", "kind": "number", "about": "Where, metres."},
+            {"name": "z", "kind": "number", "about": "Where in a 3D game; a flat one gives y."}
+          ]
+        },
+        "destroyed": {
+          "about": "The last of a regiment falls.",
+          "data": [
+            {"name": "regiment", "kind": "object", "about": "The regiment."},
+            {"name": "other", "kind": "object", "about": "The regiment that finished it."},
+            {"name": "army", "kind": "int", "about": "Its army, 1 to 4."},
+            {"name": "x", "kind": "number", "about": "Where, metres."},
+            {"name": "z", "kind": "number", "about": "Where in a 3D game; a flat one gives y."}
+          ]
+        },
+        "general_fell": {
+          "about": "An army's general falls, which shakes every regiment near.",
+          "data": [
+            {"name": "regiment", "kind": "object", "about": "The regiment."},
+            {"name": "other", "kind": "object", "about": "The regiment that did it."},
+            {"name": "army", "kind": "int", "about": "Its army, 1 to 4."},
+            {"name": "x", "kind": "number", "about": "Where, metres."},
+            {"name": "z", "kind": "number", "about": "Where in a 3D game; a flat one gives y."}
+          ]
+        },
+        "arrived": {
+          "about": "A regiment that was on its way comes to the field.",
+          "data": [
+            {"name": "regiment", "kind": "object", "about": "The regiment."},
+            {"name": "army", "kind": "int", "about": "Its army, 1 to 4."},
+            {"name": "count", "kind": "int", "about": "How many soldiers come."},
+            {"name": "x", "kind": "number", "about": "Where, metres."},
+            {"name": "z", "kind": "number", "about": "Where in a 3D game; a flat one gives y."}
+          ]
+        },
+        "in_place": {
+          "about": "A regiment stands where it was sent, facing the way it was told.",
+          "data": [
+            {"name": "regiment", "kind": "object", "about": "The regiment."},
+            {"name": "army", "kind": "int", "about": "Its army, 1 to 4."},
+            {"name": "x", "kind": "number", "about": "Where, metres."},
+            {"name": "z", "kind": "number", "about": "Where in a 3D game; a flat one gives y."}
+          ]
+        },
+        "left": {
+          "about": "A regiment runs off the field for good.",
+          "data": [
+            {"name": "regiment", "kind": "object", "about": "The regiment."},
+            {"name": "army", "kind": "int", "about": "Its army, 1 to 4."},
+            {"name": "count", "kind": "int", "about": "How many soldiers left."},
+            {"name": "x", "kind": "number", "about": "Where, metres."},
+            {"name": "z", "kind": "number", "about": "Where in a 3D game; a flat one gives y."}
+          ]
+        },
+        "hero_blow": {
+          "about": "A battle hero's blow lands among the enemy.",
+          "data": [
+            {"name": "hero", "kind": "object", "about": "The hero."},
+            {"name": "count", "kind": "int", "about": "How many soldiers it brought down."}
+          ]
+        },
+        "over": {
+          "about": "One side has won.",
+          "data": [
+            {"name": "army", "kind": "int", "about": "The army still fighting, or 0 when nobody is."},
+            {"name": "count", "kind": "int", "about": "How long the battle took, seconds."}
+          ]
+        }
+      },
+      "functions": {
+        "order": {
+          "about": "Gives a regiment an order: hold, march, attack, charge or withdraw. Answers whether it hears; one on the run doesn't.",
+          "takes": [
+            {"name": "regiment", "kind": "object"},
+            {"name": "order", "kind": "text"},
+            {"name": "said", "kind": "table", "about": "x and z to go to, target to fight, run, fx and fz to face."}
+          ],
+          "gives": "bool"
+        },
+        "form": {
+          "about": "Puts a regiment in a formation, by its name or next.",
+          "takes": [{"name": "regiment", "kind": "object"}, {"name": "formation", "kind": "text"}],
+          "gives": "bool"
+        },
+        "near": {
+          "about": "The regiments within reach of a place, nearest first, each with its object, distance, army, side, mode and strength.",
+          "takes": [
+            {"name": "x", "kind": "number"},
+            {"name": "z", "kind": "number"},
+            {"name": "reach", "kind": "number"},
+            {"name": "army", "kind": "int", "about": "Keeps to this army's enemies; may be left out."}
+          ],
+          "gives": "list"
+        },
+        "strike": {
+          "about": "Fells soldiers round a place, as a spell, a bomb or a dragon does, and shakes those left. Answers how many fell.",
+          "takes": [
+            {"name": "x", "kind": "number"},
+            {"name": "z", "kind": "number"},
+            {"name": "reach", "kind": "number"},
+            {"name": "soldiers", "kind": "number"},
+            {"name": "shock", "kind": "number", "about": "How much heart it takes, 0 to 100."},
+            {"name": "army", "kind": "int", "about": "Spares this army's side; may be left out."}
+          ],
+          "gives": "number"
+        },
+        "side": {"about": "The side an army is on.", "takes": [{"name": "army", "kind": "int"}], "gives": "int"},
+        "begin": {"about": "Starts a battle that waits for it.", "gives": "bool"},
+        "set_pace": {
+          "about": "How fast the battle runs: 100 is its own speed, 0 holds it still.",
+          "takes": [{"name": "pace", "kind": "number"}]
+        }
+      }
+    }
+  }
+}
