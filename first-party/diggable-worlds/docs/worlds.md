@@ -1,8 +1,12 @@
 # Worlds
 
-Nine worlds, each drawn cut open so you see its layers and where its ore
-lies. **Use world** puts one under your land and brings its prices, tools and
-bags. Your land's shape, your player and your shop stay.
+Nine worlds, each with a picture of its land cut open. Pick one and the view
+beside the cards shows it under your own land, cut open, with each layer and
+ore named. That view is a copy: nothing in your game changes until you use a
+world. A ground your game doesn't have yet is one plain colour there, and gets
+its surface once it is in your game. **Use world** puts one under your land
+and brings its prices, tools and bags. Your land's shape, your player and your
+shop stay.
 
 | World | What it is like |
 | --- | --- |

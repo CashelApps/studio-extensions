@@ -1,9 +1,15 @@
 # Layers and ore
 
 What lies under the ground, from the top down. Holes, tunnels, caves and
-cliffs show it wherever they cut through. **Draw it** shows it cut open, in
-the colours your game draws, with a person for scale. Nothing changes in the
-game until you press **Put it in the land**.
+cliffs show it wherever they cut through. The view shows your own land cut
+open in front of the player, with each layer and ore named and how far down
+it starts. Turn it, zoom in, or walk up to the wall.
+
+Press **Read the game** to change what lies there. The view follows your
+lists as you change them, on a copy of the game. Your game itself changes
+when you press **Put it in the land**.
+
+A flat game's view shows its mine with everything in it dug open.
 
 ## Layers
 
@@ -123,7 +129,7 @@ player.
 }
 ```
 
-Draw it without changing anything:
+Read it back in words:
 
 ```cashel-call
 {
@@ -212,8 +218,123 @@ Draw it without changing anything:
       }
     }
   ],
-  "tool": "draw_ground",
+  "tool": "read_ground",
   "arguments": {},
+  "expect": {
+    "says": "Rock all the way down",
+    "changes": false
+  }
+}
+```
+
+The view fills itself with `cut_open`, always on a copy of your game. This is
+what it is asked, and run on the game itself it stops and changes nothing:
+
+```cashel-call
+{
+  "space": "3d",
+  "start": [
+    {
+      "edit": "create_scene",
+      "scene": "main",
+      "name": "Main"
+    },
+    {
+      "edit": "create_object",
+      "object": "hero",
+      "name": "Hero",
+      "parent": {
+        "scene": "main"
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "hero",
+        "key": "player"
+      },
+      "value": 1
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "hero",
+        "key": "position"
+      },
+      "value": {
+        "vector3": [
+          0.0,
+          1.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "edit": "create_object",
+      "object": "land",
+      "name": "Land",
+      "parent": {
+        "scene": "main"
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "land",
+        "key": "shape"
+      },
+      "value": {
+        "text": "plane"
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "land",
+        "key": "scale"
+      },
+      "value": {
+        "vector3": [
+          120.0,
+          1.0,
+          120.0
+        ]
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "land",
+        "key": "dig_layers"
+      },
+      "value": {
+        "text": "Grass 0.4, Ground 2.5, Rock"
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "land",
+        "key": "dig_veins"
+      },
+      "value": {
+        "text": "Basalt: in Rock, shape seams, share 0.05, size 3, from 3, to 45"
+      }
+    }
+  ],
+  "tool": "cut_open",
+  "arguments": {
+    "shows": "ground"
+  },
+  "handed": {
+    "trying": true
+  },
   "expect": {
     "says": "Rock all the way down",
     "changes": false

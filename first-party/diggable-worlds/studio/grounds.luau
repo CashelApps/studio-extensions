@@ -4,9 +4,6 @@ local Core = require("game/core")
 
 local Grounds = {}
 
--- What an open tunnel is drawn in.
-Grounds.CAVE = "#1b1820"
-
 -- Every ground's name, spelt as the land spells it, and the same ones
 -- ready to look a word up in.
 Grounds.NAMES = {}
@@ -26,20 +23,35 @@ local function hex(word)
 end
 Grounds.hex = hex
 
+-- What a world's ground surfaces `surfaces`, such as "Basalt: stone, colour
+-- #26262c; Brick: off", say of each ground they name: the words after its
+-- colon.
+function Grounds.looks(surfaces)
+	local out = {}
+	for entry in string.gmatch(surfaces or "", "[^;\n]+") do
+		local name, words = string.match(entry, "^%s*([^:]-)%s*:%s*(.-)%s*$")
+		local ground = Grounds.named(name)
+		if ground then
+			out[ground] = words
+		end
+	end
+	return out
+end
+
+-- The colour the words `look` of a ground's surface give it, or nil.
+function Grounds.painted(look)
+	return hex(string.match(look or "", "%f[%w]colou?r%s+(#%x+)"))
+end
+
 -- What colour each ground has in a game whose world's ground surfaces are
--- `surfaces`, such as "Basalt: stone, colour #26262c; Brick: off".
+-- `surfaces`.
 function Grounds.colours(surfaces)
 	local out = {}
 	for _, look in Core.GROUNDS do
 		out[look[1]] = look[2]
 	end
-	for entry in string.gmatch(surfaces or "", "[^;\n]+") do
-		local name, fields = string.match(entry, "^%s*([^:]-)%s*:(.*)$")
-		local ground = Grounds.named(name)
-		local colour = fields and hex(string.match(fields, "%f[%w]colou?r%s+(#%x+)"))
-		if ground and colour then
-			out[ground] = colour
-		end
+	for ground, look in Grounds.looks(surfaces) do
+		out[ground] = Grounds.painted(look) or out[ground]
 	end
 	return out
 end
@@ -117,6 +129,17 @@ function Grounds.bright(colour)
 	end
 	local r, g, b = parts(colour)
 	return (0.299 * r + 0.587 * g + 0.114 * b) / 255
+end
+
+-- How far apart two `#rrggbb` look, from 0 to 1: their widest difference in
+-- red, green or blue.
+function Grounds.apart(one, other)
+	if hex(one) == nil or hex(other) == nil then
+		return 0
+	end
+	local r, g, b = parts(one)
+	local r2, g2, b2 = parts(other)
+	return math.max(math.abs(r - r2), math.abs(g - g2), math.abs(b - b2)) / 255
 end
 
 return Grounds

@@ -90,6 +90,115 @@
       }
     },
     {
+      "tool": "cut_open",
+      "arguments": {
+        "shows": "ground"
+      },
+      "handed": {
+        "trying": true
+      },
+      "expect": {
+        "says": "Rock all the way down",
+        "changes": false
+      }
+    },
+    {
+      "tool": "cut_open",
+      "arguments": {
+        "shows": "ground",
+        "rule_list": [
+          {
+            "ground": "Rock"
+          }
+        ],
+        "surface_name": "Snow",
+        "top_thick": 0.5,
+        "layer_list": [
+          {
+            "ground": "Ice",
+            "ends": "Metres thick",
+            "amount": 4
+          },
+          {
+            "ground": "Rock",
+            "ends": "All the way down",
+            "amount": 0
+          }
+        ],
+        "ore_list": []
+      },
+      "handed": {
+        "trying": true
+      },
+      "expect": {
+        "says": "Snow to 0.5 m",
+        "changes": false
+      }
+    },
+    {
+      "tool": "set_ground",
+      "arguments": {
+        "surface_name": "Snow",
+        "top_thick": 0.5,
+        "layer_list": [
+          {
+            "ground": "Ice",
+            "ends": "Metres thick",
+            "amount": 4
+          },
+          {
+            "ground": "Rock",
+            "ends": "All the way down",
+            "amount": 0
+          }
+        ],
+        "ore_list": []
+      },
+      "expect": {
+        "says": "Snow to 0.5 m",
+        "changes": true
+      }
+    },
+    {
+      "tool": "set_ground",
+      "arguments": {
+        "layers": "Rock 1, Rock",
+        "veins": "Slate: share 0.1, size 3, from 1, to 80"
+      },
+      "expect": {
+        "says": "Ore: Night stone from 1 m to 80 m",
+        "changes": true
+      }
+    },
+    {
+      "tool": "cut_open",
+      "arguments": {
+        "shows": "ground"
+      },
+      "handed": {
+        "trying": true
+      },
+      "expect": {
+        "game_has": "Night stone 2",
+        "changes": false
+      }
+    },
+    {
+      "tool": "cut_open",
+      "arguments": {
+        "shows": "world",
+        "world": "Moon base",
+        "with_rules": false
+      },
+      "handed": {
+        "trying": true
+      },
+      "expect": {
+        "says": "Moon base: ",
+        "changes": false
+      }
+    },
+    {
       "tool": "shape_land",
       "arguments": {},
       "expect": {
