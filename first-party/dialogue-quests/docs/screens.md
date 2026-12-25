@@ -29,9 +29,10 @@ the game hasn't got. If the words don't show, or show in a plain font, add
 those in the Screens tab.
 
 The colours, corners and fonts are the `--dq-` variables in the game's
-theme, so changing them there restyles every part at once. The kit
-writes between its own marks and leaves the rest of the game's screens
-alone. If a mark is missing or there twice, it stops and says so.
+theme, so changing them there restyles every part at once. Ones you give
+again below the kit's block are your game's own: they stay over any look
+you pick, and the page says so. The kit writes between its own marks and
+leaves the rest of the game's screens alone. If a mark is missing or there twice, it stops and says so.
 
 ```cashel-call
 {

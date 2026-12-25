@@ -265,6 +265,14 @@ function screens.look_of(game): string?
 	return if name and screens.LOOKS[name] then name else nil
 end
 
+--- Whether `game`'s theme gives a look's own values again below the kit's
+--- block, so that its colours and lettering lie over every look.
+function screens.restyled(game): boolean
+	local theme = source_of(game, screens.THEME)
+	local _, last = string.find(theme or "", MARKS.look[2], 1, true)
+	return last ~= nil and string.find(theme :: string, "%-%-dq%-%a+%s*:", last + 1) ~= nil
+end
+
 --- The look that goes with how `game` says it is drawn.
 function screens.look_for(game): string
 	local art = game.main().art

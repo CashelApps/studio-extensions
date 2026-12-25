@@ -289,7 +289,9 @@ function shown.look(game, arguments)
 		else "Someone asking"
 	return {
 		edits = screens.sampled(game, name, parts, seen, ctx),
-		says = what .. " in the " .. string.gsub(name, "_", "-") .. " look. The words are an example.",
+		says = what .. " in the " .. string.gsub(name, "_", "-") .. " look" .. (if screens.restyled(game)
+			then ", under the game's own colours and lettering"
+			else "") .. ". The words are an example.",
 	}
 end
 
