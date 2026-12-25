@@ -153,11 +153,11 @@ function run(input)
 	local at, had = Common.behaviour(node, Common.FIGHTER)
 	local fresh = at == nil
 	local swung
-	for weapon, behaviour in pairs(node.behaviours) do
+	for worn, behaviour in pairs(node.behaviours) do
 		if behaviour.type == "weapon" and (behaviour.settings or {}).kind == "melee" then
 			swung = (behaviour.settings or {}).fire or "fire"
 			if not made then
-				add({ edit = "detach_behaviour", object = id, behaviour = weapon })
+				add({ edit = "detach_behaviour", object = id, behaviour = worn })
 				says[#says + 1] = "It no longer has the engine's melee weapon, which these moves take the place of."
 			end
 		end

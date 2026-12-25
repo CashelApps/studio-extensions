@@ -335,6 +335,15 @@ function Forge.layout(chosen, name: string)
 	return L
 end
 
+--- A place to a tenth of a millimetre, so a form shows a number to read.
+function Forge.tidy(place: { number }): { number }
+	local out = {}
+	for i, value in place do
+		out[i] = floor(value * 10000 + 0.5) / 10000
+	end
+	return out
+end
+
 --- Where the hand is on the drawing, the way it points and its edge's two
 --- ends, in the model's own metres.
 function Forge.places(L)
@@ -349,7 +358,7 @@ function Forge.places(L)
 	elseif L.kind == "staff" then
 		from, to = { 0, L.neck, 0 }, { 0, L.tip, 0 }
 	end
-	return { grip = { 0, L.hand, 0 }, forward = { 0, 1, 0 }, edge_from = from, edge_to = to }
+	return { grip = Forge.tidy({ 0, L.hand, 0 }), forward = { 0, 1, 0 }, edge_from = Forge.tidy(from), edge_to = Forge.tidy(to) }
 end
 
 local function bulk(chosen): number

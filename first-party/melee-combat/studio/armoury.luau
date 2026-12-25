@@ -206,7 +206,7 @@ function Armoury.forge(chosen, name: string, deep: boolean, ids)
 			error(`The forge drew {name} and couldn't tell how big it is. Try once more.`, 0)
 		end
 		local function on(place)
-			return { tonumber(x) + place[1] / wide, tonumber(y) + place[2] / wide, 0 }
+			return Forge.tidy({ tonumber(x) + place[1] / wide, tonumber(y) + place[2] / wide, 0 })
 		end
 		values.grip, values.edge_from, values.edge_to = on(places.grip), on(places.edge_from), on(places.edge_to)
 		values.size = floor(wide * 1000 + 0.5) / 1000

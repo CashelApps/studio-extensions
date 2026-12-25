@@ -4,7 +4,6 @@
 -- it on a copy of the game, so the game itself never gets it from there.
 local Common = require("./common")
 local Armoury = require("./armoury")
-local Core = Common.Core
 
 local given = Common.given
 

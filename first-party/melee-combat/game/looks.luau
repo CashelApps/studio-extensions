@@ -913,8 +913,9 @@ local function draw_model(pen, x, y, z, tx, ty, tz, ex, ey, ez, s)
 end
 
 -- A weapon in its hands: the game's own when it holds one, or a plain one
--- for a fighter whose game gives it nothing to hold. `turned` is how draw_body turned the body over, if it did: the hands
--- it reads are from before that. Answers whether it drew one.
+-- for a fighter whose game gives it nothing to hold. `turned` is how
+-- draw_body turned the body over, if it did: the hands it reads are from
+-- before that. Answers whether it drew one.
 local function draw_weapon(pen, looks, f, move, now, turned, fx, fy, fz)
 	local me = f.me
 	local weapon = weapon_of(pen, looks, f)
