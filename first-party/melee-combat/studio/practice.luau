@@ -41,7 +41,8 @@ local function fights(edits, outline, node, id, as)
 		settings.style, settings.power = { text = as.style }, { number = 1 }
 	end
 	if as.moves then
-		settings.moves = { text = as.moves }
+		-- The combo editor writes one move to a line, and a setting is one line.
+		settings.moves = { text = (string.gsub(as.moves, "%s*\n%s*", " ")) }
 	end
 	settings.plays = { text = string.sub(as.plays, 1, 400) }
 	-- Nobody plays either of them, so each has to be told whom to fight. With
@@ -125,7 +126,7 @@ local function on_screen(args, outline, node)
 	-- The camera in a 3D game is often behind the player, who would hide a
 	-- rival straight ahead, so the rival stands to one side there.
 	local place = if outline.deep then Common.beside(outline, node, 1.7, 1.9) else Common.beside(outline, node, 3)
-	local rival, more = Common.double(node, "Rival", place, ORANGE)
+	local rival, more = Common.double(node, "Rival", place, ORANGE, true)
 	table.move(more, 1, #more, #edits + 1, edits)
 	fights(edits, outline, node, node.id, { only = rival, style = style, moves = moves, feel = feel, plays = Frames.show_off(f.set, f.rules) })
 	fights(edits, outline, node, rival, { only = node.id, style = f.style, moves = if f.own then f.text else "", feel = "balanced", plays = Common.DRILLS.fights.plays, swing = ORANGE_SWING })
@@ -161,7 +162,7 @@ function run(input)
 	local of = one.node or player
 	local first, edits = Common.double(of, "Practice fighter", Common.beside(outline, of, AHEAD, ASIDE), one.colour)
 	local second, more = Common.double(
-		player, "Practice partner", Common.beside(outline, of, AHEAD + (one.apart or 2), ASIDE), two.colour,
+		player, "Practice partner", Common.beside(outline, of, AHEAD + (one.apart or 2), ASIDE), two.colour, true,
 		if of.id == player.id then first else nil)
 	table.move(more, 1, #more, #edits + 1, edits)
 	one.only, two.only = second, first

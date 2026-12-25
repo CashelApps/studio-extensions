@@ -465,10 +465,10 @@ function Common.beside(outline, node, far, aside)
 end
 
 -- The edits that put a copy of `node` at a place for nobody to play, with
--- only what it needs to be fought: how it looks, walks and stands. `after`
--- is a copy's id made in the same change. Answers the copy's id and the
--- edits.
-function Common.double(node, name, place, colour, after)
+-- only what it needs to be fought: how it looks, walks and stands. `turned`
+-- has it face back towards where it was put from, and `after` is a copy's id
+-- made in the same change. Answers the copy's id and the edits.
+function Common.double(node, name, place, colour, turned, after)
 	local n = if after then tonumber(string.match(after, "%-(%d+)$")) + 1 else 2
 	while Common.exists(node.id .. "-" .. n) do
 		n += 1
@@ -480,9 +480,13 @@ function Common.double(node, name, place, colour, after)
 		Common.set(id, "player", { int = 0 }),
 		Common.set(id, "position", place),
 	}
+	local deep = type(node.position) == "table" and #node.position == 3
+	-- A flat game's fighter turns by itself as the game starts.
+	if turned and deep then
+		edits[#edits + 1] = Common.set(id, "rotation", { vector3 = { 0, 180, 0 } })
+	end
 	if colour then
 		-- A 3D character is drawn by its model, which only a tint colours.
-		local deep = type(node.position) == "table" and #node.position == 3
 		edits[#edits + 1] = Common.set(id, if deep then "material_tint" else "colour", { colour = colour })
 	end
 	-- On the player's own side, nobody could hit it.

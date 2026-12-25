@@ -124,7 +124,7 @@ function run(input)
 		end
 		node = Common.object(outline.player)
 		local name = given(args.name) or if who == "partner" then "Sparring partner" else "Rival"
-		id, edits = Common.double(node, name, Common.beside(outline, node, if who == "partner" then 3 else 5), COLOURS[who])
+		id, edits = Common.double(node, name, Common.beside(outline, node, if who == "partner" then 3 else 5), COLOURS[who], true)
 		made = name
 	end
 	local played = not made and (tonumber(node.player) or 0) > 0
