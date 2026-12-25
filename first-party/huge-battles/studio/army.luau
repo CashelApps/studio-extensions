@@ -1,0 +1,887 @@
+-- The battle in the open game: finding its regiments, armies and rules in
+-- the scene files, and the edits that change them. Every tool of the
+-- planner works on the plain table `Army.read` answers, so nothing else
+-- here knows how a Cashel game keeps its objects.
+local Battle = require("game/core")
+local Book = require("game/book")
+local Json = require("./json")
+local Say = require("./say")
+
+local Army = {}
+
+Army.PREFIX = "cashel.huge_battles."
+Army.REGIMENT = Army.PREFIX .. "regiment"
+Army.BATTLE = Army.PREFIX .. "battle"
+Army.COMMANDER = Army.PREFIX .. "commander"
+Army.GROUND = Army.PREFIX .. "ground"
+Army.HERO = Army.PREFIX .. "hero"
+Army.MOST = 4
+
+-- What an army is called in ids, and the colour its banners fly.
+Army.WORDS = { "blue", "red", "gold", "green" }
+Army.COLOURS = { "#4a90e2ff", "#d9483bff", "#e0a526ff", "#4fa65aff" }
+Army.TONES = { "blue", "red", "yellow", "green" }
+
+-- What each part starts with, as its settings in the plugin say. A game's
+-- file only holds the ones that were changed.
+local START = {
+	regiment = {
+		kind = "swordsmen", soldiers = 0, army = 1, formation = "line", files = 0, stands = false, general = false,
+		arrive = 0, per_figure = 1, fits = false,
+	},
+	battle = {
+		pace = 1, nerve = 1, flank = 1, tire = 1, height = 1, rallies = 2, breaks = 20, luck = 0.35, speed = 1, seed = 1,
+		starts = "at_once", world = "auto", routes = true, players_pace = true, own_kinds = "", own_formations = "",
+		name_1 = "Blue army", side_1 = 1, plan_1 = "none",
+		name_2 = "Red army", side_2 = 2, plan_2 = "advance",
+		name_3 = "Gold army", side_3 = 3, plan_3 = "advance",
+		name_4 = "Green army", side_4 = 4, plan_4 = "advance",
+	},
+	commander = { army = 1, tap_orders = true, pan_speed = 40, edge_pan = false, bounds = 300, marks = true },
+	ground = { radius = 20, going = 0.6, cover = 0.6 },
+}
+Army.START = START
+
+-- Which settings are whole numbers, so an edit writes them as one.
+local WHOLE = {
+	soldiers = true, army = true, files = true, arrive = true, per_figure = true, rallies = true, breaks = true,
+	seed = true, side_1 = true, side_2 = true, side_3 = true, side_4 = true, count = true,
+}
+
+Army.NO_PARTS = "This game doesn't have the battle parts yet. Take the Huge battles plugin's parts into it first (Customize, Huge battles, Take its parts), then press again."
+
+-- A setting's value as an edit writes it.
+local function typed(key: string, value)
+	if type(value) == "boolean" then
+		return { bool = value }
+	elseif type(value) == "number" then
+		return if WHOLE[key] then { int = math.floor(value + 0.5) } else { number = value }
+	end
+	return { text = value }
+end
+
+-- Every setting `what` has: those given, and a new one's for the rest.
+local function filled(what: string, settings)
+	local out = table.clone(START[what])
+	for key, value in settings do
+		out[key] = value
+	end
+	return out
+end
+Army.filled = filled
+
+---------------------------------------------------------------------------
+-- Reading the game
+---------------------------------------------------------------------------
+
+-- The parts of the scene files read so far.
+local chunks = {}
+
+local function chunk_of(path: string, line: number)
+	local answer = studio.read_game_file({ path = path, offset = line, limit = 2000 })
+	local text = answer.content or ""
+	local starts, at, n = {}, 1, 0
+	while at do
+		n += 1
+		starts[n] = at
+		local ending = string.find(text, "\n", at, true)
+		at = ending and ending < #text and ending + 1 or nil
+	end
+	local chunk = { text = text, starts = starts, from = answer.from or line, lines = n }
+	chunks[path] = chunk
+	return chunk
+end
+
+-- The object the index says is on `line` of a scene file, as the file has
+-- it. The line holds its id, inside its `{`.
+local function node_at(path: string, line: number, id: string)
+	local want = math.max(1, line - 1)
+	local kept = chunks[path]
+	for try = 1, 2 do
+		local chunk = if try == 1 then kept else chunk_of(path, want)
+		local start = chunk and chunk.starts[want - chunk.from + 1]
+		if start then
+			local open = string.find(chunk.text, "{", start, true)
+			local node = open and Json.read(chunk.text, open)
+			if type(node) == "table" and node.id == id then
+				return node
+			end
+		end
+	end
+	return nil
+end
+
+-- Every object that carries one of the plugin's behaviours.
+local function carriers()
+	local out = {}
+	local ask: any = { ask = "objects", behaviour = Army.PREFIX, fields = { "behaviours" }, group = false, limit = 200 }
+	for _ = 1, 40 do
+		local answer = studio.query_game(ask)
+		for _, line in answer.objects or answer.groups or {} do
+			local id = string.match(line, "^(%S+)")
+			local path, at = string.match(line, " (scenes/%S+%.json):(%d+)")
+			if id and path then
+				table.insert(out, { id = id, path = path, line = tonumber(at) })
+			end
+		end
+		if not answer.next then
+			break
+		end
+		ask = table.clone(ask)
+		ask.cursor = answer.next
+	end
+	return out
+end
+
+-- Where objects stand in the world, by id, as far as they were read, and
+-- the ones this run takes out of the game.
+local seen, gone = {}, {}
+
+local function look_up(id: string)
+	if gone[id] then
+		return nil
+	elseif seen[id] then
+		return seen[id]
+	end
+	local ask: any = { name = id, limit = 200 }
+	for _ = 1, 20 do
+		local answer = studio.query_objects(ask)
+		for _, object in answer.objects or {} do
+			seen[object.id] = object
+		end
+		if seen[id] or not answer.next then
+			break
+		end
+		ask = table.clone(ask)
+		ask.cursor = answer.next
+	end
+	return seen[id]
+end
+Army.look_up = look_up
+
+-- Whether the game is 3D, from the head of its main file.
+local function deep(): boolean
+	local head = studio.read_game_file({ path = "game.json", limit = 80 }).content or ""
+	return string.find(head, '"space"%s*:%s*"3d"') ~= nil
+end
+
+-- The battle's own book: the ready-made kinds and formations with the
+-- game's own over them.
+local function read_book(model)
+	local s = model.battle and model.battle.s or START.battle
+	model.own_kinds, model.own_kind_order, model.wrong_kinds = Book.kinds_from(s.own_kinds)
+	model.own_forms, model.own_form_order, model.wrong_forms = Book.formations_from(s.own_formations)
+	model.kinds, model.kind_order = {}, {}
+	model.forms, model.form_order = {}, {}
+	for _, list in { Book.kind_order, model.own_kind_order } do
+		for _, name in list do
+			if not model.kinds[name] then
+				table.insert(model.kind_order, name)
+				model.kinds[name] = Book.kind(name, model.own_kinds)
+			end
+		end
+	end
+	for _, list in { Book.formation_order, model.own_form_order } do
+		for _, name in list do
+			if not model.forms[name] then
+				table.insert(model.form_order, name)
+				model.forms[name] = Book.formation(name, model.own_forms)
+			end
+		end
+	end
+end
+Army.read_book = read_book
+
+-- How many soldiers a regiment starts with.
+function Army.soldiers(model, r): number
+	local kind = model.kinds[Book.name(r.s.kind)]
+	return if r.s.soldiers > 0 then r.s.soldiers else kind and kind.soldiers or 100
+end
+
+-- The battle as the open game has it. Reads see the game as the run
+-- started, so a tool that changes it changes this table too.
+function Army.read()
+	local first = studio.read_game({}).scenes
+	local model = {
+		scene = first and first[1] and first[1].id or nil,
+		three_d = deep(),
+		has_parts = false,
+		battles = 0,
+		battle = nil,
+		commanders = {},
+		regiments = {},
+		grounds = {},
+		heroes = {},
+		groups = {},
+		unread = {},
+	} :: any
+	for _, file in studio.list_game_files({}).files or {} do
+		if file.path == `behaviours/{Army.REGIMENT}.json` then
+			model.has_parts = true
+		end
+	end
+	for _, found in carriers() do
+		local node = node_at(found.path, found.line, found.id)
+		if not node or type(node.behaviours) ~= "table" then
+			table.insert(model.unread, found.id)
+			continue
+		end
+		local scene = string.match(found.path, "([^/]+)%.json$")
+		local ranks = nil
+		for id, behaviour in node.behaviours do
+			if type(behaviour) == "table" and behaviour.type == "ranks" then
+				ranks = { id = id, s = behaviour.settings or {} }
+			end
+		end
+		for id, behaviour in node.behaviours do
+			local what = type(behaviour) == "table" and string.match(behaviour.type or "", "^cashel%.huge_battles%.(%a+)$")
+			if not what then
+				continue
+			end
+			local settings = if type(behaviour.settings) == "table" then behaviour.settings else {}
+			local entry = { object = found.id, name = node.name or found.id, behaviour = id, scene = scene } :: any
+			if what == "battle" then
+				model.battles += 1
+				if not model.battle then
+					entry.s = filled("battle", settings)
+					model.battle = entry
+					model.scene = scene
+				end
+			elseif what == "regiment" or what == "ground" or what == "commander" then
+				entry.s = filled(what, settings)
+				local object = look_up(found.id)
+				local at, turn = object and object.position or { 0, 0, 0 }, object and object.rotation or { 0, 0, 0 }
+				entry.x, entry.y = at[1], if model.three_d then at[2] else 0
+				entry.z = if model.three_d then at[3] else -at[2]
+				local tilt, round = math.rad(turn[1] or 0), math.rad(turn[2] or 0)
+				entry.fx, entry.fz = -math.cos(tilt) * math.sin(round), -math.cos(tilt) * math.cos(round)
+				entry.parent = object and object.parent
+				if what == "regiment" then
+					entry.ranks = ranks
+					entry.s.army = math.max(1, math.min(Army.MOST, entry.s.army))
+					table.insert(model.regiments, entry)
+				elseif what == "ground" then
+					table.insert(model.grounds, entry)
+				else
+					table.insert(model.commanders, entry)
+				end
+			elseif what == "hero" then
+				entry.s = settings
+				table.insert(model.heroes, entry)
+			end
+		end
+	end
+	read_book(model)
+	-- Where new regiments of an army go: beside the ones it has.
+	for _, r in model.regiments do
+		if r.parent and r.parent.kind == "object" and not model.groups[r.s.army] then
+			model.groups[r.s.army] = r.parent.id
+		end
+	end
+	if not model.three_d then
+		Army.face_enemies(model.regiments)
+	end
+	return model
+end
+
+-- A flat object has no turn: each army looks at the middle of the others,
+-- as the battle itself has it.
+function Army.face_enemies(regiments)
+	local sums = {}
+	for _, r in regiments do
+		local s = sums[r.s.army] or { 0, 0, 0 }
+		s[1] += r.x
+		s[2] += r.z
+		s[3] += 1
+		sums[r.s.army] = s
+	end
+	for army, s in sums do
+		local x, z, n = 0, 0, 0
+		for other, o in sums do
+			if other ~= army then
+				x += o[1]
+				z += o[2]
+				n += o[3]
+			end
+		end
+		local fx, fz = 0, -1
+		if n > 0 then
+			local dx, dz = x / n - s[1] / s[3], z / n - s[2] / s[3]
+			local long = math.sqrt(dx * dx + dz * dz)
+			if long > 1e-6 then
+				fx, fz = dx / long, dz / long
+			end
+		end
+		for _, r in regiments do
+			if r.s.army == army then
+				r.fx, r.fz = fx, fz
+			end
+		end
+	end
+end
+
+-- The battle's own words for an army.
+function Army.name(model, army: number): string
+	local s = model.battle and model.battle.s or START.battle
+	return s[`name_{army}`]
+end
+
+-- Stops a tool when part of the battle couldn't be read, so it never writes
+-- over what it didn't see.
+function Army.need_read(model)
+	if #model.unread > 0 then
+		error(`Couldn't read {Say.list(model.unread)} in the scene's file. Check that the game opens, then try again. Nothing changed.`, 0)
+	end
+end
+
+-- Stops a tool that needs a battle where there is none.
+function Army.need_battle(model)
+	Army.need_read(model)
+	if not model.battle and #model.regiments == 0 then
+		error("The game has no battle yet. Set one up first, with the planner's Set up a battle or the set_up_battle tool.", 0)
+	end
+end
+
+-- Brings the plugin's parts into the game when they aren't there yet.
+function Army.take_parts(model)
+	if model.has_parts then
+		return
+	end
+	-- A Studio without the call refuses even the asking.
+	local has, take = pcall(function()
+		return studio.take_own_parts
+	end)
+	if not (has and type(take) == "function" and (pcall(take, {}))) then
+		error(Army.NO_PARTS, 0)
+	end
+	model.has_parts = true
+end
+
+-- The regiments named by `which`: ids, kinds, army names or words such as
+-- "blue archers", "army 2", "all", parted by commas.
+function Army.pick(model, which: string)
+	local out, had = {}, {}
+	local function keep(r)
+		if not had[r.object] then
+			had[r.object] = true
+			table.insert(out, r)
+		end
+	end
+	for part in string.gmatch(which, "[^,\n]+") do
+		local said = string.match(part, "^%s*(.-)%s*$")
+		if said == "" then
+			continue
+		end
+		local before = #out
+		for _, r in model.regiments do
+			if r.object == said then
+				keep(r)
+			end
+		end
+		if #out == before then
+			-- Every word has to fit: an army, a kind, a formation or "all".
+			local low = " " .. string.gsub(string.lower(said), "[^%w]+", " ") .. " "
+			for _, r in model.regiments do
+				local army = r.s.army
+				local left = low
+				local fits = false
+				local function drop(words: string)
+					local plain = " " .. string.gsub(string.lower(words), "[^%w]+", " ") .. " "
+					local at, stop = string.find(left, plain, 1, true)
+					if at then
+						left = string.sub(left, 1, at) .. string.sub(left, stop)
+						fits = true
+					end
+				end
+				if string.lower(r.name) == string.lower(said) then
+					keep(r)
+					continue
+				end
+				drop(Army.name(model, army))
+				drop(`army {army}`)
+				drop(Army.WORDS[army])
+				drop(r.s.kind)
+				drop(r.s.formation)
+				drop("all")
+				drop("army")
+				drop("regiments")
+				if fits and string.match(left, "^%s*$") then
+					keep(r)
+				end
+			end
+		end
+		if #out == before then
+			local names = {}
+			for _, r in model.regiments do
+				table.insert(names, r.object)
+			end
+			error(`There is no regiment "{Say.cut(said, 60)}". The game has {Say.list(names, 12)}.`, 0)
+		end
+	end
+	return out
+end
+
+---------------------------------------------------------------------------
+-- Changing the game
+---------------------------------------------------------------------------
+
+local function set(object: string, key: string, value)
+	return { edit = "set_setting", target = { on = "object", object = object, key = key }, value = value }
+end
+
+local function configure(object: string, behaviour: string, settings)
+	local out = {}
+	for key, value in settings do
+		out[key] = typed(key, value)
+	end
+	return { edit = "configure_behaviour", object = object, behaviour = behaviour, settings = out }
+end
+Army.configure = configure
+
+-- Ids the game has or this run gave out, by the words they start with.
+local taken = {}
+
+-- A new id: the words, then the first number nobody has.
+function Army.new_id(words: string): (string, number)
+	local base = Book.name(words)
+	if not taken[base] then
+		local ids = {}
+		local ask: any = { name = base, limit = 200 }
+		for _ = 1, 40 do
+			local answer = studio.query_objects(ask)
+			for _, object in answer.objects or {} do
+				ids[object.id] = true
+				seen[object.id] = object
+			end
+			if not answer.next then
+				break
+			end
+			ask = table.clone(ask)
+			ask.cursor = answer.next
+		end
+		taken[base] = ids
+	end
+	local n = 1
+	while taken[base][`{base}_{n}`] and not gone[`{base}_{n}`] do
+		n += 1
+	end
+	local id = `{base}_{n}`
+	taken[base][id], gone[id] = true, nil
+	return id, n
+end
+
+function Army.exists(id: string): boolean
+	return look_up(id) ~= nil
+end
+
+-- How high the ground is under a place, from the open game's own ground.
+-- Regiments' poles are looked through; they have no body anyway.
+function Army.ground_y(model, x: number, z: number, otherwise: number?): number
+	if not model.three_d then
+		return 0
+	end
+	local ok, hit = pcall(function()
+		return studio.cast_ray({
+			from = { x = x, y = 2000, z = z },
+			toward = { x = 0, y = -1, z = 0 },
+			reach = 4000,
+			scene = model.scene,
+		})
+	end)
+	if ok and type(hit) == "table" and hit.hit then
+		return hit.point.y
+	end
+	return otherwise or 0
+end
+
+local function round(n: number, step: number): number
+	return math.floor(n / step + 0.5) * step
+end
+
+-- The turn, in degrees, that faces (fx, fz).
+function Army.turn_of(fx: number, fz: number): number
+	local turn = round(math.deg(math.atan2(-fx, -fz)), 0.1)
+	return if turn <= -180 then turn + 360 else turn
+end
+
+-- A place on the field as its army's own object has it: a person may have
+-- moved, turned or sized the group the regiments hang from.
+local function inside(model, r): (number, number, number, number)
+	local x, y, z = r.x, if model.three_d then r.y else -r.z, r.z
+	local group = r.parent and r.parent.kind == "object" and seen[r.parent.id]
+	if not group and r.parent and r.parent.kind == "object" and not (model.made and model.made[r.parent.id]) then
+		group = look_up(r.parent.id)
+	end
+	if not group then
+		return x, y, z, 0
+	end
+	local at, size = group.position or { 0, 0, 0 }, group.scale or { 1, 1, 1 }
+	local turn = if model.three_d and group.rotation then group.rotation[2] or 0 else 0
+	local dx, dy, dz = x - at[1], y - at[2], if model.three_d then z - at[3] else 0
+	local c, s = math.cos(math.rad(turn)), math.sin(math.rad(turn))
+	local function by(n: number, one: number?): number
+		return if one and one ~= 0 then n / one else n
+	end
+	return by(dx * c - dz * s, size[1]), by(dy, size[2]), by(dx * s + dz * c, size[3]), turn
+end
+
+-- Where a regiment stands, as edits.
+function Army.place_edits(model, r)
+	local x, y, z, turn = inside(model, r)
+	if not model.three_d then
+		return { set(r.object, "position", { vector = { round(x, 0.01), round(y, 0.01) } }) }
+	end
+	local facing = round((Army.turn_of(r.fx, r.fz) - turn + 180) % 360 - 180, 0.1)
+	return {
+		set(r.object, "position", { vector3 = { round(x, 0.01), round(y, 0.01), round(z, 0.01) } }),
+		set(r.object, "rotation", { vector3 = { 0, facing, 0 } }),
+	}
+end
+
+-- The banner's pole: a thin box that stands half in the ground, so it shows
+-- this much over it.
+local POLE, THICK = 8, 0.12
+
+-- The sorts of figure a battle's ranks are drawn with until the game has its
+-- own: what each is called, its plain shape and its size.
+Army.FIGURES = {
+	soldier = { name = "Foot soldier", shape = "capsule", size = { 0.55, 0.9, 0.45 } },
+	rider = { name = "Rider", shape = "box", size = { 0.6, 2.3, 2 } },
+	beast = { name = "Beast", shape = "box", size = { 2.2, 3, 4 } },
+	giant = { name = "Giant", shape = "capsule", size = { 2.6, 3.2, 2.2 } },
+	engine = { name = "War engine", shape = "box", size = { 1.4, 1.2, 2.6 } },
+}
+local SORT = {
+	light_cavalry = "rider", heavy_cavalry = "rider", beasts = "beast", giants = "giant", artillery = "engine",
+}
+
+-- Which sort of figure a kind is drawn with: a game's own kind goes with
+-- the one it is like.
+function Army.sort_of(model, kind: string): string
+	local name = Book.name(kind)
+	for _ = 1, 32 do
+		local own = model.own_kinds[name]
+		if not own or not own.like or own.like == name then
+			break
+		end
+		name = own.like
+	end
+	return SORT[name] or "soldier"
+end
+
+-- How many soldiers each figure should stand for, for a battle that would
+-- draw this many plain shapes and this many of the game's own soldiers.
+-- Shapes past about 3,000 aren't drawn; a model with clips can also be shown
+-- as a moving picture of itself far off, so there is room for more of them.
+function Army.each_stands_for(plain: number, own: number): number
+	return math.max(1, math.ceil(plain / 3000), math.ceil((plain + own) / 8000))
+end
+
+-- Whether the object a regiment's ranks look like is one of the plain ones.
+function Army.is_plain(figure: any): boolean
+	return type(figure) ~= "string" or (string.sub(figure, 1, 7) == "figure_" and Army.FIGURES[string.sub(figure, 8)] ~= nil)
+end
+
+-- Where a new object goes: the battle's scene, else the game's first one,
+-- which this makes when a game has none yet.
+function Army.home(model, edits)
+	if not model.scene then
+		model.scene = "main"
+		table.insert(edits, { edit = "create_scene", scene = "main", name = "Main" })
+	end
+	return { scene = model.scene }
+end
+
+-- The look a game has made for a kind, if it has: its own for that kind in
+-- that army (`figure_red_archers`), else one every army wears
+-- (`figure_archers`).
+function Army.own_figure(army: number, kind: string): string?
+	local name = Book.name(kind)
+	for _, own in { `figure_{Army.WORDS[army]}_{name}`, `figure_{name}` } do
+		if Army.exists(own) then
+			return own
+		end
+	end
+	return nil
+end
+
+-- Whether a look is made for one army, so it has that army's colours in it
+-- and none is laid over it. A kind of the game's own may start with a
+-- colour's name too (`figure_gold_guard` for the kind gold_guard).
+function Army.keeps_colours(model, figure: string): boolean
+	local word, rest = string.match(figure, "^figure_(%a+)_(.+)$")
+	return word ~= nil and table.find(Army.WORDS, word) ~= nil and model.kinds[`{word}_{rest}`] == nil
+end
+
+-- The object a kind's ranks look like: the game's own when it has one, else
+-- the one for its sort. Adds the edits that make the plain one the first
+-- time.
+function Army.figure_for(model, army: number, kind: string, edits): string
+	local own = Army.own_figure(army, kind)
+	if own then
+		return own
+	end
+	local sort = Army.sort_of(model, kind)
+	local id = `figure_{sort}`
+	model.made = model.made or {}
+	if model.made[id] or Army.exists(id) then
+		return id
+	end
+	if not model.made.battle_figures and not Army.exists("battle_figures") then
+		table.insert(edits, { edit = "create_object", object = "battle_figures", name = "Battle figures", parent = Army.home(model, edits) })
+		model.made.battle_figures = true
+	end
+	local said = Army.FIGURES[sort]
+	table.insert(edits, { edit = "create_object", object = id, name = said.name, parent = { object = "battle_figures" } })
+	table.insert(edits, set(id, "shape", { text = said.shape }))
+	table.insert(edits, set(id, "scale", { vector3 = said.size }))
+	-- An original the ranks are copied from, out of play itself.
+	table.insert(edits, set(id, "template", { bool = true }))
+	table.insert(edits, set(id, "body", { text = "none" }))
+	table.insert(edits, set(id, "collider", { text = "none" }))
+	model.made[id] = true
+	return id
+end
+
+-- Which clip each of a block's motions is, and how it stands, for `ranks`.
+local SHAPE = { block = "block", wedge = "wedge", ring = "ring", hollow = "square", scatter = "scatter" }
+
+-- What `ranks` is told so the drawn block matches the regiment. `figure` is
+-- a new look for it; whether the army's colour is laid over that goes by the
+-- look's name unless `own_colours` says.
+local function ranks_settings(model, r, figure: string?, own_colours: boolean?)
+	local kind = model.kinds[Book.name(r.s.kind)] or model.kinds.swordsmen
+	local form = model.forms[Book.name(r.s.formation)] or model.forms.line
+	local each = math.max(1, r.s.per_figure)
+	local out: any = {
+		count = math.max(1, math.min(2000, math.ceil(Army.soldiers(model, r) / each))),
+		shape = SHAPE[form.shape] or "block",
+		side_gap = round(kind.file * math.sqrt(each), 0.01),
+		row_gap = round(kind.rank * math.sqrt(each), 0.01),
+		untidy = if kind.morale >= 100 then 1 elseif form.shape == "scatter" then 0.6 else 0.25,
+		reach = math.max(1, math.min(10, 1 + math.floor(math.max(0, kind.reach - 1.5) / kind.rank))),
+		walk_speed = kind.walk,
+		run_speed = math.max(kind.walk + 0.5, kind.run),
+	}
+	if own_colours == nil and figure then
+		own_colours = Army.keeps_colours(model, figure)
+	end
+	if own_colours ~= nil then
+		out.coloured = not own_colours
+		r.ranks.s.coloured = out.coloured
+	end
+	local edit = configure(r.object, r.ranks.id, out)
+	if figure then
+		edit.settings.figure = { object = figure }
+	end
+	return edit
+end
+
+-- What a regiment is called until a person names it.
+local function usual_name(r, n: any): string
+	return `{Say.title(Army.WORDS[r.s.army])} {string.gsub(string.lower(r.s.kind), "_", " ")} {n}`
+end
+
+-- A new regiment, as edits: `r` holds where it stands, which way it faces
+-- and `s`, the settings that differ from the usual. Fills in its ids.
+function Army.make(model, r, edits)
+	local army = r.s.army
+	local base = `{Army.WORDS[army]}_{Book.name(r.s.kind)}`
+	-- Long names of a game's own still leave room for the board's marks.
+	local id, n = Army.new_id(string.sub(base, 1, 40))
+	r.object, r.behaviour, r.scene = id, "regiment", model.scene
+	r.name = r.name or usual_name(r, n)
+	local group = model.groups[army]
+	if not group then
+		group = `{Army.WORDS[army]}_army`
+		if not Army.exists(group) then
+			table.insert(edits, { edit = "create_object", object = group, name = Army.name(model, army), parent = Army.home(model, edits) })
+			model.made = model.made or {}
+			model.made[group] = true
+		end
+		model.groups[army] = group
+	end
+	r.parent = { kind = "object", id = group }
+	table.insert(edits, { edit = "create_object", object = id, name = r.name, parent = { object = group } })
+	table.insert(edits, set(id, "colour", { colour = Army.COLOURS[army] }))
+	if model.three_d then
+		table.insert(edits, set(id, "shape", { text = "box" }))
+		table.insert(edits, set(id, "scale", { vector3 = { THICK, POLE, THICK } }))
+		table.insert(edits, set(id, "body", { text = "none" }))
+		table.insert(edits, set(id, "collider", { text = "none" }))
+		-- The flag hangs from the pole, so its place and size are in poles.
+		local flag = `{id}_flag`
+		table.insert(edits, { edit = "create_object", object = flag, name = "Flag", parent = { object = id } })
+		table.insert(edits, set(flag, "shape", { text = "box" }))
+		table.insert(edits, set(flag, "colour", { colour = Army.COLOURS[army] }))
+		table.insert(edits, set(flag, "scale", { vector3 = { 1.7 / THICK, 1.1 / POLE, 0.4 } }))
+		table.insert(edits, set(flag, "position", { vector3 = { 0.92 / THICK, 3.4 / POLE, 0 } }))
+		table.insert(edits, set(flag, "body", { text = "none" }))
+		table.insert(edits, set(flag, "collider", { text = "none" }))
+	else
+		table.insert(edits, set(id, "body", { text = "none" }))
+	end
+	for _, edit in Army.place_edits(model, r) do
+		table.insert(edits, edit)
+	end
+	table.insert(edits, { edit = "attach_behaviour", object = id, behaviour = "regiment", kind = Army.REGIMENT })
+	local changed = {}
+	r.s = filled("regiment", r.s)
+	if not model.three_d then
+		r.s.fits = true
+	end
+	for key, value in r.s do
+		if value ~= START.regiment[key] then
+			changed[key] = value
+		end
+	end
+	if next(changed) then
+		table.insert(edits, configure(id, "regiment", changed))
+	end
+	if model.three_d then
+		r.ranks = { id = "ranks", s = {} }
+		local figure = r.figure or Army.figure_for(model, r.s.army, r.s.kind, edits)
+		table.insert(edits, { edit = "attach_behaviour", object = id, behaviour = "ranks", kind = "ranks" })
+		table.insert(edits, ranks_settings(model, r, figure, r.own_colours))
+		r.ranks.s.figure = figure
+	else
+		table.insert(edits, Army.flat_size(model, r))
+	end
+	table.insert(model.regiments, r)
+	return r
+end
+
+-- How much ground a regiment takes up: half its width and half its depth.
+function Army.block(model, r): (number, number)
+	local kind = model.kinds[Book.name(r.s.kind)] or model.kinds.swordsmen
+	local form = model.forms[Book.name(r.s.formation)] or model.forms.line
+	local sized = { k = kind, f = form, strength = Army.soldiers(model, r), want_files = r.s.files } :: any
+	Battle.shape(sized)
+	return sized.hw, sized.hd
+end
+
+-- A flat regiment is as big as its block, across and up the picture.
+function Army.flat_size(model, r)
+	local hw, hd = Army.block(model, r)
+	local fx, fz = math.abs(r.fx), math.abs(r.fz)
+	return set(r.object, "size", { vector = { round(2 * (fx * hd + fz * hw), 0.01), round(2 * (fx * hw + fz * hd), 0.01) } })
+end
+
+-- Changes a regiment's settings, and what its ranks are told with them.
+-- `figure` is a new object for them to look like, or nil for as they were,
+-- and `own_colours` whether it keeps its own, or nil to go by its name.
+function Army.change(model, r, settings, edits, figure: string?, own_colours: boolean?)
+	local changed = {}
+	local number = string.match(r.name or "", "%d+$")
+	local usual = number ~= nil and r.name == usual_name(r, number)
+	for key, value in settings do
+		if r.s[key] ~= value then
+			changed[key] = value
+			r.s[key] = value
+		end
+	end
+	if usual and (changed.army or changed.kind) then
+		-- It never had a name of its own, so its new one says what it is.
+		local names = {}
+		for _, other in model.regiments do
+			names[other.name] = true
+		end
+		local n = 1
+		while names[usual_name(r, n)] do
+			n += 1
+		end
+		r.name = usual_name(r, n)
+		table.insert(edits, { edit = "rename_object", object = r.object, name = r.name })
+	end
+	if next(changed) then
+		table.insert(edits, configure(r.object, r.behaviour, changed))
+	end
+	if changed.army then
+		table.insert(edits, set(r.object, "colour", { colour = Army.COLOURS[r.s.army] }))
+		if model.three_d and Army.exists(`{r.object}_flag`) then
+			table.insert(edits, set(`{r.object}_flag`, "colour", { colour = Army.COLOURS[r.s.army] }))
+		end
+	end
+	if model.three_d and r.ranks then
+		-- A new kind of soldier looks like its own kind, and one that
+		-- changes sides like its new army, unless the game gave this
+		-- regiment a look of its own.
+		if (changed.kind or changed.army) and not figure then
+			local worn = r.ranks.s.figure
+			if type(worn) ~= "string" or string.sub(worn, 1, 7) == "figure_" then
+				figure = Army.figure_for(model, r.s.army, r.s.kind, edits)
+			end
+		end
+		if figure or own_colours ~= nil or changed.kind or changed.soldiers or changed.formation or changed.per_figure then
+			table.insert(edits, ranks_settings(model, r, figure, own_colours))
+			if figure then
+				r.ranks.s.figure = figure
+			end
+		end
+	elseif not model.three_d and r.s.fits and (changed.kind or changed.soldiers or changed.formation or changed.files) then
+		table.insert(edits, Army.flat_size(model, r))
+	end
+	return next(changed) ~= nil or figure ~= nil or own_colours ~= nil
+end
+
+-- Draws a regiment as its kind and formation are now, after the army book
+-- changed under it.
+function Army.refresh(model, r, edits)
+	if model.three_d and r.ranks then
+		table.insert(edits, ranks_settings(model, r, nil))
+	elseif not model.three_d and r.s.fits then
+		table.insert(edits, Army.flat_size(model, r))
+	end
+end
+
+function Army.remove(model, r, edits)
+	table.insert(edits, { edit = "delete_objects", objects = { r.object } })
+	gone[r.object], gone[`{r.object}_flag`] = true, true
+	local at = table.find(model.regiments, r)
+	if at then
+		table.remove(model.regiments, at)
+	end
+end
+
+-- Changes the battle's own settings, putting a battle in the scene first
+-- when there is none.
+function Army.set_battle(model, settings, edits): boolean
+	if not model.battle then
+		local id = "battle"
+		if Army.exists(id) then
+			id = Army.new_id("battle")
+		end
+		table.insert(edits, { edit = "create_object", object = id, name = "Battle", parent = Army.home(model, edits) })
+		table.insert(edits, { edit = "attach_behaviour", object = id, behaviour = "battle", kind = Army.BATTLE })
+		model.battle = { object = id, name = "Battle", behaviour = "battle", scene = model.scene, s = table.clone(START.battle) }
+		model.battles = 1
+		if not model.three_d then
+			model.battle.s.world = "two_d"
+			table.insert(edits, configure(id, "battle", { world = "two_d" }))
+		end
+	end
+	local changed = {}
+	for key, value in settings do
+		if model.battle.s[key] ~= value then
+			changed[key] = value
+			model.battle.s[key] = value
+		end
+	end
+	if next(changed) then
+		table.insert(edits, configure(model.battle.object, model.battle.behaviour, changed))
+		if changed.own_kinds or changed.own_formations then
+			read_book(model)
+		end
+		return true
+	end
+	return false
+end
+
+-- Everything a tool changed, as one change that one Undo takes back.
+function Army.apply(edits, reason: string)
+	if #edits > 0 then
+		studio.apply_game_edits({ edits = edits, reason = Say.cut(reason, 200) })
+	end
+end
+
+return Army

@@ -205,7 +205,7 @@
           "gives": "bool"
         },
         "hold": {
-          "about": "Keeps a character from any parkour, as in a cutscene, or lets it again.",
+          "about": "Keeps a character from any parkour, as in a cutscene or a glide of the game's own, or lets it again. Its jumps are not posed while it is held.",
           "takes": [
             {
               "name": "character",

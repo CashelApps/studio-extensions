@@ -1,0 +1,26 @@
+{
+  "about": "Every ready-made battle, one in place of another, each drawn on the planner's map",
+  "space": "3d",
+  "start": [
+    {"edit": "create_scene", "scene": "main", "name": "Main"},
+    {"edit": "create_object", "object": "land", "name": "Land", "parent": {"scene": "main"}},
+    {"edit": "set_setting", "target": {"on": "object", "object": "land", "key": "shape"}, "value": {"text": "plane"}},
+    {
+      "edit": "set_setting",
+      "target": {"on": "object", "object": "land", "key": "scale"},
+      "value": {"vector3": [400.0, 1.0, 400.0]}
+    }
+  ],
+  "steps": [
+    {"tool": "set_up_battle", "arguments": {"ready": "clash"}, "expect": {"changes": true}},
+    {"tool": "set_up_battle", "arguments": {"ready": "charge", "replace": true}, "expect": {"changes": true}},
+    {"tool": "set_up_battle", "arguments": {"ready": "last_stand", "replace": true}, "expect": {"changes": true}},
+    {"tool": "set_up_battle", "arguments": {"ready": "horde", "replace": true}, "expect": {"changes": true}},
+    {"tool": "set_up_battle", "arguments": {"ready": "powder", "replace": true}, "expect": {"changes": true}},
+    {"tool": "set_up_battle", "arguments": {"ready": "ambush", "replace": true}, "expect": {"changes": true}},
+    {"tool": "set_up_battle", "arguments": {"ready": "free_for_all", "replace": true}, "expect": {"changes": true}},
+    {"tool": "set_up_battle", "arguments": {"ready": "great_battle", "replace": true}, "expect": {"changes": true}},
+    {"tool": "read_battle", "expect": {"says": "soldiers", "changes": false}},
+    {"tool": "read_battle", "arguments": {"window": true}, "expect": {"changes": false}}
+  ]
+}

@@ -54,7 +54,7 @@ end
 | Function | What it does |
 | --- | --- |
 | `ask(character, what)` | Has a character do a move on its next step. Answers whether it is one that can. |
-| `hold(character, held)` | Keeps a character from any parkour, as in a cutscene, or lets it again. |
+| `hold(character, held)` | Keeps a character from any parkour, as in a cutscene or a glide of the game's own, or lets it again. Its jumps are not posed while it is held, so its own clips show. |
 | `doing(character)` | The move a character is in, carry while it keeps the speed one won, or none. |
 | `flow(character)` | How much flow it has built by stringing moves together, 0 to 1. |
 | `aimed(character)` | What its rope would take hold of now, or nothing. |

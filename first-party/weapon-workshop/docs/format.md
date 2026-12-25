@@ -176,6 +176,7 @@ Two files say when a copy is right. Both use the same small kit, which is
 | `fits`, `clears` | A build after a part goes on, or a slot is emptied. |
 | `codes` | What a share code reads as. |
 | `damage` | The damage at some metres, and the seconds to bring down the kit's usual enemy. |
+| `targets` | Where some shots land on the target that many metres away: `x` right of and `y` above where it is aimed, in metres, and whether each is `on` the board. |
 | `checks` | What is wrong with a kit. |
 | `places` | Where each part of a build sits on its weapon: `at` in metres (right, up, back), `turn` as x, y, z, w, and `size`. |
 | `benches` | A list of presses at the bench, with the build's code, what is shown, what it says and how each part's card stands after each. |

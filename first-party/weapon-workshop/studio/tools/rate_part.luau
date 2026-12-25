@@ -5,51 +5,33 @@ local Rules = require("game/rules")
 local common = require("../common")
 local forms = require("../forms")
 local rating = require("../rating")
+local trying = require("../trying")
 local util = require("../util")
+
+-- What the page shows when there is nothing to try the part on, and `why`.
+local function none(why: string)
+	local out = rating.none(why)
+	out.weapon, out.chips, out.chip_count, out.no_chips = "", {}, 0, true
+	out.unsaved, out.settled = false, false
+	return out
+end
 
 function run(input)
 	local arguments = input.arguments or {}
 	local kit = common.read()
 	if not kit or #kit.weapons == 0 then
-		return { ready = false, why = "Add a weapon to see what a part does to it." }
+		return none("Add a weapon to see what a part does to it.")
 	end
 	local book = Rules.open(kit)
-	local saved = common.find(kit, "parts", forms.chosen(arguments.p_id)) or {}
-	local ok, part = pcall(forms.read_part, kit, saved, arguments)
-	if not ok then
-		return { ready = false, why = tostring(part) }
+	local now, why = trying.part(kit, book, arguments)
+	if not now then
+		return none(why)
 	end
-	for id, change in part.changes or {} do
-		local read, why = Rules.read_change(id, change)
-		if not read then
-			return { ready = false, why = `{Rules.STAT[id] and Rules.STAT[id].name or id}: {why}.` }
-		end
-	end
-
-	-- On the weapon the person picked, or the first it is made for.
-	local weapon = book.weapon[forms.chosen(arguments.p_try) or ""]
-	if not weapon or not Rules.made_for(weapon, part) then
-		weapon = nil
-		for _, one in book.weapons do
-			if not weapon and Rules.made_for(one, part) then
-				weapon = one
-			end
-		end
-	end
-	if not weapon then
-		return { ready = false, why = "It is made for no weapon in the kit." }
-	end
-	local before = Rules.base(weapon)
-	-- That weapon with nothing but this part on it.
-	local bare, alone = table.clone(weapon), table.clone(part)
-	bare.slots, bare.id, alone.id = { part.slot }, "it", "it"
-	alone.fits, alone.needs, alone.blocks, alone.adds = nil, nil, nil, nil
-	local pair = Rules.open({ weapons = { bare }, parts = { alone }, slots = { { id = part.slot, name = "Slot" } } })
-	local after = Rules.stats(pair, { weapon = "it", parts = { [part.slot] = "it" } })
-	local out = rating.of(book, after, before)
-	out.weapon = weapon.name
+	local saved, part = now.saved, now.part
+	local out = rating.of(book, now.stats, now.before, arguments.p_far)
+	out.weapon = now.weapon.name
 	out.chips = {}
-	for _, chip in Rules.chips(part, before) do
+	for _, chip in Rules.chips(part, now.before) do
 		table.insert(out.chips, {
 			text = chip.text,
 			color = if chip.helps > 0 then "green" elseif chip.helps < 0 then "red" else "gray",
