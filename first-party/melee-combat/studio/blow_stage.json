@@ -1,0 +1,6 @@
+{
+  "viewer": "scene",
+  "trial": {"tool": "practice", "values_of": "fight", "args": {"show": "blow"}},
+  "frame": "changed",
+  "about": "The blow you picked, thrown at a partner over and over by your own character on a copy of the game."
+}

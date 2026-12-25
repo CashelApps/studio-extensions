@@ -1,5 +1,23 @@
 # Changes
 
+## 1.1.0
+
+- Its pages show real fighters. A page used to describe a fight with a
+  drawing. It now plays one on a copy of your game, with your own character.
+- **Fighters** plays the fighter you are tuning, so a change to its power,
+  reach or dodge is seen as you make it.
+- **Combo editor** lists every string a move set has. Press one and the
+  practice throws that string over and over.
+- **Frame data** has a **Watch** button on every move and one for the best
+  string. The numbers of the move you watch are beside it.
+- **Try a bout** shows the two sides fighting in your game, beside the
+  result of the ten bouts.
+- **Every blow** throws the blow you pick, and says which styles use it.
+- **Bars on screen** shows the bars themselves in a fight.
+- A style's speed, reach and power are bars with their numbers.
+- Fixed: **Tune**, **Frame data** and **Make a fighter** on the Fighters
+  page went to a style and not to the fighter or page they name.
+
 ## 1.0.1
 
 - Its parts can be copied into a game that already has a script of its own.

@@ -12,11 +12,19 @@ is pressed to go from one move to the next. **Start** holds the first moves.
    that fit, the one that waits for the most is taken.
 4. Join each follow-up to the move it leads to.
 5. Press **Check and play**. Mistakes are marked on their cards, and the
-   practice stage below plays your moves against a partner.
+   practice plays your moves against a partner.
 6. Press **Give to the fighter**.
 
 Every button of a fighter's pad is worth filling: a light and a heavy from
 Start, something from a run, from the air, after a dodge and after a parry.
+
+## Practise
+
+Over the drawing is every string the moves make, with the buttons that throw
+it and its damage. Press one, and in the practice below them your own
+character throws only that string, over and over. **Every string** goes
+through them all, with a dodge and a guard between. The character holds the
+weapon of the style chosen at the top.
 
 **In words** holds the same moves as text, to copy into another game. See
 [Moves in words](moves.md).
@@ -84,8 +92,8 @@ Studio says what to do first:
 }
 ```
 
-The practice below the drawing uses the player, so a game with nobody to
-play has nothing to show yet:
+The practice uses the player, so a game with nobody to play has nothing to
+show yet:
 
 ```cashel-call
 {

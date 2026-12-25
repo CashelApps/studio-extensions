@@ -28,8 +28,11 @@ See `NOTICE-cashel.melee-combat.txt` for the licence terms.
 - `studio/popup.json` and `studio/moves_bar.json`: the popup's pages.
 - `studio/combos.json`: the combo editor's cards. `studio/moves.luau` turns
   the drawing into words and back.
-- `studio/practice_stage.json` and `studio/fight_stage.json`: the two stages
-  that play a fight on a copy of the game.
+- `studio/practice.luau`: puts the fighters the pages watch on a copy of the
+  game. The seven `studio/*_stage.json` files are the views that play it: a
+  style, a fighter, the practice, a move, a blow, a bout and the bars.
+- `studio/bars.luau` and `studio/bouts.luau`: the bars and the two sides of a
+  bout, shared by the tools that make them and the views that show them.
 - `studio/frames.luau`: frame data and whole bouts, worked out with
   `game/core.luau` and no game.
 - The other files in `studio/`: one file for each tool, with its input.

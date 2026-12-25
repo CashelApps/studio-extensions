@@ -28,11 +28,11 @@ function run(input)
 		fighter = f.id,
 		moves = f.text,
 		words = f.text,
+		-- The practice holds that style's weapon and starts with every string.
+		style = f.style or Core.STYLE_ORDER[1],
+		string = "",
 		notes = {},
 	}
-	if f.style and not f.id and not f.own then
-		shown.open_style = f.style
-	end
 	Common.said(shown, "checked", "info", "Opened " .. f.name, #f.set.order .. " moves. Change them, then press Check and play.")
 	Common.show(Common.BAR, shown)
 	return { graph = id, says = says, page = "combos" }

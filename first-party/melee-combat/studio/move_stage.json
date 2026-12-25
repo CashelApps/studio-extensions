@@ -1,0 +1,6 @@
+{
+  "viewer": "scene",
+  "trial": {"tool": "practice", "values_of": "fight", "args": {"show": "moves", "moves": "", "drill": "stands"}},
+  "frame": "changed",
+  "about": "The move or the string you are watching, thrown at a partner over and over on a copy of the game."
+}

@@ -11,6 +11,10 @@ game runs 60 ticks a second unless its own setting says otherwise.
 - The best string is the hardest run of follow-ups a rival can't block
   their way out of, and the buttons that throw it.
 
+**Watch** on a row throws that one move at a partner over and over, on a copy
+of your game, with its numbers beside it. **Watch the best string** throws
+that, and **Watch them all** goes back to every string.
+
 Notes under the table point out moves nothing leads to, moves with no way to
 follow up, and strings that never let the other side act.
 

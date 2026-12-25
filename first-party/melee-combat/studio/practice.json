@@ -1,6 +1,17 @@
 {
   "type": "object",
   "properties": {
+    "show": {
+      "type": "string",
+      "enum": [
+        "",
+        "moves",
+        "blow",
+        "bout",
+        "bars"
+      ],
+      "description": "What to watch. moves, the usual: a style's, a fighter's or a move set's strings. blow: one kind of blow. bout: two styles against each other. bars: the player in a fight with the fight bars on screen."
+    },
     "style": {
       "type": "string",
       "enum": [
@@ -23,6 +34,26 @@
       "type": "string",
       "maxLength": 8000,
       "description": "A move set in words, such as \"start: light jab, heavy hook; jab: jab > light cross; cross: cross damage 10; hook: hook\". list_blows has every word."
+    },
+    "fighter": {
+      "type": "string",
+      "maxLength": 128,
+      "description": "A fighter in the game, by its object id, shown as it is set up."
+    },
+    "from": {
+      "type": "string",
+      "enum": [
+        "",
+        "fighter",
+        "style",
+        "moves"
+      ],
+      "description": "Which of them to use when several are given."
+    },
+    "string": {
+      "type": "string",
+      "maxLength": 200,
+      "description": "Only these of its moves, in order, such as \"jab, cross, hook\". All of them when left out."
     },
     "feel": {
       "type": "string",
@@ -53,6 +84,130 @@
       "type": "string",
       "maxLength": 400,
       "description": "What the fighter does over and over, such as \"come 1.3, light, light, heavy, wait 1\". Its best string when left out."
+    },
+    "blow": {
+      "type": "string",
+      "enum": [
+        "",
+        "jab",
+        "cross",
+        "hook",
+        "uppercut",
+        "elbow",
+        "knee",
+        "kick",
+        "roundhouse",
+        "sweep",
+        "stomp",
+        "bash",
+        "tackle",
+        "flurry",
+        "dive",
+        "slash",
+        "backslash",
+        "rising",
+        "overhead",
+        "thrust",
+        "spin",
+        "slam",
+        "swipe",
+        "bite",
+        "pounce"
+      ],
+      "description": "The kind of blow to throw, for blow."
+    },
+    "one": {
+      "type": "string",
+      "enum": [
+        "fists",
+        "kickboxer",
+        "sword",
+        "greatsword",
+        "daggers",
+        "spear",
+        "sword_and_shield",
+        "hammer",
+        "axe",
+        "claws",
+        "staff"
+      ],
+      "description": "The first side's style, for bout. It is tinted blue."
+    },
+    "two": {
+      "type": "string",
+      "enum": [
+        "fists",
+        "kickboxer",
+        "sword",
+        "greatsword",
+        "daggers",
+        "spear",
+        "sword_and_shield",
+        "hammer",
+        "axe",
+        "claws",
+        "staff"
+      ],
+      "description": "The second side's style, for bout. It is tinted orange."
+    },
+    "one_feel": {
+      "type": "string",
+      "enum": [
+        "balanced",
+        "arcade",
+        "weighty",
+        "duel",
+        "brawl"
+      ],
+      "description": "How the first side fights. balanced when left out."
+    },
+    "two_feel": {
+      "type": "string",
+      "enum": [
+        "balanced",
+        "arcade",
+        "weighty",
+        "duel",
+        "brawl"
+      ],
+      "description": "How the second side fights. balanced when left out."
+    },
+    "bout_nth": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 10,
+      "description": "Which of try_bout's ten bouts they fight, as each does other things. 1 when left out."
+    },
+    "bars_look": {
+      "type": "string",
+      "enum": [
+        "plain",
+        "pixel",
+        "storybook",
+        "sci_fi",
+        "cartoon"
+      ],
+      "description": "The look of the bars, for bars. plain when left out."
+    },
+    "bars_place": {
+      "type": "string",
+      "enum": [
+        "corner",
+        "versus"
+      ],
+      "description": "corner: your bars low on the left, the rival's in the middle at the top. versus: both along the top, as in a fighting game."
+    },
+    "bars_stamina": {
+      "type": "boolean",
+      "description": "Show stamina. true when left out."
+    },
+    "bars_rival": {
+      "type": "boolean",
+      "description": "Show the health of whoever you fight. true when left out."
+    },
+    "bars_combo": {
+      "type": "boolean",
+      "description": "Count hits in a row. true when left out."
     }
   },
   "additionalProperties": false

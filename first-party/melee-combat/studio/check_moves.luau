@@ -72,7 +72,7 @@ function run(input)
 		Common.said(shown, "checked", status, title, more)
 		-- The practice keeps the last moves that read until these do.
 		if wrong == 0 then
-			shown.moves = text
+			shown.moves, shown.string = text, ""
 		end
 		Common.show(Common.BAR, shown)
 	end

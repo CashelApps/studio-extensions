@@ -1,8 +1,8 @@
 # Make a fighter
 
 Pick one of eleven **styles**: Fists, Kickboxer, Sword, Greatsword, Daggers,
-Spear, Sword and shield, Hammer, Axe, Claws or Staff. The chart beside them
-shows the picked style's speed, reach and power, each out of 100.
+Spear, Sword and shield, Hammer, Axe, Claws or Staff. Three bars
+under them give the picked style's speed, reach and power, each out of 100.
 
 **Also carries** gives the player a second and a third weapon, and one
 button that goes through them in turn. Each is a whole style: its own
@@ -102,6 +102,7 @@ Showing a style in the popup, as pressing its card does:
 {
   "tool": "pick",
   "arguments": {
+    "show": "style",
     "style": "greatsword"
   },
   "expect": {

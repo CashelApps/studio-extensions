@@ -4,7 +4,8 @@ Every object that fights: its style or how many moves of its own it has, its
 health, whether a player or a routine controls it, and its team.
 
 - **Tune** opens its settings beside the list: how hard, fast and far it
-  hits, its stamina, its block, its parry and its dodge.
+  hits, its stamina, its block, its parry and its dodge. Over them it throws
+  its own moves on a copy of your game, so you see what a setting does.
 - **Edit combos** opens its moves in the [Combo editor](combos.md).
 - **Frame data** shows them on [Frame data](frames.md).
 
