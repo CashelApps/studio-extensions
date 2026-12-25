@@ -41,7 +41,7 @@
             },
             {
              "astryx": "Grid",
-             "props": {"columns":{"minWidth":168},"gap":3},
+             "props": {"columns":{"minWidth":200},"gap":3},
              "children": [
               {
                "astryx": "ClickableCard",
@@ -55,21 +55,8 @@
                  "props": {"gap":2},
                  "children": [
                   {
-                   "draw": {
-                    "w": 168,
-                    "h": 88,
-                    "steps": [
-                     {"step":"rect","x":2,"y":2,"w":164,"h":84,"r":14,"stroke":"border","width":1.5},
-                     {"step":"path","fill":"red-soft","stroke":"red","width":1.5,"d":[["M",84,24],["L",118.2,54.8],["Q",104.5,70.0,84.0,70.0],["Q",63.5,70.0,49.8,54.8],["Z"]]},
-                     {"step":"circle","x":84,"y":24,"r":14,"stroke":"red","width":1.5,"opacity":0.45},
-                     {"step":"circle","x":84,"y":24,"r":10,"fill":"red"},
-                     {"step":"path","d":[["M",78.5,27.0],["L",77.8,20.0],["L",81.5,23.5],["L",84,18.5],["L",86.5,23.5],["L",90.2,20.0],["L",89.5,27.0],["Z"]],"fill":"surface"},
-                     {"step":"circle","x":84,"y":74,"r":8,"stroke":"blue","width":1.5,"opacity":0.5},
-                     {"step":"circle","x":84,"y":74,"r":5,"fill":"blue"}
-                    ]
-                   },
-                   "height": 92,
-                   "label": "A picture of this fight"
+                   "astryx": "Picture",
+                   "props": {"picture":"pictures/fights/guardian.webp","alt":"A stone giant swinging at the player, with the glowing circle on the ground where its blow will land"}
                   },
                   {
                    "astryx": "VStack",
@@ -91,25 +78,7 @@
                  "astryx": "VStack",
                  "props": {"gap":2},
                  "children": [
-                  {
-                   "draw": {
-                    "w": 168,
-                    "h": 88,
-                    "steps": [
-                     {"step":"rect","x":2,"y":2,"w":164,"h":84,"r":14,"stroke":"border","width":1.5},
-                     {"step":"polyline","fill":"red-soft","stroke":"red","width":1.5,"points":[[30.1,31.2],[128.1,73.2],[135.9,54.8],[37.9,12.8]],"closed":true},
-                     {"step":"line","x1":60,"y1":33,"x2":112,"y2":55.5,"stroke":"red","width":2,"dashed":true},
-                     {"step":"polyline","points":[[105,47],[113,56],[101,58]],"stroke":"red","width":2},
-                     {"step":"circle","x":34,"y":22,"r":14,"stroke":"red","width":1.5,"opacity":0.45},
-                     {"step":"circle","x":34,"y":22,"r":10,"fill":"red"},
-                     {"step":"path","d":[["M",28.5,25.0],["L",27.8,18.0],["L",31.5,21.5],["L",34,16.5],["L",36.5,21.5],["L",40.2,18.0],["L",39.5,25.0],["Z"]],"fill":"surface"},
-                     {"step":"circle","x":84,"y":74,"r":8,"stroke":"blue","width":1.5,"opacity":0.5},
-                     {"step":"circle","x":84,"y":74,"r":5,"fill":"blue"}
-                    ]
-                   },
-                   "height": 92,
-                   "label": "A picture of this fight"
-                  },
+                  {"astryx":"Picture","props":{"picture":"pictures/fights/beast.webp","alt":"A heavy four-legged beast, with the glowing circle on the ground where it is about to land"}},
                   {
                    "astryx": "VStack",
                    "props": {"gap":0},
@@ -130,27 +99,7 @@
                  "astryx": "VStack",
                  "props": {"gap":2},
                  "children": [
-                  {
-                   "draw": {
-                    "w": 168,
-                    "h": 88,
-                    "steps": [
-                     {"step":"rect","x":2,"y":2,"w":164,"h":84,"r":14,"stroke":"border","width":1.5},
-                     {"step":"circle","fill":"red-soft","stroke":"red","width":1.5,"x":40,"y":56,"r":11},
-                     {"step":"circle","fill":"red-soft","stroke":"red","width":1.5,"x":66,"y":40,"r":9},
-                     {"step":"circle","fill":"red-soft","stroke":"red","width":1.5,"x":112,"y":44,"r":11},
-                     {"step":"circle","fill":"red-soft","stroke":"red","width":1.5,"x":132,"y":66,"r":9},
-                     {"step":"circle","fill":"red-soft","stroke":"red","width":1.5,"x":96,"y":62,"r":8},
-                     {"step":"circle","x":84,"y":16,"r":12,"stroke":"red","width":1.5,"opacity":0.45},
-                     {"step":"circle","x":84,"y":16,"r":8,"fill":"red"},
-                     {"step":"path","d":[["M",79.6,18.4],["L",79.04,12.8],["L",82.0,15.6],["L",84,11.6],["L",86.0,15.6],["L",88.96,12.8],["L",88.4,18.4],["Z"]],"fill":"surface"},
-                     {"step":"circle","x":84,"y":74,"r":8,"stroke":"blue","width":1.5,"opacity":0.5},
-                     {"step":"circle","x":84,"y":74,"r":5,"fill":"blue"}
-                    ]
-                   },
-                   "height": 92,
-                   "label": "A picture of this fight"
-                  },
+                  {"astryx":"Picture","props":{"picture":"pictures/fights/caster.webp","alt":"A robed caster with a staff, and five glowing circles closing round the player"}},
                   {
                    "astryx": "VStack",
                    "props": {"gap":0},
@@ -172,26 +121,8 @@
                  "props": {"gap":2},
                  "children": [
                   {
-                   "draw": {
-                    "w": 168,
-                    "h": 88,
-                    "steps": [
-                     {"step":"rect","x":2,"y":2,"w":164,"h":84,"r":14,"stroke":"border","width":1.5},
-                     {"step":"polyline","fill":"red-soft","stroke":"red","width":1.5,"points":[[90.7,46.5],[134.0,71.5],[138.0,64.5],[94.7,39.5]],"closed":true},
-                     {"step":"polyline","fill":"red-soft","stroke":"red","width":1.5,"points":[[80.0,48.0],[80.0,70.0],[88.0,70.0],[88.0,48.0]],"closed":true},
-                     {"step":"polyline","fill":"red-soft","stroke":"red","width":1.5,"points":[[73.3,39.5],[30.0,64.5],[34.0,71.5],[77.3,46.5]],"closed":true},
-                     {"step":"polyline","fill":"red-soft","stroke":"red","width":1.5,"points":[[77.3,29.5],[34.0,4.5],[30.0,11.5],[73.3,36.5]],"closed":true},
-                     {"step":"polyline","fill":"red-soft","stroke":"red","width":1.5,"points":[[88.0,28.0],[88.0,6.0],[80.0,6.0],[80.0,28.0]],"closed":true},
-                     {"step":"polyline","fill":"red-soft","stroke":"red","width":1.5,"points":[[94.7,36.5],[138.0,11.5],[134.0,4.5],[90.7,29.5]],"closed":true},
-                     {"step":"circle","x":84,"y":38,"r":15,"stroke":"red","width":1.5,"opacity":0.45},
-                     {"step":"circle","x":84,"y":38,"r":11,"fill":"red"},
-                     {"step":"path","d":[["M",77.95,41.3],["L",77.18,33.6],["L",81.25,37.45],["L",84,31.95],["L",86.75,37.45],["L",90.82,33.6],["L",90.05,41.3],["Z"]],"fill":"surface"},
-                     {"step":"circle","x":84,"y":74,"r":8,"stroke":"blue","width":1.5,"opacity":0.5},
-                     {"step":"circle","x":84,"y":74,"r":5,"fill":"blue"}
-                    ]
-                   },
-                   "height": 92,
-                   "label": "A picture of this fight"
+                   "astryx": "Picture",
+                   "props": {"picture":"pictures/fights/engine.webp","alt":"A round machine that stands still, with beams marked out from it on every side"}
                   },
                   {
                    "astryx": "VStack",
@@ -213,23 +144,7 @@
                  "astryx": "VStack",
                  "props": {"gap":2},
                  "children": [
-                  {
-                   "draw": {
-                    "w": 168,
-                    "h": 88,
-                    "steps": [
-                     {"step":"rect","x":2,"y":2,"w":164,"h":84,"r":14,"stroke":"border","width":1.5},
-                     {"step":"polyline","fill":"red-soft","stroke":"red","width":1.5,"points":[[79.5,28.0],[79.5,66.0],[88.5,66.0],[88.5,28.0]],"closed":true},
-                     {"step":"circle","x":84,"y":24,"r":8,"fill":"red"},
-                     {"step":"line","x1":76,"y1":14,"x2":68,"y2":8,"stroke":"red","width":2},
-                     {"step":"line","x1":92,"y1":14,"x2":100,"y2":8,"stroke":"red","width":2},
-                     {"step":"circle","x":84,"y":74,"r":8,"stroke":"blue","width":1.5,"opacity":0.5},
-                     {"step":"circle","x":84,"y":74,"r":5,"fill":"blue"}
-                    ]
-                   },
-                   "height": 92,
-                   "label": "A picture of this fight"
-                  },
+                  {"astryx":"Picture","props":{"picture":"pictures/fights/duelist.webp","alt":"A knight with a red plume and a drawn sword, with the glowing arc its cut will cover"}},
                   {
                    "astryx": "VStack",
                    "props": {"gap":0},
@@ -250,28 +165,7 @@
                  "astryx": "VStack",
                  "props": {"gap":2},
                  "children": [
-                  {
-                   "draw": {
-                    "w": 168,
-                    "h": 88,
-                    "steps": [
-                     {"step":"rect","x":2,"y":2,"w":164,"h":84,"r":14,"stroke":"border","width":1.5},
-                     {"step":"circle","x":84,"y":30,"r":26,"stroke":"red","width":1.5,"dashed":true,"opacity":0.6},
-                     {"step":"circle","x":84,"y":30,"r":12,"stroke":"red","width":1.5,"opacity":0.45},
-                     {"step":"circle","x":84,"y":30,"r":8,"fill":"red"},
-                     {"step":"path","d":[["M",79.6,32.4],["L",79.04,26.8],["L",82.0,29.6],["L",84,25.6],["L",86.0,29.6],["L",88.96,26.8],["L",88.4,32.4],["Z"]],"fill":"surface"},
-                     {"step":"circle","x":108.7,"y":22.0,"r":4.5,"fill":"red"},
-                     {"step":"circle","x":99.3,"y":51.0,"r":4.5,"fill":"red"},
-                     {"step":"circle","x":68.7,"y":51.0,"r":4.5,"fill":"red"},
-                     {"step":"circle","x":59.3,"y":22.0,"r":4.5,"fill":"red"},
-                     {"step":"circle","x":84.0,"y":4.0,"r":4.5,"fill":"red"},
-                     {"step":"circle","x":84,"y":74,"r":8,"stroke":"blue","width":1.5,"opacity":0.5},
-                     {"step":"circle","x":84,"y":74,"r":5,"fill":"blue"}
-                    ]
-                   },
-                   "height": 92,
-                   "label": "A picture of this fight"
-                  },
+                  {"astryx":"Picture","props":{"picture":"pictures/fights/summoner.webp","alt":"A summoner with a staff at the point of the glowing wedge her blow will cover, with two of her brood round the player"}},
                   {
                    "astryx": "VStack",
                    "props": {"gap":0},
@@ -293,25 +187,8 @@
                  "props": {"gap":2},
                  "children": [
                   {
-                   "draw": {
-                    "w": 168,
-                    "h": 88,
-                    "steps": [
-                     {"step":"rect","x":2,"y":2,"w":164,"h":84,"r":14,"stroke":"border","width":1.5},
-                     {"step":"polyline","fill":"red-soft","stroke":"red","width":1.5,"points":[[40.5,26.8],[74.5,68.8],[81.5,63.2],[47.5,21.2]],"closed":true},
-                     {"step":"polyline","fill":"red-soft","stroke":"red","width":1.5,"points":[[120.5,21.2],[86.5,63.2],[93.5,68.8],[127.5,26.8]],"closed":true},
-                     {"step":"circle","x":44,"y":24,"r":12,"stroke":"red","width":1.5,"opacity":0.45},
-                     {"step":"circle","x":44,"y":24,"r":8,"fill":"red"},
-                     {"step":"path","d":[["M",39.6,26.4],["L",39.04,20.8],["L",42.0,23.6],["L",44,19.6],["L",46.0,23.6],["L",48.96,20.8],["L",48.4,26.4],["Z"]],"fill":"surface"},
-                     {"step":"circle","x":124,"y":24,"r":12,"stroke":"red","width":1.5,"opacity":0.45},
-                     {"step":"circle","x":124,"y":24,"r":8,"fill":"red"},
-                     {"step":"path","d":[["M",119.6,26.4],["L",119.04,20.8],["L",122.0,23.6],["L",124,19.6],["L",126.0,23.6],["L",128.96,20.8],["L",128.4,26.4],["Z"]],"fill":"surface"},
-                     {"step":"circle","x":84,"y":74,"r":8,"stroke":"blue","width":1.5,"opacity":0.5},
-                     {"step":"circle","x":84,"y":74,"r":5,"fill":"blue"}
-                    ]
-                   },
-                   "height": 92,
-                   "label": "A picture of this fight"
+                   "astryx": "Picture",
+                   "props": {"picture":"pictures/fights/twins.webp","alt":"A giant and a knight side by side, the knight about to fire three beams while the giant waits"}
                   },
                   {
                    "astryx": "VStack",
@@ -333,27 +210,7 @@
                  "astryx": "VStack",
                  "props": {"gap":2},
                  "children": [
-                  {
-                   "draw": {
-                    "w": 168,
-                    "h": 88,
-                    "steps": [
-                     {"step":"rect","x":2,"y":2,"w":164,"h":84,"r":14,"stroke":"border","width":1.5},
-                     {"step":"path","d":[["M",48,62],["Q",62,34,84,34],["Q",106,34,120,62]],"stroke":"border","width":1.5,"dashed":true},
-                     {"step":"line","x1":66,"y1":46,"x2":76,"y2":63,"stroke":"red","width":2},
-                     {"step":"line","x1":102,"y1":46,"x2":92,"y2":63,"stroke":"red","width":2},
-                     {"step":"circle","x":62,"y":40,"r":7,"fill":"red"},
-                     {"step":"circle","x":106,"y":40,"r":7,"fill":"red"},
-                     {"step":"circle","x":36,"y":26,"r":7,"fill":"red-soft","stroke":"red","width":1.5},
-                     {"step":"circle","x":132,"y":26,"r":7,"fill":"red-soft","stroke":"red","width":1.5},
-                     {"step":"circle","x":84,"y":20,"r":7,"fill":"red-soft","stroke":"red","width":1.5},
-                     {"step":"circle","x":84,"y":74,"r":8,"stroke":"blue","width":1.5,"opacity":0.5},
-                     {"step":"circle","x":84,"y":74,"r":5,"fill":"blue"}
-                    ]
-                   },
-                   "height": 92,
-                   "label": "A picture of this fight"
-                  },
+                  {"astryx":"Picture","props":{"picture":"pictures/fights/patrol.webp","alt":"Three soldiers round the player, one of them about to thrust while the others wait their turn"}},
                   {
                    "astryx": "VStack",
                    "props": {"gap":0},
@@ -374,31 +231,7 @@
                  "astryx": "VStack",
                  "props": {"gap":2},
                  "children": [
-                  {
-                   "draw": {
-                    "w": 168,
-                    "h": 88,
-                    "steps": [
-                     {"step":"rect","x":2,"y":2,"w":164,"h":84,"r":14,"stroke":"border","width":1.5},
-                     {"step":"circle","x":28,"y":22,"r":4.5,"fill":"red"},
-                     {"step":"circle","x":46,"y":14,"r":4.5,"fill":"red"},
-                     {"step":"circle","x":66,"y":24,"r":4.5,"fill":"red"},
-                     {"step":"circle","x":52,"y":36,"r":4.5,"fill":"red"},
-                     {"step":"circle","x":84,"y":14,"r":4.5,"fill":"red"},
-                     {"step":"circle","x":102,"y":26,"r":4.5,"fill":"red"},
-                     {"step":"circle","x":120,"y":14,"r":4.5,"fill":"red"},
-                     {"step":"circle","x":116,"y":38,"r":4.5,"fill":"red"},
-                     {"step":"circle","x":140,"y":24,"r":4.5,"fill":"red"},
-                     {"step":"circle","x":34,"y":46,"r":4.5,"fill":"red"},
-                     {"step":"circle","x":134,"y":48,"r":4.5,"fill":"red"},
-                     {"step":"circle","x":84,"y":34,"r":4.5,"fill":"red"},
-                     {"step":"circle","x":84,"y":74,"r":8,"stroke":"blue","width":1.5,"opacity":0.5},
-                     {"step":"circle","x":84,"y":74,"r":5,"fill":"blue"}
-                    ]
-                   },
-                   "height": 92,
-                   "label": "A picture of this fight"
-                  },
+                  {"astryx":"Picture","props":{"picture":"pictures/fights/swarm.webp","alt":"Four small creatures crowding round the player, one of them about to strike"}},
                   {
                    "astryx": "VStack",
                    "props": {"gap":0},
@@ -1765,7 +1598,7 @@
                "astryx": "VStack",
                "props": {"gap":1},
                "children": [
-                {"draw":{"w":200,"h":52,"steps":[{"step":"text","x":12,"y":17,"text":"The Gatekeeper","size":"label","align":"start","fill":"text"},{"step":"rect","x":12,"y":24,"w":176,"h":12,"r":5,"fill":"grey-soft"},{"step":"rect","x":12,"y":24,"w":120,"h":12,"r":5,"fill":"red"}]},"height":56,"label":"Plain"},
+                {"astryx":"Picture","props":{"picture":"pictures/bars/plain.webp","alt":"The boss bar over a fight, as a plain bar"}},
                 {"astryx":"Text","props":{"weight":"semibold"},"children":"Plain"},
                 {"astryx":"Text","props":{"type":"supporting","color":"secondary"},"children":"Clean and quiet, fits anything"}
                ]
@@ -1782,21 +1615,7 @@
                "astryx": "VStack",
                "props": {"gap":1},
                "children": [
-                {
-                 "draw": {
-                  "w": 200,
-                  "h": 52,
-                  "steps": [
-                   {"step":"text","x":100,"y":17,"text":"The Gatekeeper","size":"label","align":"middle","fill":"text"},
-                   {"step":"rect","x":12,"y":26,"w":176,"h":9,"r":0,"fill":"grey-soft","stroke":"yellow","width":1.5},
-                   {"step":"rect","x":13,"y":27,"w":118,"h":7,"r":0,"fill":"red"},
-                   {"step":"path","d":[["M",6,30],["L",12,24],["L",18,30],["L",12,36],["Z"]],"fill":"yellow"},
-                   {"step":"path","d":[["M",182,30],["L",188,24],["L",194,30],["L",188,36],["Z"]],"fill":"yellow"}
-                  ]
-                 },
-                 "height": 56,
-                 "label": "Carved"
-                },
+                {"astryx":"Picture","props":{"picture":"pictures/bars/carved.webp","alt":"The boss bar over a fight, as a dark bar with gold edges"}},
                 {"astryx":"Text","props":{"weight":"semibold"},"children":"Carved"},
                 {"astryx":"Text","props":{"type":"supporting","color":"secondary"},"children":"Dark fantasy, thin and gilded"}
                ]
@@ -1813,27 +1632,7 @@
                "astryx": "VStack",
                "props": {"gap":1},
                "children": [
-                {
-                 "draw": {
-                  "w": 200,
-                  "h": 52,
-                  "steps": [
-                   {"step":"text","x":12,"y":17,"text":"The Gatekeeper","size":"label","align":"start","fill":"text"},
-                   {"step":"rect","x":12,"y":23,"w":15,"h":15,"r":0,"fill":"red"},
-                   {"step":"rect","x":30,"y":23,"w":15,"h":15,"r":0,"fill":"red"},
-                   {"step":"rect","x":48,"y":23,"w":15,"h":15,"r":0,"fill":"red"},
-                   {"step":"rect","x":66,"y":23,"w":15,"h":15,"r":0,"fill":"red"},
-                   {"step":"rect","x":84,"y":23,"w":15,"h":15,"r":0,"fill":"red"},
-                   {"step":"rect","x":102,"y":23,"w":15,"h":15,"r":0,"fill":"red"},
-                   {"step":"rect","x":120,"y":23,"w":15,"h":15,"r":0,"fill":"red"},
-                   {"step":"rect","x":138,"y":23,"w":15,"h":15,"r":0,"fill":"grey-soft"},
-                   {"step":"rect","x":156,"y":23,"w":15,"h":15,"r":0,"fill":"grey-soft"},
-                   {"step":"rect","x":174,"y":23,"w":15,"h":15,"r":0,"fill":"grey-soft"}
-                  ]
-                 },
-                 "height": 56,
-                 "label": "Pixel"
-                },
+                {"astryx":"Picture","props":{"picture":"pictures/bars/pixel.webp","alt":"The boss bar over a fight, as a chunky pixel bar"}},
                 {"astryx":"Text","props":{"weight":"semibold"},"children":"Pixel"},
                 {"astryx":"Text","props":{"type":"supporting","color":"secondary"},"children":"Chunky blocks for pixel art"}
                ]
@@ -1850,19 +1649,7 @@
                "astryx": "VStack",
                "props": {"gap":1},
                "children": [
-                {
-                 "draw": {
-                  "w": 200,
-                  "h": 52,
-                  "steps": [
-                   {"step":"text","x":12,"y":17,"text":"The Gatekeeper","size":"label","align":"start","fill":"text"},
-                   {"step":"polyline","points":[[12,24],[180,24],[188,36],[20,36]],"closed":true,"fill":"blue-soft","stroke":"blue","width":1.5},
-                   {"step":"polyline","points":[[12,24],[126,24],[134,36],[20,36]],"closed":true,"fill":"blue"}
-                  ]
-                 },
-                 "height": 56,
-                 "label": "Sci-fi"
-                },
+                {"astryx":"Picture","props":{"picture":"pictures/bars/sci_fi.webp","alt":"The boss bar over a fight, as a thin glowing bar"}},
                 {"astryx":"Text","props":{"weight":"semibold"},"children":"Sci-fi"},
                 {"astryx":"Text","props":{"type":"supporting","color":"secondary"},"children":"Cut corners and a cold glow"}
                ]
@@ -1879,20 +1666,7 @@
                "astryx": "VStack",
                "props": {"gap":1},
                "children": [
-                {
-                 "draw": {
-                  "w": 200,
-                  "h": 52,
-                  "steps": [
-                   {"step":"text","x":100,"y":17,"text":"The Gatekeeper","size":"label","align":"middle","fill":"text"},
-                   {"step":"rect","x":12,"y":22,"w":176,"h":20,"r":10,"fill":"grey-soft","stroke":"text","width":3},
-                   {"step":"rect","x":15,"y":25,"w":116,"h":14,"r":7,"fill":"red"},
-                   {"step":"rect","x":22,"y":27,"w":96,"h":3,"r":1.5,"fill":"surface","opacity":0.6}
-                  ]
-                 },
-                 "height": 56,
-                 "label": "Cartoon"
-                },
+                {"astryx":"Picture","props":{"picture":"pictures/bars/cartoon.webp","alt":"The boss bar over a fight, as a thick rounded bar"}},
                 {"astryx":"Text","props":{"weight":"semibold"},"children":"Cartoon"},
                 {"astryx":"Text","props":{"type":"supporting","color":"secondary"},"children":"Fat, round and loud"}
                ]
@@ -1917,7 +1691,7 @@
           {"astryx":"Heading","props":{"level":4},"children":"Warnings on the ground"},
           {
            "astryx": "Grid",
-           "props": {"columns":{"minWidth":130},"gap":3},
+           "props": {"columns":{"minWidth":150},"gap":3},
            "children": [
             {
              "astryx": "ClickableCard",
@@ -1928,7 +1702,7 @@
               {
                "astryx": "VStack",
                "props": {"gap":1},
-               "children": [{"draw":{"w":90,"h":64,"steps":[{"step":"circle","x":45,"y":32,"r":27,"fill":"red-soft","stroke":"red","width":2.5},{"step":"circle","x":45,"y":32,"r":15,"fill":"red","opacity":0.45}]},"height":72,"label":"Clean"},{"astryx":"Text","props":{"weight":"semibold","justify":"center"},"children":"Clean"}]
+               "children": [{"astryx":"Picture","props":{"picture":"pictures/warnings/clean.webp","alt":"A clean glowing circle on the ground"}},{"astryx":"Text","props":{"weight":"semibold","justify":"center"},"children":"Clean"}]
               }
              ]
             },
@@ -1942,34 +1716,7 @@
                "astryx": "VStack",
                "props": {"gap":1},
                "children": [
-                {
-                 "draw": {
-                  "w": 90,
-                  "h": 64,
-                  "steps": [
-                   {"step":"circle","x":45,"y":32,"r":27,"fill":"red-soft","stroke":"red","width":2.5},
-                   {"step":"circle","x":45,"y":32,"r":18,"stroke":"red","width":1.5},
-                   {"step":"circle","x":45,"y":32,"r":7,"stroke":"red","width":1.5},
-                   {"step":"line","x1":65.0,"y1":32.0,"x2":68.0,"y2":32.0,"stroke":"red","width":2},
-                   {"step":"line","x1":62.3,"y1":42.0,"x2":64.4,"y2":47.8,"stroke":"red","width":2},
-                   {"step":"line","x1":55.0,"y1":49.3,"x2":57.5,"y2":53.7,"stroke":"red","width":2},
-                   {"step":"line","x1":45.0,"y1":52.0,"x2":41.3,"y2":54.7,"stroke":"red","width":2},
-                   {"step":"line","x1":35.0,"y1":49.3,"x2":32.5,"y2":53.7,"stroke":"red","width":2},
-                   {"step":"line","x1":27.7,"y1":42.0,"x2":21.6,"y2":40.9,"stroke":"red","width":2},
-                   {"step":"line","x1":25.0,"y1":32.0,"x2":22.0,"y2":32.0,"stroke":"red","width":2},
-                   {"step":"line","x1":27.7,"y1":22.0,"x2":25.6,"y2":16.2,"stroke":"red","width":2},
-                   {"step":"line","x1":35.0,"y1":14.7,"x2":32.5,"y2":10.3,"stroke":"red","width":2},
-                   {"step":"line","x1":45.0,"y1":12.0,"x2":48.7,"y2":9.3,"stroke":"red","width":2},
-                   {"step":"line","x1":55.0,"y1":14.7,"x2":57.5,"y2":10.3,"stroke":"red","width":2},
-                   {"step":"line","x1":62.3,"y1":22.0,"x2":68.4,"y2":23.1,"stroke":"red","width":2},
-                   {"step":"line","x1":45.0,"y1":25.0,"x2":45.0,"y2":14.0,"stroke":"red","width":1.5},
-                   {"step":"line","x1":51.1,"y1":35.5,"x2":60.6,"y2":41.0,"stroke":"red","width":1.5},
-                   {"step":"line","x1":38.9,"y1":35.5,"x2":29.4,"y2":41.0,"stroke":"red","width":1.5}
-                  ]
-                 },
-                 "height": 72,
-                 "label": "Runes"
-                },
+                {"astryx":"Picture","props":{"picture":"pictures/warnings/runes.webp","alt":"A glowing circle with runes round its edge"}},
                 {"astryx":"Text","props":{"weight":"semibold","justify":"center"},"children":"Runes"}
                ]
               }
@@ -1985,20 +1732,7 @@
                "astryx": "VStack",
                "props": {"gap":1},
                "children": [
-                {
-                 "draw": {
-                  "w": 90,
-                  "h": 64,
-                  "steps": [
-                   {"step":"circle","x":45,"y":32,"r":27,"fill":"red-soft","stroke":"red","width":2.5},
-                   {"step":"line","x1":27,"y1":50.0,"x2":45,"y2":14,"stroke":"red","width":5,"opacity":0.8},
-                   {"step":"line","x1":37,"y1":50.0,"x2":55,"y2":14,"stroke":"red","width":5,"opacity":0.8},
-                   {"step":"line","x1":47,"y1":50.0,"x2":65,"y2":14,"stroke":"red","width":5,"opacity":0.8}
-                  ]
-                 },
-                 "height": 72,
-                 "label": "Stripes"
-                },
+                {"astryx":"Picture","props":{"picture":"pictures/warnings/stripes.webp","alt":"A circle filled with warning stripes"}},
                 {"astryx":"Text","props":{"weight":"semibold","justify":"center"},"children":"Stripes"}
                ]
               }
@@ -2014,53 +1748,7 @@
                "astryx": "VStack",
                "props": {"gap":1},
                "children": [
-                {
-                 "draw": {
-                  "w": 90,
-                  "h": 64,
-                  "steps": [
-                   {"step":"rect","x":33,"y":4,"w":8,"h":8,"r":0,"fill":"red"},
-                   {"step":"rect","x":41,"y":4,"w":8,"h":8,"r":0,"fill":"red"},
-                   {"step":"rect","x":49,"y":4,"w":8,"h":8,"r":0,"fill":"red"},
-                   {"step":"rect","x":25,"y":12,"w":8,"h":8,"r":0,"fill":"red"},
-                   {"step":"rect","x":33,"y":12,"w":8,"h":8,"r":0,"fill":"red-soft"},
-                   {"step":"rect","x":41,"y":12,"w":8,"h":8,"r":0,"fill":"red-soft"},
-                   {"step":"rect","x":49,"y":12,"w":8,"h":8,"r":0,"fill":"red-soft"},
-                   {"step":"rect","x":57,"y":12,"w":8,"h":8,"r":0,"fill":"red"},
-                   {"step":"rect","x":17,"y":20,"w":8,"h":8,"r":0,"fill":"red"},
-                   {"step":"rect","x":25,"y":20,"w":8,"h":8,"r":0,"fill":"red-soft"},
-                   {"step":"rect","x":33,"y":20,"w":8,"h":8,"r":0,"fill":"red-soft"},
-                   {"step":"rect","x":41,"y":20,"w":8,"h":8,"r":0,"fill":"red-soft"},
-                   {"step":"rect","x":49,"y":20,"w":8,"h":8,"r":0,"fill":"red-soft"},
-                   {"step":"rect","x":57,"y":20,"w":8,"h":8,"r":0,"fill":"red-soft"},
-                   {"step":"rect","x":65,"y":20,"w":8,"h":8,"r":0,"fill":"red"},
-                   {"step":"rect","x":17,"y":28,"w":8,"h":8,"r":0,"fill":"red"},
-                   {"step":"rect","x":25,"y":28,"w":8,"h":8,"r":0,"fill":"red-soft"},
-                   {"step":"rect","x":33,"y":28,"w":8,"h":8,"r":0,"fill":"red-soft"},
-                   {"step":"rect","x":41,"y":28,"w":8,"h":8,"r":0,"fill":"red-soft"},
-                   {"step":"rect","x":49,"y":28,"w":8,"h":8,"r":0,"fill":"red-soft"},
-                   {"step":"rect","x":57,"y":28,"w":8,"h":8,"r":0,"fill":"red-soft"},
-                   {"step":"rect","x":65,"y":28,"w":8,"h":8,"r":0,"fill":"red"},
-                   {"step":"rect","x":17,"y":36,"w":8,"h":8,"r":0,"fill":"red"},
-                   {"step":"rect","x":25,"y":36,"w":8,"h":8,"r":0,"fill":"red-soft"},
-                   {"step":"rect","x":33,"y":36,"w":8,"h":8,"r":0,"fill":"red-soft"},
-                   {"step":"rect","x":41,"y":36,"w":8,"h":8,"r":0,"fill":"red-soft"},
-                   {"step":"rect","x":49,"y":36,"w":8,"h":8,"r":0,"fill":"red-soft"},
-                   {"step":"rect","x":57,"y":36,"w":8,"h":8,"r":0,"fill":"red-soft"},
-                   {"step":"rect","x":65,"y":36,"w":8,"h":8,"r":0,"fill":"red"},
-                   {"step":"rect","x":25,"y":44,"w":8,"h":8,"r":0,"fill":"red"},
-                   {"step":"rect","x":33,"y":44,"w":8,"h":8,"r":0,"fill":"red-soft"},
-                   {"step":"rect","x":41,"y":44,"w":8,"h":8,"r":0,"fill":"red-soft"},
-                   {"step":"rect","x":49,"y":44,"w":8,"h":8,"r":0,"fill":"red-soft"},
-                   {"step":"rect","x":57,"y":44,"w":8,"h":8,"r":0,"fill":"red"},
-                   {"step":"rect","x":33,"y":52,"w":8,"h":8,"r":0,"fill":"red"},
-                   {"step":"rect","x":41,"y":52,"w":8,"h":8,"r":0,"fill":"red"},
-                   {"step":"rect","x":49,"y":52,"w":8,"h":8,"r":0,"fill":"red"}
-                  ]
-                 },
-                 "height": 72,
-                 "label": "Pixels"
-                },
+                {"astryx":"Picture","props":{"picture":"pictures/warnings/pixels.webp","alt":"A circle made of chunky squares"}},
                 {"astryx":"Text","props":{"weight":"semibold","justify":"center"},"children":"Pixels"}
                ]
               }
