@@ -11,8 +11,10 @@ return function(Rules)
 		--- How long the line of codes that Undo goes back through may be: at
 		--- least a dozen steps, more for a weapon with few slots.
 		UNDO_ROOM = 320,
-		--- How many shots of its spray a view gives.
+		--- How many marks on its target a screen has room for, and how far off
+		--- in metres that stands.
 		SPRAY = 10,
+		FAR = 10,
 		--- What each of a view's facts is called, in order.
 		FACTS = { "Hit", "Fire rate", "Magazine", "Reload", "Aim", "Time to beat" },
 		--- What each fact is counted in, as it follows the number.
@@ -516,6 +518,14 @@ return function(Rules)
 	end
 
 	-- Those numbers now and as shown, in words too when `worded`.
+	local function spray_of(stats)
+		local shots = Bench.SPRAY // stats.pellets
+		if stats.magazine > 0 then
+			shots = math.min(shots, stats.magazine)
+		end
+		return Rules.marks(stats, Bench.FAR, math.max(1, shots))
+	end
+
 	local function facts_of(out, now, after, worded)
 		for index, fact in FACT do
 			local from, to, helps = now[index] or nil, after[index] or nil, 0
@@ -546,7 +556,9 @@ return function(Rules)
 	--- - `now` and `next`: the ratings of the build and of what is shown.
 	--- - `facts`: a few numbers people compare, `{ id, name, now, next, text,
 	---   next_text, helps }`.
-	--- - `spray`: where the shown build's aim goes, `{ x, y }` in degrees.
+	--- - `spray`: where the shown build's shots land on a target `Bench.FAR`
+	---   metres away, as `Rules.marks` gives them: `Bench.SPRAY` shots, or
+	---   fewer when it holds fewer or each is a handful of pellets.
 	--- - `code`, `says` (what the last press did) and `note` (what the thing
 	---   the pointer rests on would do, or why it can't).
 	---
@@ -640,7 +652,7 @@ return function(Rules)
 			out.now = Rules.ratings(book, out.stats)
 			out.next = if out.shown == build then out.now else Rules.ratings(book, out.next_stats)
 		end
-		out.spray = Rules.spray(out.next_stats, Bench.SPRAY)
+		out.spray = spray_of(out.next_stats)
 		return out
 	end
 
@@ -733,8 +745,11 @@ return function(Rules)
 	--- - `bars`: two digits for each rating now, then two for each as shown.
 	--- - `facts`: eleven letters for each fact: `+` better, `-` worse or
 	---   `=`, then five for its number now and five for the one shown.
-	--- - `spray`: two digits for how many degrees across the drawing is,
-	---   then for each shot two for across and two for up, from 0 to 99.
+	--- - `spray`: how the shown build does on its target: three digits for how
+	---   high its marks reach from the lowest to the highest and three for how
+	---   wide, in centimetres, two for how many are on the board and two for
+	---   how many there are, then for each two for across the board and two for
+	---   up it, from 0 to 98, or 99 for one that isn't on it.
 	---
 	--- Of a view of one pane, `only` that pane is packed.
 	function Bench.pack(book, build, view, only)
@@ -769,15 +784,27 @@ return function(Rules)
 			out.facts = table.concat(letters)
 		end
 		if only == nil or only == "spray" then
-			local span = 1
-			for _, point in view.spray do
-				span = math.max(span, math.ceil(math.abs(point.x) * 2), math.ceil(point.y))
+			local board = Rules.BOARD
+			local left, right, low, high, on = math.huge, -math.huge, math.huge, -math.huge, 0
+			local places = {}
+			for at, mark in view.spray do
+				left, right = math.min(left, mark.x), math.max(right, mark.x)
+				low, high = math.min(low, mark.y), math.max(high, mark.y)
+				on += if mark.on then 1 else 0
+				if at <= Bench.SPRAY then
+					table.insert(places, if mark.on
+						then two(math.min(98, (mark.x / board.wide + 0.5) * 98)) .. two(math.min(98, (mark.y + board.aim) / board.tall * 98))
+						else "9999")
+				end
 			end
-			local digits = { two(span) }
-			for _, point in view.spray do
-				table.insert(digits, two((point.x / span + 0.5) * 99))
-				table.insert(digits, two(point.y / span * 99))
+			for _ = #places + 1, Bench.SPRAY do
+				table.insert(places, "9999")
 			end
+			local digits = {
+				string.format("%03d", math.min(999, math.floor((high - low) * 100 + 0.5))),
+				string.format("%03d", math.min(999, math.floor((right - left) * 100 + 0.5))),
+				two(on), two(#view.spray), table.concat(places),
+			}
 			out.spray = table.concat(digits)
 		end
 		return out

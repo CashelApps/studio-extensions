@@ -1,0 +1,79 @@
+{
+  "type": "object",
+  "properties": {
+    "reaction": {
+      "type": "string",
+      "description": "What they do: cheer, wave (it travels round a stand), run, gather, look, clap, duck, calm, or the name of one of their own animations, such as Salute. cheer if unset.",
+      "maxLength": 32
+    },
+    "when": {
+      "type": "string",
+      "description": "What sets it off: event, when the game raises an event; near, when a player or another object comes close; every, on a steady beat; hour, at a time of day. event if unset.",
+      "enum": [
+        "event",
+        "near",
+        "every",
+        "hour"
+      ]
+    },
+    "event": {
+      "type": "string",
+      "description": "The event's name. Raised for the whole game it is one of crowd_cheer, crowd_panic, crowd_gather, crowd_calm, goal, scored, won, lost, lap, race_over, wave_started, wave_over, explosion or alarm; aimed at the reaction's own object it is any name.",
+      "maxLength": 64
+    },
+    "only_crowd": {
+      "type": "string",
+      "description": "The one crowd that reacts. Every crowd if unset and it is about some other object."
+    },
+    "at_object": {
+      "type": "string",
+      "description": "The object it is about, such as a goal or a bomb: near and reach are measured from there. The chosen object, else the crowd, if unset."
+    },
+    "who": {
+      "type": "string",
+      "description": "With near: the object id of what has to come close, such as the ball. Any player if unset."
+    },
+    "near": {
+      "type": "number",
+      "description": "With near: how close, in metres; 8 if unset.",
+      "minimum": 0.5,
+      "maximum": 200
+    },
+    "every": {
+      "type": "number",
+      "description": "With every: seconds between them; 30 if unset.",
+      "minimum": 1,
+      "maximum": 3600
+    },
+    "hour": {
+      "type": "number",
+      "description": "With hour: the hour of the day, 0 to 24; 12 if unset.",
+      "minimum": 0,
+      "maximum": 24
+    },
+    "reach": {
+      "type": "number",
+      "description": "Only people within this many metres answer; 0 is all of them. What suits the reaction if unset.",
+      "minimum": 0,
+      "maximum": 2000
+    },
+    "lasts": {
+      "type": "number",
+      "description": "Seconds it lasts. What suits the reaction if unset.",
+      "minimum": 0.5,
+      "maximum": 600
+    },
+    "spreads": {
+      "type": "number",
+      "description": "Metres a second it travels outwards; 0 is everybody at once. What suits the reaction if unset.",
+      "minimum": 0,
+      "maximum": 340
+    },
+    "rest": {
+      "type": "number",
+      "description": "Seconds before it can happen again; 4 if unset.",
+      "minimum": 0,
+      "maximum": 3600
+    }
+  }
+}

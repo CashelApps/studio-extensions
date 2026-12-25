@@ -1,5 +1,5 @@
 {
   "type": "object",
-  "properties": {"share_what": {"type": "string", "description": "One weapon, by its id, with the parts and builds that go with it. Left out, the whole kit."}},
+  "properties": {"share_what": {"type": ["string", "object", "null"], "description": "One weapon, by its id, with the parts and builds that go with it. Left out, the whole kit."}},
   "additionalProperties": false
 }

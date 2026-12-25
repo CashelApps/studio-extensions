@@ -1,7 +1,9 @@
 # Fitting room
 
 Put parts on a weapon as a player would. Each list holds only what goes in
-that slot, and a part that brings slots of its own opens them here too.
+that slot, and a part that brings slots of its own opens them here too. The
+[target](weapons.md#the-target) beside the build shows where its shots land,
+over where they land from the weapon as it starts.
 
 ```cashel-call
 {
