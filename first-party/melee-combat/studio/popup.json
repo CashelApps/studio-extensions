@@ -398,7 +398,7 @@
                                   {
                                     "value": "stands",
                                     "label": "Stands still",
-                                    "description": "Takes every blow and gets back up."
+                                    "description": "Takes every blow, gets back up and walks back to its place."
                                   },
                                   {
                                     "value": "blocks",
@@ -1071,7 +1071,7 @@
                                       {
                                         "value": "stands",
                                         "label": "Stands still",
-                                        "description": "Takes every blow and gets back up."
+                                        "description": "Takes every blow, gets back up and walks back to its place."
                                       },
                                       {
                                         "value": "blocks",

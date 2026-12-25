@@ -80,7 +80,7 @@ Common.FEELS = {
 -- What a partner nobody plays does over and over.
 Common.DRILL_ORDER = { "stands", "blocks", "swings", "parries", "dodges", "fights" }
 Common.DRILLS = {
-	stands = { label = "Stands still", about = "Takes every blow and gets back up.", plays = "wait 1, rise 2" },
+	stands = { label = "Stands still", about = "Takes every blow, gets back up and walks back to its place.", plays = "wait 1, home, rise 2" },
 	blocks = { label = "Blocks", about = "Holds its guard up, with a short gap to slip through.", plays = "guard 3, wait 0.4, rise 2" },
 	swings = { label = "Swings slowly", about = "One blow at a time, to practise blocks, parries and dodges on.", plays = "near 2.5, light, wait 1.4, heavy, wait 1.6, rise 2" },
 	parries = { label = "Parries", about = "Parries what it sees coming and answers.", plays = "parry 4, light, wait 0.5, rise 2" },

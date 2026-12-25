@@ -41,6 +41,10 @@ local function routine(who, nth, step, turns)
 		steps[#steps + 1] = "come " .. who.near
 		steps[#steps + 1] = THROWS[(i + nth * step) % #THROWS + 1]
 		steps[#steps + 1] = KEEPS[(i + nth * (step + 1)) % #KEEPS + 1]
+		if i % 2 == 0 then
+			-- Blows push them both along, so they give ground to come back.
+			steps[#steps + 1] = "home 3"
+		end
 	end
 	return table.concat(steps, ", ")
 end

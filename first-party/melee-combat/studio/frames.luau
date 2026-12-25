@@ -157,7 +157,7 @@ end
 -- A routine that throws a set of moves that each follow on light, over and
 -- over: `Moves.alone` makes such a set.
 function Frames.throws(set)
-	return come(set.moves[set.order[1]]) .. string.rep(", light", #set.order) .. ", wait 1.2, rise 2"
+	return come(set.moves[set.order[1]]) .. string.rep(", light", #set.order) .. ", wait 1.2, home, rise 2"
 end
 
 -- A routine that shows a move set off: walk up, its best string, what heavy
@@ -195,7 +195,7 @@ function Frames.show_off(set, rules)
 			end
 		end
 	end
-	words[#words + 1] = "dodge back, wait 0.4, guard 0.6, rise 2"
+	words[#words + 1] = "dodge back, wait 0.4, guard 0.6, home, rise 2"
 	return table.concat(words, ", ")
 end
 

@@ -51,4 +51,6 @@ a hunter. The fighter goes for that one, and its blows pass everyone else by.
   to reach whoever it aims at. At 0 the player has to walk up first.
 - **Plays by itself** is a routine, such as `come 1.5, light, light, heavy,
   wait 1`. Its steps are light, heavy, special, dodge, guard, parry, wait,
-  near and come. `rise 3` gets a beaten partner back up after 3 seconds.
+  near, come and home. `home` has it walk back to where it began, so blows
+  don't push a sparring pair off across the map. `rise 3` gets a beaten
+  partner back up after 3 seconds.

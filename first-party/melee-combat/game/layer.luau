@@ -172,6 +172,31 @@ local function pack_struck(list)
 		(list[4] or 0) + (list[5] or 0) * 65536 + (list[6] or 0) * 4294967296
 end
 
+-- The step of its routine it is on, -1 while it was told to block, and where
+-- it began in tenths of a metre, 0 until it is asked: one number between
+-- them. A place over 50 km out is not kept.
+local WIDE = 1048576
+local function pack_step(me)
+	return if me.home > 0 then me.home * 128 + me.at % 128 else me.at
+end
+
+local function unpack_step(step)
+	local at = step % 128
+	return if at == 127 then -1 else at, max(0, floor(step / 128))
+end
+
+local function pack_home(a, b)
+	a, b = floor(a * 10 + 0.5) + WIDE / 2, floor(b * 10 + 0.5) + WIDE / 2
+	return if min(a, b) > 0 and max(a, b) < WIDE then a + b * WIDE else 0
+end
+
+local function unpack_home(home)
+	if home == 0 then
+		return nil
+	end
+	return (home % WIDE - WIDE / 2) / 10, (floor(home / WIDE) - WIDE / 2) / 10
+end
+
 -- What it is asked for, and what it has in its hands when that isn't its
 -- own style: `held` is a style by its place in the list and `might` its
 -- power in hundredths, each 0 for the fighter's own. All four are in one
@@ -221,7 +246,9 @@ local function load(f)
 	me.combo_at, me.spent_at = game.get(o, FIGHT.last)
 	me.hurt_at, me.guard_at = game.get(o, FIGHT.hurt)
 	me.angle, me.charge = game.get(o, FIGHT.aim)
-	me.at, me.since = game.get(o, FIGHT.step)
+	local step
+	step, me.since = game.get(o, FIGHT.step)
+	me.at, me.home = unpack_step(step)
 	local bits
 	me.speed, bits = game.get(o, FIGHT.drive)
 	me.strikes = bit32.extract(bits, 0, 4)
@@ -322,7 +349,9 @@ local function save(f)
 	pair(FIGHT.last, "combo_at", "spent_at")
 	pair(FIGHT.hurt, "hurt_at", "guard_at")
 	pair(FIGHT.aim, "angle", "charge")
-	pair(FIGHT.step, "at", "since")
+	if me.at ~= was.at or me.home ~= was.home or me.since ~= was.since then
+		game.set(o, FIGHT.step, pack_step(me), me.since)
+	end
 	local wants = pack_wants(me)
 	if wants ~= pack_wants(was) or me.want_at ~= was.want_at then
 		game.set(o, FIGHT.wants, wants, me.want_at)
@@ -1389,10 +1418,55 @@ local function threatened(f, t, far)
 	return doing == "strike" and far < 3.2
 end
 
+-- How far and which way a fighter whose routine goes home has to go, and the
+-- place itself, across and ahead or up. It began where it stood the first
+-- time it was asked.
+local function way_home(f, steps)
+	local goes = false
+	for _, step in ipairs(steps) do
+		goes = goes or step.what == "home"
+	end
+	if not goes then
+		return nil
+	end
+	local me, world = f.me, f.me.world
+	local x, y, z = place(world, f.o)
+	local b = if world == DEEP then z else y
+	if me.home == 0 then
+		me.home = pack_home(x, b)
+	end
+	local hx, hb = unpack_home(me.home)
+	if hx == nil then
+		return nil
+	end
+	local dx, db = hx - x, if world == SIDE then 0 else hb - b
+	local a = if world == DEEP then angle_of(world, dx, 0, db) else angle_of(world, dx, db, 0)
+	return sqrt(dx * dx + db * db), a, hx, hb
+end
+
+-- Has it walk at its own pace: to a place its mover knows the way to, or
+-- the way an angle points.
+local function walk(f, a, x, z)
+	local o, world = f.o, f.me.world
+	if world == DEEP and mover_of(f) == "character.move" then
+		pcall(game.walk_toward, o, x, z)
+		return
+	end
+	local dx, dy, dz = way_of(world, a)
+	local pace = 2.4 * f.scale
+	if world == DEEP then
+		local _, vy = game.velocity_xyz(o)
+		pcall(game.set_velocity_xyz, o, dx * pace, vy, dz * pace)
+	else
+		local _, vy = game.velocity(o)
+		pcall(game.set_velocity, o, dx * pace, if world == TOP then dy * pace else vy)
+	end
+end
+
 -- What a fighter that plays a routine presses, and where it walks.
 local TURNS = { forward = 0, left = PI / 2, right = -PI / 2, back = PI }
 local function play(f, steps, input)
-	local me, rules, world, o = f.me, f.rules, f.me.world, f.o
+	local me, rules, world = f.me, f.rules, f.me.world
 	if not there(f, me.target) then
 		me.target = choose(f, nil, rules.lock_range, true) or 0
 	end
@@ -1403,6 +1477,11 @@ local function play(f, steps, input)
 		far, a = way_to(f, me.target)
 		seen.far = far / f.scale
 		seen.threat = threatened(f, me.target, seen.far)
+	end
+	local homeward, home_a, home_x, home_z = way_home(f, steps)
+	-- Its target may stand between it and there.
+	if homeward and not (me.target ~= 0 and seen.far < 1.8 and abs(wrap(home_a - a)) < PI / 3) then
+		seen.home = homeward / f.scale
 	end
 	local ask
 	ask, me.at, me.since = Core.play(steps, me.at, me.since, me, rules, seen, f.now)
@@ -1415,10 +1494,13 @@ local function play(f, steps, input)
 		input.hold[key] = true
 	end
 	f.partner = true
-	local walks = world == DEEP and mover_of(f) == "character.move"
-	if doing and doing.what == "come" and not input.come then
+	if doing and (doing.what == "come" and not input.come or doing.what == "home" and not input.home) then
 		-- It is there: it stops where it stands.
 		drive(f, 0)
+	end
+	local free = me.doing == "ready" and f.now >= me.freeze
+	if free and input.home then
+		walk(f, home_a, home_x, home_z)
 	end
 	if me.target == 0 then
 		return
@@ -1429,23 +1511,12 @@ local function play(f, steps, input)
 			input.dodge_way = if cos(input.dodge_way) < 0 then PI else 0
 		end
 	end
-	if me.doing == "ready" and f.now >= me.freeze then
+	if free then
+		-- It backs away from its target, never turning its back.
 		turn_to(f, a, 7)
 		if input.come then
-			if walks then
-				local x, _, z = place(world, me.target)
-				pcall(game.walk_toward, o, x, z)
-			else
-				local dx, dy, dz = way_of(world, a)
-				local pace = 2.4 * f.scale
-				if world == DEEP then
-					local _, vy = game.velocity_xyz(o)
-					pcall(game.set_velocity_xyz, o, dx * pace, vy, dz * pace)
-				else
-					local _, vy = game.velocity(o)
-					pcall(game.set_velocity, o, dx * pace, if world == TOP then dy * pace else vy)
-				end
-			end
+			local x, _, z = place(world, me.target)
+			walk(f, a, x, z)
 		end
 	end
 end

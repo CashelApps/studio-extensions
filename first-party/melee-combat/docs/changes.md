@@ -26,6 +26,9 @@
 - **Fights only** is a new setting of the Melee fighter behaviour. It names
   the one object a fighter goes for, for a duel or a hunter.
 - Fixed: a practice partner or one side of a bout could turn on the player.
+- Fixed: a practice pair or a bout left to run pushed itself across the map
+  and out of view. They now walk back to where they began between rounds, with
+  **home**, a new step for a fighter that plays by itself.
 
 ## 1.0.1
 
