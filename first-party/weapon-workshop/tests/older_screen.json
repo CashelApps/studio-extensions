@@ -1,0 +1,100 @@
+{
+  "about": "A players' screen made by the first version is left as it is, and a save says to make it again",
+  "space": "3d",
+  "start": [
+    {
+      "edit": "create_scene",
+      "scene": "main",
+      "name": "Main"
+    },
+    {
+      "edit": "create_object",
+      "object": "hero",
+      "name": "Hero",
+      "parent": {
+        "scene": "main"
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "hero",
+        "key": "player"
+      },
+      "value": 1
+    },
+    {
+      "edit": "create_object",
+      "object": "eyes",
+      "name": "Eyes",
+      "parent": {
+        "scene": "main"
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "eyes",
+        "key": "camera"
+      },
+      "value": true
+    },
+    {
+      "edit": "attach_behaviour",
+      "object": "eyes",
+      "behaviour": "view",
+      "kind": "camera.first_person"
+    },
+    {
+      "edit": "replace_screen",
+      "screen": "weapon-workshop",
+      "source": "<!-- weapon-workshop made with {\"look\":\"toy\"} -->\n<div>The first writing of the screen</div>\n"
+    }
+  ],
+  "steps": [
+    {
+      "tool": "set_up",
+      "arguments": {
+        "shape": "rifle",
+        "style": "toy",
+        "weapon_name": "Popper",
+        "opens": "never",
+        "parts": false
+      },
+      "expect": {
+        "changes": true,
+        "says": "Popper"
+      }
+    },
+    {
+      "tool": "save_weapon",
+      "arguments": {
+        "w_id": "popper",
+        "w_damage": 31
+      },
+      "expect": {
+        "changes": true,
+        "says": "earlier version"
+      }
+    },
+    {
+      "tool": "add_screen",
+      "arguments": {},
+      "expect": {
+        "changes": true
+      }
+    },
+    {
+      "tool": "save_weapon",
+      "arguments": {
+        "w_id": "popper",
+        "w_damage": 32
+      },
+      "expect": {
+        "changes": true
+      }
+    }
+  ]
+}

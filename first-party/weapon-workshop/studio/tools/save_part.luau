@@ -56,7 +56,6 @@ function run(input)
 	local says = common.save(kit, { edits = edits, reason = `{if id then "Change" else "Add"} {after.name}` })
 	return common.tell(
 		arguments,
-		"parts",
 		common.say(`{after.name} is {if id then "saved" else "in the kit"}.`, says),
 		forms.part(kit, after.id)
 	)

@@ -1,8 +1,11 @@
 # Parts
 
-A part goes in one slot and changes numbers, looks, or both. **New part**
-draws up to eight at once from seventeen kinds, or makes one from an object of
-the game's own: a bayonet, a tuning fork, a balloon.
+A part goes in one slot and changes numbers, looks, or both. Pick one in the
+list to see it on a weapon beside a [target](weapons.md#the-target), with what
+it changes on the right.
+
+**New part** draws up to eight at once from seventeen kinds, or makes one from
+an object of the game's own: a bayonet, a tuning fork, a balloon.
 
 ```cashel-call
 {
@@ -54,9 +57,8 @@ share. So the order players put them on never matters.
 }
 ```
 
-**What it does to a weapon** shows the difference on the weapon it is tried
-on, before you save. The [target](weapons.md#the-target) beside it has a bright
-mark for each shot with the part on, and a pale one for each without it.
+The target follows before you save: a bright mark for each shot with the part
+on, and a pale one for each without it. **Shown on** picks the weapon.
 
 ```cashel-call
 {
@@ -75,19 +77,27 @@ mark for each shot with the part on, and a pale one for each without it.
 }
 ```
 
+## Where it sits
+
+**Move it** opens the weapon with handles on the part. Drag, turn or size it,
+then press **Make it in the game**. Every weapon like that one wears the part
+there from then on, and the stand stays in the game as a showpiece.
+
 ## What it fits
 
-- **Made for** names weapons, classes or tags. Empty is every weapon with
+These are under **More**.
+
+- **Only for** names weapons, classes or tags. Empty is every weapon with
   that slot.
 - **Brings its own slots** gives the weapon more places while it is on, such
   as a rail with room for a light.
-- **Needs with it** keeps it off until something else is there.
+- **Needs** keeps it off until something else is there.
 - **Can't be on with** keeps two parts, or a part and a whole slot, apart.
 
 When a part goes, whatever needed it comes off too, and the bench says so
 before the player presses.
 
-**Slots** adds a place of your own, such as a core or a string.
+**Add a kind of slot** makes a place of your own, such as a core or a string.
 
 ```cashel-call
 {
@@ -109,7 +119,7 @@ before the player presses.
 ## How players get it
 
 A part is theirs from the start unless you ask for a level, a price or for it
-to be found. **Hide it in the world** puts one where players can pick it up.
+to be found, under **More**. **Hide it in the world** puts one where players can pick it up.
 
 ```cashel-call
 {

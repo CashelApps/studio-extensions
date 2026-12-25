@@ -1,6 +1,5 @@
--- The build on the Fitting room page: which slots it has, what it shoots like
--- beside the weapon as it starts, and its share code. It changes
--- nothing.
+-- A build of a weapon: which slots it has, what it shoots like beside the
+-- weapon as it starts, and its share code. It changes nothing.
 
 local Rules = require("game/rules")
 local common = require("../common")
@@ -25,8 +24,7 @@ function run(input)
 	local build, weapon = now.build, now.weapon
 	local out = rating.of(book, now.stats, now.before, arguments.b_far)
 	out.weapon = weapon.name
-	-- What the page is headed: the ready-made build being looked at, or the
-	-- weapon as it starts.
+	-- What it is called: the ready-made build's name, or its weapon's.
 	out.title = util.given(arguments, "b_id") and util.given(arguments, "b_name") or weapon.name
 	out.code = Rules.code(book, build)
 

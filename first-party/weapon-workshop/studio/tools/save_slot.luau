@@ -36,6 +36,6 @@ function run(input)
 	local says = common.save(kit, { reason = `{if id then "Rename" else "Add"} the {name} slot` })
 	local words = if id then `The slot is called {name} now.`
 		elseif #on > 0 then `{util.join(on)} {if #on == 1 then "has" else "have"} a {name} slot now.`
-		else `The kit has a {name} slot. Turn it on for a weapon on the Weapons page.`
-	return common.tell(arguments, "parts", common.say(words, says), { s_name = "" })
+		else `The kit has a {name} slot. Turn it on for a weapon under its More.`
+	return common.tell(arguments, common.say(words, says), { s_name = "" })
 end
