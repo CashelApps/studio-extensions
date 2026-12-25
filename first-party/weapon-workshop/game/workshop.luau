@@ -936,7 +936,7 @@ local function show(body, build, session, holder, letter, sofar)
 		local showing = book.slots[session.slot]
 		local cards = showing and #book.parts_in[showing.id] or 0
 		room -= math.max(cards, #game.get(body, ME.cards)) + #book.finishes + #book.builds
-		room -= 4 * #book.ratings + 11 * #Bench.FACTS + 2 + 4 * Bench.SPRAY
+		room -= 4 * #book.ratings + 11 * #Bench.FACTS + 10 + 4 * Bench.SPRAY
 		packed.note = clipped(view.note, math.min(72, room))
 		packed.says = clipped(view.says, math.min(96, room - #packed.note))
 		put(body, ME.weapon, table.find(book.weapons, view.weapon) or 0)

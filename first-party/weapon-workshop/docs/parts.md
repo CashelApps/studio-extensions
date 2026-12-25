@@ -55,7 +55,8 @@ share. So the order players put them on never matters.
 ```
 
 **What it does to a weapon** shows the difference on the weapon it is tried
-on, before you save.
+on, before you save. The [target](weapons.md#the-target) beside it has a bright
+mark for each shot with the part on, and a pale one for each without it.
 
 ```cashel-call
 {
