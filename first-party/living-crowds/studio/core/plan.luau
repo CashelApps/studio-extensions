@@ -34,7 +34,7 @@ local function like(crowd)
 	local nearest, least = nil, math.huge
 	for _, kind in ipairs(kinds.LIST) do
 		if kind.place == crowd.place then
-			local apart = math.abs(kind.pace - crowd.pace) + math.abs(kind.together - crowd.together)
+			local apart = math.abs(kind.pace - crowd.pace / (crowd.unit or 1)) + math.abs(kind.together - crowd.together)
 			if kind.standing then
 				apart += math.abs(kind.standing - crowd.standing)
 			end
@@ -53,7 +53,7 @@ end
 function plan.many(crowd, full)
 	local kind = table.clone(like(crowd))
 	kind.seat, kind.row = crowd.seat, crowd.row
-	return kinds.people(kind, full, crowd.size, paths.length(crowd.points, crowd.round), crowd.width)
+	return kinds.people(kind, full, crowd.size, paths.length(crowd.points, crowd.round), crowd.width, crowd.deep, crowd.unit)
 end
 
 -- The way from one place to another as degrees turned left from -z.

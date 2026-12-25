@@ -141,6 +141,72 @@ function game.told(at)
 	return at
 end
 
+-- Where a place lies in the picture, as ground for a view to look down on.
+-- It is the same place but in a game seen from the side, whose picture
+-- stands up: there up the picture is away over the ground.
+function game.laid(at)
+	return if game.flat() == "side" then { at[1], 0, 0 - at[2] } else at
+end
+
+-- The place that lies at `at` in the picture: the other way round.
+function game.stood(at)
+	return if game.flat() == "side" then { at[1], 0 - at[3], 0 } else at
+end
+
+-- A crowd as its place lies in the picture.
+function game.pictured(crowd)
+	if game.flat() ~= "side" then
+		return crowd
+	end
+	local seen_so = table.clone(crowd)
+	seen_so.at = game.laid(crowd.at)
+	if crowd.place == "area" then
+		-- Its people stand along the foot of it.
+		seen_so.at[3] -= crowd.size[3] / 2
+	end
+	seen_so.points = {}
+	for i, point in ipairs(crowd.points) do
+		seen_so.points[i] = game.laid(point)
+	end
+	return seen_so
+end
+
+-- How far round what it shows a view of the game goes, where one of a 3D
+-- game goes `metres`: a flat game's places are about half as big, for people
+-- `unit` times as tall as real ones.
+function game.view_reach(metres, unit)
+	return if game.flat() then metres / 2 * (unit or 1) else metres
+end
+
+-- What a view shows (see core/view) as this game's stage takes it. A flat
+-- one has no height: only names float, over what they name.
+function game.staged(seen)
+	if seen == nil or not game.flat() then
+		return seen
+	end
+	local function flat(at, up)
+		return at and { at[1], (up or 0) - at[3] }
+	end
+	local look, drawings = seen.look, {}
+	for _, drawing in ipairs(seen.drawings or {}) do
+		local own = table.clone(drawing)
+		own.at = flat(drawing.at, if drawing.kind == "label" then drawing.at[2] else 0)
+		own.from, own.to = flat(drawing.from), flat(drawing.to)
+		table.insert(drawings, own)
+	end
+	return {
+		look = {
+			at = flat(look.at),
+			radius = look.radius,
+			-- Up the picture is the other way round.
+			min = look.min and { look.min[1], 0 - look.max[3] },
+			max = look.max and { look.max[1], 0 - look.min[3] },
+		},
+		drawings = drawings,
+		unnamed = seen.unnamed,
+	}
+end
+
 -- Every object that matches, or about `query.most` of them, with `fields`'
 -- values bare. What the game was when the first page was read is what
 -- every page is.
@@ -298,17 +364,27 @@ end
 -- shares of how wide and how high the biggest of them is.
 local SEATED = { 0.9, 0.55 }
 
+-- How wide and how high each look asked about is, by its id: many crowds
+-- wear the same.
+local sizes = {}
+
 -- How far apart the people who look like `looks` sit and stand in a flat
 -- game, and how high the highest is.
 function game.apart(looks)
 	local wide, high = 0, 0
 	for _, look in ipairs(looks) do
-		local row = game.object(look.id)
-		if row then
-			wide, high = math.max(wide, math.abs(row.scale[1])), math.max(high, math.abs(row.scale[3]))
+		if sizes[look.id] == nil then
+			local row = game.object(look.id)
+			sizes[look.id] = if row then { math.abs(row.scale[1]), math.abs(row.scale[3]) } else { 0, 0 }
 		end
+		wide, high = math.max(wide, sizes[look.id][1]), math.max(high, sizes[look.id][2])
 	end
 	return math.max(wide * SEATED[1], 0.3), math.max(high * SEATED[2], 0.3), high
+end
+
+-- How many times as tall as a real person somebody `tall` is.
+local function times_real(tall)
+	return math.max(1, tall / people_sheet.GROWN)
 end
 
 -- Every crowd in the game as plain data with its route's points, the same
@@ -347,9 +423,13 @@ function game.crowds()
 				-- deep they stand.
 				deep = if flat == "side" then kinds.DEEP else nil,
 			}
-			if flat and values.crowd == "stand" then
-				crowd.seat, crowd.row = game.apart(crowd.looks)
-				if flat == "side" then
+			if flat then
+				local seat, back, tall = game.apart(crowd.looks)
+				crowd.unit = times_real(tall)
+				if values.crowd == "stand" then
+					crowd.seat, crowd.row = seat, back
+				end
+				if values.crowd == "stand" and flat == "side" then
 					crowd.turn = 180
 				end
 			end
@@ -810,7 +890,7 @@ function game.room(looks, style)
 		local size = people_sheet.size(tall, style, game.world().dots)
 		seat, row = size[1] * SEATED[1], size[2] * SEATED[2]
 	end
-	return math.max(1, tall / people_sheet.GROWN), seat, row
+	return times_real(tall), seat, row
 end
 
 -- The style new people are made in when nobody says, or says `asked` is as
@@ -1370,9 +1450,14 @@ function edits:rehearse(crowd, cue, at, scene)
 	local id = self:id("crowd rehearsal")
 	self:create(id, "Rehearsal", { scene = scene })
 	self:place(id, at)
+	self:unseen(id)
 	local tells = string.format("%q, game.find(%q), ", cue.does, crowd.id)
 	if cue.reach > 0 or cue.spreads > 0 then
 		local reach = if cue.reach > 0 then cue.reach else 2000
+		if game.flat() then
+			local told = game.told(at)
+			at = { told[1], told[2], 0 }
+		end
 		tells ..= string.format("%g, %g, %g, %g, %g, %g", at[1], at[2], at[3], reach, cue.seconds, cue.spreads)
 	else
 		tells ..= string.format("nil, nil, nil, nil, %g", cue.seconds)

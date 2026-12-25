@@ -27,7 +27,8 @@ hills and floors too, and people walk round walls and furniture.
 
 Draw on the game's own picture, in the same way. People are drawn as sprites
 as tall as your player, and they walk in front of and behind things as they
-would.
+would. The view starts on your player: drag with the middle or right button
+to slide the picture along, and use the wheel to see more of it or less.
 
 - **Seen from above**, as a village or a dungeon is, every kind of place
   works. Streets follow roads drawn with the Studio's road tool. A stand's

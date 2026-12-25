@@ -12,8 +12,8 @@ local say = require("./core/say")
 local settle = require("./core/settle")
 local view = require("./core/view")
 
--- How far round one crowd a view shows, in metres, and how long a day
--- lasts there when it is let run, in minutes.
+-- How far round one crowd a view shows, in a 3D game's metres, and how
+-- long a day lasts there when it is let run, in minutes.
 local NEAR, DAY = 13, 2
 
 local count, people = say.count, say.people
@@ -25,6 +25,11 @@ end
 -- The crowd a page is about, or the first there is.
 local function chosen(by_id, crowds, id)
 	return by_id[id or ""] or crowds[1]
+end
+
+-- Where a view sees one crowd best, `times` as far round it as others do.
+local function on_one(crowd, times)
+	return view.crowd(game.pictured(crowd), game.roads(), game.view_reach(NEAR * (times or 1), crowd.unit))
 end
 
 local shows = {}
@@ -39,13 +44,17 @@ function shows.town(args, on)
 		row.people = about(crowd, crowd.hours, hour)
 		all += crowd.people
 		now += row.people
-		table.insert(rows, row)
+		table.insert(rows, game.pictured(row))
 	end
 	local one = args.map_shows == "one" and chosen(on.by_id, on.crowds, args.crowd)
 	local says = if one
 		then string.format("“%s” at %s: %s of %s are about.", one.name, days.clock(hour), count(about(one, one.hours, hour)), people(one.people))
 		else string.format("At %s, %s of %s are about. Each name says how many are there.", days.clock(hour), count(now), people(all))
-	local seen = view.town(rows, on.stops, game.roads(), one and one.id)
+	local stops = {}
+	for i, stop in ipairs(on.stops) do
+		stops[i] = { at = game.laid(stop.at) }
+	end
+	local seen = view.town(rows, stops, game.roads(), one and one.id, game.flat() ~= nil)
 	if seen.unnamed > 0 and not one then
 		says ..= string.format(" %s had no room for a name: see it with One crowd.", if seen.unnamed == 1 then "1 crowd" else count(seen.unnamed) .. " crowds")
 	end
@@ -64,7 +73,7 @@ function shows.crowd(args, on)
 		on.change:show_whole(on.crowds)
 		says = string.format("“%s” would have %s at its busiest. It has %s now.", crowd.name, people(crowd.people), count(was))
 	end
-	return says, view.crowd(crowd, game.roads(), NEAR)
+	return says, on_one(crowd)
 end
 
 -- One crowd at an hour of the day the page would give it.
@@ -85,7 +94,7 @@ function shows.day(args, on)
 		on.change:day_length(on.world.id, DAY)
 		says ..= string.format(" From there a whole day goes by in %d minutes.", DAY)
 	end
-	return says, view.crowd(crowd, game.roads(), NEAR * 1.5)
+	return says, on_one(crowd, 1.5)
 end
 
 -- One crowd doing the reaction the page would add, again and again.
@@ -102,20 +111,24 @@ function shows.reaction(args, on)
 	end
 	on.at(days.peak(crowd.hours))
 	local thing = args.at_object and args.at_object ~= "" and game.object(args.at_object, {})
-	local seen = view.crowd(crowd, game.roads(), NEAR)
-	local at = if thing then thing.position else seen.middle
+	local seen = on_one(crowd)
+	local at = if thing then game.laid(thing.position) else seen.middle
 	if cue.move then
 		on.change:teach(crowd, cue.does, cue.move)
 	end
-	on.change:rehearse(crowd, cue, at, game.scene(game.object(crowd.id)))
+	on.change:rehearse(crowd, cue, game.stood(at), game.scene(game.object(crowd.id)))
 	if cue.reach > 0 then
-		seen = view.reach(seen, at, cue.reach)
+		seen = view.reach(seen, at, cue.reach, game.unit())
 	end
 	return string.format("“%s” %s, then goes back to what it was doing. It repeats here so you can watch it.", crowd.name, cues.words(cue.does)), seen
 end
 
 -- Where cars come and go round the player.
 function shows.traffic(args, on)
+	local why = game.no_traffic()
+	if why then
+		return why
+	end
 	local near = args.appear_near or 90
 	local far = math.max(args.appear_far or near + 130, near + 20)
 	local holder = game.traffic()
@@ -135,6 +148,10 @@ end
 -- The town's homes, workplaces and places to go, with the people who would
 -- live there.
 function shows.homes(args, on)
+	local why = game.no_town()
+	if why then
+		return why
+	end
 	local words = { home = args.town_homes, work = args.town_work, out = args.town_out, eat = args.town_food }
 	local hour = on.at(args.town_hour)
 	local made = settle.make(game, {
@@ -170,6 +187,7 @@ function run(input)
 		return hour
 	end
 	local says, seen = show(args, on)
+	seen = game.staged(seen)
 	if game.trying(input) then
 		change:apply("Living Crowds shows its crowds")
 	end

@@ -246,10 +246,31 @@ function kinds.size(kind, unit, side)
 	return { size[1] * unit, size[2] * unit, size[3] * unit }
 end
 
+-- The ground of an open place or a route, in square metres, or nil for
+-- streets. In a picture seen from the side people are only `deep` metres
+-- deep, however high the place is.
+local function ground(place, size, length, width, deep)
+	deep = deep or math.huge
+	if place == "route" then
+		return length * math.min(width, deep)
+	elseif place == "area" then
+		return size[1] * (if deep < math.huge then deep else size[3])
+	end
+	return nil
+end
+
+-- How many people an open place or a route has room for, or nil for
+-- streets. It takes what `kinds.people` does.
+function kinds.room(place, size, length, width, deep, unit)
+	unit = unit or 1
+	local room = ground(place, size, length, width, deep and deep * unit)
+	return room and math.floor(room * kinds.FULLEST / (unit * unit) + 0.5)
+end
+
 -- How many people make `kind` as full as `full` says, over `size` metres
 -- (across, up, back) or a route `length` metres long and `width` wide. In a
--- picture seen from the side they are only `deep` metres deep, however high
--- the place is, and people `unit` times as tall take more room.
+-- picture seen from the side they are only `deep` metres deep, and people
+-- `unit` times as tall as real ones take more room.
 function kinds.people(kind, full, size, length, width, deep, unit)
 	local asked = kinds.full(full)
 	if kind.place == "stand" then
@@ -260,9 +281,8 @@ function kinds.people(kind, full, size, length, width, deep, unit)
 		return math.floor(kind.people * asked.times + 0.5)
 	end
 	unit = unit or 1
-	deep = (deep or math.huge) * unit
 	local density = math.min(kinds.FULLEST, kind.density * asked.times) / (unit * unit)
-	local room = if kind.place == "route" then length * math.min(width, deep) else size[1] * (if deep < math.huge then deep else size[3])
+	local room = ground(kind.place, size, length, width, deep and deep * unit)
 	return math.clamp(math.floor(room * density + 0.5), 1, 20000)
 end
 

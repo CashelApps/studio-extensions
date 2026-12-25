@@ -318,6 +318,29 @@
       "expect": {
         "changes": false
       }
+    },
+    {
+      "tool": "show_crowds",
+      "arguments": {
+        "shows": "crowd",
+        "crowd": "shoppers"
+      },
+      "expect": {
+        "says": "at its busiest: 30 people",
+        "changes": false
+      }
+    },
+    {
+      "tool": "show_crowds",
+      "arguments": {
+        "shows": "reaction",
+        "crowd": "shoppers",
+        "reaction": "wave"
+      },
+      "expect": {
+        "says": "then goes back to what it was doing",
+        "changes": false
+      }
     }
   ]
 }

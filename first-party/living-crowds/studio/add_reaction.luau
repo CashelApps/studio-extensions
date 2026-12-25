@@ -41,7 +41,7 @@ function run(input)
 	-- The reaction is an object of its own inside what it is about, so it
 	-- can be found, changed and taken away like anything else in the game.
 	local who = if crowd then "“" .. crowd.name .. "”" else "Every crowd"
-	local moment = cues.moment(cue, thing.name)
+	local moment = cues.moment(cue, thing.name, game.unit())
 	local change = game.changes()
 	if cue.move then
 		for _, one in ipairs(if crowd then { crowd } else crowds) do

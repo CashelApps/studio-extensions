@@ -40,7 +40,7 @@ function run(input)
 		add(stroke.does or "more", stroke.points, stroke.reach, stroke.strength)
 	end
 	-- A stage looks down on the crowd's own ground, outlined.
-	local seen = if game.trying(input) then view.over(crowd, game.roads()) else {}
+	local seen = if game.trying(input) then game.staged(view.over(game.pictured(crowd), game.roads())) else {}
 	if #strokes == 0 and not args.clear then
 		return {
 			says = "Drag over the ground where “" .. crowd.name .. "” should be busier, quieter or empty.",

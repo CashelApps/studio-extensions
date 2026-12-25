@@ -238,8 +238,9 @@ end
 
 -- Every crowd from above, or the one called `chosen` from nearer, as
 -- { look, drawings, unnamed }, where `unnamed` is how many names had no
--- room. `roads` are the streets of a crowd that is on every one.
-function view.town(crowds, stops, roads, chosen)
+-- room. `roads` are the streets of a crowd that is on every one. A `flat`
+-- picture is the ground itself, seen from straight above.
+function view.town(crowds, stops, roads, chosen, flat)
 	local on, seen, names = sheet(), {}, {}
 	local order = table.clone(crowds)
 	-- The chosen one first, then the biggest, so it is never them a big
@@ -290,7 +291,7 @@ function view.town(crowds, stops, roads, chosen)
 			on.path(road.points, road.round, streets)
 		end
 	end
-	local look = if picked then above(picked, 3, -50) else above(seen, 6, -62)
+	local look = if picked then above(picked, 3, if flat then -90 else -50) else above(seen, 6, if flat then -90 else -62)
 	local middle = halfway(look.min, look.max)
 	for _, name in ipairs(names) do
 		name.spots = name_spots(name.crowd, name.place, roads, middle)
@@ -299,9 +300,9 @@ function view.town(crowds, stops, roads, chosen)
 	return { look = look, drawings = on.drawings, unnamed = unnamed }
 end
 
--- Down on the ground round `at`, near enough to draw on, or on every
--- street for people who go along all of them.
-function view.ground(at, roads)
+-- Down on the ground `far` metres round `at`, near enough to draw on, or
+-- on every street for people who go along all of them.
+function view.ground(at, roads, far)
 	local points = {}
 	for _, road in ipairs(roads or {}) do
 		for _, point in ipairs(road.points) do
@@ -309,9 +310,9 @@ function view.ground(at, roads)
 		end
 	end
 	if #points > 0 then
-		return above(points, 6, -62)
+		return { look = above(points, 6, -62) }
 	end
-	return { at = over(at, 1), radius = 34, yaw = 0, pitch = -55 }
+	return { look = { at = over(at, 1), radius = far, yaw = 0, pitch = -55 } }
 end
 
 -- Down on one crowd's place, outlined, to paint it.
@@ -342,14 +343,14 @@ function view.crowd(crowd, roads, far)
 	return { look = { at = over(at, 1), radius = far, yaw = turn, pitch = -24 }, drawings = on.drawings, middle = at }
 end
 
--- What `seen` shows, with a ring as far as `reach` metres round `at` and
--- the view far enough back to have most of it in.
-function view.reach(seen, at, reach)
+-- What `seen` shows, with a ring as far as `reach` round `at`, counted in
+-- `unit`, and the view far enough back to have most of it in.
+function view.reach(seen, at, reach, unit)
 	table.insert(seen.drawings, { kind = "ring", at = over(at, OVER), radius = reach, colour = STOP })
 	table.insert(seen.drawings, {
 		kind = "label",
 		at = over(at, NAMED),
-		text = string.format("Reaches %g metres", reach),
+		text = string.format("Reaches %g %s", reach, unit),
 		colour = STOP,
 	})
 	seen.look.radius = math.clamp(reach * 0.8, seen.look.radius, 60)

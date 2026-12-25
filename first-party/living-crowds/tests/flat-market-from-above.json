@@ -455,7 +455,7 @@
         "most_drawn": 2000
       },
       "expect": {
-        "says": "At most 2000 people are drawn at once.",
+        "says": "At most 2,000 people are drawn at once.",
         "changes": true,
         "game_has": "crowd_figures = 2000"
       }
@@ -463,6 +463,37 @@
     {
       "tool": "read_crowds",
       "expect": {
+        "changes": false
+      }
+    },
+    {
+      "tool": "show_crowds",
+      "arguments": {
+        "shows": "town",
+        "map_hour": 11
+      },
+      "expect": {
+        "says": "people are about. Each name says",
+        "changes": false
+      }
+    },
+    {
+      "tool": "show_crowds",
+      "arguments": {
+        "shows": "traffic"
+      },
+      "expect": {
+        "says": "need a 3D game",
+        "changes": false
+      }
+    },
+    {
+      "tool": "show_crowds",
+      "arguments": {
+        "shows": "homes"
+      },
+      "expect": {
+        "says": "live in 3D games",
         "changes": false
       }
     }

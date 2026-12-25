@@ -10,6 +10,10 @@ local plan = require("./core/plan")
 local say = require("./core/say")
 local view = require("./core/view")
 
+-- How far round where a player starts the stage shows, to draw on, in a 3D
+-- game's metres.
+local SEEN = 34
+
 -- What to draw for each kind of place, said before anything is drawn.
 local DRAW = {
 	streets = "Drag round the part of town they should fill, or make it now to fill every street.",
@@ -92,7 +96,8 @@ function run(input)
 	-- people come.
 	local look
 	if game.trying(input) then
-		look = view.ground(game.start(), if kind and kind.place == "streets" then game.roads() else nil)
+		local roads = if kind and kind.place == "streets" then game.roads() else nil
+		look = game.staged(view.ground(game.laid(game.start()), roads, game.view_reach(SEEN))).look
 	end
 	if (args.pointer or look) and ask.at == nil and ask.path == nil and kind and kind.place ~= "streets" then
 		return { says = DRAW[kind.place], look = look }
