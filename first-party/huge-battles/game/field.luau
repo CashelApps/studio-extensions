@@ -290,8 +290,11 @@ local function join(b, book, battle, object, x: number, y: number, z: number)
 		fz = fz,
 	})
 	r.kind, r.form = kind, form
-	r.ranked = Field.has(object, OfRanks.part)
-	r.gap = if r.ranked then floor(game.setting(object, "side_gap", OfRanks.part) * 100 + 0.5) else 0
+	-- Only ranks have this setting. An object can carry their shared values
+	-- without them, in a game that draws its regiments its own way.
+	local apart = game.setting(object, "side_gap", OfRanks.part)
+	r.ranked = apart ~= nil
+	r.gap = if apart then floor(apart * 100 + 0.5) else 0
 	r.per_figure = said("per_figure")
 	r.fits = b.flat and said("fits")
 	return r
