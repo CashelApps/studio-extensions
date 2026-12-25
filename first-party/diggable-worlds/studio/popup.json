@@ -344,7 +344,7 @@
                 {
                   "label": "Ready-made worlds",
                   "min": 340,
-                  "start": 600,
+                  "start": 480,
                   "ui": [
                     {
                       "board": "worlds_board",
@@ -431,7 +431,7 @@
                 {
                   "label": "Under your land",
                   "min": 320,
-                  "start": 440,
+                  "start": 560,
                   "ui": [
                     {
                       "astryx": "VStack",
@@ -442,7 +442,7 @@
                           "when": {"key": "read.check_digging.blocks", "not": true},
                           "props": {"gap": 3},
                           "children": [
-                            {"stage": "world_stage", "height": 380},
+                            {"stage": "world_stage", "height": 420},
                             {
                               "astryx": "Text",
                               "props": {"type": "supporting"},
@@ -744,7 +744,7 @@
                   "label": "The ground",
                   "min": 320,
                   "start": 520,
-                  "ui": [{"stage": "ground_stage", "height": 460}]
+                  "ui": [{"stage": "ground_stage", "height": 420}]
                 }
               ]
             },
@@ -1140,7 +1140,7 @@
                 {
                   "label": "Shape and caves",
                   "min": 330,
-                  "start": 400,
+                  "start": 380,
                   "ui": [
                     {
                       "astryx": "VStack",
@@ -1414,7 +1414,7 @@
                 {
                   "label": "Cut open",
                   "min": 340,
-                  "start": 560,
+                  "start": 580,
                   "ui": [
                     {
                       "astryx": "VStack",
