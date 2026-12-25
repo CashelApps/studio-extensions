@@ -413,7 +413,7 @@
       "expect": {
         "says": "within 4 tiles of a player",
         "changes": true,
-        "game_has": "lifts"
+        "game_has": "idle_side idle_up idle_left idle_down"
       }
     },
     {

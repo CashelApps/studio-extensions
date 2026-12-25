@@ -228,14 +228,14 @@ game.heading = heading
 -- of its parts, the people this plugin made and characters first.
 function game.templates()
 	local found = {}
-	for i, row in ipairs(objects({ settings = { "template = true" } }, { "character_variety", "vehicle", "animation", "sprite_animations" })) do
+	for i, row in ipairs(objects({ settings = { "template = true" } }, { "character_variety", "vehicle", "animation", "sprite_frames" })) do
 		local made = string.sub(row.id, 1, #game.PERSON) == game.PERSON
 		if row.values.vehicle == nil or row.values.vehicle == "none" then
 			table.insert(found, {
 				id = row.id,
 				name = row.name,
 				varied = row.values.character_variety ~= nil,
-				rank = (if made or row.values.character_variety or row.values.animation or row.values.sprite_animations then 0 else 1000) + i,
+				rank = (if made or row.values.character_variety or row.values.animation or row.values.sprite_frames then 0 else 1000) + i,
 			})
 		end
 	end
@@ -258,6 +258,39 @@ local PLACES = {
 function game.lift(row)
 	local wide, high = math.abs(row.scale[1]), math.abs(row.scale[3])
 	return if game.flat() == "side" then high / 2 else math.max(0, (high - wide) / 2)
+end
+
+-- What the animations somebody stands still in may be named for looking
+-- right, up, left and down.
+local STILL = {
+	{ "idle_right", "idle_side" },
+	{ "idle_up", "idle_back" },
+	{ "idle_left" },
+	{ "idle_down", "idle_front" },
+}
+
+-- The animations the pictures of the object `id` stand still in, looking
+-- right, up, left and down, - for one they haven't. Nil when they have none,
+-- or more of them than one answer holds.
+function game.stands(id)
+	local read, row = pcall(game.object, id, { "sprite_animations" })
+	local said = if read and row then row.values.sprite_animations or "" else ""
+	local names = {}
+	for _, word in ipairs({ "key", "name" }) do
+		for name in string.gmatch(said, '"' .. word .. '"%s*:%s*"([%w_]+)"') do
+			names[name] = true
+		end
+	end
+	local found, any = {}, false
+	for i, ways in ipairs(STILL) do
+		found[i] = "-"
+		for _, name in ipairs(ways) do
+			if found[i] == "-" and names[name] then
+				found[i], any = name, true
+			end
+		end
+	end
+	return if any then table.concat(found, " ") else nil
 end
 
 -- How far apart people sit and stand in a flat game that doesn't say, as

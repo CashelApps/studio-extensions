@@ -48,6 +48,9 @@ local CLIPS = {
 	{ key = "cheer_down", frames = 2, rate = 4 },
 	{ key = "cheer_up", frames = 2, rate = 4 },
 	{ key = "cheer_side", frames = 2, rate = 4 },
+	-- A crowd mirrors what is seen from the side for whoever goes left. An
+	-- object can't be, so somebody made real who looked left stands so.
+	{ key = "idle_left", frames = 1, rate = 1 },
 }
 
 local RECIPE = [==[
@@ -69,6 +72,7 @@ for (const way of WAYS) POSES.push({ way, step: 0, lift: 0 });
 for (const way of WAYS) {
 	for (const lift of [0, 2]) POSES.push({ way, step: 0, lift, arms: true });
 }
+POSES.push({ way: 'side', step: 0, lift: 0, left: true });
 
 // A colour made darker, or lighter with `by` over 1.
 function shade(colour, by) {
@@ -330,7 +334,11 @@ function drawn(who, pose) {
 export default function build() {
 	const sheet = new Sheet(wide, high, { columns: POSES.length });
 	for (const who of people) {
-		for (const pose of POSES) sheet.add(pixel ? dotted(who, pose) : drawn(who, pose));
+		for (const pose of POSES) {
+			const canvas = pixel ? dotted(who, pose) : drawn(who, pose);
+			if (pose.left) canvas.flip('x');
+			sheet.add(canvas);
+		}
 	}
 	return sheet;
 }

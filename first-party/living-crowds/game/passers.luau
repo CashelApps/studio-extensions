@@ -125,15 +125,24 @@ local function look_after(self, key, real)
 	return rest .. packed(staying)
 end
 
--- What a list such as "baker 0.9, guard 1" says of `kind`, if anything.
-local function lift_of(lifts, kind)
-	for entry in string.gmatch(lifts, "[^,]+") do
-		local id, lift = string.match(entry, "^%s*(%S+)%s+(%S+)")
-		if id == kind then
-			return tonumber(lift)
+-- What a list such as "baker 0.9, guard 1" says of `kind`, word by word,
+-- if anything.
+local function said_of(list, kind)
+	for entry in string.gmatch(list, "[^,]+") do
+		local words = string.split(string.match(entry, "^%s*(.-)%s*$"), " ")
+		if words[1] == kind then
+			return table.unpack(words, 2)
 		end
 	end
 	return nil
+end
+
+-- The animation a copy of `kind` stands in turned `turn` degrees from
+-- looking right, when a flat game's template has one drawn for that way.
+local function stands(ways, kind, turn)
+	local which = (turn + 45) // 90 % 4 + 1
+	local name = (select(which, said_of(ways, kind)))
+	return if name ~= "-" then name else nil
 end
 
 -- Makes whoever is nearest a player real, and gives what was made.
@@ -150,14 +159,14 @@ local function swap(self, body)
 	local becomes = game.setting(self, "becomes")
 	local half = math.rad(turn) / 2
 	local made = if becomes ~= "" then becomes else kind
-	local own = if becomes == "" then lift_of(game.setting(self, "lifts"), kind) else nil
+	local own = if becomes == "" then tonumber((said_of(game.setting(self, "lifts"), kind))) else nil
 	y += own or game.setting(self, "lift")
 	local copy = game.spawn_xyz(made, x, y, z, 0, math.sin(half), 0, math.cos(half))
 	if red and becomes == "" then
 		game.set_copy_colour(copy, red, green, blue)
 	end
 	game.crowd_hide(self, person)
-	return { person = person, kind = made, x = x, y = y, z = z }
+	return { person = person, kind = made, x = x, y = y, z = z, plays = stands(game.setting(self, "ways"), made, turn) }
 end
 
 function on_tick(self, dt)
@@ -189,7 +198,11 @@ function on_tick(self, dt)
 	end
 	local real = game.kept(key) or ""
 	if new then
-		real ..= packed({ new.person, made_as(new) })
+		local copy = made_as(new)
+		if copy ~= 0 and new.plays then
+			game.play_animation(copy, new.plays)
+		end
+		real ..= packed({ new.person, copy })
 		game.keep(key .. " new", nil)
 	end
 	if turn == 0 then

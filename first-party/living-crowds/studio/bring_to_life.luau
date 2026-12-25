@@ -13,16 +13,23 @@ function run(input)
 	end
 	local reach = args.within or 6
 	-- A picture's middle is over its feet by a share of its own height, so
-	-- in a flat game each of the crowd's people has a lift of their own.
-	local lift, lifts = args.lift or 0, {}
+	-- in a flat game each of the crowd's people has a lift of their own. And
+	-- a flat object isn't turned as a model is: it plays the animation drawn
+	-- for the way they looked.
+	local lift, lifts, ways = args.lift or 0, {}, {}
 	if game.flat() then
-		if becomes ~= "" then
-			lift = args.lift or game.lift(game.object(becomes))
-		else
-			for _, look in ipairs(crowd.looks) do
-				local row = game.object(look.id)
-				if row then
+		local looks = if becomes ~= "" then { { id = becomes } } else crowd.looks
+		for _, look in ipairs(looks) do
+			local row = game.object(look.id)
+			if row then
+				if becomes ~= "" then
+					lift = args.lift or game.lift(row)
+				else
 					table.insert(lifts, look.id .. " " .. days.short(args.lift or game.lift(row), 2))
+				end
+				local stands = game.stands(look.id)
+				if stands then
+					table.insert(ways, look.id .. " " .. stands)
 				end
 			end
 		end
@@ -39,6 +46,7 @@ function run(input)
 		most = { "int", args.most or 6 },
 		lift = { "number", lift },
 		lifts = { "text", table.concat(lifts, ", ") },
+		ways = { "text", table.concat(ways, ", ") },
 	}, has)
 	change:apply("Living Crowds brings people to life")
 	local kind = if becomes ~= "" then "“" .. becomes .. "”" else "real characters that look the same"
