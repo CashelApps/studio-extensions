@@ -1,6 +1,7 @@
 # Roll, dash and flow
 
-What keeps a run going between the other moves.
+What keeps a run going between the other moves. The page shows a copy of your
+character doing the roll or the dash, live.
 
 - **Landing roll**: a long fall turns into a roll that keeps its speed.
   **From** is how far it must fall. Without a roll, a long fall costs it its

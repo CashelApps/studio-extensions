@@ -1,10 +1,12 @@
-# Finishes
+# Colours
 
-A finish is two colours and, if you like, a third for the weapon's lights. The
-whole weapon wears it, parts and all: each part takes the main or the second
-colour, and glass and rubber stay as they were made.
+A weapon wears a set of two colours and, if you like, a third for its lights.
+The whole weapon wears it, parts and all: each part takes the main or the
+second colour, and glass and rubber stay as they were made. The kit and its
+tools call a set a finish.
 
-**Three ideas** adds three whose colours go together. Keep the ones you like.
+**New colours** adds a set that goes together. Your assistant can add a few at
+once.
 
 ```cashel-call
 {
@@ -23,8 +25,9 @@ colour, and glass and rubber stay as they were made.
 }
 ```
 
-Change the colours and the stand follows. A finish can wear one of the game's
-own materials under them, for wood, brushed metal or anything else you have.
+Change the colours and the weapon follows. Under **More**, a set can lie over
+one of the game's own materials, for wood, brushed metal or anything else you
+have, and can wait for a level, a price or to be found.
 
 ```cashel-call
 {

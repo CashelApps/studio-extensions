@@ -1,0 +1,208 @@
+{
+  "type": "object",
+  "properties": {
+    "shows": {
+      "type": "string",
+      "enum": [
+        "ground",
+        "world",
+        "land"
+      ],
+      "description": "ground lays what the popup's lists say, world a ready-made world, and land shows the land itself, with the hills or caves cut_shows names."
+    },
+    "land": {
+      "type": "string",
+      "maxLength": 64,
+      "description": "Which land, by name or id. Left out, the one that already has layers, else the biggest."
+    },
+    "world": {
+      "type": "string",
+      "maxLength": 60,
+      "description": "With shows world: the ready-made world, by name or id."
+    },
+    "world_name": {
+      "type": "string",
+      "maxLength": 60,
+      "description": "The world the popup last used, shown while none is chosen."
+    },
+    "worlds_board": {
+      "type": "object",
+      "description": "The popup's board of worlds, with the card chosen on it."
+    },
+    "cover": {
+      "type": "string",
+      "enum": [
+        "auto",
+        "all",
+        "keep"
+      ],
+      "description": "With shows world: what happens to the ground on top, as use_world takes it."
+    },
+    "with_rules": {
+      "type": "boolean",
+      "description": "With shows world: whether the world's prices, tools and bags come too, as use_world takes it."
+    },
+    "surface_name": {
+      "type": "string",
+      "maxLength": 40,
+      "description": "The ground on top."
+    },
+    "top_thick": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1000,
+      "description": "How thick the top ground is, in metres."
+    },
+    "layers_wander": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 100,
+      "description": "How far the layers wander up and down, in metres."
+    },
+    "layer_list": {
+      "type": "array",
+      "maxItems": 12,
+      "items": {
+        "type": "object"
+      },
+      "description": "The popup's list of layers."
+    },
+    "ore_list": {
+      "type": "array",
+      "maxItems": 24,
+      "items": {
+        "type": "object"
+      },
+      "description": "The popup's list of ores."
+    },
+    "rule_list": {
+      "type": "array",
+      "maxItems": 64,
+      "items": {
+        "type": "object"
+      },
+      "description": "The popup's list of grounds: empty until the game was read."
+    },
+    "cut_shows": {
+      "type": "string",
+      "enum": [
+        "now",
+        "hills",
+        "caves",
+        "both"
+      ],
+      "description": "With shows land: the land as it is, or with the hills, the caves or both that the popup's settings would make."
+    },
+    "cut_way": {
+      "type": "string",
+      "enum": [
+        "across",
+        "along"
+      ],
+      "description": "Which way the cut runs, across (left to right) or along (front to back)."
+    },
+    "cut_at": {
+      "type": "number",
+      "minimum": -100,
+      "maximum": 100,
+      "description": "Where on the land it is cut, from -100 (one edge) through 0 (the middle) to 100 (the other edge)."
+    },
+    "cut_wide": {
+      "type": "number",
+      "minimum": 4,
+      "maximum": 1000,
+      "description": "How wide the cut is, in metres. A little wider than it is deep when left out."
+    },
+    "cut_depth": {
+      "type": "number",
+      "minimum": 2,
+      "maximum": 512,
+      "description": "How far down it shows, in metres."
+    },
+    "shape": {
+      "type": "string",
+      "enum": [
+        "flat",
+        "hills",
+        "mountains",
+        "plateau"
+      ],
+      "description": "Its shape. flat when left out."
+    },
+    "shape_height": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 500,
+      "description": "How high it rises, in metres."
+    },
+    "shape_size": {
+      "type": "number",
+      "minimum": 4,
+      "maximum": 1000,
+      "description": "How wide one hill or mountain is, in metres."
+    },
+    "shape_seed": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 1000000,
+      "description": "A different number gives different hills."
+    },
+    "caves_way": {
+      "type": "string",
+      "enum": [
+        "rooms",
+        "broken",
+        "worn"
+      ],
+      "description": "The kind of caves. rooms when left out."
+    },
+    "caves_near": {
+      "type": "string",
+      "maxLength": 64,
+      "description": "An object to carve them under and around, by name or id. The middle of the land when left out."
+    },
+    "caves_across": {
+      "type": "number",
+      "minimum": 10,
+      "maximum": 400,
+      "description": "How far across they reach, in metres. 100 when left out."
+    },
+    "caves_deep": {
+      "type": "number",
+      "minimum": 6,
+      "maximum": 200,
+      "description": "How far down they go, in metres. 30 when left out."
+    },
+    "caves_roof": {
+      "type": "number",
+      "minimum": 1,
+      "maximum": 50,
+      "description": "How much ground is left above them, in metres. 4 when left out."
+    },
+    "caves_room": {
+      "type": "number",
+      "minimum": 3,
+      "maximum": 40,
+      "description": "How big one room is, in metres. 8 when left out."
+    },
+    "caves_open": {
+      "type": "number",
+      "minimum": 2,
+      "maximum": 80,
+      "description": "How much of the ground is hollow, in percent. 30 when left out."
+    },
+    "caves_ways_in": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 64,
+      "description": "How many openings lead in from the surface. 3 when left out."
+    },
+    "caves_seed": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 1000000,
+      "description": "A different number gives different caves."
+    }
+  },
+  "additionalProperties": false
+}

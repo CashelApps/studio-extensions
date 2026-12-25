@@ -18,10 +18,20 @@ function Contract.ask(character, what)
   return true
 end
 
--- Keeps a character from any parkour while `held`, as in a cutscene.
+-- Keeps a character from any parkour while `held`, as in a cutscene or a move
+-- of the game's own. Its jumps are not posed either, so its own clips show.
 function Contract.hold(character, held)
   if runs(character) then
     Parkour.hold(character, held)
+  end
+end
+
+-- Has a character nobody plays do its moves as one with a player would, while
+-- `driven`: a rival in a race, a partner, a trainer. It costs more than one of
+-- a crowd.
+function Contract.drive(character, driven)
+  if runs(character) then
+    Parkour.drive(character, driven)
   end
 end
 

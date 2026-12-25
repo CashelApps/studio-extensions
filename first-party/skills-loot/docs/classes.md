@@ -24,6 +24,9 @@ abilities and a few stats of its own is a whole foe. [How
 strong](overview.md#making-heroes-and-foes) says whether one is part of a
 crowd or a boss.
 
+Above the form a hero of the class uses what it knows by level 10, one
+ability after another.
+
 Here a wolf becomes a level 5 beast, and each copy of it is up to 3 levels
 higher:
 

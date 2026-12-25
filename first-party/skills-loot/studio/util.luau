@@ -22,6 +22,21 @@ function util.slug(text: string): string
 	return string.sub(out, 1, 48)
 end
 
+--- What an entry of the book is called by its name: an id has to start with
+--- a letter, so `9mm pistol` is `item-9mm-pistol`, and a name with no plain
+--- letters or digits in it gets a number that is always the same.
+function util.id_of(text: string, of: string): string
+	local out = util.slug(text)
+	if out == "" and text ~= "" then
+		local sum = 0
+		for i = 1, #text do
+			sum = (sum * 31 + string.byte(text, i)) % 99991
+		end
+		out = tostring(sum)
+	end
+	return if string.match(out, "^%d") then `{of}-{out}` else out
+end
+
 --- `one`, `one and two` or `one, two and three`.
 function util.listed(words: { string }): string
 	if #words < 2 then

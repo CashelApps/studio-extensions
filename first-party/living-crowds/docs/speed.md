@@ -5,7 +5,8 @@ A crowd costs by how many people are in view, not by how many it has.
 - **People drawn at once** is the most the game ever draws. Past it some may
   not show, so keep it above what your widest view needs. A stand or square
   that holds more than it shows raises it, and says so.
-- **How far they are seen** hides people beyond that many metres.
+- **How far they are seen** hides people beyond that many metres. A 2D game
+  has no need of it: it draws whoever is in its picture.
 
 A game with a flat (orthographic) camera, one that shows another camera's
 view on a screen in its world, or one in an older browser shows about 800
@@ -120,7 +121,7 @@ game's scripts may do.
     "seen_from": 200
   },
   "expect": {
-    "says": "At most 3000",
+    "says": "At most 3,000",
     "changes": true,
     "game_has": "crowd_figures"
   }

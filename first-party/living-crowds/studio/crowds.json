@@ -40,66 +40,13 @@
                           "props": { "gap": 1 },
                           "children": [
                             {
-                              "draw": {
-                                "w": 132,
-                                "h": 66,
-                                "steps": [
-                                  {
-                                    "step": "rect",
-                                    "x": 0,
-                                    "y": 22,
-                                    "w": 132,
-                                    "h": 22,
-                                    "r": 0,
-                                    "fill": "grey-soft"
-                                  },
-                                  {
-                                    "step": "line",
-                                    "x1": 0,
-                                    "y1": 33,
-                                    "x2": 132,
-                                    "y2": 33,
-                                    "stroke": "muted",
-                                    "width": 1.5,
-                                    "dashed": true
-                                  },
-                                  { "step": "rect", "x": 4, "y": 0, "w": 34, "h": 9, "r": 2, "fill": "grey-soft" },
-                                  { "step": "rect", "x": 48, "y": 0, "w": 34, "h": 9, "r": 2, "fill": "grey-soft" },
-                                  { "step": "rect", "x": 92, "y": 0, "w": 34, "h": 9, "r": 2, "fill": "grey-soft" },
-                                  { "step": "rect", "x": 14, "y": 57, "w": 34, "h": 9, "r": 2, "fill": "grey-soft" },
-                                  { "step": "rect", "x": 66, "y": 57, "w": 34, "h": 9, "r": 2, "fill": "grey-soft" },
-                                  { "step": "rect", "x": 58, "y": 22, "w": 2, "h": 22, "r": 0, "fill": "surface" },
-                                  { "step": "rect", "x": 62, "y": 22, "w": 2, "h": 22, "r": 0, "fill": "surface" },
-                                  { "step": "rect", "x": 66, "y": 22, "w": 2, "h": 22, "r": 0, "fill": "surface" },
-                                  { "step": "rect", "x": 70, "y": 22, "w": 2, "h": 22, "r": 0, "fill": "surface" },
-                                  { "step": "circle", "x": 44.5, "y": 13.8, "r": 2.6, "fill": "accent" },
-                                  { "step": "circle", "x": 84.4, "y": 13.4, "r": 2.6, "fill": "blue" },
-                                  { "step": "circle", "x": 70.4, "y": 14.8, "r": 2.6, "fill": "purple" },
-                                  { "step": "circle", "x": 12.1, "y": 15.5, "r": 2.6, "fill": "green" },
-                                  { "step": "circle", "x": 56.8, "y": 17.1, "r": 2.6, "fill": "yellow" },
-                                  { "step": "circle", "x": 20.1, "y": 14.1, "r": 2.6, "fill": "accent" },
-                                  { "step": "circle", "x": 124.1, "y": 13.2, "r": 2.6, "fill": "blue" },
-                                  { "step": "circle", "x": 109.7, "y": 14.4, "r": 2.6, "fill": "purple" },
-                                  { "step": "circle", "x": 101.9, "y": 16.5, "r": 2.6, "fill": "green" },
-                                  { "step": "circle", "x": 34.8, "y": 15.9, "r": 2.6, "fill": "yellow" },
-                                  { "step": "circle", "x": 94.0, "y": 14.4, "r": 2.6, "fill": "accent" },
-                                  { "step": "circle", "x": 124.6, "y": 48.6, "r": 2.6, "fill": "blue" },
-                                  { "step": "circle", "x": 56.0, "y": 51.8, "r": 2.6, "fill": "purple" },
-                                  { "step": "circle", "x": 23.5, "y": 50.4, "r": 2.6, "fill": "green" },
-                                  { "step": "circle", "x": 9.8, "y": 51.3, "r": 2.6, "fill": "yellow" },
-                                  { "step": "circle", "x": 98.3, "y": 50.9, "r": 2.6, "fill": "accent" },
-                                  { "step": "circle", "x": 111.8, "y": 49.6, "r": 2.6, "fill": "blue" },
-                                  { "step": "circle", "x": 89.8, "y": 51.0, "r": 2.6, "fill": "purple" },
-                                  { "step": "circle", "x": 75.7, "y": 50.3, "r": 2.6, "fill": "green" },
-                                  { "step": "circle", "x": 39.0, "y": 50.1, "r": 2.6, "fill": "yellow" },
-                                  { "step": "circle", "x": 48.4, "y": 48.1, "r": 2.6, "fill": "accent" },
-                                  { "step": "circle", "x": 66.2, "y": 50.7, "r": 2.6, "fill": "blue" },
-                                  { "step": "circle", "x": 61, "y": 29, "r": 2.6, "fill": "purple" },
-                                  { "step": "circle", "x": 66, "y": 37, "r": 2.6, "fill": "green" }
-                                ]
-                              },
-                              "height": 84,
-                              "label": "Busy streets"
+                              "astryx": "Picture",
+                              "props": {
+                                "picture": "pictures/street.webp",
+                                "alt": "People in bright coats walking both ways along a shopping street",
+                                "height": 112,
+                                "fit": "cover"
+                              }
                             },
                             { "astryx": "Text", "props": {"type": "label"}, "children": "Busy streets" },
                             {
@@ -122,100 +69,13 @@
                           "props": { "gap": 1 },
                           "children": [
                             {
-                              "draw": {
-                                "w": 132,
-                                "h": 66,
-                                "steps": [
-                                  { "step": "rect", "x": 8, "y": 8, "w": 32, "h": 12, "r": 2, "fill": "red-soft" },
-                                  { "step": "rect", "x": 8, "y": 8, "w": 4, "h": 12, "r": 0, "fill": "red" },
-                                  { "step": "rect", "x": 16, "y": 8, "w": 4, "h": 12, "r": 0, "fill": "red" },
-                                  { "step": "rect", "x": 24, "y": 8, "w": 4, "h": 12, "r": 0, "fill": "red" },
-                                  { "step": "rect", "x": 32, "y": 8, "w": 4, "h": 12, "r": 0, "fill": "red" },
-                                  { "step": "rect", "x": 8, "y": 46, "w": 32, "h": 12, "r": 2, "fill": "red-soft" },
-                                  { "step": "rect", "x": 8, "y": 46, "w": 4, "h": 12, "r": 0, "fill": "red" },
-                                  { "step": "rect", "x": 16, "y": 46, "w": 4, "h": 12, "r": 0, "fill": "red" },
-                                  { "step": "rect", "x": 24, "y": 46, "w": 4, "h": 12, "r": 0, "fill": "red" },
-                                  { "step": "rect", "x": 32, "y": 46, "w": 4, "h": 12, "r": 0, "fill": "red" },
-                                  {
-                                    "step": "rect",
-                                    "x": 50,
-                                    "y": 8,
-                                    "w": 32,
-                                    "h": 12,
-                                    "r": 2,
-                                    "fill": "yellow-soft"
-                                  },
-                                  { "step": "rect", "x": 50, "y": 8, "w": 4, "h": 12, "r": 0, "fill": "yellow" },
-                                  { "step": "rect", "x": 58, "y": 8, "w": 4, "h": 12, "r": 0, "fill": "yellow" },
-                                  { "step": "rect", "x": 66, "y": 8, "w": 4, "h": 12, "r": 0, "fill": "yellow" },
-                                  { "step": "rect", "x": 74, "y": 8, "w": 4, "h": 12, "r": 0, "fill": "yellow" },
-                                  {
-                                    "step": "rect",
-                                    "x": 50,
-                                    "y": 46,
-                                    "w": 32,
-                                    "h": 12,
-                                    "r": 2,
-                                    "fill": "yellow-soft"
-                                  },
-                                  { "step": "rect", "x": 50, "y": 46, "w": 4, "h": 12, "r": 0, "fill": "yellow" },
-                                  { "step": "rect", "x": 58, "y": 46, "w": 4, "h": 12, "r": 0, "fill": "yellow" },
-                                  { "step": "rect", "x": 66, "y": 46, "w": 4, "h": 12, "r": 0, "fill": "yellow" },
-                                  { "step": "rect", "x": 74, "y": 46, "w": 4, "h": 12, "r": 0, "fill": "yellow" },
-                                  {
-                                    "step": "rect",
-                                    "x": 92,
-                                    "y": 8,
-                                    "w": 32,
-                                    "h": 12,
-                                    "r": 2,
-                                    "fill": "green-soft"
-                                  },
-                                  { "step": "rect", "x": 92, "y": 8, "w": 4, "h": 12, "r": 0, "fill": "green" },
-                                  { "step": "rect", "x": 100, "y": 8, "w": 4, "h": 12, "r": 0, "fill": "green" },
-                                  { "step": "rect", "x": 108, "y": 8, "w": 4, "h": 12, "r": 0, "fill": "green" },
-                                  { "step": "rect", "x": 116, "y": 8, "w": 4, "h": 12, "r": 0, "fill": "green" },
-                                  {
-                                    "step": "rect",
-                                    "x": 92,
-                                    "y": 46,
-                                    "w": 32,
-                                    "h": 12,
-                                    "r": 2,
-                                    "fill": "green-soft"
-                                  },
-                                  { "step": "rect", "x": 92, "y": 46, "w": 4, "h": 12, "r": 0, "fill": "green" },
-                                  { "step": "rect", "x": 100, "y": 46, "w": 4, "h": 12, "r": 0, "fill": "green" },
-                                  { "step": "rect", "x": 108, "y": 46, "w": 4, "h": 12, "r": 0, "fill": "green" },
-                                  { "step": "rect", "x": 116, "y": 46, "w": 4, "h": 12, "r": 0, "fill": "green" },
-                                  { "step": "circle", "x": 68.9, "y": 24.3, "r": 2.6, "fill": "accent" },
-                                  { "step": "circle", "x": 58.7, "y": 27.3, "r": 2.6, "fill": "blue" },
-                                  { "step": "circle", "x": 5.5, "y": 38.4, "r": 2.6, "fill": "purple" },
-                                  { "step": "circle", "x": 26.0, "y": 32.5, "r": 2.6, "fill": "green" },
-                                  { "step": "circle", "x": 93.5, "y": 34.0, "r": 2.6, "fill": "yellow" },
-                                  { "step": "circle", "x": 44.8, "y": 33.3, "r": 2.6, "fill": "accent" },
-                                  { "step": "circle", "x": 72.8, "y": 38.1, "r": 2.6, "fill": "blue" },
-                                  { "step": "circle", "x": 17.9, "y": 34.1, "r": 2.6, "fill": "purple" },
-                                  { "step": "circle", "x": 35.3, "y": 29.0, "r": 2.6, "fill": "green" },
-                                  { "step": "circle", "x": 116.3, "y": 32.0, "r": 2.6, "fill": "yellow" },
-                                  { "step": "circle", "x": 79.7, "y": 33.1, "r": 2.6, "fill": "accent" },
-                                  { "step": "circle", "x": 63.3, "y": 40.9, "r": 2.6, "fill": "blue" },
-                                  { "step": "circle", "x": 107.5, "y": 26.5, "r": 2.6, "fill": "purple" },
-                                  { "step": "circle", "x": 13.9, "y": 28.3, "r": 2.6, "fill": "green" },
-                                  { "step": "circle", "x": 100.6, "y": 40.1, "r": 2.6, "fill": "yellow" },
-                                  { "step": "circle", "x": 85.6, "y": 26.6, "r": 2.6, "fill": "accent" },
-                                  { "step": "circle", "x": 112.7, "y": 41.4, "r": 2.6, "fill": "blue" },
-                                  { "step": "circle", "x": 31.8, "y": 41.1, "r": 2.6, "fill": "purple" },
-                                  { "step": "circle", "x": 53.6, "y": 32.8, "r": 2.6, "fill": "green" },
-                                  { "step": "circle", "x": 125.8, "y": 39.0, "r": 2.6, "fill": "yellow" },
-                                  { "step": "circle", "x": 93.1, "y": 24.4, "r": 2.6, "fill": "accent" },
-                                  { "step": "circle", "x": 12.8, "y": 41.7, "r": 2.6, "fill": "blue" },
-                                  { "step": "circle", "x": 23.2, "y": 40.5, "r": 2.6, "fill": "purple" },
-                                  { "step": "circle", "x": 47.3, "y": 24.3, "r": 2.6, "fill": "green" }
-                                ]
-                              },
-                              "height": 84,
-                              "label": "A market"
+                              "astryx": "Picture",
+                              "props": {
+                                "picture": "pictures/market.webp",
+                                "alt": "Shoppers packed between striped market stalls, some stopped to buy",
+                                "height": 112,
+                                "fit": "cover"
+                              }
                             },
                             { "astryx": "Text", "props": {"type": "label"}, "children": "A market" },
                             {
@@ -238,113 +98,13 @@
                           "props": { "gap": 1 },
                           "children": [
                             {
-                              "draw": {
-                                "w": 132,
-                                "h": 66,
-                                "steps": [
-                                  {
-                                    "step": "rect",
-                                    "x": 26,
-                                    "y": 48,
-                                    "w": 80,
-                                    "h": 16,
-                                    "r": 2,
-                                    "fill": "green-soft"
-                                  },
-                                  {
-                                    "step": "line",
-                                    "x1": 66,
-                                    "y1": 48,
-                                    "x2": 66,
-                                    "y2": 64,
-                                    "stroke": "green",
-                                    "width": 1.5
-                                  },
-                                  { "step": "circle", "x": 17.5, "y": 8.0, "r": 2.5, "fill": "green" },
-                                  { "step": "circle", "x": 24.0, "y": 8.0, "r": 2.5, "fill": "blue" },
-                                  { "step": "circle", "x": 30.5, "y": 8.0, "r": 2.5, "fill": "yellow" },
-                                  { "step": "circle", "x": 37.0, "y": 8.0, "r": 2.5, "fill": "purple" },
-                                  { "step": "circle", "x": 43.5, "y": 8.0, "r": 2.5, "fill": "accent" },
-                                  { "step": "circle", "x": 50.0, "y": 8.0, "r": 2.5, "fill": "green" },
-                                  { "step": "circle", "x": 56.5, "y": 8.0, "r": 2.5, "fill": "blue" },
-                                  { "step": "circle", "x": 63.0, "y": 8.0, "r": 2.5, "fill": "yellow" },
-                                  { "step": "circle", "x": 69.5, "y": 8.0, "r": 2.5, "fill": "purple" },
-                                  { "step": "circle", "x": 76.0, "y": 8.0, "r": 2.5, "fill": "accent" },
-                                  { "step": "circle", "x": 89.0, "y": 8.0, "r": 2.5, "fill": "blue" },
-                                  { "step": "circle", "x": 95.5, "y": 8.0, "r": 2.5, "fill": "yellow" },
-                                  { "step": "circle", "x": 102.0, "y": 8.0, "r": 2.5, "fill": "purple" },
-                                  { "step": "circle", "x": 108.5, "y": 8.0, "r": 2.5, "fill": "accent" },
-                                  { "step": "circle", "x": 115.0, "y": 8.0, "r": 2.5, "fill": "green" },
-                                  { "step": "circle", "x": 121.5, "y": 8.0, "r": 2.5, "fill": "blue" },
-                                  { "step": "circle", "x": 11.0, "y": 15.4, "r": 2.5, "fill": "blue" },
-                                  { "step": "circle", "x": 17.5, "y": 15.4, "r": 2.5, "fill": "yellow" },
-                                  { "step": "circle", "x": 24.0, "y": 15.4, "r": 2.5, "fill": "purple" },
-                                  { "step": "circle", "x": 30.5, "y": 15.4, "r": 2.5, "fill": "accent" },
-                                  { "step": "circle", "x": 43.5, "y": 15.4, "r": 2.5, "fill": "blue" },
-                                  { "step": "circle", "x": 50.0, "y": 15.4, "r": 2.5, "fill": "yellow" },
-                                  { "step": "circle", "x": 56.5, "y": 15.4, "r": 2.5, "fill": "purple" },
-                                  { "step": "circle", "x": 63.0, "y": 15.4, "r": 2.5, "fill": "accent" },
-                                  { "step": "circle", "x": 69.5, "y": 15.4, "r": 2.5, "fill": "green" },
-                                  { "step": "circle", "x": 76.0, "y": 15.4, "r": 2.5, "fill": "blue" },
-                                  { "step": "circle", "x": 82.5, "y": 15.4, "r": 2.5, "fill": "yellow" },
-                                  { "step": "circle", "x": 89.0, "y": 15.4, "r": 2.5, "fill": "purple" },
-                                  { "step": "circle", "x": 95.5, "y": 15.4, "r": 2.5, "fill": "accent" },
-                                  { "step": "circle", "x": 102.0, "y": 15.4, "r": 2.5, "fill": "green" },
-                                  { "step": "circle", "x": 115.0, "y": 15.4, "r": 2.5, "fill": "yellow" },
-                                  { "step": "circle", "x": 121.5, "y": 15.4, "r": 2.5, "fill": "purple" },
-                                  { "step": "circle", "x": 11.0, "y": 22.8, "r": 2.5, "fill": "purple" },
-                                  { "step": "circle", "x": 17.5, "y": 22.8, "r": 2.5, "fill": "accent" },
-                                  { "step": "circle", "x": 24.0, "y": 22.8, "r": 2.5, "fill": "green" },
-                                  { "step": "circle", "x": 30.5, "y": 22.8, "r": 2.5, "fill": "blue" },
-                                  { "step": "circle", "x": 37.0, "y": 22.8, "r": 2.5, "fill": "yellow" },
-                                  { "step": "circle", "x": 43.5, "y": 22.8, "r": 2.5, "fill": "purple" },
-                                  { "step": "circle", "x": 50.0, "y": 22.8, "r": 2.5, "fill": "accent" },
-                                  { "step": "circle", "x": 56.5, "y": 22.8, "r": 2.5, "fill": "green" },
-                                  { "step": "circle", "x": 69.5, "y": 22.8, "r": 2.5, "fill": "yellow" },
-                                  { "step": "circle", "x": 76.0, "y": 22.8, "r": 2.5, "fill": "purple" },
-                                  { "step": "circle", "x": 82.5, "y": 22.8, "r": 2.5, "fill": "accent" },
-                                  { "step": "circle", "x": 89.0, "y": 22.8, "r": 2.5, "fill": "green" },
-                                  { "step": "circle", "x": 95.5, "y": 22.8, "r": 2.5, "fill": "blue" },
-                                  { "step": "circle", "x": 102.0, "y": 22.8, "r": 2.5, "fill": "yellow" },
-                                  { "step": "circle", "x": 108.5, "y": 22.8, "r": 2.5, "fill": "purple" },
-                                  { "step": "circle", "x": 115.0, "y": 22.8, "r": 2.5, "fill": "accent" },
-                                  { "step": "circle", "x": 121.5, "y": 22.8, "r": 2.5, "fill": "green" },
-                                  { "step": "circle", "x": 11.0, "y": 30.2, "r": 2.5, "fill": "green" },
-                                  { "step": "circle", "x": 24.0, "y": 30.2, "r": 2.5, "fill": "yellow" },
-                                  { "step": "circle", "x": 30.5, "y": 30.2, "r": 2.5, "fill": "purple" },
-                                  { "step": "circle", "x": 37.0, "y": 30.2, "r": 2.5, "fill": "accent" },
-                                  { "step": "circle", "x": 43.5, "y": 30.2, "r": 2.5, "fill": "green" },
-                                  { "step": "circle", "x": 50.0, "y": 30.2, "r": 2.5, "fill": "blue" },
-                                  { "step": "circle", "x": 56.5, "y": 30.2, "r": 2.5, "fill": "yellow" },
-                                  { "step": "circle", "x": 63.0, "y": 30.2, "r": 2.5, "fill": "purple" },
-                                  { "step": "circle", "x": 69.5, "y": 30.2, "r": 2.5, "fill": "accent" },
-                                  { "step": "circle", "x": 76.0, "y": 30.2, "r": 2.5, "fill": "green" },
-                                  { "step": "circle", "x": 82.5, "y": 30.2, "r": 2.5, "fill": "blue" },
-                                  { "step": "circle", "x": 95.5, "y": 30.2, "r": 2.5, "fill": "purple" },
-                                  { "step": "circle", "x": 102.0, "y": 30.2, "r": 2.5, "fill": "accent" },
-                                  { "step": "circle", "x": 108.5, "y": 30.2, "r": 2.5, "fill": "green" },
-                                  { "step": "circle", "x": 115.0, "y": 30.2, "r": 2.5, "fill": "blue" },
-                                  { "step": "circle", "x": 121.5, "y": 30.2, "r": 2.5, "fill": "yellow" },
-                                  { "step": "circle", "x": 11.0, "y": 37.6, "r": 2.5, "fill": "yellow" },
-                                  { "step": "circle", "x": 17.5, "y": 37.6, "r": 2.5, "fill": "purple" },
-                                  { "step": "circle", "x": 24.0, "y": 37.6, "r": 2.5, "fill": "accent" },
-                                  { "step": "circle", "x": 30.5, "y": 37.6, "r": 2.5, "fill": "green" },
-                                  { "step": "circle", "x": 37.0, "y": 37.6, "r": 2.5, "fill": "blue" },
-                                  { "step": "circle", "x": 50.0, "y": 37.6, "r": 2.5, "fill": "purple" },
-                                  { "step": "circle", "x": 56.5, "y": 37.6, "r": 2.5, "fill": "accent" },
-                                  { "step": "circle", "x": 63.0, "y": 37.6, "r": 2.5, "fill": "green" },
-                                  { "step": "circle", "x": 69.5, "y": 37.6, "r": 2.5, "fill": "blue" },
-                                  { "step": "circle", "x": 76.0, "y": 37.6, "r": 2.5, "fill": "yellow" },
-                                  { "step": "circle", "x": 82.5, "y": 37.6, "r": 2.5, "fill": "purple" },
-                                  { "step": "circle", "x": 89.0, "y": 37.6, "r": 2.5, "fill": "accent" },
-                                  { "step": "circle", "x": 95.5, "y": 37.6, "r": 2.5, "fill": "green" },
-                                  { "step": "circle", "x": 102.0, "y": 37.6, "r": 2.5, "fill": "blue" },
-                                  { "step": "circle", "x": 108.5, "y": 37.6, "r": 2.5, "fill": "yellow" },
-                                  { "step": "circle", "x": 121.5, "y": 37.6, "r": 2.5, "fill": "accent" }
-                                ]
-                              },
-                              "height": 84,
-                              "label": "A stand of fans"
+                              "astryx": "Picture",
+                              "props": {
+                                "picture": "pictures/stadium.webp",
+                                "alt": "A stand full of seated fans in many colours, looking at the pitch",
+                                "height": 112,
+                                "fit": "cover"
+                              }
                             },
                             { "astryx": "Text", "props": {"type": "label"}, "children": "A stand of fans" },
                             {
@@ -367,68 +127,13 @@
                           "props": { "gap": 1 },
                           "children": [
                             {
-                              "draw": {
-                                "w": 132,
-                                "h": 66,
-                                "steps": [
-                                  {
-                                    "step": "rect",
-                                    "x": 36,
-                                    "y": 3,
-                                    "w": 60,
-                                    "h": 13,
-                                    "r": 2,
-                                    "fill": "purple-soft"
-                                  },
-                                  { "step": "rect", "x": 44, "y": 6, "w": 5, "h": 7, "r": 2, "fill": "purple" },
-                                  { "step": "rect", "x": 83, "y": 6, "w": 5, "h": 7, "r": 2, "fill": "purple" },
-                                  { "step": "circle", "x": 66, "y": 9.5, "r": 3.4, "fill": "red" },
-                                  { "step": "circle", "x": 93.0, "y": 43.5, "r": 2.6, "fill": "accent" },
-                                  { "step": "circle", "x": 30.0, "y": 40.5, "r": 2.6, "fill": "blue" },
-                                  { "step": "circle", "x": 103.0, "y": 38.9, "r": 2.6, "fill": "purple" },
-                                  { "step": "circle", "x": 65.4, "y": 54.5, "r": 2.6, "fill": "green" },
-                                  { "step": "circle", "x": 53.6, "y": 41.8, "r": 2.6, "fill": "yellow" },
-                                  { "step": "circle", "x": 87.8, "y": 60.3, "r": 2.6, "fill": "accent" },
-                                  { "step": "circle", "x": 47.8, "y": 54.5, "r": 2.6, "fill": "blue" },
-                                  { "step": "circle", "x": 16.2, "y": 50.9, "r": 2.6, "fill": "purple" },
-                                  { "step": "circle", "x": 37.6, "y": 28.4, "r": 2.6, "fill": "green" },
-                                  { "step": "circle", "x": 109.0, "y": 48.2, "r": 2.6, "fill": "yellow" },
-                                  { "step": "circle", "x": 42.0, "y": 39.9, "r": 2.6, "fill": "accent" },
-                                  { "step": "circle", "x": 38.5, "y": 59.5, "r": 2.6, "fill": "blue" },
-                                  { "step": "circle", "x": 63.1, "y": 41.6, "r": 2.6, "fill": "purple" },
-                                  { "step": "circle", "x": 75.9, "y": 42.6, "r": 2.6, "fill": "green" },
-                                  { "step": "circle", "x": 53.2, "y": 34.7, "r": 2.6, "fill": "yellow" },
-                                  { "step": "circle", "x": 93.1, "y": 53.7, "r": 2.6, "fill": "accent" },
-                                  { "step": "circle", "x": 101.3, "y": 54.2, "r": 2.6, "fill": "blue" },
-                                  { "step": "circle", "x": 75.8, "y": 56.8, "r": 2.6, "fill": "purple" },
-                                  { "step": "circle", "x": 87.2, "y": 49.0, "r": 2.6, "fill": "green" },
-                                  { "step": "circle", "x": 80.6, "y": 48.5, "r": 2.6, "fill": "yellow" },
-                                  { "step": "circle", "x": 64.8, "y": 22.1, "r": 2.6, "fill": "accent" },
-                                  { "step": "circle", "x": 84.5, "y": 24.6, "r": 2.6, "fill": "blue" },
-                                  { "step": "circle", "x": 93.5, "y": 31.8, "r": 2.6, "fill": "purple" },
-                                  { "step": "circle", "x": 73.9, "y": 22.5, "r": 2.6, "fill": "green" },
-                                  { "step": "circle", "x": 86.4, "y": 33.3, "r": 2.6, "fill": "yellow" },
-                                  { "step": "circle", "x": 121.5, "y": 58.5, "r": 2.6, "fill": "accent" },
-                                  { "step": "circle", "x": 60.1, "y": 32.5, "r": 2.6, "fill": "blue" },
-                                  { "step": "circle", "x": 115.5, "y": 49.8, "r": 2.6, "fill": "purple" },
-                                  { "step": "circle", "x": 67.3, "y": 29.4, "r": 2.6, "fill": "green" },
-                                  { "step": "circle", "x": 91.5, "y": 23.9, "r": 2.6, "fill": "yellow" },
-                                  { "step": "circle", "x": 32.1, "y": 57.3, "r": 2.6, "fill": "accent" },
-                                  { "step": "circle", "x": 113.1, "y": 60.9, "r": 2.6, "fill": "blue" },
-                                  { "step": "circle", "x": 47.7, "y": 25.6, "r": 2.6, "fill": "purple" },
-                                  { "step": "circle", "x": 53.4, "y": 58.1, "r": 2.6, "fill": "green" },
-                                  { "step": "circle", "x": 68.6, "y": 48.6, "r": 2.6, "fill": "yellow" },
-                                  { "step": "circle", "x": 38.4, "y": 49.9, "r": 2.6, "fill": "accent" },
-                                  { "step": "circle", "x": 44.7, "y": 32.7, "r": 2.6, "fill": "blue" },
-                                  { "step": "circle", "x": 78.4, "y": 34.8, "r": 2.6, "fill": "purple" },
-                                  { "step": "circle", "x": 101.8, "y": 47.5, "r": 2.6, "fill": "green" },
-                                  { "step": "circle", "x": 27.0, "y": 49.1, "r": 2.6, "fill": "yellow" },
-                                  { "step": "circle", "x": 8.7, "y": 57.2, "r": 2.6, "fill": "accent" },
-                                  { "step": "circle", "x": 68.1, "y": 37.0, "r": 2.6, "fill": "blue" }
-                                ]
-                              },
-                              "height": 84,
-                              "label": "A concert"
+                              "astryx": "Picture",
+                              "props": {
+                                "picture": "pictures/concert.webp",
+                                "alt": "A dense audience in the dark in front of a lit stage",
+                                "height": 112,
+                                "fit": "cover"
+                              }
                             },
                             { "astryx": "Text", "props": {"type": "label"}, "children": "A concert" },
                             {
@@ -451,74 +156,13 @@
                           "props": { "gap": 1 },
                           "children": [
                             {
-                              "draw": {
-                                "w": 132,
-                                "h": 66,
-                                "steps": [
-                                  {
-                                    "step": "path",
-                                    "d": [
-                                      ["M", -4, 52],
-                                      ["C", 34, 70, 48, 6, 84, 22],
-                                      ["C", 104, 30, 112, 46, 138, 30]
-                                    ],
-                                    "stroke": "purple-soft",
-                                    "width": 21
-                                  },
-                                  {
-                                    "step": "path",
-                                    "d": [
-                                      ["M", -4, 52],
-                                      ["C", 34, 70, 48, 6, 84, 22],
-                                      ["C", 104, 30, 112, 46, 138, 30]
-                                    ],
-                                    "stroke": "purple",
-                                    "width": 1.2,
-                                    "dashed": true
-                                  },
-                                  { "step": "circle", "x": 4.1, "y": 48.6, "r": 2.4, "fill": "accent" },
-                                  { "step": "circle", "x": 2.9, "y": 54.5, "r": 2.4, "fill": "accent" },
-                                  { "step": "circle", "x": 1.6, "y": 60.3, "r": 2.4, "fill": "accent" },
-                                  { "step": "circle", "x": 13.7, "y": 48.7, "r": 2.4, "fill": "blue" },
-                                  { "step": "circle", "x": 15.1, "y": 54.5, "r": 2.4, "fill": "blue" },
-                                  { "step": "circle", "x": 16.6, "y": 60.4, "r": 2.4, "fill": "blue" },
-                                  { "step": "circle", "x": 22.7, "y": 44.8, "r": 2.4, "fill": "purple" },
-                                  { "step": "circle", "x": 26.0, "y": 49.8, "r": 2.4, "fill": "purple" },
-                                  { "step": "circle", "x": 29.3, "y": 54.8, "r": 2.4, "fill": "purple" },
-                                  { "step": "circle", "x": 32.0, "y": 37.6, "r": 2.4, "fill": "green" },
-                                  { "step": "circle", "x": 35.9, "y": 42.1, "r": 2.4, "fill": "green" },
-                                  { "step": "circle", "x": 39.9, "y": 46.6, "r": 2.4, "fill": "green" },
-                                  { "step": "circle", "x": 41.5, "y": 28.9, "r": 2.4, "fill": "yellow" },
-                                  { "step": "circle", "x": 45.5, "y": 33.4, "r": 2.4, "fill": "yellow" },
-                                  { "step": "circle", "x": 49.5, "y": 37.8, "r": 2.4, "fill": "yellow" },
-                                  { "step": "circle", "x": 52.0, "y": 20.5, "r": 2.4, "fill": "accent" },
-                                  { "step": "circle", "x": 55.3, "y": 25.5, "r": 2.4, "fill": "accent" },
-                                  { "step": "circle", "x": 58.6, "y": 30.5, "r": 2.4, "fill": "accent" },
-                                  { "step": "circle", "x": 64.2, "y": 14.6, "r": 2.4, "fill": "blue" },
-                                  { "step": "circle", "x": 65.8, "y": 20.4, "r": 2.4, "fill": "blue" },
-                                  { "step": "circle", "x": 67.3, "y": 26.2, "r": 2.4, "fill": "blue" },
-                                  { "step": "circle", "x": 78.8, "y": 14.0, "r": 2.4, "fill": "purple" },
-                                  { "step": "circle", "x": 77.5, "y": 19.9, "r": 2.4, "fill": "purple" },
-                                  { "step": "circle", "x": 76.2, "y": 25.8, "r": 2.4, "fill": "purple" },
-                                  { "step": "circle", "x": 92.4, "y": 19.3, "r": 2.4, "fill": "blue" },
-                                  { "step": "circle", "x": 89.7, "y": 24.6, "r": 2.4, "fill": "blue" },
-                                  { "step": "circle", "x": 86.9, "y": 29.9, "r": 2.4, "fill": "blue" },
-                                  { "step": "circle", "x": 102.6, "y": 25.1, "r": 2.4, "fill": "purple" },
-                                  { "step": "circle", "x": 99.6, "y": 30.3, "r": 2.4, "fill": "purple" },
-                                  { "step": "circle", "x": 96.5, "y": 35.4, "r": 2.4, "fill": "purple" },
-                                  { "step": "circle", "x": 110.9, "y": 29.4, "r": 2.4, "fill": "green" },
-                                  { "step": "circle", "x": 108.8, "y": 35.0, "r": 2.4, "fill": "green" },
-                                  { "step": "circle", "x": 106.6, "y": 40.6, "r": 2.4, "fill": "green" },
-                                  { "step": "circle", "x": 118.4, "y": 30.8, "r": 2.4, "fill": "yellow" },
-                                  { "step": "circle", "x": 118.6, "y": 36.8, "r": 2.4, "fill": "yellow" },
-                                  { "step": "circle", "x": 118.9, "y": 42.8, "r": 2.4, "fill": "yellow" },
-                                  { "step": "circle", "x": 128.2, "y": 28.4, "r": 2.4, "fill": "accent" },
-                                  { "step": "circle", "x": 130.7, "y": 33.9, "r": 2.4, "fill": "accent" },
-                                  { "step": "circle", "x": 133.2, "y": 39.4, "r": 2.4, "fill": "accent" }
-                                ]
-                              },
-                              "height": 84,
-                              "label": "A parade"
+                              "astryx": "Picture",
+                              "props": {
+                                "picture": "pictures/parade.webp",
+                                "alt": "A column of people walking down a street under rows of bright flags",
+                                "height": 112,
+                                "fit": "cover"
+                              }
                             },
                             { "astryx": "Text", "props": {"type": "label"}, "children": "A parade" },
                             {
@@ -541,59 +185,13 @@
                           "props": { "gap": 1 },
                           "children": [
                             {
-                              "draw": {
-                                "w": 132,
-                                "h": 66,
-                                "steps": [
-                                  {
-                                    "step": "rect",
-                                    "x": 10,
-                                    "y": 5,
-                                    "w": 112,
-                                    "h": 56,
-                                    "r": 6,
-                                    "fill": "grey-soft"
-                                  },
-                                  {
-                                    "step": "circle",
-                                    "x": 66,
-                                    "y": 33,
-                                    "r": 9,
-                                    "fill": "blue-soft",
-                                    "stroke": "blue",
-                                    "width": 1.5
-                                  },
-                                  { "step": "circle", "x": 66, "y": 33, "r": 2, "fill": "blue" },
-                                  { "step": "circle", "x": 28.3, "y": 21.9, "r": 2.6, "fill": "accent" },
-                                  { "step": "circle", "x": 88.5, "y": 50.5, "r": 2.6, "fill": "blue" },
-                                  { "step": "circle", "x": 20.1, "y": 35.7, "r": 2.6, "fill": "purple" },
-                                  { "step": "circle", "x": 91.7, "y": 12.7, "r": 2.6, "fill": "green" },
-                                  { "step": "circle", "x": 99.8, "y": 16.2, "r": 2.6, "fill": "yellow" },
-                                  { "step": "circle", "x": 78.7, "y": 24.5, "r": 2.6, "fill": "accent" },
-                                  { "step": "circle", "x": 61.8, "y": 18.9, "r": 2.6, "fill": "blue" },
-                                  { "step": "circle", "x": 28.8, "y": 29.9, "r": 2.6, "fill": "purple" },
-                                  { "step": "circle", "x": 67.0, "y": 12.8, "r": 2.6, "fill": "green" },
-                                  { "step": "circle", "x": 79.6, "y": 14.6, "r": 2.6, "fill": "yellow" },
-                                  { "step": "circle", "x": 111.1, "y": 17.0, "r": 2.6, "fill": "accent" },
-                                  { "step": "circle", "x": 101.7, "y": 54.8, "r": 2.6, "fill": "blue" },
-                                  { "step": "circle", "x": 35.4, "y": 54.2, "r": 2.6, "fill": "purple" },
-                                  { "step": "circle", "x": 65.2, "y": 53.1, "r": 2.6, "fill": "green" },
-                                  { "step": "circle", "x": 105.7, "y": 23.1, "r": 2.6, "fill": "yellow" },
-                                  { "step": "circle", "x": 36.8, "y": 22.6, "r": 2.6, "fill": "accent" },
-                                  { "step": "circle", "x": 19.7, "y": 19.0, "r": 2.6, "fill": "blue" },
-                                  { "step": "circle", "x": 32.9, "y": 45.5, "r": 2.6, "fill": "purple" },
-                                  { "step": "circle", "x": 103.3, "y": 35.4, "r": 2.6, "fill": "green" },
-                                  { "step": "circle", "x": 74.0, "y": 49.8, "r": 2.6, "fill": "yellow" },
-                                  { "step": "circle", "x": 26.5, "y": 54.7, "r": 2.6, "fill": "accent" },
-                                  { "step": "circle", "x": 115.0, "y": 36.4, "r": 2.6, "fill": "blue" },
-                                  { "step": "circle", "x": 52.0, "y": 44.6, "r": 2.6, "fill": "purple" },
-                                  { "step": "circle", "x": 47.3, "y": 11.1, "r": 2.6, "fill": "green" },
-                                  { "step": "circle", "x": 16.3, "y": 26.6, "r": 2.6, "fill": "yellow" },
-                                  { "step": "circle", "x": 38.4, "y": 36.7, "r": 2.6, "fill": "accent" }
-                                ]
-                              },
-                              "height": 84,
-                              "label": "A town square"
+                              "astryx": "Picture",
+                              "props": {
+                                "picture": "pictures/square.webp",
+                                "alt": "People standing in twos and threes round a fountain in a town square",
+                                "height": 112,
+                                "fit": "cover"
+                              }
                             },
                             { "astryx": "Text", "props": {"type": "label"}, "children": "A town square" },
                             {
@@ -616,53 +214,13 @@
                           "props": { "gap": 1 },
                           "children": [
                             {
-                              "draw": {
-                                "w": 132,
-                                "h": 66,
-                                "steps": [
-                                  {
-                                    "step": "rect",
-                                    "x": 100,
-                                    "y": 6,
-                                    "w": 26,
-                                    "h": 24,
-                                    "r": 2,
-                                    "fill": "yellow-soft"
-                                  },
-                                  { "step": "rect", "x": 108, "y": 14, "w": 10, "h": 16, "r": 2, "fill": "yellow" },
-                                  {
-                                    "step": "line",
-                                    "x1": 14,
-                                    "y1": 34,
-                                    "x2": 92,
-                                    "y2": 34,
-                                    "stroke": "border",
-                                    "width": 1.5
-                                  },
-                                  { "step": "circle", "x": 94, "y": 26, "r": 2.6, "fill": "accent" },
-                                  { "step": "circle", "x": 86, "y": 26, "r": 2.6, "fill": "blue" },
-                                  { "step": "circle", "x": 78, "y": 26, "r": 2.6, "fill": "purple" },
-                                  { "step": "circle", "x": 70, "y": 26, "r": 2.6, "fill": "green" },
-                                  { "step": "circle", "x": 62, "y": 26, "r": 2.6, "fill": "yellow" },
-                                  { "step": "circle", "x": 54, "y": 26, "r": 2.6, "fill": "accent" },
-                                  { "step": "circle", "x": 46, "y": 26, "r": 2.6, "fill": "blue" },
-                                  { "step": "circle", "x": 38, "y": 26, "r": 2.6, "fill": "purple" },
-                                  { "step": "circle", "x": 30, "y": 26, "r": 2.6, "fill": "green" },
-                                  { "step": "circle", "x": 22, "y": 26, "r": 2.6, "fill": "yellow" },
-                                  { "step": "circle", "x": 16, "y": 34, "r": 2.6, "fill": "accent" },
-                                  { "step": "circle", "x": 20, "y": 42, "r": 2.6, "fill": "blue" },
-                                  { "step": "circle", "x": 28, "y": 42, "r": 2.6, "fill": "purple" },
-                                  { "step": "circle", "x": 36, "y": 42, "r": 2.6, "fill": "green" },
-                                  { "step": "circle", "x": 44, "y": 42, "r": 2.6, "fill": "yellow" },
-                                  { "step": "circle", "x": 52, "y": 42, "r": 2.6, "fill": "accent" },
-                                  { "step": "circle", "x": 60, "y": 42, "r": 2.6, "fill": "blue" },
-                                  { "step": "circle", "x": 68, "y": 42, "r": 2.6, "fill": "purple" },
-                                  { "step": "circle", "x": 76, "y": 42, "r": 2.6, "fill": "green" },
-                                  { "step": "circle", "x": 84, "y": 42, "r": 2.6, "fill": "yellow" }
-                                ]
-                              },
-                              "height": 84,
-                              "label": "A queue"
+                              "astryx": "Picture",
+                              "props": {
+                                "picture": "pictures/queue.webp",
+                                "alt": "A long line of people waiting outside a cinema",
+                                "height": 112,
+                                "fit": "cover"
+                              }
                             },
                             { "astryx": "Text", "props": {"type": "label"}, "children": "A queue" },
                             {
@@ -685,46 +243,13 @@
                           "props": { "gap": 1 },
                           "children": [
                             {
-                              "draw": {
-                                "w": 132,
-                                "h": 66,
-                                "steps": [
-                                  {
-                                    "step": "rect",
-                                    "x": 2,
-                                    "y": 2,
-                                    "w": 128,
-                                    "h": 62,
-                                    "r": 8,
-                                    "fill": "green-soft"
-                                  },
-                                  {
-                                    "step": "path",
-                                    "d": [["M", 2, 48], ["Q", 52, 20, 130, 40]],
-                                    "stroke": "surface",
-                                    "width": 8
-                                  },
-                                  { "step": "circle", "x": 18, "y": 16, "r": 7, "fill": "green" },
-                                  { "step": "circle", "x": 40, "y": 12, "r": 5, "fill": "green" },
-                                  { "step": "circle", "x": 112, "y": 15, "r": 8, "fill": "green" },
-                                  { "step": "circle", "x": 94, "y": 54, "r": 6, "fill": "green" },
-                                  { "step": "circle", "x": 30, "y": 56, "r": 5, "fill": "green" },
-                                  { "step": "circle", "x": 24, "y": 38, "r": 2.6, "fill": "accent" },
-                                  { "step": "circle", "x": 31, "y": 36, "r": 2.6, "fill": "blue" },
-                                  { "step": "circle", "x": 52, "y": 32, "r": 2.6, "fill": "purple" },
-                                  { "step": "circle", "x": 72, "y": 31, "r": 2.6, "fill": "green" },
-                                  { "step": "circle", "x": 78, "y": 33, "r": 2.6, "fill": "yellow" },
-                                  { "step": "circle", "x": 104, "y": 35, "r": 2.6, "fill": "accent" },
-                                  { "step": "circle", "x": 66, "y": 14, "r": 2.6, "fill": "blue" },
-                                  { "step": "circle", "x": 71, "y": 17, "r": 2.6, "fill": "purple" },
-                                  { "step": "circle", "x": 74, "y": 11, "r": 2.6, "fill": "green" },
-                                  { "step": "circle", "x": 60, "y": 52, "r": 2.6, "fill": "yellow" },
-                                  { "step": "circle", "x": 67, "y": 55, "r": 2.6, "fill": "accent" },
-                                  { "step": "circle", "x": 62, "y": 58, "r": 2.6, "fill": "blue" }
-                                ]
-                              },
-                              "height": 84,
-                              "label": "A park"
+                              "astryx": "Picture",
+                              "props": {
+                                "picture": "pictures/park.webp",
+                                "alt": "A few people sitting and strolling on the grass beside a pond",
+                                "height": 112,
+                                "fit": "cover"
+                              }
                             },
                             { "astryx": "Text", "props": {"type": "label"}, "children": "A park" },
                             {
@@ -1027,57 +552,124 @@
               "when": { "key": "read.read_crowds.some" },
               "children": [
                 {
-                  "astryx": "HStack",
-                  "props": { "gap": 2, "vAlign": "center", "wrap": "wrap" },
-                  "when": { "key": "map_cards" },
+                  "astryx": "Section",
+                  "props": {
+                    "title": "Your town from above",
+                    "note": "The people who are about at the hour below",
+                    "kind": "Stage",
+                    "padding": 4
+                  },
                   "children": [
                     {
-                      "astryx": "Text",
-                      "props": { "type": "body", "color": "secondary" },
-                      "children": "Blue is streets, green is open places, purple is routes and yellow is stands. Red dots are where people stop."
-                    },
-                    {
-                      "astryx": "Button",
-                      "props": { "label": "Draw it again", "icon": "restart", "size": "sm", "variant": "secondary" },
-                      "run": "draw_map"
+                      "astryx": "VStack",
+                      "props": { "gap": 2 },
+                      "children": [
+                        {
+                          "astryx": "HStack",
+                          "props": { "gap": 2, "vAlign": "center", "wrap": "wrap" },
+                          "children": [
+                            {
+                              "astryx": "SegmentedControl",
+                              "key": "map_shows",
+                              "default": "all",
+                              "props": { "label": "What the view is on" },
+                              "children": [
+                                {
+                                  "astryx": "SegmentedControlItem",
+                                  "props": { "value": "all", "label": "Whole town" }
+                                },
+                                {
+                                  "astryx": "SegmentedControlItem",
+                                  "props": { "value": "one", "label": "One crowd" }
+                                }
+                              ]
+                            },
+                            {
+                              "astryx": "Token",
+                              "each": "read.read_crowds.list",
+                              "bind": { "label": "item.name", "icon": "item.icon", "color": "item.colour" },
+                              "run": "choose_crowd",
+                              "args": { "crowd": {"bind": "item.id"}, "page": "town" }
+                            }
+                          ]
+                        },
+                        { "stage": "town_view", "height": 430 },
+                        {
+                          "astryx": "Slider",
+                          "key": "map_hour",
+                          "default": 12,
+                          "props": {
+                            "label": "At this hour",
+                            "min": 0,
+                            "max": 24,
+                            "step": 0.5,
+                            "marks": [
+                              { "value": 0, "label": "Midnight" },
+                              { "value": 6, "label": "6" },
+                              { "value": 12, "label": "Noon" },
+                              { "value": 18, "label": "18" },
+                              { "value": 24, "label": "Midnight" }
+                            ],
+                            "valueDisplay": "text"
+                          }
+                        },
+                        {
+                          "astryx": "Text",
+                          "props": { "type": "supporting" },
+                          "children": "Blue lines are streets, green are open places, purple are routes and yellow are stands. A red ring is where people stop."
+                        }
+                      ]
                     }
                   ]
                 },
                 {
-                  "astryx": "EmptyState",
-                  "props": {
-                    "title": "See the whole town from above",
-                    "description": "Every crowd's place, with the roads and the biggest buildings round it.",
-                    "icon": "map"
-                  },
-                  "when": { "key": "map_cards", "is": [] },
-                  "slots": {
-                    "actions": [
-                      {
-                        "astryx": "Button",
-                        "props": { "label": "Draw the map", "variant": "primary", "icon": "map" },
-                        "run": "draw_map"
-                      }
-                    ]
-                  }
-                },
-                {
-                  "board": "town",
-                  "label": "The town and its crowds",
-                  "height": 560,
-                  "notes": true,
-                  "when": { "key": "map_cards" },
-                  "bind": { "cards": "map_cards", "items": "map_items", "view": "map_view" },
-                  "menu": [
+                  "astryx": "Section",
+                  "props": { "note": "Change the crowd you picked", "kind": "Controls", "padding": 4 },
+                  "bind": { "title": "read.read_crowds.chosen.name" },
+                  "when": { "key": "read.read_crowds.chosen" },
+                  "children": [
                     {
-                      "label": "Change its people",
-                      "icon": "users",
-                      "run": "choose_crowd",
-                      "args": { "page": "people" }
-                    },
-                    { "label": "Change its day", "icon": "sun", "run": "choose_crowd", "args": {"page": "day"} },
-                    { "label": "Paint it", "icon": "brush", "run": "choose_crowd", "args": {"page": "paint"} },
-                    { "label": "Take it away", "icon": "trash", "run": "take_away" }
+                      "astryx": "VStack",
+                      "props": { "gap": 2 },
+                      "children": [
+                        {
+                          "astryx": "Text",
+                          "props": { "type": "supporting" },
+                          "bind": { "children": "read.read_crowds.chosen.words" }
+                        },
+                        {
+                          "astryx": "HStack",
+                          "props": { "gap": 2, "vAlign": "center", "wrap": "wrap" },
+                          "children": [
+                            {
+                              "astryx": "Button",
+                              "props": { "label": "Change its people", "variant": "secondary", "icon": "users" },
+                              "run": "choose_crowd",
+                              "args": { "crowd": {"bind": "crowd"}, "page": "people" }
+                            },
+                            {
+                              "astryx": "Button",
+                              "props": { "label": "Change its day", "variant": "secondary", "icon": "sun" },
+                              "run": "choose_crowd",
+                              "args": { "crowd": {"bind": "crowd"}, "page": "day" }
+                            },
+                            {
+                              "astryx": "Button",
+                              "props": { "label": "Paint it", "variant": "secondary", "icon": "brush" },
+                              "when": { "key": "read.read_crowds.chosen.paints" },
+                              "run": "choose_crowd",
+                              "args": { "crowd": {"bind": "crowd"}, "page": "paint" }
+                            },
+                            {
+                              "astryx": "Button",
+                              "props": { "label": "Take it away", "variant": "ghost", "icon": "trash" },
+                              "run": "take_away",
+                              "args": { "what": {"bind": "crowd"} }
+                            }
+                          ]
+                        }
+                      ]
+                    }
                   ]
                 }
               ]
@@ -1266,7 +858,7 @@
                                 { "astryx": "SegmentedControlItem", "props": {"value": "busy", "label": "Busy"} },
                                 {
                                   "astryx": "SegmentedControlItem",
-                                  "props": { "value": "packed", "label": "Packed" }
+                                  "props": { "value": "packed", "label": "Full" }
                                 },
                                 { "astryx": "SegmentedControlItem", "props": {"value": "exact", "label": "Exact"} }
                               ]
@@ -1434,7 +1026,7 @@
                               "default": 3,
                               "props": {
                                 "label": "Width of a route",
-                                "description": "Metres across, for a parade, a race, a stroll or a queue",
+                                "description": "Metres across, or tiles in a 2D game, for a parade, a race, a stroll or a queue",
                                 "min": 0.5,
                                 "max": 30,
                                 "step": 0.5,
@@ -1464,7 +1056,7 @@
                             {
                               "astryx": "Text",
                               "props": { "type": "supporting" },
-                              "children": "Metres across, up and deep, when you want it exact rather than drawn. For a stand, up is how high its back row sits."
+                              "children": "Metres across, up and deep, when you want it exact rather than drawn. For a stand, up is how high its back row sits. In a 2D game, how many tiles across and how many up the picture."
                             }
                           ]
                         }
@@ -1702,6 +1294,44 @@
               "props": { "type": "body", "color": "secondary" },
               "bind": { "children": "read.read_town.more" },
               "when": { "key": "read.read_town.some_more" }
+            },
+            {
+              "astryx": "Section",
+              "props": {
+                "title": "The town with its people",
+                "note": "Every home, workplace and place to go it found",
+                "kind": "Stage",
+                "padding": 4
+              },
+              "when": { "key": "read.read_town.ready" },
+              "children": [
+                {
+                  "astryx": "VStack",
+                  "props": { "gap": 2 },
+                  "children": [
+                    { "stage": "life_view", "height": 360 },
+                    {
+                      "astryx": "Slider",
+                      "key": "town_hour",
+                      "default": 12,
+                      "props": {
+                        "label": "At this hour",
+                        "min": 0,
+                        "max": 24,
+                        "step": 0.5,
+                        "marks": [
+                          { "value": 0, "label": "Midnight" },
+                          { "value": 6, "label": "6" },
+                          { "value": 12, "label": "Noon" },
+                          { "value": 18, "label": "18" },
+                          { "value": 24, "label": "Midnight" }
+                        ],
+                        "valueDisplay": "text"
+                      }
+                    }
+                  ]
+                }
+              ]
             },
             {
               "astryx": "Section",
@@ -2016,7 +1646,19 @@
                       "astryx": "VStack",
                       "props": { "gap": 2 },
                       "children": [
-                        { "field": {"kind": "object", "key": "crowd", "label": "Crowd"} },
+                        {
+                          "astryx": "HStack",
+                          "props": { "gap": 1, "wrap": "wrap" },
+                          "children": [
+                            {
+                              "astryx": "Token",
+                              "each": "read.read_crowds.list",
+                              "bind": { "label": "item.name", "icon": "item.icon", "color": "item.colour" },
+                              "run": "choose_crowd",
+                              "args": { "crowd": {"bind": "item.id"}, "page": "people" }
+                            }
+                          ]
+                        },
                         {
                           "astryx": "Text",
                           "props": { "type": "supporting" },
@@ -2027,7 +1669,7 @@
                           "astryx": "Text",
                           "props": { "type": "supporting" },
                           "when": { "key": "read.read_crowds.unchosen" },
-                          "children": "Pick one of your crowds to change it. Every crowd is also listed on Overview."
+                          "children": "Pick one of your crowds to change it."
                         }
                       ]
                     }
@@ -2038,6 +1680,22 @@
                   "props": { "gap": 3 },
                   "when": { "key": "read.read_crowds.chosen" },
                   "children": [
+                    {
+                      "astryx": "Section",
+                      "props": {
+                        "title": "At its busiest",
+                        "note": "Pick how full below and see it here first",
+                        "kind": "Stage",
+                        "padding": 4
+                      },
+                      "children": [
+                        {
+                          "astryx": "VStack",
+                          "props": { "gap": 2 },
+                          "children": [{"stage": "people_view", "height": 320}]
+                        }
+                      ]
+                    },
                     {
                       "astryx": "Grid",
                       "props": { "columns": {"minWidth": 330, "max": 2}, "gap": 3 },
@@ -2062,9 +1720,13 @@
                                     {
                                       "astryx": "SegmentedControl",
                                       "key": "pick_full",
-                                      "default": "usual",
+                                      "default": "now",
                                       "props": { "label": "How full", "layout": "fill" },
                                       "children": [
+                                        {
+                                          "astryx": "SegmentedControlItem",
+                                          "props": { "value": "now", "label": "As it is" }
+                                        },
                                         {
                                           "astryx": "SegmentedControlItem",
                                           "props": { "value": "quiet", "label": "Quiet" }
@@ -2079,7 +1741,7 @@
                                         },
                                         {
                                           "astryx": "SegmentedControlItem",
-                                          "props": { "value": "packed", "label": "Packed" }
+                                          "props": { "value": "packed", "label": "Full" }
                                         }
                                       ]
                                     },
@@ -2090,6 +1752,7 @@
                                         {
                                           "astryx": "Button",
                                           "props": { "label": "Fill it this much", "variant": "primary" },
+                                          "when": { "key": "pick_full", "not": "now" },
                                           "run": "change_crowd",
                                           "args": { "watches": "", "how_full": {"bind": "pick_full"} }
                                         },
@@ -2220,7 +1883,7 @@
                               "astryx": "Section",
                               "props": {
                                 "title": "Make stand-ins",
-                                "note": "People made of plain shapes",
+                                "note": "People to use until the game has its own",
                                 "kind": "Controls",
                                 "padding": 4
                               },
@@ -2234,6 +1897,7 @@
                                       "key": "person_style",
                                       "default": "rounded",
                                       "props": { "label": "Shape", "layout": "fill" },
+                                      "when": { "key": "read.read_crowds.flat", "is": false },
                                       "children": [
                                         {
                                           "astryx": "SegmentedControlItem",
@@ -2242,6 +1906,27 @@
                                         {
                                           "astryx": "SegmentedControlItem",
                                           "props": { "value": "blocky", "label": "Blocky" }
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "astryx": "SegmentedControl",
+                                      "key": "drawn_style",
+                                      "default": "game",
+                                      "props": { "label": "Drawn as", "layout": "fill" },
+                                      "when": { "key": "read.read_crowds.flat" },
+                                      "children": [
+                                        {
+                                          "astryx": "SegmentedControlItem",
+                                          "props": { "value": "game", "label": "Like the game" }
+                                        },
+                                        {
+                                          "astryx": "SegmentedControlItem",
+                                          "props": { "value": "blocky", "label": "Pixel art" }
+                                        },
+                                        {
+                                          "astryx": "SegmentedControlItem",
+                                          "props": { "value": "rounded", "label": "Smooth" }
                                         }
                                       ]
                                     },
@@ -2271,9 +1956,25 @@
                                             "icon": "users",
                                             "variant": "secondary"
                                           },
+                                          "when": { "key": "read.read_crowds.flat", "is": false },
                                           "run": "make_people",
                                           "args": {
                                             "style": { "bind": "person_style" },
+                                            "palette": { "bind": "person_palette" },
+                                            "how_many_kinds": 6
+                                          }
+                                        },
+                                        {
+                                          "astryx": "Button",
+                                          "props": {
+                                            "label": "Make 6 and use them here",
+                                            "icon": "users",
+                                            "variant": "secondary"
+                                          },
+                                          "when": { "key": "read.read_crowds.flat" },
+                                          "run": "make_people",
+                                          "args": {
+                                            "style": { "bind": "drawn_style" },
                                             "palette": { "bind": "person_palette" },
                                             "how_many_kinds": 6
                                           }
@@ -2352,7 +2053,7 @@
                                       "default": 6,
                                       "props": {
                                         "label": "How near",
-                                        "description": "Metres from a player",
+                                        "description": "Metres from a player, or tiles in a 2D game",
                                         "min": 2,
                                         "max": 30,
                                         "step": 1,
@@ -2655,30 +2356,59 @@
                   "when": { "key": "read.read_crowds.chosen" },
                   "children": [
                     {
-                      "astryx": "Card",
-                      "props": { "padding": 3 },
+                      "astryx": "Section",
+                      "props": {
+                        "title": "See the day",
+                        "note": "Slide through the hours, or let them go by",
+                        "kind": "Stage",
+                        "padding": 4
+                      },
                       "children": [
                         {
                           "astryx": "VStack",
                           "props": { "gap": 2 },
                           "children": [
-                            { "astryx": "Text", "props": {"type": "label"}, "children": "Now" },
                             {
-                              "astryx": "Text",
-                              "props": { "type": "body" },
-                              "bind": { "children": "read.read_crowds.chosen.hours" }
+                              "astryx": "SegmentedControl",
+                              "key": "day_show",
+                              "default": "now",
+                              "props": { "label": "Which day to show", "layout": "fill" },
+                              "children": [
+                                { "astryx": "SegmentedControlItem", "props": {"value": "now", "label": "As it is"} },
+                                {
+                                  "astryx": "SegmentedControlItem",
+                                  "props": { "value": "picked", "label": "The day picked below" }
+                                },
+                                {
+                                  "astryx": "SegmentedControlItem",
+                                  "props": { "value": "drawn", "label": "The day drawn below" }
+                                }
+                              ]
+                            },
+                            { "stage": "day_view", "height": 320 },
+                            {
+                              "astryx": "Slider",
+                              "key": "day_hour",
+                              "default": 12,
+                              "props": {
+                                "label": "At this hour",
+                                "min": 0,
+                                "max": 24,
+                                "step": 0.5,
+                                "marks": [
+                                  { "value": 0, "label": "Midnight" },
+                                  { "value": 6, "label": "6" },
+                                  { "value": 12, "label": "Noon" },
+                                  { "value": 18, "label": "18" },
+                                  { "value": 24, "label": "Midnight" }
+                                ],
+                                "valueDisplay": "text"
+                              }
                             },
                             {
-                              "astryx": "Chart",
-                              "props": {
-                                "kind": "area",
-                                "label": "This crowd across the day",
-                                "x": "hour",
-                                "xLabel": "Hour of the game's day",
-                                "series": [{"field": "people", "label": "People"}],
-                                "height": 180
-                              },
-                              "bind": { "rows": "read.read_crowds.chosen_day" }
+                              "astryx": "Switch",
+                              "key": "day_runs",
+                              "props": { "label": "Let the day go by, all of it in two minutes" }
                             }
                           ]
                         }
@@ -2872,6 +2602,36 @@
                       ]
                     },
                     {
+                      "astryx": "Card",
+                      "props": { "padding": 3 },
+                      "children": [
+                        {
+                          "astryx": "VStack",
+                          "props": { "gap": 2 },
+                          "children": [
+                            { "astryx": "Text", "props": {"type": "label"}, "children": "Now" },
+                            {
+                              "astryx": "Text",
+                              "props": { "type": "body" },
+                              "bind": { "children": "read.read_crowds.chosen.hours" }
+                            },
+                            {
+                              "astryx": "Chart",
+                              "props": {
+                                "kind": "area",
+                                "label": "This crowd across the day",
+                                "x": "hour",
+                                "xLabel": "Hour of the game's day",
+                                "series": [{"field": "people", "label": "People"}],
+                                "height": 180
+                              },
+                              "bind": { "rows": "read.read_crowds.chosen_day" }
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
                       "astryx": "Text",
                       "props": { "type": "supporting" },
                       "children": "The hours follow your game's own clock, so a town fills as the sun rises if the day passes. Nobody vanishes: people walk off and fewer set out."
@@ -2918,6 +2678,22 @@
               "props": { "gap": 3 },
               "when": { "key": "read.read_crowds.some" },
               "children": [
+                {
+                  "astryx": "Section",
+                  "props": {
+                    "title": "What they would do",
+                    "note": "It repeats here as you change it below",
+                    "kind": "Stage",
+                    "padding": 4
+                  },
+                  "children": [
+                    {
+                      "astryx": "VStack",
+                      "props": { "gap": 2 },
+                      "children": [{"stage": "reaction_view", "height": 320}]
+                    }
+                  ]
+                },
                 {
                   "astryx": "Grid",
                   "props": { "columns": {"minWidth": 330, "max": 2}, "gap": 3 },
@@ -3150,7 +2926,7 @@
                                   "key": "reach",
                                   "props": {
                                     "label": "Reaches",
-                                    "description": "Metres from there. 0 is all of them",
+                                    "description": "Metres from there, or tiles in a 2D game. 0 is all of them",
                                     "min": 0,
                                     "max": 2000,
                                     "step": 5,
@@ -3373,7 +3149,7 @@
               "astryx": "EmptyState",
               "props": {
                 "title": "Cars need roads",
-                "description": "Ask for a road, or draw one with the Studio's road tool. Then cars and people both use it: cars stop at red lights and for people on a crossing.",
+                "description": "Traffic is for 3D games. Ask for a road, or draw one with the Studio's road tool. Then cars and people both use it: cars stop at red lights and for people on a crossing.",
                 "icon": "route"
               },
               "when": { "key": "read.read_crowds.no_roads" }
@@ -3391,6 +3167,22 @@
                     "description": "Make a car, then turn on its Template setting so copies can be made of it."
                   },
                   "when": { "key": "read.read_crowds.no_cars" }
+                },
+                {
+                  "astryx": "Section",
+                  "props": {
+                    "title": "Where cars come and go",
+                    "note": "The two rings move with the sliders below",
+                    "kind": "Stage",
+                    "padding": 4
+                  },
+                  "children": [
+                    {
+                      "astryx": "VStack",
+                      "props": { "gap": 2 },
+                      "children": [{"stage": "traffic_view", "height": 320}]
+                    }
+                  ]
                 },
                 {
                   "astryx": "Section",
@@ -3568,6 +3360,7 @@
                       "astryx": "Slider",
                       "key": "pick_far",
                       "default": 400,
+                      "when": { "key": "read.read_crowds.sees_far" },
                       "props": {
                         "label": "How far they are seen",
                         "description": "Metres",
@@ -3584,8 +3377,16 @@
                         {
                           "astryx": "Button",
                           "props": { "label": "Use these limits", "variant": "primary", "icon": "gauge" },
+                          "when": { "key": "read.read_crowds.sees_far" },
                           "run": "set_limits",
                           "args": { "most_drawn": {"bind": "pick_drawn"}, "seen_from": {"bind": "pick_far"} }
+                        },
+                        {
+                          "astryx": "Button",
+                          "props": { "label": "Use this limit", "variant": "primary", "icon": "gauge" },
+                          "when": { "key": "read.read_crowds.sees_far", "is": false },
+                          "run": "set_limits",
+                          "args": { "most_drawn": {"bind": "pick_drawn"} }
                         }
                       ]
                     },
@@ -3654,6 +3455,7 @@
                         },
                         {
                           "astryx": "ListItem",
+                          "when": { "key": "read.read_crowds.sees_far" },
                           "props": {
                             "label": "Bring the distance in",
                             "description": "A street rarely shows people beyond 200 metres."

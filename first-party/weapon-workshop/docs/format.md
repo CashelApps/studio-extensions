@@ -55,7 +55,7 @@ An id is lower-case letters, digits and `_`, starting with a letter, at most
 | `name` | A name for the kit. |
 | `health` | The health a usual enemy has, which times to bring one down are worked out from. 100 when left out. |
 | `slots` | The places a part can go, in the order the bench lists them: an `id` and a `name` each. |
-| `ratings` | Your own bars for the bench in place of the usual nine: an `id`, a `name` and `of`, a list of what each is worked out from. |
+| `ratings` | Your own bars for the bench in place of the usual nine: an `id`, a `name` and `of`, a list of what each is worked out from. One with `quiet = true` shows only while a part would change it. |
 
 ## A weapon
 
@@ -176,6 +176,7 @@ Two files say when a copy is right. Both use the same small kit, which is
 | `fits`, `clears` | A build after a part goes on, or a slot is emptied. |
 | `codes` | What a share code reads as. |
 | `damage` | The damage at some metres, and the seconds to bring down the kit's usual enemy. |
+| `targets` | Where some shots land on the target that many metres away: `x` right of and `y` above where it is aimed, in metres, and whether each is `on` the board. |
 | `checks` | What is wrong with a kit. |
 | `places` | Where each part of a build sits on its weapon: `at` in metres (right, up, back), `turn` as x, y, z, w, and `size`. |
 | `benches` | A list of presses at the bench, with the build's code, what is shown, what it says and how each part's card stands after each. |

@@ -1,5 +1,6 @@
 {
  "viewer": "scene",
  "trial": {"tool": "show_reach", "values_of": "parkour"},
+ "frame": "changed",
  "about": "The level with every place the character can get to coloured by the move that gets it there, and what it cannot reach in red."
 }

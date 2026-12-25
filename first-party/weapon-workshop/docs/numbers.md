@@ -79,6 +79,7 @@ a part's `changes`. A weapon that leaves one out has the usual.
 
 ## The ratings
 
-The bars at the bench are worked out from these, from 0 to 100: damage, fire
-rate, range, accuracy, control, handling, mobility, capacity and stealth. A
-kit can give its own list in `ratings`.
+The bars at the bench are worked out from these, from 0 to 100. Damage, range,
+accuracy, control and handling always show. Fire rate, mobility, capacity and
+stealth join them while a player rests on a part that changes them. A kit can
+give its own list in `ratings`.

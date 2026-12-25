@@ -86,8 +86,11 @@ local function goal_of(task, told: number, ctx)
 end
 
 --- The mission of `entry` (a quest with its layout), and what would stop
---- it working: `{step?, words, stops}` each.
-function mission.of(entry, ctx)
+--- it working: `{step?, words, stops}` each. With `from` it begins part of
+--- the way through, for a look at it on a copy of the game: `{step, done,
+--- log, gives}`, the step it goes on at, which of that step's tasks are
+--- done, the log up to it and what the player has in hand by then.
+function mission.of(entry, ctx, from)
 	local q = entry.quest
 	local lay = entry.layout
 	local problems = {}
@@ -143,18 +146,26 @@ function mission.of(entry, ctx)
 	local steps = {}
 	local first = lay.steps[1]
 	local begin: any = { id = "begin__1", says = cut(q.title, MOST_SAYS), on_start = {}, ["then"] = first and first.id }
+	if from then
+		begin["then"] = from.step
+		for _, give in from.gives do
+			hand(begin, give)
+		end
+	end
 	if lay.bits > 0 then
-		table.insert(begin.on_start, set(progress.LOG, q.id, 0))
+		table.insert(begin.on_start, set(progress.LOG, q.id, if from then from.log else 0))
 	end
 	if lay.talks then
 		table.insert(begin.on_start, forget())
 	end
-	if #begin.on_start > 0 then
+	if #begin.on_start > 0 or from then
 		table.insert(steps, begin)
 	end
 
 	for n, step in lay.steps do
 		at = step.id
+		-- Where it goes on from: what is done there already isn't asked again.
+		local here = from ~= nil and from.step == step.id
 		local out: any = {
 			id = step.id,
 			says = cut(q.title, MOST_SAYS),
@@ -175,6 +186,9 @@ function mission.of(entry, ctx)
 			local told = {}
 			local only_talks = true
 			for k, task in step.tasks do
+				if here and from.done[k] then
+					continue
+				end
 				local goal, why, who = goal_of(task, progress.told(lay, step.id, k), ctx)
 				if goal then
 					goal.says = cut(words.task_says(task, called), MOST_SAYS)
@@ -269,7 +283,9 @@ function mission.of(entry, ctx)
 			out["then"] = step.next
 		elseif step.kind == "ending" then
 			out.on_start = { set(progress.STAGE, q.id, progress.at_ending(lay, step)) }
-			change(out, step.changes)
+			if not here then
+				change(out, step.changes)
+			end
 			out.says = cut(step.title, MOST_SAYS)
 			out.ends = step.outcome
 		end

@@ -2,11 +2,13 @@
 
 Puts digging on the game's screen in one of six looks: plain, sci-fi, pixel,
 industrial, cartoon or storybook. The rest of your screen stays as it is.
+Each card is a picture of that look in a game.
 
 **Show only** picks which parts show: money, the bag, the tools, depth, the
 bite's progress, the ore detector and the shop. The line above it says what
-shows now, and picking nothing leaves that as it is. They scale to the player's screen
-and leave the middle clear.
+shows now, and picking nothing leaves that as it is. They scale to the player's
+screen and leave the middle clear. On a phone held upright the bag
+moves up under the money, so the tools have the whole width.
 
 Words show in your game's own font. A game with no font shows no words on any
 screen, so give it one first: Inter suits the plain look, Orbitron sci-fi,

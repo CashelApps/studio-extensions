@@ -4,9 +4,16 @@
 local game = require("./cashel/game")
 local days = require("./core/days")
 local paint = require("./core/paint")
+local view = require("./core/view")
 
 -- The stage's brushes, by name.
 local BRUSHES = { more = "more", fewer = "fewer", wipe = "wipe" }
+
+-- A share of as busy as can be, in words.
+local function how_full(share)
+	local percent = days.short(share * 100, 0)
+	return if percent == "0" then "empty" elseif percent == "100" then "full" else percent .. "% full"
+end
 
 function run(input)
 	local args = input.arguments or {}
@@ -18,7 +25,8 @@ function run(input)
 	local function add(does, points, reach, strength)
 		local own = {}
 		for _, at in ipairs(points) do
-			local right, back = paint.to_crowd(at[1], at[#at], crowd.at, crowd.turn)
+			local on = if game.flat() then game.at(at) else at
+			local right, back = paint.to_crowd(on[1], on[#on], crowd.at, crowd.turn)
 			table.insert(own, { right, back })
 		end
 		if #own > 0 then
@@ -31,10 +39,14 @@ function run(input)
 	for _, stroke in ipairs(args.strokes or {}) do
 		add(stroke.does or "more", stroke.points, stroke.reach, stroke.strength)
 	end
+	-- A stage looks down on the crowd's own ground, outlined.
+	local seen = if game.trying(input) then game.staged(view.over(game.pictured(crowd), game.roads(), game.flat() ~= nil)) else {}
 	if #strokes == 0 and not args.clear then
 		return {
 			says = "Drag over the ground where “" .. crowd.name .. "” should be busier, quieter or empty.",
 			crowd = crowd.id,
+			look = seen.look,
+			drawings = seen.drawings,
 		}
 	end
 
@@ -58,14 +70,14 @@ function run(input)
 		local last = strokes[#strokes]
 		local at = if last then last.points[math.ceil(#last.points / 2)] else { 0, 0 }
 		says = string.format(
-			"“%s” is now %s%% as busy as it can be where you last painted, and %s%% where nothing is painted.",
+			"“%s” is now %s where you last painted, and %s where nothing is painted.",
 			crowd.name,
-			days.short(paint.at(painted, busy, at[1], at[2]) * 100, 0),
-			days.short(busy * 100, 0)
+			how_full(paint.at(painted, busy, at[1], at[2])),
+			how_full(busy)
 		)
 	end
 	if left_out > 0 then
 		says ..= string.format(" A crowd keeps %d marks, so the %d faintest were left out. Bigger strokes use fewer.", paint.MOST, left_out)
 	end
-	return { says = says, crowd = crowd.id, marks = #painted }
+	return { says = says, crowd = crowd.id, marks = #painted, look = seen.look, drawings = seen.drawings }
 end

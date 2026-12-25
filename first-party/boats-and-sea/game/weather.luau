@@ -65,10 +65,10 @@ local function sky(self, now)
 	game.set_lighting("cloud_cover", now.cloud)
 	game.set_lighting("rain", now.rain)
 	game.set_lighting("ground_wetness", clamp(now.rain * 1.4, 0, 1))
-	-- Murk: a clear day has none, and in a hurricane or fog the far boats go.
-	local murk = clamp(1 - now.clear, 0, 1)
-	if murk > 0.02 then
-		game.set_lighting("fog_density", 0.28 * murk * murk)
+	-- A clear day has no murk; in a storm or fog the far boats go.
+	local fog = Sea.fog(now.clear)
+	if fog then
+		game.set_lighting("fog_density", fog)
 	else
 		game.clear_lighting("fog_density")
 	end

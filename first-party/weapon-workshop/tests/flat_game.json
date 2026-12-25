@@ -96,6 +96,19 @@
       }
     },
     {
+      "tool": "test_fire",
+      "arguments": {
+        "shows": "part",
+        "p_id": "drum",
+        "p_far": "10"
+      },
+      "expect": {
+        "changes": true,
+        "game_has": "weapon_stand_target_board",
+        "says": "at 10 m land in a patch"
+      }
+    },
+    {
       "tool": "stand",
       "arguments": {
         "shows": "part",

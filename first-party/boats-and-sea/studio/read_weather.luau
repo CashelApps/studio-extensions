@@ -33,6 +33,7 @@ function run(input)
 	if not plan then
 		answer.empty = true
 		answer.says = wrong
+		answer.chart, answer.steps, answer.now = {}, {}, ""
 		return answer
 	end
 	local from, waves = args.weather_from or 270, args.weather_waves or 0.5
@@ -41,6 +42,8 @@ function run(input)
 	answer.any = true
 	answer.chart = Forecast.chart(plan, from, args.weather_ease or 30, waves, args.weather_gusty or 0.4)
 	answer.steps = told
+	local _, words_now = Forecast.moment(plan, args.weather_at or 0, from, args.weather_ease or 30, waves)
+	answer.now = words_now
 	local worst = 1
 	for i, one in plan.steps do
 		if one.force > plan.steps[worst].force then

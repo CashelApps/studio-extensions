@@ -30,7 +30,7 @@ void main() {
 
   // A warning: a clear edge, and a fill that reaches it as it goes off.
   float reach = smoothstep(0.0, 1.0, progress);
-  float fill = (1.0 - smoothstep(reach - 0.02, reach, r)) * (0.16 + 0.26 * r);
+  float fill = (1.0 - smoothstep(reach - 0.02, reach, r)) * (0.05 + 0.13 * r);
   float front = band(r, reach, 0.05) * 0.8;
   float warning = max(max(rim * 0.95, fill), front) * smoothstep(0.0, 0.08, progress);
 

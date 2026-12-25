@@ -1,5 +1,6 @@
--- Keeps the build in the fitting room: as a new ready-made build, over the
--- one it was opened from, or as how its weapon starts.
+-- Keeps a weapon with its parts and finish on: as a new ready-made build, over
+-- the one it was opened from or the weapon's own of that name, or as how the
+-- weapon starts.
 
 local Rules = require("game/rules")
 local common = require("../common")
@@ -39,13 +40,23 @@ function run(input)
 		entry.starts = build.parts
 		entry.finish = build.finish
 		common.join(more, common.save(kit, { reason = `Change how {weapon.name} starts` }))
-		return common.tell(arguments, "fitting", common.say(`{weapon.name} starts like this now.`, more))
+		return common.tell(arguments, common.say(`{weapon.name} starts like this now.`, more))
 	end
 
 	local id = util.given(arguments, "b_id")
 	local name = util.given(arguments, "b_name")
 	local entry
-	if as == "update" then
+	if as == "keep" and name then
+		for _, one in kit.builds do
+			if one.weapon == build.weapon and string.lower(one.name or one.id) == string.lower(name) then
+				entry = one
+			end
+		end
+	end
+	local over = entry ~= nil or as == "update"
+	if entry then
+		entry.name = name
+	elseif as == "update" then
 		if not id then
 			error("Open a ready-made build first, or keep this as a new one.", 0)
 		end
@@ -65,8 +76,7 @@ function run(input)
 	common.join(more, common.save(kit, { reason = `Keep the {entry.name} build` }))
 	return common.tell(
 		arguments,
-		"fitting",
-		common.say(`{entry.name} is {if as == "update" then "saved" else "a ready-made build now"}. Its share code is {Rules.code(book, build)}.`, more),
-		{ b_id = entry.id, b_name = entry.name, b_about = entry.about or "" }
+		common.say(`{entry.name} is {if over then "saved" else "a ready-made build now"}. Its share code is {Rules.code(book, build)}.`, more),
+		{ b_name = "", b_about = "" }
 	)
 end

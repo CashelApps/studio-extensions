@@ -17,10 +17,7 @@ end
 
 function run(input)
 	local arguments = input.arguments or {}
-	local name = util.given(arguments, "screens_look") or screens.look_of(game) or screens.look_for(game)
-	if not screens.LOOKS[name] then
-		error("Pick a look: " .. table.concat(screens.NAMES, ", ") .. ".", 0)
-	end
+	local name = screens.pick(game, util.given(arguments, "screens_look"))
 	local parts = {
 		talk = yes(arguments.screens_talk),
 		tracker = yes(arguments.screens_tracker),

@@ -4,23 +4,10 @@
 local advice = require("./core/advice")
 local days = require("./core/days")
 local game = require("./cashel/game")
-local map = require("./core/map")
+local say = require("./core/say")
+local view = require("./core/view")
 
--- A whole number with its thousands apart.
-local function count(n)
-	local words = string.format("%d", n)
-	while true do
-		local apart, times = string.gsub(words, "^(-?%d+)(%d%d%d)", "%1,%2")
-		words = apart
-		if times == 0 then
-			return words
-		end
-	end
-end
-
-local function people(n)
-	return if n == 1 then "1 person" else count(n) .. " people"
-end
+local count, people = say.count, say.people
 
 local WHERE = {
 	streets = "on the pavements",
@@ -68,7 +55,7 @@ function run(input)
 		table.insert(list, {
 			id = crowd.id,
 			name = crowd.name,
-			icon = map.ICONS[crowd.place],
+			icon = view.ICONS[crowd.place],
 			colour = if crowd.id == args.crowd then "blue" else "gray",
 			words = string.format("%s %s, %s about at %s", people(crowd.people), WHERE[crowd.place], count(about), days.clock(world.hour)),
 		})
@@ -158,8 +145,11 @@ function run(input)
 		traffic = traffic and { id = traffic.id, name = traffic.name },
 		most_drawn = world.figures,
 		most_drawn_words = people(world.figures),
+		-- A 2D game draws whoever is in its picture, near or far.
+		sees_far = world.distance ~= nil,
 		seen_from = world.distance,
-		seen_from_words = string.format("%g metres away", world.distance),
+		seen_from_words = if world.distance then string.format("%g metres away", world.distance) else "The whole picture",
+		flat = game.flat() ~= nil,
 		drawn = math.min(now, shown),
 		over = now > shown,
 		over_words = string.format(

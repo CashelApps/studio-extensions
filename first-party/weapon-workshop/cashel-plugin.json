@@ -1,19 +1,19 @@
 {
   "id": "cashel.weapon-workshop",
   "name": "Weapon Workshop",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "maker": "Cashel",
   "licence": "Proprietary",
-  "description": "Players take their weapon apart at a workbench: swap its sight, barrel, grip, magazine and stock, colour it, and feel each change in how it kicks, aims, handles and reaches. For anything that shoots, from a service rifle to a foam dart blaster, in first person, third person and flat games. Makers get a workshop of their own that draws weapons and parts in six styles, shows what every number does as they change it, tries out every build for balance, and restyles the players' screen.",
+  "description": "Players take their weapon apart at a workbench: swap its sight, barrel, grip, magazine and stock, colour it, and feel each change in how it kicks, aims, handles and reaches. For anything that shoots, from a service rifle to a foam dart blaster, in first person, third person and flat games. Makers get four simple pages: draw weapons and parts in six styles or use the game's own, colour them, see each change on a live target, and pick the players' screen from five looks.",
   "category": "plugin",
-  "needs": {"studio_tools": 17, "sockets": 12, "script_api": 230, "engines": {"cashel": "0.1.0"}},
+  "needs": {"studio_tools": 17, "sockets": 28, "script_api": 230, "engines": {"cashel": "0.1.0"}},
   "docs": "docs",
   "skill": "skills/weapon-workshop",
   "reaches": {
     "reads_game": "Finds the game's weapons, player, screens and the weapon kit, to show what is set up, rate builds and find problems.",
     "changes_game": "Writes the weapon kit, puts the workshop's behaviours on weapons, parts, benches and the player, and adds the workshop's screen.",
     "makes_assets": "Draws the models or pictures of the weapons, parts and workbenches you ask for, on this computer, and fetches the free font the workshop's screen uses.",
-    "picks_files": "Reads the one weapon kit file you pick on the Share page."
+    "picks_files": "Reads the one weapon kit file you pick to bring in."
   },
   "game_parts": [
     {
@@ -134,8 +134,8 @@
     {"kind": "panel", "id": "workshop", "socket": "popup", "label": "Weapon Workshop", "ui": "studio/popup.json"},
     {"kind": "panel", "id": "weapon_stage", "socket": "popup", "label": "The weapon", "stage": "studio/weapon_stage.json"},
     {"kind": "panel", "id": "part_stage", "socket": "popup", "label": "The part on a weapon", "stage": "studio/part_stage.json"},
-    {"kind": "panel", "id": "finish_stage", "socket": "popup", "label": "The finish on a weapon", "stage": "studio/finish_stage.json"},
-    {"kind": "panel", "id": "build_stage", "socket": "popup", "label": "The build", "stage": "studio/build_stage.json"},
+    {"kind": "panel", "id": "part_place", "socket": "popup", "label": "Where the part sits", "stage": "studio/part_place.json"},
+    {"kind": "panel", "id": "finish_stage", "socket": "popup", "label": "The colours on a weapon", "stage": "studio/finish_stage.json"},
     {
       "kind": "tool",
       "id": "set_up",
@@ -216,7 +216,7 @@
       "id": "save_weapon",
       "code": "studio/tools/save_weapon.luau",
       "input": "studio/tools/save_weapon.json",
-      "description": "Saves a weapon's name, class, slots, finish and stats. Only what is given changes."
+      "description": "Saves a weapon's name, class, slots, stats, finish and the parts it starts with (`b_1` to `b_8`). Only what is given changes."
     },
     {
       "kind": "tool",
@@ -290,6 +290,13 @@
       "input": "studio/tools/stand.json",
       "description": "Stands a weapon near the player's start with its parts and finish on, to look at: `shows` says which. Moving a part on it moves where that slot's part sits on the real weapon."
     },
+    {
+      "kind": "tool",
+      "id": "test_fire",
+      "code": "studio/tools/test_fire.luau",
+      "input": "studio/tools/test_fire.json",
+      "description": "Stands a weapon near the player's start with a target beside it, marked where its shots land when the trigger is held: how it kicks and strays at a distance, with numbers saved or not. Playing the game fires them one by one."
+    },
     {"kind": "tool", "id": "clear_stand", "code": "studio/tools/clear_stand.luau", "input": "studio/tools/clear_stand.json", "description": "Takes the stand away."},
     {
       "kind": "tool",
@@ -310,7 +317,7 @@
       "id": "open_item",
       "code": "studio/tools/open_item.luau",
       "input": "studio/tools/open_item.json",
-      "description": "Opens a weapon, part, finish or build on its page of the workshop's popup, with its fields filled in."
+      "description": "Opens a weapon, part or finish on its page of the workshop's popup, with its fields filled in. A ready-made build, or a share code, goes on its weapon on the Weapons page."
     },
     {
       "kind": "tool",

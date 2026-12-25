@@ -87,10 +87,11 @@ function game.declares(key: string): boolean
 	return type(state) == "table" and state[key] ~= nil
 end
 
-local function walk(node, scene: string, out)
+local function walk(node, scene: string, out, parent)
 	if type(node) ~= "table" then
 		return
 	end
+	local object = parent
 	if type(node.id) == "string" then
 		local behaviours = {}
 		if type(node.behaviours) == "table" then
@@ -110,7 +111,7 @@ local function walk(node, scene: string, out)
 			end
 		end
 		local player = node.player
-		table.insert(out, {
+		object = {
 			id = node.id,
 			name = if type(node.name) == "string" then node.name else node.id,
 			scene = scene,
@@ -119,17 +120,20 @@ local function walk(node, scene: string, out)
 			behaviours = behaviours,
 			state = state,
 			node = node,
-		})
+			parent = parent,
+		}
+		table.insert(out, object)
 	end
 	if type(node.children) == "table" then
 		for _, child in node.children do
-			walk(child, scene, out)
+			walk(child, scene, out, object)
 		end
 	end
 end
 
 --- Every object of every scene: {id, name, scene, player, behaviours =
---- {[id] = {kind, settings}}, state = {[component] = true}}.
+--- {[id] = {kind, settings}}, state = {[component] = true}, parent = the
+--- object it is inside}.
 function game.objects()
 	if cache.objects then
 		return cache.objects
@@ -245,6 +249,28 @@ function game.first_scene(): string?
 		end
 	end
 	return nil
+end
+
+--- The scene play starts in: the one the game says, else its first.
+function game.start_scene(): string?
+	local start = game.main().start_scene
+	return if type(start) == "string" then start else game.first_scene()
+end
+
+--- The ids of what the game keeps in a part of its main file, such as its
+--- `rules`, the scripts no object carries, or its `ai_players`.
+function game.ids_in(part: string): { string }
+	local out = {}
+	local list = game.main()[part]
+	for key, one in if type(list) == "table" then list else {} do
+		if type(one) == "table" and type(one.id) == "string" then
+			table.insert(out, one.id)
+		elseif type(key) == "string" then
+			table.insert(out, key)
+		end
+	end
+	table.sort(out)
+	return out
 end
 
 --- Every object by its id.

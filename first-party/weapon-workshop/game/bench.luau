@@ -11,12 +11,10 @@ return function(Rules)
 		--- How long the line of codes that Undo goes back through may be: at
 		--- least a dozen steps, more for a weapon with few slots.
 		UNDO_ROOM = 320,
-		--- How many shots of its spray a view gives.
+		--- How many marks on its target a screen has room for, and how far off
+		--- in metres that stands.
 		SPRAY = 10,
-		--- What each of a view's facts is called, in order.
-		FACTS = { "Hit", "Fire rate", "Magazine", "Reload", "Aim", "Time to beat" },
-		--- What each fact is counted in, as it follows the number.
-		COUNTED = { "", "/min", "", " s", " s", " s" },
+		FAR = 10,
 	}
 
 	-- What a card says about its part, a finish or a ready-made build:
@@ -487,53 +485,19 @@ return function(Rules)
 		return ""
 	end
 
-	local function tenths(value)
-		return `{Rules.plain(math.floor(value * 10 + 0.5) / 10)} s`
-	end
-
-	-- What each of `Bench.FACTS` is: its id, which way is better, and how it
-	-- is said.
-	local FACT = {
-		{ id = "hit", better = 1, say = Rules.plain },
-		{ id = "fire_rate", better = 1, say = Rules.plain },
-		{ id = "magazine", better = 1, say = function(value)
-			return if value == 0 then "none" else Rules.plain(value)
-		end },
-		{ id = "reload_time", better = -1, say = tenths },
-		{ id = "aim_time", better = -1, say = function(value)
-			return Rules.say("aim_time", value)
-		end },
-		{ id = "kill_time", better = -1, say = tenths },
-	}
-
-	-- The few numbers people compare, for these stats: false for a weapon
-	-- that never beats anyone.
-	local function numbers_of(book, stats)
-		return {
-			stats.damage * stats.pellets, stats.fire_rate, stats.magazine, stats.reload_time,
-			stats.aim_time, Rules.kill_time(stats, book.health, 0) or false,
-		}
-	end
-
-	-- Those numbers now and as shown, in words too when `worded`.
-	local function facts_of(out, now, after, worded)
-		for index, fact in FACT do
-			local from, to, helps = now[index] or nil, after[index] or nil, 0
-			if from ~= to and from and to then
-				helps = if (to > from) == (fact.better > 0) then 1 else -1
-			end
-			local row = { id = fact.id, name = Bench.FACTS[index], now = from, next = to, helps = helps }
-			if worded then
-				row.text = if from then fact.say(from) else "-"
-				row.next_text = if to then fact.say(to) else "-"
-			end
-			table.insert(out.facts, row)
+	-- Where a build's shots land on its target: as many as it holds, up to
+	-- `Bench.SPRAY`.
+	local function spray_of(stats)
+		local shots = Bench.SPRAY // stats.pellets
+		if stats.magazine > 0 then
+			shots = math.min(shots, stats.magazine)
 		end
+		return Rules.marks(stats, Bench.FAR, math.max(1, shots))
 	end
 
 	--- What a view is made of, in an order that suits a game that asks for
 	--- one each tick.
-	Bench.PANES = { "build", "slots", "cards", "marks", "ratings", "facts", "spray" }
+	Bench.PANES = { "build", "slots", "cards", "marks", "ratings", "spray" }
 
 	--- Everything a bench's screen shows for a build:
 	---
@@ -544,27 +508,25 @@ return function(Rules)
 	---   kit's order, `{ part, state, why }`; `finishes` and `builds` too,
 	---   for all of the kit's.
 	--- - `now` and `next`: the ratings of the build and of what is shown.
-	--- - `facts`: a few numbers people compare, `{ id, name, now, next, text,
-	---   next_text, helps }`.
-	--- - `spray`: where the shown build's aim goes, `{ x, y }` in degrees.
+	--- - `spray`: where the shown build's shots land on a target `Bench.FAR`
+	---   metres away, as `Rules.marks` gives them: `Bench.SPRAY` shots, or
+	---   fewer when it holds fewer or each is a handful of pellets.
 	--- - `code`, `says` (what the last press did) and `note` (what the thing
 	---   the pointer rests on would do, or why it can't).
 	---
 	--- A game that has only a little time each tick asks for a pane at a
 	--- time, `only` one of `Bench.PANES`: `build` (what is shown, the code
 	--- and the words), `slots`, `cards`, `marks` (the finishes and ready-made
-	--- builds), `ratings`, `facts` or `spray`. The cards of a slot with many
-	--- parts come some at a time, and so do the ratings, those of the build
-	--- before those of what is shown: `more` is then the place to ask for
-	--- next, as `from`. With nothing looked at the two are the same, so only
-	--- the build's are worked out and `alike` is true. The facts of a build
-	--- that is only being looked at take two times: `more` is then a text of
-	--- what the first worked out, which is handed back as `from`.
+	--- builds), `ratings` or `spray`. The cards of a slot with many parts come
+	--- some at a time, and so do the ratings, those of the build before those
+	--- of what is shown: `more` is then the place to ask for next, as `from`.
+	--- With nothing looked at the two are the same, so only the build's are
+	--- worked out and `alike` is true.
 	function Bench.view(book, build, session, holder, only, from)
 		local weapon = book.weapon[build.weapon]
 		local out = {
 			weapon = weapon, slot = session.slot, slots = {}, cards = {}, finishes = {}, builds = {},
-			shown = build, now = {}, next = {}, facts = {}, spray = {}, code = "",
+			shown = build, now = {}, next = {}, spray = {}, code = "",
 			says = session.says or "", note = "",
 		}
 		if not weapon then
@@ -587,17 +549,6 @@ return function(Rules)
 			out.alike = session.look == "" or session.look == "finish"
 			if last < #book.ratings or not out.alike then
 				out.more = last + 1
-			end
-			return out
-		elseif only == "facts" and type(from) ~= "string" then
-			local now = numbers_of(book, Rules.stats(book, build))
-			if session.look == "" or session.look == "finish" then
-				facts_of(out, now, now, false)
-			else
-				for index, value in now do
-					now[index] = tostring(value)
-				end
-				out.more = table.concat(now, " ")
 			end
 			return out
 		end
@@ -625,22 +576,13 @@ return function(Rules)
 				out.more = from + #out.next
 			end
 			return out
-		elseif only == "facts" then
-			local now = {}
-			for value in string.gmatch(from, "%S+") do
-				table.insert(now, tonumber(value) or false)
-			end
-			facts_of(out, now, numbers_of(book, out.next_stats), false)
-			return out
 		end
 		if only == nil then
 			out.stats = if out.shown == build then out.next_stats else Rules.stats(book, build)
-			local after = numbers_of(book, out.next_stats)
-			facts_of(out, if out.shown == build then after else numbers_of(book, out.stats), after, true)
 			out.now = Rules.ratings(book, out.stats)
 			out.next = if out.shown == build then out.now else Rules.ratings(book, out.next_stats)
 		end
-		out.spray = Rules.spray(out.next_stats, Bench.SPRAY)
+		out.spray = spray_of(out.next_stats)
 		return out
 	end
 
@@ -673,23 +615,6 @@ return function(Rules)
 	end
 	local function two(value)
 		return TWO[math.max(0, math.min(99, math.floor(value + 0.5))) + 1]
-	end
-
-	local SPACES = { "    ", "   ", "  ", " " }
-	local function wide(text)
-		local long = #text
-		return if long == 5 then text elseif long > 5 then string.sub(text, 1, 5)
-			elseif long == 0 then "     " else text .. SPACES[long]
-	end
-
-	-- A fact's number in five letters or fewer.
-	local function short(value)
-		if not value then
-			return "-"
-		elseif value >= 1000 then
-			return string.format("%d", math.floor(value + 0.5))
-		end
-		return Rules.plain(value)
 	end
 
 	-- How each card stands, a letter each.
@@ -731,10 +656,12 @@ return function(Rules)
 	---   swaps others off, `n` needs something first, `l` a level, `p` a
 	---   price, `k` to be found, `z` not for this weapon.
 	--- - `bars`: two digits for each rating now, then two for each as shown.
-	--- - `facts`: eleven letters for each fact: `+` better, `-` worse or
-	---   `=`, then five for its number now and five for the one shown.
-	--- - `spray`: two digits for how many degrees across the drawing is,
-	---   then for each shot two for across and two for up, from 0 to 99.
+	--- - `spray`: how the shown build does on its target: three digits for how
+	---   high its marks reach from the lowest to the highest and three for how
+	---   wide, in centimetres, two for how many are on the board and two for
+	---   how many there are, then for each two for across the board and two for
+	---   up it, from 0 to 98, or 99 for one that isn't on it. A game's screen
+	---   may be older than its rules, so what is in each place stays.
 	---
 	--- Of a view of one pane, `only` that pane is packed.
 	function Bench.pack(book, build, view, only)
@@ -758,26 +685,28 @@ return function(Rules)
 			end
 			out.bars = table.concat(digits)
 		end
-		if only == nil or only == "facts" then
-			local letters = {}
-			for _, fact in view.facts do
-				table.insert(letters, if fact.helps > 0 then "+" elseif fact.helps < 0 then "-" else "=")
-				local now = wide(short(fact.now))
-				table.insert(letters, now)
-				table.insert(letters, if fact.next == fact.now then now else wide(short(fact.next)))
-			end
-			out.facts = table.concat(letters)
-		end
 		if only == nil or only == "spray" then
-			local span = 1
-			for _, point in view.spray do
-				span = math.max(span, math.ceil(math.abs(point.x) * 2), math.ceil(point.y))
+			local board = Rules.BOARD
+			local left, right, low, high, on = math.huge, -math.huge, math.huge, -math.huge, 0
+			local places = {}
+			for at, mark in view.spray do
+				left, right = math.min(left, mark.x), math.max(right, mark.x)
+				low, high = math.min(low, mark.y), math.max(high, mark.y)
+				on += if mark.on then 1 else 0
+				if at <= Bench.SPRAY then
+					table.insert(places, if mark.on
+						then two(math.min(98, (mark.x / board.wide + 0.5) * 98)) .. two(math.min(98, (mark.y + board.aim) / board.tall * 98))
+						else "9999")
+				end
 			end
-			local digits = { two(span) }
-			for _, point in view.spray do
-				table.insert(digits, two((point.x / span + 0.5) * 99))
-				table.insert(digits, two(point.y / span * 99))
+			for _ = #places + 1, Bench.SPRAY do
+				table.insert(places, "9999")
 			end
+			local digits = {
+				string.format("%03d", math.min(999, math.floor((high - low) * 100 + 0.5))),
+				string.format("%03d", math.min(999, math.floor((right - left) * 100 + 0.5))),
+				two(on), two(#view.spray), table.concat(places),
+			}
 			out.spray = table.concat(digits)
 		end
 		return out

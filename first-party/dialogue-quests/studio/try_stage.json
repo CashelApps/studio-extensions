@@ -1,0 +1,8 @@
+{
+  "viewer": "scene",
+  "eyes": "player",
+  "trial": {"tool": "show_play", "values_of": "kit", "args": {"what": "quest", "trial": true}},
+  "make": false,
+  "tick": 90,
+  "about": "The quest you are trying, on a copy of your game from the step you are at. Click in it to play on from there. Your game stays as it is."
+}

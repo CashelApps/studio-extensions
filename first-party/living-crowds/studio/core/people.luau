@@ -112,14 +112,15 @@ local function build(who, style, skin, hair, top, bottom)
 end
 
 -- `many` different people in a style and a palette, or in `tops`, a team's
--- or a guild's own colours. Each is { name, share, parts }, and the same
--- asked again is the same people.
+-- or a guild's own colours. Each is { name, share, parts }, with what they
+-- are like in words and colours for whoever draws them another way, and the
+-- same asked again is the same people. `style` of the answer is the style.
 function people.make(many, style, palette, tops)
 	local wears = find(people.PALETTES, palette)
 	if tops == nil or #tops == 0 then
 		tops = wears.tops
 	end
-	local made = {}
+	local made = { style = find(people.STYLES, style).id }
 	for i = 1, math.clamp(math.floor(many), 1, people.MOST) do
 		local who = WHO[i]
 		-- Steps that share no factor with the lists' lengths, so that skin,
@@ -128,10 +129,19 @@ function people.make(many, style, palette, tops)
 			return list[((i - 1) * step) % #list + 1]
 		end
 		local hair = if string.find(who.name, "Older") then "#b9b5b0" else pick(HAIRS, 5)
+		local skin, top, bottom = pick(SKINS, 5), pick(tops, 1), pick(wears.bottoms, 3)
 		table.insert(made, {
 			name = who.name,
 			share = who.share,
-			parts = build(who, find(people.STYLES, style).id, pick(SKINS, 5), hair, pick(tops, 1), pick(wears.bottoms, 3)),
+			parts = build(who, made.style, skin, hair, top, bottom),
+			tall = who.tall,
+			broad = who.broad,
+			hair = who.hair,
+			long = who.long == true,
+			skin = skin,
+			hairs = hair,
+			top = top,
+			bottom = bottom,
 		})
 	end
 	return made

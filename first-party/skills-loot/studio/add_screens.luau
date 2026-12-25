@@ -54,7 +54,7 @@ function run(input)
 
 	-- What isn't said stays as it was.
 	local how = Write.last() or {}
-	how.look = util.given(args.look) or how.look
+	how.look = Looks.suits(args.look, how.look)
 	if args.own then
 		how.own = args.own
 	end

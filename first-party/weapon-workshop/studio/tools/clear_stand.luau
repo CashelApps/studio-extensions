@@ -9,5 +9,5 @@ function run(input)
 		error("The game has no weapon stand.", 0)
 	end
 	common.apply(edits, "Take out the weapon stand")
-	return common.tell(input.arguments or {}, "fitting", "The weapon stand is out of the game.")
+	return common.tell(input.arguments or {}, "The weapon stand is out of the game.")
 end

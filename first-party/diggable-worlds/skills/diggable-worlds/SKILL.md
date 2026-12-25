@@ -59,7 +59,7 @@ Shape the land before you put houses and trees on it: `shape_land`, then
 ## Add to it
 
 - `carve_caves` for something to break into. `caves_near` puts them under an
-  object. Then `see_inside` draws a cut through the real land: check the caves
+  object. Then `see_inside` cuts through the real land and says what is in it: check the caves
   are there and ore lies where players will dig.
 - `make_digger` for anyone else who digs: a drill truck (`aim` "steer", `seat`
   the driver's seat, `own_tool` "power 6, bite 1.6, reach 4, tier 2") or a mole

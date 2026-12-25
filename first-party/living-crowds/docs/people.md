@@ -1,15 +1,18 @@
 # People
 
-Pick a crowd, then change it:
+Pick a crowd and you see it at its busiest hour. Then change it:
 
-- **How full** sets how many people it has for the room there is.
-  **Exact number** takes any number up to 20,000.
+- **How full** shows the crowd that full above. **Fill it this much** keeps
+  it. **Exact number** takes any number up to 20,000.
 - **Who is in it** lists the kinds of person it is made of. Press a name
   under **Add from your game** to add one, the plus to have more of them,
   and the bin to take them out. Any object with its Template setting on can
   be in a crowd.
 - **Make stand-ins** builds six people out of plain shapes, in clothes that
-  suit an everyday, festival, medieval or future game.
+  suit an everyday, festival, medieval or future game. In a 2D game it draws
+  them as tall as your player, with frames for walking each way, standing
+  and cheering: as smooth cartoons, or in pixel art whose dots match the
+  game's own.
 - **How they behave** holds the crowd's own settings: how fast they walk,
   how often they go in pairs, how many stand still, what they do about
   noise and whether they make way.
@@ -18,6 +21,11 @@ Each person keeps their own look, size and colour for good, so a crowd
 isn't a row of copies. A character with bones uses its own animations for
 standing, walking and running. One without bones steps along with a small
 bob.
+
+In a 2D game a person uses the animations of their own sprite sheet. Name
+them `walk_down`, `walk_up` and `walk_side`, or only `walk`, and the same
+for `idle`, `run` and `cheer`. A sheet drawn facing right is turned round for
+people going left.
 
 ## Real up close
 

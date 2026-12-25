@@ -71,10 +71,10 @@ function cues.words(does)
 	return words[does] or "plays its " .. does .. " animation"
 end
 
--- When a cue happens, in words.
-function cues.moment(cue, name)
+-- When a cue happens, in words, with how near counted in `unit`.
+function cues.moment(cue, name, unit)
 	if cue.when == "near" then
-		return string.format("when %s comes within %g metres of “%s”", if cue.who then "“" .. cue.who .. "”" else "a player", cue.near, name)
+		return string.format("when %s comes within %g %s of “%s”", if cue.who then "“" .. cue.who .. "”" else "a player", cue.near, unit, name)
 	elseif cue.when == "every" then
 		return string.format("every %g seconds", cue.every)
 	elseif cue.when == "hour" then

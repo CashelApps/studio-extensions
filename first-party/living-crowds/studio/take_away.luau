@@ -3,10 +3,11 @@
 -- at, and the town's houses, stay.
 
 local game = require("./cashel/game")
+local say = require("./core/say")
 
 function run(input)
 	local args = input.arguments or {}
-	local what = args.what or args.card or args.crowd or game.handed(input)
+	local what = args.what or args.crowd or game.handed(input)
 	if what == nil or what == "" then
 		error("Choose what to take away.", 0)
 	end
@@ -20,7 +21,7 @@ function run(input)
 		local change = game.changes()
 		change:forget_town(town)
 		change:apply("Living Crowds takes the townspeople away")
-		return { says = string.format("%d people have moved out. Their homes and shops are still there, and Undo brings them back.", town.people) }
+		return { says = string.format("%s moved out. Their homes and shops are still there, and Undo brings them back.", if town.people == 1 then "1 person has" else say.count(town.people) .. " people have") }
 	end
 	local row = by_id[what]
 	for _, part in ipairs({ "cue", "traffic" }) do

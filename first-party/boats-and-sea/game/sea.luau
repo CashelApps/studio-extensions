@@ -389,7 +389,20 @@ local function step_rain(step: Weather): number
 end
 
 local function step_clear(step: Weather): number
-	return if step.fog then 0.12 else Sea.at_force(step.force, "clear")
+	return if step.fog then 0 else Sea.at_force(step.force, "clear")
+end
+
+-- How far a person sees through air this `clear` (0 to 1), in metres: past
+-- 9 km on a clear day, about 700 m in a gale, 150 m in a hurricane's spray
+-- and 90 m in fog.
+function Sea.sight(clear: number): number
+	return 90 * 100 ^ math.clamp(clear, 0, 1)
+end
+
+-- The world's fog_density for air this `clear`, which hides nearly
+-- everything 1.7 / density metres off; nil on a clear day.
+function Sea.fog(clear: number): number?
+	return if clear < 0.98 then 1.7 / Sea.sight(clear) else nil
 end
 
 -- The weather a plan has at a moment. Each weather builds over the first

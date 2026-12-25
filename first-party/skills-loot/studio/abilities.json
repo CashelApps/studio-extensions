@@ -356,6 +356,10 @@
          }
         },
         {
+         "stage": "ability_stage",
+         "height": 320
+        },
+        {
          "astryx": "Grid",
          "props": {
           "columns": {
@@ -867,6 +871,18 @@
                }
               }
              ]
+            },
+            {
+             "astryx": "Switch",
+             "key": "ability_falls",
+             "default": false,
+             "when": {
+              "key": "read.window.ability.uses.falls"
+             },
+             "props": {
+              "label": "Comes down from above",
+              "size": "sm"
+             }
             }
            ]
           }

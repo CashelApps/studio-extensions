@@ -31,6 +31,10 @@ end
 
 function run(input)
 	local args = input.arguments or {}
+	local why = game.no_town()
+	if why then
+		error(why, 0)
+	end
 	local id = args.object or (args.row and args.row.id) or game.handed(input)
 	local object = id and id ~= "" and game.object(id)
 	if not object then

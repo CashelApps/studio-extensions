@@ -8,8 +8,11 @@ local Rules = require("game/rules")
 local Mounts = require("game/mounts")
 local common = require("./common")
 local game = require("./game")
+local night = require("./night")
 local placing = require("./placing")
+local sizes = require("./sizes")
 local standing_flat = require("./standing_flat")
+local target = require("./target")
 local util = require("./util")
 
 local standing = {
@@ -166,9 +169,10 @@ function standing.find()
 	return game.object(standing.ID)
 end
 
---- Edits that take the stand out.
+--- Edits that take the stand out, and the moves its target plays.
 function standing.remove()
-	return if standing.find() then { { edit = "delete_objects", objects = { standing.ID } } } else {}
+	local edits = if standing.find() then { { edit = "delete_objects", objects = { standing.ID } } } else {}
+	return common.join(edits, target.quiet(standing.ID))
 end
 
 -- Where a flat game's stand has its middle: where it was put, or a new place.
@@ -178,16 +182,16 @@ local function flat_middle(group)
 end
 
 --- `show` for a flat game, whose weapons are pictures.
-function standing.show_flat(book, build)
+function standing.show_flat(book, build, shot)
 	local group = standing.find()
 	local middle = flat_middle(group)
-	local shown, why, says = standing_flat.show(book, build, standing.ID, middle)
+	local shown, why, says, landed = standing_flat.show(book, build, standing.ID, middle, shot)
 	if not shown then
 		return nil, why
 	end
 	local edits = standing.remove()
 	common.join(edits, shown)
-	return edits, nil, says
+	return edits, nil, says, landed
 end
 
 -- How far in front of the weapon's own place its middle is, by the places its
@@ -201,11 +205,47 @@ local function middle_of(weapon): number
 	return -(front + back) / 2
 end
 
+-- Where the target goes beside the weapon `held` holds, and what `edits`, which
+-- stand the weapon up, make of it: how far it reaches, and where shots leave it.
+local function beside(book, build, edits, held: string, object, along: number)
+	local measure = sizes.after(edits)
+	local _, gun = game.behaviour_of(object, "weapon")
+	local muzzle = util.three(gun and gun.settings.muzzle)
+	local box = measure(held) or { low = { 0, 0, -0.45 }, high = { 0, 0, 0.45 } }
+	-- A barrel part goes on where shots left it, and carries that out to its end.
+	local tip = if muzzle then muzzle[3] else box.low[3]
+	local front = tip
+	for _, slot in Rules.open_slots(book, build) do
+		local place = build.parts[slot.id] and Mounts.part(book, build, slot.id)
+		local part = place and not place.point and measure(standing.part_id(slot.id))
+		if part then
+			local long = part.high[3] - part.low[3]
+			if muzzle and math.abs(place.at[3] - muzzle[3]) < 0.04 and math.abs(place.at[2] - muzzle[2]) < 0.03 then
+				tip = math.min(tip, place.at[3] - long)
+			end
+			front = math.min(front, place.at[3] - long / 2)
+		end
+	end
+	return {
+		id = held,
+		at = { along, HIGH, 0 },
+		turn = -90,
+		front = along - math.min(front, tip),
+		back = along - box.high[3],
+		tip = along - tip,
+		muzzle = HIGH + (if muzzle then muzzle[2] else 0.05),
+		moves = object.settings.animation ~= nil and object.settings.animation ~= "",
+	}
+end
+
 --- Edits that stand `build` near where the player starts, or where the stand
---- is now, and what couldn't be shown. Nil and why when nothing can.
-function standing.show(book, build)
+--- is now, and what couldn't be shown. Nil and why when nothing can. With `shot`
+--- (its `stats`, what they were `before` and how `far` off it is shot at) the
+--- target stands beside it, and what that shows comes next, in words. Last is
+--- where to look at it all from, straight at its front, for a page's live view.
+function standing.show(book, build, shot)
 	if common.flat() then
-		return standing.show_flat(book, build)
+		return standing.show_flat(book, build, shot)
 	end
 	local weapon = book.weapon[build.weapon]
 	local object = weapon.look and weapon.look.object and game.object(weapon.look.object)
@@ -214,8 +254,10 @@ function standing.show(book, build)
 	end
 	local edits, says = {}, {}
 	local group = standing.find()
+	local turn
 	if group then
 		-- Its place and its base stay as they were put.
+		turn = (util.three(group.settings.rotation) or { 0, 0, 0 })[2]
 		local gone, base = {}, {}
 		for _, piece in BASE do
 			base[`{standing.ID}_{piece.id}`] = true
@@ -228,8 +270,10 @@ function standing.show(book, build)
 		if #gone > 0 then
 			table.insert(edits, { edit = "delete_objects", objects = gone })
 		end
+		common.join(edits, target.quiet(standing.ID))
 	else
 		local spot = placing.near(1)
+		turn = spot.turn
 		common.join(edits, common.create({ id = standing.ID, name = "Weapon stand", settings = { position = spot.at, rotation = { 0, spot.turn, 0 } } }))
 		for _, piece in BASE do
 			common.join(edits, common.create({
@@ -240,26 +284,45 @@ function standing.show(book, build)
 			}))
 		end
 	end
+	-- In a game set for the dark it has a lamp, in front and above, so it can be
+	-- seen as it is. Named after its base, apart from the slots.
+	local lamp = { 0.2, HIGH + 0.7, -0.9 }
+	local lit = night.lamp(1.15)
+	if lit then
+		common.join(edits, common.create({
+			id = `{standing.ID}_base_lamp`,
+			name = "Lamp",
+			parent = standing.ID,
+			settings = { light = "point", position = lamp, intensity = lit, light_colour = "#fff3e2", range = 3, cast_shadow = false },
+		}))
+	end
+	-- From in front, a little above: its front is the side it is turned by.
+	local look = { objects = { standing.ID }, yaw = (turn + 180) % 360, pitch = -6 }
 	-- Its side is turned to whoever looks at the stand, muzzle to their left,
 	-- its middle over the stand's.
 	local finish = book.finish[build.finish or ""]
 	local held = `{standing.ID}_weapon`
-	local count = copy(edits, object, held, weapon.name, standing.ID, { at = { -middle_of(weapon), HIGH, 0 }, turn = standing.turn({ 0, -90, 0 }), size = 1 }, finish, "main", 0)
+	local along = -middle_of(weapon)
+	local count = copy(edits, object, held, weapon.name, standing.ID, { at = { along, HIGH, 0 }, turn = standing.turn({ 0, -90, 0 }), size = 1 }, finish, "main", 0)
 	for _, slot in Rules.open_slots(book, build) do
 		local part = book.part[build.parts[slot.id] or ""]
 		if part then
-			local look = part.look and part.look.object and game.object(part.look.object)
+			local model = part.look and part.look.object and game.object(part.look.object)
 			local place = Mounts.part(book, build, slot.id)
-			if not look then
+			if not model then
 				table.insert(says, `{part.name} has no object to show`)
 			elseif not place or place.point then
 				table.insert(says, `{part.name} goes on a point of the weapon's own model, so it shows only in play`)
 			else
-				count = copy(edits, look, standing.part_id(slot.id), part.name, held, place, finish, part.look.paint, count)
+				count = copy(edits, model, standing.part_id(slot.id), part.name, held, place, finish, part.look.paint, count)
 			end
 		end
 	end
-	return edits, nil, says
+	if shot then
+		local more, words = target.show(standing.ID, { stats = shot.stats, before = shot.before, far = shot.far, weapon = beside(book, build, edits, held, object, along) })
+		return common.join(edits, more), nil, says, words.says, look
+	end
+	return edits, nil, says, nil, look
 end
 
 --- Puts what a person moved on the stand into `kit`: each moved part's place

@@ -67,6 +67,13 @@ function util.show(shown: { [string]: any })
 	pcall(studio.write_panel, { part = "kit", state = state })
 end
 
+--- Puts the popup's number `key` one on, for what follows a press.
+function util.next(key: string)
+	local ok, state = pcall(studio.read_panel, { part = "kit" })
+	local at = if ok and type(state) == "table" then state[key] else nil
+	util.show({ [key] = if type(at) == "number" then at % 1000000 + 1 else 1 })
+end
+
 --- `text` cut to `most` characters, with … when cut.
 function util.cut(text: string, most: number): string
 	if utf8.len(text) and utf8.len(text) <= most then

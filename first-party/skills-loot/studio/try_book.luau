@@ -8,19 +8,6 @@ local Trials = require("./trials")
 local game = require("./game")
 local util = require("./util")
 
--- The ids in what one of the window's lists keeps.
-local function ids_of(list)
-	local out = {}
-	for _, one in list or {} do
-		table.insert(out, if type(one) == "table" then one.value else one)
-	end
-	return out
-end
-
-local function picked(value): string?
-	return util.given(if type(value) == "table" then value.value else value)
-end
-
 -- What the window's page shows, each name there even with nothing to show.
 local function for_window(B)
 	local out = {
@@ -40,24 +27,10 @@ local function for_window(B)
 	if not B then
 		return out
 	end
-	local panel = studio.read_panel({ part = "try" }) or {}
-	local class = B.by.classes[picked(panel.try_class) or ""] or B.classes[1]
-	local gear = {}
-	for _, id in ids_of(panel.try_gear) do
-		if B.by.items[id] then
-			table.insert(gear, id)
-		end
-	end
-	out.hero = Trials.hero(B, { class = class and class.id, level = panel.try_level or 10, gear = gear })
-	local loot = B.by.loot[picked(panel.roll_table) or ""] or B.loot[1]
-	if loot then
-		out.loot = Trials.loot(B, {
-			table = loot.id,
-			level = panel.roll_level or 10,
-			luck = panel.roll_luck or 0,
-			seed = tonumber(string.match(panel.roll_again or "", "%d+$")) or 0,
-			times = 400,
-		})
+	local chosen = Trials.chosen(B)
+	out.hero = Trials.hero(B, { class = chosen.class, level = chosen.level, gear = chosen.gear })
+	if chosen.table then
+		out.loot = Trials.loot(B, { table = chosen.table, level = chosen.loot_level, luck = chosen.luck, seed = chosen.seed, times = 400 })
 		out.loot.bare = #out.loot.one == 0
 	end
 	return out

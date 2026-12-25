@@ -3,7 +3,8 @@
 The character goes over what it runs into, when that is low enough and thin
 enough, and keeps its speed. It climbs onto what is too deep to clear.
 
-The dashed line in the drawing is the highest thing it goes over.
+The page shows a copy of your character going over a block and up onto a deep
+one, live. The yellow outline is the biggest block it can go over.
 
 - **When** chooses between vaulting whatever it runs into, and only on the
   jump key.

@@ -11,6 +11,7 @@
 --   local Parkour = require(game.ReplicatedStorage["cashel-parkour-engine"])
 --   Parkour.ask(guard, "slide")      -- a guard, an enemy or a cutscene
 --   Parkour.hold(player, true)       -- no parkour until held with false
+--   Parkour.drive(rival, true)       -- moves as one a player has would
 --   local move, speed, flow = Parkour.doing(player)
 
 local Moves = require(game.ReplicatedStorage["cashel-parkour-moves"])
@@ -87,6 +88,8 @@ local PRESSES = { jump = 1, slide = 2, grapple = 4, dash = 8 }
 -- over, 1 on its way, 2 and up once something is ahead of it, one more for
 -- each look it has had at that, `ENOUGH` at the most.
 local GOING, CLOSE, ENOUGH = 1, 2, 9
+-- What is there instead while a script drives it.
+local DRIVEN = 15
 
 -- What a character may be doing that parkour leaves alone.
 local BUSY = { Seated = true, Dead = true, Physics = true, Swimming = true, Climbing = true }
@@ -874,12 +877,14 @@ function Parkour.tick(o, dt)
   local doing, asks = game.get(o, OF.doing), game.get(o, OF.ask)
   local ask, waits = asks // ASK, asks % ASK
   local player = game.player(o)
+  -- Whether it is somebody's to steer, a player's or a script's.
+  local led = player ~= nil or waits == DRIVEN
   local every = max(1, floor(1 / (60 * dt) + 0.5))
   -- Players take turns by their number, so a full match shares its steps
   -- out evenly.
   local own, both = player or own_number(o), every
-  if not player and ask == 0 and doing == 0 then
-    -- Nobody plays it: with no move under way, every third turn will do.
+  if not led and ask == 0 and doing == 0 then
+    -- Nobody steers it: with no move under way, every third turn will do.
     every *= 3
   end
   if ask == 0 and (game.tick() + own) % every ~= 0 then
@@ -901,8 +906,15 @@ function Parkour.tick(o, dt)
   if ask == HELD_OFF or ask == ASKS.stop or BUSY[state] or game.gravity_towards() then
     put(o, OF.ask, asks, (if ask == ASKS.stop then 0 else ASK * ask) + (if player then 0 else waits))
     if doing ~= 0 then
-      game.set(o, OF.doing, 0)
-      game.emit_with("parkour_ended", { move = NAMES[doing + 1] }, o)
+      -- It ends as any move does, so its pose goes on its way out.
+      local mind = game.get(o, OF.mind)
+      local s, was = recall(o, doing, mind)
+      Moves.stop(s, game.time())
+      s.asked, s.style = false, s.style % 16
+      remember(o, s, was, mind)
+      if doing > 1 then
+        game.emit_with("parkour_ended", { move = NAMES[doing + 1] }, o)
+      end
     end
     return
   end
@@ -921,10 +933,10 @@ function Parkour.tick(o, dt)
   elseif calm then
     calm = game.get(o, OF.flow) == 0
   end
-  -- Nobody plays it, and it is on its feet with nothing under way.
-  local alone = calm and not player
+  -- Nobody steers it, and it is on its feet with nothing under way.
+  local alone = calm and not led
   local close = if alone then waits else 0
-  if still and not player and (if calm then close == 0 or close > ENOUGH
+  if still and not led and (if calm then close == 0 or close > ENOUGH
     else doing == 0 and ask == 0 and not grounded and abs(vy) < 0.05) then
     -- One that nothing moves stands where it was put, on the ground or not.
     return
@@ -951,13 +963,13 @@ function Parkour.tick(o, dt)
   local idle = calm and quiet
   if idle then
     local _, seen_at = game.get(o, OF.early)
-    if (still and player) or Moves.rests(mind // SEEN % 4, seen_at, now) then
+    if (still and led) or Moves.rests(mind // SEEN % 4, seen_at, now) then
       return
     end
   end
   -- What those with a move under way will still take of this step.
   local due = 0
-  if player or ask > 0 then
+  if led or ask > 0 then
     -- It takes what its step needs.
   elseif doing > 0 then
     takes(RUN, ALWAYS)
@@ -991,7 +1003,12 @@ function Parkour.tick(o, dt)
     end
   else
     want.alone = true
-    if still then
+    if led then
+      -- On the way it faces, though a wall may have stopped it.
+      local qx, qy, qz, qw = game.world_rotation(o)
+      local ahead_x, _, ahead_z = turned(qx, qy, qz, qw, 0, 0, -1)
+      want.x, want.z = Moves.flat(ahead_x, ahead_z)
+    elseif still then
       want.x, want.z = 0, 0
     else
       -- It goes on the way it is going.
@@ -1057,7 +1074,7 @@ function Parkour.tick(o, dt)
     want.looks = false
   end
   local go, told = Moves.step(s, b, want, world, tuned, now, dt)
-  if doing == 0 and not player and s.doing ~= "none" then
+  if doing == 0 and not led and s.doing ~= "none" then
     under_way(both, true)
   end
   if alone then
@@ -1118,9 +1135,25 @@ function Parkour.ask(o, what)
   end
 end
 
+-- Has one that nobody plays do its moves as one with a player would, while
+-- `driven`: it looks round as often, and it pushes on the way it faces, so
+-- it goes on up a wall that has stopped it. Dearer than one of a crowd, so
+-- for a rival, a partner or a trainer.
+function Parkour.drive(o, driven)
+  if not game.player(o) then
+    local asks = game.get(o, OF.ask)
+    put(o, OF.ask, asks, asks - asks % ASK + (if driven then DRIVEN else 0))
+  end
+end
+
 -- Keeps a character from any parkour while `held`, as in a cutscene.
 function Parkour.hold(o, held)
   game.set(o, OF.ask, (if held then ASK * HELD_OFF else 0) + game.get(o, OF.ask) % ASK)
+end
+
+-- Whether a character is held off its parkour.
+function Parkour.held(o)
+  return game.get(o, OF.ask) // ASK == HELD_OFF
 end
 
 -- What a character is doing by name, how fast that move goes and how much
@@ -1161,7 +1194,7 @@ function Parkour.aimed(o, tall, wide, foot)
     end
     tall, wide, foot = fit_of(o, x, y, z)
   end
-  if game.time() < game.get(o, OF.rests) or game.get(o, OF.ask) // ASK == HELD_OFF then
+  if game.time() < game.get(o, OF.rests) or Parkour.held(o) then
     return nil
   end
   local tuned, read = Parkour.tuned(o, tall)
