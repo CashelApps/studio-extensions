@@ -44,8 +44,11 @@
         "shows": "attack",
         "trial": true
       },
+      "handed": {
+        "trying": true
+      },
       "expect": {
-        "changes": true,
+        "changes": false,
         "says": "on a copy of the game"
       }
     },
@@ -55,8 +58,11 @@
         "shows": "phase",
         "trial": true
       },
+      "handed": {
+        "trying": true
+      },
       "expect": {
-        "changes": true,
+        "changes": false,
         "says": "on a copy of the game"
       }
     },
@@ -66,8 +72,11 @@
         "shows": "fighter",
         "trial": true
       },
+      "handed": {
+        "trying": true
+      },
       "expect": {
-        "changes": true,
+        "changes": false,
         "says": "on a copy of the game"
       }
     },
@@ -88,8 +97,11 @@
         "shows": "fight",
         "trial": true
       },
+      "handed": {
+        "trying": true
+      },
       "expect": {
-        "changes": true,
+        "changes": false,
         "game_has": "boss-fights-stand-in"
       }
     },

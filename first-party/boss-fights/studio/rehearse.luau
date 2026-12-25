@@ -253,7 +253,7 @@ local function camera(look, x, y, ground, angle, back, on, side, tall, down)
 	local out = { min = { low[1], ground, low[2] }, max = { high[1], ground + tall, high[2] }, pitch = -down }
 	local mx, my = x + cos(angle) * (on - back) / 2, y + sin(angle) * (on - back) / 2
 	local reach = (on + back + tall) * 1.1
-	local best, most
+	local best, most, stands
 	for _, off in ipairs({ 125, -125, 150, -150, 95, -95 }) do
 		-- The way the camera looks, and back along it to where it stands.
 		local a = angle + off * pi / 180
@@ -263,15 +263,15 @@ local function camera(look, x, y, ground, angle, back, on, side, tall, down)
 		})
 		local free = ok and hit and hit.hit and (tonumber(hit.distance) or 0) or reach
 		if not most or free > most + 0.5 then
-			best, most = a, free
+			best, most, stands = a, free, off > 0 and -1 or 1
 		end
 	end
 	out.yaw = math.floor(math.deg(math.atan2(-cos(best), -sin(best))) * 10 + 0.5) / 10
-	return out
+	return out, stands
 end
 
 local function ring(look, x, y, height, radius, colour)
-	return { ring = { at = point(look, x, y, height), radius = radius }, colour = colour }
+	return { kind = "ring", at = point(look, x, y, height), radius = radius, colour = colour }
 end
 
 ---------------------------------------------------------------------------
@@ -346,28 +346,45 @@ function Views.fighter(edits, look, raw, book, at, state, player)
 	end
 	sheet.phases = nil
 	gentle(sheet)
-	local far = max(2.5, min(12, max(fighter.keep, fighter.wait) + 2.5))
+	local rings, widest = {}, 0
+	local function mark(radius, colour, says, hand)
+		if radius >= 0.4 and radius <= WIDEST then
+			rings[#rings + 1] = { radius = radius, colour = colour, says = says, hand = hand }
+			widest = max(widest, radius)
+		end
+	end
+	mark(fighter.keep, "#ffb14aff", `Fights at {tidy(fighter.keep)} m`, 1)
+	-- Two rings this near each other would only write over one another.
+	if abs(fighter.wait - fighter.keep) > max(0.25, 0.2 * (max(widest, fighter.wait) + 2.5)) then
+		mark(fighter.wait, "#6fb7ffff", `Waits at {tidy(fighter.wait)} m`, -1)
+	end
+	local far = widest > 0 and widest + 2.5 or 12
 	local id, x, y, ground, tall = bring(edits, look, raw, at.fighter, { fight = { text = "" } })
 	local angle = way(look, x, y, ground, far, { id })
 	local tx, ty = x + cos(angle) * far, look.world == "side" and y or y + sin(angle) * far
 	StandIn.put(edits, look, tx, ty, ground, {
 		react = player.react, speed = player.speed, walks = false, fighter = id, far = far, mid_x = (x + tx) / 2, mid_y = (y + ty) / 2,
 	})
-	local drawings, widest = {}, 1.5
-	local function mark(radius, colour, says, turn)
-		if radius >= 0.4 and radius <= WIDEST and look.world ~= "side" then
-			widest = max(widest, radius)
-			drawings[#drawings + 1] = ring(look, tx, ty, ground + 0.05, radius, colour)
-			drawings[#drawings + 1] = {
-				label = { at = point(look, tx + cos(angle + turn) * radius, ty + sin(angle + turn) * radius, ground + 0.4), text = says }, colour = colour,
-			}
-		end
+	-- The picture holds the fighter and the player the rings are round.
+	local side = max(1.5, look.world == "ground" and min(widest, tall * 0.45) or far * 0.28)
+	local view, stands = camera(look, x, y, ground, angle, 1, far + 1.5, side, max(2, min(tall, 9)), 16)
+	-- Seen from above, the hand that keeps the words clear turns with the way
+	-- the fighter faces.
+	stands = stands or (sin(angle) * cos(angle) >= 0 and 1 or -1)
+	-- Each ring's words stand where it comes nearest the fighter, one to either
+	-- hand, so they are in the picture however wide the ring is.
+	local drawings = {}
+	for _, one in ipairs(look.world ~= "side" and rings or {}) do
+		local across = min(one.radius * 0.8, max(1.2, far * 0.22))
+		local along = min(far - math.sqrt(one.radius ^ 2 - across ^ 2), far * 0.85)
+		across *= one.hand * stands
+		drawings[#drawings + 1] = ring(look, tx, ty, ground + 0.05, one.radius, one.colour)
+		drawings[#drawings + 1] = {
+			kind = "label", text = one.says, colour = one.colour,
+			at = point(look, x + cos(angle) * along - sin(angle) * across, y + sin(angle) * along + cos(angle) * across, ground + 0.4),
+		}
 	end
-	mark(fighter.keep, "#ffb14aff", `Keeps {tidy(fighter.keep)} m off`, pi * 0.55)
-	if abs(fighter.wait - fighter.keep) > 0.25 then
-		mark(fighter.wait, "#6fb7ffff", `Waits {tidy(fighter.wait)} m off`, -pi * 0.55)
-	end
-	return { look = camera(look, x, y, ground, angle, 1, max(3, far * 0.75), max(1.5, min(widest, tall * 0.45)), max(2, min(tall, 9)), 16), drawings = drawings }
+	return { look = view, drawings = drawings }
 end
 
 -- Who comes on in a fight: the wave with the most fighters in it, or those
