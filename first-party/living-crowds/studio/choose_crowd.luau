@@ -5,7 +5,6 @@ local game = require("./cashel/game")
 local kinds = require("./core/kinds")
 
 function run(input)
-	game.needs_3d()
 	local args = input.arguments or {}
 	if args.start then
 		if kinds.of(args.start) == nil then

@@ -9,8 +9,9 @@
     },
     "style": {
       "type": "string",
-      "description": "Their shapes: rounded for cartoon and low-poly games, blocky for voxel ones.",
+      "description": "How they look. In a 3D game, their shapes: rounded for cartoon and low-poly games, blocky for voxel ones. In a 2D game, how they are drawn: rounded is a smooth cartoon, blocky is pixel art. As the game is, if unset.",
       "enum": [
+        "game",
         "rounded",
         "blocky"
       ]

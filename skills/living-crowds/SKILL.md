@@ -5,7 +5,7 @@ description: Fill a Cashel game with people and traffic. Use when the person ask
 
 # Living Crowds
 
-Living Crowds fills a 3D game with people who walk the pavements, stand in
+Living Crowds fills a game, 3D or 2D, with people who walk the pavements, stand in
 squares, sit in stands and move along routes. They wait at crossings, stop
 at stalls, keep daily hours and make way for whoever comes through. A crowd
 is one object with settings, however many people it has: they are drawn, and
@@ -32,6 +32,22 @@ Call `cashel_living-crowds__add_crowd` once for each place.
 - `watches`: the object they face, such as a stage or a pitch.
 - `day`: `always`, `town`, `shops`, `market`, `commute`, `daylight`,
   `evening`, `night` or `event`, with `from` and `to` to move its hours.
+
+## In a 2D game
+
+The same tools work, in tiles: places are `[x, y]`, sizes are tiles across
+and up the picture, such as `[20, 12]`, and a route's points are `[x, y]`.
+
+- Seen from above, every `kind` works. Seen from the side, `street` doesn't:
+  use `square`, `market`, `stroll` or `parade`, with `at` on or just over the
+  ground they are to walk along.
+- With nobody in the game yet, the tool draws six people as tall as the
+  player, in pixel art when the game's `pixel_camera` is on and as smooth
+  cartoons otherwise. Say `style` `blocky` or `rounded` to choose.
+- To replace them, make each person a template with a sprite sheet whose
+  animations are named `walk_down`, `walk_up` and `walk_side` (or only
+  `walk`), `idle_down` and so on, and `cheer`. Side views face right.
+- `make_town` and `add_traffic` need a 3D game.
 
 ## Who is in it
 
@@ -113,4 +129,4 @@ people on a crossing.
 5. If the frame rate drops, use fewer kinds of person first, then
    `set_limits`.
 
-Crowds need a 3D game. Every change is one Undo.
+Every change is one Undo.
