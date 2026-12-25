@@ -5,8 +5,7 @@ a boss. Players who learned to read one can read the other.
 
 - Start from **Spikes**, **Flames**, **Beam**, **Pulse**, **Cross** or
   **Mine**, and change anything.
-- The strip shows one round: yellow while it warns, red as it strikes,
-  green while it rests.
+- **One round of the trap** is how long it warns, strikes and rests.
 - **How many in a row** makes several at once that take turns, so there is
   always a way through.
 - **Goes off**: over and over, when somebody comes near, or when a script

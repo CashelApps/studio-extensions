@@ -86,9 +86,10 @@ function Game.node(one)
 	return nil
 end
 
--- How far above its place a model's lowest point is, in metres: 0 for one
--- that stands on its place, and for one the game doesn't say it of.
-function Game.lowest(model)
+-- What the game says of a model: how far above its place its lowest point is
+-- (`lowest`, 0 for one that stands on its place) and how tall it is (`tall`),
+-- in metres. Both are 0 where the game doesn't say.
+function Game.model(model)
 	local found = studio.query_game({ ask = "text", text = '"' .. model .. '": {', limit = 20 }).lines
 	for _, line in ipairs(found or {}) do
 		local path, at = string.match(line, "^(%S-):(%d+) ")
@@ -98,13 +99,19 @@ function Game.lowest(model)
 			local asset = open and Json.read(text, open)
 			if type(asset) == "table" then
 				if asset.kind == "model" then
-					return type(asset.model) == "table" and tonumber(asset.model.lowest) or 0
+					local facts = type(asset.model) == "table" and asset.model or {}
+					local size = type(facts.size) == "table" and facts.size or {}
+					return { lowest = tonumber(facts.lowest) or 0, tall = tonumber(size[2]) or 0 }
 				end
 				break
 			end
 		end
 	end
-	return 0
+	return { lowest = 0, tall = 0 }
+end
+
+function Game.lowest(model)
+	return Game.model(model).lowest
 end
 
 -- The first behaviour of a kind on a node: the id it goes by there, and its

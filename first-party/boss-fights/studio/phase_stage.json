@@ -1,0 +1,15 @@
+{
+  "viewer": "scene",
+  "trial": {
+    "tool": "rehearse",
+    "values_of": "fights",
+    "args": {
+      "shows": "phase",
+      "trial": true
+    }
+  },
+  "play": true,
+  "make": false,
+  "frame": "changed",
+  "about": "Your fighter in this phase of its fight, in your own game. It roars and calls its helpers first, when the phase says so. Nothing here changes the game."
+}

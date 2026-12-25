@@ -105,6 +105,18 @@ local function rests(look, node)
 	local model = type(node.bind) == "table" and node.bind.model
 	return type(model) == "string" and -Game.lowest(model) * tall or tall
 end
+Figures.rests = rests
+
+-- How tall a fighter is, by the model or the plain body it wears.
+function Figures.tall(look, node)
+	local body = look.three_d and node.scale or node.size
+	local tall = type(body) == "table" and tonumber(body[2]) or 1
+	local model = look.three_d and type(node.bind) == "table" and node.bind.model
+	if type(model) == "string" then
+		return Game.model(model).tall * tall
+	end
+	return look.three_d and tall * 2 or tall
+end
 
 -- Stands a 3D fighter that got a model on the model's own feet, where it
 -- still stood as its plain body did. One the person moved since stays put.
@@ -264,7 +276,7 @@ function Figures.source(sheet)
 end
 
 -- The first free number after an object's id, which is what its copy goes by.
-local function next_id(id, taken)
+function Figures.next_id(id, taken)
 	local word = string.sub(id, 1, 52)
 	local used = {}
 	for _, one in ipairs(Game.ask({ name = word .. "*", fields = {} })) do
@@ -281,9 +293,9 @@ end
 -- Copies an object with everything it holds. It answers the ids the edit
 -- gives the copy and what that holds.
 function Figures.copy(edits, source, taken)
-	local id, parts = next_id(source.id, taken), {}
+	local id, parts = Figures.next_id(source.id, taken), {}
 	for i, part in ipairs(Figures.holds(source.id)) do
-		parts[i] = next_id(part, taken)
+		parts[i] = Figures.next_id(part, taken)
 	end
 	edits[#edits + 1] = { edit = "duplicate_objects", objects = { source.id } }
 	return id, parts
