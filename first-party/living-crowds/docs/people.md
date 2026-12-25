@@ -10,8 +10,9 @@ Pick a crowd, then change it:
   be in a crowd.
 - **Make stand-ins** builds six people out of plain shapes, in clothes that
   suit an everyday, festival, medieval or future game. In a 2D game it draws
-  them, in pixel art or as smooth cartoons, with frames for walking each
-  way, standing and cheering.
+  them as tall as your player, with frames for walking each way, standing
+  and cheering: as smooth cartoons, or in pixel art whose dots match the
+  game's own.
 - **How they behave** holds the crowd's own settings: how fast they walk,
   how often they go in pairs, how many stand still, what they do about
   noise and whether they make way.

@@ -15,6 +15,26 @@ local STYLES = {
 	rounded = { pixel = false, wide = 48, high = 112, metre = 48 },
 }
 
+-- The fewest dots a metre that still show a child's legs, and the tallest
+-- anybody is.
+local LEAST, TALLEST = 9, 1.92
+
+-- `style` for a game whose grown-ups are `tall`. In one drawn in `dots` of
+-- its own to a tile, people are drawn as many dots high as they take there,
+-- or a half or a third of them, so each of theirs is a whole number of the
+-- game's.
+local function styled(tall, style, dots)
+	local look = STYLES[style] or STYLES.rounded
+	if not look.pixel or (dots or 0) <= 0 then
+		return look
+	end
+	local own = tall * dots / sheet.GROWN
+	local metre = math.max(LEAST, own / math.max(1, math.round(own / look.metre)))
+	-- Somebody many dots tall is broader too.
+	local wide = if metre * TALLEST < 26.5 then look.wide else look.wide + 4
+	return { pixel = true, wide = wide, high = math.round(TALLEST * metre) + 4, metre = metre }
+end
+
 -- What each of a person's frames shows, in the order `POSES` in the recipe
 -- draws them, and how many a second of each are shown. Somebody walking
 -- keeps step with the ground, however fast that is.
@@ -67,10 +87,11 @@ function dotted(who, pose) {
 	const side = way === 'side';
 	const mid = wide / 2;
 	const whole = Math.round(who.tall * tall);
-	const head = whole < 17 ? 6 : 8;
+	const more = whole < 27 ? 0 : 2;
+	const head = (whole < 17 ? 6 : 8) + more;
 	const legs = Math.max(2, Math.round((whole - head) * 0.38));
 	const body = whole - head - legs;
-	const bulk = who.broad > 1.15 ? 10 : who.broad < 0.86 ? 6 : 8;
+	const bulk = (who.broad > 1.15 ? 10 : who.broad < 0.86 ? 6 : 8) + more;
 	const across = side ? bulk - 2 : bulk;
 	const foot = high - 1 - (pose.arms ? pose.lift : 0);
 	const hip = foot - legs - (pose.walks ? pose.lift : 0);
@@ -316,18 +337,19 @@ export default function build() {
 ]==]
 
 -- How wide and high the pictures of people in `style` are in a game whose
--- grown-ups are `tall`.
-function sheet.size(tall, style)
-	local look = STYLES[style] or STYLES.rounded
+-- grown-ups are `tall`, drawn in `dots` to a tile when it is pixel art.
+function sheet.size(tall, style, dots)
+	local look = styled(tall, style, dots)
 	local dot = tall / (sheet.GROWN * look.metre)
 	return { look.wide * dot, look.high * dot }
 end
 
 -- The sheet of `made`, which `people.make` answered, for a game whose
--- grown-ups are `tall`: the recipe that draws it, how big each picture is
--- and the animations of person `i`.
-function sheet.of(made, tall)
-	local look = STYLES[made.style] or STYLES.rounded
+-- grown-ups are `tall`, drawn in `dots` to a tile when it is pixel art: the
+-- recipe that draws it, how big each picture is and the animations of
+-- person `i`.
+function sheet.of(made, tall, dots)
+	local look = styled(tall, made.style, dots)
 	local rows = {}
 	for _, person in ipairs(made) do
 		table.insert(
@@ -360,7 +382,7 @@ function sheet.of(made, tall)
 	local from, to = string.find(RECIPE, "= PEOPLE;", 1, true)
 	return {
 		recipe = string.sub(RECIPE, 1, from - 1) .. "= " .. layout .. ";" .. string.sub(RECIPE, to + 1),
-		size = sheet.size(tall, made.style),
+		size = sheet.size(tall, made.style, dots),
 		animations = function(i)
 			local at = (i - 1) * each
 			local clips = {}

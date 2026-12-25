@@ -379,8 +379,9 @@ function game.world()
 		-- in a game with no world to keep the time on.
 		day = row and (values.day_length or 0) or nil,
 		figures = values.crowd_figures or 10000,
-		-- Whether the game is drawn in pixel art.
-		pixels = (values.pixel_camera or 0) > 0,
+		-- How many of its own pixels a tile of a pixel art game is, 0 in any
+		-- other.
+		dots = values.pixel_camera or 0,
 		-- The most a flat camera ever shows, nil in a game with none.
 		flat = if flat then 800 else nil,
 		-- How far away they are drawn. A flat game draws whoever is in its
@@ -785,7 +786,7 @@ function game.room(looks, style)
 		seat, row, tall = game.apart(looks)
 	else
 		tall = game.grown()
-		local size = people_sheet.size(tall, style)
+		local size = people_sheet.size(tall, style, game.world().dots)
 		seat, row = size[1] * SEATED[1], size[2] * SEATED[2]
 	end
 	return math.max(1, tall / people_sheet.GROWN), seat, row
@@ -797,7 +798,7 @@ function game.style(asked)
 	if asked and asked ~= "game" then
 		return asked
 	end
-	return if game.flat() and game.world().pixels then "blocky" else nil
+	return if game.flat() and game.world().dots > 0 then "blocky" else nil
 end
 
 -- The object a tool was pressed on in the Studio, or nil.
@@ -1115,7 +1116,7 @@ end
 -- writes a template for each inside `holder`.
 function edits:drawn(made, holder)
 	local tall, layer = game.grown()
-	local sheet = people_sheet.of(made, tall)
+	local sheet = people_sheet.of(made, tall, game.world().dots)
 	-- An older Studio has no drawing of its own for a plugin to use: its
 	-- people are plain blocks of colour, which bob along.
 	local draws = type(studio.draw_game_picture) == "function"
