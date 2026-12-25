@@ -161,7 +161,7 @@ local function field_view(model, pointer)
 	if kept.field_look == "close" and #chosen == 1 then
 		look = Stage.at(model, chosen[1], math.max(Army.block(model, chosen[1])) * 1.4 + 4, 20)
 	else
-		look = Stage.over(model, if kept.field_look == "close" and #chosen > 0 then chosen else model.regiments, fx, fz, if kept.field_look == "above" then 90 else 32)
+		look = Stage.over(model, if kept.field_look == "close" and #chosen > 0 then chosen else model.regiments, fx, fz, if kept.field_look == "above" then 90 else 22)
 	end
 	local was = Stage.move(model, kept.moves)
 	local sets, words = Stage.order(model, kept, Stage.stroke(pointer))
@@ -170,22 +170,26 @@ local function field_view(model, pointer)
 	end
 	local edits, list = {}, {}
 	local moved = Stage.keep(model, was, edits)
-	if kept.field_names ~= false then
+	-- Names only when asked for: the soldiers' colours and the list beside
+	-- the view already say who is who.
+	if kept.field_names and kept.field_look ~= "close" then
 		Stage.names(model, list)
-		Stage.grounds(model, list)
+		if kept.field_look == "above" then
+			Stage.grounds(model, list)
+		end
 	end
-	for _, r in model.regiments do
-		if was[r.object] then
-			Stage.went(model, list, was[r.object], r)
+	-- A few arrows say where they went; a whole army's would only cross.
+	if moved <= 4 then
+		for _, r in model.regiments do
+			if was[r.object] then
+				Stage.went(model, list, was[r.object], r)
+			end
 		end
 	end
 	if #chosen <= 12 then
 		for _, r in chosen do
 			Stage.outline(model, list, r)
 		end
-	end
-	if #chosen == 1 then
-		Stage.label(model, list, chosen[1], chosen[1].name)
 	end
 	if moved > 0 then
 		Screens.refresh(model, edits)
@@ -199,7 +203,7 @@ local function field_view(model, pointer)
 	elseif #chosen > 1 then
 		words = words or "The whole army is picked. Drag any of it to move it all, or drag over open ground to draw its new front."
 	end
-	return { says = words or "Click a regiment to pick it.", drawings = list, look = look }
+	return { says = words or "Click a regiment to pick it.", drawings = if #list > 0 then list else nil, look = look }
 end
 
 -- What the Soldiers and the Formations pages try out: a new regiment of the
@@ -222,13 +226,11 @@ local function trial_of(model, view: string, pointer)
 	return { which = chosen and chosen.object, formation = Window.picked(Window.forms(model), kept.pick_form).id }, nil
 end
 
--- What a live view shows of the regiments a try-out made or changed.
+-- What a live view shows of the regiments a try-out made or changed: the
+-- soldiers themselves from close by. Which ones is in the words under it.
 local function seen(model, view: string, units, says: string)
-	local list, widest = {}, 1
-	for i, r in units do
-		if i <= 12 then
-			Stage.outline(model, list, r)
-		end
+	local widest = 1
+	for _, r in units do
 		-- Every formation in turn fits, so picking another one keeps still.
 		local own = table.clone(r)
 		own.s = table.clone(r.s)
@@ -243,7 +245,7 @@ local function seen(model, view: string, units, says: string)
 	else
 		look = Stage.over(model, units, -units[1].fx, -units[1].fz, 22)
 	end
-	return { says = says, drawings = list, look = look }
+	return { says = says, look = look }
 end
 
 function run(input)

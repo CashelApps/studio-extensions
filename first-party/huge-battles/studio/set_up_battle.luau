@@ -62,10 +62,8 @@ end
 -- What its live view shows: both armies on the person's own ground, from
 -- behind the one that is led.
 local function seen(model, says: string)
-	local list = {}
-	Stage.names(model, list)
 	local fx, fz = Stage.ours(model)
-	return { drawings = list, look = Stage.over(model, model.regiments, fx, fz, 26), says = says }
+	return { look = Stage.over(model, model.regiments, fx, fz, 19), says = says }
 end
 
 -- Looks at the battle from above and behind the led army: a player with no

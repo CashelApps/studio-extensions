@@ -52,7 +52,6 @@
       "input": "studio/set_up_battle.json",
       "description": "Sets up a whole battle in one change, one Undo: armies lined up facing each other, who leads each, the battle's rules, a camera and controls to command with, and its screens. Give `ready` for a ready-made one, or an army in words for each side, such as \"3 spearmen, 2 archers, heavy cavalry wedge, swordsmen general\". It replaces the battle the game has only when told to.",
       "faces": [
-        {"socket": "popup", "label": "Set up a battle"},
         {"socket": "palette", "label": "Set up a battle"},
         {"socket": "tab.objects.item", "label": "Set up a battle here"},
         {"socket": "assistant.commands", "label": "battle"}
@@ -64,31 +63,28 @@
       "code": "studio/set_regiments.luau",
       "input": "studio/set_regiments.json",
       "description": "Changes the regiments you name: their soldiers, kind, formation, army, place, facing, general and when they come to the field. It also adds, copies, removes and turns them. Say which by id or in words, such as \"red archers\" or \"army 2 heavy cavalry\".",
-      "faces": [{"socket": "popup", "label": "Change regiments"}, {"socket": "tab.objects.item", "label": "Face the enemy"}]
+      "faces": [{"socket": "tab.objects.item", "label": "Face the enemy"}]
     },
     {
       "kind": "tool",
       "id": "arrange_army",
       "code": "studio/arrange_army.luau",
       "input": "studio/arrange_army.json",
-      "description": "Lines a whole army up again: a battle line, two lines, a checkerboard, a strong centre or wing, a crescent or a marching column, and how far from the enemy it starts. It keeps the army's place and front.",
-      "faces": [{"socket": "popup", "label": "Line up an army"}]
+      "description": "Lines a whole army up again: a battle line, two lines, a checkerboard, a strong centre or wing, a crescent or a marching column, and how far from the enemy it starts. It keeps the army's place and front."
     },
     {
       "kind": "tool",
       "id": "set_battle",
       "code": "studio/set_battle.luau",
       "input": "studio/set_battle.json",
-      "description": "Sets how the battle feels and who leads: the killing pace, nerve, flank attacks, tiredness, rallies and luck, each army's name, side and battle plan, and which army the player leads. `feel` sets every rule at once.",
-      "faces": [{"socket": "popup", "label": "Set the battle's rules"}]
+      "description": "Sets how the battle feels and who leads: the killing pace, nerve, flank attacks, tiredness, rallies and luck, each army's name, side and battle plan, and which army the player leads. `feel` sets every rule at once."
     },
     {
       "kind": "tool",
       "id": "make_soldiers",
       "code": "studio/make_soldiers.luau",
       "input": "studio/make_soldiers.json",
-      "description": "Makes the game's own kind of soldier or formation from one the army book has, in numbers or as a little more or less of each, and keeps it with the battle. Say what kind it is like, such as ogres like beasts.",
-      "faces": [{"socket": "popup", "label": "Make soldiers"}]
+      "description": "Makes the game's own kind of soldier or formation from one the army book has, in numbers or as a little more or less of each, and keeps it with the battle. Say what kind it is like, such as ogres like beasts."
     },
     {
       "kind": "tool",
@@ -96,23 +92,21 @@
       "code": "studio/forecast_battle.luau",
       "input": "studio/forecast_battle.json",
       "description": "Plays the battle many times with the game's own rules, without starting the game: who wins and how often, what it costs, how long it takes and what decides it. `fair` changes the enemy's numbers until the fight is as hard as you ask.",
-      "faces": [{"socket": "popup", "label": "Forecast the battle"}, {"socket": "palette", "label": "Forecast the battle"}]
+      "faces": [{"socket": "palette", "label": "Forecast the battle"}]
     },
     {
       "kind": "tool",
       "id": "add_battle_screens",
       "code": "studio/add_battle_screens.luau",
       "input": "studio/add_battle_screens.json",
-      "description": "Puts the battle's screens in the game's HUD, or takes them out: army strength, a map, a card for each regiment, orders and formations, in one of five looks. It replaces only its own part of the HUD.",
-      "faces": [{"socket": "popup", "label": "Add battle screens"}]
+      "description": "Puts the battle's screens in the game's HUD, or takes them out: army strength, a map, a card for each regiment, orders and formations, in one of five looks. It replaces only its own part of the HUD."
     },
     {
       "kind": "tool",
       "id": "read_battle",
       "code": "studio/read_battle.luau",
       "input": "studio/read_battle.json",
-      "description": "Reads the battle in the game: each army's regiments, soldiers, worth and leader, where every regiment stands and faces, and what would stop or spoil the battle. It changes nothing in the game.",
-      "faces": [{"socket": "popup", "label": "Read the battle"}]
+      "description": "Reads the battle in the game: each army's regiments, soldiers, worth and leader, where every regiment stands and faces, and what would stop or spoil the battle. It changes nothing in the game."
     },
     {
       "kind": "check",

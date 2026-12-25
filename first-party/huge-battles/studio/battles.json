@@ -11,9 +11,16 @@
    "group": "Plan",
    "ui": [
     {
-     "astryx": "Banner",
+     "astryx": "VStack",
      "when": {"key": "banner_title", "not": ""},
-     "bind": {"status": "banner_status", "title": "banner_title", "description": "banner_more"}
+     "props": {"gap": 0},
+     "children": [
+      {
+       "astryx": "Banner",
+       "when": {"key": "banner_status", "not": "success"},
+       "bind": {"status": "banner_status", "title": "banner_title", "description": "banner_more"}
+      }
+     ]
     },
     {
      "astryx": "HStack",
@@ -596,7 +603,7 @@
        "label": "How it stands in your game",
        "min": 420,
        "start": 760,
-       "ui": [{"stage": "new_battle", "height": 640}]
+       "ui": [{"stage": "new_battle", "height": 400}]
       }
      ]
     }
@@ -609,9 +616,16 @@
    "group": "Plan",
    "ui": [
     {
-     "astryx": "Banner",
+     "astryx": "VStack",
      "when": {"key": "banner_title", "not": ""},
-     "bind": {"status": "banner_status", "title": "banner_title", "description": "banner_more"}
+     "props": {"gap": 0},
+     "children": [
+      {
+       "astryx": "Banner",
+       "when": {"key": "banner_status", "not": "success"},
+       "bind": {"status": "banner_status", "title": "banner_title", "description": "banner_more"}
+      }
+     ]
     },
     {
      "astryx": "EmptyState",
@@ -665,7 +679,7 @@
               }
              ]
             },
-            {"astryx": "Switch", "key": "field_names", "default": true, "props": {"label": "Army names"}}
+            {"astryx": "Switch", "key": "field_names", "default": false, "props": {"label": "Names"}}
            ]
           }
          ]
@@ -720,7 +734,7 @@
          "ui": [
           {
            "astryx": "ScrollableArea",
-           "props": {"label": "The armies", "height": 600},
+           "props": {"label": "The armies", "height": 400},
            "children": [
             {
              "astryx": "TreeList",
@@ -732,98 +746,30 @@
           }
          ]
         },
-        {"label": "The battlefield", "min": 400, "start": 580, "ui": [{"stage": "field", "height": 600}]},
+        {"label": "The battlefield", "min": 400, "start": 580, "ui": [{"stage": "field", "height": 400}]},
         {
          "label": "What is picked",
          "min": 250,
          "start": 290,
          "ui": [
           {
-           "astryx": "EmptyState",
-           "when": {"key": "read.read_battle.picked", "is": "none"},
-           "props": {
-            "title": "Pick a regiment",
-            "icon": "pointer",
-            "isCompact": true,
-            "description": "Click one on the field or in the list. Drag it to move it, or drag over open ground to draw its new line."
-           }
-          },
-          {
            "astryx": "VStack",
-           "when": {"key": "read.read_battle.picked", "is": "army"},
-           "props": {"gap": 3},
+           "props": {"gap": 0, "padding": 2},
            "children": [
             {
-             "astryx": "HStack",
-             "props": {"gap": 2, "vAlign": "center"},
-             "children": [
-              {
-               "astryx": "StackItem",
-               "props": {"size": "fill"},
-               "children": [
-                {"astryx": "Heading", "bind": {"children": "read.read_battle.whole.name"}, "props": {"level": 4}}
-               ]
-              },
-              {
-               "astryx": "StackItem",
-               "props": {"size": "hug"},
-               "children": [
-                {
-                 "astryx": "Badge",
-                 "bind": {"label": "read.read_battle.whole.side", "variant": "read.read_battle.whole.tone"}
-                }
-               ]
-              }
-             ]
+             "astryx": "EmptyState",
+             "when": {"key": "read.read_battle.picked", "is": "none"},
+             "props": {
+              "title": "Pick a regiment",
+              "icon": "pointer",
+              "isCompact": true,
+              "description": "Click one on the field or in the list. Drag it to move it, or drag over open ground to draw its new line."
+             }
             },
-            {"astryx": "Text", "props": {"type": "supporting"}, "bind": {"children": "read.read_battle.whole.kinds"}},
-            {
-             "astryx": "Grid",
-             "props": {"columns": 2, "gap": 2},
-             "children": [
-              {
-               "astryx": "Text",
-               "props": {"type": "label", "hasTabularNumbers": true},
-               "bind": {"children": "read.read_battle.whole.soldiers_words"}
-              },
-              {
-               "astryx": "Text",
-               "props": {"type": "label", "hasTabularNumbers": true},
-               "bind": {"children": "read.read_battle.whole.regiments_words"}
-              }
-             ]
-            },
-            {
-             "astryx": "ProgressBar",
-             "bind": {"value": "read.read_battle.whole.share_percent"},
-             "props": {"label": "Share of the field's strength", "max": 100, "hasValueLabel": true}
-            },
-            {
-             "astryx": "Text",
-             "props": {"type": "supporting"},
-             "children": "Drag any of its regiments to move the whole army, or drag over open ground to draw its new front."
-            },
-            {
-             "astryx": "HStack",
-             "props": {"gap": 1, "vAlign": "center"},
-             "children": [
-              {
-               "astryx": "Button",
-               "open": {"page": "line_up"},
-               "props": {"label": "Line it up another way", "variant": "secondary", "size": "sm", "icon": "list"}
-              }
-             ]
-            }
-           ]
-          },
-          {
-           "astryx": "VStack",
-           "when": {"key": "read.read_battle.picked", "is": "one"},
-           "props": {"gap": 4},
-           "children": [
             {
              "astryx": "VStack",
-             "props": {"gap": 1},
+             "when": {"key": "read.read_battle.whole"},
+             "props": {"gap": 3},
              "children": [
               {
                "astryx": "HStack",
@@ -833,7 +779,7 @@
                  "astryx": "StackItem",
                  "props": {"size": "fill"},
                  "children": [
-                  {"astryx": "Heading", "bind": {"children": "read.read_battle.unit.name"}, "props": {"level": 4}}
+                  {"astryx": "Heading", "bind": {"children": "read.read_battle.whole.name"}, "props": {"level": 4}}
                  ]
                 },
                 {
@@ -842,197 +788,51 @@
                  "children": [
                   {
                    "astryx": "Badge",
-                   "bind": {"label": "read.read_battle.unit.army", "variant": "read.read_battle.unit.tone"}
+                   "bind": {"label": "read.read_battle.whole.side", "variant": "read.read_battle.whole.tone"}
                   }
                  ]
-                }
-               ]
-              },
-              {"astryx": "Text", "props": {"type": "supporting"}, "bind": {"children": "read.read_battle.unit.about"}}
-             ]
-            },
-            {
-             "astryx": "Grid",
-             "props": {"columns": 2, "gap": 2},
-             "children": [
-              {
-               "astryx": "VStack",
-               "props": {"gap": 0},
-               "children": [
-                {
-                 "astryx": "Text",
-                 "props": {"type": "label", "hasTabularNumbers": true},
-                 "bind": {"children": "read.read_battle.unit.soldiers_words"}
-                },
-                {
-                 "astryx": "Text",
-                 "props": {"type": "supporting"},
-                 "bind": {"children": "read.read_battle.unit.size"}
-                }
-               ]
-              },
-              {
-               "astryx": "VStack",
-               "props": {"gap": 0},
-               "children": [
-                {"astryx": "Text", "props": {"type": "label"}, "bind": {"children": "read.read_battle.unit.faces"}},
-                {
-                 "astryx": "Text",
-                 "props": {"type": "supporting"},
-                 "bind": {"children": "read.read_battle.unit.reach_words"}
-                }
-               ]
-              }
-             ]
-            },
-            {
-             "astryx": "Text",
-             "props": {"type": "supporting"},
-             "bind": {"children": "read.read_battle.unit.notes"},
-             "when": {"key": "read.read_battle.unit.notes", "not": ""}
-            },
-            {
-             "astryx": "HStack",
-             "props": {"gap": 1, "vAlign": "center", "wrap": "wrap"},
-             "children": [
-              {
-               "astryx": "Button",
-               "props": {"label": "Face the enemy", "variant": "secondary", "size": "sm", "icon": "compass"},
-               "run": "set_regiments",
-               "args": {"which": {"bind": "read.read_battle.unit.object"}, "action": "face_enemy"}
-              },
-              {
-               "astryx": "IconButton",
-               "run": "set_regiments",
-               "args": {"which": {"bind": "read.read_battle.unit.object"}, "action": "turn_left"},
-               "props": {"label": "Turn left", "icon": "undo", "variant": "secondary", "size": "sm"}
-              },
-              {
-               "astryx": "IconButton",
-               "run": "set_regiments",
-               "args": {"which": {"bind": "read.read_battle.unit.object"}, "action": "turn_right"},
-               "props": {"label": "Turn right", "icon": "redo", "variant": "secondary", "size": "sm"}
-              },
-              {
-               "astryx": "MoreMenu",
-               "props": {
-                "label": "More for this regiment",
-                "size": "sm",
-                "items": [
-                 {
-                  "label": "Turn round",
-                  "icon": "restart",
-                  "run": "set_regiments",
-                  "args": {"which": {"bind": "read.read_battle.unit.object"}, "action": "turn_round"}
-                 },
-                 {
-                  "label": "Copy it",
-                  "icon": "copy",
-                  "run": "set_regiments",
-                  "args": {"which": {"bind": "read.read_battle.unit.object"}, "action": "copy"}
-                 },
-                 {
-                  "label": "Give it the general",
-                  "icon": "star",
-                  "run": "set_regiments",
-                  "args": {"which": {"bind": "read.read_battle.unit.object"}, "general": true}
-                 },
-                 {
-                  "label": "Stand its ground",
-                  "icon": "shield",
-                  "run": "set_regiments",
-                  "args": {"which": {"bind": "read.read_battle.unit.object"}, "stands": true}
-                 },
-                 {
-                  "label": "Go where the army goes",
-                  "icon": "route",
-                  "run": "set_regiments",
-                  "args": {"which": {"bind": "read.read_battle.unit.object"}, "stands": false}
-                 },
-                 {
-                  "label": "Remove it",
-                  "icon": "trash",
-                  "destructive": true,
-                  "run": "set_regiments",
-                  "args": {"which": {"bind": "read.read_battle.unit.object"}, "action": "remove"}
-                 }
-                ]
-               }
-              }
-             ]
-            },
-            {
-             "astryx": "VStack",
-             "props": {"gap": 1},
-             "children": [
-              {"astryx": "Text", "props": {"type": "label"}, "children": "How many"},
-              {
-               "astryx": "HStack",
-               "props": {"gap": 1, "vAlign": "center", "wrap": "wrap"},
-               "children": [
-                {
-                 "astryx": "Button",
-                 "props": {"label": "A quarter fewer", "variant": "secondary", "size": "sm", "icon": "minus"},
-                 "run": "set_regiments",
-                 "args": {"which": {"bind": "read.read_battle.unit.object"}, "percent": 75}
-                },
-                {
-                 "astryx": "Button",
-                 "props": {"label": "A quarter more", "variant": "secondary", "size": "sm", "icon": "plus"},
-                 "run": "set_regiments",
-                 "args": {"which": {"bind": "read.read_battle.unit.object"}, "percent": 125}
-                },
-                {
-                 "astryx": "Button",
-                 "props": {"label": "Twice", "variant": "secondary", "size": "sm"},
-                 "run": "set_regiments",
-                 "args": {"which": {"bind": "read.read_battle.unit.object"}, "percent": 200}
-                }
-               ]
-              }
-             ]
-            },
-            {
-             "astryx": "VStack",
-             "props": {"gap": 1},
-             "children": [
-              {"astryx": "Text", "props": {"type": "label"}, "children": "Formation"},
-              {
-               "astryx": "HStack",
-               "props": {"gap": 1, "vAlign": "center", "wrap": "wrap"},
-               "children": [
-                {
-                 "astryx": "Token",
-                 "run": "set_regiments",
-                 "args": {"which": {"bind": "read.read_battle.unit.object"}, "formation": {"bind": "item.id"}},
-                 "each": "read.read_battle.unit.forms",
-                 "bind": {"label": "item.name", "color": "item.color"},
-                 "props": {"size": "sm"}
                 }
                ]
               },
               {
                "astryx": "Text",
                "props": {"type": "supporting"},
-               "bind": {"children": "read.read_battle.unit.formation_about"}
-              }
-             ]
-            },
-            {
-             "astryx": "Collapsible",
-             "props": {"trigger": "Kind of soldier", "defaultIsOpen": false},
-             "children": [
+               "bind": {"children": "read.read_battle.whole.kinds"}
+              },
               {
-               "astryx": "HStack",
-               "props": {"gap": 1, "vAlign": "center", "wrap": "wrap"},
+               "astryx": "Grid",
+               "props": {"columns": 2, "gap": 2},
                "children": [
                 {
-                 "astryx": "Token",
-                 "run": "set_regiments",
-                 "args": {"which": {"bind": "read.read_battle.unit.object"}, "kind": {"bind": "item.id"}},
-                 "each": "read.read_battle.unit.kinds",
-                 "bind": {"label": "item.name", "color": "item.color"},
-                 "props": {"size": "sm"}
+                 "astryx": "Text",
+                 "props": {"type": "label", "hasTabularNumbers": true},
+                 "bind": {"children": "read.read_battle.whole.soldiers_words"}
+                },
+                {
+                 "astryx": "Text",
+                 "props": {"type": "label", "hasTabularNumbers": true},
+                 "bind": {"children": "read.read_battle.whole.regiments_words"}
+                }
+               ]
+              },
+              {
+               "astryx": "ProgressBar",
+               "bind": {"value": "read.read_battle.whole.share_percent"},
+               "props": {"label": "Share of the field's strength", "max": 100, "hasValueLabel": true}
+              },
+              {
+               "astryx": "Text",
+               "props": {"type": "supporting"},
+               "children": "Drag any of its regiments to move the whole army, or drag over open ground to draw its new front."
+              },
+              {
+               "astryx": "HStack",
+               "props": {"gap": 1, "vAlign": "center"},
+               "children": [
+                {
+                 "astryx": "Button",
+                 "open": {"page": "line_up"},
+                 "props": {"label": "Line it up another way", "variant": "secondary", "size": "sm", "icon": "list"}
                 }
                ]
               }
@@ -1040,60 +840,288 @@
             },
             {
              "astryx": "VStack",
-             "props": {"gap": 2},
+             "when": {"key": "read.read_battle.unit"},
+             "props": {"gap": 4},
              "children": [
-              {"astryx": "Text", "props": {"type": "label"}, "children": "What it is good at"},
               {
-               "astryx": "ProgressBar",
-               "bind": {"value": "read.read_battle.unit.attack"},
-               "props": {"label": "Attack", "max": 100, "variant": "accent"}
+               "astryx": "VStack",
+               "props": {"gap": 1},
+               "children": [
+                {
+                 "astryx": "HStack",
+                 "props": {"gap": 2, "vAlign": "center"},
+                 "children": [
+                  {
+                   "astryx": "StackItem",
+                   "props": {"size": "fill"},
+                   "children": [
+                    {"astryx": "Heading", "bind": {"children": "read.read_battle.unit.name"}, "props": {"level": 4}}
+                   ]
+                  },
+                  {
+                   "astryx": "StackItem",
+                   "props": {"size": "hug"},
+                   "children": [
+                    {
+                     "astryx": "Badge",
+                     "bind": {"label": "read.read_battle.unit.army", "variant": "read.read_battle.unit.tone"}
+                    }
+                   ]
+                  }
+                 ]
+                },
+                {
+                 "astryx": "Text",
+                 "props": {"type": "supporting"},
+                 "bind": {"children": "read.read_battle.unit.about"}
+                }
+               ]
               },
               {
-               "astryx": "ProgressBar",
-               "bind": {"value": "read.read_battle.unit.defence"},
-               "props": {"label": "Defence", "max": 100, "variant": "accent"}
+               "astryx": "Grid",
+               "props": {"columns": 2, "gap": 2},
+               "children": [
+                {
+                 "astryx": "VStack",
+                 "props": {"gap": 0},
+                 "children": [
+                  {
+                   "astryx": "Text",
+                   "props": {"type": "label", "hasTabularNumbers": true},
+                   "bind": {"children": "read.read_battle.unit.soldiers_words"}
+                  },
+                  {
+                   "astryx": "Text",
+                   "props": {"type": "supporting"},
+                   "bind": {"children": "read.read_battle.unit.size"}
+                  }
+                 ]
+                },
+                {
+                 "astryx": "VStack",
+                 "props": {"gap": 0},
+                 "children": [
+                  {"astryx": "Text", "props": {"type": "label"}, "bind": {"children": "read.read_battle.unit.faces"}},
+                  {
+                   "astryx": "Text",
+                   "props": {"type": "supporting"},
+                   "bind": {"children": "read.read_battle.unit.reach_words"}
+                  }
+                 ]
+                }
+               ]
               },
               {
-               "astryx": "ProgressBar",
-               "bind": {"value": "read.read_battle.unit.charge"},
-               "props": {"label": "Charge", "max": 100, "variant": "accent"}
+               "astryx": "Text",
+               "props": {"type": "supporting"},
+               "bind": {"children": "read.read_battle.unit.notes"},
+               "when": {"key": "read.read_battle.unit.notes", "not": ""}
               },
               {
-               "astryx": "ProgressBar",
-               "bind": {"value": "read.read_battle.unit.morale"},
-               "props": {"label": "Nerve", "max": 100, "variant": "accent"}
+               "astryx": "HStack",
+               "props": {"gap": 1, "vAlign": "center", "wrap": "wrap"},
+               "children": [
+                {
+                 "astryx": "Button",
+                 "props": {"label": "Face the enemy", "variant": "secondary", "size": "sm", "icon": "compass"},
+                 "run": "set_regiments",
+                 "args": {"which": {"bind": "read.read_battle.unit.object"}, "action": "face_enemy"}
+                },
+                {
+                 "astryx": "IconButton",
+                 "run": "set_regiments",
+                 "args": {"which": {"bind": "read.read_battle.unit.object"}, "action": "turn_left"},
+                 "props": {"label": "Turn left", "icon": "undo", "variant": "secondary", "size": "sm"}
+                },
+                {
+                 "astryx": "IconButton",
+                 "run": "set_regiments",
+                 "args": {"which": {"bind": "read.read_battle.unit.object"}, "action": "turn_right"},
+                 "props": {"label": "Turn right", "icon": "redo", "variant": "secondary", "size": "sm"}
+                },
+                {
+                 "astryx": "MoreMenu",
+                 "props": {
+                  "label": "More for this regiment",
+                  "size": "sm",
+                  "items": [
+                   {
+                    "label": "Turn round",
+                    "icon": "restart",
+                    "run": "set_regiments",
+                    "args": {"which": {"bind": "read.read_battle.unit.object"}, "action": "turn_round"}
+                   },
+                   {
+                    "label": "Copy it",
+                    "icon": "copy",
+                    "run": "set_regiments",
+                    "args": {"which": {"bind": "read.read_battle.unit.object"}, "action": "copy"}
+                   },
+                   {
+                    "label": "Give it the general",
+                    "icon": "star",
+                    "run": "set_regiments",
+                    "args": {"which": {"bind": "read.read_battle.unit.object"}, "general": true}
+                   },
+                   {
+                    "label": "Stand its ground",
+                    "icon": "shield",
+                    "run": "set_regiments",
+                    "args": {"which": {"bind": "read.read_battle.unit.object"}, "stands": true}
+                   },
+                   {
+                    "label": "Go where the army goes",
+                    "icon": "route",
+                    "run": "set_regiments",
+                    "args": {"which": {"bind": "read.read_battle.unit.object"}, "stands": false}
+                   },
+                   {
+                    "label": "Remove it",
+                    "icon": "trash",
+                    "destructive": true,
+                    "run": "set_regiments",
+                    "args": {"which": {"bind": "read.read_battle.unit.object"}, "action": "remove"}
+                   }
+                  ]
+                 }
+                }
+               ]
               },
               {
-               "astryx": "ProgressBar",
-               "bind": {"value": "read.read_battle.unit.speed"},
-               "props": {"label": "Speed", "max": 100, "variant": "accent"}
+               "astryx": "VStack",
+               "props": {"gap": 1},
+               "children": [
+                {"astryx": "Text", "props": {"type": "label"}, "children": "How many"},
+                {
+                 "astryx": "HStack",
+                 "props": {"gap": 1, "vAlign": "center", "wrap": "wrap"},
+                 "children": [
+                  {
+                   "astryx": "Button",
+                   "props": {"label": "A quarter fewer", "variant": "secondary", "size": "sm", "icon": "minus"},
+                   "run": "set_regiments",
+                   "args": {"which": {"bind": "read.read_battle.unit.object"}, "percent": 75}
+                  },
+                  {
+                   "astryx": "Button",
+                   "props": {"label": "A quarter more", "variant": "secondary", "size": "sm", "icon": "plus"},
+                   "run": "set_regiments",
+                   "args": {"which": {"bind": "read.read_battle.unit.object"}, "percent": 125}
+                  },
+                  {
+                   "astryx": "Button",
+                   "props": {"label": "Twice", "variant": "secondary", "size": "sm"},
+                   "run": "set_regiments",
+                   "args": {"which": {"bind": "read.read_battle.unit.object"}, "percent": 200}
+                  }
+                 ]
+                }
+               ]
               },
               {
-               "astryx": "ProgressBar",
-               "bind": {"value": "read.read_battle.unit.reach"},
-               "props": {"label": "Reach", "max": 100, "variant": "accent"},
-               "when": {"key": "read.read_battle.unit.shoots", "is": true}
+               "astryx": "VStack",
+               "props": {"gap": 1},
+               "children": [
+                {"astryx": "Text", "props": {"type": "label"}, "children": "Formation"},
+                {
+                 "astryx": "HStack",
+                 "props": {"gap": 1, "vAlign": "center", "wrap": "wrap"},
+                 "children": [
+                  {
+                   "astryx": "Token",
+                   "run": "set_regiments",
+                   "args": {"which": {"bind": "read.read_battle.unit.object"}, "formation": {"bind": "item.id"}},
+                   "each": "read.read_battle.unit.forms",
+                   "bind": {"label": "item.name", "color": "item.color"},
+                   "props": {"size": "sm"}
+                  }
+                 ]
+                },
+                {
+                 "astryx": "Text",
+                 "props": {"type": "supporting"},
+                 "bind": {"children": "read.read_battle.unit.formation_about"}
+                }
+               ]
+              },
+              {
+               "astryx": "Collapsible",
+               "props": {"trigger": "Kind of soldier", "defaultIsOpen": false},
+               "children": [
+                {
+                 "astryx": "HStack",
+                 "props": {"gap": 1, "vAlign": "center", "wrap": "wrap"},
+                 "children": [
+                  {
+                   "astryx": "Token",
+                   "run": "set_regiments",
+                   "args": {"which": {"bind": "read.read_battle.unit.object"}, "kind": {"bind": "item.id"}},
+                   "each": "read.read_battle.unit.kinds",
+                   "bind": {"label": "item.name", "color": "item.color"},
+                   "props": {"size": "sm"}
+                  }
+                 ]
+                }
+               ]
+              },
+              {
+               "astryx": "VStack",
+               "props": {"gap": 2},
+               "children": [
+                {"astryx": "Text", "props": {"type": "label"}, "children": "What it is good at"},
+                {
+                 "astryx": "ProgressBar",
+                 "bind": {"value": "read.read_battle.unit.attack"},
+                 "props": {"label": "Attack", "max": 100, "variant": "accent"}
+                },
+                {
+                 "astryx": "ProgressBar",
+                 "bind": {"value": "read.read_battle.unit.defence"},
+                 "props": {"label": "Defence", "max": 100, "variant": "accent"}
+                },
+                {
+                 "astryx": "ProgressBar",
+                 "bind": {"value": "read.read_battle.unit.charge"},
+                 "props": {"label": "Charge", "max": 100, "variant": "accent"}
+                },
+                {
+                 "astryx": "ProgressBar",
+                 "bind": {"value": "read.read_battle.unit.morale"},
+                 "props": {"label": "Nerve", "max": 100, "variant": "accent"}
+                },
+                {
+                 "astryx": "ProgressBar",
+                 "bind": {"value": "read.read_battle.unit.speed"},
+                 "props": {"label": "Speed", "max": 100, "variant": "accent"}
+                },
+                {
+                 "astryx": "ProgressBar",
+                 "bind": {"value": "read.read_battle.unit.reach"},
+                 "props": {"label": "Reach", "max": 100, "variant": "accent"},
+                 "when": {"key": "read.read_battle.unit.shoots", "is": true}
+                }
+               ]
+              },
+              {
+               "astryx": "Button",
+               "props": {
+                "label": "Find it in the scene for every setting",
+                "variant": "secondary",
+                "size": "sm",
+                "icon": "pointer"
+               },
+               "when": {"key": "read.read_battle.unit.in_scene", "is": false},
+               "open": {"object": {"key": "read.read_battle.unit.object"}}
+              },
+              {
+               "astryx": "VStack",
+               "when": {"key": "read.read_battle.unit.in_scene", "is": true},
+               "props": {"gap": 2},
+               "children": [
+                {"astryx": "Text", "props": {"type": "label"}, "children": "All its settings"},
+                {"settings": "chosen", "only": ["Regiment"]}
+               ]
               }
-             ]
-            },
-            {
-             "astryx": "Button",
-             "props": {
-              "label": "Find it in the scene for every setting",
-              "variant": "secondary",
-              "size": "sm",
-              "icon": "pointer"
-             },
-             "when": {"key": "read.read_battle.unit.in_scene", "is": false},
-             "open": {"object": {"key": "read.read_battle.unit.object"}}
-            },
-            {
-             "astryx": "VStack",
-             "when": {"key": "read.read_battle.unit.in_scene", "is": true},
-             "props": {"gap": 2},
-             "children": [
-              {"astryx": "Text", "props": {"type": "label"}, "children": "All its settings"},
-              {"settings": "chosen", "only": ["Regiment"]}
              ]
             }
            ]
@@ -1119,9 +1147,16 @@
    "group": "Plan",
    "ui": [
     {
-     "astryx": "Banner",
+     "astryx": "VStack",
      "when": {"key": "banner_title", "not": ""},
-     "bind": {"status": "banner_status", "title": "banner_title", "description": "banner_more"}
+     "props": {"gap": 0},
+     "children": [
+      {
+       "astryx": "Banner",
+       "when": {"key": "banner_status", "not": "success"},
+       "bind": {"status": "banner_status", "title": "banner_title", "description": "banner_more"}
+      }
+     ]
     },
     {
      "astryx": "EmptyState",
@@ -1154,7 +1189,7 @@
         {
          "astryx": "Text",
          "props": {"type": "supporting"},
-         "children": "It keeps its place and its front, and its regiments find new ones. The arrows show where each one goes."
+         "children": "It keeps its place and its front, and its regiments find new ones. Make it keeps them there."
         }
        ]
       },
@@ -1261,7 +1296,7 @@
           }
          ]
         },
-        {"label": "The army", "min": 420, "start": 790, "ui": [{"stage": "line_up", "height": 620}]}
+        {"label": "The army", "min": 420, "start": 790, "ui": [{"stage": "line_up", "height": 400}]}
        ]
       }
      ]
@@ -1714,9 +1749,16 @@
    "group": "Army book",
    "ui": [
     {
-     "astryx": "Banner",
+     "astryx": "VStack",
      "when": {"key": "banner_title", "not": ""},
-     "bind": {"status": "banner_status", "title": "banner_title", "description": "banner_more"}
+     "props": {"gap": 0},
+     "children": [
+      {
+       "astryx": "Banner",
+       "when": {"key": "banner_status", "not": "success"},
+       "bind": {"status": "banner_status", "title": "banner_title", "description": "banner_more"}
+      }
+     ]
     },
     {
      "astryx": "VStack",
@@ -1740,7 +1782,7 @@
        "ui": [
         {
          "astryx": "ScrollableArea",
-         "props": {"label": "Kinds of soldier", "height": 600},
+         "props": {"label": "Kinds of soldier", "height": 400},
          "children": [
           {
            "astryx": "TreeList",
@@ -1752,7 +1794,7 @@
         }
        ]
       },
-      {"label": "In your game", "min": 400, "start": 560, "ui": [{"stage": "recruit", "height": 600}]},
+      {"label": "In your game", "min": 400, "start": 560, "ui": [{"stage": "recruit", "height": 400}]},
       {
        "label": "The kind picked",
        "min": 250,
@@ -1760,7 +1802,7 @@
        "ui": [
         {
          "astryx": "VStack",
-         "props": {"gap": 3},
+         "props": {"gap": 3, "padding": 2},
          "children": [
           {
            "astryx": "VStack",
@@ -2095,9 +2137,16 @@
    "group": "Army book",
    "ui": [
     {
-     "astryx": "Banner",
+     "astryx": "VStack",
      "when": {"key": "banner_title", "not": ""},
-     "bind": {"status": "banner_status", "title": "banner_title", "description": "banner_more"}
+     "props": {"gap": 0},
+     "children": [
+      {
+       "astryx": "Banner",
+       "when": {"key": "banner_status", "not": "success"},
+       "bind": {"status": "banner_status", "title": "banner_title", "description": "banner_more"}
+      }
+     ]
     },
     {
      "astryx": "EmptyState",
@@ -2144,7 +2193,7 @@
          "ui": [
           {
            "astryx": "ScrollableArea",
-           "props": {"label": "Formations", "height": 560},
+           "props": {"label": "Formations", "height": 400},
            "children": [
             {
              "astryx": "TreeList",
@@ -2156,7 +2205,7 @@
           }
          ]
         },
-        {"label": "On a regiment of yours", "min": 400, "start": 580, "ui": [{"stage": "formation", "height": 560}]},
+        {"label": "On a regiment of yours", "min": 400, "start": 580, "ui": [{"stage": "formation", "height": 400}]},
         {
          "label": "The formation picked",
          "min": 230,
@@ -2164,7 +2213,7 @@
          "ui": [
           {
            "astryx": "VStack",
-           "props": {"gap": 3},
+           "props": {"gap": 3, "padding": 2},
            "children": [
             {
              "astryx": "VStack",
@@ -2570,9 +2619,16 @@
    "group": "Game",
    "ui": [
     {
-     "astryx": "Banner",
+     "astryx": "VStack",
      "when": {"key": "banner_title", "not": ""},
-     "bind": {"status": "banner_status", "title": "banner_title", "description": "banner_more"}
+     "props": {"gap": 0},
+     "children": [
+      {
+       "astryx": "Banner",
+       "when": {"key": "banner_status", "not": "success"},
+       "bind": {"status": "banner_status", "title": "banner_title", "description": "banner_more"}
+      }
+     ]
     },
     {
      "astryx": "EmptyState",
@@ -2691,7 +2747,7 @@
           }
          ]
         },
-        {"label": "Over your battle", "min": 420, "start": 800, "ui": [{"stage": "screens", "height": 620}]}
+        {"label": "Over your battle", "min": 420, "start": 800, "ui": [{"stage": "screens", "height": 400}]}
        ]
       }
      ]

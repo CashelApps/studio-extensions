@@ -20,6 +20,8 @@ Army.MOST = 4
 -- What an army is called in ids, and the colour its banners fly.
 Army.WORDS = { "blue", "red", "gold", "green" }
 Army.COLOURS = { "#4a90e2ff", "#d9483bff", "#e0a526ff", "#4fa65aff" }
+-- The same colours, light enough to read as words on a dark plate.
+Army.INKS = { "#8fc1ffff", "#ff9a8fff", "#ffd166ff", "#93e09eff" }
 Army.TONES = { "blue", "red", "yellow", "green" }
 
 -- What each part starts with, as its settings in the plugin say. A game's

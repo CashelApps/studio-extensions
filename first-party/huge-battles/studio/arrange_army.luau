@@ -16,22 +16,10 @@ local function move(model, r, x: number, z: number, edits)
 end
 
 -- What the planner's view of a line-up shows: the army from above and behind
--- it, with an arrow from where each regiment stood.
-local function seen(model, own, was, says: string)
-	local list = {}
-	local fx, fz = own[1].fx, own[1].fz
-	for i, r in own do
-		if was then
-			Stage.went(model, list, was[i], r)
-		end
-	end
+-- it, each regiment where it would stand.
+local function seen(model, own, says: string)
 	local _, _, look_x, look_z = Army.front_of(model, own)
-	Stage.names(model, list)
-	local all = table.clone(own)
-	for _, before in was or {} do
-		table.insert(all, before)
-	end
-	return { says = says, drawings = list, look = Stage.over(model, all, look_x or fx, look_z or fz, 48) }
+	return { says = says, look = Stage.over(model, own, look_x or own[1].fx, look_z or own[1].fz, 28) }
 end
 
 function run(input)
@@ -76,13 +64,9 @@ function run(input)
 	end
 	if not (style or gap) then
 		if view then
-			return seen(model, own, nil, "Pick a way to line up and the army tries it here.")
+			return seen(model, own, "Pick a way to line up and the army tries it here.")
 		end
 		error("Say how it should stand: a `style`, a `gap` to the enemy in metres, or both.", 0)
-	end
-	local was = {}
-	for i, r in own do
-		was[i] = { x = r.x, y = r.y, z = r.z, fx = r.fx, fz = r.fz, s = table.clone(r.s) }
 	end
 	local x, z, fx, fz = Army.front_of(model, own)
 	if gap then
@@ -134,7 +118,7 @@ function run(input)
 	})
 	local says = if problem then `{words}. {problem.title}. {problem.text}` else `{words}.`
 	if view then
-		return seen(model, own, was, says)
+		return seen(model, own, says)
 	end
 	return { says = says, page = "field" }
 end

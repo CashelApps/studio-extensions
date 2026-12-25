@@ -10,8 +10,9 @@ local Stage = {}
 -- The regiment picked, a regiment's new place and a patch of ground.
 local PICKED, NEW, PATCH = "#ffd166ff", "#ffffffff", "#7dd3fcff"
 
--- How far over the grass a line is drawn, and a regiment's name.
-local OVER, NAME_UP = 0.3, 5
+-- How far over the grass a line is drawn, what a patch of ground does, and an
+-- army's name, which clears the heads and the banners of the soldiers behind.
+local OVER, WORDS_UP, ARMY_UP = 0.3, 6, 14
 
 -- The most patches of ground a view rings.
 local GROUNDS = 40
@@ -31,9 +32,9 @@ end
 -- What is drawn over the field
 ---------------------------------------------------------------------------
 
-function Stage.label(model, list, r, text: string, colour: string?)
+local function label(model, list, r, text: string, colour: string, up: number)
 	table.insert(list, {
-		kind = "label", at = Stage.point(model, r.x, (r.y or 0) + NAME_UP, r.z), text = Say.cut(text, 32), colour = colour or PICKED,
+		kind = "label", at = Stage.point(model, r.x, (r.y or 0) + up, r.z), text = Say.cut(text, 32), colour = colour,
 	})
 end
 
@@ -74,20 +75,17 @@ function Stage.names(model, list)
 	for army = 1, Army.MOST do
 		local s = sums[army]
 		if s then
-			local over = { x = s.x / s.n, y = s.y + NAME_UP, z = s.z / s.n }
-			Stage.label(model, list, over, Army.name(model, army), Army.COLOURS[army])
+			label(model, list, { x = s.x / s.n, y = s.y, z = s.z / s.n }, Army.name(model, army), Army.INKS[army], ARMY_UP)
 		end
 	end
 end
 
--- What a view calls each patch of ground, by its place in the list: the
--- first patch of a stretch speaks for all of it, and the rest have none. A
+-- The patches of ground as stretches, such as every patch of one river: a
 -- patch joins the stretch of one before it that it touches and that slows
--- soldiers and stops shots as much.
+-- soldiers and stops shots as much. Each is a list of its patches.
 local function stretches(grounds)
-	local of, many = {}, {}
+	local of, out = {}, {}
 	for i, ground in grounds do
-		of[i] = i
 		for before = 1, i - 1 do
 			local other = grounds[before]
 			local far = math.sqrt((ground.x - other.x) ^ 2 + (ground.z - other.z) ^ 2)
@@ -96,31 +94,47 @@ local function stretches(grounds)
 				break
 			end
 		end
-		many[of[i]] = (many[of[i]] or 0) + 1
+		if not of[i] then
+			of[i] = {}
+			table.insert(out, of[i])
+		end
+		table.insert(of[i], ground)
 	end
-	local names = {}
-	for first, count in many do
-		local name = grounds[first].name
-		-- "River 1" is "River" once it speaks for the whole of it.
-		local plain = string.gsub(name, "%s*%d+$", "")
-		names[first] = if count > 1 and plain ~= "" then plain else name
-	end
-	return names
+	return out
 end
 
--- A ring round each patch of ground, and what each stretch of it does.
+-- What each stretch of ground does, in words over the middle of it, and a
+-- ring round a patch that lies alone: a river of many already shows where it
+-- goes. For the view from above, where they are a map: from the side they
+-- would only cross the soldiers.
 function Stage.grounds(model, list)
-	local said = stretches(model.grounds)
-	for i, ground in model.grounds do
-		if i > GROUNDS then
-			break
+	local ringed = 0
+	for _, patches in stretches(model.grounds) do
+		local x, z = 0, 0
+		for _, ground in patches do
+			x += ground.x / #patches
+			z += ground.z / #patches
+			if #patches == 1 and ringed < GROUNDS then
+				ringed += 1
+				table.insert(list, {
+					kind = "ring", at = Stage.point(model, ground.x, Army.ground_y(model, ground.x, ground.z, 0) + OVER, ground.z),
+					radius = ground.s.radius, colour = PATCH,
+				})
+			end
 		end
-		local y = Army.ground_y(model, ground.x, ground.z, 0)
-		table.insert(list, { kind = "ring", at = Stage.point(model, ground.x, y + OVER, ground.z), radius = ground.s.radius, colour = PATCH })
-		if said[i] then
-			local words = if ground.s.going < 1 then "slow" elseif ground.s.going > 1 then "quick" else "cover"
-			Stage.label(model, list, { x = ground.x, y = y, z = ground.z }, `{Say.cut(said[i], 24)}: {words}`, PATCH)
+		-- The patch nearest the middle: a bend's own middle is off it.
+		local first, near = patches[1], 1e18
+		for _, ground in patches do
+			local far = (ground.x - x) ^ 2 + (ground.z - z) ^ 2
+			if far < near then
+				first, near = ground, far
+			end
 		end
+		-- "River 1" is "River" once it speaks for the whole of it.
+		local plain = string.gsub(first.name, "%s*%d+$", "")
+		local name = if #patches > 1 and plain ~= "" then plain else first.name
+		local words = if first.s.going < 1 then "slow" elseif first.s.going > 1 then "quick" else "cover"
+		label(model, list, { x = first.x, y = Army.ground_y(model, first.x, first.z, 0), z = first.z }, `{Say.cut(name, 24)}: {words}`, PATCH, WORDS_UP)
 	end
 end
 
@@ -131,7 +145,7 @@ end
 -- The whole of some regiments, in steps coarse enough that a small move
 -- doesn't pull the view away from the person.
 function Stage.over(model, regiments, fx: number, fz: number, down: number)
-	local STEP = 20
+	local STEP = 10
 	local x1, x2, y1, y2, z1, z2 = 1e9, -1e9, 1e9, -1e9, 1e9, -1e9
 	for _, r in regiments do
 		local hw, hd = Army.block(model, r)
