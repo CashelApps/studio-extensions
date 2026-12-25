@@ -1,6 +1,6 @@
 # Boats
 
-Sixteen kinds of boat, drawn side by side at their usual size. Press one
+Sixteen kinds of boat, each pictured on the water. Press one
 to open it on [Design](design.md). Nothing goes into the game until you
 press **Put it in the game** there.
 

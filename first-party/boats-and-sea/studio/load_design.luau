@@ -26,7 +26,7 @@ function run(input)
 	local args = input.arguments
 	local row = args.row or {}
 	local boats = kit.boats()
-	local words, name, id = nil, nil, ""
+	local words, name, id, standing = nil, nil, "", nil
 	-- A press carries what the whole page holds, so what it names itself
 	-- comes first and the page's own words last.
 	local open = row.id or args.open
@@ -44,7 +44,7 @@ function run(input)
 	elseif open then
 		for _, boat in boats do
 			if boat.id == open or boat.name == open then
-				words, name, id = boat.settings.design or "sloop", boat.name, boat.id
+				words, name, id, standing = boat.settings.design or "sloop", boat.name, boat.id, boat
 			end
 		end
 		if not words then
@@ -63,6 +63,9 @@ function run(input)
 	values.name = name or fresh(Hulls.KINDS[d.kind].label, boats)
 	values.boat = id
 	values.words = ""
+	-- How she handles is the boat's own too, so a refit leaves it as it is.
+	values.sailing = if standing and standing.settings.sailing == "hands" then "hands" else "crew"
+	values.moors = not standing or standing.settings.moors ~= false
 	kit.show(values)
 	return {
 		says = `{values.name} is on the Design page: {Dock.called(d)}.`

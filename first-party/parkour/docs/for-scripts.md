@@ -55,6 +55,7 @@ end
 | --- | --- |
 | `ask(character, what)` | Has a character do a move on its next step. Answers whether it is one that can. |
 | `hold(character, held)` | Keeps a character from any parkour, as in a cutscene or a glide of the game's own, or lets it again. Its jumps are not posed while it is held, so its own clips show. |
+| `drive(character, driven)` | Has a character nobody plays move as one with a player would: it looks round as often, and pushes the way it faces, so it climbs a wall that stops it. For a rival, a partner or a trainer. A crowd costs less without. |
 | `doing(character)` | The move a character is in, carry while it keeps the speed one won, or none. |
 | `flow(character)` | How much flow it has built by stringing moves together, 0 to 1. |
 | `aimed(character)` | What its rope would take hold of now, or nothing. |
@@ -63,6 +64,13 @@ end
 A character no player drives goes on the way it is walking. It vaults what
 it meets and rolls out of falls by itself. It slides, jumps, dashes and
 throws its rope when a script asks.
+
+## Have it do one move over and over
+
+The **Parkour practice** behaviour goes on a character nobody plays, beside its
+Parkour. It runs from where it was put, does one move, and starts again. The
+Studio's `show_move` tool sets one up with the wall, block or line it needs.
+Use it for a trainer at the start of a level, or on a menu's screen.
 
 ## Read what it is doing
 

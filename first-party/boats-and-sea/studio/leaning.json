@@ -1,0 +1,14 @@
+{
+  "viewer": "scene",
+  "trial": {
+    "tool": "show_boat",
+    "values_of": "dockyard",
+    "args": {
+      "show": "leaning",
+      "trial": true
+    }
+  },
+  "frame": "changed",
+  "make": false,
+  "about": "Your design leaned over on a copy of the game, with her weight and the water's lift marked. Play lets her go."
+}

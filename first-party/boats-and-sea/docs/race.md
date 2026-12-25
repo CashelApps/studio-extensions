@@ -12,6 +12,10 @@ shape, and it keeps to water deep enough for every boat in it.
 - **Slalom** weaves down a line of buoys and back.
 - **Out and back** goes round one far buoy.
 
+The page shows the course on a copy of your game, seen from above, with
+its legs, its buoys by number and the wind. Change the laps, the length or
+the rivals and it is laid again. Press **Make it** to put it in the game.
+
 The rivals wait on the line until a player takes a helm. Then the count
 begins. The race keeps every boat's lap, time and place, and the
 [gauges](gauges.md) show them.

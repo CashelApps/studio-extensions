@@ -42,6 +42,10 @@ repainted boat needs no model.
 - [Gauges](gauges.md): the helm's dial and the race board on screen.
 - [Checks](checks.md): what would stop a boat sailing, and its fix.
 
+The live views show the scene your game starts in. If your game opens on
+a menu and the sea is in another scene, they say so. The buttons on each
+page still work on the sea.
+
 [In your scripts](scripts.md) lists the events and values a game's own
 scripts can use.
 

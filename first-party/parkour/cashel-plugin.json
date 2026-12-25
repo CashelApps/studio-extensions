@@ -5,18 +5,18 @@
   "maker": "Cashel",
   "licence": "Proprietary",
   "category": "plugin",
-  "description": "Sliding, vaulting, wall runs, ziplines, grappling, rail grinding, rolls and dashes for any 3D character, in three styles. Tune each move and see it drawn at its new reach, and see on a map everywhere a player can get to, what is just out of reach and how to fix it.",
+  "description": "Sliding, vaulting, wall runs, ziplines, grappling, rail grinding, rolls and dashes for any 3D character, in three styles. Watch your own character do each move while you tune it, and see in the level everywhere a player can get to, what is just out of reach and how to fix it.",
   "needs": {
     "engines": {
       "cashel": "0.1.0"
     },
     "studio_tools": 5,
-    "sockets": 12,
+    "sockets": 28,
     "script_api": 244
   },
   "reaches": {
-    "reads_game": "Finds the characters, what stands in the world and how each one is tuned, to draw what they can do and where they can go.",
-    "changes_game": "Gives characters the moves, tunes them, and adds ziplines, rails, grapple points and practice courses."
+    "reads_game": "Finds the characters, what stands in the world and how each one is tuned, to show what they can do and where they can go.",
+    "changes_game": "Gives characters the moves, tunes them, and adds ziplines, rails, grapple points, practice courses and characters that show a move."
   },
   "docs": "docs",
   "skill": "skills/parkour",
@@ -219,6 +219,21 @@
             }
           ]
         },
+        "drive": {
+          "about": "Has a character nobody plays do its moves as one with a player would: it looks round as often and pushes the way it faces. For a rival, a partner or a trainer.",
+          "takes": [
+            {
+              "name": "character",
+              "kind": "object",
+              "about": "The character."
+            },
+            {
+              "name": "driven",
+              "kind": "bool",
+              "about": "Whether to do them so."
+            }
+          ]
+        },
         "doing": {
           "about": "The move a character is in, carry while it keeps the speed one won, or none.",
           "takes": [
@@ -310,6 +325,14 @@
       "about": "Goes on a wall, a ledge or the ground: which moves it allows, and how it slides.",
       "declaration": "game/surface.json",
       "code": "game/surface.luau",
+      "engine": "cashel"
+    },
+    {
+      "kind": "behaviour",
+      "id": "practice",
+      "about": "Goes on a character nobody plays, beside its Parkour: it does one move over and over, to show a player how or to watch while a move is tuned.",
+      "declaration": "game/practice.json",
+      "code": "game/practice.luau",
       "engine": "cashel"
     },
     {
@@ -469,6 +492,13 @@
       "description": "Colours the scene itself by where a character can get to and how, as one object to delete afterwards. For the plugin's own window; map_moves says the same in words."
     },
     {
+      "kind": "tool",
+      "id": "show_move",
+      "code": "studio/show_move.luau",
+      "input": "studio/show_move.json",
+      "description": "Puts in a copy of a character that does one move over and over, with the wall, block, cable or ledge it needs, as long, high and far as the character's own numbers take it. Use it to look at a move while tuning it, or as a trainer in the level."
+    },
+    {
       "kind": "panel",
       "id": "parkour",
       "socket": "popup",
@@ -495,6 +525,69 @@
       "socket": "popup",
       "label": "Add a grapple point",
       "stage": "studio/point.json"
+    },
+    {
+      "kind": "panel",
+      "id": "move_slide",
+      "socket": "popup",
+      "label": "Slide",
+      "stage": "studio/move_slide.json"
+    },
+    {
+      "kind": "panel",
+      "id": "move_vault",
+      "socket": "popup",
+      "label": "Vault",
+      "stage": "studio/move_vault.json"
+    },
+    {
+      "kind": "panel",
+      "id": "move_wall_run",
+      "socket": "popup",
+      "label": "Wall run",
+      "stage": "studio/move_wall_run.json"
+    },
+    {
+      "kind": "panel",
+      "id": "move_wall_climb",
+      "socket": "popup",
+      "label": "Wall climb",
+      "stage": "studio/move_wall_climb.json"
+    },
+    {
+      "kind": "panel",
+      "id": "move_zipline",
+      "socket": "popup",
+      "label": "Zipline",
+      "stage": "studio/move_zipline.json"
+    },
+    {
+      "kind": "panel",
+      "id": "move_grapple",
+      "socket": "popup",
+      "label": "Grapple",
+      "stage": "studio/move_grapple.json"
+    },
+    {
+      "kind": "panel",
+      "id": "move_rail",
+      "socket": "popup",
+      "label": "Rail grind",
+      "stage": "studio/move_rail.json"
+    },
+    {
+      "kind": "panel",
+      "id": "move_roll",
+      "socket": "popup",
+      "label": "Landing roll",
+      "stage": "studio/move_roll.json"
+    },
+    {
+      "kind": "panel",
+      "id": "move_dash",
+      "socket": "popup",
+      "label": "Dash",
+      "stage": "studio/move_dash.json"
     }
   ],
   "tune": [

@@ -105,6 +105,12 @@
       "minimum": 2,
       "maximum": 60,
       "description": "About how many seconds pass between flashes in a storm."
+    },
+    "weather_at": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 100,
+      "description": "The moment of the plan the stage starts at, from 0 to 100 at its end. The game always plays the whole plan."
     }
   }
 }

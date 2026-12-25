@@ -44,7 +44,10 @@ end
 function run(input)
 	local args = input.arguments
 	local row = args.row or {}
-	local only, on = args.fix or row.fix, args.object or row.object
+	local function said(words)
+		return if words ~= "" then words else nil
+	end
+	local only, on = said(args.fix or row.fix), said(args.object or row.object)
 	local seen = checks.look()
 	if seen.flat then
 		error("Boats float in 3D games, and this one is 2D.", 0)
