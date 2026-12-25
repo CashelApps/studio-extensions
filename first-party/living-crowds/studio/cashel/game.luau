@@ -971,6 +971,14 @@ function edits:set(object, key, kind, value)
 	})
 end
 
+-- Keeps an object with no look of its own out of a flat game's picture,
+-- which draws a plain square for one. A 3D game draws nothing for it.
+function edits:unseen(object)
+	if game.flat() then
+		self:set(object, "visible", "bool", false)
+	end
+end
+
 -- Sets a crowd's plain field as the setting it is.
 function edits:field(object, field, value)
 	local setting = SETTINGS[field]
@@ -1127,6 +1135,7 @@ end
 function edits:people(made, scene)
 	local holder = self:id("Crowd people")
 	self:create(holder, "Crowd people", { scene = scene })
+	self:unseen(holder)
 	if game.flat() then
 		return self:drawn(made, holder), holder
 	end

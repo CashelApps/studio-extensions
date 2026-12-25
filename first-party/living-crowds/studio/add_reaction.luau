@@ -52,6 +52,7 @@ function run(input)
 	end
 	local id = change:id("crowd " .. (args.reaction or "cheer"))
 	change:create(id, string.gsub(cues.words(cue.does), "^%l", string.upper) .. " " .. moment, { object = thing.id })
+	change:unseen(id)
 	change:behave(id, "cue", {
 		when = { "text", cue.when },
 		event = { "text", cue.event },
