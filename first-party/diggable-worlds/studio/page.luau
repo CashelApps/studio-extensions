@@ -110,6 +110,31 @@ function Page.layers_of(text: string, surface: string, list: { any }, top: numbe
 	return Core.write_layers(stacks), problems
 end
 
+--- `text` written so that new land is covered in `surface`: the layers that
+--- lie under it come first, and say its name.
+function Page.on_top(text: string, surface: string): string
+	local stacks = Core.read_layers(text, Grounds.KNOWN)
+	local stack = Core.stack_under(stacks, surface)
+	if stack == nil or Core.covering(stacks) == surface then
+		return text
+	end
+	local under = { surface }
+	if stack.under == nil then
+		-- Those for any ground stay so too.
+		stack = table.clone(stack)
+	else
+		table.remove(stacks, table.find(stacks, stack) :: number)
+		for _, name in stack.under do
+			if name ~= surface then
+				table.insert(under, name)
+			end
+		end
+	end
+	stack.under = under
+	table.insert(stacks, 1, stack)
+	return Core.write_layers(stacks)
+end
+
 ---------------------------------------------------------------------------
 -- Ore
 ---------------------------------------------------------------------------

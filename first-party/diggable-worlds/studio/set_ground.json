@@ -44,7 +44,7 @@
     "surface_name": {
       "type": "string",
       "maxLength": 40,
-      "description": "The ground on top that the popup's layers lie under."
+      "description": "The ground on top that the popup's layers lie under. Land that is all one ground is covered in it."
     },
     "top_thick": {
       "type": "number",

@@ -73,6 +73,18 @@ function days.at(hours, hour)
 	return before[2] + (after[2] - before[2]) * (hour - from) / (to - from)
 end
 
+-- The hour most people are about, or nil where it is the same all day.
+function days.peak(hours)
+	local at, most, least = nil, -1, 1
+	for _, point in ipairs(hours) do
+		if point[2] > most then
+			at, most = point[1], point[2]
+		end
+		least = math.min(least, point[2])
+	end
+	return if most > least then at else nil
+end
+
 -- Writes a number with no more digits than it needs.
 local function short(n, digits)
 	local words = string.format("%." .. digits .. "f", n)

@@ -207,10 +207,13 @@
       }
     },
     {
-      "tool": "draw_map",
-      "arguments": {},
+      "tool": "show_crowds",
+      "arguments": {
+        "shows": "town",
+        "map_hour": 11
+      },
       "expect": {
-        "says": "1 crowds and 1 places",
+        "says": "people are about. Each name says",
         "changes": false
       }
     },

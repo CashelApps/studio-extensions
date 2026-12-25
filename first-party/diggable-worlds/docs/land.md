@@ -210,8 +210,14 @@ and one Undo fills them in.
 
 ## Look inside
 
-Cuts the land open along a line and draws what is really there, with its
-caves and dug holes. It says how much is each ground and how much is hollow.
+The view shows your land cut open, with the caves and dug holes really in it.
+Move the cut with **Where on the land**, turn it with **Cut it**, and set how
+wide and how deep it goes. **Show it** tries the shape and the caves you have
+set beside it on a copy of the game, so you see them before you press
+**Shape the land** or **Carve caves**.
+
+`see_inside` tells the assistant the same in words: how much is each ground
+and how much is hollow.
 
 ```cashel-call
 {
@@ -387,8 +393,8 @@ what digs it.
 
 **Set up digging** reads the blocks' size and colours and works out which
 ground each one is. Only a block whose colour the game chose, and close to an
-ore's own, becomes ore. The popup's **Layers and ore** page then shows a list
-of your blocks beside a picture of them: pick another ground for any that's
+ore's own, becomes ore. The popup's **Layers and ore** page then lists
+your blocks: pick another ground for any that's
 wrong. The assistant does the same with `set_rules`, by a ground's name or by
 what players call it:
 
