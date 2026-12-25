@@ -10,8 +10,9 @@ local forms = require("./forms")
 local trying = {}
 
 --- The weapon on the Weapons page with the parts it has on there: `{ saved,
---- weapon, book, build, off, stats, before }`, with `before` as it is saved and
---- `off` what came off it. One that isn't in the kit has only its own numbers.
+--- weapon, book, build, off, rows, stats, before }`, with `before` as it is
+--- saved, `off` what can't go on it and `rows` the slot each of the page's rows
+--- is for. One that isn't in the kit has only its own numbers.
 --- Nil and why when its fields can't be read.
 function trying.weapon(kit, arguments)
 	local saved, at = common.find(kit, "weapons", forms.chosen(arguments.w_id))
@@ -34,6 +35,7 @@ function trying.weapon(kit, arguments)
 		book = book,
 		build = build,
 		off = off or {},
+		rows = forms.rows(was, book, saved.id),
 		stats = Rules.stats(book, build),
 		before = Rules.stats(was, Rules.start(was, saved.id)),
 	}

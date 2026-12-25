@@ -79,6 +79,7 @@ local function screen()
 	local options = if found then found.options else {}
 	local out = {
 		there = found ~= nil,
+		older = found ~= nil and options.made ~= bench_screen.MADE,
 		look = options.look or "",
 		look_name = if found then bench_screen.LOOKS[options.look].name else "",
 		accent = if found then options.colours and options.colours.accent or bench_screen.LOOKS[options.look].accent else "",

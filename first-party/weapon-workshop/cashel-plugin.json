@@ -1,7 +1,7 @@
 {
   "id": "cashel.weapon-workshop",
   "name": "Weapon Workshop",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "maker": "Cashel",
   "licence": "Proprietary",
   "description": "Players take their weapon apart at a workbench: swap its sight, barrel, grip, magazine and stock, colour it, and feel each change in how it kicks, aims, handles and reaches. For anything that shoots, from a service rifle to a foam dart blaster, in first person, third person and flat games. Makers get four simple pages: draw weapons and parts in six styles or use the game's own, colour them, see each change on a live target, and pick the players' screen from five looks.",

@@ -1394,6 +1394,12 @@
 														},
 														{"stage": "weapon_stage", "height": 316},
 														{
+															"astryx": "Banner",
+															"when": {"key": "read.rate_weapon.any_off"},
+															"bind": {"title": "read.rate_weapon.off"},
+															"props": {"status": "warning"}
+														},
+														{
 															"astryx": "Grid",
 															"when": {"key": "read.rate_weapon.has_slots"},
 															"props": {"columns": {"minWidth": 140, "max": 4}, "gap": 3},
@@ -1693,34 +1699,146 @@
 														},
 														{"astryx": "Divider"},
 														{
-															"astryx": "Slider",
-															"key": "w_damage",
-															"default": 20,
-															"props": {"label": "Damage", "min": 0, "max": 150, "step": 1, "valueDisplay": "text"}
-														},
-														{
-															"astryx": "Slider",
-															"key": "w_fire_rate",
-															"default": 600,
-															"props": {"label": "Shots a minute", "min": 30, "max": 1200, "step": 10, "valueDisplay": "text"}
-														},
-														{
-															"astryx": "Slider",
-															"key": "w_kick_up",
-															"default": 0.6,
-															"props": {"label": "Kick", "min": 0, "max": 5, "step": 0.05, "valueDisplay": "text"}
-														},
-														{
-															"astryx": "Slider",
-															"key": "w_spread_aim",
-															"default": 0.4,
-															"props": {"label": "Spread", "min": 0, "max": 5, "step": 0.05, "valueDisplay": "text"}
-														},
-														{
-															"astryx": "Slider",
-															"key": "w_magazine",
-															"default": 30,
-															"props": {"label": "Magazine", "min": 1, "max": 100, "step": 1, "valueDisplay": "text"}
+															"astryx": "VStack",
+															"props": {"gap": 2},
+															"children": [
+																{
+																	"astryx": "HStack",
+																	"props": {"gap": 2, "vAlign": "center"},
+																	"children": [
+																		{
+																			"astryx": "StackItem",
+																			"props": {"size": "fill"},
+																			"children": [{"astryx": "Text", "children": "Damage"}]
+																		},
+																		{
+																			"astryx": "NumberInput",
+																			"key": "w_damage",
+																			"default": 20,
+																			"props": {
+																				"label": "Damage",
+																				"min": 0,
+																				"max": 9999,
+																				"step": 1,
+																				"isIntegerOnly": true,
+																				"isLabelHidden": true,
+																				"hasNumberSteppers": true,
+																				"width": 116,
+																				"size": "sm"
+																			}
+																		}
+																	]
+																},
+																{
+																	"astryx": "HStack",
+																	"props": {"gap": 2, "vAlign": "center"},
+																	"children": [
+																		{
+																			"astryx": "StackItem",
+																			"props": {"size": "fill"},
+																			"children": [{"astryx": "Text", "children": "Shots a minute"}]
+																		},
+																		{
+																			"astryx": "NumberInput",
+																			"key": "w_fire_rate",
+																			"default": 600,
+																			"props": {
+																				"label": "Shots a minute",
+																				"min": 1,
+																				"max": 3000,
+																				"step": 10,
+																				"units": "/min",
+																				"isIntegerOnly": true,
+																				"isLabelHidden": true,
+																				"hasNumberSteppers": true,
+																				"width": 116,
+																				"size": "sm"
+																			}
+																		}
+																	]
+																},
+																{
+																	"astryx": "HStack",
+																	"props": {"gap": 2, "vAlign": "center"},
+																	"children": [
+																		{
+																			"astryx": "StackItem",
+																			"props": {"size": "fill"},
+																			"children": [{"astryx": "Text", "children": "Kick"}]
+																		},
+																		{
+																			"astryx": "NumberInput",
+																			"key": "w_kick_up",
+																			"default": 0.6,
+																			"props": {
+																				"label": "Kick",
+																				"min": 0,
+																				"max": 30,
+																				"step": 0.05,
+																				"units": "°",
+																				"isLabelHidden": true,
+																				"hasNumberSteppers": true,
+																				"width": 116,
+																				"size": "sm"
+																			}
+																		}
+																	]
+																},
+																{
+																	"astryx": "HStack",
+																	"props": {"gap": 2, "vAlign": "center"},
+																	"children": [
+																		{
+																			"astryx": "StackItem",
+																			"props": {"size": "fill"},
+																			"children": [{"astryx": "Text", "children": "Spread"}]
+																		},
+																		{
+																			"astryx": "NumberInput",
+																			"key": "w_spread_aim",
+																			"default": 0.4,
+																			"props": {
+																				"label": "Spread",
+																				"min": 0,
+																				"max": 45,
+																				"step": 0.05,
+																				"units": "°",
+																				"isLabelHidden": true,
+																				"hasNumberSteppers": true,
+																				"width": 116,
+																				"size": "sm"
+																			}
+																		}
+																	]
+																},
+																{
+																	"astryx": "HStack",
+																	"props": {"gap": 2, "vAlign": "center"},
+																	"children": [
+																		{
+																			"astryx": "StackItem",
+																			"props": {"size": "fill"},
+																			"children": [{"astryx": "Text", "children": "Magazine"}]
+																		},
+																		{
+																			"astryx": "NumberInput",
+																			"key": "w_magazine",
+																			"default": 30,
+																			"props": {
+																				"label": "Magazine",
+																				"min": 0,
+																				"max": 9999,
+																				"step": 1,
+																				"isIntegerOnly": true,
+																				"isLabelHidden": true,
+																				"hasNumberSteppers": true,
+																				"width": 116,
+																				"size": "sm"
+																			}
+																		}
+																	]
+																}
+															]
 														},
 														{"astryx": "Divider"},
 														{
@@ -4157,6 +4275,24 @@
 															]
 														}
 													]
+												},
+												{
+													"astryx": "Banner",
+													"when": {"key": "read.read_kit.screen.older"},
+													"props": {
+														"status": "info",
+														"title": "This screen is from an earlier version",
+														"description": "Make it again to show your weapons as they are now. Changes made to it by hand go, and you can undo it."
+													},
+													"slots": {
+														"endContent": [
+															{
+																"astryx": "Button",
+																"run": "add_screen",
+																"props": {"label": "Make it again", "variant": "primary", "size": "sm", "icon": "wand"}
+															}
+														]
+													}
 												},
 												{
 													"astryx": "VStack",

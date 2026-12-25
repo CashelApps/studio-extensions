@@ -190,6 +190,10 @@ local function follow_screen(edits, before, after, says)
 	if not ok then
 		error(tostring(made) .. "", 0)
 	end
+	if found.options.made ~= bench_screen.MADE then
+		table.insert(says, "The players' screen was made by an earlier version, so it still shows the kit as it was. Press Make it again on the Players' screen page")
+		return
+	end
 	local now = bench_screen.body(found.html)
 	if bench_screen.body(made.html) == now then
 		return
@@ -608,10 +612,8 @@ end
 --- reads, and whatever of the popup's values it changed. A run on a copy
 --- changes none.
 function common.tell(arguments, words: string, shown)
-	if shown and arguments.take_parts ~= false then
-		util.show(shown)
-	end
-	return { says = words }
+	local why = if shown and arguments.take_parts ~= false then util.show(shown) else nil
+	return { says = if why then `{words} The page couldn't show it, so open it again: {why}` else words }
 end
 
 --- A tool's words: `first`, then each of `more` as a sentence of its own.

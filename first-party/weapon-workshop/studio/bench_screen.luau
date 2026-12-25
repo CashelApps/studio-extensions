@@ -571,8 +571,13 @@ end
 
 -- The options a screen was made with, kept in its first line so the screen
 -- can be made again when the kit changes.
-local KEPT = { "look", "colours", "font", "level", "money", "money_name", "flat", "stands" }
+local KEPT = { "look", "colours", "font", "level", "money", "money_name", "flat", "stands", "made" }
 local OPTIONS = "<!-- weapon-workshop made with "
+
+--- Which writing of the screen this is, one more each time what the workshop
+--- writes for the same kit changes. A screen of an earlier one can't be told
+--- from one changed by hand, so the person is asked to make it again.
+screen.MADE = 2
 
 local function options_line(options)
 	local kept = {}
@@ -647,6 +652,7 @@ function screen.make(book, options)
 		look[name] = value
 	end
 	options = table.clone(options)
+	options.made = screen.MADE
 	options.swaps = swapped(book)
 
 	local index_of, place_of, count = {}, {}, {}
@@ -840,12 +846,12 @@ function screen.make(book, options)
 	end
 	add(`      <circle cx="50" cy="{number(middle)}" r="2.6" fill="var(--ww-accent)"></circle>`)
 	for shot = 1, Bench.SPRAY do
-		local at = 4 + (shot - 1) * 4
+		local at = 10 + (shot - 1) * 4
 		local x, y = two("spray", at), two("spray", at + 2)
 		add(`      <circle v-if="{letter("spray", at)} + {letter("spray", at + 1)} != '99'" :cx="({x}) / 0.98" :cy="{number(tall)} - ({y}) * {number(tall / 98)}" r="2.5" fill="var(--ww-ink)" stroke="var(--ww-raise)" stroke-width="0.9"></circle>`)
 	end
 	add("    </svg>")
-	add(`    <p class="ww-hits"><b>\{\{ {two("spray", 0)} }}</b> of \{\{ {two("spray", 2)} }}<span>on target</span></p>`)
+	add(`    <p class="ww-hits"><b>\{\{ {two("spray", 6)} }}</b> of \{\{ {two("spray", 8)} }}<span>on target</span></p>`)
 	add("    </div>")
 	add("  </div>")
 	add("</section>")

@@ -47,6 +47,10 @@ A game with no font shows no words on any of its screens. If the font a look
 wants can't be fetched, as with no internet, the screen uses one the game has.
 With none at all, the workshop adds plain pixel letters of its own.
 
+A screen made by an earlier version of the workshop keeps working and stays as
+it was when the kit changes. Press **Make it again** on this page to bring it
+up to date.
+
 It is an ordinary screen of the game, so change its page by hand as you like.
 Its marked settings stay readable to this page. **Take the screen out** leaves
 the weapons as they are.

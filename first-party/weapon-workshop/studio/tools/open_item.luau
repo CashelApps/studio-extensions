@@ -9,6 +9,15 @@ local util = require("../util")
 
 local LISTS = { weapon = "weapons", part = "parts", finish = "finishes", build = "builds" }
 
+-- Puts `shown` on the page, or stops: a page that kept another one's numbers
+-- under this one's name would save them over it.
+local function open(shown, name: string)
+	local why = util.show(shown)
+	if why then
+		error(`{name} can't be opened: {why}`, 0)
+	end
+end
+
 -- The Weapons page with a ready-made build on, the build a share code stands
 -- for, or a weapon as it starts.
 local function on_weapon(arguments, kit)
@@ -44,7 +53,7 @@ local function on_weapon(arguments, kit)
 		shown[key] = value
 	end
 	shown.w_finish = forms.pick(kit, "finishes", build.finish, "As it is made")
-	util.show(shown)
+	open(shown, book.weapon[build.weapon].name)
 	return { says = says, page = "weapons" }
 end
 
@@ -68,7 +77,7 @@ function run(input)
 	else
 		shown = forms.finish(kit, entry.id)
 	end
-	util.show(shown)
+	open(shown, entry.name or entry.id)
 	-- No words: the page shows what it opened, and a notice for each row
 	-- picked would only be in the way.
 	return { opened = entry.name or entry.id, page = list }

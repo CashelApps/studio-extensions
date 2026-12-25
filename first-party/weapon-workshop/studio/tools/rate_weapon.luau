@@ -11,15 +11,15 @@ local util = require("../util")
 
 -- The page's rows for parts: which of them this weapon has, and their names.
 local function slots(now)
-	local rows, open, every = {}, {}, {}
+	local rows, open, of = {}, {}, {}
 	if now and now.build then
 		for _, slot in Rules.open_slots(now.book, now.build) do
 			open[slot.id] = true
 		end
-		every = Rules.every_slot(now.book, now.book.weapon[now.build.weapon])
+		of = now.rows
 	end
 	for row = 1, forms.SLOTS do
-		local slot = every[row]
+		local slot = of[row]
 		rows["s" .. row] = {
 			shown = slot ~= nil and open[slot] == true,
 			name = if slot then now.book.slot[slot].name else "Slot",
@@ -49,11 +49,14 @@ function run(input)
 	end
 	out.settled = not out.unsaved
 	out.slots = slots(now)
-	out.has_slots = out.slots.s1.shown
+	out.has_slots = false
+	for _, row in out.slots do
+		out.has_slots = out.has_slots or row.shown
+	end
 	local said = {}
 	for _, gone in now.off do
 		local part = book.part[gone.part]
-		table.insert(said, `{if part then part.name else tostring(gone.part)} came off: {gone.why}.`)
+		table.insert(said, `{if part then part.name else tostring(gone.part)} can't go on: {gone.why}.`)
 	end
 	out.off, out.any_off = table.concat(said, " "), #said > 0
 	return out

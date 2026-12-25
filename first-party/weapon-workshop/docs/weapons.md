@@ -21,9 +21,10 @@ that suit it and puts it in the player's hands.
 }
 ```
 
-Five sliders cover what most games need: damage, shots a minute, kick, spread
-and magazine. The three figures above them follow as you drag: how long it
-takes to drop a player, its damage a second and how far it reaches.
+Five numbers cover what most games need: damage, shots a minute, kick, spread
+and magazine. The three figures above them follow each change: how long it
+takes to drop a player, its damage a second and how far it reaches. If a part
+you pick can't go on, a line over the parts says why.
 
 **More** has the rest:
 

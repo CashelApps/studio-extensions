@@ -656,10 +656,12 @@ return function(Rules)
 	---   swaps others off, `n` needs something first, `l` a level, `p` a
 	---   price, `k` to be found, `z` not for this weapon.
 	--- - `bars`: two digits for each rating now, then two for each as shown.
-	--- - `spray`: how the shown build does on its target: two digits for how
-	---   many of its marks are on the board and two for how many there are,
-	---   then for each two for across the board and two for up it, from 0 to
-	---   98, or 99 for one that isn't on it.
+	--- - `spray`: how the shown build does on its target: three digits for how
+	---   high its marks reach from the lowest to the highest and three for how
+	---   wide, in centimetres, two for how many are on the board and two for
+	---   how many there are, then for each two for across the board and two for
+	---   up it, from 0 to 98, or 99 for one that isn't on it. A game's screen
+	---   may be older than its rules, so what is in each place stays.
 	---
 	--- Of a view of one pane, `only` that pane is packed.
 	function Bench.pack(book, build, view, only)
@@ -685,8 +687,11 @@ return function(Rules)
 		end
 		if only == nil or only == "spray" then
 			local board = Rules.BOARD
-			local on, places = 0, {}
+			local left, right, low, high, on = math.huge, -math.huge, math.huge, -math.huge, 0
+			local places = {}
 			for at, mark in view.spray do
+				left, right = math.min(left, mark.x), math.max(right, mark.x)
+				low, high = math.min(low, mark.y), math.max(high, mark.y)
 				on += if mark.on then 1 else 0
 				if at <= Bench.SPRAY then
 					table.insert(places, if mark.on
@@ -697,7 +702,12 @@ return function(Rules)
 			for _ = #places + 1, Bench.SPRAY do
 				table.insert(places, "9999")
 			end
-			out.spray = two(on) .. two(#view.spray) .. table.concat(places)
+			local digits = {
+				string.format("%03d", math.min(999, math.floor((high - low) * 100 + 0.5))),
+				string.format("%03d", math.min(999, math.floor((right - left) * 100 + 0.5))),
+				two(on), two(#view.spray), table.concat(places),
+			}
+			out.spray = table.concat(digits)
 		end
 		return out
 	end

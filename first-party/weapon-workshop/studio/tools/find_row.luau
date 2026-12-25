@@ -7,6 +7,7 @@ local Rules = require("game/rules")
 local common = require("../common")
 local forms = require("../forms")
 local game = require("../game")
+local trying = require("../trying")
 local util = require("../util")
 
 -- What one list answers with at most.
@@ -64,10 +65,10 @@ local LISTS = {
 		return out
 	end,
 	slot_parts = function(kit, arguments)
-		local book = Rules.open(kit)
-		local weapon = book.weapon[util.given(arguments, "b_weapon") or util.given(arguments, "w_id") or ""] or book.weapons[1]
-		local slot = weapon and Rules.every_slot(book, weapon)[tonumber(arguments.row) or 1]
-		return if slot then entries(Rules.parts_for(book, weapon, slot), does) else {}
+		-- As the page has the weapon now, so each row offers what its name says.
+		local now = trying.weapon(kit, arguments)
+		local slot = now and now.rows and now.rows[tonumber(arguments.row) or 1]
+		return if slot then entries(Rules.parts_for(now.book, now.book.weapon[now.saved.id], slot), does) else {}
 	end,
 }
 
