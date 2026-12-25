@@ -140,7 +140,7 @@ function Bar.block(book, look, place)
 	h("    pointer-events: none; animation: bf-won 3.4s ease-out both; }")
 	h("  @keyframes bf-won { 0% { opacity: 0; transform: scale(1.25); } 12% { opacity: 1; transform: scale(1); } 80% { opacity: 1; transform: scale(1); } 100% { opacity: 0; transform: scale(1.02); } }")
 	h(`  .bf-won-big \{ font-size: 54px; font-weight: bold; letter-spacing: {l.space}; text-transform: {l.case}; text-shadow: 0 4px 18px #000d; }`)
-	h("  .bf-won-small { font-size: 22px; color: var(--bf-dim); text-shadow: 0 2px 6px #000d; }")
+	h(`  .bf-won-small \{ font-size: 32px; font-weight: bold; letter-spacing: {l.space}; color: var(--bf-ink); text-shadow: 0 2px 8px #000d; }`)
 	h("</style>")
 	h('<div class="bf-bars" v-if="me.boss_bar.state == 1">')
 	if #list > 0 then
