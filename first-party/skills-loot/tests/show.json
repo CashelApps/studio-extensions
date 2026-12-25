@@ -1,0 +1,188 @@
+{
+  "about": "The live views lay each thing out on a copy, and change nothing without being told it is one",
+  "start": [
+    {
+      "edit": "create_scene",
+      "scene": "main",
+      "name": "Main"
+    },
+    {
+      "edit": "create_object",
+      "object": "ground",
+      "name": "Ground",
+      "parent": {
+        "scene": "main"
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "ground",
+        "key": "shape"
+      },
+      "value": "box"
+    },
+    {
+      "edit": "create_object",
+      "object": "hero",
+      "name": "Hero",
+      "parent": {
+        "scene": "main"
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "hero",
+        "key": "player"
+      },
+      "value": 1
+    }
+  ],
+  "steps": [
+    {
+      "tool": "show",
+      "arguments": {
+        "of": "class"
+      },
+      "handed": {
+        "trying": true
+      },
+      "expect": {
+        "stops": "no book"
+      }
+    },
+    {
+      "tool": "start",
+      "arguments": {
+        "book": "fantasy",
+        "class": "mage"
+      },
+      "expect": {
+        "changes": true
+      }
+    },
+    {
+      "tool": "show",
+      "arguments": {
+        "of": "ability",
+        "id": "firebolt"
+      },
+      "expect": {
+        "changes": false,
+        "says": "nothing changed here"
+      }
+    },
+    {
+      "tool": "show",
+      "arguments": {
+        "of": "ability"
+      },
+      "handed": {
+        "trying": true
+      },
+      "expect": {
+        "stops": "Pick an ability first"
+      }
+    },
+    {
+      "tool": "show",
+      "arguments": {
+        "of": "ability",
+        "id": "firebolt"
+      },
+      "handed": {
+        "trying": true
+      },
+      "expect": {
+        "changes": true,
+        "says": "Firebolt on straw dummies",
+        "game_has": "practice-dummy-1"
+      }
+    },
+    {
+      "tool": "show",
+      "arguments": {
+        "of": "rarities"
+      },
+      "handed": {
+        "trying": true
+      },
+      "expect": {
+        "changes": true,
+        "says": "each rarity as it drops"
+      }
+    },
+    {
+      "tool": "show",
+      "arguments": {
+        "of": "loot"
+      },
+      "handed": {
+        "trying": true
+      },
+      "expect": {
+        "stops": "Pick a loot table first"
+      }
+    },
+    {
+      "tool": "show",
+      "arguments": {
+        "of": "loot",
+        "id": "chest"
+      },
+      "handed": {
+        "trying": true
+      },
+      "expect": {
+        "changes": true,
+        "says": "opened again and again",
+        "game_has": "practice-chest"
+      }
+    },
+    {
+      "tool": "show",
+      "arguments": {
+        "of": "item",
+        "id": "iron-sword"
+      },
+      "handed": {
+        "trying": true
+      },
+      "expect": {
+        "changes": true,
+        "says": "at each rarity"
+      }
+    },
+    {
+      "tool": "show",
+      "arguments": {
+        "of": "class",
+        "id": "ghost"
+      },
+      "handed": {
+        "trying": true
+      },
+      "expect": {
+        "stops": "Pick a class first"
+      }
+    },
+    {
+      "tool": "show",
+      "arguments": {
+        "of": "class",
+        "id": "knight"
+      },
+      "handed": {
+        "trying": true
+      },
+      "expect": {
+        "changes": true,
+        "says": "A level 10 Knight uses",
+        "game_has": "practice-mat"
+      }
+    }
+  ]
+}

@@ -122,7 +122,7 @@
   "name": "Skills and Loot",
   "needs": {
     "script_api": 231,
-    "sockets": 27,
+    "sockets": 28,
     "studio_tools": 5
   },
   "version": "1.0.0",
@@ -219,6 +219,13 @@
     },
     {
       "kind": "tool",
+      "id": "show",
+      "code": "studio/show.luau",
+      "input": "studio/show.schema.json",
+      "description": "Plays one of the book's things in the window's live views: an ability on straw dummies, an item as it drops, every rarity, what a loot table gives, a class using what it knows, or the game's screens in a look. It runs on a copy of the game, and changes nothing in the game itself."
+    },
+    {
+      "kind": "tool",
       "id": "window",
       "code": "studio/window.luau",
       "input": "studio/window.schema.json",
@@ -251,6 +258,69 @@
       "socket": "popup",
       "label": "The game's screens",
       "ui": "studio/screens.json"
+    },
+    {
+      "kind": "panel",
+      "id": "ability_stage",
+      "socket": "popup",
+      "label": "The ability, played",
+      "stage": "studio/stages/ability.json"
+    },
+    {
+      "kind": "panel",
+      "id": "item_stage",
+      "socket": "popup",
+      "label": "The item, dropped",
+      "stage": "studio/stages/item.json"
+    },
+    {
+      "kind": "panel",
+      "id": "rarity_stage",
+      "socket": "popup",
+      "label": "Every rarity, dropped",
+      "stage": "studio/stages/rarity.json"
+    },
+    {
+      "kind": "panel",
+      "id": "loot_stage",
+      "socket": "popup",
+      "label": "The loot, given",
+      "stage": "studio/stages/loot.json"
+    },
+    {
+      "kind": "panel",
+      "id": "class_stage",
+      "socket": "popup",
+      "label": "The class, playing",
+      "stage": "studio/stages/class.json"
+    },
+    {
+      "kind": "panel",
+      "id": "try_hero_stage",
+      "socket": "popup",
+      "label": "The hero, playing",
+      "stage": "studio/stages/try_hero.json"
+    },
+    {
+      "kind": "panel",
+      "id": "start_stage",
+      "socket": "popup",
+      "label": "The set, playing",
+      "stage": "studio/stages/start.json"
+    },
+    {
+      "kind": "panel",
+      "id": "screens_stage",
+      "socket": "popup",
+      "label": "The screens, open",
+      "stage": "studio/stages/screens.json"
+    },
+    {
+      "kind": "panel",
+      "id": "try_loot_stage",
+      "socket": "popup",
+      "label": "The chest, opened",
+      "stage": "studio/stages/try_loot.json"
     }
   ]
 }

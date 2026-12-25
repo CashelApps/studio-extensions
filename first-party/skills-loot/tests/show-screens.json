@@ -1,0 +1,76 @@
+{
+  "about": "The game's own screens open over it in the look picked, and it keeps its scene",
+  "start": [
+    {
+      "edit": "create_scene",
+      "scene": "main",
+      "name": "Main"
+    },
+    {
+      "edit": "create_object",
+      "object": "ground",
+      "name": "Ground",
+      "parent": {
+        "scene": "main"
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "ground",
+        "key": "shape"
+      },
+      "value": "box"
+    },
+    {
+      "edit": "create_object",
+      "object": "hero",
+      "name": "Hero",
+      "parent": {
+        "scene": "main"
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "hero",
+        "key": "player"
+      },
+      "value": 1
+    }
+  ],
+  "steps": [
+    {
+      "tool": "start",
+      "arguments": {
+        "book": "sci_fi",
+        "look": "sci_fi"
+      },
+      "expect": {
+        "changes": true
+      }
+    },
+    {
+      "tool": "show",
+      "arguments": {
+        "of": "screens",
+        "look": "storybook",
+        "screen": "skills",
+        "leave_out": [
+          "news"
+        ],
+        "buttons_at": "top_left"
+      },
+      "handed": {
+        "trying": true
+      },
+      "expect": {
+        "changes": true,
+        "says": "The skills screen in the Storybook look, over the game as it is",
+        "game_has": "open('rpg_skills')"
+      }
+    }
+  ]
+}

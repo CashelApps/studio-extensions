@@ -125,7 +125,7 @@ return {
 		{ id = "firebolt", name = "Firebolt", about = "A bolt of fire that bursts on what it hits.", kind = "shot", amount = "12 + 1.8 * mind + weapon", type = "fire", reach = 14, speed = 15, radius = 1.4, cooldown = 1.6, cost = 6, colour = "#ff8a3d" },
 		{ id = "chain_spark", name = "Chain spark", about = "Lightning that jumps from foe to foe.", kind = "chain", amount = "14 + 1.5 * mind", type = "storm", reach = 9, radius = 5, jumps = 3, cooldown = 5, cost = 14, colour = "#9fe3ff" },
 		{ id = "mend", name = "Mend", about = "Heals you.", kind = "self", amount = "20 + 2 * mind", heals = true, cooldown = 12, cost = 18, colour = "#8df0a0" },
-		{ id = "meteor", name = "Meteor", about = "Marks a place, then drops the sky on it. The ground burns after.", kind = "area", amount = "16 + 1.6 * mind", type = "fire", reach = 12, radius = 3, cooldown = 14, cast = 0.4, cost = 30, lasts = 3, every = 0.75, effect = "burning", colour = "#ff5a2a" },
+		{ id = "meteor", name = "Meteor", about = "Marks a place, then drops the sky on it. The ground burns after.", kind = "area", amount = "16 + 1.6 * mind", type = "fire", reach = 12, radius = 3, cooldown = 14, cast = 0.4, cost = 30, lasts = 3, every = 0.75, falls = true, effect = "burning", colour = "#ff5a2a" },
 		{ id = "frost_nova", name = "Frost nova", about = "A ring of cold round you that slows what it touches.", kind = "around", amount = "12 + 1.3 * mind", type = "frost", radius = 4, cooldown = 10, cost = 18, effect = "chilled", colour = "#8fd6ff" },
 	},
 	buffs = {

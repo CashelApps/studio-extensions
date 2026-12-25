@@ -7,6 +7,7 @@ local Change = require("./change")
 local Forms = require("./forms")
 local Giving = require("./giving")
 local Rules = require("game/rules")
+local Unsaved = require("./unsaved")
 local Uses = require("./uses")
 local Icons = require("./screens/icons")
 local Looks = require("./screens/looks")
@@ -14,39 +15,18 @@ local Write = require("./screens/write")
 local Writing = require("./writing")
 local util = require("./util")
 
--- The panels that keep the window's values. The abilities' page keeps its
--- own, under names no other panel has.
-local BOOK, ABILITIES = "book", "abilities"
-
-local function panel_of(key: string): string
-	return if string.match(key, "^ability_") or string.match(key, "^buff_") then ABILITIES else BOOK
-end
-
--- Every value of both panels as one table.
-local function read_panels()
-	local all = {}
-	for _, part in { BOOK, ABILITIES } do
-		for key, value in studio.read_panel({ part = part }) or {} do
-			if panel_of(key) == part then
-				all[key] = value
-			end
-		end
-	end
-	return all
-end
-
 -- Keeps every value of both, a panel none of whose values changed left be.
 local function write_panels(panel, before)
-	for _, part in { BOOK, ABILITIES } do
+	for _, part in Unsaved.PANELS do
 		local state, changed = {}, false
 		for key, value in panel do
-			if panel_of(key) == part then
+			if Unsaved.panel_of(key) == part then
 				state[key] = value
 				changed = changed or before[key] ~= value
 			end
 		end
 		for key in before do
-			changed = changed or (panel_of(key) == part and panel[key] == nil)
+			changed = changed or (Unsaved.panel_of(key) == part and panel[key] == nil)
 		end
 		if changed then
 			studio.write_panel({ part = part, state = state })
@@ -111,7 +91,7 @@ local KINDS = {
 -- Which of an ability's fields each kind uses, so its form shows no other.
 local USES = {
 	shot = { "reach", "radius", "speed", "shots", "spread", "homing", "pierces", "object" },
-	area = { "reach", "radius", "shots", "lasts", "every", "object" },
+	area = { "reach", "radius", "shots", "lasts", "every", "falls", "object" },
 	around = { "radius" },
 	cone = { "reach", "angle" },
 	chain = { "reach", "radius", "jumps" },
@@ -120,7 +100,7 @@ local USES = {
 	summon = { "shots", "lasts", "object" },
 	own = {},
 }
-local USED = { "reach", "radius", "angle", "speed", "shots", "spread", "homing", "pierces", "jumps", "lasts", "every", "object", "strikes" }
+local USED = { "reach", "radius", "angle", "speed", "shots", "spread", "homing", "pierces", "jumps", "lasts", "every", "falls", "object", "strikes" }
 
 local ROWS = {}
 
@@ -238,35 +218,8 @@ end
 
 --------------------------------------------------------- the open forms
 
--- A hero to try an ability on: of a class that can come to know it, at the
--- level it opens at or a little on.
-local function user_of(B, ability)
-	local taught = {}
-	for _, skill in B.skills do
-		for _, give in skill.gives do
-			if give.ability == ability.id and give.change == "" then
-				taught[skill.tree] = skill.id
-			end
-		end
-	end
-	local found, skill = nil, nil
-	for _, class in B.classes do
-		if table.find(class.abilities, ability.id) then
-			found, skill = class, nil
-			break
-		end
-		for tree, id in taught do
-			if not found and (#class.trees == 0 or table.find(class.trees, tree)) then
-				found, skill = class, id
-			end
-		end
-	end
-	local level = math.min(B.levels.most, math.max(10, ability.needs_level))
-	return { level = level, class = if found then found.id else nil, ranks = if skill then { [skill] = 1 } else {} }, found
-end
-
 local function ability_words(B, ability): string
-	local hero, class = user_of(B, ability)
+	local hero, class = Unsaved.user_of(B, ability)
 	local sheet = Rules.sheet(B, hero)
 	local now = Rules.ability(B, sheet, ability.id)
 	local parts = {}
@@ -371,13 +324,9 @@ local function same(a, b): boolean
 	return true
 end
 
-local function is_open(panel, section: string): boolean
-	return util.given(panel[`{Forms.PREFIX[section]}_title`]) ~= nil
-end
-
 -- Whether a section's open form says something the book doesn't yet.
 local function is_changed(panel, B, given, section: string): boolean
-	if not is_open(panel, section) then
+	if not Unsaved.is_open(panel, section) then
 		return false
 	end
 	local now = Forms.read(panel, section)
@@ -396,71 +345,6 @@ local function is_changed(panel, B, given, section: string): boolean
 		end
 	end
 	return not same(now, Forms.read(as_filled, section))
-end
-
--- What the open forms show beside their fields, worked out from the book
--- as it would be with them saved.
-local function open_forms(panel, given)
-	local with = table.clone(given)
-	local open, entries = {}, {}
-	for section in Forms.PREFIX do
-		if section == "levels" then
-			if is_open(panel, "levels") then
-				with.levels = Forms.read(panel, "levels")
-			end
-		elseif is_open(panel, section) then
-			local entry = Forms.read(panel, section)
-			for name, value in entry do
-				if type(value) == "table" and next(value) == nil then
-					entry[name] = nil
-				end
-			end
-			if entry.id and entry.id ~= "" then
-				open[section], entries[section] = entry.id, entry
-			end
-		end
-	end
-	local function put(list, entry)
-		local out, there = {}, false
-		for _, one in list or {} do
-			local same = type(one) == "table" and one.id == entry.id
-			if same then
-				there = true
-				-- Its number, its place and its skills are not on the form.
-				local merged = table.clone(entry)
-				for _, name in { "n", "at", "skills" } do
-					merged[name] = one[name]
-				end
-				table.insert(out, merged)
-			else
-				table.insert(out, one)
-			end
-		end
-		if not there then
-			table.insert(out, entry)
-		end
-		return out
-	end
-	for section, entry in entries do
-		if section ~= "skills" then
-			with[section] = put(with[section], entry)
-		end
-	end
-	if entries.skills then
-		local entry = table.clone(entries.skills)
-		local on = entry.tree
-		entry.tree = nil
-		local trees = {}
-		for _, tree in with.trees or {} do
-			local copy = table.clone(tree)
-			if type(tree) == "table" and tree.id == on then
-				copy.skills = put(tree.skills, entry)
-			end
-			table.insert(trees, copy)
-		end
-		with.trees = trees
-	end
-	return if next(open) ~= nil or with.levels ~= given.levels then Rules.read(with) else nil, open
 end
 
 local function used_by(B, section: string, id: string): string
@@ -625,14 +509,14 @@ local function look(panel)
 	for section, of in Forms.PREFIX do
 		local into = if section == "loot" then out.loot_table else out[of]
 		into.changed = is_changed(panel, B, given, section)
-		into.kept = is_open(panel, section) and util.given(panel[`{of}_was`]) ~= nil
+		into.kept = Unsaved.is_open(panel, section) and util.given(panel[`{of}_was`]) ~= nil
 	end
-	out.levels.open = is_open(panel, "levels")
+	out.levels.open = Unsaved.is_open(panel, "levels")
 	out.levels.shut = not out.levels.open
-	out.nothing_open = not (is_open(panel, "abilities") or is_open(panel, "buffs"))
-	out.nothing_rolled = not (is_open(panel, "rarities") or is_open(panel, "affixes"))
+	out.nothing_open = not (Unsaved.is_open(panel, "abilities") or Unsaved.is_open(panel, "buffs"))
+	out.nothing_rolled = not (Unsaved.is_open(panel, "rarities") or Unsaved.is_open(panel, "affixes"))
 
-	local with, open = open_forms(panel, given)
+	local with, open = Unsaved.book(panel, given)
 	with = with or B
 	for section, id in open do
 		local entry = with.by[section][id]
@@ -779,7 +663,7 @@ function run(input)
 	if act == "find" then
 		return find(args)
 	end
-	local panel = read_panels()
+	local panel = Unsaved.panels()
 	if not act then
 		return look(panel)
 	end

@@ -196,6 +196,7 @@ Rules.SECTIONS = {
 			{ "jumps", "whole", 3, 0, 30, about = "How many more foes a chain reaches." },
 			{ "lasts", "number", 0, 0, 600, about = "Seconds an area stays and strikes again and again, or a summoned thing lives (0: for good)." },
 			{ "every", "number", 0.5, 0.05, 60, about = "Seconds between two strikes of an area that lasts." },
+			{ "falls", "yes", false, about = "Whether what an area strikes with is seen coming down from above, as a meteor is." },
 			{ "push", "number", 0, -100, 100, about = "How hard it throws back what it strikes; below 0 pulls." },
 			{ "effect", "object", "", about = "The lasting effect it gives whoever it reaches: an object with the effect behaviour." },
 			{ "object", "object", "", about = "The game's own object it fires, lays down or summons, in place of the shared look." },
@@ -1636,6 +1637,17 @@ local function signed(n, percent)
 	return `{if n < 0 then "" else "+"}{Rules.written(n)}{if percent then "%" else ""}`
 end
 
+-- What players read for a number of an ability a skill or an item changes, and
+-- what they read for one of it.
+local CALLED = {
+	cast = "wind-up", radius = "width", amount = "strength", pierces = "foes gone through", lasts = "duration",
+}
+local ONE = { shots = "shot", pierces = "foe gone through", jumps = "jump" }
+
+local function called(change, n)
+	return if n == 1 and ONE[change] then ONE[change] else CALLED[change] or change
+end
+
 -- What a list of gives says, a line each, `times` over.
 function Rules.gives_lines(B, gives, times)
 	local lines = {}
@@ -1655,10 +1667,10 @@ function Rules.gives_lines(B, gives, times)
 				table.insert(lines, `Teaches {ability.name}`)
 			else
 				if give.add ~= 0 then
-					table.insert(lines, `{ability.name}: {signed(give.add * times)} {give.change}`)
+					table.insert(lines, `{ability.name}: {signed(give.add * times)} {called(give.change, give.add * times)}`)
 				end
 				if give.percent ~= 0 then
-					table.insert(lines, `{ability.name}: {signed(give.percent * times, true)} {give.change}`)
+					table.insert(lines, `{ability.name}: {signed(give.percent * times, true)} {called(give.change)}`)
 				end
 			end
 		end
