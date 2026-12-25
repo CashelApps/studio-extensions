@@ -69,7 +69,8 @@ end
 
 --- Writes `shown` into the popup's values, keeping the rest as they are.
 --- A run from the assistant has a popup too, so the person sees it there.
-function util.show(shown: { [string]: any })
+--- Gives why when the page wouldn't take them, and then it shows what it did.
+function util.show(shown: { [string]: any }): string?
 	local ok, state = pcall(studio.read_panel, { part = util.PANEL })
 	if not ok or type(state) ~= "table" then
 		state = studio.object()
@@ -77,7 +78,8 @@ function util.show(shown: { [string]: any })
 	for key, value in shown do
 		state[key] = value
 	end
-	pcall(studio.write_panel, { part = util.PANEL, state = state })
+	local took, why = pcall(studio.write_panel, { part = util.PANEL, state = state })
+	return if took then nil else tostring(why)
 end
 
 --- `list` joined as words: "a", "a and b", "a, b and c".

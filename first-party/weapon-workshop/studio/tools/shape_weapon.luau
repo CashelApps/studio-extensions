@@ -25,7 +25,7 @@ function run(input)
 	end
 	kit = if kit then util.copy(kit) else common.blank(nil)
 	if not flat and not shaping.can() then
-		error("This Studio can't draw models, so it can't shape a weapon. Update Cashel Studio, or make one of the game's own objects customisable on the Overview.", 0)
+		error("This Studio can't draw models, so it can't shape a weapon. Update Cashel Studio, or make one of the game's own objects customisable instead.", 0)
 	end
 
 	local id = util.given(arguments, "id")
@@ -91,5 +91,5 @@ function run(input)
 	if #names > 0 then
 		table.insert(more, 1, `It came with {util.join(names)}`)
 	end
-	return common.tell(arguments, "weapons", common.say(first, more), forms.weapon(kit, weapon.id))
+	return common.tell(arguments, common.say(first, more), forms.weapon(kit, weapon.id))
 end

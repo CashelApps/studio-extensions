@@ -18,7 +18,7 @@ function run(input)
 		common.take(arguments, common.CORE)
 		shaping.bench(kit, edits, taken, game.count_of(common.KINDS.table), util.given(arguments, "style"))
 		common.apply(edits, "Add a workshop bench")
-		return common.tell(arguments, "overview", "A workshop bench stands near where the player starts. Move it wherever it belongs, and copy it for more.")
+		return common.tell(arguments, "A workshop bench stands near where the player starts. Move it wherever it belongs, and copy it for more.")
 	end
 
 	-- A part or a finish to find.
@@ -66,5 +66,5 @@ function run(input)
 	else
 		common.apply(edits, `Hide {entry.name} in the world`)
 	end
-	return common.tell(arguments, if what == "finish" then "finishes" else "parts", common.say(`{entry.name} lies near where the player starts. Move it where they should find it.`, more))
+	return common.tell(arguments, common.say(`{entry.name} lies near where the player starts. Move it where they should find it.`, more))
 end

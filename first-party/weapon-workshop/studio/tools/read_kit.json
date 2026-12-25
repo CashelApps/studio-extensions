@@ -1,11 +1,18 @@
 {
   "type": "object",
   "properties": {
-    "w_id": {"type": "string", "description": "The weapon the Weapons page has open."},
+    "w_id": {"type": "string", "description": "The weapon the Weapons page has open: its ready-made builds are listed."},
     "p_id": {"type": "string", "description": "The part the Parts page has open."},
-    "f_id": {"type": "string", "description": "The finish the Finishes page has open."},
-    "b_id": {"type": "string", "description": "The ready-made build the fitting room has open."},
-    "b_weapon": {"type": "string", "description": "The weapon the fitting room has up."},
+    "f_id": {"type": "string", "description": "The finish the Colours page has open."},
+    "f_name": {"type": "string", "description": "What players see it called."},
+    "f_main": {"type": "string", "description": "Its main colour, as #RRGGBB."},
+    "f_second": {"type": "string", "description": "Its second colour, as #RRGGBB."},
+    "f_lights": {"type": "boolean", "description": "Whether its lights take a colour of their own."},
+    "f_glow": {"type": "string", "description": "The colour of those lights, as #RRGGBB."},
+    "f_material": {"type": ["string", "object", "null"], "description": "One of the game's materials to wear over the colours, by its id, or none."},
+    "f_level": {"type": "integer", "minimum": 0, "maximum": 999, "description": "The level a player needs for it; 0 for none."},
+    "f_price": {"type": "integer", "minimum": 0, "maximum": 9999999, "description": "What it costs in the game's money; 0 for nothing."},
+    "f_find": {"type": "boolean", "description": "Whether a player has to find it in the world first."},
     "parts_in": {"type": ["string", "object", "null"], "description": "Lists only the parts of this slot, by its id."},
     "parts_find": {"type": "string", "description": "Lists only the parts that say this."}
   },

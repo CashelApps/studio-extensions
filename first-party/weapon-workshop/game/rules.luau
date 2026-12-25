@@ -118,11 +118,12 @@ Rules.STAT = STAT
 
 -- The bars a player reads at a glance, 0 to 100. Each is a mix of stats or
 -- of the numbers `Rules.figures` works out. `worst` and `best` are the ends
--- of the bar, and `root` bends it so small numbers can be told apart too. A
--- kit may give its own list in `ratings`.
+-- of the bar, and `root` bends it so small numbers can be told apart too. The
+-- bench shows a `quiet` one only while a part would change it. A kit may give
+-- its own list in `ratings`.
 local RATINGS = {
 	{ id = "damage", name = "Damage", of = { { of = "hit_share", worst = 0, best = 1, root = true } } },
-	{ id = "fire_rate", name = "Fire rate", of = { { of = "fire_rate", worst = 0, best = 1200, root = true } } },
+	{ id = "fire_rate", name = "Fire rate", quiet = true, of = { { of = "fire_rate", worst = 0, best = 1200, root = true } } },
 	{ id = "range", name = "Range", of = { { of = "reach", worst = 0, best = 400, root = true } } },
 	{ id = "accuracy", name = "Accuracy", of = {
 		{ of = "spread_aim", worst = 5, best = 0, weight = 3 },
@@ -138,12 +139,12 @@ local RATINGS = {
 		{ of = "aim_time", worst = 0.8, best = 0.05, weight = 3 },
 		{ of = "reload_time", worst = 5, best = 0.3, weight = 2 },
 	} },
-	{ id = "mobility", name = "Mobility", of = {
+	{ id = "mobility", name = "Mobility", quiet = true, of = {
 		{ of = "move_speed", worst = 60, best = 110, weight = 2 },
 		{ of = "aim_move_speed", worst = 20, best = 100, weight = 1 },
 	} },
-	{ id = "capacity", name = "Capacity", of = { { of = "capacity", worst = 0, best = 100, root = true } } },
-	{ id = "stealth", name = "Stealth", of = { { of = "loudness", worst = 400, best = 0 } } },
+	{ id = "capacity", name = "Capacity", quiet = true, of = { { of = "capacity", worst = 0, best = 100, root = true } } },
+	{ id = "stealth", name = "Stealth", quiet = true, of = { { of = "loudness", worst = 400, best = 0 } } },
 }
 Rules.RATINGS = RATINGS
 
