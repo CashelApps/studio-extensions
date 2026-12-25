@@ -250,9 +250,9 @@ def object_field(key, label, about, tip=None):
 # Pictures and stages ---------------------------------------------------------------
 
 
-def picture(where, name, alt, height):
-    """A picture of the real thing, shipped with the plugin."""
-    return part("Picture", {"picture": f"pictures/{where}-{name}.webp", "alt": alt, "height": height, "fit": "cover"})
+def picture(where, name, alt):
+    """A picture of the real thing, shipped with the plugin. All are one shape, so each shows whole at any width."""
+    return part("Picture", {"picture": f"pictures/{where}-{name}.webp", "alt": alt})
 
 
 # What stands in a stage's place until the game can show one.
@@ -333,7 +333,7 @@ def boats_page():
                 {"label": f"Start from {an(kind['label'].lower())}", "padding": 3},
                 [
                     column(
-                        picture("boat", kind["name"], BOATS_SHOWN[kind["name"]], 138),
+                        picture("boat", kind["name"], BOATS_SHOWN[kind["name"]]),
                         row(heading(kind["label"], level=4), words(kind["title"].split(", ")[1], kind="supporting"), between=True, wrap=False),
                         words(kind["about"], kind="supporting"),
                         gap=1.5,
@@ -708,7 +708,7 @@ def weather_page():
             {"label": f"Use {one['name'].lower()}", "padding": 3},
             [
                 column(
-                    picture("weather", one["id"], WEATHER_SHOWN[one["id"]], 118),
+                    picture("weather", one["id"], WEATHER_SHOWN[one["id"]]),
                     row(part("Icon", {"icon": icon, "color": tone}), heading(one["name"], level=4), wrap=False),
                     words(one["about"], kind="supporting"),
                     gap=1.5,
@@ -971,7 +971,7 @@ def gauges_page():
             {"label": f"Add the {label.lower()} gauges", "padding": 3},
             [
                 column(
-                    picture("gauges", name, GAUGES_SHOWN[name], 170),
+                    picture("gauges", name, GAUGES_SHOWN[name]),
                     heading(label, level=4),
                     words(about, kind="supporting"),
                     gap=1,
