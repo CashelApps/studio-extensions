@@ -98,6 +98,9 @@ end
 -- as a page's own however small the stage is, each on a dark plate, so these
 -- are their shares of the lowest stage and of a picture.
 local LETTER, LINE, ROOM = 0.03, 0.035, 0.02
+-- The view's own buttons over the middle of its foot: how far they reach to
+-- each side and up, as the same shares.
+local BUTTONS_WIDE, BUTTONS_HIGH = 0.2, 0.12
 
 -- How far from its middle the Studio stands to have all of `points` in a
 -- look `wide` times as wide as it is high, with `room` times what they take.
@@ -191,7 +194,8 @@ end
 -- what they must not cover. Words are drawn round their middle and as large
 -- from any distance, so they are moved until the place is clear of them, or
 -- all of the line through it that runs `along`, a way in the world. They go
--- on the same way past any words already there.
+-- on the same way past any words already there, and to one side of the view's
+-- own buttons.
 function Marks:say(at, text, colour, out, along)
 	local c = self.camera
 	local x, y = seen(c, at, out)
@@ -209,8 +213,15 @@ function Marks:say(at, text, colour, out, along)
 	end
 	local p = away(at, c.at)
 	local across, up = dot(p, c.right) / tall, dot(p, c.up) / tall
+	local aside = 0
 	-- Moving clear of one may run into another, so each is looked at again.
-	for _ = 1, #self.plates do
+	for _ = 0, #self.plates do
+		local middle = across + x * step / tall
+		if up + y * step / tall - high < BUTTONS_HIGH - 0.5 and math.abs(middle) < wide + BUTTONS_WIDE then
+			local past = if middle < 0 then -wide - BUTTONS_WIDE else wide + BUTTONS_WIDE
+			across += past - middle
+			aside += past - middle
+		end
 		for _, other in self.plates do
 			local dx, dy = across + x * step / tall - other.across, up + y * step / tall - other.up
 			local over_x, over_y = wide + other.wide - math.abs(dx), high + other.high - math.abs(dy)
@@ -224,7 +235,7 @@ function Marks:say(at, text, colour, out, along)
 	table.insert(self.plates, { across = across + x * step / tall, up = up + y * step / tall, wide = wide, high = high })
 	local moved = {}
 	for k = 1, 3 do
-		moved[k] = at[k] + (c.right[k] * x + c.up[k] * y) * step
+		moved[k] = at[k] + (c.right[k] * x + c.up[k] * y) * step + c.right[k] * aside * tall
 	end
 	table.insert(self.list, { kind = "label", at = moved, text = text, colour = colour })
 end
@@ -506,7 +517,10 @@ function stage.holed(k, run, frame, x, level, z, heading)
 	local d, ship = k.d, k.ship
 	local middle = frame.middle or (d.depth / 2 + d.depth * 0.35)
 	local boat = lying({ x, level - middle, z }, heading, 0, frame.pitch)
-	local shown = look_at_her({ x, level, z }, heading, d.length * 0.6, d.beam / 2, -(d.depth + d.keel) - d.length * 0.06, d.depth + d.length * 0.25, heading + 90, 24)
+	-- The numbers of many holds take two rows, so such a boat lies higher in the
+	-- picture, for the lower row to stand clear of the view's own buttons.
+	local under_her = d.length * (if d.holds > 4 then 0.33 else 0.06)
+	local shown = look_at_her({ x, level, z }, heading, d.length * 0.6, d.beam / 2, -(d.depth + d.keel) - under_her, d.depth + d.length * 0.25, heading + 90, 24)
 	local m = marks(shown)
 	hidden(m, d, boat, level)
 	-- What each hold has in it, under her and clear of her keel.
