@@ -57,6 +57,6 @@ to see an ability plays the game itself.
   "tool": "show",
   "handed": { "trying": true },
   "arguments": { "of": "class", "id": "pilot", "level": 5 },
-  "expect": { "changes": true, "says": "Pilot uses Zap" }
+  "expect": { "says": "Pilot uses Zap" }
 }
 ```

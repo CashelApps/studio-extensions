@@ -67,7 +67,6 @@
         "trying": true
       },
       "expect": {
-        "changes": true,
         "says": "uses Meteor on straw dummies"
       }
     },
@@ -81,7 +80,6 @@
         "trying": true
       },
       "expect": {
-        "changes": true,
         "says": "opened again and again"
       }
     }

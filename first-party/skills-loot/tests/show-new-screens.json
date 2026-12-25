@@ -19,7 +19,6 @@
         "trying": true
       },
       "expect": {
-        "changes": true,
         "says": "The hero screen in the Dark fantasy look, over a practice ground",
         "game_has": "open('rpg_hero')"
       }

@@ -18,8 +18,6 @@ Practice.__index = Practice
 local WORLD, MAT, CHEST, HERO, SCRIPT = "practice-world", "practice-mat", "practice-chest", "practice-hero", "practice"
 -- The scene that holds what the ground has no place for, and never plays.
 local AWAY = "practice-away"
--- What every name of the ground's own begins with.
-local OURS = "^practice%-"
 -- The object a view's camera looks at: as wide and deep as what happens.
 Practice.MAT = MAT
 
@@ -177,22 +175,15 @@ function Practice:_clear()
 	if self.player and (self.player.scene ~= self.scene or self.player.parent) then
 		table.insert(edits, { edit = "reparent_objects", objects = { self.player.id }, parent = { scene = self.scene } })
 	end
-	-- A ground laid out here before goes for good, so this one can have its
-	-- names.
-	local goes, ours = {}, {}
+	local goes = {}
 	for _, object in game.objects() do
 		local stays = object.id == Things.HOME or needed[object.id] or object == self.player
 		if object.scene == self.scene and not object.parent and not stays then
-			table.insert(if string.match(object.id, OURS) then ours else goes, object.id)
+			table.insert(goes, object.id)
 		end
-	end
-	if #ours > 0 then
-		table.insert(edits, { edit = "delete_objects", objects = ours })
 	end
 	if #goes > 0 then
-		if #game.paths(`scenes/{AWAY}.json`) == 0 then
-			table.insert(edits, { edit = "create_scene", scene = AWAY, name = "Not on the practice ground" })
-		end
+		table.insert(edits, { edit = "create_scene", scene = AWAY, name = "Not on the practice ground" })
 		table.insert(edits, { edit = "reparent_objects", objects = goes, parent = { scene = AWAY } })
 	end
 end

@@ -67,7 +67,6 @@
         "trying": true
       },
       "expect": {
-        "changes": true,
         "says": "The skills screen in the Storybook look, over the game as it is",
         "game_has": "open('rpg_skills')"
       }

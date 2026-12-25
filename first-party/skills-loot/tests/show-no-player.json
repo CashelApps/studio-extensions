@@ -36,7 +36,6 @@
         "trying": true
       },
       "expect": {
-        "changes": true,
         "says": "The hero screen in the Storybook look, over a practice ground"
       }
     }

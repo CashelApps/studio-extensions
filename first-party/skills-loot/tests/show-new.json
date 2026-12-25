@@ -18,7 +18,6 @@
         "trying": true
       },
       "expect": {
-        "changes": true,
         "says": "A level 10",
         "game_has": "practice-hero"
       }

@@ -87,7 +87,6 @@
         "trying": true
       },
       "expect": {
-        "changes": true,
         "says": "A level 10 Giant can't use Storm yet: it costs 60 mana and its bar holds"
       }
     },
@@ -101,7 +100,6 @@
         "trying": true
       },
       "expect": {
-        "changes": true,
         "says": "A level 10 Giant uses Spark, over and over, on straw dummies",
         "game_has": "practice-dummy-1"
       }

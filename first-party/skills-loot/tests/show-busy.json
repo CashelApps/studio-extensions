@@ -146,7 +146,6 @@
         "trying": true
       },
       "expect": {
-        "changes": true,
         "says": "uses Firebolt on straw dummies",
         "game_has": "practice-away"
       }

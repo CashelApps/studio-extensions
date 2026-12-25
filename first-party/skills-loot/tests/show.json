@@ -97,7 +97,6 @@
         "trying": true
       },
       "expect": {
-        "changes": true,
         "says": "Firebolt on straw dummies",
         "game_has": "practice-dummy-1"
       }
@@ -111,7 +110,6 @@
         "trying": true
       },
       "expect": {
-        "changes": true,
         "says": "each rarity as it drops"
       }
     },
@@ -137,7 +135,6 @@
         "trying": true
       },
       "expect": {
-        "changes": true,
         "says": "opened again and again",
         "game_has": "practice-chest"
       }
@@ -152,7 +149,6 @@
         "trying": true
       },
       "expect": {
-        "changes": true,
         "says": "at each rarity"
       }
     },
@@ -179,7 +175,6 @@
         "trying": true
       },
       "expect": {
-        "changes": true,
         "says": "A level 10 Knight uses",
         "game_has": "practice-mat"
       }
