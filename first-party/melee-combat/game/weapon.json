@@ -217,6 +217,17 @@
       "kind": {
         "kind": "asset"
       }
+    },
+    "shape": {
+      "label": "Shape",
+      "description": "How the plugin's forge shaped its model, in the forge's own words, such as sword, length 1.1, glow #ff7a2a. Blank for a model of your own.",
+      "kind": {
+        "kind": "text",
+        "max_chars": 2000
+      },
+      "default": {
+        "text": ""
+      }
     }
   }
 }

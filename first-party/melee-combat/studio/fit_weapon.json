@@ -1,0 +1,16 @@
+{
+  "type": "object",
+  "properties": {
+    "weapon": { "type": "string", "maxLength": 128, "description": "The Weapon to fit again, by its id or its name. Leave it out, and name a model, to make a new one." },
+    "model": { "type": "string", "maxLength": 128, "description": "One of the game's models, or a picture in a flat game, by its id or its name. Left out, the one the Weapon has." },
+    "name": { "type": "string", "maxLength": 60, "description": "What players call it. A new one is named after its model when this is left out." },
+    "style": {
+      "type": "string",
+      "enum": ["", "own", "fists", "kickboxer", "sword", "greatsword", "daggers", "spear", "sword_and_shield", "hammer", "axe", "claws", "staff"],
+      "description": "The moves it is fought with, which also say where it is held: an axe low on its haft, a staff by its middle. Left out, its name says."
+    },
+    "other_end": { "type": "boolean", "description": "true turns it end for end, when it was held by the wrong end." },
+    "to": { "type": "string", "maxLength": 128, "description": "The id of a fighter to put it in the hands of, in the same change." }
+  },
+  "additionalProperties": false
+}

@@ -1,0 +1,281 @@
+{
+  "type": "object",
+  "properties": {
+    "weapon": {
+      "type": "string",
+      "maxLength": 128,
+      "description": "The Weapon to reshape, by its id or its name: only what you give changes. Leave it out to make a new one."
+    },
+    "name": {
+      "type": "string",
+      "maxLength": 60,
+      "description": "What players call it, such as Iron Sword. A Weapon the game has under this name is reshaped, unless `another` is true."
+    },
+    "another": {
+      "type": "boolean",
+      "description": "true makes a new Weapon even when one is open or has this name."
+    },
+    "kind": {
+      "type": "string",
+      "enum": [
+        "",
+        "sword",
+        "greatsword",
+        "curved_sword",
+        "dagger",
+        "spear",
+        "axe",
+        "hammer",
+        "mace",
+        "staff",
+        "claws"
+      ],
+      "description": "What it is. sword when left out. It chooses the sizes everything else starts from, and the moves it is fought with."
+    },
+    "look": {
+      "type": "string",
+      "enum": [
+        "",
+        "realistic",
+        "toon",
+        "low_poly",
+        "pixel",
+        "hand_drawn"
+      ],
+      "description": "The art style to draw it in. Match the game's own. realistic when left out."
+    },
+    "made_of": {
+      "type": "string",
+      "enum": [
+        "",
+        "metal",
+        "stone",
+        "wood",
+        "bone",
+        "crystal"
+      ],
+      "description": "What its blade or head is made of, which its colour and its weight follow. metal when left out."
+    },
+    "length": {
+      "type": "number",
+      "minimum": 0.15,
+      "maximum": 4,
+      "description": "From the hand to the tip. In metres."
+    },
+    "width": {
+      "type": "number",
+      "minimum": 0.008,
+      "maximum": 1.2,
+      "description": "How wide the blade is, or how tall the head of an axe or a hammer. In metres."
+    },
+    "thick": {
+      "type": "number",
+      "minimum": 0.003,
+      "maximum": 0.6,
+      "description": "How thick the blade is, or how deep the head. In metres."
+    },
+    "head": {
+      "type": "number",
+      "minimum": 0.03,
+      "maximum": 1.5,
+      "description": "How far an axe's or a hammer's head stands out, or how long a spear's blade or a mace's head is. In metres."
+    },
+    "handle": {
+      "type": "number",
+      "minimum": 0.05,
+      "maximum": 2.5,
+      "description": "How long the wrapped handle is, or how far a long haft runs below the hand. In metres."
+    },
+    "handle_thick": {
+      "type": "number",
+      "minimum": 0.006,
+      "maximum": 0.08,
+      "description": "How thick the handle is, from its middle. In metres."
+    },
+    "guard_wide": {
+      "type": "number",
+      "minimum": 0.03,
+      "maximum": 1,
+      "description": "How wide the guard is. In metres."
+    },
+    "taper": {
+      "type": "number",
+      "minimum": 0.15,
+      "maximum": 2,
+      "description": "How wide the blade is by its tip, for its width at the guard. 1 is the same all the way."
+    },
+    "point": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 8,
+      "description": "How long its point is, for its width."
+    },
+    "curve": {
+      "type": "number",
+      "minimum": -1,
+      "maximum": 1,
+      "description": "How far the blade bows towards its edge. 0 is straight."
+    },
+    "wave": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1,
+      "description": "How much the blade waves, as a flame does."
+    },
+    "teeth": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 24,
+      "description": "How many teeth its edge has."
+    },
+    "beard": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1,
+      "description": "How far an axe's edge hangs below its head."
+    },
+    "wear": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1,
+      "description": "How old and scratched it is."
+    },
+    "seed": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 999999,
+      "description": "Another number draws other scratches and grain."
+    },
+    "guard": {
+      "type": "string",
+      "enum": [
+        "",
+        "bar",
+        "disc",
+        "wings",
+        "hooks",
+        "none"
+      ],
+      "description": "What keeps the hand off the blade."
+    },
+    "pommel": {
+      "type": "string",
+      "enum": [
+        "",
+        "ball",
+        "disc",
+        "ring",
+        "spike",
+        "gem",
+        "none"
+      ],
+      "description": "What ends the handle."
+    },
+    "single": {
+      "type": "boolean",
+      "description": "Sharp on one side only."
+    },
+    "double": {
+      "type": "boolean",
+      "description": "An axe with a blade on both sides."
+    },
+    "spike": {
+      "type": "boolean",
+      "description": "A spike as well: on top of an axe or a mace, behind a hammer."
+    },
+    "metal": {
+      "type": "string",
+      "maxLength": 16,
+      "description": "The blade or the head. A colour such as #b48a3c."
+    },
+    "edge": {
+      "type": "string",
+      "maxLength": 16,
+      "description": "Its sharpened edge. Left out, a paler metal. A colour such as #b48a3c."
+    },
+    "trim": {
+      "type": "string",
+      "maxLength": 16,
+      "description": "The guard, the pommel and the bands. A colour such as #b48a3c."
+    },
+    "leather": {
+      "type": "string",
+      "maxLength": 16,
+      "description": "What the hand holds. A colour such as #b48a3c."
+    },
+    "wood": {
+      "type": "string",
+      "maxLength": 16,
+      "description": "A long haft. A colour such as #b48a3c."
+    },
+    "cloth": {
+      "type": "string",
+      "maxLength": 16,
+      "description": "A spear's tassel. none leaves it off. A colour such as #b48a3c."
+    },
+    "gem": {
+      "type": "string",
+      "maxLength": 16,
+      "description": "A stone set in it. none leaves it off. A colour such as #b48a3c."
+    },
+    "glow": {
+      "type": "string",
+      "maxLength": 16,
+      "description": "A light that runs along it. none leaves it off. A colour such as #b48a3c."
+    },
+    "style": {
+      "type": "string",
+      "enum": [
+        "",
+        "own",
+        "fists",
+        "kickboxer",
+        "sword",
+        "greatsword",
+        "daggers",
+        "spear",
+        "sword_and_shield",
+        "hammer",
+        "axe",
+        "claws",
+        "staff"
+      ],
+      "description": "The moves it is fought with, when they aren't its kind's own. own keeps whatever its holder fights with."
+    },
+    "moves": {
+      "type": "string",
+      "maxLength": 8000,
+      "description": "A move set of its own, in the words save_moves takes. Check them with check_moves first."
+    },
+    "power": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 100,
+      "description": "How hard it hits, 1 as its moves are written. Left out, its shape decides: a heavier one hits harder."
+    },
+    "pace": {
+      "type": "number",
+      "minimum": 0.25,
+      "maximum": 4,
+      "description": "How fast it swings. Left out, its shape decides: a heavier or longer one is slower."
+    },
+    "reach": {
+      "type": "number",
+      "minimum": 0.1,
+      "maximum": 10,
+      "description": "How far its blows reach. Left out, its length decides."
+    },
+    "knock": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 10,
+      "description": "How hard its blows throw others. Left out, its weight decides."
+    },
+    "to": {
+      "type": "string",
+      "maxLength": 128,
+      "description": "The id of a fighter to put it in the hands of, in the same change."
+    }
+  },
+  "additionalProperties": false
+}

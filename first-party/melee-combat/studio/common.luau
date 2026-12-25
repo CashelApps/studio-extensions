@@ -249,10 +249,10 @@ function Common.behaviour(node, kind)
 	return nil, nil
 end
 
--- The game's own file, as a table: its `inputs`, `space` and the rest.
+-- The game's own file, as a table: its `inputs`, `space`, `assets` and the
+-- rest.
 function Common.head()
-	local file = studio.read_game_file({ path = "game.json", limit = 2000 })
-	local head = read_value(file.content or "", 1, 0)
+	local head = studio.read_game_json({ path = "game.json" })
 	return if type(head) == "table" then head else {}
 end
 

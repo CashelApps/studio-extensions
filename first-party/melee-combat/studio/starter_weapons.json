@@ -1,0 +1,12 @@
+{
+  "type": "object",
+  "properties": {
+    "look": {
+      "type": "string",
+      "enum": ["", "realistic", "toon", "low_poly", "pixel", "hand_drawn"],
+      "description": "The art style to draw them in. Match the game's own. realistic when left out."
+    },
+    "arm_the_player": { "type": "boolean", "description": "true puts the Iron Sword in the player's hands and lets a button change to the others. The player must be a fighter already." }
+  },
+  "additionalProperties": false
+}

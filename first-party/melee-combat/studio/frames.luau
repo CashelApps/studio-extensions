@@ -109,6 +109,29 @@ function Frames.best(set, rules, pressed)
 	return best
 end
 
+-- What a move set is like, in raw numbers: how quickly its opening blows come
+-- out, how far it reaches and how hard one of those blows hits.
+function Frames.weigh(set, rules)
+	local rows = {}
+	for _, row in ipairs(Frames.rows(set, rules)) do
+		rows[row.move] = row
+	end
+	local quick, hard, n, reach = 0, 0, 0, 0
+	for _, link in ipairs(set.start) do
+		if #link.when == 0 and link.button ~= "special" then
+			quick += rows[link.to].total
+			hard += rows[link.to].damage
+			n += 1
+		end
+	end
+	for _, name in ipairs(set.order) do
+		if #set.moves[name].links > 0 then
+			reach = max(reach, set.moves[name].reach)
+		end
+	end
+	return { speed = n / max(1, quick), reach = reach, power = hard / max(1, n), best = Frames.best(set, rules) }
+end
+
 -- A routine that shows a move set off: walk up, its best string, what heavy
 -- and special start with, a dodge and a guard, over and over.
 function Frames.show_off(set, rules)

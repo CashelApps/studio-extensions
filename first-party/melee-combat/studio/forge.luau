@@ -19,7 +19,7 @@ Forge.NUMBERS = {
 	{ key = "thick", from = 0.003, to = 0.6, about = "How thick the blade is, or how deep the head." },
 	{ key = "head", from = 0.03, to = 1.5, about = "How far an axe's or a hammer's head stands out, or how long a spear's blade or a mace's head is." },
 	{ key = "handle", from = 0.05, to = 2.5, about = "How long the wrapped handle is, or how far a long haft runs below the hand." },
-	{ key = "grip", from = 0.006, to = 0.08, about = "How thick the handle is, from its middle." },
+	{ key = "handle_thick", from = 0.006, to = 0.08, about = "How thick the handle is, from its middle." },
 	{ key = "guard_wide", from = 0.03, to = 1, about = "How wide the guard is." },
 	{ key = "taper", from = 0.15, to = 2, about = "How wide the blade is by its tip, for its width at the guard. 1 is the same all the way." },
 	{ key = "point", from = 0, to = 8, about = "How long its point is, for its width." },
@@ -71,7 +71,7 @@ local COMMON = {
 	look = "realistic", made_of = "metal", guard = "bar", pommel = "ball", single = false, double = false, spike = false,
 	taper = 0.72, point = 2.2, curve = 0, wave = 0, teeth = 0, beard = 0, wear = 0.3, seed = 1,
 	trim = "#b48a3c", leather = "#4a2f1f", wood = "#6d4a2c", cloth = "none", gem = "none", glow = "none",
-	thick = 0.007, head = 0.2, guard_wide = 0.2, grip = 0.0145,
+	thick = 0.007, head = 0.2, guard_wide = 0.2, handle_thick = 0.0145,
 }
 
 -- The kinds, with what each starts as. `holds` is how far up its handle the
@@ -79,15 +79,15 @@ local COMMON = {
 -- the hand, for one on a haft.
 local KINDS = {
 	{ id = "sword", name = "Sword", style = "sword", holds = 0.62, length = 0.95, width = 0.052, handle = 0.13, guard_wide = 0.2 },
-	{ id = "greatsword", name = "Greatsword", style = "greatsword", holds = 0.78, length = 1.42, width = 0.075, thick = 0.009, handle = 0.32, guard_wide = 0.34, grip = 0.0165, taper = 0.66 },
+	{ id = "greatsword", name = "Greatsword", style = "greatsword", holds = 0.78, length = 1.42, width = 0.075, thick = 0.009, handle = 0.32, guard_wide = 0.34, handle_thick = 0.0165, taper = 0.66 },
 	{ id = "curved_sword", name = "Curved sword", style = "sword", holds = 0.72, length = 0.92, width = 0.036, handle = 0.22, guard = "disc", guard_wide = 0.17, single = true, curve = 0.24, taper = 0.86, point = 1.6, pommel = "none", leather = "#23262e" },
-	{ id = "dagger", name = "Dagger", style = "daggers", holds = 0.6, length = 0.36, width = 0.036, thick = 0.006, handle = 0.1, guard_wide = 0.1, grip = 0.013, taper = 0.7, point = 2.6 },
-	{ id = "spear", name = "Spear", style = "spear", wraps = 0.16, length = 1.5, width = 0.075, thick = 0.014, head = 0.32, handle = 0.75, guard = "none", guard_wide = 0.16, grip = 0.0165, point = 2.2, pommel = "none", cloth = "#8a2a2a" },
-	{ id = "axe", name = "Axe", style = "axe", wraps = 0.11, length = 0.66, width = 0.2, thick = 0.034, head = 0.17, handle = 0.18, beard = 0.7, grip = 0.016, pommel = "none" },
-	{ id = "hammer", name = "Hammer", style = "hammer", wraps = 0.2, length = 0.94, width = 0.18, thick = 0.17, head = 0.19, handle = 0.3, grip = 0.02, pommel = "none" },
-	{ id = "mace", name = "Mace", style = "hammer", wraps = 0.1, length = 0.66, width = 0.15, thick = 0.007, head = 0.17, handle = 0.16, grip = 0.0155, pommel = "none" },
-	{ id = "staff", name = "Staff", style = "staff", wraps = 0.13, length = 0.98, width = 0.2, head = 0.2, handle = 0.85, grip = 0.018, pommel = "none", gem = "#58c8ff" },
-	{ id = "claws", name = "Claws", style = "claws", holds = 0.5, length = 0.32, width = 0.02, thick = 0.005, handle = 0.06, single = true, curve = 0.35, taper = 0.6, point = 5, guard = "none", grip = 0.012, pommel = "none" },
+	{ id = "dagger", name = "Dagger", style = "daggers", holds = 0.6, length = 0.36, width = 0.036, thick = 0.006, handle = 0.1, guard_wide = 0.1, handle_thick = 0.013, taper = 0.7, point = 2.6 },
+	{ id = "spear", name = "Spear", style = "spear", wraps = 0.16, length = 1.5, width = 0.075, thick = 0.014, head = 0.32, handle = 0.75, guard = "none", guard_wide = 0.16, handle_thick = 0.0165, point = 2.2, pommel = "none", cloth = "#8a2a2a" },
+	{ id = "axe", name = "Axe", style = "axe", wraps = 0.11, length = 0.66, width = 0.2, thick = 0.034, head = 0.17, handle = 0.18, beard = 0.7, handle_thick = 0.016, pommel = "none" },
+	{ id = "hammer", name = "Hammer", style = "hammer", wraps = 0.2, length = 0.94, width = 0.18, thick = 0.17, head = 0.19, handle = 0.3, handle_thick = 0.02, pommel = "none" },
+	{ id = "mace", name = "Mace", style = "hammer", wraps = 0.1, length = 0.66, width = 0.15, thick = 0.007, head = 0.17, handle = 0.16, handle_thick = 0.0155, pommel = "none" },
+	{ id = "staff", name = "Staff", style = "staff", wraps = 0.13, length = 0.98, width = 0.2, head = 0.2, handle = 0.85, handle_thick = 0.018, pommel = "none", gem = "#58c8ff" },
+	{ id = "claws", name = "Claws", style = "claws", holds = 0.5, length = 0.32, width = 0.02, thick = 0.005, handle = 0.06, single = true, curve = 0.35, taper = 0.6, point = 5, guard = "none", handle_thick = 0.012, pommel = "none" },
 }
 Forge.KINDS = KINDS
 
@@ -250,7 +250,7 @@ function Forge.layout(chosen, name: string)
 	local kind = Forge.kind(chosen.kind)
 	local chunk = CHUNK[chosen.look]
 	local wide = 1 + (chunk - 1) * 0.5
-	local r = chosen.grip * wide
+	local r = chosen.handle_thick * wide
 	local L = {
 		kind = chosen.kind, name = name, look = chosen.look, made_of = chosen.made_of, seed = chosen.seed, chunk = chunk,
 		width = chosen.width * wide, thick = chosen.thick * (1 + (chunk - 1) * 1.2), grip_wide = r,
@@ -310,7 +310,7 @@ local function bulk(chosen): number
 	elseif chosen.kind == "mace" then
 		size = chosen.width * chosen.width * chosen.head
 	elseif chosen.kind == "spear" or chosen.kind == "staff" then
-		size = chosen.grip * chosen.grip * (chosen.length + chosen.handle)
+		size = chosen.handle_thick * chosen.handle_thick * (chosen.length + chosen.handle)
 	else
 		size *= chosen.length
 	end

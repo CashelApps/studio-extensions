@@ -1,0 +1,130 @@
+-- The make-weapon tool: the forge. It shapes one of ten kinds of weapon from
+-- whatever is chosen of it, draws it, and makes it a Weapon in the Assets
+-- tab. Named for a Weapon the forge made before, it changes only what is
+-- asked and draws it again. One change, which one Undo takes back.
+local Common = require("./common")
+local Forge = require("./forge")
+local Armoury = require("./armoury")
+local Core = Common.Core
+
+local given = Common.given
+
+-- What the streak behind a glowing blade is: its glow, and nearly solid.
+local PLAIN_STREAK = "#80bdff00"
+local function streak_of(chosen): string
+	return if chosen and chosen.glow ~= "none" then chosen.glow .. "d0" else PLAIN_STREAK
+end
+
+-- The same number, for all a file may have rounded it.
+local function same(a, b): boolean
+	return type(a) == "number" and type(b) == "number" and math.abs(a - b) < 0.0051
+end
+
+local FIGHTS = { "power", "pace", "reach", "knock" }
+
+function run(input)
+	-- A form sends "" for whatever was left alone.
+	local args = {}
+	for key, value in input.arguments or {} do
+		if value ~= "" then
+			args[key] = value
+		end
+	end
+	if args.style and args.style ~= "own" and not Core.STYLES[args.style] then
+		error(`There is no style called {args.style}. Pick {Common.list_of(Core.STYLE_ORDER, "or")}.`, 0)
+	end
+	local moves = given(args.moves)
+	if moves then
+		local _, problems = Core.read(moves)
+		if problems[1] and problems[1].tone ~= "yellow" then
+			error("These moves don't read yet. " .. problems[1].words, 0)
+		end
+	end
+
+	-- WHICH: one named or open, one of the same name, or a new one.
+	local had = {}
+	for _, one in Armoury.all() do
+		had[string.lower(one.name)] = one
+	end
+	local name = given(args.name)
+	local meant = if args.another then nil else Armoury.meant(input)
+	local weapon = if meant then Armoury.need(meant) elseif name and not args.another then had[string.lower(name)] else nil
+	local before = weapon and Forge.read(weapon.values.shape)
+	if weapon and not before and not args.kind and (given(weapon.values.model) or given(weapon.values.picture)) then
+		error(`{weapon.name} has a model of its own, which the forge didn't make. Name a kind to draw a new one in its place, or change it in the model's own viewer.`, 0)
+	end
+	local chosen = Forge.choose(args, before)
+	local kind = Forge.kind(chosen.kind)
+	if weapon then
+		name = name or weapon.name
+	else
+		name = Armoury.free_name(name or kind.name, had)
+	end
+
+	local to = given(args.to)
+	local holder = to and Common.fighter(to)
+	local outline = Common.outline()
+	local deep = outline.deep
+
+	-- DRAWN AS: the ids it was drawn as before, unless another Weapon shows
+	-- the same model, which should stay as it is.
+	local ids, taken = {}, {}
+	for part, ending in { model = "", picture = if deep then "-picture" else "" } do
+		local old = before and given(weapon.values[part])
+		for _, other in had do
+			if old and other.id ~= weapon.id and other.values[part] == old then
+				old = nil
+			end
+		end
+		if part == "picture" or deep then
+			ids[part] = old or Armoury.free_id(name .. ending, taken)
+		end
+	end
+	studio.show_progress({ done = 0.1, words = `Drawing {name}` })
+	local edits, values = Armoury.forge(chosen, name, deep, ids)
+	if weapon and deep and same(weapon.values.size, weapon.values.size) then
+		values.size = weapon.values.size
+	end
+
+	-- HOW IT FIGHTS: what its shape comes to, unless somebody set it by hand.
+	local fights, fought = Forge.fights(chosen), before and Forge.fights(before)
+	for _, key in FIGHTS do
+		if tonumber(args[key]) then
+			values[key] = tonumber(args[key])
+		elseif not weapon or not fought or same(weapon.values[key], fought[key]) then
+			values[key] = fights[key]
+		end
+	end
+	if args.style then
+		values.style = args.style
+	elseif not weapon or not before or before.kind ~= chosen.kind then
+		values.style = kind.style
+	end
+	if moves then
+		values.moves = moves
+	end
+	if not weapon or weapon.values.streak == streak_of(before) then
+		values.streak = streak_of(chosen)
+	end
+
+	studio.apply_game_edits({ edits = edits, reason = if weapon then `Reshape {name}` else `Make {name}` })
+	local made = studio.edit_data_assets({
+		edits = { if weapon then { asset = weapon.id, name = name, values = values } else { kind = Armoury.KIND, name = name, values = values } },
+	})
+	local id = made.assets[1]
+	if holder then
+		studio.apply_game_edits({ edits = Armoury.hand_over(holder, id), reason = `Give {holder.name} {name}` })
+	end
+	Armoury.show_shape(id, chosen)
+
+	-- WHAT TO SAY.
+	local all = if weapon then table.clone(weapon.values) else { moves = "", power = 1, pace = 1, reach = 1, knock = 1 }
+	for key, value in values do
+		all[key] = value
+	end
+	local row = Armoury.row({ id = id, name = name, values = all })
+	local first = `{if weapon then "Reshaped" else "Made"} {name}, a {string.lower(kind.name)}{if holder then `, and {holder.name} holds it` else ""}.`
+	local more = `{Armoury.words(row)}. It is made of: {values.shape}.`
+	Common.show(Common.PANEL, Common.said({ weapon = id }, "forged", "success", first, more))
+	return { weapon = id, name = name, model = values.model, picture = values.picture, shape = values.shape, row = row, says = `{first} {more}` }
+end

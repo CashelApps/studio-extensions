@@ -1,0 +1,8 @@
+{
+  "type": "object",
+  "properties": {
+    "weapon": { "type": "string", "maxLength": 128, "description": "The Weapon to turn, by its id or its name." },
+    "by": { "type": "number", "minimum": -360, "maximum": 360, "description": "How far round, in degrees. 90 when left out. In a flat game it always goes to the other side." }
+  },
+  "additionalProperties": false
+}
