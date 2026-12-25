@@ -46,7 +46,8 @@ function run(input)
 		local walks = args.stands ~= true
 		if look.three_d and walks and not Game.carries(node, "character.move") then
 			edits[#edits + 1] = Game.set(on, "body", { text = "kinematic" })
-			Game.behave(edits, on, "move", "character.move")
+			-- It turns to where it walks, where the engine's own walker leaves it.
+			Game.behave(edits, on, "move", "character.move", { facing = { text = "movement" } })
 		elseif not look.three_d and walks and (node.body == nil or node.body == "none" or node.body == "fixed") then
 			edits[#edits + 1] = Game.set(on, "body", { text = "dynamic" })
 			edits[#edits + 1] = Game.set(on, "fixed_rotation", { bool = true })

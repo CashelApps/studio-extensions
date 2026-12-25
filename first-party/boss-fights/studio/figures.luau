@@ -201,7 +201,7 @@ function Figures.make(edits, look, one)
 		edits[#edits + 1] = Game.set(id, "shape", { text = "capsule" })
 		edits[#edits + 1] = Game.set(id, "body", { text = "kinematic" })
 		edits[#edits + 1] = Game.sized(look, id, s, s, s)
-		Game.behave(edits, id, "move", "character.move")
+		Game.behave(edits, id, "move", "character.move", { facing = { text = "movement" } })
 		local parts = {}
 		for i, p in ipairs(shape.parts) do
 			parts[i] = id .. "-part-" .. i

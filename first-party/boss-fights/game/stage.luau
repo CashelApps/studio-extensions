@@ -365,9 +365,18 @@ function Stage.lay(x, y, height, reach, world)
 		return ahead and (ahead - middle) / far or behind and (middle - behind) / far or 0
 	end
 	local sx, sy = slope(east, west), slope(south, north)
-	-- Lifted so no bump under it comes through.
-	local lift = 0
-	for _, spot in ipairs({ { east, sx }, { west, -sx }, { south, sy }, { north, -sy } }) do
+	-- Lifted so no bump under it comes through, its corners' included.
+	local lift, c = 0, 0.7071
+	for _, spot in ipairs({
+		{ east, sx },
+		{ west, -sx },
+		{ south, sy },
+		{ north, -sy },
+		{ at(c, c), (sx + sy) * c },
+		{ at(c, -c), (sx - sy) * c },
+		{ at(-c, c), (sy - sx) * c },
+		{ at(-c, -c), -(sx + sy) * c },
+	}) do
 		if spot[1] then
 			lift = max(lift, spot[1] - (middle + spot[2] * far))
 		end
@@ -672,12 +681,34 @@ function Stage.sound(name)
 	end
 end
 
--- Plays an animation the fighter has, by name; a word the engine's own body
--- language knows; or nothing, when it has neither.
-function Stage.act(me, name, word, at, world)
+-- Lets go of every other move of a fighter's book that it is still playing, so
+-- two attacks are never shown half and half.
+local function let_go(me, sheet, name)
+	local function stop(other)
+		if other ~= "" and other ~= name and select(2, pcall(game.track, me, other)) == true then
+			pcall(game.animate, me, other, 2, 0.15)
+		end
+	end
+	for _, attack in ipairs(sheet.attacks) do
+		stop(attack.play)
+		stop(attack.play_strike)
+	end
+	for _, phase in ipairs(sheet.phases) do
+		stop(phase.play)
+	end
+end
+
+-- Plays an animation the fighter has once, by name, in place of whatever other
+-- move of its book it was in; a word the engine's own body language knows; or
+-- nothing, when it has neither.
+function Stage.act(me, sheet, name, word, at, world)
+	if world == GROUND then
+		let_go(me, sheet, name)
+	end
 	if name ~= "" then
 		if world == GROUND then
 			pcall(game.animate, me, name, 1, 0.12)
+			pcall(game.animate, me, name, 5, 0)
 			pcall(game.animate, me, name, 7, 4)
 		else
 			pcall(game.play_animation, me, name)
