@@ -1,5 +1,8 @@
 # Town life
 
+Town life is for 3D games. In a 2D one, fill the place with a crowd instead:
+it keeps daily hours too.
+
 A crowd fills a place. Town life gives a town people of its own: each one
 has a home, a job, a name, somebody they live with and a day to get
 through. They leave the house in the morning, work, eat, go out and come

@@ -1,5 +1,7 @@
 # Traffic
 
+Traffic is for 3D games.
+
 Traffic keeps cars on the roads round each player. They appear out of
 sight, follow the lanes, keep their distance, stop at red lights and for
 people on a crossing, and leave once a player is far away. There are more in

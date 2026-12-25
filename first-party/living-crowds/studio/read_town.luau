@@ -26,7 +26,8 @@ end
 
 function run(input)
 	local args = input.arguments or {}
-	local places = settle.places(game, {
+	local why = game.no_town()
+	local places = if why then { home = {}, work = {}, out = {}, eat = {} } else settle.places(game, {
 		home = args.town_homes,
 		work = args.town_work,
 		out = args.town_out,
@@ -36,7 +37,7 @@ function run(input)
 	local world = game.world()
 	local people = args.town_people or 200
 	local groups = settle.groups(places, people, args.town_rhythm)
-	local findings = town.check(people, {
+	local findings = if why then { { level = "info", title = "A town needs a 3D game", words = why } } else town.check(people, {
 		home = #places.home,
 		work = #places.work,
 		out = #places.out,

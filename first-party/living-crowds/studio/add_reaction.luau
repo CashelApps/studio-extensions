@@ -5,7 +5,6 @@ local game = require("./cashel/game")
 local cues = require("./core/cues")
 
 function run(input)
-	game.needs_3d()
 	local args = input.arguments or {}
 	local crowds, by_id = game.crowds()
 	if #crowds == 0 then
@@ -42,7 +41,7 @@ function run(input)
 	-- The reaction is an object of its own inside what it is about, so it
 	-- can be found, changed and taken away like anything else in the game.
 	local who = if crowd then "“" .. crowd.name .. "”" else "Every crowd"
-	local moment = cues.moment(cue, thing.name)
+	local moment = cues.moment(cue, thing.name, game.unit())
 	local change = game.changes()
 	if cue.move then
 		for _, one in ipairs(if crowd then { crowd } else crowds) do
@@ -53,6 +52,7 @@ function run(input)
 	end
 	local id = change:id("crowd " .. (args.reaction or "cheer"))
 	change:create(id, string.gsub(cues.words(cue.does), "^%l", string.upper) .. " " .. moment, { object = thing.id })
+	change:unseen(id)
 	change:behave(id, "cue", {
 		when = { "text", cue.when },
 		event = { "text", cue.event },
