@@ -146,9 +146,10 @@ local function across(look)
 	return math.max(look.max[1] - look.min[1], deep * 16 / 9) * 1.15
 end
 
--- Puts each name at the first of its `spots` where it covers no other, and
--- leaves out one with nowhere to go. Answers how many it left out.
-local function name_all(on, names, look)
+-- Where each name goes: the first of its `spots` where it covers no other.
+-- One with nowhere to go is left out. Answers the names to draw and how
+-- many were left out.
+local function placed(names, look)
 	local wide, put, left_out = across(look), {}, 0
 	local function free(at, text)
 		for _, other in ipairs(put) do
@@ -168,11 +169,26 @@ local function name_all(on, names, look)
 			end
 		end
 		if at and #put < LABELS then
-			table.insert(put, { at = at, text = name.text })
-			on.add({ kind = "label", at = over(at, NAMED), text = name.text, colour = name.colour })
+			table.insert(put, { at = at, text = name.text, colour = name.colour })
 		else
 			left_out += 1
 		end
+	end
+	return put, left_out
+end
+
+-- Writes every name where it has room, and answers how many had none. When
+-- some have none and they have a `brief` text, they are all written so.
+local function name_all(on, names, look)
+	local put, left_out = placed(names, look)
+	if left_out > 0 and names[1].brief then
+		for _, name in ipairs(names) do
+			name.text = name.brief
+		end
+		put, left_out = placed(names, look)
+	end
+	for _, name in ipairs(put) do
+		on.add({ kind = "label", at = over(name.at, NAMED), text = name.text, colour = name.colour })
 	end
 	return left_out
 end
@@ -356,6 +372,8 @@ function view.homes(places)
 				on.add({ kind = "ring", at = over(place.at, OVER), radius = 2.5, colour = part.colour })
 				local name = {
 					text = string.format("%s, %s", short(place.name, 23), part.word),
+					-- Its ring's colour says its part too.
+					brief = short(place.name, 23),
 					colour = part.colour,
 					at = place.at,
 				}
