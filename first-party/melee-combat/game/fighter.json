@@ -16,7 +16,8 @@
     "bt_special",
     "bt_dodge",
     "bt_parry",
-    "bt_guard"
+    "bt_guard",
+    "melee_try_weapon"
   ],
   "settings": {
     "style": {

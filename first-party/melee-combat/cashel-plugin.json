@@ -7,13 +7,15 @@
   "description": "Hand-to-hand fights for any 2D or 3D game: combos, blocks, parries, dodges, hit reactions, lock-on and stamina, with eleven fighting styles, a combo editor to draw your own and Weapons of your own in the Assets tab.",
   "needs": {
     "script_api": 251,
-    "sockets": 15,
+    "sockets": 31,
     "studio_tools": 17
   },
   "reaches": {
     "reads_game": "Finds the fighters, their health, their moves and the game's Weapons, and how the game is seen.",
     "changes_game": "Turns objects into fighters, sets their moves, buttons and looks, and makes and changes Weapons.",
-    "makes_assets": "Draws the models and the pictures of the Weapons its forge shapes, on this computer."
+    "makes_assets": "Draws the models and the pictures of the Weapons its forge shapes, on this computer.",
+    "reads_play": "Shows what your last blow did and how far it reached while you play.",
+    "tells_play": "Hands you one of the game's Weapons to try while you play."
   },
   "docs": "docs",
   "provides": {
@@ -44,6 +46,26 @@
               "name": "move",
               "kind": "text",
               "about": "The move's name, empty for a blow that is no fighter's move."
+            },
+            {
+              "name": "weapon",
+              "kind": "text",
+              "about": "The id of the game's own Weapon it was struck with, empty when it was struck with a style alone."
+            },
+            {
+              "name": "at",
+              "kind": "vector3",
+              "about": "Where it met them, in metres. Missing when no fighter struck, as with a trap."
+            },
+            {
+              "name": "from",
+              "kind": "vector3",
+              "about": "The middle of whoever struck, in metres. Missing when no fighter struck."
+            },
+            {
+              "name": "reach",
+              "kind": "number",
+              "about": "How far from there it could have reached, in metres. Missing when no fighter struck."
             }
           ]
         },
@@ -69,6 +91,26 @@
               "name": "move",
               "kind": "text",
               "about": "The move's name, empty for a blow that is no fighter's move."
+            },
+            {
+              "name": "weapon",
+              "kind": "text",
+              "about": "The id of the game's own Weapon it was struck with, empty when it was struck with a style alone."
+            },
+            {
+              "name": "at",
+              "kind": "vector3",
+              "about": "Where it met them, in metres. Missing when no fighter struck, as with a trap."
+            },
+            {
+              "name": "from",
+              "kind": "vector3",
+              "about": "The middle of whoever struck, in metres. Missing when no fighter struck."
+            },
+            {
+              "name": "reach",
+              "kind": "number",
+              "about": "How far from there it could have reached, in metres. Missing when no fighter struck."
             }
           ]
         },
@@ -94,6 +136,26 @@
               "name": "move",
               "kind": "text",
               "about": "The move's name, empty for a blow that is no fighter's move."
+            },
+            {
+              "name": "weapon",
+              "kind": "text",
+              "about": "The id of the game's own Weapon it was struck with, empty when it was struck with a style alone."
+            },
+            {
+              "name": "at",
+              "kind": "vector3",
+              "about": "Where it met them, in metres. Missing when no fighter struck, as with a trap."
+            },
+            {
+              "name": "from",
+              "kind": "vector3",
+              "about": "The middle of whoever struck, in metres. Missing when no fighter struck."
+            },
+            {
+              "name": "reach",
+              "kind": "number",
+              "about": "How far from there it could have reached, in metres. Missing when no fighter struck."
             }
           ]
         },
@@ -119,6 +181,26 @@
               "name": "move",
               "kind": "text",
               "about": "The move's name, empty for a blow that is no fighter's move."
+            },
+            {
+              "name": "weapon",
+              "kind": "text",
+              "about": "The id of the game's own Weapon it was struck with, empty when it was struck with a style alone."
+            },
+            {
+              "name": "at",
+              "kind": "vector3",
+              "about": "Where it met them, in metres. Missing when no fighter struck, as with a trap."
+            },
+            {
+              "name": "from",
+              "kind": "vector3",
+              "about": "The middle of whoever struck, in metres. Missing when no fighter struck."
+            },
+            {
+              "name": "reach",
+              "kind": "number",
+              "about": "How far from there it could have reached, in metres. Missing when no fighter struck."
             }
           ]
         },
@@ -144,6 +226,26 @@
               "name": "move",
               "kind": "text",
               "about": "The move's name, empty for a blow that is no fighter's move."
+            },
+            {
+              "name": "weapon",
+              "kind": "text",
+              "about": "The id of the game's own Weapon it was struck with, empty when it was struck with a style alone."
+            },
+            {
+              "name": "at",
+              "kind": "vector3",
+              "about": "Where it met them, in metres. Missing when no fighter struck, as with a trap."
+            },
+            {
+              "name": "from",
+              "kind": "vector3",
+              "about": "The middle of whoever struck, in metres. Missing when no fighter struck."
+            },
+            {
+              "name": "reach",
+              "kind": "number",
+              "about": "How far from there it could have reached, in metres. Missing when no fighter struck."
             }
           ]
         },
@@ -184,6 +286,17 @@
               "name": "weapon",
               "kind": "text",
               "about": "The id of the game's own Weapon it holds now, empty when it fights with a style alone."
+            }
+          ]
+        },
+        "try_weapon": {
+          "about": "The person playing in the Studio picks a Weapon to try. Whoever they play takes it up until the game starts again.",
+          "from_studio": true,
+          "data": [
+            {
+              "name": "weapon",
+              "kind": "text",
+              "about": "The Weapon's id. Empty gives back the one it was made with."
             }
           ]
         }
@@ -452,11 +565,27 @@
     },
     {
       "kind": "panel",
+      "id": "weapon_view",
+      "socket": "data.editor",
+      "data": "weapon",
+      "label": "In the hand",
+      "stage": "studio/weapon_view.json"
+    },
+    {
+      "kind": "panel",
       "id": "weapon_shape",
       "socket": "data.editor",
       "data": "weapon",
       "label": "Shape it",
       "ui": "studio/weapon_shape.json"
+    },
+    {
+      "kind": "panel",
+      "id": "weapon_try",
+      "socket": "data.editor",
+      "data": "weapon",
+      "label": "Try it",
+      "stage": "studio/weapon_try.json"
     },
     {
       "kind": "tool",
@@ -521,6 +650,49 @@
       "code": "studio/turn_weapon.luau",
       "input": "studio/turn_weapon.json",
       "description": "Turns which side of a Weapon leads its blows, round its own length, when the model came in with its edge facing another way."
+    },
+    {
+      "kind": "tool",
+      "id": "show_swing",
+      "code": "studio/show_swing.luau",
+      "input": "studio/show_swing.json",
+      "description": "Works out how a Weapon moves through one of its blows, or its best string, and what each blow in it does: damage, reach, when it lands and how long it takes. The 3D view of an open Weapon plays it."
+    },
+    {
+      "kind": "tool",
+      "id": "open_weapon",
+      "code": "studio/open_weapon.luau",
+      "input": "studio/open_weapon.json",
+      "description": "Opens one of the game's Weapons in the Studio, with its 3D view, its shape and its numbers.",
+      "faces": [
+        {
+          "socket": "game.menu.object",
+          "behaviour": "fighter",
+          "label": "Open {weapon}"
+        }
+      ]
+    },
+    {
+      "kind": "panel",
+      "id": "weapons_card",
+      "socket": "game.play",
+      "label": "Weapons",
+      "icon": "swords",
+      "key": "Mod+Shift+E",
+      "ui": "studio/weapons_card.json"
+    },
+    {
+      "kind": "tool",
+      "id": "try_weapon",
+      "code": "studio/try_weapon.luau",
+      "input": "studio/try_weapon.json",
+      "description": "Puts one of the game's Weapons in the hands of whoever the person is playing, right now, or gives back the one they started with. The saved game stays as it is: give_weapon is what keeps it."
+    },
+    {
+      "kind": "drawing",
+      "id": "last_blow",
+      "socket": "game.play.drawings",
+      "code": "studio/last_blow.luau"
     },
     {
       "kind": "tool",

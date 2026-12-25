@@ -89,6 +89,21 @@ Common.DRILLS = {
 	fights = { label = "Fights back", about = "Walks up, strings blows together, guards and rolls away.", plays = "come 1.5, light, light, heavy, wait 0.7, guard 0.9, dodge back, wait 0.6, rise 3" },
 }
 
+-- What somebody to practise on does, by its id or by the words on its
+-- button. They stand still when nothing is said.
+function Common.drill(named)
+	local said = Common.given(named) or "stands"
+	if Common.DRILLS[said] then
+		return said
+	end
+	for id, one in pairs(Common.DRILLS) do
+		if string.lower(one.label) == string.lower(said) then
+			return id
+		end
+	end
+	error(`There is no routine called {said}. Pick {Common.list_of(Common.DRILL_ORDER, "or")}.`, 0)
+end
+
 -- READING --------------------------------------------------------------
 
 local ESCAPES = { n = "\n", t = "\t", r = "\r", b = "\b", f = "\f" }

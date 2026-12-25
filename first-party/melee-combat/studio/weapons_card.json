@@ -1,0 +1,65 @@
+{
+  "theme": "studio",
+  "mode": "studio",
+  "reads": ["list_weapons"],
+  "ui": [
+    {
+      "astryx": "VStack",
+      "props": {"gap": 3},
+      "children": [
+        {
+          "astryx": "EmptyState",
+          "when": {"key": "read.list_weapons.none"},
+          "props": {"title": "No weapons yet", "icon": "swords", "description": "Start with four that fight nothing like each other, or forge your own in the Assets tab."},
+          "slots": {
+            "actions": [
+              {"astryx": "Button", "run": "starter_weapons", "props": {"label": "Add four starter weapons", "variant": "secondary", "icon": "sparkles", "size": "sm"}}
+            ]
+          }
+        },
+        {
+          "astryx": "Text",
+          "when": {"key": "read.list_weapons.some"},
+          "props": {"type": "supporting", "children": "Try one in the game you are playing. Your game still starts as it did."}
+        },
+        {
+          "astryx": "List",
+          "when": {"key": "read.list_weapons.some"},
+          "props": {"density": "compact", "hasDividers": true},
+          "children": [
+            {
+              "astryx": "ListItem",
+              "each": "read.list_weapons.weapons",
+              "bind": {"label": "item.name", "description": "item.numbers"},
+              "slots": {
+                "endContent": [
+                  {"astryx": "IconButton", "run": "open_weapon", "args": {"weapon": {"bind": "item.id"}}, "props": {"label": "Open it", "icon": "external", "variant": "ghost", "size": "sm"}},
+                  {"astryx": "Button", "run": "try_weapon", "args": {"weapon": {"bind": "item.id"}}, "props": {"label": "Try it", "variant": "secondary", "size": "sm"}}
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "astryx": "HStack",
+          "when": {"key": "answer.try_weapon.weapon"},
+          "props": {"gap": 2, "vAlign": "center", "wrap": "wrap"},
+          "children": [
+            {"astryx": "Button", "run": "give_weapon", "args": {"weapon": {"bind": "answer.try_weapon.weapon"}}, "props": {"label": "Keep it from the start", "variant": "secondary", "icon": "check", "size": "sm"}},
+            {"astryx": "Button", "run": "try_weapon", "args": {"back": true}, "props": {"label": "Take my own back", "variant": "ghost", "icon": "undo", "size": "sm"}}
+          ]
+        },
+        {
+          "astryx": "MetadataList",
+          "when": {"key": "play.melee_hit.reach"},
+          "props": {"columns": "single"},
+          "children": [
+            {"astryx": "MetadataListItem", "props": {"label": "Last blow"}, "children": [{"astryx": "Text", "bind": {"children": "play.melee_hit.move"}}]},
+            {"astryx": "MetadataListItem", "props": {"label": "Damage"}, "children": [{"astryx": "Text", "bind": {"children": "play.melee_hit.points"}, "props": {"hasTabularNumbers": true}}]},
+            {"astryx": "MetadataListItem", "props": {"label": "Could reach, in metres"}, "children": [{"astryx": "Text", "bind": {"children": "play.melee_hit.reach"}, "props": {"hasTabularNumbers": true}}]}
+          ]
+        }
+      ]
+    }
+  ]
+}

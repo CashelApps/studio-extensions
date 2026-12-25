@@ -8,16 +8,8 @@
     },
     "drill": {
       "type": "string",
-      "enum": [
-        "",
-        "stands",
-        "blocks",
-        "swings",
-        "parries",
-        "dodges",
-        "fights"
-      ],
-      "description": "What the target does. It stands when left out."
+      "maxLength": 32,
+      "description": "What the target does: stands, blocks, swings, parries, dodges or fights. It stands when left out."
     }
   },
   "additionalProperties": false

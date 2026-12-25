@@ -1078,12 +1078,18 @@ local function feel(f, t, move, answer, x, y, z, safe)
 	shake(t, weight * (if how == "blocked" then 0.5 else 1), 0.2)
 end
 
--- Tells the game what a blow did. Both hear it, and any rule.
+-- Tells the game what a blow did. Both hear it, and any rule. A fighter's own
+-- blow also says what it was thrown with, where it met them, where it came
+-- from and how far it could have reached.
 local TOLD = { hit = "melee_hit", blocked = "melee_blocked", parried = "melee_parried", dodged = "melee_dodged", broken = "melee_broken" }
-local function tell(how, by, t, points, name, down)
+local function tell(how, by, t, points, name, down, blow)
 	local event = TOLD[how]
 	if event then
-		pcall(game.emit_with, event, { by = by, who = t, points = points, move = name }, t)
+		local said = { by = by, who = t, points = points, move = name }
+		if blow then
+			said.weapon, said.at, said.from, said.reach = blow.weapon, blow.at, blow.from, blow.reach
+		end
+		pcall(game.emit_with, event, said, t)
 	end
 	if down then
 		pcall(game.emit_with, "melee_down", { by = by, who = t }, t)
@@ -1333,7 +1339,12 @@ local function blows(f, move)
 								local down = answer.how == "hit" and answer.heavy and move.down
 								local sx, sy, sz = shown_at(f, t, move, x, y, z)
 								feel(f, t, move, answer, sx, sy, sz, answer.safe)
-								tell(answer.how, o, t, answer.lost or 0, me.move, down)
+								tell(answer.how, o, t, answer.lost or 0, me.move, down, {
+									weapon = Layer.weapon_of(f) or "",
+									at = Vector3.new(sx, sy, sz or 0),
+									from = Vector3.new(f.mx, f.my, f.mz or 0),
+									reach = floor(reach * 100 + 0.5) / 100,
+								})
 								Core.landed(me, moves_of(f), rules, answer.how, now)
 								if me.doing ~= "strike" then
 									return
@@ -1858,6 +1869,13 @@ end
 function Layer.hear(o, name, source, note)
 	if name == "damaged" then
 		guarded(o, source, tonumber(note) or 0)
+		return
+	elseif name == "melee_try_weapon" then
+		-- The Studio's Weapons button, while the person plays: only whoever
+		-- they play takes it up, and the saved game never hears of it.
+		if game.player(o) then
+			Layer.take_weapon(o, (game.event_data() or {}).weapon)
+		end
 		return
 	end
 	local what = string.match(name, "^fight_(%a+)$") or string.match(name, "^bt_(%a+)$")

@@ -1,7 +1,8 @@
 -- The make-weapon tool: the forge. It shapes one of ten kinds of weapon from
 -- whatever is chosen of it, draws it, and makes it a Weapon in the Assets
 -- tab. Named for a Weapon the forge made before, it changes only what is
--- asked and draws it again. One change, which one Undo takes back.
+-- asked and draws it again. One change, which one Undo takes back. The form
+-- beside an open Weapon and the sliders in its view run it too.
 local Common = require("./common")
 local Forge = require("./forge")
 local Armoury = require("./armoury")
@@ -30,6 +31,15 @@ function run(input)
 			args[key] = value
 		end
 	end
+	local only = given(args.only)
+	if only then
+		-- One slider or colour of the view. The rest of what it sends says how
+		-- the Weapon is, and none of it was asked for.
+		if args[only] == nil then
+			error(`Give {only} a value to change it to.`, 0)
+		end
+		args = { form = true, weapon = args.weapon, [only] = args[only] }
+	end
 	if args.style and args.style ~= "own" and not Core.STYLES[args.style] then
 		error(`There is no style called {args.style}. Pick {Common.list_of(Core.STYLE_ORDER, "or")}.`, 0)
 	end
@@ -54,11 +64,21 @@ function run(input)
 	-- Weapon it is like.
 	local like = weapon or meant
 	local before = like and Forge.read(like.values.shape)
-	if weapon and not before and not args.kind and not args.form and (given(weapon.values.model) or given(weapon.values.picture)) then
+	local own_model = weapon and not before and (given(weapon.values.model) or given(weapon.values.picture))
+	if args.read then
+		if weapon == nil or before == nil then
+			error(`{if weapon then weapon.name else "This"} has no shape of the forge's to read. Choose one here and press Draw it to have it drawn.`, 0)
+		end
+		Armoury.show_shape(weapon.id, before)
+		return { weapon = weapon.id, shape = weapon.values.shape, says = `The form shows how {weapon.name} is shaped: {Forge.words(before)}.` }
+	elseif own_model and (only or not args.kind and not args.form) then
 		error(`{weapon.name} has a model of its own, which the forge didn't make. Name a kind to draw a new one in its place, or change it in the model's own viewer.`, 0)
 	end
 	if args.form then
-		args = Forge.touched(args, before or Forge.choose({}))
+		-- What the form showed: this Weapon, or, on one nobody has read into
+		-- it yet, the plain sword every form starts as.
+		local shown = if like and (only or Armoury.shape_shown(like.id)) then before else nil
+		args = Forge.touched(args, shown or Forge.choose({}))
 	end
 	local chosen = Forge.choose(args, before)
 	local kind = Forge.kind(chosen.kind)
@@ -130,7 +150,7 @@ function run(input)
 		all[key] = value
 	end
 	local row = Armoury.row({ id = id, name = name, values = all })
-	local first = `{if weapon then "Reshaped" else "Made"} {name}, a {string.lower(kind.name)}{if holder then `, and {holder.name} holds it` else ""}.`
+	local first = `{if weapon then "Reshaped" else "Made"} {name}, {if kind.id == "axe" then "an" else "a"} {string.lower(kind.name)}{if holder then `, and {holder.name} holds it` else ""}.`
 	local more = `{Armoury.words(row)}. It is made of: {values.shape}.`
 	Common.show(Common.PANEL, Common.said({ weapon = id }, "forged", "success", first, more))
 	return { weapon = id, name = name, model = values.model, picture = values.picture, shape = values.shape, row = row, says = `{first} {more}` }

@@ -282,7 +282,16 @@ end
 --- Puts a Weapon's choices in the form that shapes it, so it opens on what
 --- the Weapon is.
 function Armoury.show_shape(id: string, chosen)
-	studio.write_panel({ part = `{Armoury.SHAPE}@{id}`, state = Forge.form(chosen) })
+	local state = Forge.form(chosen)
+	state.filled = true
+	studio.write_panel({ part = `{Armoury.SHAPE}@{id}`, state = state })
+end
+
+--- Whether that form shows what the Weapon is. One of a copy, or of a Weapon
+--- that came from another game, still shows what every form starts as.
+function Armoury.shape_shown(id: string): boolean
+	local state = studio.read_panel({ part = `{Armoury.SHAPE}@{id}` })
+	return type(state) == "table" and state.filled == true
 end
 
 return Armoury

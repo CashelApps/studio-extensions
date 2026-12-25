@@ -48,10 +48,7 @@ end
 function run(input)
 	local args = input.arguments or {}
 	local weapon = Armoury.need(Armoury.meant(input))
-	local drill = given(args.drill) or "stands"
-	if Common.DRILLS[drill] == nil then
-		error("Pick a drill from the list.", 0)
-	end
+	local drill = Common.drill(args.drill)
 	local outline = Common.outline()
 	local deep = outline.deep
 	if outline.player == nil then
@@ -130,10 +127,12 @@ function run(input)
 	box("range-crate", "Crate", if deep then { 0.8, 0.8, 0.8 } else { 0.8, 0.8 }, place(if deep then 0.6 else 4, 0.4, 2.4), CRATE, "dynamic")
 
 	studio.apply_game_edits({ edits = edits, reason = `Set up a range for {weapon.name}` })
+	local row = Armoury.row(weapon)
 	return {
 		stage = { scene = scene },
+		reads = { damage = row.damage, swings = row.swings, reaches = row.reach },
 		objects = { one, two },
 		weapon = weapon.id,
-		says = `A range with {weapon.name} in your hands: {Armoury.words(Armoury.row(weapon))}. The target {string.lower(Common.DRILLS[drill].label)}, and gets back up.`,
+		says = `A range with {weapon.name} in your hands: {Armoury.words(row)}. The target {string.lower(Common.DRILLS[drill].label)}, and gets back up.`,
 	}
 end

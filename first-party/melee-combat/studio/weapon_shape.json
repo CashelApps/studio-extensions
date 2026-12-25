@@ -12,6 +12,24 @@
           "children": "Choose what it is and how it is shaped, then press Draw it. The forge draws the model and its picture on this computer, and the numbers it fights with follow its size and weight."
         },
         {
+          "astryx": "HStack",
+          "props": {"gap": 2, "vAlign": "center", "wrap": "wrap"},
+          "children": [
+            {
+              "astryx": "Text",
+              "props": {"type": "supporting"},
+              "children": "A copy, or a Weapon from another game, shows a plain sword here until its shape is read."
+            },
+            {
+              "astryx": "Button",
+              "run": "make_weapon",
+              "args": {"read": true},
+              "props": {"label": "Read its shape", "variant": "secondary", "icon": "eye"}
+            }
+          ],
+          "when": {"key": "filled", "not": true}
+        },
+        {
           "astryx": "Grid",
           "props": {"columns": {"minWidth": 180, "max": 3}, "gap": 3},
           "children": [

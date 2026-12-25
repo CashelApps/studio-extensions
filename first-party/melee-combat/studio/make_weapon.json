@@ -15,6 +15,15 @@
       "type": "boolean",
       "description": "Set by the form that shapes an open Weapon: what it sends as it was counts as left alone."
     },
+    "only": {
+      "type": "string",
+      "maxLength": 24,
+      "description": "Set by a slider in the view of an open Weapon: the one choice to change, such as length."
+    },
+    "read": {
+      "type": "boolean",
+      "description": "Set by the form that shapes an open Weapon: true fills the form in from the Weapon and changes nothing."
+    },
     "another": {
       "type": "boolean",
       "description": "true makes a new Weapon even when one is open or has this name."

@@ -1,0 +1,14 @@
+{
+  "type": "object",
+  "properties": {
+    "weapon": { "type": "string", "maxLength": 128, "description": "The Weapon to swing, by its id or its name. Left out, the one that is open." },
+    "blow": {
+      "type": "string",
+      "enum": ["", "Light", "Heavy", "Special", "Best string"],
+      "description": "Which blow: the one a button starts, or the string of them worth the most. Light when left out."
+    },
+    "slow": { "type": "boolean", "description": "true plays it four times slower. The numbers stay as they are in the game." },
+    "show_path": { "type": "boolean", "description": "false leaves out the line its tip flies along." }
+  },
+  "additionalProperties": false
+}
