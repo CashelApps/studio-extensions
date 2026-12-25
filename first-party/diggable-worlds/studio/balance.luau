@@ -7,7 +7,20 @@ local World = require("./world")
 function run(input)
 	local read = World.read(Kit.given(input.arguments or {}, "land"))
 	if read.site == nil and read.layers == "" and read.veins == "" then
-		return { says = "There's nothing to balance yet: put a world in the game with use_world, or lay its ground with set_ground.", empty = true }
+		-- With nothing in them, the lists its page draws are still there to read.
+		return {
+			says = "There's nothing to balance yet: put a world in the game with use_world, or lay its ground with set_ground.",
+			empty = true,
+			climb = {},
+			waits = {},
+			depths = {},
+			has_depths = false,
+			whole = "",
+			ores = {},
+			has_ores = false,
+			sells = false,
+			deepest = "",
+		}
 	end
 	local figures = Figures.of(read)
 	local climb = Figures.climb(figures)

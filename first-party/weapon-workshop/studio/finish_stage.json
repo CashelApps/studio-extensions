@@ -3,5 +3,5 @@
   "trial": {"tool": "stand", "values_of": "workshop", "args": {"shows": "finish", "take_parts": false}},
   "make": false,
   "frame": "changed",
-  "about": "The finish the Finishes page has open, as its colours are now, on a weapon."
+  "about": "What the Colours page has open, as its colours are now, on a weapon."
 }

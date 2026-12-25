@@ -11,18 +11,8 @@
       "group": "Crowds",
       "ui": [
         {
-          "astryx": "EmptyState",
-          "props": {
-            "title": "Living Crowds is for 3D games",
-            "description": "This game is 2D, so it has no ground for people to walk on. Switch Living Crowds on in a 3D game to use it.",
-            "icon": "users"
-          },
-          "when": { "key": "read.read_crowds.flat" }
-        },
-        {
           "astryx": "VStack",
           "props": { "gap": 3 },
-          "when": { "key": "read.read_crowds.flat", "not": true },
           "children": [
             {
               "astryx": "VStack",
@@ -534,18 +524,8 @@
       "group": "Crowds",
       "ui": [
         {
-          "astryx": "EmptyState",
-          "props": {
-            "title": "Living Crowds is for 3D games",
-            "description": "This game is 2D, so it has no ground for people to walk on. Switch Living Crowds on in a 3D game to use it.",
-            "icon": "users"
-          },
-          "when": { "key": "read.read_crowds.flat" }
-        },
-        {
           "astryx": "VStack",
           "props": { "gap": 3 },
-          "when": { "key": "read.read_crowds.flat", "not": true },
           "children": [
             {
               "astryx": "EmptyState",
@@ -705,32 +685,53 @@
       "group": "Crowds",
       "ui": [
         {
-          "astryx": "EmptyState",
-          "props": {
-            "title": "Living Crowds is for 3D games",
-            "description": "This game is 2D, so it has no ground for people to walk on. Switch Living Crowds on in a 3D game to use it.",
-            "icon": "users"
-          },
-          "when": { "key": "read.read_crowds.flat" }
-        },
-        {
-          "astryx": "VStack",
-          "when": { "key": "read.read_crowds.flat", "not": true },
-          "children": [
+          "split": "place_and_settings",
+          "panels": [
             {
-              "split": "place_and_settings",
-              "panels": [
+              "label": "Draw",
+              "min": 320,
+              "start": 620,
+              "ui": [
                 {
-                  "label": "Draw",
-                  "min": 320,
-                  "start": 620,
-                  "ui": [
+                  "astryx": "Section",
+                  "props": {
+                    "title": "Draw where they go",
+                    "note": "Then press Make it",
+                    "kind": "Stage",
+                    "padding": 4
+                  },
+                  "children": [
+                    {
+                      "astryx": "VStack",
+                      "props": { "gap": 2 },
+                      "children": [
+                        {
+                          "astryx": "Text",
+                          "props": { "type": "supporting" },
+                          "children": "Pick what kind of crowd it is, then drag over the ground. You see the real people before you keep them, and drawing again replaces the last try."
+                        },
+                        { "stage": "place", "height": 460 }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "label": "Settings",
+              "min": 280,
+              "start": 380,
+              "ui": [
+                {
+                  "astryx": "VStack",
+                  "props": { "gap": 3 },
+                  "children": [
                     {
                       "astryx": "Section",
                       "props": {
-                        "title": "Draw where they go",
-                        "note": "Then press Make it",
-                        "kind": "Stage",
+                        "title": "What it is",
+                        "note": "Sets the rest to match",
+                        "kind": "Controls",
                         "padding": 4
                       },
                       "children": [
@@ -739,407 +740,371 @@
                           "props": { "gap": 2 },
                           "children": [
                             {
-                              "astryx": "Text",
-                              "props": { "type": "supporting" },
-                              "children": "Pick what kind of crowd it is, then drag over the ground. You see the real people before you keep them, and drawing again replaces the last try."
+                              "astryx": "Selector",
+                              "key": "kind",
+                              "default": "square",
+                              "props": {
+                                "label": "Kind of place",
+                                "options": [
+                                  {
+                                    "value": "street",
+                                    "label": "Streets",
+                                    "description": "Along the pavements of the roads.",
+                                    "icon": "footsteps"
+                                  },
+                                  {
+                                    "value": "market",
+                                    "label": "Market",
+                                    "description": "Shoppers among stalls.",
+                                    "icon": "users"
+                                  },
+                                  {
+                                    "value": "square",
+                                    "label": "Square",
+                                    "description": "Standing and strolling.",
+                                    "icon": "users"
+                                  },
+                                  {
+                                    "value": "park",
+                                    "label": "Park",
+                                    "description": "A relaxed few.",
+                                    "icon": "tree"
+                                  },
+                                  {
+                                    "value": "station",
+                                    "label": "Station",
+                                    "description": "In a hurry, in two rushes.",
+                                    "icon": "users"
+                                  },
+                                  {
+                                    "value": "concert",
+                                    "label": "Concert",
+                                    "description": "Packed, all facing one way.",
+                                    "icon": "music"
+                                  },
+                                  {
+                                    "value": "rally",
+                                    "label": "Rally",
+                                    "description": "A dense, standing crowd.",
+                                    "icon": "flag"
+                                  },
+                                  {
+                                    "value": "stadium",
+                                    "label": "Stadium stand",
+                                    "description": "Rows of seats.",
+                                    "icon": "trophy"
+                                  },
+                                  {
+                                    "value": "queue",
+                                    "label": "Queue",
+                                    "description": "Waiting in line.",
+                                    "icon": "route"
+                                  },
+                                  {
+                                    "value": "stroll",
+                                    "label": "Stroll",
+                                    "description": "Walkers along a way, both ways.",
+                                    "icon": "route"
+                                  },
+                                  {
+                                    "value": "parade",
+                                    "label": "Parade",
+                                    "description": "Marching in a column.",
+                                    "icon": "flag"
+                                  },
+                                  {
+                                    "value": "race",
+                                    "label": "Race",
+                                    "description": "Runners along a course.",
+                                    "icon": "bolt"
+                                  }
+                                ]
+                              }
                             },
-                            { "stage": "place", "height": 460 }
+                            {
+                              "astryx": "TextInput",
+                              "key": "name",
+                              "props": {
+                                "label": "Name",
+                                "placeholder": "Such as Harbour market",
+                                "description": "Yours to choose. Left empty, it is named after its kind."
+                              }
+                            }
                           ]
                         }
                       ]
-                    }
-                  ]
-                },
-                {
-                  "label": "Settings",
-                  "min": 280,
-                  "start": 380,
-                  "ui": [
+                    },
                     {
-                      "astryx": "VStack",
-                      "props": { "gap": 3 },
+                      "astryx": "Section",
+                      "props": {
+                        "title": "How full",
+                        "note": "Worked out from the room there is",
+                        "kind": "Controls",
+                        "padding": 4
+                      },
                       "children": [
                         {
-                          "astryx": "Section",
-                          "props": {
-                            "title": "What it is",
-                            "note": "Sets the rest to match",
-                            "kind": "Controls",
-                            "padding": 4
-                          },
+                          "astryx": "VStack",
+                          "props": { "gap": 2 },
                           "children": [
                             {
-                              "astryx": "VStack",
-                              "props": { "gap": 2 },
+                              "astryx": "SegmentedControl",
+                              "key": "full",
+                              "default": "usual",
+                              "props": { "label": "How full", "layout": "fill" },
                               "children": [
+                                { "astryx": "SegmentedControlItem", "props": {"value": "quiet", "label": "Quiet"} },
+                                { "astryx": "SegmentedControlItem", "props": {"value": "usual", "label": "Usual"} },
+                                { "astryx": "SegmentedControlItem", "props": {"value": "busy", "label": "Busy"} },
                                 {
-                                  "astryx": "Selector",
-                                  "key": "kind",
-                                  "default": "square",
-                                  "props": {
-                                    "label": "Kind of place",
-                                    "options": [
-                                      {
-                                        "value": "street",
-                                        "label": "Streets",
-                                        "description": "Along the pavements of the roads.",
-                                        "icon": "footsteps"
-                                      },
-                                      {
-                                        "value": "market",
-                                        "label": "Market",
-                                        "description": "Shoppers among stalls.",
-                                        "icon": "users"
-                                      },
-                                      {
-                                        "value": "square",
-                                        "label": "Square",
-                                        "description": "Standing and strolling.",
-                                        "icon": "users"
-                                      },
-                                      {
-                                        "value": "park",
-                                        "label": "Park",
-                                        "description": "A relaxed few.",
-                                        "icon": "tree"
-                                      },
-                                      {
-                                        "value": "station",
-                                        "label": "Station",
-                                        "description": "In a hurry, in two rushes.",
-                                        "icon": "users"
-                                      },
-                                      {
-                                        "value": "concert",
-                                        "label": "Concert",
-                                        "description": "Packed, all facing one way.",
-                                        "icon": "music"
-                                      },
-                                      {
-                                        "value": "rally",
-                                        "label": "Rally",
-                                        "description": "A dense, standing crowd.",
-                                        "icon": "flag"
-                                      },
-                                      {
-                                        "value": "stadium",
-                                        "label": "Stadium stand",
-                                        "description": "Rows of seats.",
-                                        "icon": "trophy"
-                                      },
-                                      {
-                                        "value": "queue",
-                                        "label": "Queue",
-                                        "description": "Waiting in line.",
-                                        "icon": "route"
-                                      },
-                                      {
-                                        "value": "stroll",
-                                        "label": "Stroll",
-                                        "description": "Walkers along a way, both ways.",
-                                        "icon": "route"
-                                      },
-                                      {
-                                        "value": "parade",
-                                        "label": "Parade",
-                                        "description": "Marching in a column.",
-                                        "icon": "flag"
-                                      },
-                                      {
-                                        "value": "race",
-                                        "label": "Race",
-                                        "description": "Runners along a course.",
-                                        "icon": "bolt"
-                                      }
-                                    ]
-                                  }
+                                  "astryx": "SegmentedControlItem",
+                                  "props": { "value": "packed", "label": "Full" }
                                 },
-                                {
-                                  "astryx": "TextInput",
-                                  "key": "name",
-                                  "props": {
-                                    "label": "Name",
-                                    "placeholder": "Such as Harbour market",
-                                    "description": "Yours to choose. Left empty, it is named after its kind."
-                                  }
-                                }
+                                { "astryx": "SegmentedControlItem", "props": {"value": "exact", "label": "Exact"} }
                               ]
+                            },
+                            {
+                              "astryx": "NumberInput",
+                              "key": "how_many",
+                              "default": 100,
+                              "props": {
+                                "label": "How many people",
+                                "description": "At the busiest time. Up to 20,000 in one crowd.",
+                                "min": 0,
+                                "max": 20000,
+                                "step": 10,
+                                "isIntegerOnly": true
+                              },
+                              "when": { "key": "full", "is": "exact" }
                             }
                           ]
-                        },
+                        }
+                      ]
+                    },
+                    {
+                      "astryx": "Section",
+                      "props": { "title": "Its day", "note": "Who is about when", "kind": "Controls", "padding": 4 },
+                      "children": [
                         {
-                          "astryx": "Section",
-                          "props": {
-                            "title": "How full",
-                            "note": "Worked out from the room there is",
-                            "kind": "Controls",
-                            "padding": 4
-                          },
+                          "astryx": "VStack",
+                          "props": { "gap": 2 },
                           "children": [
                             {
-                              "astryx": "VStack",
-                              "props": { "gap": 2 },
+                              "astryx": "Selector",
+                              "key": "day",
+                              "default": "always",
+                              "props": {
+                                "label": "Hours",
+                                "options": [
+                                  { "value": "always", "label": "Always there", "description": "Day and night." },
+                                  {
+                                    "value": "town",
+                                    "label": "A town's day",
+                                    "description": "Quiet at night, busiest at noon and early evening."
+                                  },
+                                  {
+                                    "value": "shops",
+                                    "label": "Shop hours",
+                                    "description": "Fills from nine and empties by six."
+                                  },
+                                  {
+                                    "value": "market",
+                                    "label": "Market morning",
+                                    "description": "Busy from early until just after lunch."
+                                  },
+                                  {
+                                    "value": "commute",
+                                    "label": "Rush hours",
+                                    "description": "Two peaks, morning and evening."
+                                  },
+                                  {
+                                    "value": "daylight",
+                                    "label": "Daylight",
+                                    "description": "Out while the sun is up."
+                                  },
+                                  {
+                                    "value": "evening",
+                                    "label": "Evening out",
+                                    "description": "Fills at six and thins after midnight."
+                                  },
+                                  {
+                                    "value": "night",
+                                    "label": "Night life",
+                                    "description": "Late, until the small hours."
+                                  },
+                                  {
+                                    "value": "event",
+                                    "label": "An event",
+                                    "description": "Arrives before the start, leaves after the end."
+                                  }
+                                ]
+                              }
+                            },
+                            {
+                              "astryx": "Grid",
+                              "props": { "columns": 2, "gap": 2 },
+                              "when": { "key": "day", "not": "always" },
                               "children": [
                                 {
-                                  "astryx": "SegmentedControl",
-                                  "key": "full",
-                                  "default": "usual",
-                                  "props": { "label": "How full", "layout": "fill" },
-                                  "children": [
-                                    { "astryx": "SegmentedControlItem", "props": {"value": "quiet", "label": "Quiet"} },
-                                    { "astryx": "SegmentedControlItem", "props": {"value": "usual", "label": "Usual"} },
-                                    { "astryx": "SegmentedControlItem", "props": {"value": "busy", "label": "Busy"} },
-                                    {
-                                      "astryx": "SegmentedControlItem",
-                                      "props": { "value": "packed", "label": "Full" }
-                                    },
-                                    { "astryx": "SegmentedControlItem", "props": {"value": "exact", "label": "Exact"} }
-                                  ]
+                                  "astryx": "NumberInput",
+                                  "key": "from",
+                                  "props": {
+                                    "label": "Opens",
+                                    "description": "Hour, 0 to 24",
+                                    "min": 0,
+                                    "max": 24,
+                                    "step": 0.5,
+                                    "placeholder": "Usual"
+                                  }
                                 },
                                 {
                                   "astryx": "NumberInput",
-                                  "key": "how_many",
-                                  "default": 100,
+                                  "key": "to",
                                   "props": {
-                                    "label": "How many people",
-                                    "description": "At the busiest time. Up to 20,000 in one crowd.",
+                                    "label": "Closes",
+                                    "description": "Hour, 0 to 24",
                                     "min": 0,
-                                    "max": 20000,
-                                    "step": 10,
-                                    "isIntegerOnly": true
-                                  },
-                                  "when": { "key": "full", "is": "exact" }
-                                }
-                              ]
-                            }
-                          ]
-                        },
-                        {
-                          "astryx": "Section",
-                          "props": { "title": "Its day", "note": "Who is about when", "kind": "Controls", "padding": 4 },
-                          "children": [
-                            {
-                              "astryx": "VStack",
-                              "props": { "gap": 2 },
-                              "children": [
-                                {
-                                  "astryx": "Selector",
-                                  "key": "day",
-                                  "default": "always",
-                                  "props": {
-                                    "label": "Hours",
-                                    "options": [
-                                      { "value": "always", "label": "Always there", "description": "Day and night." },
-                                      {
-                                        "value": "town",
-                                        "label": "A town's day",
-                                        "description": "Quiet at night, busiest at noon and early evening."
-                                      },
-                                      {
-                                        "value": "shops",
-                                        "label": "Shop hours",
-                                        "description": "Fills from nine and empties by six."
-                                      },
-                                      {
-                                        "value": "market",
-                                        "label": "Market morning",
-                                        "description": "Busy from early until just after lunch."
-                                      },
-                                      {
-                                        "value": "commute",
-                                        "label": "Rush hours",
-                                        "description": "Two peaks, morning and evening."
-                                      },
-                                      {
-                                        "value": "daylight",
-                                        "label": "Daylight",
-                                        "description": "Out while the sun is up."
-                                      },
-                                      {
-                                        "value": "evening",
-                                        "label": "Evening out",
-                                        "description": "Fills at six and thins after midnight."
-                                      },
-                                      {
-                                        "value": "night",
-                                        "label": "Night life",
-                                        "description": "Late, until the small hours."
-                                      },
-                                      {
-                                        "value": "event",
-                                        "label": "An event",
-                                        "description": "Arrives before the start, leaves after the end."
-                                      }
-                                    ]
-                                  }
-                                },
-                                {
-                                  "astryx": "Grid",
-                                  "props": { "columns": 2, "gap": 2 },
-                                  "when": { "key": "day", "not": "always" },
-                                  "children": [
-                                    {
-                                      "astryx": "NumberInput",
-                                      "key": "from",
-                                      "props": {
-                                        "label": "Opens",
-                                        "description": "Hour, 0 to 24",
-                                        "min": 0,
-                                        "max": 24,
-                                        "step": 0.5,
-                                        "placeholder": "Usual"
-                                      }
-                                    },
-                                    {
-                                      "astryx": "NumberInput",
-                                      "key": "to",
-                                      "props": {
-                                        "label": "Closes",
-                                        "description": "Hour, 0 to 24",
-                                        "min": 0,
-                                        "max": 24,
-                                        "step": 0.5,
-                                        "placeholder": "Usual"
-                                      }
-                                    }
-                                  ]
-                                }
-                              ]
-                            }
-                          ]
-                        },
-                        {
-                          "astryx": "Section",
-                          "props": {
-                            "title": "What they do",
-                            "note": "Loud noises and things to watch",
-                            "kind": "Controls",
-                            "padding": 4
-                          },
-                          "children": [
-                            {
-                              "astryx": "VStack",
-                              "props": { "gap": 2 },
-                              "children": [
-                                {
-                                  "astryx": "Selector",
-                                  "key": "noise",
-                                  "default": "look",
-                                  "props": {
-                                    "label": "At a loud noise they",
-                                    "options": [
-                                      { "value": "none", "label": "Nothing" },
-                                      { "value": "look", "label": "Look round" },
-                                      { "value": "gather", "label": "Gather" },
-                                      { "value": "flee", "label": "Run away" }
-                                    ]
-                                  }
-                                },
-                                { "field": {"kind": "object", "key": "watches", "label": "They watch"} },
-                                {
-                                  "astryx": "Text",
-                                  "props": { "type": "supporting" },
-                                  "children": "Such as a stage, a pitch or a statue. Leave it empty and they look about."
-                                }
-                              ]
-                            }
-                          ]
-                        },
-                        {
-                          "astryx": "Collapsible",
-                          "props": { "trigger": "Exact sizes", "defaultIsOpen": false },
-                          "children": [
-                            {
-                              "astryx": "VStack",
-                              "props": { "gap": 2 },
-                              "children": [
-                                {
-                                  "astryx": "Slider",
-                                  "key": "width",
-                                  "default": 3,
-                                  "props": {
-                                    "label": "Width of a route",
-                                    "description": "Metres across, for a parade, a race, a stroll or a queue",
-                                    "min": 0.5,
-                                    "max": 30,
+                                    "max": 24,
                                     "step": 0.5,
-                                    "valueDisplay": "text"
+                                    "placeholder": "Usual"
                                   }
-                                },
-                                {
-                                  "astryx": "Switch",
-                                  "key": "round",
-                                  "default": false,
-                                  "props": {
-                                    "label": "Round and round",
-                                    "description": "A route that ends where it began, such as a lap"
-                                  }
-                                },
-                                {
-                                  "field": {
-                                    "kind": "vector",
-                                    "key": "size",
-                                    "label": "Exact size",
-                                    "axes": ["Wide", "Tall", "Deep"],
-                                    "min": 0,
-                                    "max": 2000,
-                                    "step": 1
-                                  }
-                                },
-                                {
-                                  "astryx": "Text",
-                                  "props": { "type": "supporting" },
-                                  "children": "Metres across, up and deep, when you want it exact rather than drawn. For a stand, up is how high its back row sits."
                                 }
                               ]
                             }
                           ]
-                        },
+                        }
+                      ]
+                    },
+                    {
+                      "astryx": "Section",
+                      "props": {
+                        "title": "What they do",
+                        "note": "Loud noises and things to watch",
+                        "kind": "Controls",
+                        "padding": 4
+                      },
+                      "children": [
                         {
-                          "astryx": "Collapsible",
-                          "props": { "trigger": "Stand-in people", "defaultIsOpen": false },
+                          "astryx": "VStack",
+                          "props": { "gap": 2 },
                           "children": [
                             {
-                              "astryx": "VStack",
-                              "props": { "gap": 2 },
+                              "astryx": "Selector",
+                              "key": "noise",
+                              "default": "look",
+                              "props": {
+                                "label": "At a loud noise they",
+                                "options": [
+                                  { "value": "none", "label": "Nothing" },
+                                  { "value": "look", "label": "Look round" },
+                                  { "value": "gather", "label": "Gather" },
+                                  { "value": "flee", "label": "Run away" }
+                                ]
+                              }
+                            },
+                            { "field": {"kind": "object", "key": "watches", "label": "They watch"} },
+                            {
+                              "astryx": "Text",
+                              "props": { "type": "supporting" },
+                              "children": "Such as a stage, a pitch or a statue. Leave it empty and they look about."
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "astryx": "Collapsible",
+                      "props": { "trigger": "Exact sizes", "defaultIsOpen": false },
+                      "children": [
+                        {
+                          "astryx": "VStack",
+                          "props": { "gap": 2 },
+                          "children": [
+                            {
+                              "astryx": "Slider",
+                              "key": "width",
+                              "default": 3,
+                              "props": {
+                                "label": "Width of a route",
+                                "description": "Metres across, or tiles in a 2D game, for a parade, a race, a stroll or a queue",
+                                "min": 0.5,
+                                "max": 30,
+                                "step": 0.5,
+                                "valueDisplay": "text"
+                              }
+                            },
+                            {
+                              "astryx": "Switch",
+                              "key": "round",
+                              "default": false,
+                              "props": {
+                                "label": "Round and round",
+                                "description": "A route that ends where it began, such as a lap"
+                              }
+                            },
+                            {
+                              "field": {
+                                "kind": "vector",
+                                "key": "size",
+                                "label": "Exact size",
+                                "axes": ["Wide", "Tall", "Deep"],
+                                "min": 0,
+                                "max": 2000,
+                                "step": 1
+                              }
+                            },
+                            {
+                              "astryx": "Text",
+                              "props": { "type": "supporting" },
+                              "children": "Metres across, up and deep, when you want it exact rather than drawn. For a stand, up is how high its back row sits. In a 2D game, how many tiles across and how many up the picture."
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "astryx": "Collapsible",
+                      "props": { "trigger": "Stand-in people", "defaultIsOpen": false },
+                      "children": [
+                        {
+                          "astryx": "VStack",
+                          "props": { "gap": 2 },
+                          "children": [
+                            {
+                              "astryx": "Text",
+                              "props": { "type": "supporting" },
+                              "children": "Used only when the game has no people of its own yet. Swap them on the People page at any time."
+                            },
+                            {
+                              "astryx": "SegmentedControl",
+                              "key": "style",
+                              "default": "rounded",
+                              "props": { "label": "Shape", "layout": "fill" },
                               "children": [
                                 {
-                                  "astryx": "Text",
-                                  "props": { "type": "supporting" },
-                                  "children": "Used only when the game has no people of its own yet. Swap them on the People page at any time."
+                                  "astryx": "SegmentedControlItem",
+                                  "props": { "value": "rounded", "label": "Rounded" }
                                 },
                                 {
-                                  "astryx": "SegmentedControl",
-                                  "key": "style",
-                                  "default": "rounded",
-                                  "props": { "label": "Shape", "layout": "fill" },
-                                  "children": [
-                                    {
-                                      "astryx": "SegmentedControlItem",
-                                      "props": { "value": "rounded", "label": "Rounded" }
-                                    },
-                                    {
-                                      "astryx": "SegmentedControlItem",
-                                      "props": { "value": "blocky", "label": "Blocky" }
-                                    }
-                                  ]
-                                },
-                                {
-                                  "astryx": "Selector",
-                                  "key": "palette",
-                                  "default": "everyday",
-                                  "props": {
-                                    "label": "Clothes",
-                                    "options": [
-                                      { "value": "everyday", "label": "Everyday clothes" },
-                                      { "value": "festival", "label": "Festival brights" },
-                                      { "value": "medieval", "label": "Medieval browns and reds" },
-                                      { "value": "future", "label": "Future greys and neons" },
-                                      { "value": "plain", "label": "One plain colour" }
-                                    ]
-                                  }
+                                  "astryx": "SegmentedControlItem",
+                                  "props": { "value": "blocky", "label": "Blocky" }
                                 }
                               ]
+                            },
+                            {
+                              "astryx": "Selector",
+                              "key": "palette",
+                              "default": "everyday",
+                              "props": {
+                                "label": "Clothes",
+                                "options": [
+                                  { "value": "everyday", "label": "Everyday clothes" },
+                                  { "value": "festival", "label": "Festival brights" },
+                                  { "value": "medieval", "label": "Medieval browns and reds" },
+                                  { "value": "future", "label": "Future greys and neons" },
+                                  { "value": "plain", "label": "One plain colour" }
+                                ]
+                              }
                             }
                           ]
                         }
@@ -1160,18 +1125,8 @@
       "group": "Crowds",
       "ui": [
         {
-          "astryx": "EmptyState",
-          "props": {
-            "title": "Living Crowds is for 3D games",
-            "description": "This game is 2D, so it has no ground for people to walk on. Switch Living Crowds on in a 3D game to use it.",
-            "icon": "users"
-          },
-          "when": { "key": "read.read_crowds.flat" }
-        },
-        {
           "astryx": "VStack",
           "props": { "gap": 3 },
-          "when": { "key": "read.read_crowds.flat", "not": true },
           "children": [
             {
               "astryx": "Section",
@@ -1651,18 +1606,8 @@
       "group": "Each crowd",
       "ui": [
         {
-          "astryx": "EmptyState",
-          "props": {
-            "title": "Living Crowds is for 3D games",
-            "description": "This game is 2D, so it has no ground for people to walk on. Switch Living Crowds on in a 3D game to use it.",
-            "icon": "users"
-          },
-          "when": { "key": "read.read_crowds.flat" }
-        },
-        {
           "astryx": "VStack",
           "props": { "gap": 3 },
-          "when": { "key": "read.read_crowds.flat", "not": true },
           "children": [
             {
               "astryx": "EmptyState",
@@ -1938,7 +1883,7 @@
                               "astryx": "Section",
                               "props": {
                                 "title": "Make stand-ins",
-                                "note": "People made of plain shapes",
+                                "note": "People to use until the game has its own",
                                 "kind": "Controls",
                                 "padding": 4
                               },
@@ -1952,6 +1897,7 @@
                                       "key": "person_style",
                                       "default": "rounded",
                                       "props": { "label": "Shape", "layout": "fill" },
+                                      "when": { "key": "read.read_crowds.flat", "is": false },
                                       "children": [
                                         {
                                           "astryx": "SegmentedControlItem",
@@ -1960,6 +1906,27 @@
                                         {
                                           "astryx": "SegmentedControlItem",
                                           "props": { "value": "blocky", "label": "Blocky" }
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "astryx": "SegmentedControl",
+                                      "key": "drawn_style",
+                                      "default": "game",
+                                      "props": { "label": "Drawn as", "layout": "fill" },
+                                      "when": { "key": "read.read_crowds.flat" },
+                                      "children": [
+                                        {
+                                          "astryx": "SegmentedControlItem",
+                                          "props": { "value": "game", "label": "Like the game" }
+                                        },
+                                        {
+                                          "astryx": "SegmentedControlItem",
+                                          "props": { "value": "blocky", "label": "Pixel art" }
+                                        },
+                                        {
+                                          "astryx": "SegmentedControlItem",
+                                          "props": { "value": "rounded", "label": "Smooth" }
                                         }
                                       ]
                                     },
@@ -1989,9 +1956,25 @@
                                             "icon": "users",
                                             "variant": "secondary"
                                           },
+                                          "when": { "key": "read.read_crowds.flat", "is": false },
                                           "run": "make_people",
                                           "args": {
                                             "style": { "bind": "person_style" },
+                                            "palette": { "bind": "person_palette" },
+                                            "how_many_kinds": 6
+                                          }
+                                        },
+                                        {
+                                          "astryx": "Button",
+                                          "props": {
+                                            "label": "Make 6 and use them here",
+                                            "icon": "users",
+                                            "variant": "secondary"
+                                          },
+                                          "when": { "key": "read.read_crowds.flat" },
+                                          "run": "make_people",
+                                          "args": {
+                                            "style": { "bind": "drawn_style" },
                                             "palette": { "bind": "person_palette" },
                                             "how_many_kinds": 6
                                           }
@@ -2070,7 +2053,7 @@
                                       "default": 6,
                                       "props": {
                                         "label": "How near",
-                                        "description": "Metres from a player",
+                                        "description": "Metres from a player, or tiles in a 2D game",
                                         "min": 2,
                                         "max": 30,
                                         "step": 1,
@@ -2128,175 +2111,160 @@
       "group": "Each crowd",
       "ui": [
         {
-          "astryx": "EmptyState",
-          "props": {
-            "title": "Living Crowds is for 3D games",
-            "description": "This game is 2D, so it has no ground for people to walk on. Switch Living Crowds on in a 3D game to use it.",
-            "icon": "users"
-          },
-          "when": { "key": "read.read_crowds.flat" }
-        },
-        {
-          "astryx": "VStack",
-          "when": { "key": "read.read_crowds.flat", "not": true },
-          "children": [
+          "split": "paint_and_help",
+          "panels": [
             {
-              "split": "paint_and_help",
-              "panels": [
+              "label": "Paint",
+              "min": 320,
+              "start": 640,
+              "ui": [
                 {
-                  "label": "Paint",
-                  "min": 320,
-                  "start": 640,
-                  "ui": [
+                  "astryx": "Section",
+                  "props": {
+                    "title": "Paint busy and quiet ground",
+                    "note": "Then press Make it",
+                    "kind": "Stage",
+                    "padding": 4
+                  },
+                  "children": [
+                    { "astryx": "VStack", "props": {"gap": 2}, "children": [{"stage": "paint", "height": 500}] }
+                  ]
+                }
+              ]
+            },
+            {
+              "label": "Crowd",
+              "min": 260,
+              "start": 340,
+              "ui": [
+                {
+                  "astryx": "VStack",
+                  "props": { "gap": 3 },
+                  "children": [
                     {
                       "astryx": "Section",
                       "props": {
-                        "title": "Paint busy and quiet ground",
-                        "note": "Then press Make it",
-                        "kind": "Stage",
+                        "title": "Which crowd",
+                        "note": "Everything below is about this one",
+                        "kind": "Controls",
                         "padding": 4
                       },
                       "children": [
-                        { "astryx": "VStack", "props": {"gap": 2}, "children": [{"stage": "paint", "height": 500}] }
-                      ]
-                    }
-                  ]
-                },
-                {
-                  "label": "Crowd",
-                  "min": 260,
-                  "start": 340,
-                  "ui": [
-                    {
-                      "astryx": "VStack",
-                      "props": { "gap": 3 },
-                      "children": [
                         {
-                          "astryx": "Section",
-                          "props": {
-                            "title": "Which crowd",
-                            "note": "Everything below is about this one",
-                            "kind": "Controls",
-                            "padding": 4
-                          },
+                          "astryx": "VStack",
+                          "props": { "gap": 2 },
                           "children": [
                             {
-                              "astryx": "VStack",
-                              "props": { "gap": 2 },
+                              "astryx": "HStack",
+                              "props": { "gap": 1, "wrap": "wrap" },
                               "children": [
                                 {
-                                  "astryx": "HStack",
-                                  "props": { "gap": 1, "wrap": "wrap" },
-                                  "children": [
-                                    {
-                                      "astryx": "Token",
-                                      "each": "read.read_crowds.list",
-                                      "bind": { "label": "item.name", "icon": "item.icon", "color": "item.colour" },
-                                      "run": "choose_crowd",
-                                      "args": { "crowd": {"bind": "item.id"}, "page": "paint" }
-                                    }
-                                  ]
-                                },
-                                {
-                                  "astryx": "Text",
-                                  "props": { "type": "supporting" },
-                                  "bind": { "children": "read.read_crowds.chosen.words" },
-                                  "when": { "key": "read.read_crowds.chosen" }
-                                },
-                                {
-                                  "astryx": "Text",
-                                  "props": { "type": "supporting" },
-                                  "when": { "key": "read.read_crowds.unchosen" },
-                                  "children": "Pick one of your crowds to change it."
+                                  "astryx": "Token",
+                                  "each": "read.read_crowds.list",
+                                  "bind": { "label": "item.name", "icon": "item.icon", "color": "item.colour" },
+                                  "run": "choose_crowd",
+                                  "args": { "crowd": {"bind": "item.id"}, "page": "paint" }
                                 }
                               ]
-                            }
-                          ]
-                        },
-                        {
-                          "astryx": "Section",
-                          "props": {
-                            "title": "The brushes",
-                            "note": "In the stage's own bar",
-                            "kind": "Controls",
-                            "padding": 4
-                          },
-                          "children": [
+                            },
                             {
-                              "astryx": "VStack",
-                              "props": { "gap": 2 },
-                              "children": [
-                                {
-                                  "astryx": "MetadataList",
-                                  "props": { "columns": "single", "orientation": "vertical" },
-                                  "children": [
-                                    {
-                                      "astryx": "MetadataListItem",
-                                      "props": { "label": "Busier", "icon": "users" },
-                                      "children": [
-                                        {
-                                          "astryx": "Text",
-                                          "props": { "type": "body" },
-                                          "children": "Draws people here, such as round a fountain or a shop door."
-                                        }
-                                      ]
-                                    },
-                                    {
-                                      "astryx": "MetadataListItem",
-                                      "props": { "label": "Quieter", "icon": "user" },
-                                      "children": [
-                                        {
-                                          "astryx": "Text",
-                                          "props": { "type": "body" },
-                                          "children": "Thins them out, such as along a wall."
-                                        }
-                                      ]
-                                    },
-                                    {
-                                      "astryx": "MetadataListItem",
-                                      "props": { "label": "Wipe", "icon": "brush" },
-                                      "children": [
-                                        {
-                                          "astryx": "Text",
-                                          "props": { "type": "body" },
-                                          "children": "Takes paint off, back to how it was."
-                                        }
-                                      ]
-                                    }
-                                  ]
-                                },
-                                {
-                                  "astryx": "Text",
-                                  "props": { "type": "supporting" },
-                                  "children": "The number of people stays the same. They move to where you paint."
-                                }
-                              ]
+                              "astryx": "Text",
+                              "props": { "type": "supporting" },
+                              "bind": { "children": "read.read_crowds.chosen.words" },
+                              "when": { "key": "read.read_crowds.chosen" }
+                            },
+                            {
+                              "astryx": "Text",
+                              "props": { "type": "supporting" },
+                              "when": { "key": "read.read_crowds.unchosen" },
+                              "children": "Pick one of your crowds to change it."
                             }
                           ]
-                        },
-                        {
-                          "astryx": "Banner",
-                          "props": {
-                            "status": "info",
-                            "title": "Only streets and open places can be painted",
-                            "description": "A route and a stand keep their own rows. Change how full they are on the People page."
-                          },
-                          "when": { "key": "read.read_crowds.chosen.paints", "is": false }
-                        },
-                        {
-                          "astryx": "AlertDialog",
-                          "props": {
-                            "button": { "label": "Clear all the paint", "icon": "trash", "variant": "ghost" },
-                            "title": "Clear the paint?",
-                            "description": "The crowd goes back to being as busy everywhere. Undo brings the paint back.",
-                            "actionLabel": "Clear it",
-                            "actionVariant": "destructive"
-                          },
-                          "when": { "key": "read.read_crowds.chosen.paints", "is": true },
-                          "run": "paint_crowd",
-                          "args": { "clear": true }
                         }
                       ]
+                    },
+                    {
+                      "astryx": "Section",
+                      "props": {
+                        "title": "The brushes",
+                        "note": "In the stage's own bar",
+                        "kind": "Controls",
+                        "padding": 4
+                      },
+                      "children": [
+                        {
+                          "astryx": "VStack",
+                          "props": { "gap": 2 },
+                          "children": [
+                            {
+                              "astryx": "MetadataList",
+                              "props": { "columns": "single", "orientation": "vertical" },
+                              "children": [
+                                {
+                                  "astryx": "MetadataListItem",
+                                  "props": { "label": "Busier", "icon": "users" },
+                                  "children": [
+                                    {
+                                      "astryx": "Text",
+                                      "props": { "type": "body" },
+                                      "children": "Draws people here, such as round a fountain or a shop door."
+                                    }
+                                  ]
+                                },
+                                {
+                                  "astryx": "MetadataListItem",
+                                  "props": { "label": "Quieter", "icon": "user" },
+                                  "children": [
+                                    {
+                                      "astryx": "Text",
+                                      "props": { "type": "body" },
+                                      "children": "Thins them out, such as along a wall."
+                                    }
+                                  ]
+                                },
+                                {
+                                  "astryx": "MetadataListItem",
+                                  "props": { "label": "Wipe", "icon": "brush" },
+                                  "children": [
+                                    {
+                                      "astryx": "Text",
+                                      "props": { "type": "body" },
+                                      "children": "Takes paint off, back to how it was."
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "astryx": "Text",
+                              "props": { "type": "supporting" },
+                              "children": "The number of people stays the same. They move to where you paint."
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "astryx": "Banner",
+                      "props": {
+                        "status": "info",
+                        "title": "Only streets and open places can be painted",
+                        "description": "A route and a stand keep their own rows. Change how full they are on the People page."
+                      },
+                      "when": { "key": "read.read_crowds.chosen.paints", "is": false }
+                    },
+                    {
+                      "astryx": "AlertDialog",
+                      "props": {
+                        "button": { "label": "Clear all the paint", "icon": "trash", "variant": "ghost" },
+                        "title": "Clear the paint?",
+                        "description": "The crowd goes back to being as busy everywhere. Undo brings the paint back.",
+                        "actionLabel": "Clear it",
+                        "actionVariant": "destructive"
+                      },
+                      "when": { "key": "read.read_crowds.chosen.paints", "is": true },
+                      "run": "paint_crowd",
+                      "args": { "clear": true }
                     }
                   ]
                 }
@@ -2313,18 +2281,8 @@
       "group": "Each crowd",
       "ui": [
         {
-          "astryx": "EmptyState",
-          "props": {
-            "title": "Living Crowds is for 3D games",
-            "description": "This game is 2D, so it has no ground for people to walk on. Switch Living Crowds on in a 3D game to use it.",
-            "icon": "users"
-          },
-          "when": { "key": "read.read_crowds.flat" }
-        },
-        {
           "astryx": "VStack",
           "props": { "gap": 3 },
-          "when": { "key": "read.read_crowds.flat", "not": true },
           "children": [
             {
               "astryx": "EmptyState",
@@ -2693,18 +2651,8 @@
       "group": "Each crowd",
       "ui": [
         {
-          "astryx": "EmptyState",
-          "props": {
-            "title": "Living Crowds is for 3D games",
-            "description": "This game is 2D, so it has no ground for people to walk on. Switch Living Crowds on in a 3D game to use it.",
-            "icon": "users"
-          },
-          "when": { "key": "read.read_crowds.flat" }
-        },
-        {
           "astryx": "VStack",
           "props": { "gap": 3 },
-          "when": { "key": "read.read_crowds.flat", "not": true },
           "children": [
             {
               "astryx": "EmptyState",
@@ -2978,7 +2926,7 @@
                                   "key": "reach",
                                   "props": {
                                     "label": "Reaches",
-                                    "description": "Metres from there. 0 is all of them",
+                                    "description": "Metres from there, or tiles in a 2D game. 0 is all of them",
                                     "min": 0,
                                     "max": 2000,
                                     "step": 5,
@@ -3194,24 +3142,14 @@
       "group": "Whole game",
       "ui": [
         {
-          "astryx": "EmptyState",
-          "props": {
-            "title": "Living Crowds is for 3D games",
-            "description": "This game is 2D, so it has no ground for people to walk on. Switch Living Crowds on in a 3D game to use it.",
-            "icon": "users"
-          },
-          "when": { "key": "read.read_crowds.flat" }
-        },
-        {
           "astryx": "VStack",
           "props": { "gap": 3 },
-          "when": { "key": "read.read_crowds.flat", "not": true },
           "children": [
             {
               "astryx": "EmptyState",
               "props": {
                 "title": "Cars need roads",
-                "description": "Ask for a road, or draw one with the Studio's road tool. Then cars and people both use it: cars stop at red lights and for people on a crossing.",
+                "description": "Traffic is for 3D games. Ask for a road, or draw one with the Studio's road tool. Then cars and people both use it: cars stop at red lights and for people on a crossing.",
                 "icon": "route"
               },
               "when": { "key": "read.read_crowds.no_roads" }
@@ -3375,18 +3313,8 @@
       "group": "Whole game",
       "ui": [
         {
-          "astryx": "EmptyState",
-          "props": {
-            "title": "Living Crowds is for 3D games",
-            "description": "This game is 2D, so it has no ground for people to walk on. Switch Living Crowds on in a 3D game to use it.",
-            "icon": "users"
-          },
-          "when": { "key": "read.read_crowds.flat" }
-        },
-        {
           "astryx": "VStack",
           "props": { "gap": 3 },
-          "when": { "key": "read.read_crowds.flat", "not": true },
           "children": [
             {
               "astryx": "Gauge",
@@ -3432,6 +3360,7 @@
                       "astryx": "Slider",
                       "key": "pick_far",
                       "default": 400,
+                      "when": { "key": "read.read_crowds.sees_far" },
                       "props": {
                         "label": "How far they are seen",
                         "description": "Metres",
@@ -3448,8 +3377,16 @@
                         {
                           "astryx": "Button",
                           "props": { "label": "Use these limits", "variant": "primary", "icon": "gauge" },
+                          "when": { "key": "read.read_crowds.sees_far" },
                           "run": "set_limits",
                           "args": { "most_drawn": {"bind": "pick_drawn"}, "seen_from": {"bind": "pick_far"} }
+                        },
+                        {
+                          "astryx": "Button",
+                          "props": { "label": "Use this limit", "variant": "primary", "icon": "gauge" },
+                          "when": { "key": "read.read_crowds.sees_far", "is": false },
+                          "run": "set_limits",
+                          "args": { "most_drawn": {"bind": "pick_drawn"} }
                         }
                       ]
                     },
@@ -3518,6 +3455,7 @@
                         },
                         {
                           "astryx": "ListItem",
+                          "when": { "key": "read.read_crowds.sees_far" },
                           "props": {
                             "label": "Bring the distance in",
                             "description": "A street rarely shows people beyond 200 metres."

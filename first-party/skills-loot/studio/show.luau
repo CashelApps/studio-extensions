@@ -216,24 +216,69 @@ local function piece(B, item, rarity, level: number)
 	end)
 end
 
--- Items as they drop, side by side: `lays` is `{ item, count, numbers }`
--- for each, `names` what is written before it.
+-- Where the pieces of a row stand and which of `lines` lines each name is
+-- written on, so that no name touches the next: the pieces no nearer each
+-- other than `APART`, and further where their names are long. The Studio
+-- writes a name as big in a near view as in a far one, so `LETTER` and
+-- `PLATE`, a letter's width and its plate's edges, are what they come to where
+-- a full row fills a page's view.
 local MOST_LAID, APART = 8, 1.25
+local LETTER, PLATE, CLEAR, ONE_LINE = 0.19, 0.16, 0.2, 8
+local function spread(count: number, names, lines: number)
+	local at, halves = {}, {}
+	local left, right = 0, 0
+	for i = 1, count do
+		local name = if names[i] then names[i].name else ""
+		halves[i] = ((utf8.len(name) or #name) * LETTER + PLATE) / 2
+		local x = if i == 1 then 0 else at[i - 1] + APART
+		if i > lines then
+			x = math.max(x, at[i - lines] + halves[i - lines] + halves[i] + CLEAR)
+		end
+		at[i] = x
+		local out = math.max(APART / 2, halves[i])
+		left, right = math.min(left, x - out), math.max(right, x + out)
+	end
+	for i = 1, count do
+		at[i] -= (left + right) / 2
+	end
+	return at, right - left
+end
+
+-- Items as they drop, side by side: `lays` is `{ item, count, numbers }`
+-- for each, `names` what is written by it. Names stand before their pieces,
+-- where no light falls on them, and over them in a game seen from the side.
+-- More than fit on a line take two, and the view leaves the foot of the
+-- picture free for the Studio's own buttons.
 local function lay_out(ground, lays, names)
-	local count = #lays
+	local count, lines = #lays, 1
+	local across, wide = spread(count, names, 1)
+	if wide > ONE_LINE and count > 2 then
+		lines = 2
+		across, wide = spread(count, names, 2)
+	end
+	wide = math.max(wide + 0.4, 2.6)
 	ground:aside()
-	ground:mat(math.max(count * APART + 0.5, 2.6), 2.2, 1.8)
+	if not ground.flat then
+		ground:mat(wide, 1.9, 2, if lines == 1 then 0.75 else 1.85)
+	elseif ground.side_on then
+		ground:mat(wide, 2.2, if lines == 1 then 1.65 else 2.25)
+	else
+		ground:mat(wide, 2.2, nil, if lines == 1 then 0.3 else 1.15)
+	end
 	local drawings = {}
 	for i, one in lays do
-		local x = (i - (count + 1) / 2) * APART
+		local x, line = across[i], (i - 1) % lines
 		one.at = if ground.flat then { x, if ground.side_on then 0.45 else 0.2, 0 } else { x, 0.12, -0.15 }
 		if names[i] then
-			table.insert(drawings, {
-				kind = "label",
-				at = if ground.flat then { x, if ground.side_on then -0.35 else -0.75, 0 } else { x, 0.05, 0.85 },
-				text = names[i].name,
-				colour = names[i].colour,
-			})
+			local at
+			if not ground.flat then
+				at = { x, 0.05 - line * 0.75, 0.7 }
+			elseif ground.side_on then
+				at = { x, 1.42 + line * 0.6, 0 }
+			else
+				at = { x, -0.75 - line * 0.6, 0 }
+			end
+			table.insert(drawings, { kind = "label", at = at, text = names[i].name, colour = names[i].colour })
 		end
 	end
 	return { plays = "row", every = 6, lead = 0, lays = lays }, drawings
@@ -313,7 +358,7 @@ local function show_loot(ground, B, id: string, level: number?, luck: number?)
 		end
 		ground:chest(-3.9, 0)
 	else
-		ground:mat(5.6, 3.6, 1.6)
+		ground:mat(5.6, 3.6, 1.6, 0.6)
 		ground:chest(0, if flat then 0.6 else -0.9)
 	end
 	local plan = { plays = "loot", every = 5, lead = LEAD, table = id, level = level, luck = luck or 0, places = places }
@@ -521,5 +566,5 @@ function run(input)
 			plan, says = show_class(ground, B, { class = class, level = args.level or chosen.level or 10, gear = chosen.gear })
 		end
 	end
-	return { objects = ground:finish(plan), says = says, drawings = drawings, look = ground:look() }
+	return { objects = ground:finish(plan), says = says, drawings = drawings, look = ground:look(plan.plays == "row") }
 end

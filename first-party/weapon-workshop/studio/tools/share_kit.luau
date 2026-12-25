@@ -80,7 +80,7 @@ function run(input)
 	local fits = #text <= BOX
 	local words = if fits then `{name} is below, ready to copy.`
 		else `{name} is {math.ceil(#text / 1024)} KB, too long to show here. Its own file, modules/weapon-kit.luau, holds all of it{if id then "" else ", or share one weapon at a time"}.`
-	local answer = common.tell(arguments, "share", words, { share_text = if fits then text else "" })
+	local answer = common.tell(arguments, words, { share_text = if fits then text else "" })
 	if #text <= MOST then
 		answer.kit = text
 	end

@@ -3,8 +3,8 @@
   "properties": {
     "as": {
       "type": "string",
-      "enum": ["new", "update", "start"],
-      "description": "new keeps it as a new ready-made build, update saves it over b_id, and start makes the weapon start like this."
+      "enum": ["new", "update", "keep", "start"],
+      "description": "new keeps it as a new ready-made build, update saves it over b_id, keep saves it over that weapon's build of the same name or as a new one, and start makes the weapon start like this."
     },
     "b_id": {"type": "string", "description": "The ready-made build to save over."},
     "b_name": {"type": "string", "description": "What players see the build called."},

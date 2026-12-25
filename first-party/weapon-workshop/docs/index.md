@@ -7,37 +7,35 @@ bench shows what each would do before they put it on. It is for anything that
 shoots, from a service rifle to a foam dart blaster, in first person, third
 person and flat games.
 
-You get a workshop too. It draws weapons and parts in six styles, shows what
-every number does while you change it, tries out every build a player could
-make and says which parts nobody would pick.
+You get a workshop too, with four pages that work the same way: a list on the
+left, the real thing in the middle and a few controls on the right. Anything
+you need less often is behind **More**.
 
 ## Getting started
 
 1. Switch it on for a game in Customize, and open it from the Plugins list.
-2. On the [Overview](overview.md), pick a first weapon and a style and press
-   **Set it up**. Or choose a weapon the game has already and press **Make it
-   customisable**.
+2. If the game has weapons already, press **Make it customisable**. If it has
+   none, pick a kind and a style and press **Make it**.
 3. Press Play, walk up to the bench and press B, or up on a pad.
-4. Tune the weapon on [Weapons](weapons.md) and add parts on
-   [Parts](parts.md).
-5. Pick a look for the players' screen on [Workshop screen](screen.md).
 
-Set it up is one change, so one Undo takes all of it away again.
+That is all it needs. It is one change, so one Undo takes all of it away
+again. [Setting up](setup.md) says what it does.
 
 ## Its pages
 
-- [Overview](overview.md): what is set up, what is left and what to put right.
-- [Weapons](weapons.md): draw a weapon and set its numbers.
+- [Weapons](weapons.md): make a weapon, try parts on it and set how it shoots.
 - [Parts](parts.md): sights, barrels, grips and anything else that goes on.
-- [Finishes](finishes.md): the colours a weapon can wear.
-- [Fitting room](fitting.md): put a build together and keep it.
-- [Balance](balance.md): whether every part is worth picking.
-- [Workshop screen](screen.md): what players see at the bench.
-- [Share](share.md): carry a kit to another game.
-- [How it works](how.md): what players do.
+- [Colours](finishes.md): what a weapon can wear.
+- [Players' screen](screen.md): what players see at the bench.
 
-There is more in [Every number](numbers.md), [From a script](scripts.md) and
-[The kit's format](format.md), which another engine can read too.
+## More
+
+- [Ready-made builds](builds.md): parts players put on with one press.
+- [Balance](balance.md): whether every part is worth picking.
+- [Share](share.md): use the same weapons in another game.
+- [How it works](how.md): what players do.
+- [Every number](numbers.md), [From a script](scripts.md) and
+  [The kit's format](format.md), which another engine can read too.
 
 The Studio writes the full reference to every tool, its input and these
 examples in [the reference](REFERENCE.md).
