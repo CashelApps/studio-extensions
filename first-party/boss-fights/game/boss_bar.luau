@@ -16,9 +16,11 @@ end
 
 local floor, max, min, sqrt = math.floor, math.max, math.min, math.sqrt
 
--- How many times a second it looks, and how long "won" stays up.
+-- How many times a second it looks, how long the bar stays to run out after
+-- the last blow, and how long "won" is up with that.
 local LOOKS = 10
-local WON_FOR = 3.5
+local EMPTIES_FOR = 0.9
+local WON_FOR = 3.5 + EMPTIES_FOR
 
 local function put(me, field, value)
 	if game.get(me, field) ~= value then
@@ -146,7 +148,18 @@ function on_tick(self, dt)
 			state = 2
 		end
 	end
-	if state == 1 and first then
+	-- The last blow empties the bar in front of the player before the words.
+	local empties = false
+	if state == 2 and game.get(self, boss_bar.state) == 1 then
+		if game.get(self, boss_bar.health) > 0 then
+			put(self, boss_bar.health, 0)
+			game.set(self, boss_bar.since, now)
+		end
+		empties = now - game.get(self, boss_bar.since) < EMPTIES_FOR * rate
+	end
+	if empties then
+		state = 1
+	elseif state == 1 and first then
 		put(self, boss_bar.who, game.get(first, bf.sheet))
 		put(self, boss_bar.health, health(first))
 		put(self, boss_bar.stance, stance(first))
@@ -157,7 +170,10 @@ function on_tick(self, dt)
 	elseif state == 2 then
 		put(self, boss_bar.health, 0)
 	end
-	if second then
+	if empties then
+		-- Whoever it was still has their bar.
+		put(self, boss_bar.health_b, 0)
+	elseif second then
 		put(self, boss_bar.who_b, game.get(second, bf.sheet))
 		put(self, boss_bar.health_b, health(second))
 		put(self, boss_bar.stance_b, stance(second))

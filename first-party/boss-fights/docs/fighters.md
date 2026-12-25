@@ -3,9 +3,11 @@
 Everybody who can be in a fight. Each has a sheet of its own that every
 body fighting as it shares, so a change here changes them all.
 
-- **How far away it uses each attack**: a gap in the red bars is a
-  distance where it can only walk. The blue line is where it fights from
-  and the dashed one where it waits its turn.
+- The view is the fighter in your own game, coming at a copy of your
+  player who stands still. The orange ring is how near it keeps to them
+  and the blue one where it waits its turn.
+- **How far away it uses each attack**: from how far it can start each
+  one. At a distance no attack covers it can only walk.
 - **Role**: a **boss** has the big bar and never waits. An **elite** has a
   small bar and takes turns. A **soldier** takes turns up close, a
   **shooter** has turns of its own from far off, and a **helper** is

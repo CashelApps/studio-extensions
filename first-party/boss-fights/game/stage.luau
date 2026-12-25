@@ -340,16 +340,20 @@ function Stage.stand(o, x, y, height, most, world)
 	return rest
 end
 
+-- How far above a mark's plane a thing may rise and still lift it: paving, a
+-- kerb or a bump, but not a crate that stands on the ground.
+local BUMP = 0.3
+
 -- The ground a mark that reaches `reach` lies on: its height at the middle
--- and the way it faces, fitted to the slope under it. With no reach it is
--- the one spot under its middle.
+-- and the way it faces, fitted to the slope under it and lifted clear of the
+-- paving and the bumps round it. With no reach it is the one spot under its
+-- middle.
 function Stage.lay(x, y, height, reach, world)
 	local middle, nx, ny, nz, held = Stage.floor(x, y, height, world)
 	if reach <= 0 or not held or world ~= GROUND then
 		return middle, nx, ny, nz
 	end
-	local far = min(reach * 0.7, 6)
-	local function at(dx, dy)
+	local function at(dx, dy, far)
 		local floor, _, _, _, on = Stage.floor(x + dx * far, y + dy * far, middle, world)
 		-- Past an edge, or on top of a crate, it keeps to the middle's own.
 		if on and abs(floor - middle) < far * 0.9 then
@@ -357,7 +361,8 @@ function Stage.lay(x, y, height, reach, world)
 		end
 		return nil
 	end
-	local east, west, south, north = at(1, 0), at(-1, 0), at(0, 1), at(0, -1)
+	local far = min(reach * 0.7, 6)
+	local east, west, south, north = at(1, 0, far), at(-1, 0, far), at(0, 1, far), at(0, -1, far)
 	local function slope(ahead, behind)
 		if ahead and behind then
 			return (ahead - behind) / (2 * far)
@@ -365,15 +370,32 @@ function Stage.lay(x, y, height, reach, world)
 		return ahead and (ahead - middle) / far or behind and (middle - behind) / far or 0
 	end
 	local sx, sy = slope(east, west), slope(south, north)
-	-- Lifted so no bump under it comes through.
-	local lift = 0
-	for _, spot in ipairs({ { east, sx }, { west, -sx }, { south, sy }, { north, -sy } }) do
-		if spot[1] then
-			lift = max(lift, spot[1] - (middle + spot[2] * far))
+	-- How rough the ground is about that slope: the most it rises over it and
+	-- sinks under it, close in, half-way and at the edge. A bump between the
+	-- spots looked at may be higher still, so rough ground gets a little more.
+	local high, low = 0, 0
+	local function see(floor, dx, dy, off)
+		if floor then
+			local rise = floor - (middle + (sx * dx + sy * dy) * off)
+			if abs(rise) <= BUMP then
+				high, low = max(high, rise), min(low, rise)
+			end
+		end
+	end
+	see(east, 1, 0, far)
+	see(west, -1, 0, far)
+	see(south, 0, 1, far)
+	see(north, 0, -1, far)
+	-- Three rings of four, each turned from the one inside it.
+	for ring, angle in ipairs({ 0.4, pi / 4, 1.1 }) do
+		local off = min(reach, 8) * (0.05 + ring * 0.3)
+		for quarter = 0, 3 do
+			local dx, dy = cos(angle + quarter * pi / 2), sin(angle + quarter * pi / 2)
+			see(at(dx, dy, off), dx, dy, off)
 		end
 	end
 	local long = sqrt(sx * sx + sy * sy + 1)
-	return middle + min(lift, 0.4), -sx / long, 1 / long, -sy / long
+	return middle + min(high + min((high - low) * 0.5, 0.06), BUMP), -sx / long, 1 / long, -sy / long
 end
 
 -- The turn, as a quaternion, of a plane that lies on ground facing `nx`,
@@ -672,12 +694,34 @@ function Stage.sound(name)
 	end
 end
 
--- Plays an animation the fighter has, by name; a word the engine's own body
--- language knows; or nothing, when it has neither.
-function Stage.act(me, name, word, at, world)
+-- Lets go of every other move of a fighter's book that it is still playing, so
+-- two attacks are never shown half and half.
+local function let_go(me, sheet, name)
+	local function stop(other)
+		if other ~= "" and other ~= name and select(2, pcall(game.track, me, other)) == true then
+			pcall(game.animate, me, other, 2, 0.15)
+		end
+	end
+	for _, attack in ipairs(sheet.attacks) do
+		stop(attack.play)
+		stop(attack.play_strike)
+	end
+	for _, phase in ipairs(sheet.phases) do
+		stop(phase.play)
+	end
+end
+
+-- Plays an animation the fighter has once, by name, in place of whatever other
+-- move of its book it was in; a word the engine's own body language knows; or
+-- nothing, when it has neither.
+function Stage.act(me, sheet, name, word, at, world)
+	if world == GROUND then
+		let_go(me, sheet, name)
+	end
 	if name ~= "" then
 		if world == GROUND then
 			pcall(game.animate, me, name, 1, 0.12)
+			pcall(game.animate, me, name, 5, 0)
 			pcall(game.animate, me, name, 7, 4)
 		else
 			pcall(game.play_animation, me, name)

@@ -68,43 +68,51 @@ function Game.exists(id)
 	return Game.object(id, {}) ~= nil
 end
 
--- An object as its scene writes it: its settings, and its behaviours with
--- theirs. `one` comes from the index.
-function Game.node(one)
-	if not one or not one.path or not one.at then
-		return nil
-	end
-	for _, lines in ipairs({ 160, 2000 }) do
-		local file = studio.read_game_file({ path = one.path, offset = math.max(1, one.at - 1), limit = lines })
-		local text = file.content or ""
+-- The one thing a file of the game writes from a line on, read to its end
+-- however long it is, or nil when nothing whole starts there.
+function Game.written_at(path, line)
+	local text, offset, limit = "", line, 160
+	for _ = 1, 64 do
+		local answer = studio.read_game_file({ path = path, offset = offset, limit = limit })
+		text ..= answer.content or ""
 		local open = string.find(text, "{", 1, true)
-		local node = open and Json.read(text, open)
-		if type(node) == "table" and node.id == one.id then
-			return node
+		local value = open and Json.read(text, open)
+		if type(value) == "table" then
+			return value
+		elseif not answer.next_offset then
+			return nil
 		end
+		offset, limit = answer.next_offset, 2000
 	end
 	return nil
 end
 
--- How far above its place a model's lowest point is, in metres: 0 for one
--- that stands on its place, and for one the game doesn't say it of.
-function Game.lowest(model)
+-- An object as its scene writes it: its settings, and its behaviours with
+-- theirs. `one` comes from the index.
+function Game.node(one)
+	local node = one and one.path and one.at and Game.written_at(one.path, math.max(1, one.at - 1))
+	return node and node.id == one.id and node or nil
+end
+
+-- What the game says of a model: how far above its place its lowest point is
+-- (`lowest`, 0 for one that stands on its place) and how tall it is (`tall`),
+-- in metres. Both are 0 where the game doesn't say.
+function Game.model(model)
 	local found = studio.query_game({ ask = "text", text = '"' .. model .. '": {', limit = 20 }).lines
 	for _, line in ipairs(found or {}) do
 		local path, at = string.match(line, "^(%S-):(%d+) ")
-		for _, lines in ipairs(path and { 160, 2000 } or {}) do
-			local text = studio.read_game_file({ path = path, offset = tonumber(at), limit = lines }).content or ""
-			local open = string.find(text, "{", 1, true)
-			local asset = open and Json.read(text, open)
-			if type(asset) == "table" then
-				if asset.kind == "model" then
-					return type(asset.model) == "table" and tonumber(asset.model.lowest) or 0
-				end
-				break
-			end
+		local asset = path and Game.written_at(path, tonumber(at))
+		if asset and asset.kind == "model" then
+			local facts = type(asset.model) == "table" and asset.model or {}
+			local size = type(facts.size) == "table" and facts.size or {}
+			return { lowest = tonumber(facts.lowest) or 0, tall = tonumber(size[2]) or 0 }
 		end
 	end
-	return 0
+	return { lowest = 0, tall = 0 }
+end
+
+function Game.lowest(model)
+	return Game.model(model).lowest
 end
 
 -- The first behaviour of a kind on a node: the id it goes by there, and its
@@ -453,7 +461,7 @@ function Game.templates(edits, look, looks)
 			edits[#edits + 1] = Game.set(id, "material", { material = "boss-warning" })
 		else
 			edits[#edits + 1] = Game.sized(look, id, 1, 1)
-			edits[#edits + 1] = Game.set(id, "colour", { colour = "#ffffff48" })
+			edits[#edits + 1] = Game.set(id, "colour", { colour = "#ffffff30" })
 		end
 		Game.behave(edits, id, "mark", Game.MARK, looks and { look = { text = looks } } or nil)
 	end
@@ -470,7 +478,7 @@ function Game.templates(edits, look, looks)
 			-- A flat game draws round warnings from it too.
 			edits[#edits + 1] = Game.sized(look, id, 1, 1)
 			edits[#edits + 1] = Game.set(id, "shape", { text = "ball" })
-			edits[#edits + 1] = Game.set(id, "colour", { colour = "#ffffff48" })
+			edits[#edits + 1] = Game.set(id, "colour", { colour = "#ffffff30" })
 		end
 		Game.behave(edits, id, "mark", Game.MARK)
 	end

@@ -1,0 +1,15 @@
+{
+  "viewer": "scene",
+  "trial": {
+    "tool": "rehearse",
+    "values_of": "fights",
+    "args": {
+      "shows": "fighter",
+      "trial": true
+    }
+  },
+  "play": true,
+  "make": false,
+  "frame": "changed",
+  "about": "Your fighter against somebody who stands still, so you can see how near it comes and what it does from there. Nothing here changes the game."
+}

@@ -4,7 +4,9 @@ A phase starts when the fighter's health falls to a share of the whole.
 It roars, and from then on it can walk faster, hurt more, attack more
 often, use other attacks and call helpers in.
 
-- The bar at the top is its health with a cut where each phase starts.
+- The view plays the fighter in the phase you have open, from its roar on,
+  against a copy of your player. Under it stands how much of its health
+  each phase lasts.
 - **Roars for**: it stands still and can't be hurt meanwhile, so players
   see that something changed.
 - **Calls in**: helpers who run in as the phase starts. They can call others
