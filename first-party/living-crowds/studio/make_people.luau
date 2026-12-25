@@ -5,6 +5,7 @@ local game = require("./cashel/game")
 local people = require("./core/people")
 
 function run(input)
+	game.needs_3d()
 	local args = input.arguments or {}
 	local crowds, by_id = game.crowds()
 	local crowd = args.crowd and args.crowd ~= "" and by_id[args.crowd] or nil

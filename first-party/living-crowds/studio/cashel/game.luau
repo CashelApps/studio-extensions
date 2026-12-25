@@ -83,11 +83,36 @@ local function bare(value)
 	return value
 end
 
+-- What the plugin says of a 2D game, where there is no ground to walk on.
+game.ONLY_3D = "Crowds are for 3D games, and this one is 2D."
+
+local flat
+
+-- Whether the game is a 2D one, as one whose file names neither is.
+function game.flat()
+	if flat == nil then
+		local file = studio.read_game_file({ path = "game.json", limit = 40 })
+		flat = string.match(file.content or "", '\n%s*"space"%s*:%s*"(%w+)"') ~= "3d"
+	end
+	return flat
+end
+
+-- Stops a tool that would change a 2D game, before it does anything.
+function game.needs_3d()
+	if game.flat() then
+		error(game.ONLY_3D, 0)
+	end
+end
+
 -- Every object that matches, or about `query.most` of them, with `fields`'
 -- values bare. What the game was when the first page was read is what
--- every page is.
+-- every page is. A 2D game has none: a crowd, a road and the rest are
+-- settings only a 3D game's objects have, and asking for them there fails.
 local function objects(query, fields)
 	local found = {}
+	if game.flat() then
+		return found
+	end
 	local cursor
 	for _ = 1, 200 do
 		local page = studio.query_objects({
