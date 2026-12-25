@@ -297,6 +297,11 @@
               "name": "weapon",
               "kind": "text",
               "about": "The Weapon's id. Empty gives back the one it was made with."
+            },
+            {
+              "name": "player",
+              "kind": "number",
+              "about": "The player who takes it up, by their number in the game."
             }
           ]
         }
@@ -782,7 +787,7 @@
       "id": "weapon_range",
       "code": "studio/weapon_range.luau",
       "input": "studio/weapon_range.json",
-      "description": "Sets up a small scene of its own with the player holding one of the game's Weapons, a target that gets back up and a crate to knock about."
+      "description": "Adds a small scene to the game, called Weapon range, with the player holding one of the game's Weapons, a target that gets back up and a crate to knock about."
     },
     {
       "kind": "tool",

@@ -110,17 +110,19 @@ function Frames.best(set, rules, pressed)
 end
 
 -- What a move set is like, in raw numbers: how quickly its opening blows come
--- out, how far it reaches and how hard one of those blows hits.
+-- out, how hard one of those blows hits, and how far its blows reach: the
+-- furthest that leads on to another, or of its openings where none does.
 function Frames.weigh(set, rules)
 	local rows = {}
 	for _, row in ipairs(Frames.rows(set, rules)) do
 		rows[row.move] = row
 	end
-	local quick, hard, n, reach = 0, 0, 0, 0
+	local quick, hard, n, reach, opens = 0, 0, 0, 0, 0
 	for _, link in ipairs(set.start) do
 		if #link.when == 0 and link.button ~= "special" then
 			quick += rows[link.to].total
 			hard += rows[link.to].damage
+			opens = max(opens, rows[link.to].reach)
 			n += 1
 		end
 	end
@@ -129,7 +131,7 @@ function Frames.weigh(set, rules)
 			reach = max(reach, set.moves[name].reach * rules.reach)
 		end
 	end
-	return { speed = n / max(1, quick), reach = reach, power = hard / max(1, n), best = Frames.best(set, rules) }
+	return { speed = n / max(1, quick), reach = if reach > 0 then reach else opens, power = hard / max(1, n), best = Frames.best(set, rules) }
 end
 
 -- A routine that shows a move set off: walk up, its best string, what heavy

@@ -4,23 +4,6 @@ local Common = require("./common")
 local Armoury = require("./armoury")
 local Weapons = require("game/weapons")
 
-local cos, sin = math.cos, math.sin
-
--- `p` turned by `a` round the line through `at` along the unit way `k`.
-local function turned(p, at, k, a)
-	local v = { p[1] - at[1], p[2] - at[2], p[3] - at[3] }
-	local along = (v[1] * k[1] + v[2] * k[2] + v[3] * k[3]) * (1 - cos(a))
-	local c = { k[2] * v[3] - k[3] * v[2], k[3] * v[1] - k[1] * v[3], k[1] * v[2] - k[2] * v[1] }
-	local out = {}
-	for i = 1, 3 do
-		local value = at[i] + v[i] * cos(a) + c[i] * sin(a) + k[i] * along
-		value = math.floor(value * 10000 + 0.5) / 10000
-		-- Never -0, which reads oddly in a form.
-		out[i] = if value == 0 then 0 else value
-	end
-	return out
-end
-
 function run(input)
 	local args = input.arguments or {}
 	local weapon = Armoury.need(Armoury.meant(input))
@@ -39,7 +22,10 @@ function run(input)
 		edits = {
 			{
 				asset = weapon.id,
-				values = { edge_from = turned(values.edge_from, lie.grip, lie.ahead, a), edge_to = turned(values.edge_to, lie.grip, lie.ahead, a) },
+				values = {
+					edge_from = Armoury.turned(values.edge_from, lie.grip, lie.ahead, a),
+					edge_to = Armoury.turned(values.edge_to, lie.grip, lie.ahead, a),
+				},
 			},
 		},
 	})

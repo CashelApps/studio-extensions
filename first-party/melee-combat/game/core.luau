@@ -793,20 +793,43 @@ function Core.set_for(style, text)
 	return set
 end
 
+-- One word of what a fighter carries: a style, or one of the game's Weapons
+-- by its id, with how hard it hits after either. A Weapon with a style's own
+-- word for an id is written "weapon:axe".
+local function read_carried(item)
+	local word, power = string.match(item, "^%s*([%a_]+)%s*([%d%.]*)%s*$")
+	local at = if word then table.find(Core.STYLE_ORDER, word) else nil
+	if at == nil then
+		word, power = string.match(item, "^%s*([%w_:%-]+)%s*([%d%.]*)%s*$")
+		if word == nil then
+			return nil
+		end
+		word = string.match(word, "^weapon:(.+)$") or word
+	end
+	return { style = at or 0, weapon = if at then "" else word, power = max(0, min(1000, tonumber(power) or 0)) }
+end
+
 -- What a fighter carries besides its own, from its setting's words:
 -- "spear, axe 1.4, iron-sword" is a spear, an axe that hits with a power of
 -- 1.4 and one of the game's Weapons. Each is a style by its place in the
 -- list, 0 for a Weapon by its id, and its power, or 0 to keep the fighter's
--- own. The game knows which Weapons there are, so any other word is one here.
-function Core.carried(text)
+-- own. `known` says whether the game has a Weapon: a word that is neither
+-- one nor a style is left out, and takes the place of nothing.
+function Core.carried(text, known)
 	local list = {}
-	for word, power in string.gmatch((text or "") .. ",", "%s*([%w_%-]+)%s*([%d%.]*)%s*,") do
-		if #list < 8 then
-			local at = table.find(Core.STYLE_ORDER, word)
-			list[#list + 1] = { style = at or 0, weapon = if at then "" else word, power = max(0, min(1000, tonumber(power) or 0)) }
+	for item in string.gmatch(text or "", "[^,]+") do
+		local one = read_carried(item)
+		if one and #list < 8 and (one.style > 0 or known == nil or known(one.weapon)) then
+			list[#list + 1] = one
 		end
 	end
 	return list
+end
+
+-- The word that carries the Weapon with this id.
+function Core.carry_word(id)
+	local plain = read_carried(id)
+	return if plain and plain.weapon == id then id else "weapon:" .. id
 end
 
 -- THE FIGHT ------------------------------------------------------------

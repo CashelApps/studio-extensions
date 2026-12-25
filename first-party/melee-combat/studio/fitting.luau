@@ -5,7 +5,7 @@ local Common = require("./common")
 local recipe = require("./fit_recipe")
 local Core = Common.Core
 
-local floor = math.floor
+local floor, max, min = math.floor, math.max, math.min
 
 local Fitting = {}
 
@@ -80,11 +80,13 @@ function Fitting.fit(asset: string, style: string, deep: boolean, other_end: boo
 	elseif fit.long < usual * 0.45 or fit.long > usual * 2.2 then
 		size = usual / fit.long
 	end
+	local across, tall = string.match(answer.text, "picture: (%d+) (%d+)")
 	-- Three figures are plenty, and read well in the form.
 	local place = 10 ^ (2 - floor(math.log10(size)))
-	size = math.max(0.01, math.min(100, floor(size * place + 0.5) / place))
+	size = max(0.01, min(100, floor(size * place + 0.5) / place))
 	return {
 		grip = fit.grip, forward = fit.forward, edge_from = fit.edge_from, edge_to = fit.edge_to, size = size,
+		wide = if across then max(0.05, min(20, floor(tonumber(across) / tonumber(tall) * 1000 + 0.5) / 1000)) else nil,
 	}, fit.long * size, fit.sure
 end
 

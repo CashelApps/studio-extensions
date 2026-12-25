@@ -32,6 +32,7 @@ function run(input)
 	local item = if type(handed.item) == "table" then handed.item else {}
 	local asset = given(args.model) or (if item.kind ~= "data" then given(item.id) else nil)
 	local deep = Common.outline().deep
+	local main = if deep then "model" else "picture"
 
 	local weapon = nil
 	local meant = Armoury.meant(input)
@@ -41,9 +42,9 @@ function run(input)
 		weapon = Armoury.need(nil)
 	end
 	if not asset then
-		asset = given(if deep then weapon.values.model else weapon.values.picture)
+		asset = given(weapon.values[main])
 		if not asset then
-			error(`{weapon.name} has no {if deep then "model" else "picture"} yet. Name one of the game's to fit.`, 0)
+			error(`{weapon.name} has no {main} yet. Name one of the game's to fit.`, 0)
 		end
 	end
 	local one = shown_as(asset)
@@ -68,11 +69,11 @@ function run(input)
 
 	studio.show_progress({ done = 0.2, words = `Measuring {one.name}` })
 	local values, long, sure = Fitting.fit(one.id, style, deep, args.other_end == true)
-	values[if deep then "model" else "picture"] = one.id
+	values[main] = one.id
 	values.style = style
-	if weapon and given(weapon.values.shape) and one.id ~= weapon.values.model and one.id ~= weapon.values.picture then
+	if weapon and given(weapon.values.shape) and not (one.id == weapon.values[main] and Armoury.drew(weapon, main)) then
 		-- It isn't the forge's any more, so nothing reshapes it by mistake.
-		values.shape = ""
+		values.shape, values.forged = "", ""
 	end
 	local made = studio.edit_data_assets({
 		edits = { if weapon then { asset = weapon.id, name = name or weapon.name, values = values } else { kind = Armoury.KIND, name = name, values = values } },

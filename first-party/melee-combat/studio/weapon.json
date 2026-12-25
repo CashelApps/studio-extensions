@@ -29,6 +29,7 @@
         {"kind": "button", "label": "Take the other end", "tool": "fit_weapon", "args": {"other_end": true}},
         {"kind": "button", "label": "Turn it over", "tool": "turn_weapon", "args": {"by": 180}},
         {"kind": "number", "key": "size"},
+        {"kind": "number", "key": "wide"},
         {"kind": "vector", "key": "grip"},
         {"kind": "vector", "key": "forward"},
         {"kind": "vector", "key": "edge_from"},

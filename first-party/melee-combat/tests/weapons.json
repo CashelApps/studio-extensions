@@ -180,6 +180,50 @@
       }
     },
     {
+      "tool": "make_weapon",
+      "arguments": {
+        "weapon": "Iron Sword",
+        "length": 1.3
+      },
+      "expect": {
+        "says": "you moved is still moved",
+        "changes": true
+      }
+    },
+    {
+      "tool": "make_fighter",
+      "arguments": {
+        "style": "sword",
+        "feel": "duel"
+      },
+      "expect": {
+        "says": "is set up again, with Iron Sword, and carries the",
+        "changes": true
+      }
+    },
+    {
+      "tool": "make_fighter",
+      "arguments": {
+        "style": "axe"
+      },
+      "expect": {
+        "says": "It no longer holds Iron Sword",
+        "changes": true
+      }
+    },
+    {
+      "tool": "make_fighter",
+      "arguments": {
+        "weapon": "Iron Sword",
+        "second": "weapon:Sunblade",
+        "third": "spear"
+      },
+      "expect": {
+        "says": "with Iron Sword, and carries the Sunblade and spear too",
+        "changes": true
+      }
+    },
+    {
       "tool": "list_fighters",
       "expect": {
         "says": "Iron Sword",

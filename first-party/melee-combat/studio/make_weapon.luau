@@ -52,8 +52,8 @@ function run(input)
 	end
 
 	-- WHICH: one named or open, one of the same name, or a new one.
-	local had = {}
-	for _, one in Armoury.all() do
+	local had, all = {}, Armoury.all()
+	for _, one in all do
 		had[string.lower(one.name)] = one
 	end
 	local name = given(args.name)
@@ -64,7 +64,13 @@ function run(input)
 	-- Weapon it is like.
 	local like = weapon or meant
 	local before = like and Forge.read(like.values.shape)
-	local own_model = weapon and not before and (given(weapon.values.model) or given(weapon.values.picture))
+	-- What the hand holds, and whether it is something the forge didn't draw.
+	local outline = Common.outline()
+	local deep = outline.deep
+	local main = if deep then "model" else "picture"
+	local shows = weapon and given(weapon.values[main])
+	local own_model = weapon
+		and (shows and not (before and Armoury.drew(weapon, main)) or not before and (given(weapon.values.model) or given(weapon.values.picture)))
 	if args.read then
 		if weapon == nil or before == nil then
 			error(`{if weapon then weapon.name else "This"} has no shape of the forge's to read. Choose one here and press Draw it to have it drawn.`, 0)
@@ -72,7 +78,10 @@ function run(input)
 		Armoury.show_shape(weapon.id, before)
 		return { weapon = weapon.id, shape = weapon.values.shape, says = `The form shows how {weapon.name} is shaped: {Forge.words(before)}.` }
 	elseif own_model and (only or not args.kind and not args.form) then
-		error(`{weapon.name} has a model of its own, which the forge didn't make. Name a kind to draw a new one in its place, or change it in the model's own viewer.`, 0)
+		error(
+			`{weapon.name} has a {main} of its own, which the forge didn't make or somebody changed since. Name a kind to draw a new one in its place, or change it in its own viewer.`,
+			0
+		)
 	end
 	if args.form then
 		-- What the form showed: this Weapon, or, on one nobody has read into
@@ -90,29 +99,31 @@ function run(input)
 
 	local to = given(args.to)
 	local holder = to and Common.fighter(to)
-	local outline = Common.outline()
-	local deep = outline.deep
 
-	-- DRAWN AS: the ids it was drawn as before, unless another Weapon shows
-	-- the same model, which should stay as it is. A picture somebody chose
-	-- for a 3D one stays too.
+	-- DRAWN AS: over what the forge drew for it before, unless another Weapon
+	-- shows that too. Whatever somebody brought in stays in the game as it is,
+	-- and so does a picture they chose for a 3D one's lists.
 	local ids, taken = {}, {}
 	for part, ending in { model = "", picture = if deep then "-picture" else "" } do
-		local old = weapon and before and given(weapon.values[part])
-		for _, other in had do
-			if old and other.id ~= weapon.id and other.values[part] == old then
-				old = nil
-			end
+		local old = weapon and given(weapon.values[part])
+		local ours = old and Armoury.drew(weapon, part)
+		local shared = false
+		for _, other in all do
+			shared = shared or old and other.id ~= weapon.id and other.values[part] == old
 		end
-		local theirs = part == "picture" and deep and weapon and given(weapon.values.picture)
-		if not (theirs and Armoury.chosen(theirs)) and (part == "picture" or deep) then
-			ids[part] = old or Armoury.free_id(name .. ending, taken)
+		if part == main or part == "picture" and (ours or not old) then
+			ids[part] = if ours and not shared then old else Armoury.free_id(name .. ending, taken)
 		end
 	end
 	studio.show_progress({ done = 0.1, words = `Drawing {name}` })
 	local edits, values = Armoury.forge(chosen, name, deep, ids)
-	if weapon and before and deep then
-		values.size = weapon.values.size
+	local kept = false
+	if weapon and before and not own_model then
+		if before.kind == chosen.kind then
+			kept = Armoury.keep_moved(weapon, values, deep)
+		elseif deep then
+			values.size = weapon.values.size
+		end
 	end
 
 	-- HOW IT FIGHTS: what its shape comes to, unless somebody set it by hand.
@@ -147,13 +158,13 @@ function run(input)
 	Armoury.show_shape(id, chosen)
 
 	-- WHAT TO SAY.
-	local all = if weapon then table.clone(weapon.values) else { moves = "", power = 1, pace = 1, reach = 1, knock = 1 }
+	local now = if weapon then table.clone(weapon.values) else { moves = "", power = 1, pace = 1, reach = 1, knock = 1 }
 	for key, value in values do
-		all[key] = value
+		now[key] = value
 	end
-	local row = Armoury.row({ id = id, name = name, values = all })
+	local row = Armoury.row({ id = id, name = name, values = now })
 	local first = `{if weapon then "Reshaped" else "Made"} {name}, {if kind.id == "axe" then "an" else "a"} {string.lower(kind.name)}{if holder then `, and {holder.name} holds it` else ""}.`
-	local more = `{Armoury.words(row)}. It is made of: {values.shape}.`
+	local more = `{Armoury.words(row)}. It is made of: {values.shape}.{if kept then " The grip or the edge you moved is still moved." else ""}`
 	Common.show(Common.PANEL, Common.said({ weapon = id }, "forged", "success", first, more))
-	return { weapon = id, name = name, model = values.model, picture = all.picture, shape = values.shape, row = row, says = `{first} {more}` }
+	return { weapon = id, name = name, model = values.model, picture = now.picture, shape = values.shape, row = row, says = `{first} {more}` }
 end

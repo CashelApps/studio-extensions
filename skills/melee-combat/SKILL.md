@@ -39,7 +39,8 @@ script beside it, and turn off an older one on the same object.
   is already in the game pass `object`. It keeps its own brain, and hits as
   hard as suits the player's health.
 
-Run it again on the same object to change the style or the feel. For finer
+Run it again on the same object to change the style or the feel. Another style
+or `moves` puts down a Weapon it holds, and the answer says so. For finer
 changes set the Melee fighter behaviour's own settings: `power`, `pace`,
 `reach`, `stamina`, `balance` (for bosses), `guards`, `parry`, `dodge_safe`,
 `snap`, `tough`, `knock` and `hits`. Fighters with the same `team.number`
@@ -66,7 +67,9 @@ its numbers, its sounds and its moves. `list_weapons` says which there are.
   `curve`, `wave`, `teeth`, `beard`, `guard` and `pommel`, rather than leave
   every weapon its kind's plain one.
 - With `weapon`, it reshapes that one: send only what changes. Its power, pace,
-  reach and knock follow its shape unless you set them.
+  reach and knock follow its shape unless you set them, and a grip or an edge
+  somebody moved stays moved. One that shows a model of the person's own needs
+  a `kind`, and gets a new model beside it.
 - `starter_weapons` makes four at once, and `arm_the_player` hands them to the
   player with a button to change between them.
 - `fit_weapon` makes one of a `model` the game has, by measuring it. Look at
@@ -83,8 +86,9 @@ its numbers, its sounds and its moves. `list_weapons` says which there are.
   `load_moves`, `practice` and `try_bout` (`one_weapon`, `two_weapon`) read them.
 - `show_swing` works out how one moves through its `Light`, `Heavy` or
   `Special` blow or its `Best string`, with the damage, reach and seconds of
-  each. The person sees it played in the Weapon's 3D view. `weapon_range` sets
-  up a range of its own to swing it on.
+  each. The person sees it played in the Weapon's 3D view. `weapon_range` adds
+  a scene to the game, `weapon-range`, to swing it in. Remove that scene once you
+  have played it.
 - `try_weapon` is for the person's own game as they play. It keeps nothing, so
   use `give_weapon` to change what somebody holds from the start.
 - In play, a script hands one over by its name:

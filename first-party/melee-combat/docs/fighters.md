@@ -43,7 +43,8 @@ hurt, whether it fights or not. A crate without health is only pushed.
   the style's.
 - **Also carries** is what else it can fight with, such as `spear, axe 1.4`,
   where a number is how hard it hits with that one. One of your game's Weapons
-  goes there by its id, such as `spear, iron-sword`. **Next weapon button**
+  goes there by its id, such as `spear, iron-sword`, or `weapon:axe` where its
+  id is also the name of a style. **Next weapon button**
   changes to the next. A game where weapons are found or bought leaves both
   blank and has a script call `take_up`, as [the scripts page](scripts.md)
   shows.

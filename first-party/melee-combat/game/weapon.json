@@ -109,7 +109,7 @@
     },
     "size": {
       "label": "Size in the hand",
-      "description": "How big the model is drawn: 1 as it was made. It changes no blow.",
+      "description": "How big the model is drawn: 1 as it was made. In a flat game, how long the picture's longer side is, in metres. It changes no blow.",
       "kind": {
         "kind": "number",
         "min": 0.01,
@@ -120,9 +120,22 @@
         "number": 1
       }
     },
+    "wide": {
+      "label": "Picture's shape",
+      "description": "In a flat game, how many times as wide as it is tall its picture is: 1 for a square one. Fitting it to the hand measures this.",
+      "kind": {
+        "kind": "number",
+        "min": 0.05,
+        "max": 20,
+        "step": 0.001
+      },
+      "default": {
+        "number": 1
+      }
+    },
     "grip": {
       "label": "Grip",
-      "description": "The place on the model the hand closes on, in the model's own space. In a flat game, the place on the picture, 0, 0 its middle and 0.5 its edge.",
+      "description": "The place on the model the hand closes on, in the model's own space. In a flat game, the place on the picture, 0, 0 its middle and 0.5 the end of its longer side.",
       "kind": {
         "kind": "vector3",
         "min": -1000,
@@ -224,6 +237,17 @@
       "kind": {
         "kind": "text",
         "max_chars": 2000
+      },
+      "default": {
+        "text": ""
+      }
+    },
+    "forged": {
+      "label": "As the forge left it",
+      "description": "The files the forge drew last and where it put the hand and the edge, so it can tell what you changed since. Leave this to the forge.",
+      "kind": {
+        "kind": "text",
+        "max_chars": 1000
       },
       "default": {
         "text": ""

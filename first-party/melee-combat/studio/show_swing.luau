@@ -193,7 +193,7 @@ end
 -- upright, as the view opened it, and ends there.
 local function moments_of(weapon, f, parts)
 	local lie = Weapons.lie(weapon.values)
-	local held = Weapons.shape(weapon.values, lie, Poses.WEAPONS[f.style])
+	local held = Weapons.shape(weapon.values, lie, Poses.WEAPONS[f.style], true)
 	local size = max(0.001, weapon.values.size)
 	local rest = Poses.blow(parts[1].move, "recover", 1, Core.LEAD, false)
 	local moments = {}

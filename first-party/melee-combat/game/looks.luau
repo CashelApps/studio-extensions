@@ -641,13 +641,13 @@ local function take_weapon(pen, looks, f)
 	if not holding or looks.weapon ~= "auto" then
 		return
 	end
-	pen.lie = Weapons.lie(holding)
-	pen.held = Weapons.shape(holding, pen.lie, Poses.WEAPONS[f.rules.style])
-	pen.size = holding.size
 	local asset = if pen.world == DEEP then holding.model else holding.picture
 	if type(asset) == "string" and asset ~= "" then
 		pen.asset = "asset:" .. asset
 	end
+	pen.lie = Weapons.lie(holding)
+	pen.held = Weapons.shape(holding, pen.lie, Poses.WEAPONS[f.rules.style], pen.asset ~= nil)
+	pen.size, pen.wide = holding.size, holding.wide
 	pen.tint = { read_colour(holding.colour, 1, 1, 1) }
 	if type(holding.streak) == "string" and string.sub(holding.streak, 8, 9) ~= "00" then
 		pen.streak = { read_colour(holding.streak, SWING[1], SWING[2], SWING[3]) }
@@ -898,18 +898,27 @@ local function draw_model(pen, x, y, z, tx, ty, tz, ex, ey, ez, s)
 	local lie = pen.lie
 	local ahead, lead, grip, tint = lie.ahead, lie.lead, lie.grip, pen.tint
 	local big = s * pen.size
-	local qx, qy, qz, qw
-	if pen.world == DEEP then
-		-- From the way it lies in its own space to the way the hand holds it.
-		local ax, ay, az, aw = turn_along(ahead[1], ahead[2], ahead[3], lead[1], lead[2], lead[3])
-		local bx, by, bz, bw = turn_along(tx, ty, tz, ex, ey, ez)
-		qx, qy, qz, qw = times(bx, by, bz, bw, -ax, -ay, -az, aw)
-	else
-		local a = (math.atan2(ty, tx) - math.atan2(ahead[2], ahead[1])) / 2
-		qx, qy, qz, qw = 0, 0, sin(a), cos(a)
+	if pen.world ~= DEEP then
+		-- A picture has its sharp side on one hand of the way it points. Where
+		-- that side should lead the other way, it is drawn mirrored. A blow
+		-- straight ahead leads with neither, and then it hangs below.
+		local wants = tx * ey - ty * ex
+		if abs(wants) < 0.2 * sqrt(ex * ex + ey * ey) then
+			wants = -tx
+		end
+		local flip = if wants * (ahead[1] * lead[2] - ahead[2] * lead[1]) < 0 then -1 else 1
+		local a = (math.atan2(ty, tx) - math.atan2(ahead[2], flip * ahead[1])) / 2
+		local gx, gy = turned_by(0, 0, sin(a), cos(a), flip * grip[1] * big, grip[2] * big, 0)
+		-- `size` is how long its longer side is.
+		local across, tall = big * min(1, pen.wide), big / max(1, pen.wide)
+		return (pcall(game.show_piece, pen.asset, x - gx, y - gy, 0, 0, 0, sin(a), cos(a), flip * across, tall, 1, tint[1], tint[2], tint[3]))
 	end
-	local gx, gy, gz = turned_by(qx, qy, qz, qw, grip[1] * big, grip[2] * big, if pen.world == DEEP then grip[3] * big else 0)
-	return (pcall(game.show_piece, pen.asset, x - gx, y - gy, if pen.world == DEEP then z - gz else 0, qx, qy, qz, qw, big, big, big, tint[1], tint[2], tint[3]))
+	-- From the way it lies in its own space to the way the hand holds it.
+	local ax, ay, az, aw = turn_along(ahead[1], ahead[2], ahead[3], lead[1], lead[2], lead[3])
+	local bx, by, bz, bw = turn_along(tx, ty, tz, ex, ey, ez)
+	local qx, qy, qz, qw = times(bx, by, bz, bw, -ax, -ay, -az, aw)
+	local gx, gy, gz = turned_by(qx, qy, qz, qw, grip[1] * big, grip[2] * big, grip[3] * big)
+	return (pcall(game.show_piece, pen.asset, x - gx, y - gy, z - gz, qx, qy, qz, qw, big, big, big, tint[1], tint[2], tint[3]))
 end
 
 -- A weapon in its hands: the game's own when it holds one, or a plain one
@@ -1180,6 +1189,7 @@ function on_show(objects, dt)
 	if abs(now - tick) > 2 then
 		now = tick
 	end
+	Weapons.forget()
 	for _, o in ipairs(objects) do
 		local pen = { ux = 1, uy = 0, uz = 0, vx = 0, vy = 1, vz = 0 }
 		pen.player = game.player(o)

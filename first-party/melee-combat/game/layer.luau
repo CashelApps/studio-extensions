@@ -147,10 +147,18 @@ local function rules_of(o, rate)
 	})
 end
 
--- Its moves: its own text's, or its style's.
+-- Its moves: its own text's, or its style's. Those who fight with the same
+-- text read it once a tick between them.
+local opened = {}
 local function moves_of(f)
 	if f.set == nil then
-		f.set = Core.set_for(f.rules.style, f.rules.moves)
+		local style, text = f.rules.style, f.rules.moves
+		if opened.tick ~= f.now then
+			opened.tick, opened.sets = f.now, {}
+		end
+		local key = style .. "|" .. text
+		opened.sets[key] = opened.sets[key] or Core.set_for(style, text)
+		f.set = opened.sets[key]
 	end
 	return f.set
 end
@@ -435,20 +443,16 @@ function Layer.weapon_of(f)
 end
 
 -- The next of what it carries: its own, then each in its list, then its own
--- again. A word that is neither a style nor one of the game's Weapons is
--- passed over.
+-- again.
 local function take_next(f)
-	local list, at = {}, 0
-	for _, one in ipairs(Core.carried(f.rules.carries or "")) do
-		if one.style > 0 or Weapons.read(one.weapon) then
-			list[#list + 1] = one
-			if one.style == f.me.held and one.weapon == f.me.weapon then
-				at = #list
-			end
-		end
-	end
+	local list, at = Core.carried(f.rules.carries, Weapons.read), 0
 	if #list == 0 then
 		return
+	end
+	for i, one in ipairs(list) do
+		if one.style == f.me.held and one.weapon == f.me.weapon then
+			at = i
+		end
 	end
 	local one = list[at + 1]
 	if one then
@@ -1870,8 +1874,9 @@ function Layer.hear(o, name, source, note)
 	elseif name == "melee_try_weapon" then
 		-- The Studio's Weapons button, while the person plays: only whoever
 		-- they play takes it up, and the saved game never hears of it.
-		if game.player(o) then
-			Layer.take_weapon(o, (game.event_data() or {}).weapon)
+		local data = game.event_data() or {}
+		if data.player and game.player(o) == data.player then
+			Layer.take_weapon(o, data.weapon)
 		end
 		return
 	end

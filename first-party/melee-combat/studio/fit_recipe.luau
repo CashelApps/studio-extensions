@@ -1,8 +1,8 @@
 -- The recipe that measures a weapon somebody brought in: a model's surface or
 -- a picture's solid pixels. It finds the way it is long, which end is the tip,
 -- where a hand closes on it, which side is sharp and how long it is, and
--- prints them, all in the model's own metres or as shares of the picture. It
--- makes nothing anybody keeps.
+-- prints them, all in the model's own metres or as shares of the picture's
+-- longer side. It makes nothing anybody keeps.
 local recipe = {}
 
 local MEASURE = [==[
@@ -30,9 +30,12 @@ function longest(points, off) {
 }
 
 // Most things are drawn straight along an axis, or a picture's corner: a way
-// within eight degrees of one is meant to be it.
+// within eight degrees of one is meant to be it, or within sixteen for a head
+// that hangs out on one side and pulls the middle of it over.
+const headed = ['axe', 'hammer', 'spear', 'staff'].includes(ASK.style);
+const NEAR = headed ? 0.96 : 0.99;
 function straight(way, ways) {
-  for (const one of ways) if (abs(dot(way, one)) > 0.99) return one.map((v) => v * sign(dot(way, one)));
+  for (const one of ways) if (abs(dot(way, one)) > NEAR) return one.map((v) => v * sign(dot(way, one)));
   return way;
 }
 
@@ -66,7 +69,11 @@ function measure(points, flat, named) {
     for (const s of slices) { s.w = s.n ? s.b - s.a : 0; s.t = s.n ? s.d - s.c : 0; }
   };
   cut();
-  const headed = ['axe', 'hammer', 'spear', 'staff'].includes(ASK.style);
+  const most = (from, to) => {
+    let far = 0;
+    for (let i = floor(from * SLICES); i < floor(to * SLICES); i++) far = max(far, slices[i].w + slices[i].t);
+    return far;
+  };
   const share = (from, to, what) => {
     let sum = 0, n = 0;
     for (let i = floor(from * SLICES); i < floor(to * SLICES); i++) if (slices[i].n) { sum += what(slices[i]); n++; }
@@ -87,7 +94,8 @@ function measure(points, flat, named) {
   else if (named.grip) vote = sign((lo + hi) / 2 - dot(named.grip, ahead)) * 9;
   else if (named.tip) vote = sign(dot(named.tip, ahead) - (lo + hi) / 2) * 9;
   else if (headed) {
-    const top = share(0.68, 1, (s) => s.w + s.t), foot = share(0, 0.32, (s) => s.w + s.t);
+    // Its head is the widest part of it, however little of its length it is.
+    const top = most(0.68, 1), foot = most(0, 0.32);
     vote = (top - foot) / (top + foot + 1e-9);
   } else {
     let at = 0;
@@ -101,7 +109,11 @@ function measure(points, flat, named) {
   const sure = abs(vote) > 0.12;
   // With nothing to tell by, the tip is up.
   if (!sure) vote = ahead[1] || -ahead[2] || ahead[0];
-  if (ASK.other_end) vote = -vote;
+  if (ASK.other_end) {
+    // Then whatever is named for the hand or the tip is wrong too.
+    vote = -vote;
+    named = {};
+  }
   if (vote < 0) {
     ahead = ahead.map((v) => -v);
     across = cross(ahead, side);
@@ -244,11 +256,12 @@ export default function build() {
   const drawn = picture(ASK.asset);
   const { width, height } = drawn;
   const dots = drawn.pixels();
+  const side = max(width, height);
   const step = max(1, floor(sqrt(width * height / 40000)));
   const points = [];
   for (let y = 0; y < height; y += step) {
     for (let x = 0; x < width; x += step) {
-      if (dots[(y * width + x) * 4 + 3] > 100) points.push([(x + 0.5) / width - 0.5, 0.5 - (y + 0.5) / height, 0]);
+      if (dots[(y * width + x) * 4 + 3] > 100) points.push([(x + 0.5 - width / 2) / side, (height / 2 - y - 0.5) / side, 0]);
     }
   }
   if (points.length < 8) throw new Error('the picture is empty');

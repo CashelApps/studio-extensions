@@ -5,9 +5,10 @@ local Common = require("./common")
 local Forge = require("./forge")
 local Frames = require("./frames")
 local Buttons = require("./buttons")
+local Weapons = require("game/weapons")
 local Core = Common.Core
 
-local floor = math.floor
+local abs, floor, max = math.abs, math.floor, math.max
 local given = Common.given
 
 local Armoury = {}
@@ -89,14 +90,6 @@ function Armoury.free_id(name: string, taken: { [string]: any }?): string
 		taken[id] = true
 	end
 	return id
-end
-
---- Whether the picture `id` is one somebody chose for a Weapon, such as one
---- they took of it in its viewer, and not one the forge drew for lists.
-function Armoury.chosen(id: string): boolean
-	local had = Common.head().assets
-	local held = if type(had) == "table" then had[id] else nil
-	return type(held) == "table" and string.sub(tostring(held.name), -#DRAWN) ~= DRAWN
 end
 
 --- `name`, or with a number after it when a Weapon has that name already.
@@ -224,15 +217,23 @@ function Armoury.come_to(weapon, asked): ({ [string]: number }, { string })
 		values.pace = low / 100
 	end
 	local raw = weigh(style, moves, values.pace or had.pace)
-	if asked.damage and raw.power > 0 then
-		fit("power", asked.damage / raw.power, "damage")
-	elseif asked.per_second and raw.power * raw.speed > 0 then
-		fit("power", asked.per_second / (raw.power * raw.speed * 60), "damage")
-	elseif asked.string and raw.best.damage > 0 then
-		fit("power", asked.string / raw.best.damage, "damage")
+	-- What a move set has none of, no share of it brings about.
+	local function share(key: string, wanted: number, whole: number, called: string)
+		if whole > 0 then
+			fit(key, wanted / whole, called)
+		elseif wanted > 0 then
+			table.insert(short, called)
+		end
 	end
-	if asked.reach and raw.reach > 0 then
-		fit("reach", asked.reach / raw.reach, "reach")
+	if asked.damage then
+		share("power", asked.damage, raw.power, "damage")
+	elseif asked.per_second then
+		share("power", asked.per_second, raw.power * raw.speed * 60, "damage")
+	elseif asked.string then
+		share("power", asked.string, raw.best.damage, "damage")
+	end
+	if asked.reach then
+		share("reach", asked.reach, raw.reach, "reach")
 	end
 	if asked.throws then
 		fit("knock", asked.throws, "throw")
@@ -243,6 +244,129 @@ end
 --- A row's numbers in one line of words.
 function Armoury.words(row): string
 	return `{Core.plain(row.damage)} damage a blow, {Core.plain(row.swings)} blows a second, reaches {Core.plain(row.reach)} m`
+end
+
+-- WHAT THE FORGE DREW ---------------------------------------------------
+
+-- What tells one file from another, short enough to keep in words.
+local function mark(content: any): string?
+	return if type(content) == "string" then string.sub(string.gsub(content, "^%l+%d+:", ""), 1, 16) else nil
+end
+
+-- What a Weapon keeps of the last time the forge drew it, in words: the files
+-- it drew and the places it gave. From these a later drawing can tell what
+-- somebody changed since.
+local PLACES = { "grip", "forward", "edge_from", "edge_to" }
+local function recorded(edits, ids, values): string
+	local words = {}
+	for _, part in { "model", "picture" } do
+		for _, edit in edits do
+			local file = edit.asset ~= nil and edit.asset == ids[part] and mark((edit.record or {}).content)
+			if file then
+				table.insert(words, `{part} {file}`)
+			end
+		end
+	end
+	for _, key in PLACES do
+		table.insert(words, `{key} {table.concat(Forge.tidy(values[key]), " ")}`)
+	end
+	table.insert(words, `size {Core.plain(values.size)}`)
+	return table.concat(words, ", ")
+end
+
+local function record_of(values): { [string]: any }
+	local out = {}
+	for key, value in string.gmatch(values.forged or "", "([%l_]+) ([^,]+)") do
+		if table.find(PLACES, key) then
+			local x, y, z = string.match(value, "^(%S+) (%S+) (%S+)$")
+			out[key] = { tonumber(x) or 0, tonumber(y) or 0, tonumber(z) or 0 }
+		else
+			out[key] = if key == "size" then tonumber(value) else value
+		end
+	end
+	return out
+end
+
+--- Whether what a Weapon shows as its "model" or its "picture" is still just
+--- what the forge drew: not one somebody brought in, took of it in its viewer
+--- or changed since.
+function Armoury.drew(weapon, part: string): boolean
+	local id, file = given(weapon.values[part]), record_of(weapon.values)[part]
+	local held = Common.head().assets
+	local shown = id and type(held) == "table" and held[id]
+	return file ~= nil and type(shown) == "table" and mark(shown.content) == file
+end
+
+--- `p` turned by `a` round the line through `at` along the unit way `k`.
+function Armoury.turned(p, at, k, a: number)
+	local cos, sin = math.cos(a), math.sin(a)
+	local v = { p[1] - at[1], p[2] - at[2], p[3] - at[3] }
+	local along = (v[1] * k[1] + v[2] * k[2] + v[3] * k[3]) * (1 - cos)
+	local c = { k[2] * v[3] - k[3] * v[2], k[3] * v[1] - k[1] * v[3], k[1] * v[2] - k[2] * v[1] }
+	local out = {}
+	for i = 1, 3 do
+		out[i] = at[i] + v[i] * cos + c[i] * sin + k[i] * along
+	end
+	return Forge.tidy(out)
+end
+
+local function far(a, b): number
+	return max(abs(a[1] - b[1]), abs(a[2] - b[2]), abs(a[3] - b[3]))
+end
+
+-- How far round its length somebody has turned a Weapon's sharp side since the
+-- forge drew it, or nil when that isn't all they did to it.
+local function turned_since(now, was): number?
+	local before = Weapons.lie({ grip = now.grip, forward = now.forward, edge_from = was.edge_from, edge_to = was.edge_to })
+	local after = Weapons.lie(now)
+	local k, u, v = after.ahead, before.lead, after.lead
+	local a = math.atan2(
+		(u[2] * v[3] - u[3] * v[2]) * k[1] + (u[3] * v[1] - u[1] * v[3]) * k[2] + (u[1] * v[2] - u[2] * v[1]) * k[3],
+		u[1] * v[1] + u[2] * v[2] + u[3] * v[3]
+	)
+	for _, key in { "edge_from", "edge_to" } do
+		if far(Armoury.turned(was[key], now.grip, k, a), now[key]) > 0.002 then
+			return nil
+		end
+	end
+	return if abs(a) > 0.001 then a else nil
+end
+
+--- Moves what the forge has just given a Weapon, `new`, the way somebody moved
+--- what it gave `weapon` the last time: a grip, a direction, a sharp edge and a
+--- size set by hand stay set when it is drawn again. Answers whether a place
+--- was.
+function Armoury.keep_moved(weapon, new, deep: boolean): boolean
+	local was, now, moved = record_of(weapon.values), weapon.values, false
+	for _, key in PLACES do
+		if was[key] == nil then
+			return false
+		end
+	end
+	-- A flat game's places are shares of its picture, which may be drawn at
+	-- another size now.
+	local scale = if deep or not was.size then 1 else was.size / new.size
+	local turn = turned_since(now, was)
+	if far(now.forward, was.forward) > 0.0006 then
+		new.forward, moved = now.forward, true
+	end
+	for _, key in { "grip", "edge_from", "edge_to" } do
+		if key ~= "grip" and turn then
+			new[key], moved = Armoury.turned(new[key], new.grip, Weapons.lie(new).ahead, turn), true
+		elseif far(now[key], was[key]) > 0.0006 then
+			local to = {}
+			for i = 1, 3 do
+				to[i] = new[key][i] + (now[key][i] - was[key][i]) * scale
+			end
+			new[key], moved = Forge.tidy(to), true
+		end
+	end
+	if deep then
+		new.size = now.size
+	elseif was.size and abs(now.size - was.size) > 0.002 then
+		new.size = floor(new.size * now.size / was.size * 1000 + 0.5) / 1000
+	end
+	return moved
 end
 
 -- DRAWING ONE ----------------------------------------------------------
@@ -291,8 +415,9 @@ function Armoury.forge(chosen, name: string, deep: boolean, ids)
 			return Forge.tidy({ tonumber(x) + place[1] / wide, tonumber(y) + place[2] / wide, 0 })
 		end
 		values.grip, values.edge_from, values.edge_to = on(places.grip), on(places.edge_from), on(places.edge_to)
-		values.size = floor(wide * 1000 + 0.5) / 1000
+		values.size, values.wide = floor(wide * 1000 + 0.5) / 1000, 1
 	end
+	values.forged = recorded(edits, ids, values)
 	return edits, values
 end
 
@@ -316,18 +441,28 @@ function Armoury.carry(f, weapons: { any })
 	if (tonumber(f.node.player) or 0) == 0 then
 		error(`Nobody plays {f.name}, so no button changes what it holds. Give it one Weapon to hold, or have a script hand another over with take_up.`, 0)
 	end
-	local words, has = {}, {}
+	local here, has, count, words = {}, {}, 0, {}
+	for _, one in Armoury.all() do
+		here[one.id] = true
+	end
+	for _, one in
+		Core.carried(f.settings.carries, function(id)
+			return here[id]
+		end)
+	do
+		has[one.weapon] = true
+		count += 1
+	end
 	for word in string.gmatch(f.settings.carries or "", "[^,]+") do
-		word = string.match(word, "^%s*(.-)%s*$")
-		table.insert(words, word)
-		has[string.match(word, "^[%w_%-]+") or ""] = true
+		table.insert(words, string.match(word, "^%s*(.-)%s*$"))
 	end
 	for _, weapon in weapons do
 		if not has[weapon.id] then
-			table.insert(words, weapon.id)
+			table.insert(words, Core.carry_word(weapon.id))
+			count += 1
 		end
 	end
-	if #words > 8 then
+	if count > 8 then
 		error(`{f.name} can carry eight at most. Take one off its Carries setting first.`, 0)
 	end
 	local edits = {}

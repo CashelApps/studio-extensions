@@ -15,7 +15,8 @@
 - A 3D view of the open Weapon, where you set its grip and its sharp edge on
   the model, play each of its blows, reshape it with sliders and take the
   picture that lists show.
-- A range to try the open Weapon on, which your game never keeps.
+- A range to try the open Weapon on, which your game never keeps, and one the
+  assistant can add to your game as a scene.
 - A Weapons button in the game you are playing: try one, keep it, and see how
   far your last blow reached.
 - **Open** in the right-click menu of a fighter that holds a Weapon.
@@ -25,6 +26,8 @@
   can hand one over.
 - `melee_hit` and the other blows say which Weapon threw them, where they met
   and how far they could have reached.
+- `melee.balance` is now the second number of `melee.stamina`, so a script
+  reads both with `local stamina, balance = game.get(hero, "melee.stamina")`.
 - Needs Studio tools 17, sockets 32 and game script API 251.
 
 ## 1.0.1

@@ -29,6 +29,11 @@ material, its sizes, its colours and its age. Press **Draw it** to draw it
 again with what you changed. **Make another like it** keeps the first one and
 draws a second.
 
+A grip, a direction or a sharp edge you moved by hand stays moved when the
+forge draws the same kind of weapon again. A model or a picture you brought in,
+or changed since the forge drew it, is never drawn over: the forge draws a new
+one beside it, once you press **Draw it**.
+
 ## See it in the hand
 
 **In the hand** is a 3D view of the open Weapon with its own tools round it.
@@ -51,9 +56,11 @@ draws a second.
 
 **Try it** puts the Weapon in your own character's hands, on a small range
 with a target and a crate. Press Play and use your game's own buttons. The
-target can stand still, block, swing, parry, dodge or fight back. The range is
+target can stand still, block, swing, parry, dodge or fight back. This range is
 never part of your game, but its sliders do change the Weapon, so you can
-tune its power, pace, reach and knock back between swings.
+tune its power, pace, reach and knock back between swings. When the assistant
+sets up a range for you, it adds one to your game as a scene called Weapon
+range, which you can delete once you are done.
 
 ## Try one in the game you are playing
 
@@ -66,6 +73,9 @@ After a blow you see how far it could have reached, where it met them and
 what it took, or that they blocked, parried or dodged it. Right-click a
 fighter in the game window and pick **Open Iron Sword**, or whatever they
 hold, to change it.
+
+Where several people play on one computer, the first of them who can fight
+takes it up.
 
 ## How it fights
 

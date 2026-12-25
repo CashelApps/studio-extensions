@@ -18,12 +18,12 @@ function run(input)
 		error("Nobody the player controls can fight yet. Make the player a fighter with make_fighter first.", 0)
 	end
 	if args.back then
-		return { tells = { { event = "melee_try_weapon", data = { weapon = "" } } }, says = "You have what you started with again." }
+		return { tells = { { event = "melee_try_weapon", data = { weapon = "", player = plays.player } } }, says = "You have what you started with again." }
 	end
 	local weapon = Armoury.need(args.weapon)
 	return {
 		weapon = weapon.id,
-		tells = { { event = "melee_try_weapon", data = { weapon = weapon.id } } },
+		tells = { { event = "melee_try_weapon", data = { weapon = weapon.id, player = plays.player } } },
 		says = `You hold {weapon.name} now. Your game still starts as it did.`,
 	}
 end

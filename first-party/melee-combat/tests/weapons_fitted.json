@@ -107,6 +107,59 @@
         "says": "Reshaped Found Axe",
         "changes": true
       }
+    },
+    {
+      "tool": "make_weapon",
+      "arguments": {
+        "name": "Plain Sword"
+      },
+      "expect": {
+        "says": "Made Plain Sword",
+        "changes": true
+      }
+    },
+    {
+      "tool": "fit_weapon",
+      "arguments": {
+        "weapon": "Plain Sword",
+        "model": "old-axe"
+      },
+      "expect": {
+        "says": "Plain Sword fits the hand now",
+        "changes": true
+      }
+    },
+    {
+      "tool": "make_weapon",
+      "arguments": {
+        "weapon": "Plain Sword",
+        "length": 1.2
+      },
+      "expect": {
+        "stops": "model of its own"
+      }
+    },
+    {
+      "tool": "make_weapon",
+      "arguments": {
+        "weapon": "Plain Sword",
+        "kind": "spear"
+      },
+      "expect": {
+        "says": "Reshaped Plain Sword, a spear",
+        "changes": true,
+        "game_has": "plain-sword-2"
+      }
+    },
+    {
+      "tool": "list_weapons",
+      "arguments": {
+        "weapon": "Old Axe"
+      },
+      "expect": {
+        "says": "Old Axe",
+        "changes": false
+      }
     }
   ]
 }
