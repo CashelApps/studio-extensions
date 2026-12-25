@@ -196,5 +196,6 @@ function run(input)
 	if game.trying(input) then
 		change:apply("Living Crowds shows its crowds")
 	end
-	return { says = says, look = seen and seen.look, drawings = seen and seen.drawings }
+	-- With nothing to show, no drawings has a page say why in these words.
+	return { says = says, look = seen and seen.look, drawings = if seen then seen.drawings else {} }
 end

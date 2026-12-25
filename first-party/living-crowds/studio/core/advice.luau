@@ -19,7 +19,6 @@ function advice.room(crowd)
 		return kinds.seats(crowd.size, crowd.seat, crowd.row)
 	end
 	return kinds.room(crowd.place, crowd.size, paths.length(crowd.points, crowd.round), crowd.width, crowd.deep, crowd.unit)
-	return nil
 end
 
 -- Checks `crowds` for a game that starts at `hour` and has roads or not.

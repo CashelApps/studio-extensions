@@ -178,6 +178,20 @@ function game.view_reach(metres, unit)
 	return if game.flat() then metres / 2 * (unit or 1) else metres
 end
 
+-- How far up a street seen from the side `look` goes: people stand on the
+-- ground there, so what is over it is worth more of the picture than what
+-- is under it. As much as leaves all it looks at in the picture, about 16
+-- wide to 9 high.
+local function raised(look)
+	if game.flat() ~= "side" then
+		return 0
+	elseif look.radius then
+		return look.radius * 0.4
+	end
+	local wide, high = look.max[1] - look.min[1], look.max[3] - look.min[3]
+	return math.max(wide * 9 / 16 - high, 0) * 0.3
+end
+
 -- What a view shows (see core/view) as this game's stage takes it. A flat
 -- one has no height: only names float, over what they name.
 function game.staged(seen)
@@ -187,7 +201,7 @@ function game.staged(seen)
 	local function flat(at, up)
 		return at and { at[1], (up or 0) - at[3] }
 	end
-	local look, drawings = seen.look, {}
+	local look, drawings, up = seen.look, {}, raised(seen.look)
 	for _, drawing in ipairs(seen.drawings or {}) do
 		local own = table.clone(drawing)
 		own.at = flat(drawing.at, if drawing.kind == "label" then drawing.at[2] else 0)
@@ -196,11 +210,11 @@ function game.staged(seen)
 	end
 	return {
 		look = {
-			at = flat(look.at),
+			at = flat(look.at, up),
 			radius = look.radius,
 			-- Up the picture is the other way round.
-			min = look.min and { look.min[1], 0 - look.max[3] },
-			max = look.max and { look.max[1], 0 - look.min[3] },
+			min = look.min and { look.min[1], up - look.max[3] },
+			max = look.max and { look.max[1], up - look.min[3] },
 		},
 		drawings = drawings,
 		unnamed = seen.unnamed,
