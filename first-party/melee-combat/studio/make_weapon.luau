@@ -47,18 +47,25 @@ function run(input)
 		had[string.lower(one.name)] = one
 	end
 	local name = given(args.name)
-	local meant = if args.another then nil else Armoury.meant(input)
-	local weapon = if meant then Armoury.need(meant) elseif name and not args.another then had[string.lower(name)] else nil
-	local before = weapon and Forge.read(weapon.values.shape)
-	if weapon and not before and not args.kind and (given(weapon.values.model) or given(weapon.values.picture)) then
+	local meant = Armoury.meant(input)
+	meant = if meant then Armoury.need(meant) else nil
+	local weapon = if args.another then nil else meant or (name and had[string.lower(name)])
+	-- What it was shaped like: its own shape, or for another one that of the
+	-- Weapon it is like.
+	local like = weapon or meant
+	local before = like and Forge.read(like.values.shape)
+	if weapon and not before and not args.kind and not args.form and (given(weapon.values.model) or given(weapon.values.picture)) then
 		error(`{weapon.name} has a model of its own, which the forge didn't make. Name a kind to draw a new one in its place, or change it in the model's own viewer.`, 0)
+	end
+	if args.form then
+		args = Forge.touched(args, before or Forge.choose({}))
 	end
 	local chosen = Forge.choose(args, before)
 	local kind = Forge.kind(chosen.kind)
 	if weapon then
 		name = name or weapon.name
 	else
-		name = Armoury.free_name(name or kind.name, had)
+		name = Armoury.free_name(name or like and like.name or kind.name, had)
 	end
 
 	local to = given(args.to)
@@ -70,7 +77,7 @@ function run(input)
 	-- the same model, which should stay as it is.
 	local ids, taken = {}, {}
 	for part, ending in { model = "", picture = if deep then "-picture" else "" } do
-		local old = before and given(weapon.values[part])
+		local old = weapon and before and given(weapon.values[part])
 		for _, other in had do
 			if old and other.id ~= weapon.id and other.values[part] == old then
 				old = nil
@@ -82,12 +89,12 @@ function run(input)
 	end
 	studio.show_progress({ done = 0.1, words = `Drawing {name}` })
 	local edits, values = Armoury.forge(chosen, name, deep, ids)
-	if weapon and deep and same(weapon.values.size, weapon.values.size) then
+	if weapon and before and deep then
 		values.size = weapon.values.size
 	end
 
 	-- HOW IT FIGHTS: what its shape comes to, unless somebody set it by hand.
-	local fights, fought = Forge.fights(chosen), before and Forge.fights(before)
+	local fights, fought = Forge.fights(chosen), weapon and before and Forge.fights(before)
 	for _, key in FIGHTS do
 		if tonumber(args[key]) then
 			values[key] = tonumber(args[key])

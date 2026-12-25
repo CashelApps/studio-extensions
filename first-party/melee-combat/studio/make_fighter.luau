@@ -5,6 +5,7 @@
 -- back.
 local Common = require("./common")
 local Buttons = require("./buttons")
+local Armoury = require("./armoury")
 local Core = Common.Core
 
 local given = Common.given
@@ -79,16 +80,26 @@ function run(input)
 	if drill and Common.DRILLS[drill] == nil then
 		error("There is no routine called " .. drill .. ". Pick " .. Common.list_of(Common.DRILL_ORDER, "or") .. ".", 0)
 	end
-	-- What else it carries, in order, said once each.
+	-- What it holds: one of the game's own Weapons, or the style's own.
+	local weapon = given(args.weapon)
+	-- A Weapon brings its own moves, so a new style takes the place of one.
+	local bare = weapon == "none" or weapon == nil and (style ~= nil or given(args.moves) ~= nil)
+	weapon = if bare then nil else weapon and Armoury.need(weapon)
+	-- What else it carries, in order, said once each: styles, and Weapons by
+	-- their ids.
 	local second, third = given(args.second), given(args.third)
 	local carries = nil
 	if second or third then
 		local list = {}
 		for _, one in ipairs({ second or "none", third or "none" }) do
 			if one ~= "none" and Core.STYLES[one] == nil then
-				error("There is no style called " .. one .. ". Pick " .. Common.list_of(Core.STYLE_ORDER, "or") .. ".", 0)
+				local found = Armoury.find(one)
+				if found == nil then
+					error("There is no style and no Weapon called " .. one .. ". Pick " .. Common.list_of(Core.STYLE_ORDER, "or") .. ", or one of the game's Weapons.", 0)
+				end
+				one = found.id
 			end
-			if one ~= "none" and one ~= (style or "") and not table.find(list, one) then
+			if one ~= "none" and one ~= (if weapon then weapon.id else style or "") and not table.find(list, one) then
 				list[#list + 1] = one
 			end
 		end
@@ -171,6 +182,9 @@ function run(input)
 		settings.style = { text = style or (had and had.style) or Core.STYLE_ORDER[1] }
 		settings.moves = { text = moves or "" }
 	end
+	if weapon then
+		settings.weapon = { data = weapon.id }
+	end
 	if fresh or feel then
 		for key, value in pairs(Common.feel_settings(feel or "balanced")) do
 			settings[key] = value
@@ -231,6 +245,9 @@ function run(input)
 		end
 	end
 	Common.give(edits, node, id, Common.FIGHT_ID, Common.FIGHTER, settings)
+	if bare and had and had.weapon then
+		add(Armoury.let_go(id, at))
+	end
 
 	-- HOW IT LOOKS.
 	Common.give_facing(edits, outline, node, id)
@@ -242,13 +259,19 @@ function run(input)
 	studio.apply_game_edits({ edits = edits, reason = if made then "Make " .. made else "Make " .. id .. " a melee fighter" })
 
 	-- WHAT TO SAY.
+	local holds = weapon or not bare and had and Armoury.find(had.weapon)
 	local called = Core.STYLES[style or (had and had.style) or Core.STYLE_ORDER[1]].label
 	local title = if made then "Made " .. made else name .. (if fresh then " can fight now" else " is set up again")
 	local also = {}
 	for _, one in ipairs(Core.carried(if played then carries or (had and had.carries) else nil)) do
-		also[#also + 1] = string.lower(Core.STYLES[Core.STYLE_ORDER[one.style]].label)
+		local held = if one.weapon ~= "" then Armoury.find(one.weapon) else nil
+		if held then
+			also[#also + 1] = held.name
+		elseif Core.STYLE_ORDER[one.style] then
+			also[#also + 1] = string.lower(Core.STYLES[Core.STYLE_ORDER[one.style]].label)
+		end
 	end
-	local first = title .. ", with " .. (if moves then "its own moves" else "the " .. string.lower(called) .. " style")
+	local first = title .. ", with " .. (if holds then holds.name elseif moves then "its own moves" else "the " .. string.lower(called) .. " style")
 		.. (if also[1] then ", and carries the " .. Common.list_of(also, "and") .. " too" else "") .. "."
 	-- The popup shows the buttons as a table of their own.
 	local more = table.concat(says, " ")

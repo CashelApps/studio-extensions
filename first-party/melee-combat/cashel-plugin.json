@@ -8,11 +8,12 @@
   "needs": {
     "script_api": 251,
     "sockets": 15,
-    "studio_tools": 8
+    "studio_tools": 17
   },
   "reaches": {
-    "reads_game": "Finds the fighters, their health and how the game is seen, and reads their moves.",
-    "changes_game": "Turns objects into fighters and sets their moves, buttons and looks."
+    "reads_game": "Finds the fighters, their health, their moves and the game's Weapons, and how the game is seen.",
+    "changes_game": "Turns objects into fighters, sets their moves, buttons and looks, and makes and changes Weapons.",
+    "makes_assets": "Draws the models and the pictures of the Weapons its forge shapes, on this computer."
   },
   "docs": "docs",
   "provides": {
@@ -444,6 +445,84 @@
       ]
     },
     {
+      "kind": "details",
+      "id": "weapon_form",
+      "data": "weapon",
+      "controls": "studio/weapon.json"
+    },
+    {
+      "kind": "panel",
+      "id": "weapon_shape",
+      "socket": "data.editor",
+      "data": "weapon",
+      "label": "Shape it",
+      "ui": "studio/weapon_shape.json"
+    },
+    {
+      "kind": "tool",
+      "id": "make_weapon",
+      "code": "studio/make_weapon.luau",
+      "input": "studio/make_weapon.json",
+      "description": "The forge: shapes one of ten kinds of weapon from a few choices, draws its model and picture on this computer and makes it a Weapon in the Assets tab, ready to hold. Named for a Weapon the forge made, it changes only what you give and draws it again.",
+      "faces": [
+        {
+          "socket": "tab.assets",
+          "label": "Forge a weapon"
+        },
+        {
+          "socket": "assistant.commands",
+          "label": "Forge a weapon"
+        }
+      ]
+    },
+    {
+      "kind": "tool",
+      "id": "starter_weapons",
+      "code": "studio/starter_weapons.luau",
+      "input": "studio/starter_weapons.json",
+      "description": "Makes four Weapons that fight nothing like each other: Iron Sword, Hunter's Spear, Twin Fangs and Stone Maul. Each is an ordinary Weapon to reshape, rename or delete, and one press can put them in the player's hands.",
+      "faces": [
+        {
+          "socket": "tab.assets",
+          "label": "Add four starter weapons"
+        }
+      ]
+    },
+    {
+      "kind": "tool",
+      "id": "list_weapons",
+      "code": "studio/list_weapons.luau",
+      "input": "studio/list_weapons.json",
+      "description": "Lists the game's Weapons with what each comes to in a fight: damage, blows a second, reach and its best string, and who holds it."
+    },
+    {
+      "kind": "tool",
+      "id": "give_weapon",
+      "code": "studio/give_weapon.luau",
+      "input": "studio/give_weapon.json",
+      "description": "Puts one of the game's Weapons in a fighter's hands from the start, or beside what the player holds with a button that changes between them, or takes it away."
+    },
+    {
+      "kind": "tool",
+      "id": "fit_weapon",
+      "code": "studio/fit_weapon.luau",
+      "input": "studio/fit_weapon.json",
+      "description": "Makes a Weapon of a model you brought in, or of a picture in a flat game, by measuring it: where the handle is, which end is the tip, where the sharp edge runs and how big it should be. Run again, it fits a Weapon whose model changed.",
+      "faces": [
+        {
+          "socket": "tab.assets.item",
+          "label": "Make it a weapon"
+        }
+      ]
+    },
+    {
+      "kind": "tool",
+      "id": "turn_weapon",
+      "code": "studio/turn_weapon.luau",
+      "input": "studio/turn_weapon.json",
+      "description": "Turns which side of a Weapon leads its blows, round its own length, when the model came in with its edge facing another way."
+    },
+    {
       "kind": "tool",
       "id": "list_fighters",
       "code": "studio/list_fighters.luau",
@@ -455,7 +534,7 @@
       "id": "frame_data",
       "code": "studio/frame_data.luau",
       "input": "studio/frame_data.json",
-      "description": "How long each move of a fighter, a style or a move set takes, who can act first after it lands or is blocked, which follow-ups can't be blocked, the best string, and what is worth fixing."
+      "description": "How long each move of a fighter, a Weapon, a style or a move set takes, who can act first after it lands or is blocked, which follow-ups can't be blocked, the best string, and what is worth fixing."
     },
     {
       "kind": "tool",
@@ -483,7 +562,7 @@
       "id": "load_moves",
       "code": "studio/load_moves.luau",
       "input": "studio/load_moves.json",
-      "description": "Opens a fighter's moves, a style or a move set in the combo editor.",
+      "description": "Opens the moves of a fighter, a Weapon, a style or a move set in the combo editor.",
       "faces": [
         {
           "socket": "tab.objects.item",
@@ -503,21 +582,21 @@
       "id": "save_moves",
       "code": "studio/save_moves.luau",
       "input": "studio/save_moves.json",
-      "description": "Gives a fighter a move set: from words, from a style, or from what the combo editor holds."
+      "description": "Gives a fighter or a Weapon a move set: from words, from a style, or from what the combo editor holds."
     },
     {
       "kind": "tool",
       "id": "practice",
       "code": "studio/practice.luau",
       "input": "studio/practice.json",
-      "description": "Plays a move set on the game's own player against a partner, on a copy of the game."
+      "description": "Plays a move set, or one of the game's Weapons, on the game's own player against a partner, on a copy of the game."
     },
     {
       "kind": "tool",
       "id": "try_bout",
       "code": "studio/try_bout.luau",
       "input": "studio/try_bout.json",
-      "description": "Lets two styles or fighters fight a bout by the plugin's own rules, with no game, and shows how it went."
+      "description": "Lets two styles, Weapons or fighters fight a bout by the plugin's own rules, with no game, and shows how it went."
     },
     {
       "kind": "tool",

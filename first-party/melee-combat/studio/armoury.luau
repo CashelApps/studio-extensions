@@ -38,12 +38,7 @@ function Armoury.all()
 end
 
 --- The Weapon called `named`, by its id or its name, or nil.
-function Armoury.find(named: string?)
-	if not given(named) then
-		return nil
-	end
-	return (studio.read_data_assets({ kind = KIND, asset = named }).assets or {})[1]
-end
+Armoury.find = Common.weapon
 
 --- The Weapon called `named`, or an error that names the ones there are.
 function Armoury.need(named: string?)
@@ -227,6 +222,12 @@ function Armoury.hand_over(f, weapon: string)
 	return { Common.configure(f.id, f.at, { weapon = { data = weapon } }) }
 end
 
+--- The edit that takes the Weapon out of its hands again: a setting with no
+--- value goes back to its default, which holds none.
+function Armoury.let_go(object: string, behaviour: string)
+	return { edit = "set_setting", target = { on = "behaviour", object = object, behaviour = behaviour, key = "weapon" } }
+end
+
 --- The edits that add `weapons` to what a player's fighter changes between
 --- with a button, and what that button is in words.
 function Armoury.carry(f, weapons: { any })
@@ -281,11 +282,7 @@ end
 --- Puts a Weapon's choices in the form that shapes it, so it opens on what
 --- the Weapon is.
 function Armoury.show_shape(id: string, chosen)
-	local state = {}
-	for key, value in chosen do
-		state[key] = value
-	end
-	studio.write_panel({ part = `{Armoury.SHAPE}@{id}`, state = state })
+	studio.write_panel({ part = `{Armoury.SHAPE}@{id}`, state = Forge.form(chosen) })
 end
 
 return Armoury

@@ -6,6 +6,11 @@
       "maxLength": 128,
       "description": "A fighter in the game, by its object id. Left out with no style or moves, it is the first player's."
     },
+    "weapon": {
+      "type": "string",
+      "maxLength": 120,
+      "description": "One of the game's own Weapons, by its id or its name: its moves, with its own reach, pace and power."
+    },
     "style": {
       "type": "string",
       "enum": [
@@ -34,6 +39,7 @@
       "enum": [
         "",
         "fighter",
+        "weapon",
         "style",
         "moves"
       ],

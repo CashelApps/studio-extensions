@@ -17,16 +17,9 @@
       "enum": ["", "fists", "kickboxer", "sword", "greatsword", "daggers", "spear", "sword_and_shield", "hammer", "axe", "claws", "staff"],
       "description": "The fighting style: a whole set of moves. fists when left out. claws suits animals and monsters."
     },
-    "second": {
-      "type": "string",
-      "enum": ["", "none", "fists", "kickboxer", "sword", "greatsword", "daggers", "spear", "sword_and_shield", "hammer", "axe", "claws", "staff"],
-      "description": "Another style the player carries and changes to with a button of its own, such as spear. none takes it away again."
-    },
-    "third": {
-      "type": "string",
-      "enum": ["", "none", "fists", "kickboxer", "sword", "greatsword", "daggers", "spear", "sword_and_shield", "hammer", "axe", "claws", "staff"],
-      "description": "A third style, after the second."
-    },
+    "weapon": { "type": "string", "maxLength": 120, "description": "One of the game's own Weapons to hold from the start, by its id or its name, such as iron-sword. It brings its own style, moves, reach and power. none takes it away again. list_weapons lists them and make_weapon makes one." },
+    "second": { "type": "string", "maxLength": 120, "description": "Something else the player carries and changes to with a button of its own: a style, such as spear, or one of the game's Weapons by its id or its name. none takes it away again." },
+    "third": { "type": "string", "maxLength": 120, "description": "One more to carry, after the second." },
     "moves": { "type": "string", "maxLength": 8000, "description": "Its own moves in words instead of a style's, as save_moves takes them. Check them with check_moves first." },
     "feel": {
       "type": "string",

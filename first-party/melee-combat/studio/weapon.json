@@ -1,0 +1,55 @@
+{
+  "controls": [
+    {"kind": "asset", "key": "picture", "kinds": ["image"]},
+    {"kind": "asset", "key": "model", "kinds": ["model"]},
+    {
+      "kind": "group",
+      "label": "How it fights",
+      "controls": [
+        {"kind": "choice", "key": "style"},
+        {"kind": "slider", "key": "power", "min": 0, "max": 4, "step": 0.05, "unit": "×"},
+        {"kind": "slider", "key": "pace", "min": 0.25, "max": 4, "step": 0.05, "unit": "×"},
+        {"kind": "slider", "key": "reach", "min": 0.1, "max": 4, "step": 0.05, "unit": "×"},
+        {"kind": "slider", "key": "knock", "min": 0, "max": 4, "step": 0.05, "unit": "×"},
+        {"kind": "button", "label": "Edit its combos", "tool": "load_moves", "args": {"from": "weapon"}},
+        {"kind": "button", "label": "Give it to the player", "tool": "give_weapon"},
+        {"kind": "button", "label": "Carry it too, on a button", "tool": "give_weapon", "args": {"beside": true}},
+        {"kind": "text", "key": "moves", "lines": 3}
+      ]
+    },
+    {
+      "kind": "group",
+      "label": "How it is held",
+      "controls": [
+        {
+          "kind": "note",
+          "text": "Brought in a model of your own? Fit it measures the model and finds the handle and the edge."
+        },
+        {"kind": "button", "label": "Fit it to the hand", "tool": "fit_weapon"},
+        {"kind": "button", "label": "Take the other end", "tool": "fit_weapon", "args": {"other_end": true}},
+        {"kind": "button", "label": "Turn it over", "tool": "turn_weapon", "args": {"by": 180}},
+        {"kind": "number", "key": "size"},
+        {"kind": "vector", "key": "grip"},
+        {"kind": "vector", "key": "forward"},
+        {"kind": "vector", "key": "edge_from"},
+        {"kind": "vector", "key": "edge_to"}
+      ]
+    },
+    {
+      "kind": "group",
+      "label": "Colours and sounds",
+      "controls": [
+        {"kind": "colour", "key": "colour"},
+        {"kind": "colour", "key": "streak"},
+        {"kind": "asset", "key": "swing_sound", "kinds": ["sound"]},
+        {"kind": "asset", "key": "hit_sound", "kinds": ["sound"]}
+      ]
+    },
+    {
+      "kind": "group",
+      "label": "The forge's words",
+      "folded": true,
+      "controls": [{"kind": "text", "key": "shape", "lines": 2}]
+    }
+  ]
+}

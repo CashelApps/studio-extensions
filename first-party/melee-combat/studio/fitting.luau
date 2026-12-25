@@ -49,9 +49,7 @@ function Fitting.shown(): { [string]: any }
 	local held = Common.head().assets
 	for id, record in if type(held) == "table" then held else {} do
 		if type(record) == "table" then
-			local picture = type(record.image) == "table" or record.kind == "image" or record.type == "image"
-			local model = type(record.model) == "table" or record.kind == "model" or record.type == "model"
-			out[id] = { id = id, name = record.name or id, model = model, picture = picture and not model }
+			out[id] = { id = id, name = record.name or id, model = record.kind == "model", picture = record.kind == "image" }
 		end
 	end
 	return out

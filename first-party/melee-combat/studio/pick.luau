@@ -1,6 +1,8 @@
 -- The pick tool: what a card in the popup does when it is pressed. It puts
--- the style, or the fighter, on show in the popup and changes nothing else.
+-- the style, the Weapon or the fighter on show in the popup and changes
+-- nothing else.
 local Common = require("./common")
+local Armoury = require("./armoury")
 local Core = Common.Core
 
 function run(input)
@@ -18,8 +20,12 @@ function run(input)
 		local f = Common.fighter(fighter)
 		Common.show(Common.PANEL, { fighter = fighter, from = "fighter" })
 		return { says = "Showing " .. f.name .. ".", page = page }
+	elseif Common.given(args.weapon) then
+		local weapon = Armoury.need(args.weapon)
+		Common.show(Common.PANEL, { weapon = weapon.id, from = if page == "frames" then "weapon" else nil })
+		return { says = "Showing " .. weapon.name .. ".", page = page }
 	elseif page then
 		return { says = "Opened " .. page .. ".", page = page }
 	end
-	error("Name a style, a fighter or a page to show.", 0)
+	error("Name a style, a fighter, a Weapon or a page to show.", 0)
 end

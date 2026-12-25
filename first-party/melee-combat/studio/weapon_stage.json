@@ -1,0 +1,6 @@
+{
+  "viewer": "scene",
+  "trial": {"tool": "practice", "values_of": "fight", "args": {"moves": "", "style": ""}},
+  "frame": "changed",
+  "about": "The weapon you picked, swung at a partner by your own character on a copy of the game. Nothing changes until you press Make it, which adds the pair to practise on."
+}

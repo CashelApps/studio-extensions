@@ -1,10 +1,11 @@
 -- The try-bout tool: two sides fight by the plugin's own rules, with no
--- game, so a style can be weighed against another in a moment. They fight
--- ten times, each time starting elsewhere in what they know and taking
--- turns to move first, and the popup shows one of the winner's bouts. The same sides always fight the
--- same ten.
+-- game, so a style or a Weapon can be weighed against another in a moment.
+-- They fight ten times, each time starting elsewhere in what they know and
+-- taking turns to move first, and the popup shows one of the winner's bouts.
+-- The same sides always fight the same ten.
 local Common = require("./common")
 local Frames = require("./frames")
+local Armoury = require("./armoury")
 local Core = Common.Core
 
 -- How often the chart has a point, in seconds, and the most of the story
@@ -24,11 +25,11 @@ local WORDS = {
 	broken = "breaks the guard with",
 }
 
-local function side(style, feel, moves)
-	local f = Common.meant({ style = style, moves = moves })
+local function side(style, feel, moves, weapon)
 	if Common.FEELS[feel] == nil then
 		error("There is no feel called " .. feel .. ". Pick " .. Common.list_of(Common.FEEL_ORDER, "or") .. ".", 0)
 	end
+	local f = if weapon then Common.armed(weapon, Common.felt({}, feel)) else Common.meant({ style = style, moves = moves })
 	local reach = 9
 	for _, link in ipairs(f.set.start) do
 		if #link.when == 0 then
@@ -38,7 +39,7 @@ local function side(style, feel, moves)
 	return {
 		name = f.name,
 		set = f.set,
-		rules = Core.rules(Common.felt({}, feel)),
+		rules = if weapon then f.rules else Core.rules(Common.felt({}, feel)),
 		-- Close enough for its shortest opening.
 		near = Core.plain(math.floor(reach * 8) / 10),
 	}
@@ -73,8 +74,11 @@ end
 
 function run(input)
 	local args = input.arguments or {}
-	local one = side(Common.given(args.one) or "sword", Common.given(args.one_feel) or "balanced", args.one_moves)
-	local two = side(Common.given(args.two) or "fists", Common.given(args.two_feel) or "balanced")
+	local function held(named)
+		return if Common.given(named) then Armoury.need(named) else nil
+	end
+	local one = side(Common.given(args.one) or "sword", Common.given(args.one_feel) or "balanced", args.one_moves, held(args.one_weapon))
+	local two = side(Common.given(args.two) or "fists", Common.given(args.two_feel) or "balanced", nil, held(args.two_weapon))
 	if one.name == two.name then
 		one.name, two.name = one.name .. " (first)", two.name .. " (second)"
 	end

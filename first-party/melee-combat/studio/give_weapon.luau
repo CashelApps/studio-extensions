@@ -13,9 +13,9 @@ function run(input)
 	local f = Armoury.holder(given(args.fighter) or given(handed.object))
 	local edits, says
 	if weapon == nil then
-		-- A setting with no value goes back to its default, which holds none.
-		edits = { { edit = "set_setting", target = { on = "behaviour", object = f.id, behaviour = f.at, key = "weapon" } } }
-		says = `{f.name} holds no Weapon of the game's now, and fights with the {string.lower(Core.STYLES[f.style].label)} style's own.`
+		edits = { Armoury.let_go(f.id, f.at) }
+		local style = Core.STYLES[f.settings.style or Core.STYLE_ORDER[1]]
+		says = `{f.name} holds no Weapon of the game's now, and fights with {if given(f.settings.moves) then "its own moves" else `the {string.lower(style.label)} style's own`}.`
 	elseif args.beside then
 		local pressed
 		edits, pressed = Armoury.carry(f, { weapon })

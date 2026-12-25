@@ -2,6 +2,7 @@
 -- set up from its scene file, and bringing the plugin's parts into a game.
 -- Move sets are read by the same `game/core.luau` the game plays by.
 local Core = require("game/core")
+local Weapons = require("game/weapons")
 
 local max = math.max
 
@@ -363,6 +364,37 @@ function Common.set_up(settings)
 	}
 end
 
+-- One of the game's own Weapons by its id or its name, `{ id, name, values }`,
+-- or nil.
+function Common.weapon(named)
+	if not Common.given(named) then
+		return nil
+	end
+	return (studio.read_data_assets({ kind = "weapon", asset = named }).assets or {})[1]
+end
+
+-- A fighter's settings as they count while it holds a Weapon: the moves the
+-- Weapon brings, and its share of how hard, how fast and how far.
+local function holding(settings, weapon)
+	local over, values = table.clone(settings), weapon.values
+	over.style, over.moves = Weapons.fights_as(values, settings.style or Core.STYLE_ORDER[1], settings.moves or "")
+	for share in pairs(Weapons.SHARES) do
+		over[share] = (tonumber(settings[share]) or Core.RULES[share]) * values[share]
+	end
+	return over
+end
+
+-- What a Weapon makes of somebody whose own numbers are `settings`, or of
+-- anybody: what `Common.set_up` answers, with the Weapon as `holds`, and
+-- whether it `brings` moves of its own.
+function Common.armed(weapon, settings)
+	local f = Common.set_up(holding(settings or {}, weapon))
+	f.holds = weapon
+	f.brings = weapon.values.style ~= "own" or Common.given(weapon.values.moves) ~= nil
+	f.name = weapon.name
+	return f
+end
+
 -- The fighter called `id`, read from the game.
 function Common.fighter(id)
 	local node = Common.object(id)
@@ -370,17 +402,28 @@ function Common.fighter(id)
 	if at == nil then
 		error(id .. " isn't a melee fighter yet. Make it one first with make_fighter.", 0)
 	end
-	local f = Common.set_up(settings)
+	local weapon = Common.weapon(settings.weapon)
+	local f = if weapon then Common.armed(weapon, settings) else Common.set_up(settings)
 	f.id, f.node, f.at, f.settings = id, node, at, settings
 	f.name = node.name or id
 	return f
 end
 
--- The move set a press means: words of its own, a style's, or a fighter's.
--- `args.from` picks one when several are filled in, as a popup's are.
+-- The move set a press means: words of its own, a Weapon's, a style's, or a
+-- fighter's. `args.from` picks one when several are filled in, as a popup's
+-- are.
 function Common.meant(args, handed)
 	local from = Common.given(args.from)
 	local moves, style = Common.given(args.moves), Common.given(args.style)
+	local item = (handed or {}).item
+	local held = Common.given(args.weapon) or if type(item) == "table" and item.kind == "data" then Common.given(item.id) else nil
+	if from == "weapon" or from == nil and held and moves == nil then
+		local weapon = Common.weapon(held)
+		if weapon == nil then
+			error(if held then "The game has no Weapon called " .. held .. "." else "Say which Weapon.", 0)
+		end
+		return Common.armed(weapon)
+	end
 	local id = Common.given(args.fighter) or Common.given(args.object) or Common.given((handed or {}).object)
 	if from == "fighter" or from == nil and moves == nil and style == nil then
 		id = id or Common.pick({ arguments = {}, handed = {} })

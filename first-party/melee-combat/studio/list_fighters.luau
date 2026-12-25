@@ -58,7 +58,7 @@ function run(input)
 					elseif Common.given(f.settings.plays) then drill_of(f.settings.plays)
 					else "Waits for orders",
 				played = played,
-				style = Core.STYLES[f.style] and Core.STYLES[f.style].label or f.style,
+				style = if f.holds then f.holds.name else Core.STYLES[f.style] and Core.STYLES[f.style].label or f.style,
 				moves = if f.own then #f.set.order .. " moves of its own" else Core.STYLES[f.style].label .. ", " .. #f.set.order .. " moves",
 				feel = feel_of(f.settings),
 				health = if health then Core.plain(tonumber(health.most) or 3) .. " health" else "No health",

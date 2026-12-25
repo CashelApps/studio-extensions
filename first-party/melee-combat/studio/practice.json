@@ -19,6 +19,11 @@
       ],
       "description": "A ready-made style's moves."
     },
+    "weapon": {
+      "type": "string",
+      "maxLength": 120,
+      "description": "One of the game's own Weapons to practise with, by its id or its name, in place of a style. Moves given as well are played without it."
+    },
     "moves": {
       "type": "string",
       "maxLength": 8000,

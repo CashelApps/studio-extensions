@@ -11,6 +11,10 @@
       "maxLength": 60,
       "description": "What players call it, such as Iron Sword. A Weapon the game has under this name is reshaped, unless `another` is true."
     },
+    "form": {
+      "type": "boolean",
+      "description": "Set by the form that shapes an open Weapon: what it sends as it was counts as left alone."
+    },
     "another": {
       "type": "boolean",
       "description": "true makes a new Weapon even when one is open or has this name."
@@ -207,6 +211,18 @@
       "type": "string",
       "maxLength": 16,
       "description": "A long haft. A colour such as #b48a3c."
+    },
+    "has_cloth": {
+      "type": "boolean",
+      "description": "false leaves the tassel off, and true adds one."
+    },
+    "has_gem": {
+      "type": "boolean",
+      "description": "false leaves the stone off, and true adds one."
+    },
+    "has_glow": {
+      "type": "boolean",
+      "description": "false leaves the light off, and true adds one."
     },
     "cloth": {
       "type": "string",

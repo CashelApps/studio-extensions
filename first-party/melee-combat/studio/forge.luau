@@ -42,6 +42,11 @@ Forge.COLOURS = {
 	{ key = "glow", about = "A light that runs along it. none leaves it off." },
 }
 
+-- What a weapon may do without, each with the colour it gets when somebody
+-- asks for one and names no colour. A form turns each on and off with
+-- `has_cloth` and the rest, since its colours can't be "none".
+Forge.EXTRAS = { cloth = "#8a2a2a", gem = "#58c8ff", glow = "#ff7a2a" }
+
 Forge.WORDS = {
 	look = { "realistic", "toon", "low_poly", "pixel", "hand_drawn" },
 	made_of = { "metal", "stone", "wood", "bone", "crystal" },
@@ -185,6 +190,13 @@ function Forge.choose(asked: { [string]: any }, before: { [string]: any }?): { [
 		end
 		out[one.key] = value or start(kind, out.made_of, one.key)
 	end
+	for key, usual in Forge.EXTRAS do
+		if asked["has_" .. key] == false then
+			out[key] = "none"
+		elseif asked["has_" .. key] == true and out[key] == "none" then
+			out[key] = usual
+		end
+	end
 	return out
 end
 
@@ -230,6 +242,38 @@ function Forge.read(words: string?): { [string]: any }?
 	return if ok then chosen else nil
 end
 
+--- A choice as the form that shapes it keeps it: every part has a value of
+--- its own, and what it may do without a switch.
+function Forge.form(chosen): { [string]: any }
+	local state = table.clone(chosen)
+	for key, usual in Forge.EXTRAS do
+		state["has_" .. key] = chosen[key] ~= "none"
+		state[key] = if chosen[key] == "none" then usual else chosen[key]
+	end
+	state.edge = Forge.sharp(chosen)
+	return state
+end
+
+--- What somebody changed in a filled-in form. The rest says what the weapon
+--- was, `before`, and shouldn't hold back what follows from a change: another
+--- kind has sizes of its own, and another metal another edge.
+function Forge.touched(form: { [string]: any }, before): { [string]: any }
+	local was, out = Forge.form(before), {}
+	for key, value in form do
+		local old = was[key]
+		local same = value == old
+		if type(value) == "number" and type(old) == "number" then
+			same = math.abs(value - old) < 0.00051
+		elseif type(value) == "string" and type(old) == "string" then
+			same = string.lower(value) == string.lower(old)
+		end
+		if not same then
+			out[key] = value
+		end
+	end
+	return out
+end
+
 -- WHAT IT COMES TO -----------------------------------------------------
 
 -- How tall each pommel is, for how thick the handle is.
@@ -245,6 +289,11 @@ local function paler(colour: string): string
 	return out
 end
 
+--- The colour of its sharpened edge.
+function Forge.sharp(chosen): string
+	return if chosen.edge and chosen.edge ~= "none" then chosen.edge else paler(chosen.metal)
+end
+
 --- The numbers the recipe draws from, all heights from the weapon's butt.
 function Forge.layout(chosen, name: string)
 	local kind = Forge.kind(chosen.kind)
@@ -257,7 +306,7 @@ function Forge.layout(chosen, name: string)
 		taper = chosen.taper, point = chosen.point, curve = chosen.curve, wave = chosen.wave, teeth = chosen.teeth, wear = chosen.wear,
 		single = chosen.single, double = chosen.double, spike = chosen.spike, beard = chosen.beard,
 		guard = chosen.guard, guard_wide = chosen.guard_wide * wide, pommel = chosen.pommel,
-		metal = chosen.metal, edge = if chosen.edge and chosen.edge ~= "none" then chosen.edge else paler(chosen.metal),
+		metal = chosen.metal, edge = Forge.sharp(chosen),
 		trim = chosen.trim, leather = chosen.leather, wood = chosen.wood,
 		reach_out = chosen.head,
 	}
