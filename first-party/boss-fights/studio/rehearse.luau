@@ -77,9 +77,8 @@ end
 ---------------------------------------------------------------------------
 
 -- Everything of the scene that would hold a fighter back or join in goes: an
--- arena waits for a player to walk in, which nobody does here, other fighters
--- would come to help, and the game's own player would stand about beside
--- their double. `keep` names the fighters that stay.
+-- arena waits for a player to walk in, which nobody does here, and other
+-- fighters would come to help. `keep` names the fighters that stay.
 local function clear_stage(edits, look, keep)
 	for _, one in ipairs(Game.placed(Game.ARENA)) do
 		if one.behaviour then
@@ -91,6 +90,12 @@ local function clear_stage(edits, look, keep)
 			edits[#edits + 1] = Game.set(one.id, "template", { bool = true })
 		end
 	end
+end
+
+-- Hides the game's own players, who would stand about beside their double.
+-- It comes last: the double is a copy of the player, so a player hidden
+-- first would leave nobody to be seen fighting.
+local function hide_players(edits, look)
 	for _, player in ipairs(look.players) do
 		edits[#edits + 1] = Game.set(player.id, "visible", { bool = false })
 		if look.three_d then
@@ -485,6 +490,7 @@ function run(input)
 	look.side = StandIn.side(edits)
 	Game.templates(edits, look)
 	local out = view(edits, look, raw, book, at, state, player)
+	hide_players(edits, look)
 	local written = Game.book_edit(raw, Game.sound(raw))
 	if written then
 		table.insert(edits, 1, written)

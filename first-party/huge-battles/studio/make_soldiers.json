@@ -81,6 +81,11 @@
       "minimum": 1,
       "maximum": 1000,
       "description": "How well and how often it shoots, per cent of the one it is like."
+    },
+    "level": {
+      "type": "string",
+      "maxLength": 120,
+      "description": "Which level, in a game of several: its scene's id, its name or its number. Left out, it is the one open in the planner."
     }
   },
   "additionalProperties": false

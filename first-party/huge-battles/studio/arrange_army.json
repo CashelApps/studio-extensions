@@ -1,16 +1,12 @@
 {
   "type": "object",
   "properties": {
-    "moves": {
-      "type": "boolean",
-      "description": "Put the regiments dragged on the planner's map where they were dragged to."
-    },
     "army": {
       "type": [
         "string",
         "integer"
       ],
-      "description": "Which army to line up or move.",
+      "description": "Which army to line up.",
       "enum": [
         "1",
         "2",
@@ -40,6 +36,18 @@
       "minimum": 5,
       "maximum": 4000,
       "description": "Metres from the army's front to the enemy's."
+    },
+    "stage": {
+      "type": "string",
+      "description": "Only for the planner's own live views: takes the rest from what its page shows.",
+      "enum": [
+        "line_up"
+      ]
+    },
+    "level": {
+      "type": "string",
+      "maxLength": 120,
+      "description": "Which level, in a game of several: its scene's id, its name or its number. Left out, it is the one open in the planner."
     }
   },
   "additionalProperties": false

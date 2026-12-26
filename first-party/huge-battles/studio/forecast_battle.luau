@@ -3,6 +3,7 @@
 -- it. With `fair` it first makes the enemy as big as a good fight needs.
 local Army = require("./army")
 local Forecast = require("./forecast")
+local Ground = require("./ground")
 local Say = require("./say")
 local Window = require("./window")
 
@@ -107,7 +108,7 @@ end
 
 function run(input)
 	local a = input.arguments or {}
-	local model = Army.read()
+	local model = Army.read(a.level)
 	Army.need_battle(model)
 	local lead = Window.one_of(a.fc_lead, Forecast.leads, "a way to lead your army") or "advance"
 	local fair = Window.one_of(a.fair, { "hard", "even", "easy" }, "how hard the fight should be")
@@ -118,6 +119,7 @@ function run(input)
 	end
 	local start = if fair then "Weighing the armies" else "Playing the battle"
 	studio.show_progress({ done = 0.1, words = start })
+	field.ground = Ground.read(model)
 	local changed, work = nil, Forecast.WORK
 	-- Each press adds to what was played before, while nothing has changed.
 	local tally = if a.fresh == true then nil else Forecast.kept()
@@ -147,7 +149,9 @@ function run(input)
 			then `It already was {FAIR_WORDS[fair]}`
 			else `The enemy has {Say.count(after)} soldiers now, not {Say.count(before)}`
 		Army.apply(edits, `Make it {FAIR_WORDS[fair]}`)
+		local ground = field.ground
 		field = Forecast.field(model, Army.START.battle, lead)
+		field.ground = ground
 		if #edits > 0 then
 			tally = nil
 		end
@@ -163,13 +167,14 @@ function run(input)
 	if tally.plays < ALL then
 		tally = Forecast.play(field, tally, PRESS, work, fair ~= nil)
 	end
+	tally.scene = model.scene
 	Forecast.keep(tally)
 	local values, title, long = shown(model, field, tally)
 	values.fc_lead = lead
 	if changed then
 		Window.show(model, "success", `{changed}.`, `{title}. {values.fc_text}`, values)
 	else
-		values.banner_title = ""
+		values.banner_title, values.level = "", model.scene
 		Say.show(values)
 	end
 	local advice = {}

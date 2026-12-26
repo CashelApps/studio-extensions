@@ -3,6 +3,7 @@
 -- player-led army is led by one of the battle plans while it does.
 local Battle = require("game/core")
 local Book = require("game/book")
+local Ground = require("./ground")
 local Say = require("./say")
 
 local Forecast = {}
@@ -13,15 +14,11 @@ local min = math.min
 -- before it counts as undecided, seconds.
 local EVERY, LONGEST = 15, 900
 local SAMPLES = 40
--- How long a step is, seconds. Past this many regiments, and to weigh the
--- armies, it is twice that: a battle comes out the same either way, within
--- what luck does to it, and a great one would otherwise play once or not at
--- all in one press.
+-- How long a step is, seconds: battles come out as often as the game's own,
+-- within what luck does. Past this many regiments, and to weigh the armies,
+-- it is twice that, which can be out by one battle in ten: a great one would
+-- otherwise play once or not at all in one press.
 local DT, MANY = 0.5, 40
--- How far a regiment may stand from its mark when a battle starts, metres.
--- No two real battles start the same, and a forecast that hung on one exact
--- start would say nothing.
-local STRAY = 4
 
 -- How much playing one press may take, by `step_work` below: about four
 -- fifths of what the Studio gives a run, as some battles take a tenth more
@@ -34,16 +31,19 @@ local ALONE = 1.1
 local SOON, AHEAD = 60, 1.5
 
 -- What a step of a battle takes with `live` regiments on the field: each one
--- moves and fights, and looks round at all the others.
-local function step_work(live: number): number
-	return live * (1 + live / 66)
+-- moves and fights, and looks round at all the others. On `hilly` ground it
+-- feels for the slope it is on as well.
+local function step_work(live: number, hilly: boolean): number
+	return live * ((if hilly then 1.2 else 1) + live / 66)
 end
 
 -- What the forecast is played from: the battle as `model` has it, with each
--- army's plan. `lead` is how the armies nobody leads by plan are played.
+-- army's plan. `lead` is how the armies nobody leads by plan are played. The
+-- ground it is on is only named: `ground`, from `Ground.read`, is added by
+-- whoever plays it.
 function Forecast.field(model, start, lead: string)
 	local s = model.battle and model.battle.s or start
-	local field = { rules = {}, list = {}, plans = {}, zones = {}, sides = {}, led = {} } :: any
+	local field = { rules = {}, list = {}, plans = {}, zones = {}, sides = {}, led = {}, on = Ground.mark(model) } :: any
 	for _, row in Battle.rules do
 		field.rules[row[1]] = s[row[1]]
 	end
@@ -85,6 +85,7 @@ function Forecast.mark(field): string
 	for _, row in Battle.rules do
 		add(`{row[1]}{field.rules[row[1]]}`)
 	end
+	add(field.on)
 	for _, zone in field.zones do
 		add(string.format("%.1f %.1f %.1f %.2f %.2f", zone.x, zone.z, zone.radius, zone.going, zone.cover))
 	end
@@ -118,9 +119,9 @@ function Forecast.wrong(field): string?
 	return nil
 end
 
--- An empty tally for `field`.
-function Forecast.new(field)
-	local tally = { mark = Forecast.mark(field), plays = 0, undecided = 0, seconds = 0, armies = {}, regiments = {} } :: any
+-- An empty tally for `field`, with no mark of what it was played from.
+local function empty(field)
+	local tally = { plays = 0, undecided = 0, seconds = 0, armies = {}, regiments = {} } :: any
 	for army = 1, 4 do
 		if field.plans[army] then
 			local soldiers = 0
@@ -135,6 +136,13 @@ function Forecast.new(field)
 	for i in field.list do
 		tally.regiments[i] = { left = 0, kills = 0, ran = 0, first = 0 }
 	end
+	return tally
+end
+
+-- An empty tally for `field`.
+function Forecast.new(field)
+	local tally = empty(field)
+	tally.mark = Forecast.mark(field)
 	return tally
 end
 
@@ -162,18 +170,13 @@ end
 local function play(field, tally, seed: number, most: number, dt: number, alone: boolean?): (number, boolean)
 	local b = Battle.new(field.rules, seed)
 	b.zones = field.zones
-	local draw = seed
-	local function stray(): number
-		draw = draw * 48271 % 2147483647
-		return (draw / 2147483647 - 0.5) * 2 * STRAY
-	end
 	for i, r in field.list do
 		Battle.add(b, {
 			id = i, k = r.k, f = r.f, army = r.army, side = r.side, soldiers = r.soldiers, general = r.general, stance = r.stance,
-			arrive = r.arrive, files = r.files, x = r.x + stray(), z = r.z + stray(), fx = r.fx, fz = r.fz,
+			arrive = r.arrive, files = r.files, x = r.x, z = r.z, fx = r.fx, fz = r.fz,
 		})
 	end
-	local work, thought, sampled = 0, 0, 0
+	local work, sampled, hilly = 0, 0, field.ground and true or false
 	local first = 0
 	local ran = {}
 	local curves = {}
@@ -211,19 +214,18 @@ local function play(field, tally, seed: number, most: number, dt: number, alone:
 			b.phase, b.winner = "over", ahead(b)
 			break
 		end
-		if thought <= 0 then
-			for army, plan in field.plans do
-				Battle.think(b, army, plan)
-			end
-			thought = 1
-		end
 		if sampled < SAMPLES and b.time >= sampled * EVERY then
 			write_down()
 		end
-		thought -= dt
-		Battle.step(b, dt)
-		Battle.advance(b, dt)
-		work += step_work(live)
+		if hilly then
+			for _, r in b.regiments do
+				if r.mode ~= "gone" then
+					Battle.stand(r, Ground.at(field.ground, r.x, r.z))
+				end
+			end
+		end
+		Battle.turn(b, dt, field.plans)
+		work += step_work(live, hilly)
 		count_up()
 	end
 	while sampled < SAMPLES do
@@ -328,6 +330,24 @@ local function went(tally, side: number): number
 		end
 	end
 	return (mine - theirs) / math.max(1, tally.plays)
+end
+
+-- One battle of `field`, that no tally keeps, in the longer steps when it is
+-- `rough`: how much work it was, whether it was played to its end, whether
+-- `side` won it, how it went as `went` says, how much of that side was left,
+-- from 0 to 1, and how long it took, seconds. The same `seed` is the same
+-- battle.
+function Forecast.one(field, side: number, seed: number, most: number, alone: boolean, rough: boolean): (number, boolean, boolean, number, number, number)
+	local tally = empty(field)
+	local cost, ended = play(field, tally, (seed * 7919 * 104729) % 2147483646 + 1, most, if rough or #field.list > MANY then 2 * DT else DT, alone)
+	local won, left, start = false, 0, 0
+	for _, army in tally.armies do
+		if army.side == side then
+			won = won or army.wins > 0
+			left, start = left + army.left, start + army.start
+		end
+	end
+	return cost, ended, won, went(tally, side), left / math.max(1, start), tally.seconds
 end
 
 -- How far one side's chance moves with the size of the other: from the
@@ -528,6 +548,6 @@ end
 
 Forecast.EVERY, Forecast.SAMPLES = EVERY, SAMPLES
 -- The ways a person's own army can be led while it is forecast.
-Forecast.leads = { "advance", "envelop", "hold", "rush" }
+Forecast.leads = { "advance", "envelop", "hold", "rush", "none" }
 
 return Forecast

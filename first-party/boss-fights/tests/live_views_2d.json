@@ -1,5 +1,5 @@
 {
-  "about": "The window's live views play an attack, a phase, a fighter and a whole fight in a 2D game against a double of its player",
+  "about": "The window's live views play an attack, a phase, a fighter and a whole fight in a 2D game against a double of its player, who can be seen",
   "space": "2d",
   "start": [
     {
@@ -25,6 +25,17 @@
       "value": {
         "int": 1
       }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "hero",
+        "key": "visible"
+      },
+      "value": {
+        "bool": true
+      }
     }
   ],
   "steps": [
@@ -49,7 +60,8 @@
       },
       "expect": {
         "changes": false,
-        "says": "on a copy of the game"
+        "says": "on a copy of the game",
+        "game_has": "set visible = true"
       }
     },
     {
@@ -63,7 +75,8 @@
       },
       "expect": {
         "changes": false,
-        "says": "on a copy of the game"
+        "says": "on a copy of the game",
+        "game_has": "set visible = true"
       }
     },
     {
@@ -77,7 +90,8 @@
       },
       "expect": {
         "changes": false,
-        "says": "on a copy of the game"
+        "says": "on a copy of the game",
+        "game_has": "set visible = true"
       }
     },
     {

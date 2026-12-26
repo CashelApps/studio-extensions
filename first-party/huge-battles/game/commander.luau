@@ -154,7 +154,12 @@ end
 local function answer(self, player: number, army: number, has: number, said)
 	local verb = said[1]
 	if verb == "begin" then
-		Field.begin()
+		if not Field.begin() then
+			Field.go_on(army)
+		end
+		return
+	elseif verb == "next" or verb == "again" then
+		Field.go_on(army, verb == "again")
 		return
 	elseif verb == "pause" or verb == "pace" then
 		local battle = Field.battle()
@@ -278,7 +283,7 @@ local function pointer(self, player: number, army: number, has: number, time: nu
 		return
 	end
 	if pressed % 4 ~= 0 and drag == 0 then
-		local _, _, _, _, _, _, dx, _, dz = game.pick(player)
+		local _, _, _, _, _, _, _, dx, _, dz = game.pick(player)
 		local long = if flat or not dx then 0 else sqrt(dx * dx + dz * dz)
 		game.set(self, "commander.look", if long > 1e-3 then dx / long else 0, if long > 1e-3 then dz / long else -1)
 		game.set(self, "commander.start", x, z)
@@ -396,14 +401,12 @@ local function look_round(self, player: number, has: number, dt: number)
 		game.set_position(self, max(cx - far, min(cx + far, x + right * step)), max(-cz - far, min(-cz + far, y + ahead * step)))
 		return
 	end
-	local _, _, _, _, qx, qy, qz, qw = game.camera_cframe(player)
+	local _, _, _, qx, qy, qz, qw = game.camera_cframe(player)
 	local lx, lz = 0, -1
-	if qw then
-		local fx, fz = -2 * (qx * qz + qw * qy), 2 * (qx * qx + qy * qy) - 1
-		local long = sqrt(fx * fx + fz * fz)
-		if long > 1e-3 then
-			lx, lz = fx / long, fz / long
-		end
+	local fx, fz = -2 * (qx * qz + qw * qy), 2 * (qx * qx + qy * qy) - 1
+	local long = sqrt(fx * fx + fz * fz)
+	if long > 1e-3 then
+		lx, lz = fx / long, fz / long
 	end
 	x = max(cx - far, min(cx + far, x + (lx * ahead - lz * right) * step))
 	z = max(cz - far, min(cz + far, z + (lz * ahead + lx * right) * step))
@@ -422,6 +425,10 @@ function on_tick(self, dt)
 		local x, y, z = game.position_xyz(self)
 		game.set(self, "commander.centre", x, if Field.flat(battle) then -y else z)
 		has = controls(self)
+		local at, levels = Field.level()
+		if at > 0 then
+			game.set(self, "commander.level", at, #levels)
+		end
 		game.set(self, "commander.controls", has)
 	end
 	if (first or game.tick() % LAND_EVERY == 0) and not Field.flat(battle) then

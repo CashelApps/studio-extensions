@@ -189,6 +189,9 @@ local CSS = [==[
 .hb-pace .hb-on { background: var(--hb-accent); color: var(--hb-bg); }
 .hb-pace .hb-i { width: 1em; height: 1em; }
 
+.hb-level { margin-top: 0.5em; padding: 0.35em 1em; font-size: 0.86em; color: var(--hb-dim); white-space: nowrap; }
+.hb-level b { margin-left: 0.7em; color: var(--hb-ink); }
+
 .hb-news { margin-top: 0.6em; width: 40em; display: flex; flex-direction: column; align-items: center; gap: 0.35em; }
 .hb-news div { padding: 0.4em 1.1em; border-left: 0.35em solid var(--hb-army); animation: hb-in 0.35s ease-out; font-weight: bold; }
 .hb-news .hb-old { opacity: 0.6; font-size: 0.88em; font-weight: normal; }
@@ -259,6 +262,7 @@ local CSS = [==[
 .hb-toll .hb-flag { width: 0.9em; height: 1.4em; }
 .hb-end button { margin-top: 1.3em; padding: 0.7em 1.8em; font-weight: bold; background: var(--hb-panel); border: var(--hb-line) solid var(--hb-edge); border-radius: var(--hb-radius); }
 .hb-end button:hover { border-color: var(--hb-accent); color: var(--hb-accent); }
+.hb-end .hb-next, .hb-end .hb-next:hover { background: var(--hb-accent); color: var(--hb-bg); }
 
 .hb-small .hb-card { width: 5.6em; height: 4.2em; padding: 0.3em 0.4em; }
 .hb-small .hb-card .hb-i { width: 1.8em; height: 1.8em; } .hb-small .hb-count { font-size: 1.3em; }
@@ -332,23 +336,28 @@ end
 
 export type Army = { army: number, side: number, name: string }
 
--- The block of HTML. `look` is one of LOOKS; `said` holds the ids of the
--- battle's and the commander's objects, the player's army, every army with
--- its name and side, the book's kinds and formations in order with which
--- kinds shoot, the map's middle and half-width, which parts to show
--- and whether the cards are small ones.
-function Hud.block(look, said): string
-	local out = { Hud.START, "<style>" }
+-- What a level's part of the block reads from its own row of a list.
+local function row_of(said, names: { string }, won: { string }): string
+	local out = {
+		`scene:'{said.scene}'`, `battle:'{said.battle}'`, `commander:'{said.commander or ""}'`, `title:{string.sub(list({ said.title or "" }), 2, -2)}`,
+		`names:{list(names)}`,
+	}
+	if not said.commander then
+		out[#out + 1] = `won:{list(won)}`
+	end
+	if said.map then
+		out[#out + 1] = string.format("x:%.6g,z:%.6g,wide:%.6g", said.map.x, said.map.z, math.max(1, said.map.half * 2))
+	end
+	return "{" .. table.concat(out, ",") .. "}"
+end
+
+-- One battle's part of the block. `rows` is whether it stands for several
+-- levels, each a row called `level`. Answers it, and its own row.
+local function part_of(said, rows: boolean): (string, string)
+	local out = {}
 	local function add(source: string, with: { [string]: string }?)
 		out[#out + 1] = fill(source, with or {})
 	end
-	local colours = table.clone(look)
-	for i, colour in Hud.ARMIES do
-		colours["army" .. i] = colour
-	end
-	add(CSS, colours)
-	add("</style>")
-
 	local names, shoots = {}, {}
 	for i, name in said.kinds do
 		names[i] = Hud.words(name)
@@ -366,15 +375,24 @@ function Hud.block(look, said): string
 			mine = army
 		end
 	end
+	-- Who won, when nobody leads: every army of a side.
+	local won = { "", "", "", "" }
+	for _, army in said.armies do
+		won[army.side] = if won[army.side] == "" then army.name else `{won[army.side]}, {army.name}`
+	end
+	local function called(army: Army): string
+		return if rows then `\{\{ level.names[{army.army - 1}] }}` else text(army.name)
+	end
 	local with = {
-		B = `objects['{said.battle}'].battle`,
-		C = if said.commander then `objects['{said.commander}'].commander` else "",
+		B = if rows then "objects[level.battle].battle" else `objects['{said.battle}'].battle`,
+		C = if not said.commander then "" elseif rows then "objects[level.commander].commander" else `objects['{said.commander}'].commander`,
 		MINE = tostring(said.army),
 		NAMES = names_of(names),
 		ICONS = pictures(said.kinds, ICONS, OWN_ICON, "@KIND@"),
 		SHOOTS = "[" .. table.concat(shoots, ",") .. "]",
 		FORMICONS = pictures(said.formations, FORMS, OWN_FORM, "@FORM@"),
-		ARMYNAMES = list(army_names),
+		ARMYNAMES = if rows then "level.names" else list(army_names),
+		SIDE = tostring(mine and mine.side or said.army),
 	}
 
 	if said.pins then
@@ -391,7 +409,7 @@ function Hud.block(look, said): string
 		add([==[
     <div class="hb-army @CLASS@"><span class="hb-flag"></span><div><div class="hb-who">@NAME@</div><div class="hb-left">{{ number(@B@.army_@N@[0]) }}</div></div><div class="hb-lost">{{ number(@B@.toll_@N@[0]) }} lost</div></div>]==], {
 			CLASS = "hb-a" .. army.army .. (if far then " hb-far" else ""),
-			NAME = text(army.name),
+			NAME = called(army),
 			N = tostring(army.army),
 			B = with.B,
 		})
@@ -410,6 +428,13 @@ function Hud.block(look, said): string
 		add(`    <i class="hb-a{army.army}" :style="\{ 'flex-grow': {with.B}.army_{army.army}[0] + 1 }"></i>`)
 	end
 	add("  </div>")
+	if said.stages and said.commander then
+		add([==[
+  <div class="hb-box hb-level" v-if="@C@.level[1] > 1">Level {{ @C@.level[0] }} of {{ @C@.level[1] }}@TITLE@</div>]==], {
+			C = with.C,
+			TITLE = if rows then "<b>{{ level.title }}</b>" elseif said.title then `<b>{text(said.title)}</b>` else "",
+		})
+	end
 	if said.pace then
 		add([==[
   <div class="hb-box hb-pace" v-if="@B@.phase == 1">
@@ -432,9 +457,9 @@ function Hud.block(look, said): string
 <div class="hb-ui hb-box hb-map"><div class="hb-field">
   <button class="hb-dot" v-for="(o, id) in objects" v-if="o.regiment && @KIND@ >= 0 && @MODE@ < 8" :key="id" :class="['hb-a' + @ARMY@, { 'hb-picked': @PICKED@, 'hb-run': @MODE@ == 6 }]" :style="{ left: percent(clamp((o.regiment.place[0] - @X@) / @WIDE@ + 0.5, 0, 1), 2), top: percent(clamp((o.regiment.place[1] - @Z@) / @WIDE@ + 0.5, 0, 1), 2), transform: 'rotate(' + round(90 * (o.regiment.heading[1] <= 0 ? @LEAN@ : 2 - @LEAN@)) + 'deg)' }" @click="action('battle', 'go', id)"></button>
 </div></div>]==], {
-			X = string.format("(%.6g)", said.map.x),
-			Z = string.format("(%.6g)", said.map.z),
-			WIDE = string.format("%.6g", math.max(1, said.map.half * 2)),
+			X = if rows then "level.x" else string.format("(%.6g)", said.map.x),
+			Z = if rows then "level.z" else string.format("(%.6g)", said.map.z),
+			WIDE = if rows then "level.wide" else string.format("%.6g", math.max(1, said.map.half * 2)),
 		})
 	end
 
@@ -493,14 +518,9 @@ function Hud.block(look, said): string
 
 	-- The end: who won and what it cost. With nobody to lead there is no
 	-- victory or defeat, only a winner.
-	local won = { "", "", "", "" }
-	for _, army in said.armies do
-		local names = army_names[army.army]
-		won[army.side] = if (won[army.side] or "") == "" then names else `{won[army.side]}, {names}`
-	end
 	with.RESULT = if said.commander
-		then `{with.B}.winner == 0 ? 'Stalemate' : {with.B}.winner == {mine and mine.side or said.army} ? 'Victory' : 'Defeat'`
-		else `{with.B}.winner == 0 ? 'Stalemate' : {list(won)}[{with.B}.winner - 1] + ' won'`
+		then `{with.B}.winner == 0 ? 'Stalemate' : {with.B}.winner == {with.SIDE} ? 'Victory' : 'Defeat'`
+		else `{with.B}.winner == 0 ? 'Stalemate' : {if rows then "level.won" else list(won)}[{with.B}.winner - 1] + ' won'`
 	add([==[
 <div class="hb-ui hb-box hb-end" v-if="@B@.phase == 2">
   <div class="hb-result">{{ @RESULT@ }}</div>
@@ -508,9 +528,64 @@ function Hud.block(look, said): string
   <div class="hb-toll"><div class="hb-th">Army</div><div class="hb-th">Fielded</div><div class="hb-th">Lost</div><div class="hb-th">Felled</div>]==], { B = with.B, RESULT = with.RESULT })
 	for _, army in said.armies do
 		add([==[
-    <div class="hb-a@N@"><span class="hb-flag"></span>@NAME@</div><div>{{ number(@B@.army_@N@[1]) }}</div><div>{{ number(@B@.toll_@N@[0]) }}</div><div>{{ number(@B@.toll_@N@[1]) }}</div>]==], { N = tostring(army.army), NAME = text(army.name), B = with.B })
+    <div class="hb-a@N@"><span class="hb-flag"></span>@NAME@</div><div>{{ number(@B@.army_@N@[1]) }}</div><div>{{ number(@B@.toll_@N@[0]) }}</div><div>{{ number(@B@.toll_@N@[1]) }}</div>]==], { N = tostring(army.army), NAME = called(army), B = with.B })
 	end
-	add('  </div>\n  <button @click="restart()">Fight again</button>\n</div>')
+	add("  </div>")
+	if said.stages and said.commander then
+		-- A game of levels goes on to the next once this one is won, and tries
+		-- it again until then.
+		add([==[
+  <div class="hb-phase" v-if="@C@.level[1] > 1 && @B@.winner == @SIDE@ && @C@.level[0] == @C@.level[1]">You have won every level</div>
+  <button class="hb-next" v-if="@C@.level[0] < @C@.level[1] && @B@.winner == @SIDE@" @click="action('battle', 'next')">Next level</button>
+  <button class="hb-next" v-if="@C@.level[1] > 1 && @B@.winner != @SIDE@" @click="action('battle', 'again')">Try again</button>
+  <button v-if="@C@.level[0] == @C@.level[1] && (@C@.level[1] == 0 || @B@.winner == @SIDE@)" @click="restart()">{{ @C@.level[1] > 1 ? 'Play from the start' : 'Fight again' }}</button>
+</div>]==], with)
+	else
+		add('  <button @click="restart()">Fight again</button>\n</div>')
+	end
+	return table.concat(out, "\n"), row_of(said, army_names, won)
+end
+
+-- The most of a joining word the list of levels takes; one holds 2,048.
+local ROWS = 1900
+
+-- The block of HTML. `look` is one of LOOKS, and `levels` the game's battles,
+-- one to a scene. Each holds the ids of its scene, its battle's and its
+-- commander's objects, what it is called, the player's army, every army with
+-- its name and side, the book's kinds and formations in order with which
+-- kinds shoot, the map's middle and half-width, which parts to show,
+-- whether the cards are small ones and `stages`, whether the game has other
+-- scenes to go on to. Levels that look alike share one part, which shows the
+-- one in play.
+function Hud.block(look, levels): string
+	local out = { Hud.START, "<style>" }
+	local colours = table.clone(look)
+	for i, colour in Hud.ARMIES do
+		colours["army" .. i] = colour
+	end
+	out[#out + 1] = fill(CSS, colours)
+	out[#out + 1] = "</style>"
+	if #levels == 1 then
+		out[#out + 1] = part_of(levels[1], false)
+	else
+		local groups, by = {}, {}
+		for _, said in levels do
+			local part, row = part_of(said, true)
+			local group = by[part]
+			if not group or group.size + #row > ROWS then
+				group = { part = part, rows = {}, size = 0 }
+				by[part] = group
+				groups[#groups + 1] = group
+			end
+			group.size += #row + 1
+			group.rows[#group.rows + 1] = row
+		end
+		for _, group in groups do
+			out[#out + 1] = `<template v-for="level in [{table.concat(group.rows, ",")}]" v-if="level.scene == game.scene" :key="level.scene">`
+			out[#out + 1] = group.part
+			out[#out + 1] = "</template>"
+		end
+	end
 	out[#out + 1] = Hud.STOP
 	return table.concat(out, "\n")
 end
