@@ -23,7 +23,7 @@ LICENCES = {
 }
 # Changes to existing notices need explicit review, including the MIT component.
 NOTICES = {
-    "aseprite-bridge": "4bc142e0e9777733ff44e441d7f1b43b85647b241c174a0554ca6ab7320df65c",
+    "aseprite-bridge": "fbc0e36698d04526837d8f694077ce5e96ed9b5a9d3a2117a628ffa82443022c",
     "audacity-bridge": "18fbad0091e0d772e2429a1d53ea2c12aaf666c4a9375883a639da4b42dd4e90",
     "behaviour-trees": "0ae514493f2f4cd4ebc9f8f181a29bac1972237884bff0646e56d7006e908f4a",
     "blender-bridge": "8e64b4d7808736c74fd3e3894c89eaeeb0ca017958f54f92410460a09ba8feb1",

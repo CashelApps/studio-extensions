@@ -4,9 +4,9 @@ These are the plugins made by Cashel. Each folder contains a Studio plugin manif
 
 | Plugin | What it does | Try it with |
 | --- | --- | --- |
-| [Aseprite Bridge](aseprite-bridge/docs/index.md) | Edit and rescale pixel art in your installed copy of Aseprite. | A copy of a small sprite |
 | [Behaviour Trees](behaviour-trees/docs/index.md) | Build and check character behaviours. | A character with patrol points |
 | [Blender Bridge](blender-bridge/docs/index.md) | Edit models and reduce geometry in your installed copy of Blender. | A copy of a static model |
+| [Bridge for Aseprite](aseprite-bridge/docs/index.md) | Edit, rescale, draw and animate pixel art in your installed copy of Aseprite; frames and tags become the game's animations. | A copy of a small animated sprite |
 | [Bridge for Audacity](audacity-bridge/docs/index.md) | Edit sounds and music in your installed copy of Audacity, or trim, normalise, loop, vary and split them into stems. | A copy of a short sound effect |
 | [Bridge for GIMP](gimp-bridge/docs/index.md) | Edit pictures in your installed copy of GIMP, or resize, filter or cut them out in the background. | A copy of a small sprite on a plain background |
 | [Bridge for Krita](krita-bridge/docs/index.md) | Paint textures and sprites in your installed copy of Krita, or make tiles, put on filters, build layers and lay out animation frames. | A copy of a small texture |

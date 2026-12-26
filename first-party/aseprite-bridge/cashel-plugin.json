@@ -1,16 +1,16 @@
 {
   "id": "cashel.aseprite-bridge",
-  "name": "Aseprite Bridge",
-  "version": "1.0.1",
+  "name": "Bridge for Aseprite",
+  "version": "1.1.0",
   "maker": "Cashel",
   "licence": "Proprietary",
-  "description": "Edit a Studio picture in your own Aseprite or enlarge pixel art in the background. A linked save returns a flat PNG to the same asset. Layers and animation frames stay in your local working file.",
+  "description": "Edit a Studio picture in your own Aseprite, enlarge pixel art or draw and animate it from words. A picture cut into frames opens as its frames, and a save brings back the sheet with its frame data, so its tags become the game's animations with their frame times.",
   "needs": { "studio_tools": 4, "sockets": 7, "script_api": 1 },
   "docs": "docs",
   "skill": "skills/aseprite-bridge",
   "reaches": {
-    "reads_game": "Sends the picture you pick to Aseprite as a PNG file.",
-    "changes_game": "Brings what Aseprite made back as a new copy of the same picture.",
+    "reads_game": "Sends the picture you pick to Aseprite as a PNG file, with its frame data when it is cut into animation frames.",
+    "changes_game": "Brings what Aseprite made back as a new copy of the same picture, and its frames, tags and frame times as the animations of the objects that show it.",
     "apps": "Opens Aseprite, the pixel art program on your computer, and runs this plugin's own scripts in it to read, change and write back your picture."
   },
   "studio_parts": [
@@ -25,7 +25,7 @@
       "runs": "bridge",
       "script": "aseprite/edit.lua",
       "app": "open",
-      "description": "Open a picture, sheet or tile set in Aseprite. Saving the linked document sends a flat PNG of its first frame to Studio. Save As to another filename creates a separate copy.",
+      "description": "Open a picture, sheet or tile set in Aseprite. A picture cut into animation frames opens as its frames, with their durations, tags and slices. Saving the linked document sends it to Studio: one frame with no tags as a flat PNG, otherwise the whole sheet with its frame data, whose tags become the animations of the objects that show it. Save As to another filename creates a separate copy.",
       "input": "studio/edit_in_aseprite.json",
       "faces": [
         { "socket": "tab.assets.item", "label": "Edit in Aseprite" }
@@ -36,11 +36,22 @@
       "id": "scale_pixel_art",
       "runs": "bridge",
       "script": "aseprite/scale.lua",
-      "description": "Enlarge a PNG by a whole factor of 2 to 8, default 2, using nearest neighbour in Aseprite. Report the dimensions and update the same Studio asset in one undoable change.",
+      "description": "Enlarge a PNG by a whole factor of 2 to 8, default 2, using nearest neighbour in Aseprite. A sheet's frame data is enlarged with it. Report the dimensions and update the same Studio asset in one undoable change.",
       "input": "studio/scale_pixel_art.json",
       "faces": [
         { "socket": "tab.assets.item", "label": "Make bigger in Aseprite" },
         { "socket": "assistant.commands", "label": "pixel-scale" }
+      ]
+    },
+    {
+      "kind": "tool",
+      "id": "draw_in_aseprite",
+      "runs": "bridge",
+      "script": "aseprite/draw.lua",
+      "description": "Draw pixels, add frames, set frame times and tag animations in a picture through Aseprite, from a palette of one-letter colours and rows of letters. When the picture is open in Aseprite with Edit in Aseprite, it is drawn in that window as one step to undo there and comes to the game when the person saves (or at once with save). Otherwise it is drawn in the background and comes back to the same asset in one undoable change. Rows outside the picture, colours not in an indexed picture's palette and tags past the last frame are refused before anything changes.",
+      "input": "studio/draw_in_aseprite.json",
+      "faces": [
+        { "socket": "assistant.commands", "label": "pixel-draw" }
       ]
     }
   ]
