@@ -13,6 +13,7 @@ These are the plugins made by Cashel. Each folder contains a Studio plugin manif
 | [Bridge for Krita](krita-bridge/docs/index.md) | Paint textures and sprites in your installed copy of Krita, or make tiles, put on filters, build layers and lay out animation frames. | A copy of a small texture |
 | [Bridge for LDtk](ldtk-bridge/docs/index.md) | Edit a 2D level in your installed copy of LDtk. | A copy of a small LDtk project |
 | [Bridge for MagicaVoxel](magicavoxel-bridge/docs/index.md) | Edit voxel models in your installed copy of MagicaVoxel. | A copy of a small `.vox` model |
+| [Bridge for Maya](maya-bridge/docs/index.md) | Edit models, rigs and animation in your installed copy of Maya, or clean up, rename bones or bake animation in the background. | A copy of a small rigged character |
 | [Bridge for Photoshop](photoshop-bridge/docs/index.md) | Edit pictures in your own Photoshop on a Mac, or resize a set, play an action, export layers as sprites or make a texture tile in the background. | A copy of a small texture |
 | [Bridge for REAPER](reaper-bridge/docs/index.md) | Edit sounds and music in your installed copy of REAPER, or trim, normalise, loop, vary and split them into stems. | A copy of a short sound effect |
 | [Bridge for Tiled](tiled-bridge/docs/index.md) | Edit a 2D level, or have the assistant change it, in your installed copy of Tiled. | A copy of a small Tiled map |
