@@ -1,0 +1,135 @@
+{
+  "label": "Loot and experience",
+  "version": 1,
+  "description": "Gives out what a loot table of the game's Skills and Loot book holds, and its experience, when this is beaten, opened or touched: a foe, a chest, a barrel, a shrine or a quest's reward.",
+  "settings": {
+    "table": {
+      "label": "Loot table",
+      "kind": {
+        "kind": "text",
+        "max_chars": 64
+      },
+      "default": {
+        "text": ""
+      },
+      "description": "The loot table it gives from, by its id in the book, such as goblin."
+    },
+    "when": {
+      "label": "When",
+      "kind": {
+        "kind": "choice",
+        "options": [
+          "beaten",
+          "opened",
+          "touched",
+          "asked"
+        ]
+      },
+      "default": {
+        "text": "beaten"
+      },
+      "description": "What makes it give: beaten when its health runs out, opened when a player uses or clicks it, touched when one walks into it, asked when a script sends it open_treasure."
+    },
+    "into": {
+      "label": "Into",
+      "kind": {
+        "kind": "choice",
+        "options": [
+          "world",
+          "own_pack",
+          "finder"
+        ]
+      },
+      "default": {
+        "text": "world"
+      },
+      "description": "Where the loot goes: on the ground round it, into its own pack for a chest screen, or straight to whoever earned it."
+    },
+    "level": {
+      "label": "Level",
+      "kind": {
+        "kind": "int",
+        "min": 0,
+        "max": 100000
+      },
+      "default": {
+        "int": 0
+      },
+      "description": "The level of what it gives; 0 is its own level, or that of whoever opened it."
+    },
+    "scatter": {
+      "label": "Scatter",
+      "kind": {
+        "kind": "number",
+        "min": 0,
+        "max": 50
+      },
+      "default": {
+        "number": 1
+      },
+      "description": "How wide the loot falls, in tiles (metres in 3D)."
+    },
+    "shares": {
+      "label": "Shared within",
+      "kind": {
+        "kind": "number",
+        "min": 0,
+        "max": 1000
+      },
+      "default": {
+        "number": 20
+      },
+      "description": "How near other players must be to have the experience too."
+    },
+    "by_hand": {
+      "label": "Opened by hand",
+      "kind": {
+        "kind": "bool"
+      },
+      "default": {
+        "bool": true
+      },
+      "description": "Whether a hero beside it opens it with the use control. Off for something else to open: a door or lid with Used as set, or a script."
+    },
+    "key": {
+      "label": "Key",
+      "kind": {
+        "kind": "text",
+        "max_chars": 64
+      },
+      "default": {
+        "text": ""
+      },
+      "description": "The item that unlocks it, by its id: opening it takes one from the hero's bag. Empty for one that isn't locked."
+    },
+    "clip": {
+      "label": "Opens with",
+      "kind": {
+        "kind": "text",
+        "max_chars": 32
+      },
+      "default": {
+        "text": ""
+      },
+      "description": "The animation of its own model or sprite it plays as it opens, such as open, staying at its last frame. Empty for none. Skills and Loot fills this in for a model with one called open."
+    }
+  },
+  "state": {
+    "rpg_treasure": {
+      "label": "Loot and experience",
+      "fields": {
+        "given": {
+          "label": "When it gave",
+          "kind": {
+            "kind": "int",
+            "min": 0,
+            "max": 2147483647
+          },
+          "default": {
+            "int": 0
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,353 @@
+{
+  "label": "Fight looks",
+  "version": 1,
+  "description": "Shows a melee fighter's blows on any model or sprite: draws the streak of each swing, a burst where it lands, a guard and a lock-on mark, moves its hands, feet and chest through every punch, cut, block, roll and fall, or plays its own clips, and flashes, shakes and sounds as blows land. Goes beside Melee fighter.",
+  "settings": {
+    "swings": {
+      "label": "Draw its swings",
+      "kind": {
+        "kind": "bool"
+      },
+      "description": "Draws the streak a blade, a fist or a foot leaves in the air.",
+      "default": {
+        "bool": true
+      }
+    },
+    "swing_colour": {
+      "label": "Swing colour",
+      "kind": {
+        "kind": "colour"
+      },
+      "description": "The colour of that streak. Its edge is always lighter.",
+      "default": {
+        "colour": "#80bdffff"
+      }
+    },
+    "bursts": {
+      "label": "Draw its bursts",
+      "kind": {
+        "kind": "bool"
+      },
+      "description": "Draws a burst where a blow lands: sparks for a hit, more for a heavy one, a gold star for a parry and shards for a broken guard.",
+      "default": {
+        "bool": true
+      }
+    },
+    "burst_colour": {
+      "label": "Burst colour",
+      "kind": {
+        "kind": "colour"
+      },
+      "description": "The colour of the burst when it is hit. Blocks, parries and broken guards keep their own.",
+      "default": {
+        "colour": "#ffb347ff"
+      }
+    },
+    "guard": {
+      "label": "Draw its guard",
+      "kind": {
+        "kind": "bool"
+      },
+      "description": "Draws a curved guard in front of it as it starts to block, gold while a blow would be parried, and again when it blocks one.",
+      "default": {
+        "bool": true
+      }
+    },
+    "weapon": {
+      "label": "Weapon",
+      "kind": {
+        "kind": "choice",
+        "options": [
+          "auto",
+          "none",
+          "sword",
+          "greatsword",
+          "daggers",
+          "spear",
+          "sword_and_shield",
+          "hammer",
+          "axe",
+          "staff"
+        ]
+      },
+      "description": "A plain weapon drawn in its hands and swung with its blows. auto draws what its fighting style uses until the game puts something of its own in its hand. A flat game shows it only as it strikes. none for a model or a sprite that has its weapon drawn on it.",
+      "default": {
+        "text": "auto"
+      }
+    },
+    "weapon_colour": {
+      "label": "Weapon colour",
+      "kind": {
+        "kind": "colour"
+      },
+      "description": "The colour of its blade or its head.",
+      "default": {
+        "colour": "#bdcadbff"
+      }
+    },
+    "marker": {
+      "label": "Draw the lock-on mark",
+      "kind": {
+        "kind": "bool"
+      },
+      "description": "Draws a mark round the rival its player has locked on to.",
+      "default": {
+        "bool": true
+      }
+    },
+    "glow": {
+      "label": "Drawn as",
+      "kind": {
+        "kind": "object"
+      },
+      "description": "An object of the game whose model the bright edges and the lock-on mark are drawn with, such as a glowing box kept out of sight. Blank: plain boxes. The plugin's own set-up makes one in a 3D game."
+    },
+    "spark": {
+      "label": "Sparks drawn as",
+      "kind": {
+        "kind": "object"
+      },
+      "description": "An object of the game whose model the sparks of a burst are drawn with, stretched long and thin, such as a glowing ball kept out of sight. Blank: plain balls. The plugin's own set-up makes one in a 3D game."
+    },
+    "haze": {
+      "label": "Streaks drawn as",
+      "kind": {
+        "kind": "object"
+      },
+      "description": "An object of the game whose model the wide part of a streak is drawn with, such as a glowing see-through box kept out of sight. Blank: the same as the bright edges. The plugin's own set-up makes one in a 3D game."
+    },
+    "poses": {
+      "label": "Poses",
+      "kind": {
+        "kind": "choice",
+        "options": [
+          "auto",
+          "worked_out",
+          "clips",
+          "none"
+        ]
+      },
+      "description": "How its body moves: auto plays the model's own clip where the list below or a clip of the move's name has one and works the pose out for any skeleton where it doesn't. worked_out never plays clips, clips never works one out, none leaves the body alone.",
+      "default": {
+        "text": "auto"
+      }
+    },
+    "clips": {
+      "label": "Clips",
+      "kind": {
+        "kind": "text",
+        "max_chars": 2000
+      },
+      "description": "Which of the model's or sprite's animations to play for what, such as light: Slash, slam: Heavy slash, guard: Block, hurt: Hit, dodge: Roll. Names a move, a shape of blow, or stance (standing ready), guard, blocked, parry, struck (a blow it stands through), hurt, broken, dodge, down or rise.",
+      "default": {
+        "text": ""
+      }
+    },
+    "flash": {
+      "label": "Flash when hit",
+      "kind": {
+        "kind": "bool"
+      },
+      "description": "Blinks light on it as a blow lands.",
+      "default": {
+        "bool": true
+      }
+    },
+    "shake": {
+      "label": "Camera shake",
+      "kind": {
+        "kind": "number",
+        "min": 0,
+        "max": 1,
+        "step": 0.01
+      },
+      "description": "How much its player's camera shakes when it hits or is hit. 0: never.",
+      "default": {
+        "number": 0.35
+      }
+    },
+    "swing_sound": {
+      "label": "Swing sound",
+      "kind": {
+        "kind": "asset"
+      },
+      "description": "The sound of its blows cutting the air. A move's own sound is played instead when it names one."
+    },
+    "hit_sound": {
+      "label": "Hit sound",
+      "kind": {
+        "kind": "asset"
+      },
+      "description": "The sound of its blows landing."
+    },
+    "block_sound": {
+      "label": "Block sound",
+      "kind": {
+        "kind": "asset"
+      },
+      "description": "The sound of it blocking a blow."
+    },
+    "parry_sound": {
+      "label": "Parry sound",
+      "kind": {
+        "kind": "asset"
+      },
+      "description": "The sound of it parrying a blow."
+    }
+  },
+  "state": {
+    "melee_fx": {
+      "label": "Fight looks",
+      "fields": {
+        "at": {
+          "label": "Last burst, across and up",
+          "kind": {
+            "kind": "vector",
+            "min": -1000000,
+            "max": 1000000,
+            "step": 0.0009765625
+          },
+          "default": {
+            "vector": [
+              0,
+              0
+            ]
+          }
+        },
+        "deep": {
+          "label": "Last burst, towards the viewer and its kind",
+          "kind": {
+            "kind": "vector",
+            "min": -1000000,
+            "max": 1000000,
+            "step": 0.0009765625
+          },
+          "default": {
+            "vector": [
+              0,
+              0
+            ]
+          }
+        },
+        "when": {
+          "label": "Last burst on tick and its way",
+          "kind": {
+            "kind": "vector",
+            "min": 0,
+            "max": 1000000000000000.0,
+            "step": 1
+          },
+          "default": {
+            "vector": [
+              0,
+              0
+            ]
+          }
+        },
+        "under": {
+          "label": "How far its feet, and its rival's, are below their places",
+          "kind": {
+            "kind": "vector",
+            "min": -1000,
+            "max": 1000,
+            "step": 0.0009765625
+          },
+          "default": {
+            "vector": [
+              0,
+              0
+            ]
+          }
+        },
+        "rig": {
+          "label": "Skeleton, by its place in the list",
+          "kind": {
+            "kind": "int",
+            "min": 0,
+            "max": 99
+          },
+          "default": {
+            "int": 0
+          }
+        },
+        "bones": {
+          "label": "Its bones, when the list has no such skeleton",
+          "kind": {
+            "kind": "vector",
+            "min": 0,
+            "max": 281474976710655,
+            "step": 1
+          },
+          "default": {
+            "vector": [
+              0,
+              0
+            ]
+          }
+        },
+        "tops": {
+          "label": "The rest of its bones, and what holds them all",
+          "kind": {
+            "kind": "vector",
+            "min": 0,
+            "max": 281474976710655,
+            "step": 1
+          },
+          "default": {
+            "vector": [
+              0,
+              0
+            ]
+          }
+        },
+        "was": {
+          "label": "Shown: what it did, its move and how",
+          "kind": {
+            "kind": "int",
+            "min": 0,
+            "max": 65535
+          },
+          "default": {
+            "int": 0
+          }
+        },
+        "health": {
+          "label": "Health bar, below 0 when it has none",
+          "kind": {
+            "kind": "number",
+            "min": -1,
+            "max": 1,
+            "step": 0.01
+          },
+          "default": {
+            "number": -1
+          }
+        },
+        "stamina": {
+          "label": "Stamina bar, below 0 when it never tires",
+          "kind": {
+            "kind": "number",
+            "min": -1,
+            "max": 1,
+            "step": 0.01
+          },
+          "default": {
+            "number": -1
+          }
+        },
+        "rival": {
+          "label": "Rival's health bar, below 0 with no rival",
+          "kind": {
+            "kind": "number",
+            "min": -1,
+            "max": 1,
+            "step": 0.01
+          },
+          "default": {
+            "number": -1
+          }
+        }
+      }
+    }
+  }
+}

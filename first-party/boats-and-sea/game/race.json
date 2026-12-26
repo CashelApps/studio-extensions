@@ -1,0 +1,26 @@
+{
+  "label": "Race",
+  "version": 1,
+  "description": "Put it on one object, such as a start line: it counts the boats down, follows each round the marks in order, and knows their laps, times and places. Boats with a Skipper wait for the start, and a player's Racer shows how theirs is doing.",
+  "settings": {
+    "marks": {"label": "Marks", "description": "The ids of the objects the boats round in order, split by commas, the finish last, such as: buoy-1, buoy-2, finish.", "kind": {"kind": "text", "max_chars": 384}, "default": {"text": ""}},
+    "laps": {"label": "Laps", "description": "How many times round makes a race, 0 for ever.", "kind": {"kind": "int", "min": 0, "max": 1000}, "default": {"int": 2}},
+    "reach": {"label": "How near counts as round, metres", "description": "How near a boat must pass to a mark for it to count.", "kind": {"kind": "number", "min": 1, "max": 500, "step": 1}, "default": {"number": 18}},
+    "countdown": {"label": "Seconds before the start", "description": "The count before the start, when the boats the game sails wait.", "kind": {"kind": "number", "min": 0, "max": 600, "step": 1}, "default": {"number": 5}},
+    "waits": {"label": "Waits for a helm", "description": "The count starts when a player takes the helm of a boat in the race. Off, it starts with the game. A race with only the game's own boats never waits.", "kind": {"kind": "bool"}, "default": {"bool": true}},
+    "boats": {"label": "Boats racing", "description": "The ids of the boats in the race, split by commas. Empty races every boat there is.", "kind": {"kind": "text", "max_chars": 384}, "default": {"text": ""}}
+  },
+  "state": {
+    "boats_course": {
+      "label": "Race",
+      "fields": {
+        "running": {"label": "The race is on", "kind": {"kind": "bool"}, "default": {"bool": false}},
+        "waiting": {"label": "Waits for a player to take a helm", "kind": {"kind": "bool"}, "default": {"bool": false}},
+        "over": {"label": "Every boat is home", "kind": {"kind": "bool"}, "default": {"bool": false}},
+        "starts_in": {"label": "Seconds until the start", "kind": {"kind": "number", "min": 0, "max": 600, "step": 0.01}, "default": {"number": 0}},
+        "home": {"label": "Boats home", "kind": {"kind": "int", "min": 0, "max": 4096}, "default": {"int": 0}},
+        "began": {"label": "The tick its count began", "kind": {"kind": "int", "min": -1, "max": 2000000000}, "default": {"int": -1}}
+      }
+    }
+  }
+}

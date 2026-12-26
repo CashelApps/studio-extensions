@@ -17,7 +17,7 @@ recipe. To customize a new enemy, enter the id from the banner in
 **Which object** before giving it the edited tree.
 
 The same press, as the assistant makes it. A game that hasn't taken the
-plugin's parts yet is told to take them first, and nothing changes:
+plugin's parts yet gets them in the same change:
 
 ```cashel-call
 {
@@ -51,7 +51,7 @@ plugin's parts yet is told to take them first, and nothing changes:
     "recipe": "guard"
   },
   "expect": {
-    "stops": "Take the Behaviour trees plugin's parts"
+    "says": "is a guard now"
   }
 }
 ```

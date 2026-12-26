@@ -1,0 +1,217 @@
+{
+  "about": "A village whose houses, mill and bakery get the people who live, work and eat in them",
+  "space": "3d",
+  "start": [
+    { "edit": "create_scene", "scene": "main", "name": "Main" },
+    { "edit": "create_object", "object": "sky", "name": "Sky", "parent": {"scene": "main"} },
+    { "edit": "set_setting", "target": {"on": "object", "object": "sky", "key": "world"}, "value": {"bool": true} },
+    {
+      "edit": "set_setting",
+      "target": { "on": "object", "object": "sky", "key": "clock_time" },
+      "value": { "number": 7.5 }
+    },
+    { "edit": "create_object", "object": "ground", "name": "Ground", "parent": {"scene": "main"} },
+    {
+      "edit": "set_setting",
+      "target": { "on": "object", "object": "ground", "key": "shape" },
+      "value": { "text": "box" }
+    },
+    {
+      "edit": "set_setting",
+      "target": { "on": "object", "object": "ground", "key": "position" },
+      "value": { "vector3": [0.0, -0.5, 0.0] }
+    },
+    {
+      "edit": "set_setting",
+      "target": { "on": "object", "object": "ground", "key": "scale" },
+      "value": { "vector3": [120.0, 1.0, 120.0] }
+    },
+    { "edit": "create_object", "object": "houses", "name": "Houses", "parent": {"scene": "main"} },
+    { "edit": "create_object", "object": "house-1", "name": "House 1", "parent": {"object": "houses"} },
+    {
+      "edit": "set_setting",
+      "target": { "on": "object", "object": "house-1", "key": "shape" },
+      "value": { "text": "box" }
+    },
+    {
+      "edit": "set_setting",
+      "target": { "on": "object", "object": "house-1", "key": "position" },
+      "value": { "vector3": [-18.0, 2.0, -20.0] }
+    },
+    {
+      "edit": "set_setting",
+      "target": { "on": "object", "object": "house-1", "key": "scale" },
+      "value": { "vector3": [6.0, 4.0, 6.0] }
+    },
+    { "edit": "create_object", "object": "house-2", "name": "House 2", "parent": {"object": "houses"} },
+    {
+      "edit": "set_setting",
+      "target": { "on": "object", "object": "house-2", "key": "shape" },
+      "value": { "text": "box" }
+    },
+    {
+      "edit": "set_setting",
+      "target": { "on": "object", "object": "house-2", "key": "position" },
+      "value": { "vector3": [-6.0, 2.0, -20.0] }
+    },
+    {
+      "edit": "set_setting",
+      "target": { "on": "object", "object": "house-2", "key": "scale" },
+      "value": { "vector3": [6.0, 4.0, 6.0] }
+    },
+    { "edit": "create_object", "object": "house-3", "name": "House 3", "parent": {"object": "houses"} },
+    {
+      "edit": "set_setting",
+      "target": { "on": "object", "object": "house-3", "key": "shape" },
+      "value": { "text": "box" }
+    },
+    {
+      "edit": "set_setting",
+      "target": { "on": "object", "object": "house-3", "key": "position" },
+      "value": { "vector3": [6.0, 2.0, -20.0] }
+    },
+    {
+      "edit": "set_setting",
+      "target": { "on": "object", "object": "house-3", "key": "scale" },
+      "value": { "vector3": [6.0, 4.0, 6.0] }
+    },
+    { "edit": "create_object", "object": "house-4", "name": "House 4", "parent": {"object": "houses"} },
+    {
+      "edit": "set_setting",
+      "target": { "on": "object", "object": "house-4", "key": "shape" },
+      "value": { "text": "box" }
+    },
+    {
+      "edit": "set_setting",
+      "target": { "on": "object", "object": "house-4", "key": "position" },
+      "value": { "vector3": [18.0, 2.0, -20.0] }
+    },
+    {
+      "edit": "set_setting",
+      "target": { "on": "object", "object": "house-4", "key": "scale" },
+      "value": { "vector3": [6.0, 4.0, 6.0] }
+    },
+    { "edit": "create_object", "object": "house-1-door", "name": "House door", "parent": {"object": "house-1"} },
+    {
+      "edit": "set_setting",
+      "target": { "on": "object", "object": "house-1-door", "key": "shape" },
+      "value": { "text": "box" }
+    },
+    {
+      "edit": "set_setting",
+      "target": { "on": "object", "object": "house-1-door", "key": "position" },
+      "value": { "vector3": [0.0, -1.0, 3.1] }
+    },
+    {
+      "edit": "set_setting",
+      "target": { "on": "object", "object": "house-1-door", "key": "scale" },
+      "value": { "vector3": [1.0, 2.0, 0.2] }
+    },
+    { "edit": "create_object", "object": "mill", "name": "Mill", "parent": {"scene": "main"} },
+    {
+      "edit": "set_setting",
+      "target": { "on": "object", "object": "mill", "key": "shape" },
+      "value": { "text": "box" }
+    },
+    {
+      "edit": "set_setting",
+      "target": { "on": "object", "object": "mill", "key": "position" },
+      "value": { "vector3": [-20.0, 3.0, 20.0] }
+    },
+    {
+      "edit": "set_setting",
+      "target": { "on": "object", "object": "mill", "key": "scale" },
+      "value": { "vector3": [8.0, 6.0, 8.0] }
+    },
+    { "edit": "create_object", "object": "lighthouse", "name": "Lighthouse", "parent": {"scene": "main"} },
+    {
+      "edit": "set_setting",
+      "target": { "on": "object", "object": "lighthouse", "key": "shape" },
+      "value": { "text": "box" }
+    },
+    {
+      "edit": "set_setting",
+      "target": { "on": "object", "object": "lighthouse", "key": "position" },
+      "value": { "vector3": [40.0, 8.0, 40.0] }
+    },
+    {
+      "edit": "set_setting",
+      "target": { "on": "object", "object": "lighthouse", "key": "scale" },
+      "value": { "vector3": [4.0, 16.0, 4.0] }
+    },
+    { "edit": "create_object", "object": "bakery", "name": "Bakery", "parent": {"scene": "main"} },
+    {
+      "edit": "set_setting",
+      "target": { "on": "object", "object": "bakery", "key": "shape" },
+      "value": { "text": "box" }
+    },
+    {
+      "edit": "set_setting",
+      "target": { "on": "object", "object": "bakery", "key": "position" },
+      "value": { "vector3": [10.0, 2.0, 20.0] }
+    },
+    {
+      "edit": "set_setting",
+      "target": { "on": "object", "object": "bakery", "key": "scale" },
+      "value": { "vector3": [6.0, 4.0, 6.0] }
+    },
+    { "edit": "create_object", "object": "green", "name": "Village green", "parent": {"scene": "main"} },
+    {
+      "edit": "set_setting",
+      "target": { "on": "object", "object": "green", "key": "position" },
+      "value": { "vector3": [0.0, 0.0, 0.0] }
+    }
+  ],
+  "steps": [
+    { "tool": "meet_person", "expect": {"stops": "Nobody lives in this town yet"} },
+    {
+      "tool": "read_town",
+      "arguments": { "town_people": 40 },
+      "expect": { "changes": false, "says": "\"homes_count\":4" }
+    },
+    {
+      "tool": "make_town",
+      "arguments": { "people": 40, "homes": "castle" },
+      "expect": { "stops": "Nothing in this game is called castle" }
+    },
+    {
+      "tool": "make_town",
+      "arguments": { "people": 40, "rhythm": "village", "names": "medieval", "out": "green" },
+      "expect": {
+        "changes": true,
+        "says": "40 people live in 4 homes, work at 1 place, go out to 1 place and eat at 1 place. A day takes 24 minutes of play.",
+        "game_has": "townspeople-1"
+      }
+    },
+    { "tool": "meet_person", "arguments": {"number": 7}, "expect": {"changes": false, "says": "My name is "} },
+    { "tool": "meet_person", "arguments": {"number": 41}, "expect": {"stops": "numbered from 1 to 40"} },
+    {
+      "tool": "town_place",
+      "socket": "tab.objects.item",
+      "handed": { "object": "lighthouse" },
+      "answers": { "as": "A place to work" },
+      "expect": { "changes": true, "says": "“Lighthouse” is a workplace now." }
+    },
+    {
+      "tool": "read_town",
+      "arguments": { "town_people": 40, "town_work": "mill, lighthouse" },
+      "expect": { "changes": false, "says": "\"work_count\":2" }
+    },
+    {
+      "tool": "town_place",
+      "arguments": { "row": {"id": "house-4"}, "as": "none" },
+      "expect": { "changes": true, "says": "“House 4” is left out of the town now." }
+    },
+    {
+      "tool": "make_town",
+      "arguments": { "people": 12 },
+      "expect": { "changes": true, "says": "12 people live in 3 homes, work at 2 places" }
+    },
+    {
+      "tool": "take_away",
+      "arguments": { "what": "town" },
+      "expect": { "changes": true, "says": "12 people have moved out" }
+    },
+    { "tool": "read_town", "arguments": {}, "expect": {"changes": false, "says": "Nobody lives in this town yet"} }
+  ]
+}

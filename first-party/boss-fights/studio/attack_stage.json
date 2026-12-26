@@ -1,0 +1,15 @@
+{
+  "viewer": "scene",
+  "trial": {
+    "tool": "rehearse",
+    "values_of": "fights",
+    "args": {
+      "shows": "attack",
+      "trial": true
+    }
+  },
+  "play": true,
+  "make": false,
+  "frame": "changed",
+  "about": "Your fighter doing this attack over and over in your own game, to a copy of your player. What the fields hold counts before it is saved, and nothing here changes the game."
+}

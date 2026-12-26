@@ -1,0 +1,394 @@
+{
+  "about": "The window opens, copies, adds and takes out entries without a word it need not say",
+  "start": [
+    {
+      "edit": "create_scene",
+      "scene": "main",
+      "name": "Main"
+    },
+    {
+      "edit": "create_object",
+      "object": "hero",
+      "name": "Hero",
+      "parent": {
+        "scene": "main"
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "hero",
+        "key": "player"
+      },
+      "value": 1
+    },
+    {
+      "edit": "create_object",
+      "object": "rat",
+      "name": "Rat",
+      "parent": {
+        "scene": "main"
+      }
+    },
+    {
+      "edit": "create_object",
+      "object": "crate",
+      "name": "Crate",
+      "parent": {
+        "scene": "main"
+      }
+    }
+  ],
+  "steps": [
+    {
+      "tool": "window",
+      "arguments": {
+        "do": "edit",
+        "of": "stats",
+        "id": "might"
+      },
+      "socket": "popup",
+      "expect": {
+        "stops": "no book"
+      }
+    },
+    {
+      "tool": "start",
+      "arguments": {
+        "screens": false
+      },
+      "expect": {
+        "changes": true
+      }
+    },
+    {
+      "tool": "window",
+      "arguments": {},
+      "socket": "popup",
+      "expect": {
+        "changes": false
+      }
+    },
+    {
+      "tool": "window",
+      "arguments": {
+        "do": "edit",
+        "of": "stats",
+        "id": "might"
+      },
+      "socket": "popup",
+      "expect": {
+        "changes": false
+      }
+    },
+    {
+      "tool": "window",
+      "arguments": {
+        "do": "save",
+        "of": "stats"
+      },
+      "socket": "popup",
+      "expect": {
+        "changes": false
+      }
+    },
+    {
+      "tool": "window",
+      "arguments": {
+        "do": "copy",
+        "of": "stats",
+        "id": "might"
+      },
+      "socket": "popup",
+      "expect": {
+        "changes": false
+      }
+    },
+    {
+      "tool": "window",
+      "arguments": {
+        "do": "save",
+        "of": "stats"
+      },
+      "socket": "popup",
+      "expect": {
+        "changes": true,
+        "says": "Saved"
+      }
+    },
+    {
+      "tool": "window",
+      "arguments": {
+        "do": "tree",
+        "id": "wilds"
+      },
+      "socket": "popup",
+      "expect": {
+        "changes": false
+      }
+    },
+    {
+      "tool": "window",
+      "arguments": {
+        "do": "edit",
+        "of": "skills",
+        "card": "keen_edge"
+      },
+      "socket": "popup",
+      "expect": {
+        "changes": false
+      }
+    },
+    {
+      "tool": "window",
+      "arguments": {
+        "do": "close",
+        "of": "skills"
+      },
+      "socket": "popup",
+      "expect": {
+        "changes": false
+      }
+    },
+    {
+      "tool": "window",
+      "arguments": {
+        "do": "new",
+        "of": "skills"
+      },
+      "socket": "popup",
+      "expect": {
+        "changes": false
+      }
+    },
+    {
+      "tool": "window",
+      "arguments": {
+        "do": "close",
+        "of": "skills"
+      },
+      "socket": "popup",
+      "expect": {
+        "changes": false
+      }
+    },
+    {
+      "tool": "window",
+      "arguments": {
+        "do": "again"
+      },
+      "socket": "popup",
+      "expect": {
+        "changes": false
+      }
+    },
+    {
+      "tool": "window",
+      "arguments": {
+        "do": "edit",
+        "of": "levels"
+      },
+      "socket": "popup",
+      "expect": {
+        "changes": false
+      }
+    },
+    {
+      "tool": "window",
+      "arguments": {
+        "do": "save",
+        "of": "levels"
+      },
+      "socket": "popup",
+      "expect": {
+        "changes": false
+      }
+    },
+    {
+      "tool": "window",
+      "arguments": {
+        "do": "find",
+        "of": "abilities",
+        "search": "fire"
+      },
+      "socket": "popup",
+      "expect": {
+        "changes": false
+      }
+    },
+    {
+      "tool": "window",
+      "arguments": {
+        "do": "remove",
+        "of": "abilities",
+        "id": "firebolt"
+      },
+      "socket": "popup",
+      "expect": {
+        "changes": true,
+        "says": "Took"
+      }
+    },
+    {
+      "tool": "window",
+      "arguments": {
+        "do": "edit",
+        "of": "classes",
+        "id": "mage"
+      },
+      "socket": "popup",
+      "expect": {
+        "changes": false
+      }
+    },
+    {
+      "tool": "window",
+      "arguments": {
+        "do": "save",
+        "of": "classes"
+      },
+      "socket": "popup",
+      "expect": {
+        "changes": false
+      }
+    },
+    {
+      "tool": "window",
+      "arguments": {
+        "do": "edit",
+        "of": "trees",
+        "id": "blades"
+      },
+      "socket": "popup",
+      "expect": {
+        "changes": false
+      }
+    },
+    {
+      "tool": "window",
+      "arguments": {
+        "do": "save",
+        "of": "trees"
+      },
+      "socket": "popup",
+      "expect": {
+        "changes": false
+      }
+    },
+    {
+      "tool": "window",
+      "arguments": {
+        "do": "edit",
+        "of": "rarities",
+        "id": "rare"
+      },
+      "socket": "popup",
+      "expect": {
+        "changes": false
+      }
+    },
+    {
+      "tool": "window",
+      "arguments": {
+        "do": "save",
+        "of": "rarities"
+      },
+      "socket": "popup",
+      "expect": {
+        "changes": false
+      }
+    },
+    {
+      "tool": "window",
+      "arguments": {
+        "do": "new",
+        "of": "affixes"
+      },
+      "socket": "popup",
+      "expect": {
+        "changes": false
+      }
+    },
+    {
+      "tool": "window",
+      "arguments": {
+        "do": "close",
+        "of": "affixes"
+      },
+      "socket": "popup",
+      "expect": {
+        "changes": false
+      }
+    },
+    {
+      "tool": "window",
+      "arguments": {
+        "do": "edit",
+        "of": "items",
+        "id": "iron-sword"
+      },
+      "socket": "popup",
+      "expect": {
+        "changes": false
+      }
+    },
+    {
+      "tool": "window",
+      "arguments": {
+        "do": "save",
+        "of": "items"
+      },
+      "socket": "popup",
+      "expect": {
+        "changes": false
+      }
+    },
+    {
+      "tool": "window",
+      "arguments": {
+        "do": "edit",
+        "of": "loot",
+        "id": "chest"
+      },
+      "socket": "popup",
+      "expect": {
+        "changes": false
+      }
+    },
+    {
+      "tool": "window",
+      "arguments": {
+        "do": "save",
+        "of": "loot"
+      },
+      "socket": "popup",
+      "expect": {
+        "changes": false
+      }
+    },
+    {
+      "tool": "window",
+      "arguments": {
+        "do": "edit",
+        "of": "buffs",
+        "id": "battle_cry"
+      },
+      "socket": "popup",
+      "expect": {
+        "changes": false
+      }
+    },
+    {
+      "tool": "window",
+      "arguments": {
+        "do": "save",
+        "of": "buffs"
+      },
+      "socket": "popup",
+      "expect": {
+        "changes": false
+      }
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "type": "object",
+  "properties": {
+    "kind": { "type": "string", "enum": ["zipline", "rail"], "description": "A zipline is ridden hanging below it, a rail standing on it. A zipline if absent." },
+    "from": { "type": "array", "minItems": 3, "maxItems": 3, "items": { "type": "number" }, "description": "Its start, x, y and z in metres. A zipline goes down from here." },
+    "to": { "type": "array", "minItems": 3, "maxItems": 3, "items": { "type": "number" }, "description": "Its end, x, y and z in metres." },
+    "path": {
+      "type": "array", "minItems": 2, "maxItems": 16,
+      "items": { "type": "array", "minItems": 3, "maxItems": 3, "items": { "type": "number" } },
+      "description": "Instead of from and to, the points of a line that bends. A rider goes from one stretch onto the next."
+    },
+    "object": { "type": "string", "description": "Instead of making a line, the id of an object to make one of, such as a cable, a pipe or a kerb. It runs along its longest side." },
+    "speed": { "type": "number", "minimum": 0, "maximum": 200, "description": "How fast riders go, in metres a second. Absent or 0, each character's own." },
+    "one_way": { "type": "boolean", "description": "Riders only go from its start to its end. False if absent." },
+    "posts": { "type": "boolean", "description": "Stands it on posts down to the ground. True if absent." },
+    "name": { "type": "string", "maxLength": 60, "description": "What to call it." },
+    "scene": { "type": "string", "description": "The scene to put it in. Absent, the character's." },
+    "pointer": { "type": "object", "description": "What the person clicked on the plugin's own stage. Leave it out." },
+    "who": { "type": "string", "description": "The character the plugin's own window shows. Leave it out and use object." }
+  },
+  "additionalProperties": false
+}
