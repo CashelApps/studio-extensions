@@ -142,8 +142,9 @@ function run(input)
 		kept.climb = at.climb
 	end
 	for _, job in at.jobs do
-		-- One the time ran out on counts if it was played enough to tell.
-		local enough = job.doing == "done" or job.usual.plays >= 12
+		-- One the time ran out on counts if it was played enough to tell, and
+		-- one that no battle was measured of never does.
+		local enough = job.usual.plays >= if job.doing == "done" then 1 else Levels.ENOUGH
 		if job.gone then
 			table.insert(moved, job.name)
 			continue

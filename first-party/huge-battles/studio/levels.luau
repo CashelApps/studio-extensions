@@ -33,6 +33,8 @@ local MANY = 400
 -- how many wins in 100 it must be off to be worth changing: every change
 -- starts the count of battles afresh.
 local EACH, CLOSE, OFF = 6, 0.02, 3
+-- The fewest battles that say how often a level is won.
+Levels.ENOUGH = 12
 local WORK = Forecast.WORK
 -- The most work a press spends on all its levels together, in about as many
 -- runs, and what all the battles of one level come to.
@@ -343,6 +345,24 @@ local function measured(job)
 	return tally
 end
 
+-- Ends a level's battles at the size its enemy should have. A size that was
+-- hardly played says nothing of how often it is won, so then it is the one
+-- nearest to it that was played enough, or else the one played most.
+local function settle(job)
+	aim(job)
+	local want = job.at
+	local at, tally = want, measured(job)
+	for _, one in job.plays do
+		job.at = one[1]
+		local other = measured(job)
+		local had, has = math.min(Levels.ENOUGH, tally.plays), math.min(Levels.ENOUGH, other.plays)
+		if has > had or (has == had and math.abs(job.at - want) < math.abs(at - want)) then
+			at, tally = job.at, other
+		end
+	end
+	job.at, job.usual = at, tally
+end
+
 -- Has a level that was done played some more, for `work` more of it.
 function Levels.again(job, work: number)
 	job.doing, job.share, job.most = "usual", job.spent + work, job.count + USUAL
@@ -458,8 +478,8 @@ function Levels.work(model, job, work: number): number
 	end
 	while job.doing == "usual" and fits(false) do
 		if job.spent + 2 * job.dear >= job.share * 0.9 or job.count >= job.most or job.usual.plays >= MANY then
-			aim(job)
-			job.usual, job.doing = measured(job), "idle"
+			settle(job)
+			job.doing = "idle"
 			break
 		end
 		if at ~= job.at then
@@ -479,7 +499,8 @@ function Levels.work(model, job, work: number): number
 		last[4] += seconds
 		last[5] += left
 		job.count += 1
-		if job.count % EACH == 0 then
+		-- Not once there is no time left to play another size enough.
+		if job.count % EACH == 0 and job.count + Levels.ENOUGH <= job.most and job.spent + (Levels.ENOUGH + 2) * job.dear < job.share * 0.9 then
 			aim(job)
 		end
 		job.usual = measured(job)
