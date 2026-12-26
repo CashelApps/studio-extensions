@@ -6,7 +6,7 @@
   "licence": "Proprietary",
   "description": "Armies of thousands that march, charge, hold, break and run. Write two armies in plain words and a battle is ready to play in one press, in 3D or 2D and in any art style. Lead it from above with the mouse or a finger, or from the middle of it as a hero. Plan it on your own ground with the real armies in front of you, see who would win before you press Play, and make your own soldiers, formations and rules. Make battles into levels, and tune how often each one is won by playing it many times.",
   "category": "plugin",
-  "needs": {"studio_tools": 10, "sockets": 30, "script_api": 246},
+  "needs": {"studio_tools": 10, "sockets": 34, "script_api": 246},
   "docs": "docs",
   "skill": "skills/huge-battles",
   "reaches": {

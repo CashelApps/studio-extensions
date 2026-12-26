@@ -19,7 +19,7 @@ end
 -- it, each regiment where it would stand.
 local function seen(model, own, says: string)
 	local _, _, look_x, look_z = Army.front_of(model, own)
-	return { says = says, look = Stage.over(model, own, look_x or own[1].fx, look_z or own[1].fz, 28) }
+	return Stage.shows(model, Stage.over(model, own, look_x or own[1].fx, look_z or own[1].fz, 28), { says = says })
 end
 
 function run(input)

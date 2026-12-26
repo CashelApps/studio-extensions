@@ -19,10 +19,9 @@ local function seen(model)
 	end
 	local fx, fz = Stage.ours(model)
 	local with, against = Levels.strength(model)
-	return {
-		look = Stage.behind(model, model.regiments, fx, fz),
+	return Stage.shows(model, Stage.behind(model, model.regiments, fx, fz), {
 		says = `{Levels.named(model.level or 1, Scene.name(model.scene))}: {Say.some(with, "soldier")} against {Say.count(against)}.`,
-	}
+	})
 end
 
 function run(input)

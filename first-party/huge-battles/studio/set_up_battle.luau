@@ -35,7 +35,7 @@ end
 -- behind the one that is led.
 local function seen(model, says: string)
 	local fx, fz = Stage.ours(model)
-	return { look = Stage.behind(model, model.regiments, fx, fz), says = says }
+	return Stage.shows(model, Stage.behind(model, model.regiments, fx, fz), { says = says })
 end
 
 function run(input)

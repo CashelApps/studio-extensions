@@ -166,7 +166,7 @@ local function field_view(model, pointer)
 	local was = Stage.move(model, kept.moves)
 	local sets = Stage.order(model, kept, Stage.stroke(pointer))
 	if sets then
-		return { says = "Done.", sets = sets, look = look }
+		return Stage.shows(model, look, { says = "Done.", sets = sets })
 	end
 	local edits, list = {}, {}
 	local words = "Click a regiment to pick it. Then drag it, or drag over open ground to draw its new line."
@@ -204,7 +204,7 @@ local function field_view(model, pointer)
 	elseif #chosen > 1 then
 		words = "The whole army is picked. Drag any of it to move it all, or drag over open ground to draw its new front."
 	end
-	return { says = words, drawings = if #list > 0 then list else nil, look = look }
+	return Stage.shows(model, look, { says = words, drawings = if #list > 0 then list else nil })
 end
 
 -- What the Soldiers and the Formations pages try out: a new regiment of the
@@ -246,7 +246,7 @@ local function seen(model, view: string, units, says: string)
 	else
 		look = Stage.over(model, units, -units[1].fx, -units[1].fz, 22)
 	end
-	return { says = says, look = look }
+	return Stage.shows(model, look, { says = says })
 end
 
 function run(input)

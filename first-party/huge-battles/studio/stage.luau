@@ -143,9 +143,14 @@ end
 -- Where a view looks from
 ---------------------------------------------------------------------------
 
--- The scene a view shows: the level it is of, in a game of more than one.
-local function scene_of(model): string?
-	return if #Scene.all() > 1 then model.scene else nil
+-- What a tool answers for a live view: `answer`, where it looks from, and in
+-- a game of more than one level the scene of the level it is of.
+function Stage.shows(model, look, answer)
+	answer.look = look
+	if #Scene.all() > 1 then
+		answer.stage = { scene = model.scene }
+	end
+	return answer
 end
 
 -- The whole of some regiments, in steps coarse enough that a small move
@@ -171,10 +176,10 @@ function Stage.over(model, regiments, fx: number, fz: number, down: number)
 		return math.ceil(n / STEP) * STEP
 	end
 	if not model.three_d then
-		return { scene = scene_of(model), min = { low(x1), low(-z2), 0 }, max = { high(x2), high(-z1), 0 } }
+		return { min = { low(x1), low(-z2), 0 }, max = { high(x2), high(-z1), 0 } }
 	end
 	return {
-		scene = scene_of(model), min = { low(x1), math.floor(y1), low(z1) }, max = { high(x2), math.ceil(y2) + 4, high(z2) },
+		min = { low(x1), math.floor(y1), low(z1) }, max = { high(x2), math.ceil(y2) + 4, high(z2) },
 		yaw = Army.turn_of(fx, fz), pitch = -down,
 	}
 end
@@ -215,7 +220,7 @@ function Stage.behind(model, regiments, fx: number, fz: number)
 	local ahead = if #others > 0 then front + (enemy - front) * ON else front
 	local x, z = ahead * fx - across * fz, across * fx + ahead * fz
 	return {
-		scene = scene_of(model), at = Stage.point(model, x, Army.ground_y(model, x, z, 0) + 2, z), yaw = Army.turn_of(fx, fz) + TURN, pitch = -DOWN,
+		at = Stage.point(model, x, Army.ground_y(model, x, z, 0) + 2, z), yaw = Army.turn_of(fx, fz) + TURN, pitch = -DOWN,
 		distance = math.clamp((ahead - rear + math.max(8, wide * BACK)) / math.cos(math.rad(TURN)), 20, 2000),
 	}
 end
@@ -224,7 +229,7 @@ end
 -- from level.
 function Stage.at(model, r, radius: number, down: number)
 	return {
-		scene = scene_of(model), at = Stage.point(model, r.x, (r.y or 0) + 1, r.z), radius = math.max(4, math.ceil(radius)),
+		at = Stage.point(model, r.x, (r.y or 0) + 1, r.z), radius = math.max(4, math.ceil(radius)),
 		yaw = if model.three_d then (Army.turn_of(r.fx, r.fz) + 180 + 32 + 180) % 360 - 180 else nil,
 		pitch = if model.three_d then -down else nil,
 	}

@@ -18,7 +18,7 @@ local function seen(model, says: string)
 		end
 	end
 	local fx, fz = Stage.ours(model)
-	return { says = says, look = Stage.over(model, if #own > 0 then own else model.regiments, fx, fz, 24) }
+	return Stage.shows(model, Stage.over(model, if #own > 0 then own else model.regiments, fx, fz, 24), { says = says })
 end
 
 function run(input)
