@@ -1,20 +1,16 @@
 -- The try-bout tool: two sides fight by the plugin's own rules, with no
 -- game, so a style can be weighed against another in a moment. They fight
 -- ten times, each time starting elsewhere in what they know and taking
--- turns to move first, and the popup shows one of the winner's bouts. The same sides always fight the
--- same ten.
+-- turns to move first, and the popup shows one of the winner's bouts. The
+-- same sides always fight the same ten.
+local Bouts = require("./bouts")
 local Common = require("./common")
 local Frames = require("./frames")
 local Core = Common.Core
 
--- How often the chart has a point, in seconds, and the most of the story
--- the popup tells.
-local EVERY, TOLD, BOUTS = 0.5, 14, 10
-
--- What a side does, in turn: walks up, throws one of these, then looks
--- after itself with one of those. Each bout starts both lists elsewhere.
-local THROWS = { "light, light, heavy", "heavy, light", "special", "light, heavy, light", "light, light, light, heavy" }
-local KEEPS = { "wait 0.2, parry 0.7", "dodge back, wait 0.2", "guard 0.6", "wait 0.5" }
+-- How often the chart has a point, in seconds, the most of the story the
+-- popup tells, how often they fight and how many throws each knows.
+local EVERY, TOLD, BOUTS, TURNS = 0.5, 14, 10, 10
 
 local WORDS = {
 	hit = "lands",
@@ -24,57 +20,26 @@ local WORDS = {
 	broken = "breaks the guard with",
 }
 
-local function side(style, feel, moves)
-	local f = Common.meant({ style = style, moves = moves })
-	if Common.FEELS[feel] == nil then
-		error("There is no feel called " .. feel .. ". Pick " .. Common.list_of(Common.FEEL_ORDER, "or") .. ".", 0)
-	end
-	local reach = 9
-	for _, link in ipairs(f.set.start) do
-		if #link.when == 0 then
-			reach = math.min(reach, f.set.moves[link.to].reach)
-		end
-	end
-	return {
-		name = f.name,
-		set = f.set,
-		rules = Core.rules(Common.felt({}, feel)),
-		-- Close enough for its shortest opening.
-		near = Core.plain(math.floor(reach * 8) / 10),
-	}
-end
-
-local function routine(who, nth, step)
-	local steps = {}
-	for i = 1, 10 do
-		steps[#steps + 1] = "come " .. who.near
-		steps[#steps + 1] = THROWS[(i + nth * step) % #THROWS + 1]
-		steps[#steps + 1] = KEEPS[(i + nth * (step + 1)) % #KEEPS + 1]
-	end
-	return table.concat(steps, ", ")
-end
-
 -- One bout: who is left, and what happened with `who` 1 for the first side
--- whichever of them moved first.
+-- whichever of them moved first. Every other one the second side does.
 local function fight(one, two, seconds, nth)
 	local a, b = table.clone(one), table.clone(two)
 	a.health, b.health, a.x, b.x = 100, 100, 0, 4
-	-- Every other bout they trade places and what they do.
-	local swapped = nth % 2 == 0
-	a.routine, b.routine = routine(a, nth, if swapped then 3 else 1), routine(b, nth, if swapped then 1 else 3)
+	local swapped
+	a.routine, b.routine, swapped = Bouts.routines(a, b, nth, TURNS)
 	local told = if swapped then Frames.bout(b, a, seconds) else Frames.bout(a, b, seconds)
 	if swapped then
 		for _, news in ipairs(told) do
 			news.who = 3 - news.who
 		end
 	end
-	return { a, b, told = told, won = if a.health == b.health then 0 elseif a.health > b.health then 1 else 2 }
+	return { a, b, nth = nth, told = told, won = if a.health == b.health then 0 elseif a.health > b.health then 1 else 2 }
 end
 
 function run(input)
 	local args = input.arguments or {}
-	local one = side(Common.given(args.one) or "sword", Common.given(args.one_feel) or "balanced", args.one_moves)
-	local two = side(Common.given(args.two) or "fists", Common.given(args.two_feel) or "balanced")
+	local one = Bouts.side(Common.given(args.one) or "sword", Common.given(args.one_feel) or "balanced", args.one_moves)
+	local two = Bouts.side(Common.given(args.two) or "fists", Common.given(args.two_feel) or "balanced")
 	if one.name == two.name then
 		one.name, two.name = one.name .. " (first)", two.name .. " (second)"
 	end
@@ -158,6 +123,7 @@ function run(input)
 		},
 		bout_scores = scores,
 		bout_story = story,
+		bout_nth = shown.nth,
 	}, "bout", if winner == 0 then "info" else "success", title, more))
 	return {
 		winner = if winner == 0 then "" else sides[winner].name,
