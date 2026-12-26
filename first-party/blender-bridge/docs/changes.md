@@ -1,5 +1,11 @@
 # Changes
 
+## 1.1.0
+
+- Prepare up to 16 models per background call, or process a local folder into new copies.
+- Rebuild topology, unwrap UVs, rig flexible props or bake ambient occlusion maps.
+- List enabled Blender add-on operators and their settings, and run locally approved operations. The linked editor still opens one model at a time.
+
 ## 1.0.1
 
 - Require exactly one model per tool call to protect linked scenes.

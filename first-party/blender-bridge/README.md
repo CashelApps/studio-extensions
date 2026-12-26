@@ -1,13 +1,20 @@
 # Blender Bridge
 
-Open a Studio model in your own Blender, or reduce its triangle count in a background job. The bridge works on desktop with Blender 4.2 or newer. It includes Python scripts for Blender and no copy of Blender itself.
+Edit a Studio model in your own Blender or prepare a batch of models in the background. The bridge works on desktop with Blender 4.2 or newer. It includes Python scripts for Blender and no copy of Blender itself.
 
-See [the setup guide](docs/index.md), [Edit in Blender](docs/edit.md) and [Make lighter in Blender](docs/lighten.md).
+- [Get started](docs/index.md)
+- [Edit in Blender](docs/edit.md)
+- [Make lighter in Blender](docs/lighten.md)
+- [Retopologise, unwrap, rig or bake](docs/prepare.md)
+- [Use installed add-ons](docs/operators.md)
+- [Process a folder of models](docs/folders.md)
 
 ## Files and privacy
 
-Studio sends the selected model as a self-contained GLB in a local job folder. The editing script keeps a Blender file in the game's work folder and exports the linked collection on save. The scripts reject external image and buffer references. They make no network requests and start Blender with automatic script execution disabled.
+Studio sends the selected models as self-contained GLBs in a local job folder. The editing script keeps a Blender file in the game's work folder and exports the linked collection on save. The scripts reject external image and buffer references and disable automatic execution of embedded scripts.
 
-Keep your own backup of important scenes. Studio Undo changes the game asset. The working file and previous copies remain on this computer.
+Listing or using add-on operators loads your enabled Blender add-ons. Like other Blender scripts, add-ons can access your files and network. Keep only trusted add-ons enabled. Each operator also needs your local approval before the bridge can call it.
 
-The Blender scripts are released under the MIT licence. See the [notice](NOTICE-cashel.blender-bridge.txt) for the full licence and credits, and [changes](docs/changes.md) for recent fixes.
+Keep your own backup of important scenes. Studio Undo changes the game assets. The working file and previous copies remain on this computer.
+
+The Blender scripts are released under the MIT licence. See the [notice](NOTICE-cashel.blender-bridge.txt) for the full licence and credits, and [changes](docs/changes.md) for recent updates.

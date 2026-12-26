@@ -1,0 +1,26 @@
+{
+  "type": "object",
+  "properties": {
+    "asset": {
+      "type": "string",
+      "description": "The model asset's id. Not needed when pressed on a model in Assets or Objects."
+    },
+    "assets": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "minItems": 1,
+      "maxItems": 16,
+      "description": "Up to 16 model asset IDs, for example the models imported from one folder."
+    },
+    "size": {
+      "type": "integer",
+      "minimum": 64,
+      "maximum": 2048,
+      "default": 512,
+      "description": "Width and height of each baked map in pixels."
+    }
+  },
+  "additionalProperties": false
+}

@@ -12,11 +12,12 @@ from releases import inspect_pack
 
 EXTENSIONS = {".json", ".txt", ".md", ".lua", ".luau", ".py", ".glsl", ".js"}
 EXPECTED = {"aseprite-bridge", "audacity-bridge", "behaviour-trees", "blender-bridge", "camera-kit",
-            "dialogue-quests", "figma-bridge", "gimp-bridge", "krita-bridge",
-            "ldtk-bridge", "magicavoxel-bridge", "marvelous-designer-bridge",
-            "maya-bridge", "photoshop-bridge", "project-health", "reaper-bridge",
-            "river-tools", "substance-designer-bridge", "substance-painter-bridge",
-            "tiled-bridge", "toon-looks"}
+            "dialogue-quests", "figma-bridge", "gimp-bridge", "houdini-bridge",
+            "krita-bridge", "ldtk-bridge", "magicavoxel-bridge",
+            "marvelous-designer-bridge", "maya-bridge", "photoshop-bridge",
+            "project-health", "reaper-bridge", "river-tools",
+            "substance-designer-bridge", "substance-painter-bridge", "tiled-bridge",
+            "toon-looks", "zbrush-bridge"}
 # Plugins whose scripts call an app's own library are under a licence that fits it, and
 # the manifest's licence names that part.
 LICENCES = {
@@ -26,6 +27,7 @@ LICENCES = {
     "photoshop-bridge": "Proprietary, with its Photoshop scripts under the MIT licence",
     "substance-designer-bridge": "Proprietary, with its Substance 3D Designer scripts under the MIT licence",
     "substance-painter-bridge": "Proprietary, with its Substance 3D Painter scripts under the MIT licence",
+    "zbrush-bridge": "Proprietary, with its Blender scripts under the MIT licence",
 }
 # Changes to existing notices need explicit review, including the MIT component.
 NOTICES = {
@@ -37,6 +39,7 @@ NOTICES = {
     "dialogue-quests": "8417e0959722cbe1badb1e5d22372139ff3dbb6c6d4674a48307513ef38c41ff",
     "figma-bridge": "c5ff3ef7f167751b7c377f89c7a7bb6be17ab91c5763b9a06b2ffc9d46f4532c",
     "gimp-bridge": "11585028171d283e11c527b04e9b020dd42e6cc21cd8e8a2cac7c7959f037fc2",
+    "houdini-bridge": "79a9b4f46b55262c401763384cd32f968de293e133e3bc1e51f47ee0c78e38b3",
     "krita-bridge": "e5b16ce844f2c36de6851241c2014e19a32f60540a6c0098b72b410ac7c651fd",
     "ldtk-bridge": "7a6ff55c6304713c6d44b5266daa5404f62849a909970ea60aaa3f32f55cb76f",
     "magicavoxel-bridge": "3f0109a2eebf82704625bb6f6897cd56d0755bc5c51ad411482371e90bf8fa2a",
@@ -47,6 +50,7 @@ NOTICES = {
     "substance-designer-bridge": "88e996bcfd1f3d990beb44b0addd0c607ef5c6128aceb9a0bbff5f8809c4fd4e",
     "substance-painter-bridge": "18692adaabda59ec803b4977435ed8c5bc13975b5467d7cbd1d46e46c7a3bf72",
     "tiled-bridge": "da88f66bb2d6e8525edcccc247fe9b20d4242eec9efd9ff6ea0df6fc949dad6a",
+    "zbrush-bridge": "a109567b4f2d2d97fcaccd56c60fa37a76762df6467877efa25395cab9805aba",
 }
 
 

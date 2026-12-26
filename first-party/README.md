@@ -5,7 +5,7 @@ These are the plugins made by Cashel. Each folder contains a Studio plugin manif
 | Plugin | What it does | Try it with |
 | --- | --- | --- |
 | [Behaviour Trees](behaviour-trees/docs/index.md) | Build and check character behaviours. | A character with patrol points |
-| [Blender Bridge](blender-bridge/docs/index.md) | Edit models and reduce geometry in your installed copy of Blender. | A copy of a static model |
+| [Blender Bridge](blender-bridge/docs/index.md) | Edit a model, simplify or retopologise it, unwrap UVs, rig, bake or use a reviewed add-on operation. | A copy of a static model |
 | [Bridge for Aseprite](aseprite-bridge/docs/index.md) | Edit, rescale, draw and animate pixel art in your installed copy of Aseprite; frames and tags become the game's animations. | A copy of a small animated sprite |
 | [Bridge for Audacity](audacity-bridge/docs/index.md) | Edit sounds and music in your installed copy of Audacity, or trim, normalise, loop, vary and split them into stems. | A copy of a short sound effect |
 | [Bridge for Figma](figma-bridge/docs/index.md) | Turn menus and HUDs designed in Figma into the game's screens, and update them when the design changes. | A small menu frame in a Figma file you can open |
@@ -22,9 +22,11 @@ These are the plugins made by Cashel. Each folder contains a Studio plugin manif
 | [Bridge for Tiled](tiled-bridge/docs/index.md) | Edit a 2D level, or have the assistant change it, in your installed copy of Tiled. | A copy of a small Tiled map |
 | [Camera Kit](camera-kit/docs/index.md) | Frame a target, follow a path or switch cameras by priority. | Two shots with different priorities |
 | [Dialogue and Quests](dialogue-quests/docs/index.md) | Give characters conversations and link them to quest objectives. | A short conversation with two choices |
+| [Houdini Bridge](houdini-bridge/docs/index.md) | Inspect a trusted Houdini Digital Asset and generate a model from its settings. | A local building generator and a copy of a model |
 | [Project Health](project-health/docs/index.md) | Check a game and explain which problems to fix first. | A quick check on a saved game |
 | [River Tools](river-tools/docs/index.md) | Carve and inspect flowing rivers on terrain. | A downhill path on a test terrain |
 | [Toon Looks](toon-looks/docs/index.md) | Apply, tune and remove a stylised look in a 3D game. | A scene with several materials |
+| [ZBrush Bridge](zbrush-bridge/docs/index.md) | Sculpt in ZBrush, then simplify the mesh and bake detail in Blender. | A copy of a static prop |
 
 ## Review a change
 
