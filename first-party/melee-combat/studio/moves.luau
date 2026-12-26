@@ -22,6 +22,51 @@ for _, family in ipairs(Moves.FAMILIES) do
 end
 Moves.FAMILY = FAMILY
 
+-- The styles whose moves use a kind of blow, in the order they are listed.
+function Moves.used_by(shape)
+	local styles = {}
+	for _, style in ipairs(Core.STYLE_ORDER) do
+		local set = Core.set_for(style, "")
+		for _, name in ipairs(set.order) do
+			if set.moves[name].shape == shape then
+				styles[#styles + 1] = style
+				break
+			end
+		end
+	end
+	return styles
+end
+
+-- The moves of a set that "jab, cross, hook" names, or none when it names
+-- one the set hasn't, as after it changed.
+function Moves.named(set, text)
+	local names = {}
+	for name in string.gmatch(text or "", "[^%s,]+") do
+		if set.moves[name] == nil then
+			return {}
+		end
+		names[#names + 1] = name
+	end
+	return names
+end
+
+-- Some of a set's moves as a set of their own, each following the last on
+-- light. A routine that only presses light then throws them in that order,
+-- even those that wait for a parry or a run in the whole set.
+function Moves.alone(set, names)
+	local alone = { start = {}, order = {}, moves = {} }
+	local links = alone.start
+	for i, name in ipairs(names) do
+		-- A string may use a move twice.
+		local as = if alone.moves[name] then string.sub(name, 1, 20) .. "_" .. i else name
+		alone.order[i] = as
+		alone.moves[as] = { shape = set.moves[name].shape, own = set.moves[name].own, links = {} }
+		links[1] = { when = {}, button = "light", to = as }
+		links = alone.moves[as].links
+	end
+	return Core.write(alone)
+end
+
 -- TO A GRAPH -----------------------------------------------------------
 
 -- How far along a string each move comes: the plain presses first, then

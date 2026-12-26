@@ -1125,7 +1125,7 @@
       "kind": "button",
       "label": "Check and play",
       "tool": "check_moves",
-      "about": "Reads the drawing, marks what is wrong and plays it in the practice below."
+      "about": "Reads the drawing, marks what is wrong and, when nothing is, plays it in Practice."
     },
     {
       "kind": "button",

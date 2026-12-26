@@ -1,11 +1,13 @@
 -- The list-blows tool: every word a move set can use, with what each blow
--- starts from. The rules the game plays by write it, so it never says
--- anything a move set can't do.
+-- starts from and which styles use it. The rules the game plays by write
+-- it, so it never says anything a move set can't do.
 local Common = require("./common")
 local Moves = require("./moves")
 local Core = Common.Core
 
-function run()
+function run(input)
+	local picked = Common.given((input.arguments or {}).blow) or Core.SHAPE_ORDER[1]
+	local now
 	local families = {}
 	for _, family in ipairs(Moves.FAMILIES) do
 		families[family.id] = family.label
@@ -28,6 +30,10 @@ function run()
 		local function frames(seconds)
 			return math.max(1, math.floor(seconds * 60 + 0.5))
 		end
+		local used = {}
+		for n, style in ipairs(Moves.used_by(name)) do
+			used[n] = Core.STYLES[style].label
+		end
 		blows[i] = {
 			blow = name,
 			kind = families[Moves.FAMILY[name]],
@@ -36,7 +42,9 @@ function run()
 			reach = base.reach,
 			frames = frames(base.wind) .. " / " .. frames(base.hit) .. " / " .. frames(base.rest),
 			marks = table.concat(marks, ", "),
+			used_by = table.concat(used, ", "),
 		}
+		now = if name == picked then blows[i] else now
 	end
 	local numbers, flags, whens, steps = {}, {}, {}, {}
 	for i, row in ipairs(Core.NUMBERS) do
@@ -53,6 +61,7 @@ function run()
 	end
 	return {
 		blows = blows,
+		now = now or blows[1],
 		numbers = numbers,
 		marks = flags,
 		whens = whens,

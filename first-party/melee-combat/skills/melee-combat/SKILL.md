@@ -43,7 +43,8 @@ Run it again on the same object to change the style or the feel. For finer
 changes set the Melee fighter behaviour's own settings: `power`, `pace`,
 `reach`, `stamina`, `balance` (for bosses), `guards`, `parry`, `dodge_safe`,
 `snap`, `tough`, `knock` and `hits`. Fighters with the same `team.number`
-never hurt each other.
+never hurt each other. `only` names the one object a fighter goes for, for a
+duel or a hunter, and its blows pass everyone else by.
 
 An enemy that needs patrols, phases or tactics keeps them in its own script
 or behaviour tree. That script walks it about and sends it `fight_light`,
@@ -89,9 +90,11 @@ it is written. Numbers left out are the blow's own.
 
 ## Verify
 
-Playtest with the buttons it answered. Hold each for a few ticks near a
-rival and read `melee.combo` and the rival's `health.points`. Then take a
-picture in the middle of a swing. `practice` plays a move set on a copy of
-the game with nothing to set up, and `try_bout` weighs two styles without
-one. If a blow never lands, check **Whom it hits**, the teams, that the rival
-has health and that the fighter faces it.
+Playtest with the buttons it answered. Hold each for a few ticks near a rival
+and read `melee.combo` and the rival's `health.points`. Then take a picture in
+the middle of a swing. `practice` adds a fighter and a partner to watch, with
+nothing to set up. Its `show` picks what: a move set's strings (`moves`), one
+kind of blow (`blow`) or two styles in a bout (`bout`). Undo it when you have
+seen enough. The popup plays the same on a copy of the game. `try_bout` weighs
+two styles in numbers. If a blow never lands, check **Whom it hits**, **Fights
+only**, the teams, that the rival has health and that the fighter faces it.
