@@ -1,5 +1,37 @@
 {
   "type": "object",
-  "properties": {},
+  "properties": {
+    "blow": {
+      "type": "string",
+      "enum": [
+        "",
+        "jab",
+        "cross",
+        "hook",
+        "uppercut",
+        "elbow",
+        "knee",
+        "kick",
+        "roundhouse",
+        "sweep",
+        "stomp",
+        "bash",
+        "tackle",
+        "flurry",
+        "dive",
+        "slash",
+        "backslash",
+        "rising",
+        "overhead",
+        "thrust",
+        "spin",
+        "slam",
+        "swipe",
+        "bite",
+        "pounce"
+      ],
+      "description": "The blow to look at up close. The first when left out."
+    }
+  },
   "additionalProperties": false
 }

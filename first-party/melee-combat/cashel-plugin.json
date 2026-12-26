@@ -1,13 +1,13 @@
 {
   "id": "cashel.melee-combat",
   "name": "Melee combat",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "maker": "Cashel",
   "licence": "Proprietary",
   "description": "Hand-to-hand fights for any 2D or 3D game: combos, blocks, parries, dodges, hit reactions, lock-on and stamina, with eleven fighting styles, a combo editor to draw your own and Weapons of your own in the Assets tab.",
   "needs": {
     "script_api": 251,
-    "sockets": 32,
+    "sockets": 33,
     "studio_tools": 17
   },
   "reaches": {
@@ -725,7 +725,7 @@
       "id": "frame_data",
       "code": "studio/frame_data.luau",
       "input": "studio/frame_data.json",
-      "description": "How long each move of a fighter, a Weapon, a style or a move set takes, who can act first after it lands or is blocked, which follow-ups can't be blocked, the best string, and what is worth fixing."
+      "description": "How long each move of a fighter, a Weapon, a style or a move set takes, who can act first after it lands or is blocked, which follow-ups can't be blocked, the strings worth knowing, and what is worth fixing."
     },
     {
       "kind": "tool",
@@ -739,14 +739,14 @@
       "id": "pick",
       "code": "studio/pick.luau",
       "input": "studio/pick.json",
-      "description": "Puts a style or a fighter on show in the plugin's popup. It changes nothing in the game."
+      "description": "Puts a style, a fighter, some of its moves or a kind of blow on show in the plugin's popup, or opens one of its pages. It changes nothing in the game."
     },
     {
       "kind": "tool",
       "id": "list_blows",
       "code": "studio/list_blows.luau",
       "input": "studio/list_blows.json",
-      "description": "Every word a move set can use: the kinds of blow with what each starts from, the numbers and marks a move can change, and when a follow-up may come."
+      "description": "Every word a move set can use: the kinds of blow with what each starts from and which styles use it, the numbers and marks a move can change, and when a follow-up may come."
     },
     {
       "kind": "tool",
@@ -780,7 +780,7 @@
       "id": "practice",
       "code": "studio/practice.luau",
       "input": "studio/practice.json",
-      "description": "Plays a move set, or one of the game's Weapons, on the game's own player against a partner, on a copy of the game."
+      "description": "Stands two fighters up who fight by themselves: a style's, a fighter's, a Weapon's or a move set's strings, one move, one kind of blow, or two sides against each other. The popup plays them on a copy of the game, and the fight bars too. Run by itself it adds the pair to the game, and Undo takes them out."
     },
     {
       "kind": "tool",
@@ -818,13 +818,6 @@
     },
     {
       "kind": "panel",
-      "id": "practice_stage",
-      "socket": "popup",
-      "label": "Practice",
-      "stage": "studio/practice_stage.json"
-    },
-    {
-      "kind": "panel",
       "id": "fight_stage",
       "socket": "popup",
       "label": "Watch it fight",
@@ -836,6 +829,41 @@
       "socket": "popup",
       "label": "Watch the weapon",
       "stage": "studio/weapon_stage.json"
+    },
+    {
+      "kind": "panel",
+      "id": "fighter_stage",
+      "socket": "popup",
+      "label": "Watch the fighter",
+      "stage": "studio/fighter_stage.json"
+    },
+    {
+      "kind": "panel",
+      "id": "move_stage",
+      "socket": "popup",
+      "label": "Watch the move",
+      "stage": "studio/move_stage.json"
+    },
+    {
+      "kind": "panel",
+      "id": "blow_stage",
+      "socket": "popup",
+      "label": "Watch the blow",
+      "stage": "studio/blow_stage.json"
+    },
+    {
+      "kind": "panel",
+      "id": "bout_stage",
+      "socket": "popup",
+      "label": "Watch the bout",
+      "stage": "studio/bout_stage.json"
+    },
+    {
+      "kind": "panel",
+      "id": "bars_stage",
+      "socket": "popup",
+      "label": "The bars on screen",
+      "stage": "studio/bars_stage.json"
     },
     {
       "kind": "panel",

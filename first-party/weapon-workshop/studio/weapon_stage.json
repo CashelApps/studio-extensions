@@ -3,5 +3,5 @@
   "trial": {"tool": "test_fire", "values_of": "workshop", "args": {"shows": "weapon", "take_parts": false}},
   "make": false,
   "frame": "changed",
-  "about": "The weapon the Weapons page has open, on a stand as it starts play, beside a target with a mark where each shot of a spray lands. Playing it fires it."
+  "about": "The weapon the Weapons page has open, with the parts and finish it has on there, beside a target with a mark where each shot of a spray lands. Playing it fires it."
 }

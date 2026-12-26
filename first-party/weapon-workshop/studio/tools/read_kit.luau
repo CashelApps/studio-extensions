@@ -8,6 +8,7 @@ local checking = require("../checking")
 local common = require("../common")
 local forms = require("../forms")
 local game = require("../game")
+local holding = require("../holding")
 local lettering = require("../lettering")
 local rating = require("../rating")
 local shaping = require("../shaping")
@@ -17,6 +18,9 @@ local util = require("../util")
 -- The most weapons told with their figures: a longer list is quicker to open
 -- one by one.
 local MOST_FIGURED = 40
+
+-- What a game needs before a player can use the workshop, in order.
+local STEPS = { "kit", "gun", "parts", "player", "bench", "screen" }
 
 local LEVELS = { stops = "Fix", look = "Look at" }
 
@@ -75,6 +79,7 @@ local function screen()
 	local options = if found then found.options else {}
 	local out = {
 		there = found ~= nil,
+		older = found ~= nil and options.made ~= bench_screen.MADE,
 		look = options.look or "",
 		look_name = if found then bench_screen.LOOKS[options.look].name else "",
 		accent = if found then options.colours and options.colours.accent or bench_screen.LOOKS[options.look].accent else "",
@@ -131,6 +136,82 @@ local function figured(book, weapon, row)
 		fits += #Rules.parts_for(book, weapon, slot)
 	end
 	row.fits = fits
+end
+
+-- The weapons a game brought with it, for a page that has none of its own
+-- yet: whether there are any, what they are called and what pressing the
+-- button does to them.
+local function guns(fresh: boolean, flat: boolean)
+	local names = {}
+	for _, object in if fresh then holding.guns(flat) else {} do
+		-- One built into the player's body, or a flat game's shooter, has no
+		-- name of its own.
+		local name = if object.player then "the player's own" else object.name
+		if not util.has(names, name) then
+			table.insert(names, name)
+		end
+	end
+	local one = #names == 1
+	return {
+		any = #names > 0,
+		none = #names == 0,
+		count = #names,
+		title = if #names == 0
+			then ""
+			elseif one then "Your game has a weapon already"
+			else `Your game has {#names} weapons already`,
+		names = util.capital(util.join(names)),
+		button = if one then "Make it customisable" else "Make them customisable",
+	}
+end
+
+-- Whether the colours the Colours page has open differ from the kit's own.
+local function finish_changed(kit, arguments): boolean
+	local finish = common.find(kit, "finishes", util.given(arguments, "f_id"))
+	if not finish then
+		return false
+	end
+	local kept = forms.finish(kit, finish.id)
+	local now = table.clone(kept)
+	for key in kept do
+		if arguments[key] ~= nil then
+			now[key] = arguments[key]
+		end
+	end
+	return not util.same(forms.read_finish(finish, kept), forms.read_finish(finish, now))
+end
+
+-- The one thing the Weapons page asks for next, or nothing: models to draw, a
+-- game that isn't ready for players yet, or a mistake in the kit.
+local function note(out)
+	local told = { any = false, draw = false, finish = false, fix = false, title = "", words = "" }
+	local function say(kind: string, title: string, words: string)
+		told.any, told[kind], told.title, told.words = true, true, title, words
+	end
+	if not out.going then
+		return told
+	end
+	local what = if out.flat then "picture" else "model"
+	if out.undrawn > 0 and out.can_shape then
+		say("draw", if out.undrawn == 1 then `1 {what} isn't drawn yet` else `{out.undrawn} {what}s aren't drawn yet`, "")
+	elseif not out.ready then
+		local left = {}
+		for _, id in STEPS do
+			local step = out.steps[id]
+			if not step.done then
+				table.insert(left, step.why)
+			end
+		end
+		say("finish", "Players can't use the workshop yet", table.concat(left, ". ") .. ".")
+	elseif out.stop_count > 0 then
+		for _, problem in out.problems do
+			if problem.level == LEVELS.stops then
+				say("fix", problem.what, problem.fix)
+				break
+			end
+		end
+	end
+	return told
 end
 
 function run(input)
@@ -219,37 +300,26 @@ function run(input)
 			picked = finish.id == arguments.f_id,
 		})
 	end
-	-- What the fitting room can put up: each weapon as it starts, then the
-	-- ready-made builds of it.
-	out.fittings = {}
-	local open_build, open_weapon = util.given(arguments, "b_id"), util.given(arguments, "b_weapon")
-	for _, weapon in kit.weapons do
-		table.insert(out.fittings, {
-			weapon = weapon.id,
-			build = "",
-			name = weapon.name or weapon.id,
-			line = "As it starts",
-			picked = not open_build and weapon.id == open_weapon,
-		})
-		for _, build in kit.builds do
-			if build.weapon == weapon.id then
-				local names = {}
-				for _, slot in kit.slots do
-					local part = build.parts and book.part[build.parts[slot.id]]
-					if part then
-						table.insert(names, part.name)
-					end
+	-- The ready-made builds of the weapon that is open.
+	out.builds = {}
+	local open_weapon = common.find(kit, "weapons", util.given(arguments, "w_id"))
+	for _, build in if open_weapon then kit.builds else {} do
+		if build.weapon == open_weapon.id then
+			local names = {}
+			for _, slot in kit.slots do
+				local part = build.parts and book.part[build.parts[slot.id]]
+				if part then
+					table.insert(names, part.name)
 				end
-				table.insert(out.fittings, {
-					weapon = weapon.id,
-					build = build.id,
-					name = build.name or build.id,
-					line = `{weapon.name or weapon.id}{if #names > 0 then " with " .. string.lower(util.join(names)) else ""}`,
-					picked = build.id == open_build,
-				})
 			end
+			table.insert(out.builds, {
+				id = build.id,
+				name = build.name or build.id,
+				line = if #names > 0 then util.capital(string.lower(util.join(names))) else "No parts on it",
+			})
 		end
 	end
+	out.no_builds = #out.builds == 0
 
 	-- What is wrong with it.
 	out.problems = {}
@@ -279,7 +349,10 @@ function run(input)
 	local weapon, part = common.find(kit, "weapons", arguments.w_id), common.find(kit, "parts", arguments.p_id)
 	out.weapon_shaped = weapon ~= nil and weapon.look ~= nil and weapon.look.shape ~= nil
 	out.part_shaped = part ~= nil and part.look ~= nil and part.look.shape ~= nil
+	out.finish_unsaved = finish_changed(kit, arguments)
 
+	out.guns = guns(out.fresh, out.flat)
+	out.note = note(out)
 	out.screen = screen()
 	return out
 end

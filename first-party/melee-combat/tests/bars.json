@@ -67,7 +67,6 @@
         "style": "greatsword"
       },
       "expect": {
-        "says": "Showing Greatsword",
         "changes": false
       }
     },

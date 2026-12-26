@@ -13,8 +13,10 @@ preview changes all of it, and a check finds what no player could dodge.
   layer between the rules and the engine. `game/stage.luau` is what they
   share. `game/encounter.luau` is what a game's own scripts call.
 - `game/warning.glsl` and `barrier.glsl` draw the ground and the gates.
-- `studio/` holds the tools, the window (`fights.json`) and the stages where
-  a fight, an arena or a trap is placed with a click.
+- `studio/` holds the tools, the window (`fights.json`) and its stages: where
+  a fight, an arena or a trap is placed with a click, and where the open
+  attack, phase, fighter or fight plays live. `rehearse.luau` sets those up on
+  a copy of the game and `stand_in.luau` is the player's double they fight.
 - `portable/` holds what a copy for another engine is tested with, and
   [how to use it](portable/README.md).
 - `skills/boss-fights/SKILL.md` teaches the assistant to use it.

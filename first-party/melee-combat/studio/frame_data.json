@@ -44,6 +44,16 @@
         "moves"
       ],
       "description": "Which of them to use when several are given."
+    },
+    "holds": {
+      "type": "string",
+      "maxLength": 120,
+      "description": "With moves, the Weapon they are thrown with, by its id or its name. A style's own when left out."
+    },
+    "string": {
+      "type": "string",
+      "maxLength": 200,
+      "description": "The moves on show, such as \"jab\" or \"jab, cross, hook\". One alone is given up close."
     }
   },
   "additionalProperties": false

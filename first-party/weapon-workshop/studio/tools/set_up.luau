@@ -23,26 +23,6 @@ local FIRST = { "dot", "quiet", "foregrip", "box_mag", "frame_stock", "brake", "
 -- The Studio draws eight models a run.
 local MOST_DRAWN = 8
 
--- Whether `object` is a weapon a player holds or fires, so set-up can take it
--- without being asked: not a fist, a turret or a thing that is thrown.
-local function held(object, held_ids, flat): boolean
-	if game.behaviour_of(object, common.KINDS.gun) then
-		return false
-	end
-	if flat then
-		return object.player and game.behaviour_of(object, "shooter") ~= nil
-	end
-	local on, weapon = game.behaviour_of(object, "weapon")
-	if not on then
-		return false
-	end
-	local kind = weapon.settings.kind or "hitscan"
-	if kind ~= "hitscan" and kind ~= "projectile" then
-		return false
-	end
-	return held_ids[object.id] or object.player or game.behaviour_of(object, "holdable") ~= nil
-end
-
 local function chosen_objects(input, arguments, flat)
 	local ids = util.words(arguments.objects)
 	if not ids and input.handed and type(input.handed.object) == "string" then
@@ -59,21 +39,7 @@ local function chosen_objects(input, arguments, flat)
 		end
 		return out, true
 	end
-	local held_ids = {}
-	for _, object in game.objects() do
-		local _, pack = game.behaviour_of(object, "pack")
-		for _, name in { "holds_1", "holds_2", "holds_3" } do
-			if pack and type(pack.settings[name]) == "string" then
-				held_ids[pack.settings[name]] = true
-			end
-		end
-	end
-	for _, object in game.objects() do
-		if held(object, held_ids, flat) then
-			table.insert(out, object)
-		end
-	end
-	return out, false
+	return holding.guns(flat), false
 end
 
 function run(input)
@@ -303,22 +269,24 @@ function run(input)
 	end
 
 	if #did == 0 then
-		return common.tell(arguments, "overview", common.say("Everything was set up already.", more))
+		return common.tell(arguments, common.say("Everything was set up already.", more))
 	end
-	local shown = forms.weapon(kit, kit.weapons[#kit.weapons].id)
-	local book = first and common.book(kit)
-	if book then
-		-- The first time, no page opens empty: a part, a finish and the weapon
-		-- as it starts are up on theirs.
+	if first and arguments.short then
+		-- The page's own press: what was made, in one line. The rest is on the page.
+		did = { `{kit.weapons[1].name} is ready, with {util.count(#kit.parts, "part")}{if bench_wanted then `, {util.count(#kit.finishes, "colour")} and a bench to change it at` else ` and {util.count(#kit.finishes, "colour")}`}.` }
+	end
+	local shown = forms.weapon(kit, kit.weapons[if first then 1 else #kit.weapons].id)
+	if first then
+		-- The first time, no page opens empty: a part and a finish are up on
+		-- theirs.
 		for _, fields in {
 			kit.parts[1] and forms.part(kit, kit.parts[1].id) or {},
 			kit.finishes[1] and forms.finish(kit, kit.finishes[1].id) or {},
-			forms.build(kit, book, nil, Rules.start(book, shown.w_id)),
 		} do
 			for key, value in fields do
 				shown[key] = value
 			end
 		end
 	end
-	return common.tell(arguments, "overview", common.say(table.concat(did, " "), more), shown)
+	return common.tell(arguments, common.say(table.concat(did, " "), more), shown)
 end

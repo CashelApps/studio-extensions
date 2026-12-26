@@ -20,6 +20,12 @@ kinds.FULL = {
 	{ id = "packed", label = "Full", times = 4, seats = 1 },
 }
 
+-- How deep people stand in a picture seen from the side, where whoever is
+-- further off is behind the others.
+kinds.DEEP = 3
+
+-- Each kind's `size` is over the ground; `side` is how wide and how high it
+-- is in a picture seen from the side.
 kinds.LIST = {
 	{
 		id = "street",
@@ -38,6 +44,7 @@ kinds.LIST = {
 		about = "Shoppers wander between stalls, stop to buy and stand about talking.",
 		place = "area",
 		size = { 40, 0, 40 },
+		side = { 40, 3 },
 		density = 0.3,
 		pace = 0.9,
 		together = 0.4,
@@ -52,6 +59,7 @@ kinds.LIST = {
 		about = "People cross an open square, meet and stand in small groups.",
 		place = "area",
 		size = { 50, 0, 50 },
+		side = { 50, 3 },
 		density = 0.1,
 		pace = 1.2,
 		together = 0.35,
@@ -66,6 +74,7 @@ kinds.LIST = {
 		about = "Rows of seated fans on a rising bank, all facing the pitch.",
 		place = "stand",
 		size = { 40, 10, 18 },
+		side = { 40, 8 },
 		seat = 0.6,
 		row = 0.9,
 		loose = 0,
@@ -81,6 +90,7 @@ kinds.LIST = {
 		about = "A tight audience on its feet in front of a stage.",
 		place = "stand",
 		size = { 24, 0, 16 },
+		side = { 24, 5 },
 		seat = 0.65,
 		row = 0.75,
 		loose = 1,
@@ -96,6 +106,7 @@ kinds.LIST = {
 		about = "A loose crowd that cheers together and scatters if something goes bang.",
 		place = "stand",
 		size = { 30, 0, 24 },
+		side = { 30, 5 },
 		seat = 0.9,
 		row = 1,
 		loose = 0.8,
@@ -111,6 +122,7 @@ kinds.LIST = {
 		about = "One long line waiting for a door, a ride or a counter.",
 		place = "stand",
 		size = { 0.8, 0, 14 },
+		side = { 12, 1 },
 		seat = 0.7,
 		row = 0.75,
 		loose = 0.25,
@@ -164,6 +176,7 @@ kinds.LIST = {
 		about = "A few people spread far apart, mostly staying where they are.",
 		place = "area",
 		size = { 80, 0, 60 },
+		side = { 80, 3 },
 		density = 0.02,
 		pace = 1,
 		together = 0.5,
@@ -178,6 +191,7 @@ kinds.LIST = {
 		about = "Commuters hurry through, thickest at the start and end of the day.",
 		place = "area",
 		size = { 50, 0, 24 },
+		side = { 50, 3 },
 		density = 0.2,
 		pace = 1.7,
 		together = 0.1,
@@ -222,9 +236,42 @@ function kinds.seats(size, seat, row)
 	return across * rows
 end
 
+-- How big the place of `kind` usually is, for people `unit` times as tall
+-- as real ones, seen from the side or not.
+function kinds.size(kind, unit, side)
+	if kind.size == nil then
+		return nil
+	end
+	local size = if side then { kind.side[1], 0, kind.side[2] } else kind.size
+	return { size[1] * unit, size[2] * unit, size[3] * unit }
+end
+
+-- The ground of an open place or a route, in square metres, or nil for
+-- streets. In a picture seen from the side people are only `deep` metres
+-- deep, however high the place is.
+local function ground(place, size, length, width, deep)
+	deep = deep or math.huge
+	if place == "route" then
+		return length * math.min(width, deep)
+	elseif place == "area" then
+		return size[1] * (if deep < math.huge then deep else size[3])
+	end
+	return nil
+end
+
+-- How many people an open place or a route has room for, or nil for
+-- streets. It takes what `kinds.people` does.
+function kinds.room(place, size, length, width, deep, unit)
+	unit = unit or 1
+	local room = ground(place, size, length, width, deep and deep * unit)
+	return room and math.floor(room * kinds.FULLEST / (unit * unit) + 0.5)
+end
+
 -- How many people make `kind` as full as `full` says, over `size` metres
--- (across, up, back) or a route `length` metres long and `width` wide.
-function kinds.people(kind, full, size, length, width)
+-- (across, up, back) or a route `length` metres long and `width` wide. In a
+-- picture seen from the side they are only `deep` metres deep, and people
+-- `unit` times as tall as real ones take more room.
+function kinds.people(kind, full, size, length, width, deep, unit)
 	local asked = kinds.full(full)
 	if kind.place == "stand" then
 		local seats = kinds.seats(size, kind.seat, kind.row)
@@ -233,8 +280,9 @@ function kinds.people(kind, full, size, length, width)
 	if kind.place == "streets" then
 		return math.floor(kind.people * asked.times + 0.5)
 	end
-	local density = math.min(kinds.FULLEST, kind.density * asked.times)
-	local room = if kind.place == "route" then length * width else size[1] * size[3]
+	unit = unit or 1
+	local density = math.min(kinds.FULLEST, kind.density * asked.times) / (unit * unit)
+	local room = ground(kind.place, size, length, width, deep and deep * unit)
 	return math.clamp(math.floor(room * density + 0.5), 1, 20000)
 end
 

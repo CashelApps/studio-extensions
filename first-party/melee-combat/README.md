@@ -6,10 +6,10 @@ special attacks that string into combos, with blocks, parries, dodges,
 stamina and lock-on. Rivals reel, fall and fly, and partners stand in for
 practice. Weapons are assets of the game: a forge draws ten kinds from a few
 choices, a model you bring in is measured and fitted to the hand, and a
-player can carry several and change between them. A combo editor draws which move follows which and plays the result on a copy
-of the game.
+player can carry several and change between them. A combo editor draws which
+move follows which and plays the result on a copy of the game.
 
-Requires Studio tools 17, sockets 15 and game script API 251 or later.
+Requires Studio tools 17, sockets 33 and game script API 251 or later.
 See `NOTICE-cashel.melee-combat.txt` for the licence terms.
 
 ## What is in it
@@ -31,9 +31,12 @@ See `NOTICE-cashel.melee-combat.txt` for the licence terms.
 - `studio/popup.json` and `studio/moves_bar.json`: the popup's pages.
 - `studio/combos.json`: the combo editor's cards. `studio/moves.luau` turns
   the drawing into words and back.
-- `studio/practice_stage.json`, `studio/fight_stage.json` and
-  `studio/weapon_stage.json`: the stages that play a fight on a copy of the
-  game.
+- `studio/practice.luau`: puts the fighters the pages watch on a copy of the
+  game. The seven `studio/*_stage.json` files are the views that play it: a
+  style, a fighter, a Weapon, a string or a move, a blow, a bout and the
+  bars.
+- `studio/bars.luau` and `studio/bouts.luau`: the bars and the two sides of a
+  bout, shared by the tools that make them and the views that show them.
 - `studio/weapon.json` and `studio/weapon_shape.json`: what an open Weapon
   shows, its fields and the form that shapes it.
 - `studio/forge.luau` and `studio/forge_recipe.luau`: the forge, which turns

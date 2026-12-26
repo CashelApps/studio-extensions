@@ -430,6 +430,19 @@ function Armoury.hand_over(f, weapon: string)
 	return { Common.configure(f.id, f.at, { weapon = { data = weapon } }) }
 end
 
+--- One just like a Weapon that knows only these moves, for a practice pair to
+--- hold. Answers its id.
+function Armoury.knowing(weapon, moves: string): string
+	local values = table.clone(weapon.values)
+	values.moves = moves
+	local had = {}
+	for _, one in Armoury.all() do
+		had[string.lower(one.name)] = one.id
+	end
+	local name = Armoury.free_name(if #weapon.name <= 40 then `{weapon.name}, to practise` else "To practise", had)
+	return studio.edit_data_assets({ edits = { { kind = Armoury.KIND, name = name, values = values } } }).assets[1]
+end
+
 --- The edit that takes the Weapon out of its hands again: a setting with no
 --- value goes back to its default, which holds none.
 function Armoury.let_go(object: string, behaviour: string)

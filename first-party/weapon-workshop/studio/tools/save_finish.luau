@@ -1,4 +1,4 @@
--- Saves the Finishes page's fields to the finish they are of, or as a new
+-- Saves the Colours page's fields to the finish they are of, or as a new
 -- finish when they are of none yet.
 
 local common = require("../common")
@@ -25,8 +25,7 @@ function run(input)
 	local says = common.save(kit, { reason = `{if id then "Change" else "Add"} the {after.name} finish` })
 	return common.tell(
 		arguments,
-		"finishes",
-		common.say(`The {after.name} finish is {if id then "saved" else "in the kit"}.`, says),
+		common.say(`{after.name} is {if id then "saved" else "in the kit"}.`, says),
 		forms.finish(kit, after.id)
 	)
 end

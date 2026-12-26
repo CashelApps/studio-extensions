@@ -17,12 +17,8 @@ advice.MOST_PEOPLE = 100000
 function advice.room(crowd)
 	if crowd.place == "stand" then
 		return kinds.seats(crowd.size, crowd.seat, crowd.row)
-	elseif crowd.place == "area" then
-		return math.floor(crowd.size[1] * crowd.size[3] * kinds.FULLEST)
-	elseif crowd.place == "route" then
-		return math.floor(paths.length(crowd.points, crowd.round) * crowd.width * kinds.FULLEST)
 	end
-	return nil
+	return kinds.room(crowd.place, crowd.size, paths.length(crowd.points, crowd.round), crowd.width, crowd.deep, crowd.unit)
 end
 
 -- Checks `crowds` for a game that starts at `hour` and has roads or not.

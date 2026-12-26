@@ -110,8 +110,8 @@ counts. Press a heading to sort by it, and press a row to open that Weapon.
 
 On the Weapons page, **Open it** goes to a Weapon's 3D view, its shape and its
 numbers. **Watch it** plays it on a copy of your game, which stays as it is.
-[Frame data](frames.md) and [Try a bout](bout.md) take a Weapon as well as a
-style.
+[Practice and frame data](frames.md) and [Try a bout](bout.md) take a Weapon as
+well as a style.
 
 ## Hand one over while the game runs
 

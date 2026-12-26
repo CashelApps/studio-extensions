@@ -34,12 +34,11 @@ function run(input)
 		weapon = weapon and weapon.id,
 		moves = f.text,
 		words = f.text,
+		style = f.style or Core.STYLE_ORDER[1],
 		notes = {},
 	}
-	if f.style and not f.id and not f.own and not weapon then
-		shown.open_style = f.style
-	end
 	Common.said(shown, "checked", "info", title, more)
 	Common.show(Common.BAR, shown, if weapon then nil else { "weapon" })
+	Common.practise(f.text, shown.style, weapon and weapon.id)
 	return { graph = id, says = title .. ": " .. more, page = "combos" }
 end

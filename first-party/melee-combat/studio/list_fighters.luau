@@ -34,6 +34,14 @@ local function drill_of(text)
 	return "Plays its own routine"
 end
 
+-- Whether `id`, the one thing a fighter was told to fight, can't be hurt.
+local function cannot_fight(id)
+	if Common.given(id) == nil or not Common.exists(id) then
+		return false
+	end
+	return Common.behaviour(Common.object(id), "health") == nil
+end
+
 function run(input)
 	local found = Common.fighters()
 	local fighters = {}
@@ -67,6 +75,7 @@ function run(input)
 				problem = if wrong > 0
 					then "Its moves have " .. wrong .. (if wrong == 1 then " mistake" else " mistakes") .. ". Open them in the combo editor."
 					elseif not health then "It has no health, so nothing can hurt it."
+					elseif cannot_fight(f.settings.only) then "The one it fights has no health, so its blows do nothing."
 					else nil,
 			}
 		end

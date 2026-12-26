@@ -22,7 +22,7 @@
           },
           "points": {
             "type": "array",
-            "description": "The line to paint along, each [x, y, z] or [x, z] in the world.",
+            "description": "The line to paint along, each [x, y, z] or [x, z] in the world, or [x, y] in a 2D game.",
             "items": {
               "type": "array",
               "items": {

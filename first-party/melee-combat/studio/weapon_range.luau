@@ -103,7 +103,7 @@ function run(input)
 	local one, more = Common.double(node, "You", place(-1, tall))
 	table.move(more, 1, #more, #edits + 1, edits)
 	local two
-	two, more = Common.double(node, "Target", place(1.4, tall), "#9fc6ffff", one)
+	two, more = Common.double(node, "Target", place(1.4, tall), "#bcd6ffff", true, one)
 	table.move(more, 1, #more, #edits + 1, edits)
 	table.insert(edits, { edit = "reparent_objects", objects = { one, two }, parent = { scene = scene } })
 	table.insert(edits, Common.set(one, "player", { int = 1 }))
@@ -118,6 +118,10 @@ function run(input)
 			if had and had.weapon then
 				table.insert(edits, Armoury.let_go(side.id, at))
 			end
+		end
+		-- The target goes for you and for nobody else.
+		if side.plays and Common.knows("only") then
+			settings.only = { object = one }
 		end
 		Common.give(edits, node, side.id, Common.FIGHT_ID, Common.FIGHTER, settings)
 		Common.give_facing(edits, outline, node, side.id)

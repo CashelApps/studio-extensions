@@ -12,7 +12,7 @@
           "children": [
             {
               "astryx": "Selector",
-              "key": "open_style",
+              "key": "style",
               "default": "fists",
               "props": {
                 "label": "Style",
@@ -35,7 +35,7 @@
             {
               "astryx": "Button",
               "run": "load_moves",
-              "args": {"from": "style", "style": {"bind": "open_style"}, "moves": "", "fighter": "", "weapon": ""},
+              "args": {"from": "style", "moves": "", "fighter": "", "weapon": ""},
               "props": {"label": "Open the style", "variant": "secondary", "icon": "book"}
             },
             {"field": {"kind": "object", "key": "fighter", "label": "Fighter"}},
@@ -51,6 +51,13 @@
               "run": "load_moves",
               "args": {"from": "weapon", "style": "", "moves": "", "fighter": ""},
               "props": {"label": "Open the weapon's", "variant": "secondary", "icon": "cube"}
+            },
+            {
+              "astryx": "Button",
+              "when": {"key": "moves", "not": ""},
+              "run": "pick",
+              "args": {"show": "page", "page": "frames"},
+              "props": {"label": "Practise them", "variant": "secondary", "icon": "play"}
             }
           ]
         },
@@ -128,7 +135,11 @@
                   "when": {"key": "moves", "not": ""},
                   "props": {"gap": 0},
                   "children": [
-                    {"astryx": "Text", "props": {"type": "supporting"}, "children": "The practice below plays:"},
+                    {
+                      "astryx": "Text",
+                      "props": {"type": "supporting"},
+                      "children": "As last checked, which Practice throws:"
+                    },
                     {"astryx": "Text", "bind": {"children": "moves"}, "props": {"type": "code", "maxLines": 3}}
                   ]
                 }

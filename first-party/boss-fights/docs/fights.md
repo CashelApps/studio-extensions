@@ -19,8 +19,9 @@ With several players, each fighter looks round again after an attack and
 may go for somebody else, so nobody is left out and nobody is chased
 alone.
 
-The drawing shows the player in the middle, who attacks now in red and
-who waits.
+The view under **Taking turns** plays the fight's biggest wave round a copy
+of your player, so you see who goes in and who hangs back. Move the
+sliders and it plays again.
 
 ```cashel-call
 {

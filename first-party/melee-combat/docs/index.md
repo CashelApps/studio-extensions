@@ -23,7 +23,8 @@ parry, dodge, lock on and tire. Whoever it hits reels, falls or flies.
 - [Fighters](fighters.md): everyone who can fight, and what holds them back.
 - [Weapons](weapons.md): the weapons your game owns, drawn, weighed and handed over.
 - [Combo editor](combos.md): draw which move follows which.
-- [Frame data](frames.md): how fast, how far and how safe every move is.
+- [Practice and frame data](frames.md): watch any string, and see how fast,
+  how far and how safe every move is.
 - [Try a bout](bout.md): two styles or Weapons fight ten times, and you see
   who wins.
 - [Every blow](blows.md): the 24 kinds of blow and the words moves use.

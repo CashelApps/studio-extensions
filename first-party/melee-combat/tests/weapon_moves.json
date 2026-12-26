@@ -155,6 +155,88 @@
       }
     },
     {
+      "tool": "practice",
+      "arguments": {
+        "from": "weapon",
+        "weapon": "Iron Sword",
+        "string": "cut, rise"
+      },
+      "expect": {
+        "says": "Iron Sword, only cut, rise",
+        "changes": true,
+        "game_has": "Iron Sword, to practise"
+      }
+    },
+    {
+      "tool": "practice",
+      "arguments": {
+        "from": "moves",
+        "moves": "start: light swing; swing: slash",
+        "holds": "Stone Maul"
+      },
+      "expect": {
+        "says": "These moves, played against a partner",
+        "changes": true,
+        "game_has": "Stone Maul, to practise"
+      }
+    },
+    {
+      "tool": "practice",
+      "arguments": {
+        "from": "moves",
+        "moves": "start: light swing; swing: slash",
+        "holds": "Thrown away"
+      },
+      "expect": {
+        "says": "These moves, played against a partner",
+        "changes": true
+      }
+    },
+    {
+      "tool": "practice",
+      "arguments": {
+        "show": "bout",
+        "one_weapon": "Hunter's Spear",
+        "two": "claws"
+      },
+      "expect": {
+        "says": "Hunter's Spear in blue against Claws in orange",
+        "changes": true
+      }
+    },
+    {
+      "tool": "practice",
+      "arguments": {
+        "show": "bout",
+        "one_weapon": "A kettle"
+      },
+      "expect": {
+        "stops": "no Weapon called A kettle"
+      }
+    },
+    {
+      "tool": "pick",
+      "arguments": {
+        "show": "weapon",
+        "weapon": "Iron Sword",
+        "style": "fists",
+        "page": "frames"
+      },
+      "expect": {
+        "changes": false
+      }
+    },
+    {
+      "tool": "pick",
+      "arguments": {
+        "show": "weapon",
+        "weapon": "A kettle"
+      },
+      "expect": {
+        "stops": "no Weapon called A kettle"
+      }
+    },
+    {
       "tool": "pick",
       "arguments": {
         "weapon": "Iron Sword",
