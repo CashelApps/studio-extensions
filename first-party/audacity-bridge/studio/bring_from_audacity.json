@@ -1,0 +1,15 @@
+{
+  "type": "object",
+  "properties": {
+    "asset": {
+      "type": "string",
+      "description": "The sound or music asset's id. Not needed when pressed on a sound in Assets."
+    },
+    "any_project": {
+      "type": "boolean",
+      "default": false,
+      "description": "Bring back the project in front in Audacity even if none of its tracks is named after the sound. Only when the builder says that project is the one."
+    }
+  },
+  "additionalProperties": false
+}

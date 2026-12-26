@@ -1,0 +1,10 @@
+Bridge for Audacity (cashel.audacity-bridge), made by Cashel.
+
+Audacity is a separate program, made by the Audacity Team and Muse Group
+under the GNU General Public License. Audacity is a registered trademark
+of MuseCY SM Ltd., named here only to say which program this plugin works
+with. This plugin is not made, endorsed or supported by them. It does not
+include Audacity or any of its code, files or artwork: Studio starts or
+talks to the copy of Audacity the person installed themselves, as its own
+program, through the scripting pipe Audacity offers. This plugin's own
+scripts, written from scratch by Cashel, run in Studio and not in Audacity.

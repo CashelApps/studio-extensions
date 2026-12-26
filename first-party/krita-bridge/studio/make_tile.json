@@ -1,0 +1,24 @@
+{
+  "type": "object",
+  "properties": {
+    "asset": {
+      "type": "string",
+      "description": "The picture's asset id. Not needed when pressed on a picture in Assets."
+    },
+    "assets": {
+      "type": "array",
+      "items": { "type": "string" },
+      "minItems": 1,
+      "maxItems": 16,
+      "description": "Several pictures to make repeat the same way, by asset id."
+    },
+    "blend": {
+      "type": "number",
+      "minimum": 0.02,
+      "maximum": 0.5,
+      "default": 0.25,
+      "description": "How much of the picture fades at each edge, as a share of its width and height. More hides a big difference in light between the edges, less keeps more of the picture as it is."
+    }
+  },
+  "additionalProperties": false
+}

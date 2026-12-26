@@ -1,0 +1,48 @@
+{
+  "type": "object",
+  "properties": {
+    "asset": {
+      "type": "string",
+      "description": "The picture to turn into the sheet, by asset id."
+    },
+    "file": {
+      "type": "string",
+      "minLength": 5,
+      "maxLength": 1000,
+      "description": "The full path of the builder's Krita file, ending in .kra. Ask them for it."
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 60,
+      "description": "What to call the animation, such as walk. The asset's id unless said."
+    },
+    "first": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 100000,
+      "description": "The first frame on Krita's timeline. The start of its clip unless said."
+    },
+    "last": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 100000,
+      "description": "The last frame on Krita's timeline. The end of its clip unless said."
+    },
+    "scale": {
+      "type": "number",
+      "minimum": 0.05,
+      "maximum": 1,
+      "default": 1,
+      "description": "How large to draw the frames, 1 for as they were drawn."
+    },
+    "columns": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 1024,
+      "description": "How many frames go in a row. Close to a square sheet unless said."
+    }
+  },
+  "required": ["asset", "file"],
+  "additionalProperties": false
+}

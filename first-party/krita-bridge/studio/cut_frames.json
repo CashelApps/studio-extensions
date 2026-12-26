@@ -1,0 +1,51 @@
+{
+  "type": "object",
+  "properties": {
+    "asset": {
+      "type": "string",
+      "description": "The sprite sheet, by asset id. It stays as it is."
+    },
+    "assets": {
+      "type": "array",
+      "items": { "type": "string" },
+      "minItems": 1,
+      "maxItems": 31,
+      "description": "The pictures to fill, by asset id: make each first as a copy of the sheet with set_asset."
+    },
+    "frames": {
+      "type": "array",
+      "items": { "type": "integer", "minimum": 0, "maximum": 1048575 },
+      "minItems": 1,
+      "maxItems": 31,
+      "description": "The frame for each picture in assets, in the same order, counted from 0 across and then down. The first ones unless said."
+    },
+    "columns": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 1024,
+      "description": "How many frames across, when the game has no frames for the sheet."
+    },
+    "rows": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 1024,
+      "description": "How many frames down, when the game has no frames for the sheet."
+    },
+    "margin": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 1024,
+      "default": 0,
+      "description": "Empty pixels around the whole sheet."
+    },
+    "spacing": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 1024,
+      "default": 0,
+      "description": "Empty pixels between frames."
+    }
+  },
+  "required": ["asset", "assets"],
+  "additionalProperties": false
+}

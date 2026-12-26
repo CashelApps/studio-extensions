@@ -1,0 +1,24 @@
+{
+  "app": "Krita's script runner",
+  "find": {
+    "macos": [
+      "/Applications/krita.app/Contents/MacOS/kritarunner",
+      "~/Applications/krita.app/Contents/MacOS/kritarunner"
+    ],
+    "windows": [
+      "C:/Program Files/Krita (x64)/bin/kritarunner.exe",
+      "C:/Program Files/Krita*/bin/kritarunner.exe"
+    ],
+    "linux": ["kritarunner"]
+  },
+  "version": ["--version"],
+  "least": "5.2",
+  "loader": "kritarunner",
+  "job": ["-s", "${loader}", "-f", "run"],
+  "script": "py",
+  "sends": ["png"],
+  "brings": ["png"],
+  "frame_data": true,
+  "get": "https://krita.org/en/download/",
+  "seconds": 300
+}

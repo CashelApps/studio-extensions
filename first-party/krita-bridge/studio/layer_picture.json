@@ -1,0 +1,99 @@
+{
+  "type": "object",
+  "properties": {
+    "asset": {
+      "type": "string",
+      "description": "The picture's asset id. Not needed when pressed on a picture in Assets."
+    },
+    "assets": {
+      "type": "array",
+      "items": { "type": "string" },
+      "minItems": 1,
+      "maxItems": 16,
+      "description": "The other pictures the layers show, by asset id. They stay as they are."
+    },
+    "layers": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 32,
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60,
+            "description": "What to call the layer. A name used before changes that layer."
+          },
+          "asset": {
+            "type": "string",
+            "description": "The picture it shows, by asset id. List it in assets as well."
+          },
+          "colour": {
+            "type": "string",
+            "pattern": "^#[0-9a-fA-F]{6}$",
+            "description": "The one colour it is filled with, as #rrggbb."
+          },
+          "blend": {
+            "type": "string",
+            "enum": ["normal", "multiply", "screen", "overlay", "add", "darken", "lighten", "soft_light", "hard_light", "dodge", "burn", "difference", "colour", "hue", "saturation"],
+            "default": "normal",
+            "description": "How it mixes with what is under it."
+          },
+          "opacity": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1,
+            "default": 1,
+            "description": "How solid it is, from 0 to 1."
+          },
+          "x": {
+            "type": "integer",
+            "minimum": -8192,
+            "maximum": 8192,
+            "default": 0,
+            "description": "Pixels from the left of the picture to the left of the layer."
+          },
+          "y": {
+            "type": "integer",
+            "minimum": -8192,
+            "maximum": 8192,
+            "default": 0,
+            "description": "Pixels from the top of the picture to the top of the layer."
+          },
+          "width": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 8192,
+            "description": "The width to draw its asset at, in pixels. With height left out it keeps its shape."
+          },
+          "height": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 8192,
+            "description": "The height to draw its asset at, in pixels. With width left out it keeps its shape."
+          },
+          "pixel_art": {
+            "type": "boolean",
+            "default": false,
+            "description": "Whether to keep hard pixel edges when its asset is drawn at another size."
+          },
+          "inside": {
+            "type": "boolean",
+            "description": "Whether it shows only where the picture under it is solid. On for a colour and off for a picture unless said."
+          },
+          "remove": {
+            "type": "boolean",
+            "default": false,
+            "description": "Take the layer with this name out."
+          }
+        },
+        "required": ["name"],
+        "additionalProperties": false
+      },
+      "description": "The layers to add or change, the lowest first. New ones go on top."
+    }
+  },
+  "required": ["layers"],
+  "additionalProperties": false
+}

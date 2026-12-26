@@ -1,0 +1,101 @@
+{
+  "id": "cashel.krita-bridge",
+  "name": "Bridge for Krita",
+  "version": "1.0.0",
+  "maker": "Cashel",
+  "licence": "Proprietary, with its Krita scripts under the MIT licence",
+  "description": "Paint a game's textures and sprites in your own copy of Krita, or have it build layers, put on filters, lay out animation frames and make repeating tiles in the background. Each result comes back to the same asset as one change that Undo takes back.",
+  "needs": { "studio_tools": 4, "sockets": 7, "script_api": 1 },
+  "docs": "docs",
+  "skill": "skills/krita-bridge",
+  "reaches": {
+    "reads_game": "Sends the pictures you pick to Krita as PNG files.",
+    "changes_game": "Brings what Krita made back as a new copy of the same picture.",
+    "apps": "Opens Krita, the painting program on your computer, on your pictures, and runs this plugin's own scripts in Krita's script runner to read, change and write them. One tool also reads the Krita file you name."
+  },
+  "studio_parts": [
+    {
+      "kind": "bridge",
+      "id": "edit",
+      "adapter": "krita/edit.json"
+    },
+    {
+      "kind": "bridge",
+      "id": "jobs",
+      "adapter": "krita/jobs.json"
+    },
+    {
+      "kind": "tool",
+      "id": "edit_in_krita",
+      "runs": "bridge",
+      "bridge": "edit",
+      "app": "open",
+      "description": "Open a picture, sprite sheet or tile set in Krita for the builder to paint on. Each save there, with Ctrl+S or Cmd+S, updates the same asset. Krita saves it flat: to keep layers, the builder also saves a Krita file of their own.",
+      "input": "studio/edit_in_krita.json",
+      "faces": [
+        { "socket": "tab.assets.item", "label": "Edit in Krita" }
+      ]
+    },
+    {
+      "kind": "tool",
+      "id": "make_tile",
+      "runs": "bridge",
+      "bridge": "jobs",
+      "script": "krita/tile.py",
+      "description": "Make pictures repeat with no seam, in Krita in the background: each is laid over itself moved by half and faded out towards its edges, sideways and then up and down, so opposite edges meet. The size stays the same. A picture with see-through parts is refused. Reports the step across the edges before and after. Updates the same assets in one undoable change.",
+      "input": "studio/make_tile.json",
+      "faces": [
+        { "socket": "tab.assets.item", "label": "Make a tile in Krita" },
+        { "socket": "assistant.commands", "label": "texture-tile" }
+      ]
+    },
+    {
+      "kind": "tool",
+      "id": "filter_picture",
+      "runs": "bridge",
+      "bridge": "jobs",
+      "script": "krita/filter.py",
+      "description": "Put a filter on pictures in Krita in the background: blur, sharpen, colour, tint, grey, invert, posterise, pixelate, oil_paint or normal_map (from how bright the picture is), each with its own settings, or any other of Krita's filters by Krita's name for it. Say repeats for a texture that tiles, so its edges still meet. Updates the same assets in one undoable change.",
+      "input": "studio/filter_picture.json",
+      "faces": [
+        { "socket": "assistant.commands", "label": "picture-filter" }
+      ]
+    },
+    {
+      "kind": "tool",
+      "id": "layer_picture",
+      "runs": "bridge",
+      "bridge": "jobs",
+      "script": "krita/layers.py",
+      "description": "Build a picture up from layers in Krita in the background. The picture stays at the bottom, and each named layer over it shows another picture of the game or one colour, with a blend, an opacity and a place. The layers are kept: a later call changes, moves or takes out one by its name, until the picture changes some other way. The flat result updates the same asset in one undoable change.",
+      "input": "studio/layer_picture.json",
+      "faces": [
+        { "socket": "assistant.commands", "label": "picture-layers" }
+      ]
+    },
+    {
+      "kind": "tool",
+      "id": "animation_to_sheet",
+      "runs": "bridge",
+      "bridge": "jobs",
+      "script": "krita/animation.py",
+      "description": "Turn an animation the builder drew on Krita's timeline into a sprite sheet, in the background. It reads the Krita file they name and changes nothing in it, lays each different drawing out once with how long it stays, and brings the sheet back with its animation, so the objects that show the picture can play it. A job can't make a new asset, so name a picture that exists as asset. One undoable change.",
+      "input": "studio/animation_to_sheet.json",
+      "faces": [
+        { "socket": "assistant.commands", "label": "sprite-frames" }
+      ]
+    },
+    {
+      "kind": "tool",
+      "id": "cut_frames",
+      "runs": "bridge",
+      "bridge": "jobs",
+      "script": "krita/frames.py",
+      "description": "Take single frames of a sprite sheet out as pictures of their own, in Krita in the background: by the frames the game has for the sheet, or by even columns and rows. Name the sheet as asset and copies made first with set_asset as assets, one for each frame. The sheet stays as it is. All copies change in one undoable change.",
+      "input": "studio/cut_frames.json",
+      "faces": [
+        { "socket": "assistant.commands", "label": "sprite-cut" }
+      ]
+    }
+  ]
+}

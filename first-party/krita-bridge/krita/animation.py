@@ -1,0 +1,139 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Cashel. See NOTICE-cashel.krita-bridge.txt.
+"""Lay the frames of an animation drawn in Krita out as a sprite sheet."""
+
+import json
+import math
+import os
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import cashel_job as kit  # noqa: E402
+
+# The most frames the game reads from one sheet.
+MOST_FRAMES = 1024
+
+
+def chosen_file(words):
+    """The person's Krita file, which this only reads."""
+    kit.require(isinstance(words, str) and os.path.isabs(words)
+                and words.lower().endswith(".kra"),
+                "Give file as the full path of the Krita file with the animation, ending in .kra.")
+    kit.require(os.path.isfile(words), "There is no Krita file at that path.")
+    return words
+
+
+def drawings(document, first, last, most):
+    """Each different drawing from frame `first` to `last`, at most
+    `most`, and how many frames it stays: one held for three frames is one
+    drawing."""
+    found = []
+    for at in range(first, last + 1):
+        document.setCurrentTime(at)
+        kit.finished(document)
+        shown = kit.pixels(document)
+        if found and found[-1][0].data == shown.data:
+            found[-1][1] += 1
+        else:
+            kit.require(len(found) < most, "A sheet holds at most %d drawings of this size. "
+                        "Choose fewer frames with first and last, or a smaller scale." % most)
+            found.append([shown, 1])
+    return found
+
+
+def laid_out(count, width, height, most, asked):
+    """How many columns fit `count` frames in a sheet no wider or higher
+    than `most`, close to square unless `asked`."""
+    columns = min(asked, count) if asked else min(
+        count, most // width, math.ceil(math.sqrt(count * height / width)))
+    # A nearly square sheet can be a row too high for the last few.
+    while not asked and -(-count // columns) * height > most:
+        columns += 1
+    rows = -(-count // columns)
+    kit.require(columns * width <= most and rows * height <= most,
+                "%d drawings of %d x %d pixels don't fit a sheet of at most %d pixels on a side. "
+                "Choose fewer frames or a smaller scale." % (count, width, height, most))
+    return columns, rows
+
+
+def animation_to_sheet(job):
+    picture = job.named(job.arguments.get("asset"))
+    kit.require(picture is not None, "Name the picture to fill as asset.")
+    document = kit.opened(chosen_file(job.arguments.get("file")), "that file")
+    kit.require(document.animationLength() > 0 and any(
+        node.animated() for node in every(document.rootNode())),
+        "That Krita file has no animation in it. Draw its frames on Krita's timeline first.")
+    speed = document.framesPerSecond()
+    starts, ends = document.fullClipRangeStartTime(), document.fullClipRangeEndTime()
+    first = job.number("first", starts, 0, 100000, True)
+    last = job.number("last", ends, 0, 100000, True)
+    kit.require(first <= last, "Choose a last frame that isn't before the first.")
+    kit.require(last - first < 10000, "That is more than 10,000 frames. Choose first and last.")
+    scale = job.number("scale", 1, 0.05, 1)
+    if scale < 1:
+        kit.require(min(document.width(), document.height()) * scale >= 1, "That scale is too small.")
+        document.scaleImage(max(1, round(document.width() * scale)),
+                            max(1, round(document.height() * scale)),
+                            int(document.xRes()), int(document.yRes()), "Bicubic")
+        kit.finished(document)
+    width, height = document.width(), document.height()
+    most = min(int(picture.get("most_side") or 4096), 8192)
+    fit = (most // width) * (most // height)
+    kit.require(fit > 0, "Its frames are %d x %d pixels, larger than a sheet's %d pixels on a side. "
+                "Choose a smaller scale." % (width, height, most))
+    found = drawings(document, first, last, min(MOST_FRAMES, fit))
+    kit.require(any(shown.data.count(0) != len(shown.data) for shown, _ in found),
+                "Those frames are all empty.")
+    columns, rows = laid_out(len(found), width, height, most,
+                             job.number("columns", None, 1, 1024, True))
+    sheet, layer = kit.blank("Sheet", document, columns * width, rows * height)
+    frames, shown_for = [], 0
+    for at, (shown, held) in enumerate(found):
+        x, y = at % columns * width, at // columns * height
+        kit.fill(layer, shown, x, y)
+        # Rounded from the start each time, so a long animation keeps time.
+        until = shown_for + held
+        time = round(1000 * until / speed) - round(1000 * shown_for / speed)
+        shown_for = until
+        frames.append({
+            "filename": "%s %d" % (picture["asset"], at),
+            "frame": {"x": x, "y": y, "w": width, "h": height},
+            "rotated": False, "trimmed": False,
+            "spriteSourceSize": {"x": 0, "y": 0, "w": width, "h": height},
+            "sourceSize": {"w": width, "h": height},
+            "duration": max(1, min(65535, time)),
+        })
+    path = kit.saved(sheet, job, picture)
+    with open(path, "rb") as file:
+        data = file.read()
+    name = (job.arguments.get("name") or "").strip() or picture["asset"]
+    told = {
+        "frames": frames,
+        "meta": {
+            "app": "Krita", "format": "RGBA8888", "scale": "1",
+            "size": {"w": columns * width, "h": rows * height},
+            "frameTags": [{"name": name, "from": 0, "to": len(frames) - 1,
+                           "direction": "forward"}],
+            "picture": {"bytes": len(data), "ends": data[-32:].hex()},
+        },
+    }
+    beside = kit.inside(job.folder, "back", picture["asset"] + ".json")
+    with open(job.scratch("sheet.json"), "w", encoding="utf-8") as file:
+        json.dump(told, file)
+    os.replace(job.scratch("sheet.json"), beside)
+    kit.publish(path, job, picture)
+    sheet.close()
+    document.close()
+    return ("%s is now a sheet of %d drawing%s, %d x %d pixels each in %d column%s, as the "
+            "animation %s: %.2f seconds at %d frames a second." % (
+                kit.label(picture), len(found), "" if len(found) == 1 else "s", width, height,
+                columns, "" if columns == 1 else "s", name, shown_for / speed, speed))
+
+
+def every(node):
+    for child in node.childNodes():
+        yield child
+        yield from every(child)
+
+
+kit.run("animation_to_sheet", animation_to_sheet)

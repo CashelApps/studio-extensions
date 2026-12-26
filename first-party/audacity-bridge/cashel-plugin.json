@@ -1,0 +1,117 @@
+{
+  "id": "cashel.audacity-bridge",
+  "name": "Bridge for Audacity",
+  "version": "1.0.0",
+  "maker": "Cashel",
+  "licence": "Proprietary",
+  "description": "Edit a game's sound or music in your own copy of Audacity, or trim, normalise, loop, vary or split it into stems for you. Each result comes back to the same asset as one change that Undo takes back.",
+  "needs": { "studio_tools": 4, "sockets": 7, "script_api": 1 },
+  "docs": "docs",
+  "skill": "skills/audacity-bridge",
+  "reaches": {
+    "reads_game": "Sends the sounds and music you pick to Audacity as WAV files.",
+    "changes_game": "Brings what Audacity made back as a new copy of the same sound.",
+    "apps": "Opens Audacity, the audio program on your computer, on your sounds, and asks it for a fixed list of commands to change and export them."
+  },
+  "studio_parts": [
+    {
+      "kind": "bridge",
+      "id": "edit",
+      "adapter": "audacity/edit.json"
+    },
+    {
+      "kind": "bridge",
+      "id": "jobs",
+      "adapter": "audacity/jobs.json"
+    },
+    {
+      "kind": "tool",
+      "id": "edit_in_audacity",
+      "runs": "bridge",
+      "bridge": "edit",
+      "app": "open",
+      "description": "Open a sound or music in Audacity for the builder to work on. Each time they export it over the file Studio gave it, with File > Export Audio, Studio updates the same asset. The answer names that file. Saving a project in Audacity keeps their work there and changes nothing in the game.",
+      "input": "studio/edit_in_audacity.json",
+      "faces": [
+        { "socket": "tab.assets.item", "label": "Edit in Audacity" }
+      ]
+    },
+    {
+      "kind": "tool",
+      "id": "bring_from_audacity",
+      "runs": "bridge",
+      "bridge": "jobs",
+      "script": "audacity/project.luau",
+      "app": "running",
+      "description": "Bring the mix of the project open in Audacity back to the sound it was opened on with Edit in Audacity, without exporting it by hand. It takes the project in front, and refuses one with no track named after the sound. Changes nothing in Audacity but what is selected. Needs Audacity 3 with its scripting on. Updates the same asset in one undoable change.",
+      "input": "studio/bring_from_audacity.json",
+      "faces": [
+        { "socket": "tab.assets.item", "label": "Bring back from Audacity" }
+      ]
+    },
+    {
+      "kind": "tool",
+      "id": "trim_sound",
+      "runs": "bridge",
+      "bridge": "jobs",
+      "script": "audacity/sounds.luau",
+      "description": "Trim sounds with Audacity: cut the quiet start and end below silence_db (default -50 dB), keeping pad seconds (default 0.01), or keep start to end for one sound. Each cut gets a short fade. Needs Audacity 3, closed, with its scripting on. Updates the same assets in one undoable change.",
+      "input": "studio/trim_sound.json",
+      "faces": [
+        { "socket": "tab.assets.item", "label": "Trim silence in Audacity" },
+        { "socket": "assistant.commands", "label": "sound-trim" }
+      ]
+    },
+    {
+      "kind": "tool",
+      "id": "normalise_sound",
+      "runs": "bridge",
+      "bridge": "jobs",
+      "script": "audacity/sounds.luau",
+      "description": "Normalise sounds with Audacity: to a peak level (default -1 dB), or to a loudness in LUFS (default -16) held under a -1 dB peak; loudness needs a sound of at least 0.4 seconds. Measures the result and reports it. Needs Audacity 3, closed, with its scripting on. Updates the same assets in one undoable change.",
+      "input": "studio/normalise_sound.json",
+      "faces": [
+        { "socket": "tab.assets.item", "label": "Normalise in Audacity" },
+        { "socket": "assistant.commands", "label": "sound-normalise" }
+      ]
+    },
+    {
+      "kind": "tool",
+      "id": "make_loop",
+      "runs": "bridge",
+      "bridge": "jobs",
+      "script": "audacity/sounds.luau",
+      "description": "Make sounds loop seamlessly with Audacity: the end of the looping part is crossfaded into its start (default 0.25 seconds), so the result is that much shorter and repeats without a click. Say kind steady for a hum or a held tone, so the blend stays at one level. A blend that would clip turns the loop down. Needs Audacity 3, closed, with its scripting on. Updates the same assets in one undoable change.",
+      "input": "studio/make_loop.json",
+      "faces": [
+        { "socket": "tab.assets.item", "label": "Make a loop in Audacity" },
+        { "socket": "assistant.commands", "label": "sound-loop" }
+      ]
+    },
+    {
+      "kind": "tool",
+      "id": "make_variations",
+      "runs": "bridge",
+      "bridge": "jobs",
+      "script": "audacity/sounds.luau",
+      "description": "Fill copies of a sound with variations made by Audacity: each is pitched, sped up or slowed and made louder or quieter by a different amount within the ranges given, and kept under full scale. Name the source as asset and copies made first with set_asset as assets. Needs Audacity 3, closed, with its scripting on. All copies change in one undoable change.",
+      "input": "studio/make_variations.json",
+      "faces": [
+        { "socket": "assistant.commands", "label": "sound-variations" }
+      ]
+    },
+    {
+      "kind": "tool",
+      "id": "render_stems",
+      "runs": "bridge",
+      "bridge": "jobs",
+      "script": "audacity/project.luau",
+      "app": "running",
+      "description": "Render stems from the project open in Audacity: each named track into its own sound, all the length of the whole project. A job can't make new assets, so make a copy of the music for each stem first with set_asset and name them as assets, with one track name for each in tracks. Changes nothing in Audacity but what is selected. Needs Audacity 3 with its scripting on. All stems change in one undoable change.",
+      "input": "studio/render_stems.json",
+      "faces": [
+        { "socket": "assistant.commands", "label": "music-stems" }
+      ]
+    }
+  ]
+}

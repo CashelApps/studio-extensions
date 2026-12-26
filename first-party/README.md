@@ -1,12 +1,14 @@
 # Cashel plugin sources
 
-These are the eight plugins made by Cashel. Each folder contains a Studio plugin manifest, documentation, a skill and the source it uses. You can inspect a plugin at a specific commit. The folder links below open the source. A Marketplace install also requires a reviewed release and Cashel’s approval.
+These are the plugins made by Cashel. Each folder contains a Studio plugin manifest, documentation, a skill and the source it uses. You can inspect a plugin at a specific commit. The folder links below open the source. A Marketplace install also requires a reviewed release and Cashel’s approval.
 
 | Plugin | What it does | Try it with |
 | --- | --- | --- |
 | [Aseprite Bridge](aseprite-bridge/docs/index.md) | Edit and rescale pixel art in your installed copy of Aseprite. | A copy of a small sprite |
 | [Behaviour Trees](behaviour-trees/docs/index.md) | Build and check character behaviours. | A character with patrol points |
 | [Blender Bridge](blender-bridge/docs/index.md) | Edit models and reduce geometry in your installed copy of Blender. | A copy of a static model |
+| [Bridge for Audacity](audacity-bridge/docs/index.md) | Edit sounds and music in your installed copy of Audacity, or trim, normalise, loop, vary and split them into stems. | A copy of a short sound effect |
+| [Bridge for Krita](krita-bridge/docs/index.md) | Paint textures and sprites in your installed copy of Krita, or make tiles, put on filters, build layers and lay out animation frames. | A copy of a small texture |
 | [Camera Kit](camera-kit/docs/index.md) | Frame a target, follow a path or switch cameras by priority. | Two shots with different priorities |
 | [Dialogue and Quests](dialogue-quests/docs/index.md) | Give characters conversations and link them to quest objectives. | A short conversation with two choices |
 | [Project Health](project-health/docs/index.md) | Check a game and explain which problems to fix first. | A quick check on a saved game |
@@ -15,7 +17,7 @@ These are the eight plugins made by Cashel. Each folder contains a Studio plugin
 
 ## Review a change
 
-Read the manifest and the skill first. Check each declared permission and every program the plugin can start. Compare the implementation with the previous version and try the example in a disposable game. The two editor bridges require their respective external applications for an end-to-end editor test.
+Read the manifest and the skill first. Check each declared permission and every program the plugin can start. Compare the implementation with the previous version and try the example in a disposable game. Each editor bridge requires its external application for an end-to-end editor test.
 
 On a computer with the Studio command-line tools, run the following from the repository root, substituting the folder you want to check.
 
@@ -27,9 +29,9 @@ cashel-studio plugin test first-party/camera-kit
 
 For a local build, run `python scripts/first_party.py --compare camera-kit <path-to-package>` from this checkout. This checks every source file against the package and verifies its file list. Read the generated `NOTICE` and `docs/REFERENCE.md` before approving a release.
 
-The eight plugin skills are also available individually. If you already have the plugin, it includes the same skill. Keep just one copy in Studio.
+The plugin skills are also available individually. If you already have the plugin, it includes the same skill. Keep just one copy in Studio.
 
-A directory skill can be read independently. Its plugin tools are available only after the person installs the plugin and enables it for a game. The plugin folders are the source of the eight bundled skills. See [Contributing](../CONTRIBUTING.md#skills) to refresh the directory copies.
+A directory skill can be read independently. Its plugin tools are available only after the person installs the plugin and enables it for a game. The plugin folders are the source of the bundled skills. See [Contributing](../CONTRIBUTING.md#skills) to refresh the directory copies.
 
 ## Distribution
 
