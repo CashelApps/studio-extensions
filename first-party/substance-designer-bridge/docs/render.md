@@ -8,6 +8,18 @@ Ask the assistant to change a model's Designer material, for example "make the c
 
 The job has ten minutes. A model with no material yet gets the plain one, so the next **Make material in Substance Designer** carries on from it.
 
+To see the sliders and the maps the graph gives, without changing anything:
+
+```cashel-call
+{
+  "tool": "list_material_inputs",
+  "arguments": { "asset": "crate" },
+  "expect": { "says": "maps:" }
+}
+```
+
+To make the maps again at half the usual size:
+
 ```cashel-call
 {
   "tool": "render_material",

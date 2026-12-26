@@ -31,6 +31,8 @@ These are the plugins made by Cashel. Each folder contains a Studio plugin manif
 | [Wwise Bridge](wwise-bridge/docs/index.md) | Bring a selected Wwise event into a game and follow changes through WAAPI. | A test event using a sound already in the game |
 | [ZBrush Bridge](zbrush-bridge/docs/index.md) | Sculpt in ZBrush, then simplify the mesh and bake detail in Blender. | A copy of a static prop |
 
+The Spine, FMOD Studio and Wwise bridges require a Studio build that supports rig and cue imports. They run locally with Python 3.10 or newer. Check each guide for supported versions and export limits.
+
 ## Review a change
 
 Read the manifest and the skill first. Check each declared permission and every program the plugin can start. Compare the implementation with the previous version and try the example in a disposable game. Each editor bridge requires its external application for an end-to-end editor test.
@@ -51,6 +53,6 @@ A directory skill can be read independently. Its plugin tools are available only
 
 ## Distribution
 
-The plugin manifests record the existing proprietary licences. See each plugin’s notices for credits and separately licensed components, including the Blender scripts. Publishing this source does not change those terms.
+The plugin manifests record the existing proprietary licences. See each plugin’s notices for credits and separately licensed components, including the Blender, GIMP, Krita, Photoshop and Substance scripts. Publishing this source does not change those terms.
 
 Keep packages, test keys and editor files out of the source tree. Release listings belong in [plugins](../plugins) after a public release exists and passes the [submission checks](../CONTRIBUTING.md#plugins).

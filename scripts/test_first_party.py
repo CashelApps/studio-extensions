@@ -74,18 +74,46 @@ class FirstParty(unittest.TestCase):
                 extra.unlink()
 
     def test_notice_and_component_licence_require_review(self):
-        with tempfile.TemporaryDirectory() as scratch:
-            root = Path(scratch) / "blender-bridge"
-            copytree(ROOT / "first-party" / "blender-bridge", root)
-            manifest = root / "cashel-plugin.json"
-            original = manifest.read_bytes()
-            manifest.write_bytes(original.replace(b"Proprietary", b"Other"))
-            with self.assertRaisesRegex(ValueError, "licence"):
-                first_party.inspect_source(root)
-            manifest.write_bytes(original)
-            (root / "NOTICE-cashel.blender-bridge.txt").unlink()
-            with self.assertRaisesRegex(ValueError, "notice"):
-                first_party.inspect_source(root)
+        for slug in ("blender-bridge", "houdini-bridge", "krita-bridge", "zbrush-bridge"):
+            with self.subTest(slug=slug), tempfile.TemporaryDirectory() as scratch:
+                root = Path(scratch) / slug
+                copytree(ROOT / "first-party" / slug, root)
+                manifest = root / "cashel-plugin.json"
+                original = manifest.read_bytes()
+                manifest.write_bytes(original.replace(b"Proprietary", b"Other"))
+                with self.assertRaisesRegex(ValueError, "licence"):
+                    first_party.inspect_source(root)
+                manifest.write_bytes(original)
+                (root / f"NOTICE-cashel.{slug}.txt").unlink()
+                with self.assertRaisesRegex(ValueError, "notice"):
+                    first_party.inspect_source(root)
+
+    def test_magicavoxel_bridge_only_opens_the_app_on_the_models_file(self):
+        plugin = ROOT / "first-party" / "magicavoxel-bridge"
+        manifest = json.loads((plugin / "cashel-plugin.json").read_text(encoding="utf-8"))
+        adapter = json.loads((plugin / "magicavoxel" / "bridge.json").read_text(encoding="utf-8"))
+        # MagicaVoxel runs no scripts: the bridge only opens it on the
+        # model's own .vox file, and brings each save of that file back.
+        self.assertEqual(adapter["open"], ["${file}"])
+        self.assertEqual((adapter["sends"], adapter["brings"]), (["vox"], ["vox"]))
+        for key in ("script", "job", "seconds", "version", "least"):
+            self.assertNotIn(key, adapter)
+        # MagicaVoxel is made for macOS and Windows only.
+        self.assertEqual(set(adapter["find"]), {"macos", "windows"})
+        # A program is never looked for where downloads land, where any
+        # page can leave a file of that name; the person picks one there.
+        for path in sum(adapter["find"].values(), []):
+            self.assertNotRegex(path.casefold(), r"/(downloads|desktop)/", path)
+        tools = [part for part in manifest["studio_parts"] if part["kind"] == "tool"]
+        self.assertEqual([(t["runs"], t.get("app"), "script" in t) for t in tools],
+                         [("bridge", "open", False)])
+        self.assertEqual([p for p in plugin.rglob("*") if p.is_file() and p.suffix not in {".json", ".md", ".txt"}],
+                         [], "the plugin holds no scripts or programs")
+        notice = (plugin / "NOTICE-cashel.magicavoxel-bridge.txt").read_text(encoding="utf-8")
+        self.assertIn("not\nmade, endorsed or supported by MagicaVoxel's maker", notice)
+        for page in ("README.md", "docs/index.md"):
+            self.assertIn("not made, endorsed or supported by MagicaVoxel's maker",
+                          (plugin / page).read_text(encoding="utf-8"))
 
     def test_level_bridges_open_only_the_level_and_run_only_their_own_script(self):
         tiled = ROOT / "first-party" / "tiled-bridge"

@@ -26,17 +26,20 @@ PLUGIN = ROOT / "first-party" / "maya-bridge"
 SCRIPTS = PLUGIN / "maya"
 # The plug-in's folder is checked file by file, so leave no compiled copies in it.
 sys.dont_write_bytecode = True
-sys.path.insert(0, str(SCRIPTS))
-sys.path.insert(1, str(Path(__file__).resolve().parent))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-import cashel_bones as bones  # noqa: E402
-import cashel_glb as glb  # noqa: E402
-import cashel_job as job  # noqa: E402
-import cashel_maths as maths  # noqa: E402
-import maya_standin as standin  # noqa: E402
+from own_modules import OwnModules  # noqa: E402
 
-cmds = standin.install()
-import cashel_maya  # noqa: E402
+OWN = OwnModules(SCRIPTS)
+setUpModule, tearDownModule = OWN.set_up, OWN.leave
+with OWN:
+    import cashel_bones as bones
+    import cashel_glb as glb
+    import cashel_job as job
+    import cashel_maths as maths
+    import maya_standin as standin
+    cmds = standin.install()
+    import cashel_maya
 
 PNG = b"\x89PNG\r\n\x1a\n" + b"\x00" * 24
 CONTENT = "sha256:" + "a" * 64

@@ -20,15 +20,19 @@ sys.dont_write_bytecode = True
 ROOT = Path(__file__).resolve().parents[1]
 PLUGIN = ROOT / "first-party" / "marvelous-designer-bridge"
 HELPERS = PLUGIN / "marvelous"
-sys.path.insert(0, str(HELPERS))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-import cashel_fit as fit  # noqa: E402
-import cashel_glb as glb  # noqa: E402
-import cashel_job as job  # noqa: E402
-import cashel_marvelous as md_side  # noqa: E402
-import cashel_obj as obj  # noqa: E402
 from marvelous_standin import Marvelous  # noqa: E402
+from own_modules import OwnModules  # noqa: E402
+
+OWN = OwnModules(HELPERS)
+setUpModule, tearDownModule = OWN.set_up, OWN.leave
+with OWN:
+    import cashel_fit as fit
+    import cashel_glb as glb
+    import cashel_job as job
+    import cashel_marvelous as md_side
+    import cashel_obj as obj
 
 JOB = "0123456789abcdef01234567"
 GARMENT = {"name": "Shirt", "points": [(0, 1, 0), (1, 1, 0), (0, 2, 0)], "normals": [(0, 0, 1)] * 3,

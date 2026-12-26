@@ -11,7 +11,7 @@
   "reaches": {
     "reads_game": "Sends the pictures you pick to Photoshop as PNG files.",
     "changes_game": "Brings what Photoshop made back as a new copy of the same picture.",
-    "apps": "Runs macOS's own osascript, which asks your installed Adobe Photoshop to run this plugin's own scripts through Photoshop's scripting, to read, change and write back your pictures. Photoshop opens on screen while it works."
+    "apps": "Runs macOS's own osascript, which asks your installed Adobe Photoshop to run this plugin's scripts. They read, change and write back your pictures. Photoshop opens on screen while it works."
   },
   "studio_parts": [
     {
