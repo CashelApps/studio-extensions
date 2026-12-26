@@ -1,6 +1,6 @@
 ---
 name: huge-battles
-description: Use Huge battles in Cashel Studio to make or change army battles with regiments, formations, morale, generals, commanding, battle plans, forecasts, a battle map and orders on screen, or a hero in the middle of a war.
+description: Use Huge battles in Cashel Studio to make or change army battles with regiments, formations, morale, generals, commanding, battle plans, forecasts, levels tuned from easy to hard, a battle map and orders on screen, or a hero in the middle of a war.
 ---
 
 # Huge battles
@@ -72,6 +72,27 @@ leaves the player about 1 win in 3, and `easy` about 7 in 10. The forecast
 knows no walls or water and nothing about how well a person plays. Run it
 again after changing regiments or rules.
 
+## Levels
+
+A game of several battles has one scene for each, in the order they are
+played. The first battle is the first level.
+
+- `add_level` copies a level's scene, ground and all, and fights another
+  battle in it: `{"name":"The ford","army_1":"...","army_2":"...","x":120,"z":-40,"turn":90}`.
+  Leave the armies out to keep the same ones. Give each level a place, a
+  side to come from, a light and an enemy of its own, or they feel the same.
+- `tune_levels` then plays every level many times and sizes each enemy, so
+  the first is won about 95 times in 100 and the last about 40. Change that
+  with `first`, `last` and `shape`. Run it last: any change to a level's
+  armies, places or rules undoes what is known of it.
+- `read_levels` says how each stands. `set_level` renames, moves or removes
+  one, or gives it a number of its own with `wins`.
+- Won battles lead to the next level from the end screen. Say to the person
+  that the numbers come from battles the Studio played by itself, never from
+  people.
+- Other tools take `level` (a name, a number or a scene) and otherwise work
+  on the one open in the planner, or the game's first.
+
 ## Make the soldiers look right
 
 New battles in 3D draw plain shapes in the army's colour. Replace them for
@@ -95,8 +116,13 @@ any game that should look finished, one model for each kind that matters:
 5. Put it on an object with `template` true, no body and no collider, named
    `figure_<army>_<kind>` for one army, such as `figure_red_archers`, or
    `figure_<kind>` for all of them. The armies are `blue`, `red`, `gold` and
-   `green`. New regiments wear it by themselves. For ones already there run
-   `set_regiments` with `{"which":"red archers","figure":"figure_red_archers"}`.
+   `green`. New regiments wear it by themselves, and a kind with no look yet
+   borrows its nearest one's, as skirmishers do an archer's. For ones already
+   there run `set_regiments` with
+   `{"which":"red archers","figure":"figure_red_archers"}`.
+6. A banner of its own: bind a model to the `Flag` of one regiment, the object
+   inside it, and set the pole's colour and size on the regiment. Whoever
+   joins that army later, in this level or a new one, carries the same.
 
 Light the field for a view from far off: the soldiers' shadows are what sets
 them on the ground. A battle seen from above gives the world a

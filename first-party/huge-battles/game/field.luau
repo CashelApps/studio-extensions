@@ -108,18 +108,19 @@ local function read_live(p: number)
 end
 
 -- What doesn't: kind, army, side, general, stands its ground, seconds until
--- it arrives, whether it is drawn as ranks, soldiers to each figure, and
--- whether a flat object stretches to its block.
+-- it arrives, whether it is drawn as ranks, soldiers to each figure, whether
+-- a flat object stretches to its block, and how far apart its ranks are set to
+-- stand, in centimetres.
 local function pack_made(r): number
 	return r.kind + 128 * (r.army + 8 * (r.side + 8 * ((if r.general then 1 else 0) + 2 * (
-		(if r.stance == "stand" then 1 else 0) + 2 * (min(4095, r.arrive) + 4096 * ((if r.ranked then 1 else 0) + 2 * (min(255, r.per_figure) + (if r.fits then 256 else 0))))
+		(if r.stance == "stand" then 1 else 0) + 2 * (min(4095, r.arrive) + 4096 * ((if r.ranked then 1 else 0) + 2 * (min(255, r.per_figure) + 256 * ((if r.fits then 1 else 0) + 2 * min(8191, r.gap)))))
 	))))
 end
 
 local function read_made(p: number)
 	local kind, army, side = p % 128, floor(p / 128) % 8, floor(p / 1024) % 8
 	p = floor(p / 8192)
-	return kind, army, side, p % 2 == 1, floor(p / 2) % 2 == 1, floor(p / 4) % 4096, floor(p / 16384) % 2 == 1, floor(p / 32768) % 256, p >= 8388608
+	return kind, army, side, p % 2 == 1, floor(p / 2) % 2 == 1, floor(p / 4) % 4096, floor(p / 16384) % 2 == 1, floor(p / 32768) % 256, floor(p / 8388608) % 2 == 1, floor(p / 16777216)
 end
 
 -- Two times in one number, in thousandths of a second: how long it has stood
@@ -289,7 +290,11 @@ local function join(b, book, battle, object, x: number, y: number, z: number)
 		fz = fz,
 	})
 	r.kind, r.form = kind, form
-	r.ranked = Field.has(object, OfRanks.part)
+	-- Only ranks have this setting. An object can carry their shared values
+	-- without them, in a game that draws its regiments its own way.
+	local apart = game.setting(object, "side_gap", OfRanks.part)
+	r.ranked = apart ~= nil
+	r.gap = if apart then floor(apart * 100 + 0.5) else 0
 	r.per_figure = said("per_figure")
 	r.fits = b.flat and said("fits")
 	return r
@@ -308,7 +313,7 @@ end
 -- player has picked it.
 local BLANK = table.clone(Battle.blank)
 BLANK.object, BLANK.kind, BLANK.form = 0, 1, 1
-BLANK.ranked, BLANK.per_figure, BLANK.fits, BLANK.picked = false, 1, false, 0
+BLANK.ranked, BLANK.per_figure, BLANK.fits, BLANK.gap, BLANK.picked = false, 1, false, 0, 0
 
 -- The battle and its regiments, read from shared state into the tables the
 -- battle rules work on. Regiments that haven't joined yet do, unless it
@@ -316,7 +321,7 @@ BLANK.ranked, BLANK.per_figure, BLANK.fits, BLANK.picked = false, 1, false, 0
 function Field.load(battle, list, book, dt: number?, joined: boolean?)
 	local get = game.get
 	local seed = get(battle, OfBattle.seed)
-	local b = Battle.new(nil, if seed > 0 then seed else game.setting(battle, "seed", BATTLE))
+	local b = Battle.new(nil, if seed > 0 then seed else max(1, game.setting(battle, "seed", BATTLE)))
 	for _, row in Battle.rules do
 		b.rules[row[1]] = game.setting(battle, row[1], BATTLE)
 	end
@@ -367,7 +372,7 @@ function Field.load(battle, list, book, dt: number?, joined: boolean?)
 			end
 		else
 			local ammo, files, want_files, form, run, slip, foe_side, routs, seek = read_live(live[i])
-			local kind, army, side, general, stands, arrive, ranked, per_figure, fits = read_made(made[i])
+			local kind, army, side, general, stands, arrive, ranked, per_figure, fits, gap = read_made(made[i])
 			local stood, run_up = clocks[i] % CLOCK, charge[i] % RUN_UP
 			local r = table.clone(BLANK)
 			r.object = object
@@ -384,6 +389,7 @@ function Field.load(battle, list, book, dt: number?, joined: boolean?)
 			r.ranked = ranked
 			r.per_figure = per_figure
 			r.fits = fits
+			r.gap = gap
 			r.x = xs[i]
 			r.z = zs[i]
 			r.y = ys[i]
@@ -534,7 +540,13 @@ function Field.show(b)
 			counts[i] = if r.arrive > b.time or r.mode == "gone" then 0 else math.ceil(r.strength / each)
 			files[i] = max(1, floor(r.files / sqrt(each) + 0.5))
 			shapes[i] = SHAPES[r.f.shape] or 1
-			spreads[i] = floor(r.f.spread * 100 + 0.5)
+			-- Against how far apart they are set to stand, whichever formation
+			-- that was for. A battle kept before that was noted has them set
+			-- for a spread of 1. A centimetre is as close as the setting says.
+			local apart = r.k.file * sqrt(each) * 100
+			local gap = if r.gap > 0 then r.gap else apart
+			local want = apart * r.f.spread
+			spreads[i] = if abs(want - gap) <= 1 then 100 else floor(want / gap * 100 + 0.5)
 			doing[i] = DOING[r.mode] or 0
 			against[i] = if r.mode == "fighting" then r.foe else 0
 		end
@@ -606,8 +618,7 @@ local function stand_on(b)
 		if r.mode ~= "gone" then
 			local height, slope = game.terrain_at(r.x, r.z)
 			if height then
-				r.y = height
-				r.going = if slope > 45 then 0.15 elseif slope > 8 then 1 - (slope - 8) * 0.023 else 1
+				Battle.stand(r, height, slope)
 			end
 		end
 	end
@@ -828,6 +839,9 @@ local function muster(self, list, dt: number): number
 		end
 	end
 	if #new > 0 then
+		if game.get(self, OfBattle.seed) == 0 and game.setting(self, "seed", BATTLE) == 0 then
+			game.set(self, OfBattle.seed, game.random(1, 2147483646))
+		end
 		local b = Field.load(self, new, Field.book(self), dt)
 		game.set(self, OfBattle.seed, b.seed)
 		Field.store(b)
@@ -841,10 +855,9 @@ end
 local function ponder(self, list, dt: number, step: number, pace: number)
 	local b = Field.load(self, list, Field.book(self), dt, true)
 	Field.show(b)
-	local beat = max(1, floor(1 / (step * pace) + 0.5))
 	local how = "looked"
 	for army = 1, Field.ARMIES do
-		if (b.steps + army * max(1, floor(beat / 4))) % beat == 0 then
+		if Battle.due(b, army, step * pace) then
 			local plan = game.setting(self, `plan_{army}`, BATTLE)
 			if plan ~= "none" then
 				Battle.think(b, army, plan)
@@ -858,6 +871,14 @@ local function ponder(self, list, dt: number, step: number, pace: number)
 	Battle.look(b, step)
 	game.set(self, OfBattle.seed, b.seed)
 	Field.store(b, how)
+end
+
+-- Which of the game's levels this scene is, 0 for none, and them all: its
+-- scenes of the kind "level", in its own order, when it has more than one.
+function Field.level(): (number, { string })
+	local levels = game.scenes("level")
+	local at = if #levels > 1 then table.find(levels, game.scene()) else nil
+	return at or 0, levels
 end
 
 -- One tick of the battle on its object. Ten times a second it works the
@@ -888,6 +909,11 @@ function Field.tick(self, dt: number)
 			local b = Field.load(self, list, Field.book(self), dt, true)
 			Field.show(b)
 			game.emit_with("battle_over", { army = b.winner, count = floor(b.time + 0.5) })
+			-- The next level is made ready while the player reads how it went.
+			local at, levels = Field.level()
+			if at > 0 and levels[at + 1] then
+				game.preload_scene(levels[at + 1])
+			end
 		end
 		if (game.tick() - counted) * dt < RUN_ON then
 			Field.glide(self, list, dt)
@@ -1108,11 +1134,15 @@ function Field.change(b, r, name): boolean
 	return true
 end
 
--- Starts a battle that waits for it, and sets how fast it runs: 100 is its
--- own speed, 0 holds it still.
+-- Starts a battle that waits for it.
 function Field.begin()
 	local battle = Field.battle()
 	if battle and game.get(battle, OfBattle.phase) == Field.WAITING then
+		if game.setting(battle, "seed", BATTLE) == 0 then
+			-- When a player begins it is luck too, so a game that has just been
+			-- started doesn't open with the battle it opened with last time.
+			game.set(battle, OfBattle.seed, 1 + (game.get(battle, OfBattle.seed) + game.tick() * 48271) % 2147483645)
+		end
 		game.set(battle, OfBattle.phase, Field.FIGHTING)
 		game.emit("battle_began")
 		return true
@@ -1120,6 +1150,27 @@ function Field.begin()
 	return false
 end
 
+-- Goes on from a battle that is over: to the game's next level when the side
+-- of `army` won it, and into the same one again when it didn't or `again` is
+-- asked for. Answers whether there was anywhere to go.
+function Field.go_on(army: number, again: boolean?): boolean
+	local battle = Field.battle()
+	if not battle or game.get(battle, OfBattle.phase) ~= Field.OVER then
+		return false
+	end
+	local at, levels = Field.level()
+	if at == 0 then
+		return false
+	end
+	local won = game.get(battle, OfBattle.winner) == Field.side(army)
+	local to = if won and not again then levels[at + 1] else game.scene()
+	if to then
+		game.load_scene(to)
+	end
+	return to ~= nil
+end
+
+-- Sets how fast the battle runs: 100 is its own speed, 0 holds it still.
 function Field.set_pace(pace: number)
 	local battle = Field.battle()
 	if battle then

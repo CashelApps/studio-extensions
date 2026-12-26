@@ -184,6 +184,21 @@
             "int": 0
           }
         },
+        "level": {
+          "label": "Which level this is, and of how many; 0 with none",
+          "kind": {
+            "kind": "vector",
+            "min": 0,
+            "max": 1024,
+            "step": 1
+          },
+          "default": {
+            "vector": [
+              0,
+              0
+            ]
+          }
+        },
         "controls": {
           "label": "The controls the game has, a bit for each; 0 before it looks",
           "kind": {

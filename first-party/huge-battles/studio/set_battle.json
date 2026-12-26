@@ -67,9 +67,9 @@
     },
     "seed": {
       "type": "integer",
-      "minimum": 1,
+      "minimum": 0,
       "maximum": 2147483646,
-      "description": "The chance it is played with: the same number plays the same battle."
+      "description": "The luck it is played with: 0, as it starts out, gives every battle its own, and any other number plays the same battle again."
     },
     "routes": {
       "type": "boolean",
@@ -235,6 +235,11 @@
       "type": "string",
       "description": "What army 4 is called.",
       "maxLength": 40
+    },
+    "level": {
+      "type": "string",
+      "maxLength": 120,
+      "description": "Which level, in a game of several: its scene's id, its name or its number. Left out, it is the one open in the planner."
     }
   },
   "additionalProperties": false

@@ -1,5 +1,5 @@
 {
-  "about": "Every ready-made battle, one in place of another, each drawn on the planner's map",
+  "about": "Every ready-made battle, one in place of another",
   "space": "3d",
   "start": [
     {"edit": "create_scene", "scene": "main", "name": "Main"},

@@ -1,7 +1,8 @@
 # New battle
 
-Pick a ready-made battle and it is in your game in one press, and one Undo
-takes it out again. You get the regiments, the battle's rules, a camera and
+Pick a ready-made battle and the view shows it standing on your own game's
+ground. Press **Play** in the view to watch how it goes, then **Make it in
+the game**. One Undo takes it out again. You get the regiments, the battle's rules, a camera and
 controls to lead with, and the battle's screens.
 
 | Battle | What happens |

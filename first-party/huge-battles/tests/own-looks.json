@@ -1,5 +1,5 @@
 {
-  "about": "A game's own soldiers, one look for every army and one for the red army alone",
+  "about": "A game's own soldiers, one look for every army and one for the red army alone, which a kind with no look of its own borrows",
   "space": "3d",
   "start": [
     {
@@ -71,6 +71,18 @@
       "expect": {
         "changes": true,
         "game_has": "\"Red archers 2\""
+      }
+    },
+    {
+      "tool": "set_regiments",
+      "arguments": {
+        "which": "Red archers 2",
+        "kind": "skirmishers",
+        "soldiers": 44
+      },
+      "expect": {
+        "changes": true,
+        "game_has": "set coloured = false\n        set count = 44\n        set figure = object(figure_red_archers)\n"
       }
     },
     {
