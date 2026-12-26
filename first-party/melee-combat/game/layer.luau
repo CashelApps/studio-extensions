@@ -133,7 +133,8 @@ Layer.angle_of = angle_of
 local function rules_of(o, rate)
 	return setmetatable({ rate = rate, holding = false }, {
 		__index = function(rules, key)
-			local value = game.setting(o, key, KIND)
+			-- How long both freeze for is one of its looks, beside the shake.
+			local value = game.setting(o, key, if key == "hit_stop" then LOOKS else KIND)
 			if value == nil then
 				value = Core.RULES[key]
 			end

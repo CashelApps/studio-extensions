@@ -34,6 +34,9 @@
 - The hand holds the weapon by its grip, whatever the move.
 - `melee.balance` is now the second number of `melee.stamina`, so a script
   reads both with `local stamina, balance = game.get(hero, "melee.stamina")`.
+- **Hit stop** is with a fighter's looks now, beside its camera shake. A game
+  that sets its own gets the usual one when it takes this version, and the
+  Studio names it, so set it again there.
 - Needs Studio tools 17, sockets 33 and game script API 251.
 
 ## 1.1.0

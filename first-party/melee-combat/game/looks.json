@@ -166,6 +166,19 @@
         "number": 0.35
       }
     },
+    "hit_stop": {
+      "label": "Hit stop",
+      "kind": {
+        "kind": "number",
+        "min": 0,
+        "max": 4,
+        "step": 0.01
+      },
+      "default": {
+        "number": 1
+      },
+      "description": "How long both freeze for as a blow lands, which makes it feel heavy: 0 never, 1 as written."
+    },
     "swing_sound": {
       "label": "Swing sound",
       "kind": {

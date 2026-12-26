@@ -261,7 +261,7 @@ function run(input)
 	Common.give_facing(edits, outline, node, id)
 	local looks = Common.behaviour(node, Common.LOOKS)
 	if args.looks ~= false and (looks == nil or feel) then
-		Common.give_looks(edits, outline, node, id, Common.FEELS[feel or "balanced"].shake)
+		Common.give_looks(edits, outline, node, id, Common.feel_looks(feel or "balanced"))
 	end
 
 	-- ROOM TO FIGHT ONLINE.

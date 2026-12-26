@@ -1,10 +1,9 @@
 -- The practice tool: two stand-ins who show something of a fight. `show`
--- says what: a move set's or a Weapon's strings or a few of its moves, one
--- kind of blow, both sides of a bout, or the fight bars on the player's own
--- screen. The
--- popup tries it out on a copy of the game, which is the only place the bars
--- play. Run by itself it adds the pair to the game. So it only reads and
--- answers edits.
+-- says what: the strings of a move set or a Weapon, or a few of their moves,
+-- one kind of blow, both sides of a bout, or the fight bars on the player's
+-- own screen. The popup tries it out on a copy of the game, which is the only
+-- place the bars play. Run by itself it adds the pair to the game. So it only
+-- reads and answers edits.
 local Armoury = require("./armoury")
 local Bars = require("./bars")
 local Bouts = require("./bouts")
@@ -64,7 +63,9 @@ local function fights(edits, outline, node, id, as)
 	end
 	Common.give(edits, node, id, Common.FIGHT_ID, Common.FIGHTER, settings)
 	Common.give_facing(edits, outline, node, id)
-	Common.give_looks(edits, outline, node, id, 0, as.swing)
+	local felt = if as.feel then Common.feel_looks(as.feel) else {}
+	felt.shake = 0
+	Common.give_looks(edits, outline, node, id, felt, as.swing)
 end
 
 -- WHAT IT SHOWS --------------------------------------------------------
@@ -78,6 +79,11 @@ function SHOWS.moves(args, handed)
 	local drill = Common.given(args.drill) or Common.given(args.against) or "stands"
 	if Common.DRILLS[drill] == nil then
 		error("Pick a drill from the list: " .. Common.list_of(Common.DRILL_ORDER, "or") .. ".", 0)
+	end
+	-- Until a Weapon is picked, the fighter shows what it has in its hands.
+	if args.from == "weapon" and Common.given(args.weapon) == nil then
+		args = table.clone(args)
+		args.from, args.fighter = "fighter", nil
 	end
 	local f = Common.meant(args, handed)
 	if #f.set.order == 0 then

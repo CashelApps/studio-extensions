@@ -50,6 +50,8 @@ function run(input)
 		none = #all == 0,
 		some = #all > 0,
 		now = now,
+		picked = now ~= nil,
+		unpicked = now == nil,
 		says = if #all == 0
 			then "The game has no Weapon yet. make_weapon makes one, and starter_weapons four."
 			else `{#all} {if #all == 1 then "Weapon" else "Weapons"}. {table.concat(lines, "; ")}.`,

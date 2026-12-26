@@ -806,7 +806,13 @@
                                   "astryx": "Button",
                                   "run": "pick",
                                   "args": {"show": "weapon", "weapon": {"bind": "item.id"}},
+                                  "when": {"key": "item.other"},
                                   "props": {"label": "Watch it", "variant": "secondary", "icon": "eye", "size": "sm"}
+                                },
+                                {
+                                  "astryx": "Badge",
+                                  "when": {"key": "item.chosen"},
+                                  "props": {"label": "On the stage", "variant": "green"}
                                 },
                                 {
                                   "astryx": "Button",
@@ -1057,13 +1063,10 @@
                           "props": {"gap": 3},
                           "children": [
                             {
-                              "field": {
-                                "kind": "asset",
-                                "key": "weapon",
-                                "label": "Weapon",
-                                "about": "Press Watch it on a card, or choose one here.",
-                                "data": "weapon"
-                              }
+                              "astryx": "Text",
+                              "when": {"key": "read.list_weapons.unpicked"},
+                              "props": {"type": "supporting"},
+                              "children": "Press Watch it on a card, and your own character swings it here."
                             },
                             {
                               "astryx": "VStack",
@@ -1073,6 +1076,11 @@
                                   "astryx": "VStack",
                                   "props": {"gap": 2},
                                   "children": [
+                                    {
+                                      "astryx": "Text",
+                                      "bind": {"children": "read.list_weapons.now.name"},
+                                      "props": {"weight": "semibold"}
+                                    },
                                     {"stage": "weapon_stage", "height": 400},
                                     {
                                       "astryx": "HStack",
@@ -1105,7 +1113,7 @@
                                   }
                                 }
                               ],
-                              "when": {"key": "weapon"}
+                              "when": {"key": "read.list_weapons.picked"}
                             }
                           ]
                         }
@@ -1488,6 +1496,15 @@
                                   "when": {"key": "from", "is": "moves"},
                                   "props": {"gap": 2},
                                   "children": [
+                                    {
+                                      "field": {
+                                        "kind": "asset",
+                                        "key": "holds",
+                                        "label": "Thrown with",
+                                        "about": "A Weapon to throw them with. Leave it empty for the style's own.",
+                                        "data": "weapon"
+                                      }
+                                    },
                                     {
                                       "astryx": "HStack",
                                       "props": {},

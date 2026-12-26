@@ -92,21 +92,8 @@ The rest of the page has:
 
 ## Weigh them
 
-**Compare weapons** lists every Weapon in one table: damage a blow, blows a
-second, how far each reaches and what its best string takes. All of it is
-worked out for somebody with 100 health, before the fighter's own Power
-counts. Press a heading to sort by it, and press a row to open that Weapon.
-
-- **Type over a number** to change it. Say a blow should take 24, and the
-  Weapon's Power is worked out so that it does. Blows a second changes its Pace,
-  and Reach and Throws work the same way. Each change is one Undo.
-- **Tick two or more** to turn their models side by side at one scale, with what
-  differs marked. **Flat side** and **Edge on** turn them all at once. The
-  charts show the ticked ones too: what each is good at, and which are quick
-  and which are heavy.
-- **Even them out** brings the ticked ones, or all of them, to the same damage
-  a second, damage a blow or best string. They meet at the middle one. Only how
-  hard they hit changes, so a dagger stays quick and a maul stays slow.
+[Compare weapons](compare.md) puts every Weapon in one table, turns their
+models side by side, and can bring the strong ones level.
 
 On the Weapons page, **Open it** goes to a Weapon's 3D view, its shape and its
 numbers. **Watch it** plays it on a copy of your game, which stays as it is.
@@ -168,7 +155,7 @@ The rest work on Weapons the game has, by their names or their ids.
 ```
 
 Where a game has no Weapon of that name, each says so and changes nothing.
-To set the numbers a Weapon comes to, and to bring several level:
+To set the numbers a Weapon comes to:
 
 ```cashel-call
 {
@@ -178,18 +165,6 @@ To set the numbers a Weapon comes to, and to bring several level:
   ],
   "tool": "set_weapon",
   "arguments": { "weapon": "Iron Sword", "damage": 14, "swings": 1.6, "reach": 2.1 },
-  "expect": { "stops": "has no Weapon called Iron Sword" }
-}
-```
-
-```cashel-call
-{
-  "space": "3d",
-  "start": [
-    { "edit": "create_scene", "scene": "main", "name": "Main" }
-  ],
-  "tool": "even_weapons",
-  "arguments": { "weapons": ["Iron Sword", "Stone Maul"], "by": "per_second" },
   "expect": { "stops": "has no Weapon called Iron Sword" }
 }
 ```

@@ -13,7 +13,8 @@ with a dodge and a guard between. **Best** marks the hardest run of follow-ups
 a rival can't block their way out of.
 
 Moves of a Weapon, or drawn from one in the [Combo editor](combos.md), are
-thrown with it in hand. Its reach, pace and power count.
+thrown with it in hand. Its reach, pace and power count. For the moves in the
+editor, **Thrown with** changes which Weapon that is.
 
 **What the partner does** changes who it is thrown at: somebody who stands
 still, blocks, parries, dodges, swings slowly or fights back.

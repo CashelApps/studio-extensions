@@ -125,7 +125,7 @@ function run(input)
 		end
 		Common.give(edits, node, side.id, Common.FIGHT_ID, Common.FIGHTER, settings)
 		Common.give_facing(edits, outline, node, side.id)
-		Common.give_looks(edits, outline, node, side.id, 0)
+		Common.give_looks(edits, outline, node, side.id, { shake = 0 })
 	end
 	-- Something with no mind of its own, to see how far it throws things.
 	box("range-crate", "Crate", if deep then { 0.8, 0.8, 0.8 } else { 0.8, 0.8 }, place(if deep then 0.6 else 4, 0.4, 2.4), CRATE, "dynamic")

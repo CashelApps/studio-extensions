@@ -42,8 +42,8 @@ end
 
 -- READY-MADE FEELS AND ROUTINES ----------------------------------------
 
--- How a whole fight feels, as settings of the fighter (and `shake` of its
--- looks). Any of them can be changed one by one afterwards.
+-- How a whole fight feels, as settings of the fighter (`hit_stop` and
+-- `shake` of its looks). Any of them can be changed one by one afterwards.
 Common.FEEL_ORDER = { "balanced", "arcade", "weighty", "duel", "brawl" }
 Common.FEELS = {
 	balanced = {
@@ -461,6 +461,10 @@ function Common.fighter(id)
 	if at == nil then
 		error(id .. " isn't a melee fighter yet. Make it one first with make_fighter.", 0)
 	end
+	-- How long a blow holds both still is one of its looks.
+	local _, looks = Common.behaviour(node, Common.LOOKS)
+	settings = table.clone(settings)
+	settings.hit_stop = looks and looks.hit_stop
 	local weapon = Common.weapon(settings.weapon)
 	local f = if weapon then Common.armed(weapon, settings) else Common.set_up(settings)
 	f.id, f.node, f.at, f.settings = id, node, at, settings
@@ -612,11 +616,16 @@ function Common.double(node, name, place, colour, turned, after)
 	return id, edits
 end
 
+-- What the looks say of a ready-made feel, the rest being the fighter's.
+function Common.feel_looks(feel)
+	return { shake = Common.FEELS[feel].shake, hit_stop = Common.FEELS[feel].hit_stop }
+end
+
 -- A ready-made feel as the fighter's settings.
 function Common.feel_settings(feel)
-	local settings = {}
+	local settings, shown = {}, Common.feel_looks(feel)
 	for key, value in pairs(Common.FEELS[feel]) do
-		if key ~= "label" and key ~= "about" and key ~= "shake" then
+		if key ~= "label" and key ~= "about" and shown[key] == nil then
 			settings[key] = if type(value) == "string" then { text = value } else { number = value }
 		end
 	end
@@ -646,12 +655,12 @@ local DRAWN_WITH = {
 }
 
 -- Adds the looks: the drawn swings and bursts, and in 3D what they are
--- drawn with.
-function Common.give_looks(edits, outline, node, id, shake, swing)
+-- drawn with. `felt` is what they say of how the fight feels, by setting.
+function Common.give_looks(edits, outline, node, id, felt, swing)
 	local settings = {}
 	local fresh = Common.behaviour(node, Common.LOOKS) == nil
-	if shake then
-		settings.shake = { number = shake }
+	for key, value in pairs(felt or {}) do
+		settings[key] = { number = value }
 	end
 	-- One colour for its blade and the streak it leaves.
 	if swing then
@@ -726,7 +735,8 @@ end
 -- string of them, held as a fighter of `style` holds them, or with the
 -- Weapon they were drawn from, by its id.
 function Common.practise(moves, style, weapon)
-	Common.show(Common.PANEL, { from = "moves", moves = moves, style = style, holds = weapon or "", string = "" })
+	local shown = { from = "moves", moves = moves, style = style, holds = weapon, string = "" }
+	Common.show(Common.PANEL, shown, if weapon then nil else { "holds" })
 end
 
 return Common

@@ -21,7 +21,8 @@ parry, dodge, lock on and tire. Whoever it hits reels, falls or flies.
 
 - [Make a fighter](make.md): a player, a partner or a rival, in one press.
 - [Fighters](fighters.md): everyone who can fight, and what holds them back.
-- [Weapons](weapons.md): the weapons your game owns, drawn, weighed and handed over.
+- [Weapons](weapons.md): the weapons your game owns, forged, compared and handed
+  over.
 - [Combo editor](combos.md): draw which move follows which.
 - [Practice and frame data](frames.md): watch any string, and see how fast,
   how far and how safe every move is.
