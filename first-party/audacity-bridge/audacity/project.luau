@@ -27,7 +27,9 @@ local function key(name)
   return string.lower((string.match(name, "^%s*(.-)%s*$")))
 end
 
--- The project's sound tracks, each with its place among all of them.
+-- The project's sound tracks, each with its place among all of them, and
+-- when the last of them ends. Audacity tells a time in six digits, so one
+-- may end up to that much later.
 local function sound_tracks()
   local all = send("GetInfo", { Type = "Tracks", Format = "JSON" })
   local tracks = {}
@@ -44,6 +46,13 @@ local function sound_tracks()
   end
   check(finish > 0, "The project in front in Audacity has no sound in it.")
   return tracks, finish
+end
+
+-- Selects from the project's start, as Audacity's own export goes and not
+-- from its first sound, to just past `finish`: Audacity ends what it writes
+-- where the sound does, so nothing is added and nothing is lost.
+local function select_all_of_it(finish)
+  send("SelectTime", { Start = 0, End = finish * 1.00001 + 0.01, RelativeTo = "ProjectStart" })
 end
 
 local jobs = {}
@@ -69,9 +78,7 @@ function jobs.bring_from_audacity(sounds, args)
     )
   )
   send("SelectAll")
-  -- From the project's start, as Audacity's own export goes, and not from
-  -- its first sound.
-  send("SelectTime", { Start = 0, End = finish, RelativeTo = "ProjectStart" })
+  select_all_of_it(finish)
   send("Export2", { NumChannels = math.min(channels, 2) }, sound.back)
   local made = studio.measure({ file = sound.back })
   check(made.peak > SILENT, "What Audacity mixed is silent. Check that its tracks aren't muted.")
@@ -113,20 +120,24 @@ function jobs.render_stems(sounds, args)
     check(found.mute ~= 1, 'The track "' .. name .. '" is muted in Audacity. Unmute it, then try again.')
     table.insert(picked, { target = target, track = found, name = name })
   end
-  local lines = {}
+  local length = finish
   for _, stem in ipairs(picked) do
     send("SelectTracks", { Track = stem.track.at, TrackCount = 1, Mode = "Set" })
-    send("SelectTime", { Start = 0, End = finish, RelativeTo = "ProjectStart" })
+    select_all_of_it(finish)
     send("Export2", { NumChannels = math.min(stem.track.channels, 2) }, stem.target.back)
+    length = math.max(length, studio.measure({ file = stem.target.back }).seconds)
+  end
+  local lines = {}
+  for _, stem in ipairs(picked) do
     -- Audacity ends a stem where its track does. Stems that loop together
     -- have to be as long as each other, so each goes on to the project's end.
-    local made = studio.lengthen({ file = stem.target.back, seconds = finish })
+    local made = studio.lengthen({ file = stem.target.back, seconds = length })
     table.insert(
       lines,
       string.format('%s from "%s"%s.', label(stem.target), stem.name, made.peak <= SILENT and ", which is silent" or "")
     )
   end
-  return string.format("Rendered %d stem%s, each %.2f s long. ", #lines, #lines == 1 and "" or "s", finish)
+  return string.format("Rendered %d stem%s, each %.2f s long. ", #lines, #lines == 1 and "" or "s", length)
     .. table.concat(lines, " ")
 end
 

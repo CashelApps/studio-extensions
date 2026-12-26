@@ -15,8 +15,8 @@ Ask the assistant to change how a picture looks, such as "sharpen the crate text
 | `oil_paint` | Paints the picture in short strokes | `brush` 1 to 20, usually 4, and `smooth` 10 to 255, usually 30 |
 | `normal_map` | Makes a normal map, reading bright as high | `radius` 1 to 20, usually 1 |
 
-- Any other of Krita's filters works by Krita's own name for it, such as `edge detection`, with Krita's own settings. If a name or a setting is wrong, the tool lists the ones there are.
-- Say `repeats` for a texture that tiles. The filter then reads past each edge as if the picture went on, so opposite edges still meet.
+- Any other of Krita's filters works by Krita's own name for it, such as `edge detection`, with Krita's own settings. If a name or a setting is wrong, the tool lists the ones there are. A few settings hold a colour or a file, which the tool can't set.
+- Say `repeats` for a texture that tiles. The filter then reads past each edge as if the picture went on, so opposite edges still meet. It draws the picture larger for that, so the very largest pictures are refused.
 - Several pictures can take the same filter in one call with `assets`, as one undoable change.
 - A normal map replaces the picture it is made from, so copy the colour texture first and run the filter on the copy. Its green side is up, as Studio's materials expect.
 

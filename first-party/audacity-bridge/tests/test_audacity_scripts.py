@@ -110,8 +110,10 @@ class Audacity:
         if Type == "Clips":
             return [{"track": at, "start": one.start / RATE, "end": len(one.sound) / RATE}
                     for at, one in enumerate(self.tracks)]
+        # The real one gives a time in six digits, so one in a long project
+        # is rounded. Three do the same here for a short one.
         return [dict(one.told, name=one.name, channels=one.channels, start=one.start / RATE,
-                     end=len(one.sound) / RATE) for one in self.tracks]
+                     end=float("%.3g" % (len(one.sound) / RATE))) for one in self.tracks]
 
     def Export2(self, file, NumChannels):
         solo = any(one.told["solo"] for one in self.tracks)
@@ -182,7 +184,8 @@ class Audacity:
         self.level(Ratio)
 
     def ChangePitch(self, _, Percentage, SBSMS):
-        pass
+        # The real one can raise a sound's peaks a little.
+        self.level(1.1)
 
     def ChangeSpeedAndPitch(self, _, Percentage):
         by = 1 + Percentage / 100
@@ -332,6 +335,15 @@ class Scripts(unittest.TestCase):
         self.assertIn("A: volume +6.0 dB, then turned down so it doesn't clip.", said)
         self.assertNotIn("pitch", said)
 
+        # As loud as they come and turned up the most, it is turned down
+        # whole, with no top cut off on the way.
+        loud = hum(1, level=0.99)
+        self.hidden("make_variations", {"asset": "step", "assets": ["a"], "volume": 12},
+                    {"step": loud, "a": hum(1)})
+        by = 10 ** (-0.1 / 20) / peak(loud)
+        for made, was in zip(self.back("a"), loud):
+            self.assertAlmostEqual(made[0], was[0] * by, 6)
+
     def test_variations_need_copies_to_fill(self):
         two = {"step": hum(1), "a": hum(1)}
         ask = lambda **more: self.hidden("make_variations", dict({"asset": "step"}, **more), two)
@@ -367,6 +379,17 @@ class Scripts(unittest.TestCase):
         tracks[0].told["mute"] = tracks[1].told["mute"] = 1
         self.refused("is silent", self.open_project(
             "bring_from_audacity", {}, {"theme": hum(1)}, tracks))
+
+    def test_a_projects_end_is_kept_when_audacity_rounds_its_time(self):
+        for long in (3454, 3456):
+            theme = [(0.2,)] * (long - 1) + [(0.7,)]
+            tracks = [Track("theme", 1, theme), Track("Drums", 1, hum(1))]
+            self.open_project("bring_from_audacity", {}, {"theme": hum(1)}, tracks)
+            self.assertEqual((len(self.back("theme")), self.back("theme")[-1]), (long, (0.7,)))
+            self.open_project("render_stems", {"assets": ["a", "b"], "tracks": ["theme", "drums"]},
+                              {"a": hum(0.1), "b": hum(0.1)}, tracks)
+            self.assertEqual(self.back("a")[long - 1], (0.7,))
+            self.assertEqual(len(self.back("a")), len(self.back("b")))
 
     def test_stems_are_as_long_as_each_other(self):
         tracks = [Track("Names", 1, kind="label"), Track("Drums", 1, hum(1)),

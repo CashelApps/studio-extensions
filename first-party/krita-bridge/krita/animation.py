@@ -19,6 +19,9 @@ def chosen_file(words):
     kit.require(isinstance(words, str) and os.path.isabs(words)
                 and words.lower().endswith(".kra"),
                 "Give file as the full path of the Krita file with the animation, ending in .kra.")
+    # Looking at another computer's file on Windows signs in to it first.
+    kit.require(not words.replace("\\", "/").startswith("//"),
+                "Give a Krita file that is on this computer, not on another one.")
     kit.require(os.path.isfile(words), "There is no Krita file at that path.")
     return words
 

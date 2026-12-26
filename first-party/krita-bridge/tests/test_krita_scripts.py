@@ -24,6 +24,7 @@ import sys
 import tempfile
 import types
 import unittest
+import zipfile
 import zlib
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -75,6 +76,51 @@ def png(path, width, height, pixel):
         file.write(b"\x89PNG\r\n\x1a\n" + chunk(
             b"IHDR", struct.pack(">IIBBBBB", width, height, 8, 6, 0, 0, 0)) + chunk(
                 b"IDAT", zlib.compress(rows)) + chunk(b"IEND", b""))
+
+
+def krita_animation(path, width, height, drawings, held, speed):
+    """Writes a Krita file whose one layer shows each of `drawings`, a
+    `pixel(x, y)` like a PNG's, for `held` frames at `speed` frames a
+    second. The picture fits one of Krita's tiles, 64 pixels a side."""
+    assert width <= 64 and height <= 64
+
+    def tile(pixel):
+        # Krita keeps blue, green, red, then how solid. The first 0 says
+        # that the tile isn't packed.
+        data = b"\0" + b"".join(
+            bytes([pixel(x, y)[at] for at in (2, 1, 0, 3)] if x < width and y < height else 4)
+            for y in range(64) for x in range(64))
+        return b"VERSION 2\nTILEWIDTH 64\nTILEHEIGHT 64\nPIXELSIZE 4\nDATA 1\n0,0,LZF,%d\n%s" % (
+            len(data), data)
+    names = ["layer2" + (".f%d" % at if at else "") for at in range(len(drawings))]
+    timing = ('<framerate value="%d" type="value"/><range from="0" type="timerange" to="%d"/>'
+              '<currentTime value="0" type="value"/>' % (speed, held * len(drawings) - 1))
+    with zipfile.ZipFile(path, "w") as file:
+        file.writestr("mimetype", "application/x-krita")
+        file.writestr("maindoc.xml", (
+            '<?xml version="1.0" encoding="UTF-8"?>'
+            "<!DOCTYPE DOC PUBLIC '-//KDE//DTD krita 2.0//EN' "
+            "'http://www.calligra.org/DTD/krita-2.0.dtd'>"
+            '<DOC xmlns="http://www.calligra.org/DTD/krita" syntaxVersion="2.0" editor="Krita">'
+            '<IMAGE x-res="72" y-res="72" profile="sRGB-elle-V2-srgbtrc.icc" name="walk" '
+            'mime="application/x-kra" width="%d" height="%d" colorspacename="RGBA"><layers>'
+            '<layer name="Walk" nodetype="paintlayer" filename="layer2" x="0" y="0" '
+            'keyframes="layer2.keyframes.xml" colorspacename="RGBA" compositeop="normal" '
+            'visible="1" opacity="255" intimeline="1"/>'
+            "</layers><animation>%s</animation></IMAGE></DOC>") % (width, height, timing))
+        file.writestr("walk/animation/index.xml", (
+            '<?xml version="1.0" encoding="UTF-8"?>'
+            '<animation-metadata xmlns="http://www.calligra.org/DTD/krita">%s'
+            "</animation-metadata>") % timing)
+        file.writestr("walk/layers/layer2.keyframes.xml", (
+            '<?xml version="1.0" encoding="UTF-8"?>'
+            '<keyframes xmlns="http://www.calligra.org/DTD/krita-keyframes">'
+            '<channel name="content">%s</channel></keyframes>') % "".join(
+                '<keyframe time="%d" frame="%s" color-label="0"><offset x="0" y="0" '
+                'type="point"/></keyframe>' % (at * held, name) for at, name in enumerate(names)))
+        for name, pixel in zip(names, drawings):
+            file.writestr("walk/layers/" + name, tile(pixel))
+            file.writestr("walk/layers/" + name + ".defaultpixel", bytes(4))
 
 
 def read_png(path):
@@ -224,10 +270,11 @@ class Logic(Folder):
         self.assertEqual(places(picture.rolled(1, 0))[:3], [(2, 0), (0, 0), (1, 0)])
         self.assertEqual(places(picture.rolled(0, 1))[:3], [(0, 1), (1, 1), (2, 1)])
         self.assertEqual(places(picture.part(1, 1, 2, 1)), [(1, 1), (2, 1)])
-        around = picture.repeated(4)
-        self.assertEqual((around.width, around.height), (11, 10))
-        self.assertEqual(places(around), [((x - 4) % 3, (y - 4) % 2)
-                                          for y in range(10) for x in range(11)])
+        around = picture.repeated(4, 1)
+        self.assertEqual((around.width, around.height), (11, 4))
+        self.assertEqual(places(around), [((x - 4) % 3, (y - 1) % 2)
+                                          for y in range(4) for x in range(11)])
+        self.assertEqual(picture.repeated(0, 0).data, picture.data)
         self.assertTrue(picture.solid())
         self.assertFalse(self.pixels(2, 1, lambda x, y: (0, 0, 0, 255 - x)).solid())
         self.refused("could not read the whole picture", self.kit.Pixels, b"123", 1, 1, 4)
@@ -242,10 +289,16 @@ class Logic(Folder):
 
     def test_a_tile_shows_its_own_other_half_only_at_its_ends(self):
         tile = self.scripts["tile"]
-        values = tile.ramp(100, 25)
+        values = tile.ramp(100, 0.25)
         self.assertEqual((values[0], values[-1], values[50]), (0, 0, 255))
         self.assertEqual(values, values[::-1])
         self.assertEqual(values[:26], sorted(values[:26]))
+        # The other half's own two ends meet in the middle, so none of it
+        # shows there however wide the blend.
+        for length in (8, 9, 64, 101):
+            values = tile.ramp(length, 0.5)
+            self.assertEqual((values[0], values[-1]), (0, 0))
+            self.assertEqual(values[length // 2 - 1:length // 2 + 1], [255, 255], length)
         self.assertEqual(tile.seams(self.pixels(8, 8, lambda x, y: (9, 9, 9, 255))), 0)
         self.assertEqual(tile.seams(self.pixels(8, 8, lambda x, y: (10 * x,) * 3 + (255,))), 70)
 
@@ -259,6 +312,86 @@ class Logic(Folder):
         self.refused("blur takes radius, not size", ours, job, "blur", {"size": 4})
         self.refused("invert takes no settings, not size", ours, job, "invert", {"size": 4})
         self.refused("a whole number from 2 to 256 for size", ours, job, "pixelate", {"size": 1})
+
+    def with_filters(self, **properties):
+        """Has the filter script see a Krita whose filters keep these."""
+        made = lambda has: types.SimpleNamespace(
+            configuration=lambda: types.SimpleNamespace(properties=lambda: dict(has)))
+        app = types.SimpleNamespace(
+            filters=lambda: sorted(properties),
+            filter=lambda name: made(properties[name]) if name in properties else None)
+        before, self.kit.krita = self.kit.krita, lambda: app
+        self.addCleanup(setattr, self.kit, "krita", before)
+
+    def test_kritas_own_settings_are_held_to_their_kind(self):
+        theirs = self.scripts["filter"].theirs
+        self.with_filters(wave={"shape": "sine", "horizontalamplitude": 4, "strength": 0.5,
+                                "deep": False, "colour": object(), "filename": ""},
+                          pixelize={"pixelWidth": 10, "pixelHeight": 10})
+        self.assertEqual(theirs("wave", {"shape": "flat", "horizontalamplitude": 6.0,
+                                         "strength": 1, "deep": True})[1],
+                         {"shape": "flat", "horizontalamplitude": 6, "strength": 1, "deep": True})
+        for words, asked in (
+                ("keeps shape as words", {"shape": 3}), ("keeps deep as true or false", {"deep": 1}),
+                ("as a whole number", {"horizontalamplitude": 2.5}),
+                ("keeps strength as a number", {"strength": "1"}),
+                ("from 0 to 1000 for horizontalamplitude", {"horizontalamplitude": 5000}),
+                ("something a call can't give it", {"colour": "red"}),
+                ("something a call can't give it", {"filename": "/etc/hosts"}),
+                ("no setting called size", {"size": 2})):
+            with self.subTest(asked=asked):
+                self.refused(words, theirs, "wave", asked)
+        for size in (0, -8):
+            self.refused("from 1 to 1000 for pixelWidth", theirs, "pixelize", {"pixelWidth": size})
+
+    def test_a_repeating_picture_is_drawn_as_far_as_the_filter_looks(self):
+        sides = self.scripts["filter"].sides
+        self.with_filters(blur={"horizRadius": 5, "vertRadius": 5}, invert={},
+                          pixelize={"pixelWidth": 10, "pixelHeight": 7})
+        self.assertEqual(sides("invert", {}), [32, 32])
+        self.assertEqual(sides("blur", {"horizRadius": 99.5}), [132, 132])
+        # Whole blocks each way, with what Krita itself uses when not said.
+        self.assertEqual(sides("pixelize", {}), [40, 35])
+        self.assertEqual(sides("pixelize", {"pixelWidth": 256}), [256, 35])
+
+    def test_layers_of_the_call_before_are_kept_too(self):
+        layers = self.scripts["layers"]
+        job = self.opened("tile", {}, {"stone": self.stone})
+        picture = job.named("stone")
+
+        def call(name, went_on):
+            path = os.path.join(self.folder, "layers.kra")
+            with open(path, "w") as file:
+                file.write(name)
+            layers.keep(job, picture, path, {"made": name}, went_on)
+
+        def kept():
+            found = []
+            for when in (layers.LAST, layers.BEFORE):
+                layered, note = layers.kept(job, picture, when)
+                if os.path.isfile(layered):
+                    with open(layered) as file:
+                        found.append((file.read(), self.kit.read_json(note, 99)["made"]))
+            return found
+
+        call("one", None)
+        self.assertEqual(kept(), [("one", "one")])
+        call("two", layers.LAST)
+        self.assertEqual(kept(), [("two", "two"), ("one", "one")])
+        # Two was turned down or undone, so three goes on from one.
+        call("three", layers.BEFORE)
+        self.assertEqual(kept(), [("three", "three"), ("one", "one")])
+        call("four", layers.LAST)
+        self.assertEqual(kept(), [("four", "four"), ("three", "three")])
+
+    def test_a_layers_size_goes_with_its_picture(self):
+        layers = self.scripts["layers"]
+        document = types.SimpleNamespace(width=lambda: 4, height=lambda: 2)
+        layer = types.SimpleNamespace(name=lambda: "Moss")
+        job = self.opened("tile", {}, {"stone": self.stone})
+        for asked in ({"width": 9}, {"height": 9}, {"pixel_art": True}, {"width": 9, "colour": "#fff000"}):
+            self.refused("Name the layer's asset again", layers.set_up, job, layer, asked,
+                         document, False, {})
 
     def test_colours_are_read(self):
         layers = self.scripts["layers"]
@@ -326,6 +459,10 @@ class Logic(Folder):
         for words in (None, "walk.kra", self.stone, "/etc/passwd"):
             self.refused("the full path of the Krita file", chosen, words)
         self.refused("no Krita file at that path", chosen, os.path.join(self.root, "none.kra"))
+        for words in ("//art/share/walk.kra", r"\\art\share\walk.kra", r"/\art/share/walk.kra"):
+            with self.subTest(words=words), self.assertRaises(self.kit.Problem):
+                chosen(words)
+        self.refused("on this computer", chosen, "//art/share/walk.kra")
 
 
 @unittest.skipUnless(RUNNER, "needs Linux with Krita's script runner, kritarunner, installed")
@@ -354,18 +491,21 @@ class RealKrita(Folder):
 
     def run_job(self, script, tool, arguments, pictures, sheets=None):
         folder = self.job(tool, arguments, pictures, sheets)
+        self.run_in_krita(os.path.join(SCRIPTS, script + ".py"), folder)
+        with open(os.path.join(folder, "said.json"), encoding="utf-8") as file:
+            return json.load(file)
+
+    def run_in_krita(self, script, folder):
+        """Runs one script on a job, which has to say what it did."""
         settings = {key: value for key, value in os.environ.items()
                     if not key.startswith(("XDG_", "PYTHON", "CASHEL_"))}
         settings.update(HOME=self.home, QT_QPA_PLATFORM="offscreen", PYTHONDONTWRITEBYTECODE="1",
                         CASHEL_BRIDGE_JOB=folder, CASHEL_BRIDGE_PLUGIN=PLUGIN,
-                        CASHEL_BRIDGE_SCRIPT=os.path.join(SCRIPTS, script + ".py"))
+                        CASHEL_BRIDGE_SCRIPT=script)
         done = subprocess.run([RUNNER, "-s", "bridge_test", "-f", "run"], env=settings, timeout=180,
                               stdout=subprocess.PIPE, stderr=subprocess.PIPE, check=False)
-        said = os.path.join(folder, "said.json")
-        self.assertTrue(done.returncode == 0 and os.path.isfile(said),
+        self.assertTrue(done.returncode == 0 and os.path.isfile(os.path.join(folder, "said.json")),
                         done.stderr.decode(errors="replace")[-3000:])
-        with open(said, encoding="utf-8") as file:
-            return json.load(file)
 
     def test_a_tile_repeats_with_no_seam(self):
         ramp = self.picture("ramp", 64, 48, lambda x, y: (4 * x, 5 * y, 90, 255))
@@ -402,6 +542,108 @@ class RealKrita(Folder):
             self.assertTrue(abs(pixel[0] - 128) <= 1 and abs(pixel[1] - 128) <= 1
                             and pixel[2] >= 254, pixel)
 
+    def test_a_normal_map_leans_the_way_the_height_does(self):
+        # A ridge as high as it is bright, brightest down its middle.
+        ridge = lambda at: 20 + 6 * min(at, 63 - at)
+        for name, pixel in (("across", lambda x, y: (ridge(x),) * 3 + (255,)),
+                            ("down", lambda x, y: (ridge(y),) * 3 + (255,)),
+                            # As bright as the first, in colours that differ.
+                            ("green", lambda x, y: (0, ridge(x), 0, 255))):
+            self.run_job("filter", "filter_picture", {"filter": "normal_map", "repeats": True},
+                         {name: self.picture(name, 64, 64, pixel)})
+            _, _, rows = read_png(self.back(name))
+            first, second = (rows[32][16], rows[32][48]) if name != "down" else (rows[16][32], rows[48][32])
+            with self.subTest(name=name):
+                if name == "down":
+                    # Green is up: the slope above the ridge faces up.
+                    self.assertTrue(first[1] > 132 and second[1] < 124, (first, second))
+                    self.assertTrue(abs(first[0] - 128) <= 1 and abs(second[0] - 128) <= 1)
+                else:
+                    # Red is right: the slope on the left faces left.
+                    self.assertTrue(first[0] < 124 and second[0] > 132, (first, second))
+                    self.assertTrue(abs(first[1] - 128) <= 1 and abs(second[1] - 128) <= 1)
+
+    def test_a_filter_on_a_repeating_picture_meets_at_its_edges(self):
+        # Moving a picture that repeats moves what the filter makes of it
+        # and changes nothing else, so nowhere is an edge to the filter.
+        rng = random.Random(5)
+        noise = [[rng.randrange(256) for _ in range(48)] for _ in range(40)]
+        pixel = lambda x, y: (noise[y % 40][x % 48], (5 * x) % 256, (6 * y) % 256, 255)
+        here = self.picture("here", 48, 40, pixel)
+        moved = self.picture("moved", 48, 40, lambda x, y: pixel((x + 24) % 48, (y + 16) % 40))
+        for chosen, settings in (
+                ("blur", {"radius": 100}), ("blur", {"radius": 7}), ("sharpen", {"radius": 20}),
+                ("normal_map", {"radius": 20}), ("pixelate", {"size": 8}),
+                ("lens blur", {"irisRadius": 30}),
+                ("pixelize", {"pixelWidth": 6, "pixelHeight": 4})):
+            self.run_job("filter", "filter_picture",
+                         {"filter": chosen, "settings": settings, "repeats": True},
+                         {"here": here, "moved": moved})
+            one, two = read_png(self.back("here"))[2], read_png(self.back("moved"))[2]
+            far = max(abs(a - b) for y in range(40) for x in range(48)
+                      for a, b in zip(one[(y + 16) % 40][(x + 24) % 48], two[y][x]))
+            with self.subTest(filter=chosen, settings=settings):
+                self.assertLessEqual(far, 2)
+
+    def test_every_filter_and_setting_named_is_one_krita_has(self):
+        filters = load()["filter"].FILTERS
+        script = os.path.join(self.root, "ask.py")
+        with open(script, "w") as file:
+            file.write("import json, os\nfrom krita import Krita\n"
+                       "app = Krita.instance()\n"
+                       "filters = {name: app.filter(name) for name in app.filters()}\n"
+                       "has = {name: sorted(one.configuration().properties())\n"
+                       "       for name, one in filters.items()}\n"
+                       "with open(os.path.join(os.environ['CASHEL_BRIDGE_JOB'], 'said.json'), 'w') as file:\n"
+                       "    json.dump(has, file)\n")
+        folder = self.job("filter_picture", {}, {})
+        self.run_in_krita(script, folder)
+        with open(os.path.join(folder, "said.json")) as file:
+            has = json.load(file)
+        for name, known in filters.items():
+            settings = set(known["fixed"]).union(*(one[4] for one in known["takes"].values()))
+            with self.subTest(filter=name):
+                self.assertIn(known["krita"], has)
+                self.assertLessEqual(settings, set(has[known["krita"]]))
+
+    def test_an_animation_becomes_a_sheet_with_its_timing(self):
+        file = os.path.join(self.root, "walk.kra")
+        colours = [(250, 0, 0), (0, 240, 0), (0, 0, 230)]
+        krita_animation(file, 20, 12, [
+            (lambda x, y, at=at: colours[at] + (255,) if x < 5 * (at + 1) else (0, 0, 0, 0))
+            for at in range(3)], 2, 12)
+        with open(file, "rb") as kept:
+            before = kept.read()
+        hero = self.picture("hero", 4, 4, lambda x, y: (9, 9, 9, 255))
+        asked = {"asset": "hero", "file": file, "name": "walk", "columns": 2}
+        said = self.run_job("animation", "animation_to_sheet", asked, {"hero": hero})
+        self.assertIn("a sheet of 3 drawings, 20 x 12 pixels each in 2 columns, as the animation "
+                      "walk: 0.50 seconds at 12 frames a second", said["says"])
+        width, height, rows = read_png(self.back("hero"))
+        self.assertEqual((width, height), (40, 24))
+        for at, (x, y) in enumerate(((0, 0), (20, 0), (0, 12))):
+            self.assertEqual((rows[y + 5][x + 1], rows[y + 5][x + 5 * at + 4], rows[y + 5][x + 19][3]),
+                             (colours[at] + (255,), colours[at] + (255,), 0))
+        with open(os.path.join(self.folder, "back", "hero.json"), encoding="utf-8") as told:
+            told = json.load(told)
+        self.assertEqual([one["frame"] for one in told["frames"]], [
+            {"x": 0, "y": 0, "w": 20, "h": 12}, {"x": 20, "y": 0, "w": 20, "h": 12},
+            {"x": 0, "y": 12, "w": 20, "h": 12}])
+        # Two frames of twelve a second each, and half a second in all.
+        self.assertEqual([one["duration"] for one in told["frames"]], [167, 166, 167])
+        self.assertEqual(told["meta"]["frameTags"],
+                         [{"name": "walk", "from": 0, "to": 2, "direction": "forward"}])
+        with open(self.back("hero"), "rb") as sheet:
+            sheet = sheet.read()
+        self.assertEqual(told["meta"]["picture"], {"bytes": len(sheet), "ends": sheet[-32:].hex()})
+        with open(file, "rb") as kept:
+            self.assertEqual(kept.read(), before)
+
+        said = self.run_job("animation", "animation_to_sheet",
+                            {"asset": "hero", "file": file, "first": 2, "last": 3, "scale": 0.5},
+                            {"hero": hero})
+        self.assertIn("a sheet of 1 drawing, 10 x 6 pixels", said["says"])
+
     def test_layers_are_kept_until_the_picture_changes(self):
         wall = self.picture("wall", 16, 16, lambda x, y: (200, 200, 200, 255))
         mud = self.picture("mud", 4, 4, lambda x, y: (0, 0, 0, 255))
@@ -415,13 +657,24 @@ class RealKrita(Folder):
                          ((200, 0, 0, 255), (0, 0, 0, 255), (200, 0, 0, 255)))
 
         # What came back is what the next call goes on from.
-        both["wall"] = self.back("wall")
+        one = both["wall"] = self.back("wall")
         layers = [{"name": "Damp", "remove": True}, {"name": "Mud", "x": 10}]
         said = self.run_job("layers", "layer_picture", {"asset": "wall", "layers": layers}, both)
         self.assertNotIn("started again", said["says"])
         _, _, rows = read_png(self.back("wall"))
         self.assertEqual((rows[0][0], rows[3][2], rows[3][10]),
                          ((200, 200, 200, 255), (200, 200, 200, 255), (0, 0, 0, 255)))
+
+        # An Undo of that call, or Studio turning it down, takes the
+        # picture back to the call before it, and so do its layers.
+        both["wall"] = one
+        layers = [{"name": "Mud", "x": 6}]
+        said = self.run_job("layers", "layer_picture", {"asset": "wall", "layers": layers}, both)
+        self.assertIn("goes on from the layers as they were before the last call", said["says"])
+        self.assertIn("Damp (multiply, 100%), Mud (normal, 100%)", said["says"])
+        _, _, rows = read_png(self.back("wall"))
+        self.assertEqual((rows[0][0], rows[3][2], rows[3][6]),
+                         ((200, 0, 0, 255), (200, 0, 0, 255), (0, 0, 0, 255)))
 
         both["wall"] = wall
         layers = [{"name": "Damp", "colour": "#00ff00", "opacity": 0.5}]

@@ -65,13 +65,13 @@
             "type": "integer",
             "minimum": 1,
             "maximum": 8192,
-            "description": "The width to draw its asset at, in pixels. With height left out it keeps its shape."
+            "description": "The width to draw its asset at, in pixels, named in the same call. With height left out it keeps its shape."
           },
           "height": {
             "type": "integer",
             "minimum": 1,
             "maximum": 8192,
-            "description": "The height to draw its asset at, in pixels. With width left out it keeps its shape."
+            "description": "The height to draw its asset at, in pixels, named in the same call. With width left out it keeps its shape."
           },
           "pixel_art": {
             "type": "boolean",

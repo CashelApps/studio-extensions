@@ -12,9 +12,9 @@ local MOST_MINUTES = 20
 local SILENT = -90
 -- As loud as a sound may come back, a hair under full scale.
 local FULL = -0.1
--- The most a job can take a sound past full scale: 12 dB louder, or two
--- parts laid over each other.
-local ROOM = 4
+-- More than a job can take a sound past full scale: 12 dB louder, which is
+-- 4 times, and a change of pitch can raise its peaks a little as well.
+local ROOM = 8
 
 local Problem = {}
 

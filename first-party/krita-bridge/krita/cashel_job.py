@@ -168,16 +168,15 @@ class Pixels:
             rows.append(self.data[start:start + width * self.size])
         return Pixels(b"".join(rows), width, height, self.size)
 
-    def repeated(self, edge):
-        """With `edge` more pixels on each side, as if it repeated."""
-        def around(items, count):
-            return [items[at % count] for at in range(-edge, count + edge)]
-        across = edge // self.width + 1
-        cut = (across * self.width - edge) * self.size
-        long = (self.width + 2 * edge) * self.size
-        rows = [(row * (2 * across + 1))[cut:cut + long] for row in self.rows()]
-        rows = around(rows, self.height)
-        return Pixels(b"".join(rows), self.width + 2 * edge, self.height + 2 * edge, self.size)
+    def repeated(self, across, down):
+        """With `across` more pixels on its left and right and `down` more
+        above and under it, as if it repeated."""
+        times = across // self.width + 1
+        cut = (times * self.width - across) * self.size
+        long = (self.width + 2 * across) * self.size
+        rows = [(row * (2 * times + 1))[cut:cut + long] for row in self.rows()]
+        rows = [rows[at % self.height] for at in range(-down, self.height + down)]
+        return Pixels(b"".join(rows), self.width + 2 * across, self.height + 2 * down, self.size)
 
 
 def krita():

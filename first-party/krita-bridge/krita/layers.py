@@ -11,6 +11,8 @@ import cashel_job as kit  # noqa: E402
 
 BASE = "Picture"
 MOST_LAYERS = 32
+# What the names of the kept files say of when their layers were made.
+LAST, BEFORE = "", ".before"
 # How a layer mixes with what is under it, and Krita's own name for it.
 BLENDS = {
     "normal": "normal", "multiply": "multiply", "screen": "screen", "overlay": "overlay",
@@ -68,6 +70,9 @@ def set_up(job, layer, asked, document, new, places):
     was = places.get(layer.name(), [0, 0])
     x = job.number("x", was[0], -8192, 8192, True, asked)
     y = job.number("y", was[1], -8192, 8192, True, asked)
+    kit.require("asset" in asked or not any(
+        asked.get(key) for key in ("width", "height", "pixel_art")),
+                "Name the layer's asset again to draw it at another size.")
     if "asset" in asked or "colour" in asked:
         kit.require(not ("asset" in asked and "colour" in asked),
                     "A layer shows a picture or a colour, not both.")
@@ -102,30 +107,56 @@ def described(layer):
     return "%s (%s, %d%%)" % (layer.name(), blend, round(layer.opacity() / 2.55))
 
 
+def kept(job, picture, when):
+    """The layers kept from a call, and the note of the picture they made
+    and where they were put."""
+    return job.kept(picture, when + ".kra"), job.kept(picture, when + ".layers.json")
+
+
 def start(job, picture):
-    """The layered document kept from before, while the picture is still
-    what came of it, or a new one with the picture at the bottom; where
-    its layers were put; and whether older layers were left behind."""
-    kept, note = job.kept(picture, ".kra"), job.kept(picture, ".layers.json")
-    try:
-        told = kit.read_json(note, 65536)
-    except (OSError, ValueError, kit.Problem):
-        told = {}
+    """The layered document kept from the last call or the one before it,
+    whichever made the picture as it is now, or a new one with the picture
+    at the bottom; where its layers were put; and which of the two it is,
+    None when it is new."""
     source = kit.opened(picture["path"], kit.label(picture))
     whole = kit.pixels(source)
-    places = told.get("places")
-    ours = told.get("made") == kit.digest(whole) and isinstance(places, dict)
-    if ours and os.path.isfile(kept):
-        document = kit.krita().openDocument(kept)
+    is_now = kit.digest(whole)
+    for when in (LAST, BEFORE):
+        layered, note = kept(job, picture, when)
+        try:
+            told = kit.read_json(note, 65536)
+        except (OSError, ValueError, kit.Problem):
+            continue
+        if told.get("made") != is_now or not isinstance(told.get("places"), dict):
+            continue
+        document = kit.krita().openDocument(layered) if os.path.isfile(layered) else None
         if document is not None:
             document.setBatchmode(True)
             kit.finished(document)
             source.close()
-            return document, places, False
+            return document, told["places"], when
     document, layer = kit.blank(BASE, source, whole.width, whole.height)
     kit.fill(layer, whole)
     source.close()
-    return document, {}, os.path.isfile(kept)
+    return document, {}, None
+
+
+def keep(job, picture, layered, told, went_on):
+    """Keeps this call's layers as the last ones. The last call's are kept
+    as the ones before, unless this call went on from those: Studio may
+    turn this picture down, and the person may undo it. Each note goes
+    before its layers do and comes after them, so it is never beside
+    layers that aren't its own."""
+    last, before = kept(job, picture, LAST), kept(job, picture, BEFORE)
+    if went_on != BEFORE and all(os.path.isfile(one) for one in last):
+        if os.path.isfile(before[1]):
+            os.unlink(before[1])
+        for one, other in zip(last, before):
+            os.replace(one, other)
+    if os.path.isfile(last[1]):
+        os.unlink(last[1])
+    os.replace(layered, last[0])
+    kit.write_json(last[1], told)
 
 
 def layer_picture(job):
@@ -134,9 +165,13 @@ def layer_picture(job):
     asked = job.arguments.get("layers")
     kit.require(isinstance(asked, list) and 1 <= len(asked) <= MOST_LAYERS,
                 "Give from 1 to %d layers, the lowest first." % MOST_LAYERS)
-    document, places, again = start(job, picture)
-    since = (" The picture has changed in the game since its layers were last built, so they "
-             "are started again from the picture as it is now.") if again else ""
+    document, places, went_on = start(job, picture)
+    since = ""
+    if went_on == BEFORE:
+        since = " This goes on from the layers as they were before the last call, as the picture does."
+    elif went_on is None and os.path.isfile(kept(job, picture, LAST)[0]):
+        since = (" The picture in the game isn't what its layers last made, so they are started "
+                 "again from the picture as it is now.")
     for one in asked:
         kit.require(isinstance(one, dict) and isinstance(one.get("name"), str)
                     and 1 <= len(one["name"].strip()) <= 60, "Give each layer a name.")
@@ -166,12 +201,11 @@ def layer_picture(job):
     says = "%s, from the bottom up: %s." % (
         kit.label(picture), ", ".join(described(node) for node in document.topLevelNodes())) + since
     document.close()
-    os.replace(layered, job.kept(picture, ".kra"))
     # Read back as the next job reads it.
     made = kit.opened(path, kit.label(picture))
-    note = {"made": kit.digest(kit.pixels(made)), "places": places}
+    told = {"made": kit.digest(kit.pixels(made)), "places": places}
     made.close()
-    kit.write_json(job.kept(picture, ".layers.json"), note)
+    keep(job, picture, layered, told, went_on)
     kit.publish(path, job, picture)
     return says
 

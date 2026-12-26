@@ -8,7 +8,7 @@
     "any_project": {
       "type": "boolean",
       "default": false,
-      "description": "Bring back the project in front in Audacity even if none of its tracks is named after the sound. Only when the builder says that project is the one."
+      "description": "Bring back the project in front in Audacity even if none of its tracks has the sound's asset ID as its name. Only when the builder says that project is the one."
     }
   },
   "additionalProperties": false

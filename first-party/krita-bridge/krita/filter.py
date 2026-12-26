@@ -2,6 +2,7 @@
 # Copyright (c) 2026 Cashel. See NOTICE-cashel.krita-bridge.txt.
 """Put one of Krita's filters on pictures."""
 
+import math
 import os
 import sys
 
@@ -11,7 +12,7 @@ import cashel_job as kit  # noqa: E402
 # Each filter by a plain name: Krita's own name for it, then what it takes,
 # by our name: the usual value, the least, the most, whether it is a whole
 # number, and Krita's own names for it. `fixed` are values of Krita's that
-# are always the same, and `reach` says how far past a pixel it looks.
+# are always the same.
 FILTERS = {
     "blur": {
         "krita": "gaussian blur",
@@ -73,8 +74,18 @@ FILTERS = {
         "first": "grey",
     },
 }
-# How far past its edges a repeating picture is drawn before a filter.
-EDGE = 64
+# Krita's own names for how far past a pixel a filter looks, in pixels, with
+# the most taken here. A block is as wide as it says, so never nothing.
+REACHES = ("horizRadius", "vertRadius", "halfWidth", "halfHeight", "halfSize", "irisRadius",
+           "blurLength", "blurAmount", "windowsize", "brushSize", "horizontalamplitude",
+           "verticalamplitude")
+BLOCKS = ("pixelWidth", "pixelHeight")
+MOST_REACH = 1000
+# How much further than that a repeating picture is drawn on each side.
+# Krita rounds a blur's reach up, and some filters say none.
+EDGE = 32
+# The most pixels of a repeating picture with those sides.
+MOST_DRAWN = kit.MOST_PIXELS * 5 // 4
 
 
 def listed(words, last="and"):
@@ -97,6 +108,9 @@ def ours(job, name, asked):
     return known["krita"], settings, told
 
 
+KINDS = {bool: "true or false", int: "a whole number", float: "a number", str: "words"}
+
+
 def theirs(name, asked):
     """A filter by Krita's own name, with Krita's own settings, each of
     the kind Krita has it as."""
@@ -110,18 +124,39 @@ def theirs(name, asked):
         kit.require(key in has, "Krita's %s has no setting called %s. It has %s." % (
             name, key, listed(sorted(has)[:40]) if has else "none"))
         usual = has[key]
+        # A file's name would have Krita read any file, and the others
+        # aren't a plain value.
+        kit.require(type(usual) in KINDS and key != "filename",
+                    "Krita's %s keeps %s as something a call can't give it. Leave it out."
+                    % (name, key))
         if isinstance(usual, bool) or isinstance(value, bool):
             ok = isinstance(usual, bool) and isinstance(value, bool)
         elif isinstance(usual, (int, float)):
             ok = isinstance(value, (int, float)) and abs(value) <= 1e6
+            ok = ok and (type(usual) is float or value == int(value))
         else:
             ok = isinstance(usual, str) and isinstance(value, str) and len(value) <= 2000
         kit.require(ok, "Krita's %s keeps %s as %s. Give it one of that kind." % (
-            name, key, {bool: "true or false", int: "a number", float: "a number"}.get(
-                type(usual), "words")))
+            name, key, KINDS[type(usual)]))
+        if key in REACHES or key in BLOCKS:
+            least = 1 if key in BLOCKS else 0
+            kit.require(least <= value <= MOST_REACH, "Choose from %d to %d for %s." % (
+                least, MOST_REACH, key))
         settings[key] = int(value) if type(usual) is int else value
         told.append("%s %s" % (key, value))
     return name, settings, told
+
+
+def sides(krita_name, settings):
+    """How many more pixels a repeating picture is drawn with on its left
+    and right, and above and under it, for this filter: past what it looks
+    at, and in whole blocks, so a filter that works in blocks starts one
+    at the picture's own corner."""
+    # Krita drops the settings with the filter they are of, so keep it.
+    known = kit.krita().filter(krita_name)
+    has = dict(known.configuration().properties(), **settings)
+    edge = EDGE + math.ceil(max([0] + [has[key] for key in REACHES if key in has]))
+    return [math.ceil(edge / block) * block for block in (has.get(key, 1) for key in BLOCKS)]
 
 
 def put(krita_name, settings, layer, whole, label):
@@ -148,11 +183,12 @@ def filter_picture(job):
         source = kit.opened(picture["path"], label)
         before = kit.pixels(source)
         # Past its sides a repeating picture shows its other side, so what
-        # a filter makes of its edges still meets when it repeats. Whole
-        # blocks of it, so a filter that works in blocks starts one at 0.
-        block = int(settings.get("pixelWidth", 1))
-        edge = -(-EDGE // block) * block if repeats else 0
-        whole = before.repeated(edge) if edge else before
+        # a filter makes of its edges still meets when it repeats.
+        across, down = sides(krita_name, settings) if repeats else (0, 0)
+        kit.require((before.width + 2 * across) * (before.height + 2 * down) <= MOST_DRAWN
+                    or not repeats, "%s is too large to put %s on as a picture that repeats. "
+                    "Use a smaller picture or a smaller setting, or leave out repeats." % (label, name))
+        whole = before.repeated(across, down) if repeats else before
         document, layer = kit.blank("Filter", source, whole.width, whole.height)
         kit.fill(layer, whole)
         kit.finished(document)
@@ -161,8 +197,8 @@ def filter_picture(job):
             put(*ours(job, first, {})[:2], layer, whole, label)
         put(krita_name, settings, layer, whole, label)
         kit.finished(document)
-        if edge:
-            document.crop(edge, edge, before.width, before.height)
+        if repeats:
+            document.crop(across, down, before.width, before.height)
             kit.finished(document)
         same = kit.pixels(document).data == before.data
         kit.publish(kit.saved(document, job, picture), job, picture)

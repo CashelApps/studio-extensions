@@ -43,7 +43,7 @@
       "bridge": "jobs",
       "script": "audacity/project.luau",
       "app": "running",
-      "description": "Bring the mix of the project open in Audacity back to the sound it was opened on with Edit in Audacity, without exporting it by hand. It takes the project in front, and refuses one with no track named after the sound. Changes nothing in Audacity but what is selected. Needs Audacity 3 with its scripting on. Updates the same asset in one undoable change.",
+      "description": "Bring the mix of the project open in Audacity back to the sound it was opened on with Edit in Audacity, without exporting it by hand. It takes the project in front, and refuses one with no track named with the sound's asset ID, as Audacity names it. Changes nothing in Audacity but what is selected. Needs Audacity 3 with its scripting on. Updates the same asset in one undoable change.",
       "input": "studio/bring_from_audacity.json",
       "faces": [
         { "socket": "tab.assets.item", "label": "Bring back from Audacity" }

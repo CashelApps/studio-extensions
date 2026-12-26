@@ -32,9 +32,12 @@ def seams(picture):
     return max(step(left, right), step(top, bottom))
 
 
-def ramp(length, blend):
+def ramp(length, share):
     """How much of the picture itself shows along one side: none at each
-    end, where its own other half does, and all of it from `blend` in."""
+    end, where its own other half does, and all of it from `share` of the
+    side in. That is before the middle, where the two ends of the other
+    half meet."""
+    blend = max(2, min(share * length, length // 2 - 1))
     values = []
     for at in range(length):
         near = min(at, length - 1 - at)
@@ -43,17 +46,17 @@ def ramp(length, blend):
     return values
 
 
-def blended(document, layer, across, blend):
+def blended(document, layer, across, share):
     """Lays the picture over itself moved by half, so its two ends meet in
     the middle, under it, and fades it out towards both ends."""
     picture = kit.pixels(document)
     width, height = picture.width, picture.height
     if across:
         under = picture.rolled(width // 2, 0)
-        mask = bytes(ramp(width, blend)) * height
+        mask = bytes(ramp(width, share)) * height
     else:
         under = picture.rolled(0, height // 2)
-        mask = b"".join(bytes([value]) * width for value in ramp(height, blend))
+        mask = b"".join(bytes([value]) * width for value in ramp(height, share))
     kit.fill(layer, under)
     top = kit.paint(document, "Picture")
     kit.fill(top, picture)
@@ -84,8 +87,8 @@ def make_tile(job):
         kit.finished(document)
         # Sideways first, then up and down: what the first made to meet
         # still does after the second, which moves whole rows.
-        blended(document, layer, True, max(2, share * before.width))
-        blended(document, layer, False, max(2, share * before.height))
+        blended(document, layer, True, share)
+        blended(document, layer, False, share)
         kit.publish(kit.saved(document, job, picture), job, picture)
         lines.append("%s now repeats: the step across its edges went from %.1f to %.1f of 255."
                      % (name, seams(before), seams(kit.pixels(document))))

@@ -27,7 +27,7 @@ Each update affects every use of that asset. Duplicate the asset first if you ne
 - Trim, normalise, loop and variations start a copy of Audacity, work in it and close it again. Its window shows for a few seconds: leave it alone until it closes. **Close your own Audacity first.** The tools never share a copy that holds your work, so they stop and say so if one is open.
 - Bring back and stems need your project open in Audacity. They only select, list and export there. Your sounds and your project's file stay as they are, and only what is selected changes.
 - If Audacity shows a window of its own as it starts, such as a welcome or an update notice, the tool may wait for you to close it.
-- With its scripting on, Audacity also takes commands from other programs you run on this computer. Set mod-script-pipe back to Disabled when you no longer want that.
+- With its scripting on, Audacity also takes commands from other programs on this computer while it is open. If you share the computer, other accounts on it may be able to send them too. To turn scripting off again, set **mod-script-pipe** back to **Disabled** in Audacity's Preferences, under Modules, and restart Audacity.
 - A call has five minutes. If it runs longer it is stopped and nothing changes. Send at most 20 minutes of sound in one call.
 - Sounds go to Audacity and come back as WAV files, at their own sample rate, in mono or stereo. The tools write the kind of WAV you last chose in Audacity's export window, 16-bit unless you changed it. Studio then keeps what comes back the way the game keeps that asset.
 
