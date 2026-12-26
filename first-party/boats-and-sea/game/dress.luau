@@ -185,10 +185,10 @@ end
 
 -- The part `part` (a number, one of a boat's own, `kind` its id) as the
 -- object a mesh can be put on, nil when it wears one already: found among
--- what stands right where it does, as a look through every object of a big
--- game takes longer than a moment of play has room for.
+-- what stands right where it does in the world, as a look through every object
+-- of a big game takes longer than a moment of play has room for.
 local function plain(part: any, kind: string): any
-	local x, y, z = game.position_xyz(part)
+	local x, y, z = game.world_position_xyz(part)
 	for _, object in workspace:GetPartBoundsInRadius(Vector3.new(x, y, z), 0.01) do
 		if game.kind(object) == kind and object.ClassName ~= "MeshPart" then
 			return object

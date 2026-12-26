@@ -9,7 +9,7 @@
   "needs": {
     "studio_tools": 5,
     "sockets": 30,
-    "script_api": 237
+    "script_api": 252
   },
   "docs": "docs",
   "skill": "skills/boats-and-sea",
