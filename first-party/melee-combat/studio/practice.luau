@@ -107,7 +107,7 @@ function SHOWS.moves(args, handed)
 	end
 	local two = { style = f.style, moves = if f.own then f.text else "", feel = one.feel or "balanced", plays = Common.DRILLS[drill].plays, colour = BLUE, weapon = false }
 	return one, two, f.name .. (if #names > 0 then ", only " .. table.concat(names, ", ") else "")
-		.. ", played against a partner that " .. string.lower(Common.DRILLS[drill].label) .. ". It does: " .. one.plays .. "."
+		.. ", played against a partner that " .. string.lower(Common.DRILLS[drill].label) .. "."
 end
 
 function SHOWS.blow(args)

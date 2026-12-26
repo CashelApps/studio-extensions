@@ -50,6 +50,7 @@ function run(input)
 		none = #all == 0,
 		some = #all > 0,
 		now = now,
+		on_stage = if now then now.name else "",
 		picked = now ~= nil,
 		unpicked = now == nil,
 		says = if #all == 0

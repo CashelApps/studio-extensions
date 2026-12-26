@@ -1012,41 +1012,41 @@
                               "astryx": "Text",
                               "props": {"type": "supporting"},
                               "children": "Press Open it on its card to shape its blade, its handle and its colours."
-                            }
-                          ]
-                        }
-                      ]
-                    },
-                    {
-                      "astryx": "Collapsible",
-                      "props": {"trigger": "Use a model of your own", "kind": "Controls", "defaultIsOpen": false},
-                      "children": [
-                        {
-                          "astryx": "VStack",
-                          "props": {"gap": 3},
-                          "children": [
-                            {
-                              "field": {
-                                "kind": "asset",
-                                "key": "fit_model",
-                                "label": "Model or picture",
-                                "kinds": ["model", "image"]
-                              }
                             },
                             {
-                              "astryx": "HStack",
-                              "props": {"gap": 2, "vAlign": "center", "wrap": "wrap"},
+                              "astryx": "Collapsible",
+                              "props": {"trigger": "Use a model of your own", "kind": "Controls", "defaultIsOpen": false},
                               "children": [
                                 {
-                                  "astryx": "Button",
-                                  "run": "fit_weapon",
-                                  "args": {"model": {"bind": "fit_model"}, "weapon": "", "name": "", "style": ""},
-                                  "props": {"label": "Fit it to the hand", "variant": "secondary", "icon": "tune"}
-                                },
-                                {
-                                  "astryx": "Text",
-                                  "props": {"type": "supporting"},
-                                  "children": "It is measured, so the hand closes on the handle and the edge leads."
+                                  "astryx": "VStack",
+                                  "props": {"gap": 3},
+                                  "children": [
+                                    {
+                                      "field": {
+                                        "kind": "asset",
+                                        "key": "fit_model",
+                                        "label": "Model or picture",
+                                        "kinds": ["model", "image"]
+                                      }
+                                    },
+                                    {
+                                      "astryx": "HStack",
+                                      "props": {"gap": 2, "vAlign": "center", "wrap": "wrap"},
+                                      "children": [
+                                        {
+                                          "astryx": "Button",
+                                          "run": "fit_weapon",
+                                          "args": {"model": {"bind": "fit_model"}, "weapon": "", "name": "", "style": ""},
+                                          "props": {"label": "Fit it to the hand", "variant": "secondary", "icon": "tune"}
+                                        },
+                                        {
+                                          "astryx": "Text",
+                                          "props": {"type": "supporting"},
+                                          "children": "It is measured, so the hand closes on the handle and the edge leads."
+                                        }
+                                      ]
+                                    }
+                                  ]
                                 }
                               ]
                             }
@@ -1078,7 +1078,7 @@
                                   "children": [
                                     {
                                       "astryx": "Text",
-                                      "bind": {"children": "read.list_weapons.now.name"},
+                                      "bind": {"children": "read.list_weapons.on_stage"},
                                       "props": {"weight": "semibold"}
                                     },
                                     {"stage": "weapon_stage", "height": 400},
@@ -1195,13 +1195,13 @@
                         "dividers": "rows",
                         "columns": [
                           {"key": "picture", "header": "", "kind": "picture", "width": 48},
-                          {"key": "name", "header": "Weapon", "width": 170, "edit": true},
-                          {"key": "style", "header": "Fights as"},
+                          {"key": "name", "header": "Weapon", "width": 132, "edit": true},
+                          {"key": "style", "header": "Fights as", "width": 96},
                           {
                             "key": "damage",
                             "header": "A blow",
                             "align": "end",
-                            "width": 90,
+                            "width": 78,
                             "edit": {"kind": "number", "min": 0, "max": 10000, "step": 0.1}
                           },
                           {

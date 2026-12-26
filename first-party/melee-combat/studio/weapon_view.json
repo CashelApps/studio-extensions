@@ -25,12 +25,12 @@
     {"kind": "button", "label": "Fit it for me", "about": "Measures the model and finds its handle, its tip and its sharp edge.", "icon": "wand", "tool": "fit_weapon", "place": "left", "group": "fit"},
     {"kind": "button", "label": "Turn its edge", "about": "Has the next side of it lead a blow, a quarter of the way round.", "icon": "spin", "tool": "turn_weapon", "args": {"by": 90}, "place": "left", "group": "fit"},
 
+    {"kind": "button", "label": "Shape it", "about": "Everything the forge can change about it.", "icon": "tune", "opens": "weapon_shape", "place": "right", "group": "shape"},
     {"kind": "slider", "key": "length", "label": "Length", "about": "From the hand to the tip. The forge draws it again.", "min": 0.15, "max": 3, "step": 0.01, "unit": "m", "in": "weapon_shape", "tool": "make_weapon", "args": {"only": "length"}, "place": "right", "group": "shape"},
     {"kind": "slider", "key": "curve", "label": "Curve", "about": "How far its blade bows towards its edge.", "min": -1, "max": 1, "step": 0.01, "in": "weapon_shape", "tool": "make_weapon", "args": {"only": "curve"}, "place": "right", "group": "shape"},
     {"kind": "slider", "key": "wear", "label": "Wear", "about": "How old and scratched it is.", "min": 0, "max": 1, "step": 0.01, "in": "weapon_shape", "tool": "make_weapon", "args": {"only": "wear"}, "place": "right", "group": "shape"},
     {"kind": "colour", "key": "metal", "label": "Blade", "about": "The colour of its blade or its head.", "in": "weapon_shape", "tool": "make_weapon", "args": {"only": "metal"}, "place": "right", "group": "shape"},
     {"kind": "colour", "key": "trim", "label": "Trim", "about": "The colour of its guard, its pommel and its bands.", "in": "weapon_shape", "tool": "make_weapon", "args": {"only": "trim"}, "place": "right", "group": "shape"},
-    {"kind": "button", "label": "Shape it", "about": "Everything the forge can change about it.", "icon": "tune", "opens": "weapon_shape", "place": "right", "group": "shape"},
 
     {"kind": "readout", "key": "damage", "label": "Damage", "in": "answer", "digits": 1, "place": "top", "group": "numbers"},
     {"kind": "readout", "key": "reach", "label": "Reach", "in": "answer", "unit": "m", "digits": 1, "place": "top", "group": "numbers"},
