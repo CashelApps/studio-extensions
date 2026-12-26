@@ -2,6 +2,8 @@
 
 Shape a model in your own ZBrush and bring back a lighter mesh with baked surface detail. A **Reduce and bake sculpt** job takes the dense geometry saved by the artist and replaces the same Studio asset with a smaller, UV-mapped mesh. Studio starts an independently approved copy of Blender for this step.
 
+This plugin is made by Cashel and is not made, endorsed or supported by Maxon or the Blender Foundation.
+
 Read the [setup and workflow](docs/index.md), [changes](docs/changes.md) and [licence notice](NOTICE-cashel.zbrush-bridge.txt). Try an unpainted prop on a duplicate asset first. The model comes back with a new material.
 
 ## Source and verification

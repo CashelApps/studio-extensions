@@ -2,6 +2,8 @@
 
 Edit a Studio model in your own Blender or prepare a batch of models in the background. The bridge works on desktop with Blender 4.2 or newer. It includes Python scripts for Blender and no copy of Blender itself.
 
+This plugin is made by Cashel and is not made, endorsed or supported by the Blender Foundation.
+
 - [Get started](docs/index.md)
 - [Edit in Blender](docs/edit.md)
 - [Make lighter in Blender](docs/lighten.md)

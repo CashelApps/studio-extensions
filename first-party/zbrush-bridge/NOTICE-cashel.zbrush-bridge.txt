@@ -1,5 +1,8 @@
 Bridge for ZBrush (cashel.zbrush-bridge), made by Cashel.
 
+This plugin is not made, endorsed or supported by Maxon or the Blender
+Foundation.
+
 ZBrush is a separate application from Maxon. Blender is a separate
 application from the Blender Foundation and its contributors under the
 GNU General Public License. This plugin distributes neither program.
