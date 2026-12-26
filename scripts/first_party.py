@@ -11,9 +11,16 @@ from catalog import MAX_BYTES, ROOT, data, name, require, skill, unique
 from releases import inspect_pack
 
 EXTENSIONS = {".json", ".txt", ".md", ".lua", ".luau", ".py", ".glsl"}
-EXPECTED = {"aseprite-bridge", "audacity-bridge", "behaviour-trees", "blender-bridge",
-            "camera-kit", "dialogue-quests", "krita-bridge", "project-health", "river-tools",
-            "toon-looks"}
+EXPECTED = {"aseprite-bridge", "audacity-bridge", "behaviour-trees", "blender-bridge", "camera-kit",
+            "dialogue-quests", "gimp-bridge", "krita-bridge", "project-health",
+            "river-tools", "toon-looks"}
+# Plugins whose scripts call an app's own library are under a licence that fits it, and
+# the manifest's licence names that part.
+LICENCES = {
+    "blender-bridge": "Proprietary, with its Blender scripts under the MIT licence",
+    "gimp-bridge": "Proprietary, with its GIMP scripts under the MIT licence",
+    "krita-bridge": "Proprietary, with its Krita scripts under the MIT licence",
+}
 # Changes to existing notices need explicit review, including the MIT component.
 NOTICES = {
     "aseprite-bridge": "4bc142e0e9777733ff44e441d7f1b43b85647b241c174a0554ca6ab7320df65c",
@@ -22,6 +29,7 @@ NOTICES = {
     "blender-bridge": "8e64b4d7808736c74fd3e3894c89eaeeb0ca017958f54f92410460a09ba8feb1",
     "camera-kit": "5b613e4b352e821abf375e29eb3cfd831926c7bb7ae20884e74c853a4dad9a3c",
     "dialogue-quests": "8417e0959722cbe1badb1e5d22372139ff3dbb6c6d4674a48307513ef38c41ff",
+    "gimp-bridge": "11585028171d283e11c527b04e9b020dd42e6cc21cd8e8a2cac7c7959f037fc2",
     "krita-bridge": "e5b16ce844f2c36de6851241c2014e19a32f60540a6c0098b72b410ac7c651fd",
 }
 
@@ -64,11 +72,7 @@ def inspect_source(folder):
         if path.suffix == ".json":
             json.loads(text, object_pairs_hook=unique)
     manifest = data(folder / "cashel-plugin.json")
-    # Scripts that call an app's GPL library are under a licence that fits it.
-    licence = {
-        "blender-bridge": "Proprietary, with its Blender scripts under the MIT licence",
-        "krita-bridge": "Proprietary, with its Krita scripts under the MIT licence",
-    }.get(slug, "Proprietary")
+    licence = LICENCES.get(slug, "Proprietary")
     if slug in NOTICES:
         notice = folder / f"NOTICE-cashel.{slug}.txt"
         require(notice.is_file() and hashlib.sha256(notice.read_bytes()).hexdigest() == NOTICES[slug],

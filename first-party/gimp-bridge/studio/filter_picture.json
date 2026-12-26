@@ -1,0 +1,20 @@
+{
+  "type": "object",
+  "properties": {
+    "asset": {
+      "type": "string",
+      "description": "The picture asset's id. Not needed when pressed on a picture in Assets."
+    },
+    "filter": {
+      "type": "string",
+      "enum": ["blur", "sharpen", "pixelate", "brightness", "contrast", "saturation", "hue", "colorize", "posterize", "grayscale", "invert", "auto_levels"],
+      "description": "The filter to run."
+    },
+    "amount": {
+      "type": "number",
+      "description": "How strong. Blur: 0.5 to 100 pixels, default 2. Sharpen: 0.1 to 10, default 0.5. Pixelate: block size 2 to 256, default 4. Brightness, contrast and saturation: -100 to 100, default 20, 20 and 30. Hue: -180 to 180 degrees, default 30. Colorize: hue 0 to 360, default 200. Posterize: 2 to 64 levels, default 8. Grayscale, invert and auto_levels take none."
+    }
+  },
+  "required": ["filter"],
+  "additionalProperties": false
+}

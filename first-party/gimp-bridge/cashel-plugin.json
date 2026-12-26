@@ -1,0 +1,67 @@
+{
+  "id": "cashel.gimp-bridge",
+  "name": "Bridge for GIMP",
+  "version": "1.0.0",
+  "maker": "Cashel",
+  "licence": "Proprietary, with its GIMP scripts under the MIT licence",
+  "description": "Edit a Studio picture in your own GIMP, or resize it, filter it or cut it out in the background. A save of the linked file returns a flat PNG to the same asset in one undoable change.",
+  "needs": { "studio_tools": 4, "sockets": 7, "script_api": 1 },
+  "docs": "docs",
+  "skill": "skills/gimp-bridge",
+  "reaches": {
+    "reads_game": "Sends the picture you pick to GIMP as a PNG file.",
+    "changes_game": "Brings what GIMP made back as a new copy of the same picture.",
+    "apps": "Opens GIMP, the free image editor on your computer, and runs this plugin's own scripts in it to read, change and write back your picture."
+  },
+  "studio_parts": [
+    {
+      "kind": "bridge",
+      "id": "gimp",
+      "adapter": "gimp/bridge.json"
+    },
+    {
+      "kind": "tool",
+      "id": "edit_in_gimp",
+      "runs": "bridge",
+      "script": "gimp/edit.py",
+      "app": "open",
+      "description": "Open a picture, sheet or tile set in GIMP. Saving the linked working file sends a flat PNG of what shows to Studio. Save As to another filename creates a separate copy.",
+      "input": "studio/edit_in_gimp.json",
+      "faces": [
+        { "socket": "tab.assets.item", "label": "Edit in GIMP" }
+      ]
+    },
+    {
+      "kind": "tool",
+      "id": "resize_picture",
+      "runs": "bridge",
+      "script": "gimp/resize.py",
+      "description": "Resize a PNG in GIMP in the background by a percent, or to fit a width and height. Half size when neither is given. Cubic by default, nearest for pixel art. Report the measured size and update the same asset in one undoable change.",
+      "input": "studio/resize_picture.json",
+      "faces": [
+        { "socket": "tab.assets.item", "label": "Make smaller in GIMP" },
+        { "socket": "assistant.commands", "label": "gimp-smaller" }
+      ]
+    },
+    {
+      "kind": "tool",
+      "id": "filter_picture",
+      "runs": "bridge",
+      "script": "gimp/filter.py",
+      "description": "Run one GIMP filter on a PNG in the background: blur, sharpen, pixelate, brightness, contrast, saturation, hue, colorize, posterize, grayscale, invert or auto levels. Update the same asset in one undoable change. The assistant chooses the filter, so it has no button.",
+      "input": "studio/filter_picture.json"
+    },
+    {
+      "kind": "tool",
+      "id": "tidy_picture",
+      "runs": "bridge",
+      "script": "gimp/tidy.py",
+      "description": "Get a PNG ready for a game in GIMP in the background: make its background or one colour see-through, trim empty edges, or cut it to fewer colours. With none chosen, clear the background and trim. Update the same asset in one undoable change.",
+      "input": "studio/tidy_picture.json",
+      "faces": [
+        { "socket": "tab.assets.item", "label": "Cut out in GIMP" },
+        { "socket": "assistant.commands", "label": "gimp-cut-out" }
+      ]
+    }
+  ]
+}
