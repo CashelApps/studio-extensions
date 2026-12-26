@@ -1,0 +1,31 @@
+{
+  "type": "object",
+  "properties": {
+    "asset": {
+      "type": "string",
+      "description": "The picture asset's id. Not needed when pressed on a picture in Assets."
+    },
+    "assets": {
+      "type": "array",
+      "items": { "type": "string" },
+      "minItems": 1,
+      "maxItems": 32,
+      "description": "Several pictures to play the action on, by asset id."
+    },
+    "action": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 255,
+      "description": "The action's name, as Photoshop's Actions panel shows it."
+    },
+    "set": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 255,
+      "default": "Default Actions",
+      "description": "The name of the set that holds the action."
+    }
+  },
+  "required": ["action"],
+  "additionalProperties": false
+}

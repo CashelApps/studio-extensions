@@ -1,0 +1,46 @@
+{
+  "type": "object",
+  "properties": {
+    "asset": {
+      "type": "string",
+      "description": "The picture asset's id. Not needed when pressed on a picture in Assets."
+    },
+    "assets": {
+      "type": "array",
+      "items": { "type": "string" },
+      "minItems": 1,
+      "maxItems": 32,
+      "description": "Several pictures to resize the same way, by asset id."
+    },
+    "percent": {
+      "type": "number",
+      "minimum": 1,
+      "maximum": 1000,
+      "description": "Resize both sides by this percent: 50 halves them, 200 doubles them. Give this or a size, not both. With neither, each picture is made half its size, and a percent of 50 next to a size is ignored."
+    },
+    "width": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 32767,
+      "description": "The new width in pixels."
+    },
+    "height": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 32767,
+      "description": "The new height in pixels."
+    },
+    "keep_shape": {
+      "type": "boolean",
+      "default": true,
+      "description": "Fit inside the width and height given and keep each picture's shape. Set false to stretch to exactly that size, which needs both."
+    },
+    "method": {
+      "type": "string",
+      "enum": ["automatic", "bicubic", "smoother", "sharper", "bilinear", "nearest", "preserve_details"],
+      "default": "automatic",
+      "description": "How new pixels are worked out. Automatic, the default, is Photoshop's own choice for making smaller or larger. Nearest keeps pixel art sharp. Preserve details suits enlarging photos."
+    }
+  },
+  "additionalProperties": false
+}

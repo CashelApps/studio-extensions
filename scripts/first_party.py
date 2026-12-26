@@ -13,14 +13,15 @@ from releases import inspect_pack
 EXTENSIONS = {".json", ".txt", ".md", ".lua", ".luau", ".py", ".glsl", ".js"}
 EXPECTED = {"aseprite-bridge", "audacity-bridge", "behaviour-trees", "blender-bridge", "camera-kit",
             "dialogue-quests", "figma-bridge", "gimp-bridge", "krita-bridge",
-            "ldtk-bridge", "magicavoxel-bridge", "project-health", "reaper-bridge",
-            "river-tools", "tiled-bridge", "toon-looks"}
+            "ldtk-bridge", "magicavoxel-bridge", "photoshop-bridge", "project-health",
+            "reaper-bridge", "river-tools", "tiled-bridge", "toon-looks"}
 # Plugins whose scripts call an app's own library are under a licence that fits it, and
 # the manifest's licence names that part.
 LICENCES = {
     "blender-bridge": "Proprietary, with its Blender scripts under the MIT licence",
     "gimp-bridge": "Proprietary, with its GIMP scripts under the MIT licence",
     "krita-bridge": "Proprietary, with its Krita scripts under the MIT licence",
+    "photoshop-bridge": "Proprietary, with its Photoshop scripts under the MIT licence",
 }
 # Changes to existing notices need explicit review, including the MIT component.
 NOTICES = {
@@ -35,6 +36,7 @@ NOTICES = {
     "krita-bridge": "e5b16ce844f2c36de6851241c2014e19a32f60540a6c0098b72b410ac7c651fd",
     "ldtk-bridge": "7a6ff55c6304713c6d44b5266daa5404f62849a909970ea60aaa3f32f55cb76f",
     "magicavoxel-bridge": "3f0109a2eebf82704625bb6f6897cd56d0755bc5c51ad411482371e90bf8fa2a",
+    "photoshop-bridge": "1be89d118fc1d8a1a59f77bf9a953dc14f288be55f664cf3ecbe8969309d6ce3",
     "reaper-bridge": "b4a8333f9b544bcdf97cc889d0a8c8d77be9545b3d49150a18e531d03b27d6b6",
     "tiled-bridge": "da88f66bb2d6e8525edcccc247fe9b20d4242eec9efd9ff6ea0df6fc949dad6a",
 }

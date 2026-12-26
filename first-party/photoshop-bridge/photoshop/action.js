@@ -1,0 +1,66 @@
+// SPDX-License-Identifier: MIT
+// Copyright (c) 2026 Cashel. See NOTICE-cashel.photoshop-bridge.txt.
+//
+// Play one of the person's own Photoshop actions on a picture, or a set,
+// in the background. The driver has already loaded cashel_job.js.
+
+var cashelAction = (function () {
+    // Documents open now, so any the action opens can be closed after. Each
+    // is told apart by its id, never by the object Photoshop hands out.
+    function openDocuments() {
+        var list = [];
+        for (var i = 0; i < app.documents.length; i += 1) {
+            list.push(app.documents[i]);
+        }
+        return list;
+    }
+
+    function among(list, doc) {
+        for (var i = 0; i < list.length; i += 1) {
+            if (cashel.same(list[i], doc)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    function play(doc, args) {
+        var action = cashel.text(args, "action", 255);
+        var set = cashel.given(args, "set") ? cashel.text(args, "set", 255) : "Default Actions";
+        var before = cashel.sizeOf(doc);
+        var open = openDocuments();
+        app.activeDocument = doc;
+        try {
+            app.doAction(action, set);
+        } catch (error) {
+            cashel.require(false, "Photoshop could not play the action \"" + action + "\" in the set \"" + set
+                           + "\". Check both names in Photoshop's Actions panel, and that the action needs no picture "
+                           + "it can't find.");
+        }
+        // Close any document the action opened, such as a duplicate: only the
+        // picture Studio sent comes back.
+        var extra = 0;
+        var now = openDocuments();
+        for (var i = 0; i < now.length; i += 1) {
+            if (!cashel.same(now[i], doc) && !among(open, now[i])) {
+                cashel.close(now[i]);
+                extra += 1;
+            }
+        }
+        cashel.require(cashel.alive(doc), "the action \"" + action + "\" closed the picture, so nothing came back.");
+        var after = cashel.sizeOf(doc);
+        var words = "played \"" + action + "\" from \"" + set + "\"";
+        if (after.width !== before.width || after.height !== before.height) {
+            words += ", " + before.width + " by " + before.height + " pixels to " + after.width + " by " + after.height;
+        }
+        if (extra) {
+            words += ", and closed " + extra + " other picture" + (extra === 1 ? "" : "s") + " it opened";
+        }
+        return { says: words + ".", changed: true };
+    }
+
+    return { play: play };
+}());
+
+cashel.run(cashelArguments, "run_action", "many", cashelAction.play,
+           "Photoshop could not play this action. Check the PNG and your local work folder.");
