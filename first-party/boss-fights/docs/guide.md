@@ -2,8 +2,8 @@
 
 1. **Pick a fight** on [New fight](new.md). Each is set for your player's
    speed and health.
-2. **Change how it feels** on [Attacks](attacks.md). Drag the moment slider
-   and watch it land.
+2. **Change how it feels** on [Attacks](attacks.md), and watch
+   it land in your own game as you do.
 3. **See that it is fair** on [Check](check.md), and let it mend what
    isn't.
 4. **See how hard it is** on [Practice](practice.md).

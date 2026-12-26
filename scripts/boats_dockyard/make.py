@@ -494,11 +494,7 @@ def design_page():
             *stage(
                 "preview",
                 470,
-                row(
-                    words("Click the water to place her, or drag her handles. Make it puts her there.", kind="supporting"),
-                    switch("marks", "Show her sizes", True, "Marks her length, beam, height and how deep she sits on the stage."),
-                    between=True,
-                ),
+                words("Click the water to place her, or drag her handles. Make it puts her there.", kind="supporting"),
                 wanting=("waits",),
             ),
             figures,
@@ -1062,6 +1058,25 @@ def tried(tool_, about, args=None, **rest):
     return {"viewer": "scene", "trial": {"tool": tool_, "values_of": "dockyard", "args": {**(args or {}), "trial": True}}, "frame": "changed", **rest, "about": about}
 
 
+def view(name, yaw, pitch, key=None):
+    """A named way to look at the boat. `yaw` is round her: 0 her stern, 90 her starboard side, 180 her bow."""
+    return {"name": name, **({"shortcut": key} if key else {}), "yaw": yaw, "pitch": pitch}
+
+
+def looks(*views):
+    """A stage's views, each with a button at its top."""
+    return {"views": list(views), "tools": [{"kind": "button", "label": one["name"], "place": "top", "does": f"view:{one['name']}"} for one in views]}
+
+
+ROUND_HER = looks(view("Her side", -90, 6, "1"), view("Her bow", 180, 8, "2"), view("Off her bow", -118, 9, "3"), view("From above", -90, 80, "4"))
+# What changes on the boat without leaving the picture of her.
+ROUND_HER["tools"] += [
+    {"kind": "switch", "key": "marks", "label": "Her sizes", "icon": "axes", "shortcut": "s", "default": True, "about": "Marks her length, beam, height and how much water she needs."},
+    {"kind": "colour", "key": "paint", "label": "Hull", "in": "dockyard", "group": "paint"},
+    {"kind": "colour", "key": "cloth", "label": "Sails", "in": "dockyard", "group": "paint"},
+]
+
+
 # The pages' live views, by their names in the manifest. `make: False` is for
 # one that only shows something and `play` for one that moves as it opens.
 STAGES = {
@@ -1075,11 +1090,12 @@ STAGES = {
                 {"handles": "move", "label": "Move her", "about": "Drag her along the water."},
                 {"handles": "turn", "label": "Turn her", "about": "Turn her bow."},
             ],
+            **ROUND_HER,
         ),
     ),
     "sailing": ("Under sail", tried("show_boat", "Your design under sail on a copy of the game's own sea. Each arrow is how far she gets in the same time. Play sails her.", {"show": "sailing"}, make=False)),
-    "leaning": ("Leaned over", tried("show_boat", "Your design leaned over on a copy of the game, with her weight and the water's lift marked. Play lets her go.", {"show": "leaning"}, make=False)),
-    "holed": ("Taking on water", tried("show_boat", "Your design holed on a copy of the game, her side seen through. Play carries on from the moment you chose.", {"show": "holed"}, make=False)),
+    "leaning": ("Leaned over", tried("show_boat", "Your design leaned over on a copy of the game, with her weight and the water's lift marked. Play lets her go.", {"show": "leaning"}, make=False, **looks(view("From astern", 0, 6, "1"), view("Her side", -90, 6, "2"), view("From above", 0, 80, "3")))),
+    "holed": ("Taking on water", tried("show_boat", "Your design holed on a copy of the game, her side seen through. Play carries on from the moment you chose.", {"show": "holed"}, make=False, **looks(view("Her side", -90, 4, "1"), view("Off her bow", -118, 14, "2"), view("From above", -90, 80, "3")))),
     "weather": ("Out in it", tried("set_weather", "The plan's weather on a copy of the game, at the moment you chose. Play goes on from there.", make=False, play=True)),
     "course": ("The course", tried("lay_course", "The course laid from your boat's bow on a copy of the game. Play watches the rivals sail it. Nothing changes until you press Make it.")),
 }

@@ -5,7 +5,7 @@
   "maker": "Cashel",
   "licence": "Proprietary",
   "description": "Boss fights and smart enemies for any 2D or 3D game: phases, attacks warned on the ground, enemies that take turns, arenas with gates and waves, traps and a boss bar, each designed in a window with a live preview, a fairness check and practice fights.",
-  "needs": { "engines": {"cashel": "0.1.0"}, "studio_tools": 4, "sockets": 12, "script_api": 204 },
+  "needs": { "engines": {"cashel": "0.1.0"}, "studio_tools": 4, "sockets": 28, "script_api": 204 },
   "docs": "docs",
   "skill": "skills/boss-fights",
   "reaches": {
@@ -420,6 +420,14 @@
     },
     {
       "kind": "tool",
+      "id": "rehearse",
+      "code": "studio/rehearse.luau",
+      "input": "studio/rehearse.json",
+      "description": "Plays a fighter on a copy of the game for the window's live views: one attack over and over, a phase, how near it keeps, or a whole fight taking turns, against a copy of the game's own player. It never changes the game.",
+      "faces": []
+    },
+    {
+      "kind": "tool",
       "id": "read_fights",
       "code": "studio/read_fights.luau",
       "input": "studio/read_fights.json",
@@ -438,7 +446,7 @@
       "kind": "tool",
       "id": "attack_view",
       "code": "studio/attack_view.luau",
-      "description": "What the Attacks page draws: the attack its fields hold now, seen from above at one moment, its moments along a line, and whether a player can get out.",
+      "description": "What the Attacks page says of the attack its fields hold now: how long it warns, strikes and rests, and whether a player can get out.",
       "faces": []
     },
     {
@@ -499,6 +507,34 @@
       "socket": "popup",
       "label": "The trap",
       "stage": "studio/trap_stage.json"
+    },
+    {
+      "kind": "panel",
+      "id": "attack_stage",
+      "socket": "popup",
+      "label": "The attack, live",
+      "stage": "studio/attack_stage.json"
+    },
+    {
+      "kind": "panel",
+      "id": "phase_stage",
+      "socket": "popup",
+      "label": "The phase, live",
+      "stage": "studio/phase_stage.json"
+    },
+    {
+      "kind": "panel",
+      "id": "fighter_stage",
+      "socket": "popup",
+      "label": "The fighter, live",
+      "stage": "studio/fighter_stage.json"
+    },
+    {
+      "kind": "panel",
+      "id": "turns_stage",
+      "socket": "popup",
+      "label": "The fight, live",
+      "stage": "studio/turns_stage.json"
     }
   ],
   "tune": [

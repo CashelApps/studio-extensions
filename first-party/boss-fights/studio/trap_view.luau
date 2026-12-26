@@ -4,6 +4,10 @@ local Game = require("./game")
 local Rules = require("../game/rules")
 local Traps = require("./traps")
 
+local function hundredth(v)
+	return math.floor(v * 100 + 0.5) / 100
+end
+
 function run()
 	local look, state = Game.look(), Game.window()
 	local placed, there = {}, nil
@@ -33,13 +37,14 @@ function run()
 		old = there ~= nil, new = there == nil,
 		title = there and there.name or "New trap" .. (kind and ": " .. string.lower(kind.name) or ""),
 		about = string.upper(string.sub(Traps.about(trap), 1, 1)) .. string.sub(Traps.about(trap), 2) .. ".",
-		every = trap.starts == "always" and "Strikes every " .. Rules.tidy(math.floor(Traps.cycle(trap) * 100 + 0.5) / 100) .. " seconds."
+		every = trap.starts == "always" and "Strikes every " .. Rules.tidy(hundredth(Traps.cycle(trap))) .. " seconds."
 			or trap.starts == "near" and "Strikes once somebody comes within reach, then again after its rest." or "Waits until a script raises boss_mark_go at it.",
 		round = shape == "circle" or shape == "ring" or shape == "cone", ring = shape == "ring", cone = shape == "cone",
 		long = shape == "line" or shape == "cross", turns = shape ~= "circle" and shape ~= "ring",
-		cycle = Traps.cycle(trap),
-		-- The parts of its cycle, for a line 400 long.
-		warn = math.floor(trap.warn / Traps.cycle(trap) * 4000 + 0.5) / 10,
-		strike = math.max(3, math.floor(math.max(trap.strike, 0.35) / Traps.cycle(trap) * 4000 + 0.5) / 10),
+		-- How long each part of one round lasts.
+		timing = {
+			{ part = "Warning", seconds = hundredth(trap.warn) }, { part = "Strike", seconds = hundredth(trap.strike) },
+			{ part = "Rest", seconds = hundredth(math.max(0, Traps.cycle(trap) - trap.warn - trap.strike)) },
+		},
 	}
 end
