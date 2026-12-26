@@ -12,12 +12,12 @@ from releases import inspect_pack
 
 EXTENSIONS = {".json", ".txt", ".md", ".lua", ".luau", ".py", ".glsl", ".js"}
 EXPECTED = {"aseprite-bridge", "audacity-bridge", "behaviour-trees", "blender-bridge", "camera-kit",
-            "dialogue-quests", "figma-bridge", "gimp-bridge", "houdini-bridge",
-            "krita-bridge", "ldtk-bridge", "magicavoxel-bridge",
+            "dialogue-quests", "figma-bridge", "fmod-bridge", "gimp-bridge",
+            "houdini-bridge", "krita-bridge", "ldtk-bridge", "magicavoxel-bridge",
             "marvelous-designer-bridge", "maya-bridge", "photoshop-bridge",
-            "project-health", "reaper-bridge", "river-tools",
+            "project-health", "reaper-bridge", "river-tools", "spine-bridge",
             "substance-designer-bridge", "substance-painter-bridge", "tiled-bridge",
-            "toon-looks", "zbrush-bridge"}
+            "toon-looks", "wwise-bridge", "zbrush-bridge"}
 # Plugins whose scripts call an app's own library are under a licence that fits it, and
 # the manifest's licence names that part.
 LICENCES = {
@@ -38,6 +38,7 @@ NOTICES = {
     "camera-kit": "5b613e4b352e821abf375e29eb3cfd831926c7bb7ae20884e74c853a4dad9a3c",
     "dialogue-quests": "8417e0959722cbe1badb1e5d22372139ff3dbb6c6d4674a48307513ef38c41ff",
     "figma-bridge": "c5ff3ef7f167751b7c377f89c7a7bb6be17ab91c5763b9a06b2ffc9d46f4532c",
+    "fmod-bridge": "d65a40b22b618d2b453500b883afc164e43242f9a8a16b8daf04f820cc04959d",
     "gimp-bridge": "11585028171d283e11c527b04e9b020dd42e6cc21cd8e8a2cac7c7959f037fc2",
     "houdini-bridge": "79a9b4f46b55262c401763384cd32f968de293e133e3bc1e51f47ee0c78e38b3",
     "krita-bridge": "e5b16ce844f2c36de6851241c2014e19a32f60540a6c0098b72b410ac7c651fd",
@@ -47,9 +48,11 @@ NOTICES = {
     "maya-bridge": "d5ba17e76f529be5f625f67fcc05a1ae48f2b43793dd8c3b2f1fcdf200f211cd",
     "photoshop-bridge": "1be89d118fc1d8a1a59f77bf9a953dc14f288be55f664cf3ecbe8969309d6ce3",
     "reaper-bridge": "b4a8333f9b544bcdf97cc889d0a8c8d77be9545b3d49150a18e531d03b27d6b6",
+    "spine-bridge": "f0dcde11eebb9f5ccf671d856add17b812b378038dacff81fd4068076eefb536",
     "substance-designer-bridge": "88e996bcfd1f3d990beb44b0addd0c607ef5c6128aceb9a0bbff5f8809c4fd4e",
     "substance-painter-bridge": "18692adaabda59ec803b4977435ed8c5bc13975b5467d7cbd1d46e46c7a3bf72",
     "tiled-bridge": "da88f66bb2d6e8525edcccc247fe9b20d4242eec9efd9ff6ea0df6fc949dad6a",
+    "wwise-bridge": "0bf78b2b63df41effd9430a6e1aa7ab683ef521879e015439ab0744723cacf17",
     "zbrush-bridge": "a109567b4f2d2d97fcaccd56c60fa37a76762df6467877efa25395cab9805aba",
 }
 

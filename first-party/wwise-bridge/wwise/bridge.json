@@ -1,0 +1,49 @@
+{
+  "app": "Python for Wwise",
+  "find": {
+    "macos": [
+      "/opt/homebrew/bin/python3",
+      "/usr/local/bin/python3",
+      "/Library/Frameworks/Python.framework/Versions/*/bin/python3",
+      "python3"
+    ],
+    "windows": [
+      "~/AppData/Local/Programs/Python/Python*/python.exe",
+      "C:/Program Files/Python*/python.exe",
+      "python.exe"
+    ],
+    "linux": [
+      "python3",
+      "/usr/bin/python3"
+    ]
+  },
+  "version": [
+    "-I",
+    "-S",
+    "--version"
+  ],
+  "least": "3.10",
+  "job": [
+    "-I",
+    "-S",
+    "-B",
+    "${script}",
+    "${job}"
+  ],
+  "open": [
+    "-I",
+    "-S",
+    "-B",
+    "${script}",
+    "${job}"
+  ],
+  "script": "py",
+  "sends": [
+    "wav"
+  ],
+  "brings": [
+    "cue"
+  ],
+  "get": "https://www.python.org/downloads/",
+  "seconds": 60
+}

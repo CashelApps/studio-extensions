@@ -1,0 +1,57 @@
+{
+  "id": "cashel.fmod-bridge",
+  "name": "FMOD Studio Bridge",
+  "version": "1.0.0",
+  "maker": "Cashel",
+  "licence": "Proprietary",
+  "description": "Bring a live FMOD Studio event into your game, follow its changes and adjust its event master level with separate approval. Uses your existing sound and music assets.",
+  "needs": {
+    "studio_tools": 4,
+    "sockets": 7,
+    "script_api": 1
+  },
+  "docs": "docs",
+  "skill": "skills/fmod-bridge",
+  "reaches": {
+    "reads_game": "Receives a local WAV copy of each sound you select to identify the event’s main sound.",
+    "changes_game": "Adds or refreshes one sound event for the first sound. Undo reverses one update to the game.",
+    "apps": "Runs Python 3 to read your open FMOD Studio project through its Script Server on 127.0.0.1 port 3663. A separately approved level edit changes the live project. Save it in FMOD Studio."
+  },
+  "studio_parts": [
+    {
+      "kind": "bridge",
+      "id": "fmod",
+      "adapter": "fmod/bridge.json"
+    },
+    {
+      "kind": "tool",
+      "id": "watch_fmod_event",
+      "runs": "bridge",
+      "script": "fmod/event.py",
+      "app": "open",
+      "description": "Follow the live FMOD Studio event for up to eight hours, including unsaved changes. Delete WATCHING.txt to stop.",
+      "input": "studio/watch.json",
+      "faces": [
+        {
+          "socket": "tab.assets.item",
+          "label": "Watch FMOD Studio event"
+        }
+      ]
+    },
+    {
+      "kind": "tool",
+      "id": "import_fmod_event",
+      "runs": "bridge",
+      "script": "fmod/event.py",
+      "app": "job",
+      "description": "Bring one FMOD Studio event into the game, inspect it without importing, or request a separately approved change to the event master level. The project stays unsaved.",
+      "input": "studio/import.json",
+      "faces": [
+        {
+          "socket": "tab.assets.item",
+          "label": "Import FMOD Studio event"
+        }
+      ]
+    }
+  ]
+}

@@ -22,10 +22,13 @@ These are the plugins made by Cashel. Each folder contains a Studio plugin manif
 | [Bridge for Tiled](tiled-bridge/docs/index.md) | Edit a 2D level, or have the assistant change it, in your installed copy of Tiled. | A copy of a small Tiled map |
 | [Camera Kit](camera-kit/docs/index.md) | Frame a target, follow a path or switch cameras by priority. | Two shots with different priorities |
 | [Dialogue and Quests](dialogue-quests/docs/index.md) | Give characters conversations and link them to quest objectives. | A short conversation with two choices |
+| [FMOD Studio Bridge](fmod-bridge/docs/index.md) | Bring events into your game through FMOD Studio’s scripting terminal and watch for updates. | A test event using your own WAV file |
 | [Houdini Bridge](houdini-bridge/docs/index.md) | Inspect a trusted Houdini Digital Asset and generate a model from its settings. | A local building generator and a copy of a model |
 | [Project Health](project-health/docs/index.md) | Check a game and explain which problems to fix first. | A quick check on a saved game |
 | [River Tools](river-tools/docs/index.md) | Carve and inspect flowing rivers on terrain. | A downhill path on a test terrain |
+| [Spine Bridge](spine-bridge/docs/index.md) | Watch an export folder or bring a skin and its animations into a 2D game once. | One placed sprite with its own picture |
 | [Toon Looks](toon-looks/docs/index.md) | Apply, tune and remove a stylised look in a 3D game. | A scene with several materials |
+| [Wwise Bridge](wwise-bridge/docs/index.md) | Bring a selected Wwise event into a game and follow changes through WAAPI. | A test event using a sound already in the game |
 | [ZBrush Bridge](zbrush-bridge/docs/index.md) | Sculpt in ZBrush, then simplify the mesh and bake detail in Blender. | A copy of a static prop |
 
 ## Review a change

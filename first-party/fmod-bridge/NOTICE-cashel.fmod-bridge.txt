@@ -1,0 +1,5 @@
+FMOD Studio Bridge (cashel.fmod-bridge), made by Cashel.
+
+FMOD Studio is a separate program made by Firelight Technologies. This plugin
+uses its public scripting interface with a copy you install and license.
+It includes no vendor software, banks or community connector code.
