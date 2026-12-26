@@ -76,7 +76,7 @@ function Scene.all(): { any }
 	local text = head.content or ""
 	local function said(pattern: string)
 		local _, at = string.find(text, pattern)
-		if not at and head.cut then
+		if not at and (head.cut or head.next_offset) then
 			text, head = read_whole("game.json"), {} :: any
 			_, at = string.find(text, pattern)
 		end

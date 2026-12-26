@@ -32,6 +32,6 @@
     {"tool": "read_levels", "expect": {"says": "The ford", "changes": false}},
     {"tool": "set_level", "arguments": {"level": "The ford", "name": "The crossing", "wins": 70}, "expect": {"changes": true}},
     {"tool": "set_level", "arguments": {"level": 9}, "expect": {"stops": "level"}},
-    {"tool": "tune_levels", "arguments": {"first": 90, "last": 50}, "expect": {"says": "No people played", "changes": true}}
+    {"tool": "tune_levels", "arguments": {"first": 90, "last": 50}, "expect": {"says": "Tuned 3 levels with", "changes": true}}
   ]
 }
