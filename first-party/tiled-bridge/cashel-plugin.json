@@ -1,0 +1,62 @@
+{
+  "id": "cashel.tiled-bridge",
+  "name": "Bridge for Tiled",
+  "version": "1.0.0",
+  "maker": "Cashel",
+  "licence": "Proprietary",
+  "description": "Edit a 2D level in your own copy of Tiled, or have the assistant change it there. Each save of the map comes back to the same Studio level as one change you can undo. Works with levels that came into Studio as Tiled maps (.tmx or .tmj).",
+  "needs": {
+    "studio_tools": 4,
+    "sockets": 7,
+    "script_api": 1
+  },
+  "docs": "docs",
+  "skill": "skills/tiled-bridge",
+  "reaches": {
+    "reads_game": "Sends the Tiled map a level came in as, with the tilesets and pictures it names, to Tiled.",
+    "changes_game": "Brings each save you make in Tiled, and each change the assistant makes there, back onto the same level.",
+    "apps": "Opens Tiled, the map editor on your computer, on the level's map. For the assistant's changes it runs this plugin's own script in Tiled, hidden, and Tiled saves the map."
+  },
+  "studio_parts": [
+    {
+      "kind": "bridge",
+      "id": "tiled",
+      "adapter": "tiled/bridge.json"
+    },
+    {
+      "kind": "bridge",
+      "id": "tiled-open",
+      "adapter": "tiled/open.json"
+    },
+    {
+      "kind": "tool",
+      "id": "edit_in_tiled",
+      "runs": "bridge",
+      "bridge": "tiled-open",
+      "app": "open",
+      "description": "Open a level that came in as a Tiled map in Tiled. Each save of that map updates the same Studio level, its tile maps, collisions, objects and start points, as one undoable change. Save As to another filename makes a separate map that Studio does not bring back.",
+      "input": "studio/edit_in_tiled.json",
+      "faces": [
+        {
+          "socket": "tab.assets.item",
+          "label": "Edit in Tiled"
+        }
+      ]
+    },
+    {
+      "kind": "tool",
+      "id": "change_level_in_tiled",
+      "runs": "bridge",
+      "bridge": "tiled",
+      "script": "tiled/change.js",
+      "description": "Change a Tiled level in Tiled itself, hidden: set or fill tiles, add, move or remove objects, set properties, add a layer or resize the map, in cells. Tiled saves the map in its own format and the same Studio level updates as one undoable change, so the person can keep working on it in Tiled.",
+      "input": "studio/change_level_in_tiled.json",
+      "faces": [
+        {
+          "socket": "assistant.commands",
+          "label": "tiled-level"
+        }
+      ]
+    }
+  ]
+}

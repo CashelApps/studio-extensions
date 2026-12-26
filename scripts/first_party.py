@@ -10,10 +10,10 @@ from zipfile import ZipFile
 from catalog import MAX_BYTES, ROOT, data, name, require, skill, unique
 from releases import inspect_pack
 
-EXTENSIONS = {".json", ".txt", ".md", ".lua", ".luau", ".py", ".glsl"}
+EXTENSIONS = {".json", ".txt", ".md", ".lua", ".luau", ".py", ".glsl", ".js"}
 EXPECTED = {"aseprite-bridge", "audacity-bridge", "behaviour-trees", "blender-bridge", "camera-kit",
-            "dialogue-quests", "gimp-bridge", "krita-bridge", "project-health",
-            "river-tools", "toon-looks"}
+            "dialogue-quests", "gimp-bridge", "krita-bridge", "ldtk-bridge",
+            "project-health", "river-tools", "tiled-bridge", "toon-looks"}
 # Plugins whose scripts call an app's own library are under a licence that fits it, and
 # the manifest's licence names that part.
 LICENCES = {
@@ -31,6 +31,8 @@ NOTICES = {
     "dialogue-quests": "8417e0959722cbe1badb1e5d22372139ff3dbb6c6d4674a48307513ef38c41ff",
     "gimp-bridge": "11585028171d283e11c527b04e9b020dd42e6cc21cd8e8a2cac7c7959f037fc2",
     "krita-bridge": "e5b16ce844f2c36de6851241c2014e19a32f60540a6c0098b72b410ac7c651fd",
+    "ldtk-bridge": "7a6ff55c6304713c6d44b5266daa5404f62849a909970ea60aaa3f32f55cb76f",
+    "tiled-bridge": "da88f66bb2d6e8525edcccc247fe9b20d4242eec9efd9ff6ea0df6fc949dad6a",
 }
 
 

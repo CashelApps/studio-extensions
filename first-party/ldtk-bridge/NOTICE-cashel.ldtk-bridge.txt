@@ -1,0 +1,9 @@
+Bridge for LDtk (cashel.ldtk-bridge), made by Cashel.
+
+LDtk is a separate program, made by Sébastien Benard and Deepnight Games.
+Cashel does not make, endorse or support LDtk, and LDtk's makers do not
+make, endorse or support this plugin. This plugin does not include LDtk or
+any of its code, and runs no scripts in it: it starts the copy of LDtk the
+person got themselves, as its own program, on their level's project file.
+Cashel reads LDtk projects with its own reader, written from scratch
+against LDtk's public file format documents.

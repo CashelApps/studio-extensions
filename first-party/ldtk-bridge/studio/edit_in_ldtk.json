@@ -1,0 +1,10 @@
+{
+  "type": "object",
+  "properties": {
+    "asset": {
+      "type": "string",
+      "description": "The level asset's id. Not needed when pressed on a level in Assets."
+    }
+  },
+  "additionalProperties": false
+}

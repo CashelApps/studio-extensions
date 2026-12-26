@@ -10,6 +10,8 @@ These are the plugins made by Cashel. Each folder contains a Studio plugin manif
 | [Bridge for Audacity](audacity-bridge/docs/index.md) | Edit sounds and music in your installed copy of Audacity, or trim, normalise, loop, vary and split them into stems. | A copy of a short sound effect |
 | [Bridge for GIMP](gimp-bridge/docs/index.md) | Edit pictures in your installed copy of GIMP, or resize, filter or cut them out in the background. | A copy of a small sprite on a plain background |
 | [Bridge for Krita](krita-bridge/docs/index.md) | Paint textures and sprites in your installed copy of Krita, or make tiles, put on filters, build layers and lay out animation frames. | A copy of a small texture |
+| [Bridge for LDtk](ldtk-bridge/docs/index.md) | Edit a 2D level in your installed copy of LDtk. | A copy of a small LDtk project |
+| [Bridge for Tiled](tiled-bridge/docs/index.md) | Edit a 2D level, or have the assistant change it, in your installed copy of Tiled. | A copy of a small Tiled map |
 | [Camera Kit](camera-kit/docs/index.md) | Frame a target, follow a path or switch cameras by priority. | Two shots with different priorities |
 | [Dialogue and Quests](dialogue-quests/docs/index.md) | Give characters conversations and link them to quest objectives. | A short conversation with two choices |
 | [Project Health](project-health/docs/index.md) | Check a game and explain which problems to fix first. | A quick check on a saved game |
