@@ -38,6 +38,11 @@
         "moves"
       ],
       "description": "Which of them to use when several are given."
+    },
+    "string": {
+      "type": "string",
+      "maxLength": 200,
+      "description": "The moves on show, such as \"jab\" or \"jab, cross, hook\". One alone is given up close."
     }
   },
   "additionalProperties": false
