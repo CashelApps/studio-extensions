@@ -1,0 +1,34 @@
+{
+  "id": "cashel.magicavoxel-bridge",
+  "name": "Bridge for MagicaVoxel",
+  "version": "1.0.0",
+  "maker": "Cashel",
+  "licence": "Proprietary",
+  "description": "Edit a voxel model in your own copy of MagicaVoxel. Each save there comes back to the same Studio asset as one change you can undo. Works with models that came into the Studio as MagicaVoxel (.vox) files.",
+  "needs": { "studio_tools": 4, "sockets": 7, "script_api": 1 },
+  "docs": "docs",
+  "skill": "skills/magicavoxel-bridge",
+  "reaches": {
+    "reads_game": "Sends the MagicaVoxel file a model came in as to MagicaVoxel.",
+    "changes_game": "Brings each save you make in MagicaVoxel back as a new copy of the same model.",
+    "apps": "Opens MagicaVoxel, the voxel editor on your computer, on the model's .vox file. It runs no scripts in MagicaVoxel."
+  },
+  "studio_parts": [
+    {
+      "kind": "bridge",
+      "id": "magicavoxel",
+      "adapter": "magicavoxel/bridge.json"
+    },
+    {
+      "kind": "tool",
+      "id": "edit_in_magicavoxel",
+      "runs": "bridge",
+      "app": "open",
+      "description": "Open a model that came in as a MagicaVoxel (.vox) file in MagicaVoxel. Each save of that file updates the same Studio asset as one undoable change. Save As to another filename makes a separate file that Studio does not bring back.",
+      "input": "studio/edit_in_magicavoxel.json",
+      "faces": [
+        { "socket": "tab.assets.item", "label": "Edit in MagicaVoxel" }
+      ]
+    }
+  ]
+}
