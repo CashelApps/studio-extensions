@@ -1,0 +1,46 @@
+{
+  "controls": [
+    {
+      "kind": "note",
+      "text": "Design a menu, HUD or shop as a frame in Figma, copy its link (Copy link to selection) and make it a screen. It stays linked, so Update brings in each change."
+    },
+    {
+      "kind": "text",
+      "key": "link",
+      "label": "Frame link",
+      "about": "The frame's link from Figma: right-click the frame, Copy/Paste as, Copy link to selection."
+    },
+    {
+      "kind": "text",
+      "key": "screen",
+      "label": "Screen id",
+      "about": "The screen it becomes, such as start, hud, pause or shop. Left empty, it is made from the frame's name."
+    },
+    {
+      "kind": "choice",
+      "key": "fit",
+      "label": "Fit",
+      "about": "fill: the frame fills the game's window, each layer kept to its Figma constraints. fixed: the frame's own size, in the middle.",
+      "options": [
+        "fill",
+        "fixed"
+      ],
+      "default": "fill"
+    },
+    {
+      "kind": "button",
+      "label": "Make screen from Figma",
+      "tool": "screen_from_figma",
+      "about": "Reads the frame from Figma and writes the screen, as one change Undo takes back."
+    },
+    {
+      "kind": "button",
+      "label": "Update all from Figma",
+      "tool": "update_figma_screens",
+      "about": "Updates every screen made from Figma to its frame now, as one change Undo takes back.",
+      "args": {
+        "screen": ""
+      }
+    }
+  ]
+}

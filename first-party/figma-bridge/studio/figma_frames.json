@@ -1,0 +1,12 @@
+{
+  "type": "object",
+  "properties": {
+    "link": {
+      "type": "string",
+      "description": "A link to the Figma file, or its key."
+    }
+  },
+  "required": [
+    "link"
+  ]
+}

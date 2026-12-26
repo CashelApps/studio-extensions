@@ -8,6 +8,7 @@ These are the plugins made by Cashel. Each folder contains a Studio plugin manif
 | [Blender Bridge](blender-bridge/docs/index.md) | Edit models and reduce geometry in your installed copy of Blender. | A copy of a static model |
 | [Bridge for Aseprite](aseprite-bridge/docs/index.md) | Edit, rescale, draw and animate pixel art in your installed copy of Aseprite; frames and tags become the game's animations. | A copy of a small animated sprite |
 | [Bridge for Audacity](audacity-bridge/docs/index.md) | Edit sounds and music in your installed copy of Audacity, or trim, normalise, loop, vary and split them into stems. | A copy of a short sound effect |
+| [Bridge for Figma](figma-bridge/docs/index.md) | Turn menus and HUDs designed in Figma into the game's screens, and update them when the design changes. | A small menu frame in a Figma file you can open |
 | [Bridge for GIMP](gimp-bridge/docs/index.md) | Edit pictures in your installed copy of GIMP, or resize, filter or cut them out in the background. | A copy of a small sprite on a plain background |
 | [Bridge for Krita](krita-bridge/docs/index.md) | Paint textures and sprites in your installed copy of Krita, or make tiles, put on filters, build layers and lay out animation frames. | A copy of a small texture |
 | [Bridge for LDtk](ldtk-bridge/docs/index.md) | Edit a 2D level in your installed copy of LDtk. | A copy of a small LDtk project |
