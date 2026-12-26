@@ -11,7 +11,7 @@
   "reaches": {
     "reads_game": "Sends the pictures you pick to Krita as PNG files.",
     "changes_game": "Brings what Krita made back as a new copy of the same picture.",
-    "apps": "Opens Krita, the painting program on your computer, on your pictures, and runs this plugin's own scripts in Krita's script runner to read, change and write them. One tool also reads the Krita file you name."
+    "apps": "Opens Krita, the painting program on your computer, on your pictures, and runs this plugin's own scripts in Krita's script runner to change them. One tool also reads the Krita file you name."
   },
   "studio_parts": [
     {
