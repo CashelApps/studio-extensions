@@ -3,7 +3,7 @@ name: fmod-bridge
 description: Read a live FMOD Studio event, map its WAVs, layers, parameters and music cues to a game event, watch changes or request one approved level edit.
 ---
 
-# FMOD Studio Bridge
+# Bridge for FMOD Studio
 
 Use this desktop plugin with a person's licensed FMOD Studio project already open, the plugin enabled for this game and Python 3.10 or newer approved in Customize. In **FMOD Studio 2.03**, enable **Script Server** in Preferences under Interface. Use port **3663**, restart FMOD Studio and open a copy of your project. The scripting terminal can run code. Keep it on this computer and disable it when you finish. Select one event in the Events browser. Never bypass consent, install software or control the screen.
 

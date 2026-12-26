@@ -3,7 +3,7 @@ name: wwise-bridge
 description: Read a live Wwise event, map its WAVs, layers, parameters and music cues to a game event, watch changes or request one approved level edit.
 ---
 
-# Wwise Bridge
+# Bridge for Wwise
 
 Use this desktop plugin with a person's licensed Wwise project already open, the plugin enabled for this game and Python 3.10 or newer approved in Customize. In **Wwise 2024.1 or newer**, open a copy of your project. Enable **Wwise Authoring API** in User Preferences with HTTP on port **8090**. Restrict access to this computer. Select one Event in Wwise. Never bypass consent, install software or control the screen.
 

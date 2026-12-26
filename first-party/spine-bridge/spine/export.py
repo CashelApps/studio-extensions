@@ -476,7 +476,7 @@ def stamp(path):
 def read(path, limit):
     before = stamp(path)
     check(before, "Export the JSON and PNG under the picture ID, with the atlas if packed.")
-    check(before[2] <= limit, "Use a smaller export. See the file limits in the Spine Bridge guide.")
+    check(before[2] <= limit, "Use a smaller export. See the file limits in the Bridge for Spine guide.")
     flags = os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_NONBLOCK", 0)
     with os.fdopen(os.open(path, flags | getattr(os, "O_BINARY", 0)), "rb") as stream:
         info = os.fstat(stream.fileno())

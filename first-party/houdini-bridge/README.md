@@ -1,4 +1,4 @@
-# Houdini Bridge
+# Bridge for Houdini
 
 Use your own Houdini Digital Assets to generate buildings, rock formations and other static models. Pick a Studio model to replace, inspect the available controls, then run the generator again with different settings. Each accepted result updates every use of that model together.
 

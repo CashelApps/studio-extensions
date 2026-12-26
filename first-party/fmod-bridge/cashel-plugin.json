@@ -1,6 +1,6 @@
 {
   "id": "cashel.fmod-bridge",
-  "name": "FMOD Studio Bridge",
+  "name": "Bridge for FMOD Studio",
   "version": "1.0.0",
   "maker": "Cashel",
   "licence": "Proprietary",

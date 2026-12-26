@@ -3,7 +3,7 @@ name: blender-bridge
 description: Edit linked Studio models in Blender, simplify or retopologise meshes, unwrap UVs, rig flexible props, bake ambient occlusion, process batches and use approved Blender add-ons.
 ---
 
-# Blender Bridge
+# Bridge for Blender
 
 Use this desktop plugin for an existing model when the artist wants to work in Blender or prepare models in the background. It requires Blender 4.2 or newer, approval in Customize and the plugin switched on for this game. If Studio cannot find Blender, explain how to choose the installed program there. Never install software or bypass consent.
 

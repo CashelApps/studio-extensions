@@ -3,7 +3,7 @@ name: zbrush-bridge
 description: Help an artist sculpt a static prop in ZBrush and return a lighter model with normal and occlusion maps from Blender.
 ---
 
-# ZBrush Bridge
+# Bridge for ZBrush
 
 Use the installed desktop plugin for an existing static model. The person needs ZBrush 2026.1 or later on Mac or Windows and Blender 4.2 or later with Cycles. Ask them to verify both paths and approve the plugin in Customize. Never install software or grant permissions for them.
 

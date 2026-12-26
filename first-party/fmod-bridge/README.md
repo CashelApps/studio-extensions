@@ -1,4 +1,4 @@
-# FMOD Studio Bridge
+# Bridge for FMOD Studio
 
 Build a game sound event from a live FMOD Studio event, watch it change or request a level edit. This desktop plugin uses your own editor, Python 3.10 or newer and the [FMOD Studio scripting terminal](https://www.fmod.com/docs/2.03/studio/scripting-terminal-reference.html). The connection stays on this computer. No extra Python packages are needed.
 

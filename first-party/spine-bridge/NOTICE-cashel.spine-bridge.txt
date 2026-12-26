@@ -1,4 +1,4 @@
-Spine Bridge (cashel.spine-bridge), made by Cashel.
+Bridge for Spine (cashel.spine-bridge), made by Cashel.
 
 Spine is a separate product of Esoteric Software. Cashel wrote this
 adapter independently from the public Spine JSON and atlas format

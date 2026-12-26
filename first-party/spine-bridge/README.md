@@ -1,4 +1,4 @@
-# Spine Bridge
+# Bridge for Spine
 
 Give a Studio sprite the bones, skin and animation you made in Spine. [Watch exports or import once](docs/index.md). Keep editing your original Spine project and export the same files whenever the pose or artwork changes.
 

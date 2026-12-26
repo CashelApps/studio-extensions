@@ -1,4 +1,4 @@
-# Blender Bridge
+# Bridge for Blender
 
 Edit a Studio model in your own Blender or prepare a batch of models in the background. The bridge works on desktop with Blender 4.2 or newer. It includes Python scripts for Blender and no copy of Blender itself.
 

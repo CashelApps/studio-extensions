@@ -1,4 +1,4 @@
-# Wwise Bridge changes
+# Bridge for Wwise changes
 
 ## 1.0.0
 

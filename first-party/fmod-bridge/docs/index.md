@@ -5,7 +5,7 @@ Use your own licensed copy of FMOD Studio and recordings you have the right to u
 ## Set up
 
 1. In **FMOD Studio 2.03**, enable **Script Server** in Preferences under Interface. Use port **3663**, restart FMOD Studio and open a copy of your project. The scripting terminal can run code. Keep it on this computer and disable it when you finish. Select one event in the Events browser.
-2. In desktop Studio, enable **FMOD Studio Bridge** for the game. Review its permissions and [Python 3.10 or newer](https://www.python.org/downloads/) in Customize. Choose your installed Python executable there if needed.
+2. In desktop Studio, enable **Bridge for FMOD Studio** for the game. Review its permissions and [Python 3.10 or newer](https://www.python.org/downloads/) in Customize. Choose your installed Python executable there if needed.
 3. Add every WAV the event uses to your game first. For a simple import, match each asset ID to its WAV filename without the extension, including capitals. Use distinct filenames. Studio gives the plugin a local WAV copy of the selected asset. The plugin leaves the WAVs in both projects alone.
 
 ## Bring it in

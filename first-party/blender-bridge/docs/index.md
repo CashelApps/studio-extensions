@@ -1,9 +1,9 @@
-# Blender Bridge
+# Bridge for Blender
 
 Use desktop Studio with your own copy of Blender to edit a game's model or prepare several models at once. The bridge works with self-contained GLB models of at most 128 MiB each. Include the textures and buffers in the file.
 
 1. Get Blender 4.2 or newer from [blender.org](https://www.blender.org/download/).
-2. In Customize, add Blender Bridge and review its access to your game and the editor. If Studio cannot find Blender, choose your installed program there.
+2. In Customize, add Bridge for Blender and review its access to your game and the editor. If Studio cannot find Blender, choose your installed program there.
 3. Switch the plugin on for the game.
 4. Choose a model in Assets or an object that uses it in Objects. Check whether other objects share the same model. Duplicate the asset first if you need a variant.
 

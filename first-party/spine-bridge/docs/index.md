@@ -1,6 +1,6 @@
 # Animate a sprite with Spine
 
-Use your own licensed [Spine editor](https://esotericsoftware.com/) and art you have the right to use. Desktop Studio runs the reader with [Python 3.10 or newer](https://www.python.org/downloads/). It needs no extra Python packages. In Customize, add Spine Bridge, review the Python program and file access, and enable the plugin for your game. If Studio cannot find Python, select your installed Python executable there.
+Use your own licensed [Spine editor](https://esotericsoftware.com/) and art you have the right to use. Desktop Studio runs the reader with [Python 3.10 or newer](https://www.python.org/downloads/). It needs no extra Python packages. In Customize, add Bridge for Spine, review the Python program and file access, and enable the plugin for your game. If Studio cannot find Python, select your installed Python executable there.
 
 Start with a **PNG used by a placed 2D sprite**. Every sprite using that picture will get the same new rig and starting animation, and every use of the picture will show its new artwork. For one character only, duplicate the picture and assign the copy to that character first.
 

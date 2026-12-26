@@ -1,11 +1,11 @@
-# Houdini Bridge
+# Bridge for Houdini
 
 Use a Houdini Digital Asset (HDA) to generate a static mesh for a model in your game. Try a copy of a simple prop first. An accepted result replaces every use of that model in one change. Undo in Studio to restore the previous version.
 
 ## Set up Houdini
 
 1. Install [Houdini](https://www.sidefx.com/download/) 20.5 or later with a commercial or eligible Indie licence that runs [hython](https://www.sidefx.com/docs/houdini/hom/commandline.html) and exports glTF. A job can check out a licence. Apprentice is non-commercial and can only import glTF. Education is outside this plugin's supported licences. Check [SideFX's edition comparison](https://www.sidefx.com/products/compare/) and your asset's terms before distributing results.
-2. In Customize, review Houdini Bridge's access and choose the installed **hython** program if needed. On Windows choose **hython.exe**. Enable the plugin for your game.
+2. In Customize, review Bridge for Houdini's access and choose the installed **hython** program if needed. On Windows choose **hython.exe**. Enable the plugin for your game.
 3. Choose a self-contained library with one geometry generator (SOP), up to 128 MiB. Use a commercial `.hda` or, with Indie, a compatible `.hdalc`. The generator can require at most one input. It should produce polygon geometry on its first output at the opening frame, without dialogs or interactive tools.
 
 ## Approve a generator

@@ -11,7 +11,7 @@ Use this desktop plugin when the artist asks for Substance Designer, or wants to
 
 Use one model per call. When an asset or object button supplies the model, omit the `asset` argument. Otherwise find the exact model asset ID in the game's assets, and if several match, ask which one the artist means. The game keeps the same asset ID, so every use changes. For a variant, work on a duplicate. Never change a model in Studio while the artist has its material open in Designer.
 
-The model needs a UV map. If a tool says part of the model has none, unwrap it first, for example with Blender Bridge, then try again. One material covers the whole model.
+The model needs a UV map. If a tool says part of the model has none, unwrap it first, for example with Bridge for Blender, then try again. One material covers the whole model.
 
 - `list_material_inputs` says which sliders the model's material has, each with its input name, label, kind and value, and which maps its graph gives. It changes nothing. Run it before `render_material`.
 - `render_material` sets sliders and brings the model back with the maps, as one undoable change. It has no button, so run it when the artist asks for a change. Give `inputs` by input name, each value as its kind needs: a number, true or false, text, a colour as `#RRGGBB`, or a list of numbers for a float2 or int2. `size` is 256, 512, 1024 (the default) or 2048 pixels; use 512 or less for small or pixel-art games. To make a crate rougher, use `{"asset":"crate","inputs":{"roughness":0.8}}`, with the name `list_material_inputs` gave. Designer keeps the new values.

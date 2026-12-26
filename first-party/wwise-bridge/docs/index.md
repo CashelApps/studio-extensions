@@ -5,7 +5,7 @@ Use your own licensed copy of Wwise and recordings you have the right to use. Th
 ## Set up
 
 1. In **Wwise 2024.1 or newer**, open a copy of your project. Enable **Wwise Authoring API** in User Preferences with HTTP on port **8090**. Restrict access to this computer. Select one Event in Wwise.
-2. In desktop Studio, enable **Wwise Bridge** for the game. Review its permissions and [Python 3.10 or newer](https://www.python.org/downloads/) in Customize. Choose your installed Python executable there if needed.
+2. In desktop Studio, enable **Bridge for Wwise** for the game. Review its permissions and [Python 3.10 or newer](https://www.python.org/downloads/) in Customize. Choose your installed Python executable there if needed.
 3. Add every WAV the event uses to your game first. For a simple import, match each asset ID to its WAV filename without the extension, including capitals. Use distinct filenames. Studio gives the plugin a local WAV copy of the selected asset. The plugin leaves the WAVs in both projects alone.
 
 ## Bring it in

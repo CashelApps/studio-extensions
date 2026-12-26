@@ -52,7 +52,7 @@ def tell(message):
         def draw(menu, _context):
             menu.layout.label(text=message)
         try:
-            bpy.context.window_manager.popup_menu(draw, title="Blender Bridge", icon="INFO")
+            bpy.context.window_manager.popup_menu(draw, title="Bridge for Blender", icon="INFO")
         except RuntimeError:
             # Blender may be closing a window when a final save arrives.
             pass

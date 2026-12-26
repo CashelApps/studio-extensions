@@ -1,4 +1,4 @@
-# ZBrush Bridge
+# Bridge for ZBrush
 
 Shape a model in your own ZBrush and bring back a lighter mesh with baked surface detail. A **Reduce and bake sculpt** job takes the dense geometry saved by the artist and replaces the same Studio asset with a smaller, UV-mapped mesh. Studio starts an independently approved copy of Blender for this step.
 

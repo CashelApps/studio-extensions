@@ -1,4 +1,4 @@
-# Wwise Bridge
+# Bridge for Wwise
 
 Build a game sound event from a live Wwise event, watch it change or request a level edit. This desktop plugin uses your own editor, Python 3.10 or newer and the [Wwise Authoring API](https://www.audiokinetic.com/en/library/edge/?source=SDK&id=waapi.html). The connection stays on this computer. No extra Python packages are needed.
 

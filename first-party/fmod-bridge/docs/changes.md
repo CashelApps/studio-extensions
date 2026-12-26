@@ -1,4 +1,4 @@
-# FMOD Studio Bridge changes
+# Bridge for FMOD Studio changes
 
 ## 1.0.0
 

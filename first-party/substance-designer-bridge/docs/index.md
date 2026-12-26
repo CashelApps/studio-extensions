@@ -5,7 +5,7 @@ Use Adobe Substance 3D Designer to make a model's material from desktop Studio, 
 1. Install Substance 3D Designer 12 or newer from Adobe or Steam, and sign in to it once so it opens without asking.
 2. In Customize, add Bridge for Substance 3D Designer and review its access to your game and the app. If Studio cannot find Designer, choose your installed program there.
 3. Switch the plugin on for the game.
-4. In Assets or Objects, choose the model. It needs a UV map. If it has none, unwrap it first, for example with Blender Bridge.
+4. In Assets or Objects, choose the model. It needs a UV map. If it has none, unwrap it first, for example with Bridge for Blender.
 
 [Make material in Substance Designer](edit.md) opens the model's material graph in a Designer window, and each save sends the maps back. Ask the assistant to [change the material's sliders](render.md), for example "make the crate's material rougher and twice as busy". Each update changes every use of that model as one change you can undo. Duplicate the asset first if you need a variant.
 

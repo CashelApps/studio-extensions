@@ -259,7 +259,7 @@ class Job(unittest.TestCase):
             if condition():
                 return
             time.sleep(.05)
-        self.fail("Timed out waiting for Spine Bridge")
+        self.fail("Timed out waiting for Bridge for Spine")
 
     def watch(self):
         self.prepare("watch_spine")

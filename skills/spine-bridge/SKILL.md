@@ -3,7 +3,7 @@ name: spine-bridge
 description: Bring a Spine character's chosen skin, bones and animations into a 2D Studio game. Import one export or update the same sprites as the artist exports.
 ---
 
-# Spine Bridge
+# Bridge for Spine
 
 Use this desktop plugin for a person bringing their own Spine art into an open game. Check that the game has the plugin enabled, that the person has a licensed Spine editor and that Studio can run their Python 3.10 or newer. They review access and choose Python in Customize. Never install software or bypass an approval.
 
