@@ -4,7 +4,8 @@ Adds the player's health and stamina, the health of whoever they fight, and
 a combo count to the game's HUD. Pick one of five looks to start from:
 Plain, Pixel, Storybook, Sci-fi or Cartoon. **In the corner** puts your bars
 low on the left and the rival's at the top in the middle. **Along the top**
-puts one on each side, as a one-on-one fighting game does.
+puts one on each side, as a one-on-one fighting game does. Beside the
+choices, a fight plays on a copy of your game with the bars on its screen.
 
 Health that was just lost stays a moment before it runs down, and the bar
 beats when little is left. The rival's bar shows while the player is locked

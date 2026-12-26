@@ -64,6 +64,29 @@
       }
     },
     {
+      "tool": "frame_data",
+      "arguments": {
+        "from": "moves",
+        "moves": "start: light jab; jab: jab > light cross; cross: cross",
+        "style": "sword"
+      },
+      "expect": {
+        "says": "These moves: 2 moves",
+        "changes": false
+      }
+    },
+    {
+      "tool": "frame_data",
+      "arguments": {
+        "from": "moves",
+        "style": "sword"
+      },
+      "expect": {
+        "says": "combo editor is empty",
+        "changes": false
+      }
+    },
+    {
       "tool": "save_moves",
       "arguments": {
         "fighter": "hero",

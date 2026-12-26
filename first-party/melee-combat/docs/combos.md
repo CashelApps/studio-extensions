@@ -11,12 +11,16 @@ is pressed to go from one move to the next. **Start** holds the first moves.
    `parry light` after a parry, `back special` with back held. Of those
    that fit, the one that waits for the most is taken.
 4. Join each follow-up to the move it leads to.
-5. Press **Check and play**. Mistakes are marked on their cards, and the
-   practice stage below plays your moves against a partner.
+5. Press **Check and play**. Mistakes are marked on their cards. With none,
+   [Practice](frames.md) opens and plays your moves against a partner.
 6. Press **Give to the fighter**.
 
 Every button of a fighter's pad is worth filling: a light and a heavy from
 Start, something from a run, from the air, after a dodge and after a parry.
+
+**Practise them** goes to Practice with the moves as they last read, and
+**Back to the combo editor** there comes back. In Practice the character holds the
+weapon of the style the moves came from.
 
 **In words** holds the same moves as text, to copy into another game. See
 [Moves in words](moves.md).
@@ -84,8 +88,8 @@ Studio says what to do first:
 }
 ```
 
-The practice below the drawing uses the player, so a game with nobody to
-play has nothing to show yet:
+The practice uses the player, so a game with nobody to play has nothing to
+show yet:
 
 ```cashel-call
 {

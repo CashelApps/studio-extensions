@@ -1438,11 +1438,12 @@ local STEPS = {
 	wait = "Does nothing for this many seconds.",
 	near = "Waits until its target is this close, in metres.",
 	come = "Walks up to its target until it is this close, in metres.",
+	home = "Walks back to where it began, for up to this many seconds. It goes on to the next step when its target is in the way.",
 	rise = "Gets back up this many seconds after its health runs out, with all of it back.",
 }
-local STEP_ORDER = { "light", "heavy", "special", "dodge", "guard", "parry", "wait", "near", "come", "rise" }
+local STEP_ORDER = { "light", "heavy", "special", "dodge", "guard", "parry", "wait", "near", "come", "home", "rise" }
 Core.STEPS, Core.STEP_ORDER = STEPS, STEP_ORDER
-local STEP_NUMBER = { light = 0, heavy = 0, special = 0, guard = 1, parry = 3, wait = 1, near = 3, come = 1.5, rise = 2 }
+local STEP_NUMBER = { light = 0, heavy = 0, special = 0, guard = 1, parry = 3, wait = 1, near = 3, come = 1.5, home = 4, rise = 2 }
 local WAYS = { back = true, forward = true, left = true, right = true }
 
 -- A routine's steps, and what is wrong with it. `rise` is no step of its
@@ -1488,7 +1489,8 @@ end
 
 -- What a routine presses this tick. `at` is the step it is on and `since`
 -- the tick that step began. `sees` says how far its target is, whether a
--- blow is about to land on it and how long it has held its own blow back.
+-- blow is about to land on it, how long it has held its own blow back and
+-- how far it is from where it began, unless something is in the way.
 -- Answers the input, then the new `at` and `since`.
 function Core.play(steps, at, since, me, rules, sees, now)
 	local input = { hold = {} }
@@ -1531,6 +1533,9 @@ function Core.play(steps, at, since, me, rules, sees, now)
 	elseif what == "near" or what == "come" then
 		done = sees.far ~= nil and sees.far <= step.value
 		input.come = if what == "come" and not done then step.value else nil
+	elseif what == "home" then
+		done = sees.home == nil or sees.home <= 0.4 or gone >= step.value
+		input.home = not done
 	end
 	if done then
 		at = if at >= #steps then 1 else at + 1

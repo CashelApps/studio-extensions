@@ -80,7 +80,7 @@ Common.FEELS = {
 -- What a partner nobody plays does over and over.
 Common.DRILL_ORDER = { "stands", "blocks", "swings", "parries", "dodges", "fights" }
 Common.DRILLS = {
-	stands = { label = "Stands still", about = "Takes every blow and gets back up.", plays = "wait 1, rise 2" },
+	stands = { label = "Stands still", about = "Takes every blow, gets back up and walks back to its place.", plays = "wait 1, home, rise 2" },
 	blocks = { label = "Blocks", about = "Holds its guard up, with a short gap to slip through.", plays = "guard 3, wait 0.4, rise 2" },
 	swings = { label = "Swings slowly", about = "One blow at a time, to practise blocks, parries and dodges on.", plays = "near 2.5, light, wait 1.4, heavy, wait 1.6, rise 2" },
 	parries = { label = "Parries", about = "Parries what it sees coming and answers.", plays = "parry 4, light, wait 0.5, rise 2" },
@@ -283,6 +283,13 @@ function Common.taken()
 	return false
 end
 
+-- Whether the fighter this game has knows a setting. A game keeps the parts
+-- it took until the person takes a newer version.
+function Common.knows(setting)
+	local file = studio.read_game_file({ path = "behaviours/" .. Common.FIGHTER .. ".json", limit = 2000 })
+	return string.find(file.content or "", '"' .. setting .. '"', 1, true) ~= nil
+end
+
 -- What the tools need to know of the whole game.
 function Common.outline()
 	local read = studio.read_game({})
@@ -389,6 +396,9 @@ function Common.meant(args, handed)
 		end
 		return Common.fighter(id)
 	end
+	if from == "moves" and moves == nil then
+		error("The combo editor is empty. Open a style or a fighter in it first.", 0)
+	end
 	if from ~= "style" and moves then
 		local f = Common.set_up({ style = style, moves = moves })
 		f.name = "These moves"
@@ -455,10 +465,10 @@ function Common.beside(outline, node, far, aside)
 end
 
 -- The edits that put a copy of `node` at a place for nobody to play, with
--- only what it needs to be fought: how it looks, walks and stands. `after`
--- is a copy's id made in the same change. Answers the copy's id and the
--- edits.
-function Common.double(node, name, place, colour, after)
+-- only what it needs to be fought: how it looks, walks and stands. `turned`
+-- has it face back towards where it was put from, and `after` is a copy's id
+-- made in the same change. Answers the copy's id and the edits.
+function Common.double(node, name, place, colour, turned, after)
 	local n = if after then tonumber(string.match(after, "%-(%d+)$")) + 1 else 2
 	while Common.exists(node.id .. "-" .. n) do
 		n += 1
@@ -470,8 +480,14 @@ function Common.double(node, name, place, colour, after)
 		Common.set(id, "player", { int = 0 }),
 		Common.set(id, "position", place),
 	}
+	local deep = type(node.position) == "table" and #node.position == 3
+	-- A flat game's fighter turns by itself as the game starts.
+	if turned and deep then
+		edits[#edits + 1] = Common.set(id, "rotation", { vector3 = { 0, 180, 0 } })
+	end
 	if colour then
-		edits[#edits + 1] = Common.set(id, "colour", { colour = colour })
+		-- A 3D character is drawn by its model, which only a tint colours.
+		edits[#edits + 1] = Common.set(id, if deep then "material_tint" else "colour", { colour = colour })
 	end
 	-- On the player's own side, nobody could hit it.
 	if type(node.state) == "table" and node.state.team then
@@ -531,11 +547,15 @@ local DRAWN_WITH = {
 
 -- Adds the looks: the drawn swings and bursts, and in 3D what they are
 -- drawn with.
-function Common.give_looks(edits, outline, node, id, shake)
+function Common.give_looks(edits, outline, node, id, shake, swing)
 	local settings = {}
 	local fresh = Common.behaviour(node, Common.LOOKS) == nil
 	if shake then
 		settings.shake = { number = shake }
+	end
+	-- One colour for its blade and the streak it leaves.
+	if swing then
+		settings.swing_colour, settings.weapon_colour = { colour = swing }, { colour = swing }
 	end
 	if fresh and outline.deep then
 		for _, one in ipairs(DRAWN_WITH) do
@@ -596,6 +616,12 @@ function Common.show(panel, values)
 		state[key] = value
 	end
 	studio.write_panel({ part = panel, state = state })
+end
+
+-- Puts the combo editor's moves on show in Practice and Frame data, every
+-- string of them, held as a fighter of `style` holds them.
+function Common.practise(moves, style)
+	Common.show(Common.PANEL, { from = "moves", moves = moves, style = style, string = "" })
 end
 
 return Common
