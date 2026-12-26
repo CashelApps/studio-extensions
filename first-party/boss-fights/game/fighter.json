@@ -1,0 +1,84 @@
+{
+  "label": "Boss fighter",
+  "version": 1,
+  "description": "Fights as a sheet in the game's encounter book says: finds who it is after, waits its turn, warns before each attack, strikes, rests, changes phase and calls helpers. For a boss, a soldier or a helper, in any 2D or 3D game. It needs health.",
+  "settings": {
+    "sheet": {
+      "label": "Fighter",
+      "kind": { "kind": "text", "max_chars": 24 },
+      "default": { "text": "" },
+      "description": "Which fighter of the book it is, by its id. The Boss Fights popup lists them."
+    },
+    "fight": {
+      "label": "Fight",
+      "kind": { "kind": "text", "max_chars": 24 },
+      "default": { "text": "" },
+      "description": "Which fight of the book it belongs to, by its id. That sets how its group takes turns, and an arena of the same fight brings it in."
+    },
+    "fights": {
+      "label": "Goes for",
+      "kind": { "kind": "choice", "options": ["players", "other_teams", "everyone"] },
+      "default": { "text": "players" },
+      "description": "Who it goes for: players, everybody of another team, or everyone with health."
+    },
+    "moves": {
+      "label": "Moves",
+      "kind": { "kind": "choice", "options": ["walks", "stands"] },
+      "default": { "text": "walks" },
+      "description": "Whether it walks to its target or fights where it stands, as a turret or a boss in the wall does."
+    },
+    "cue": {
+      "label": "Attack sign",
+      "kind": { "kind": "choice", "options": ["auto", "glow", "sign", "none"] },
+      "default": { "text": "auto" },
+      "description": "What its body shows just before a strike: it glows, or a sign stands over its head. auto glows in 3D and shows the sign in a flat game."
+    },
+    "mark": {
+      "label": "Mark object",
+      "kind": { "kind": "text", "max_chars": 64 },
+      "default": { "text": "" },
+      "description": "The object its warnings are copies of, by its id. Left empty it is boss-mark, which the Boss Fights tools make."
+    },
+    "shot": {
+      "label": "Shot object",
+      "kind": { "kind": "text", "max_chars": 64 },
+      "default": { "text": "" },
+      "description": "The object its shots are copies of, by its id. Left empty it is boss-shot, which the Boss Fights tools make."
+    },
+    "body": {
+      "label": "Plain body",
+      "kind": { "kind": "choice", "options": ["none", "giant", "beast", "robed", "engine", "knight", "soldier", "archer", "critter"] },
+      "default": { "text": "none" },
+      "description": "What a fighter of a flat game is drawn as while it is played, until it has a picture of its own. Set it to none once it has one."
+    },
+    "parts": {
+      "label": "Its parts",
+      "kind": { "kind": "text", "max_chars": 2000 },
+      "default": { "text": "" },
+      "description": "What it holds that leaves with it when it is beaten, such as its sword: its own id and a colon, then the ids, with a space between. An id that starts with a dash goes on from its own. The Boss Fights tools fill it in, and the Check page brings it up to date."
+    }
+  },
+  "state": {
+    "bf": {
+      "label": "Boss fighter",
+      "fields": {
+        "mode": { "label": "Doing", "kind": { "kind": "int", "min": 0, "max": 7 }, "default": { "int": 0 } },
+        "phase": { "label": "Phase", "kind": { "kind": "int", "min": 1, "max": 6 }, "default": { "int": 1 } },
+        "attack": { "label": "Attack now and last", "kind": { "kind": "vector", "min": 0, "max": 12, "step": 1 }, "default": { "vector": [0, 0] } },
+        "target": { "label": "Target", "kind": { "kind": "int", "min": 0, "max": 2147483647 }, "default": { "int": 0 } },
+        "sheet": { "label": "Fighter in the book", "kind": { "kind": "int", "min": 0, "max": 2147483647 }, "default": { "int": 0 } },
+        "fight": { "label": "Fight in the book", "kind": { "kind": "int", "min": 0, "max": 2147483647 }, "default": { "int": 0 } },
+        "side": { "label": "Leads, fights near or shoots", "kind": { "kind": "int", "min": 0, "max": 2 }, "default": { "int": 1 } },
+        "when": { "label": "Began and ends on tick", "kind": { "kind": "vector", "min": 0, "max": 1000000000000000.0, "step": 1 }, "default": { "vector": [0, 0] } },
+        "turns": { "label": "Asked and attacked on tick", "kind": { "kind": "vector", "min": -1, "max": 1000000000000000.0, "step": 1 }, "default": { "vector": [0, -1] } },
+        "stance": { "label": "Stance left", "kind": { "kind": "number", "min": 0, "max": 1, "step": 0.001 }, "default": { "number": 1 } },
+        "goal": { "label": "Goes to", "kind": { "kind": "vector", "min": -1000000, "max": 1000000, "step": 0.001 }, "default": { "vector": [0, 0] } },
+        "pace": { "label": "Pace", "kind": { "kind": "number", "min": -1000, "max": 1000, "step": 0.001 }, "default": { "number": 0 } },
+        "aim": { "label": "Faces", "kind": { "kind": "number", "min": -10, "max": 10, "step": 0.0001 }, "default": { "number": 0 } },
+        "arena": { "label": "Arena", "kind": { "kind": "int", "min": 0, "max": 2147483647 }, "default": { "int": 0 } },
+        "locks": { "label": "Stops turning on tick", "kind": { "kind": "int", "min": 0, "max": 1000000000000000 }, "default": { "int": 0 } },
+        "born": { "label": "Its turn to think, and its top", "kind": { "kind": "vector", "min": -1, "max": 100000, "step": 0.001 }, "default": { "vector": [0, 0] } }
+      }
+    }
+  }
+}

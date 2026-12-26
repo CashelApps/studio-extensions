@@ -1,0 +1,85 @@
+{
+  "about": "Trying the book works a hero out and rolls loot, and changes nothing",
+  "start": [
+    {
+      "edit": "create_scene",
+      "scene": "main",
+      "name": "Main"
+    },
+    {
+      "edit": "create_object",
+      "object": "hero",
+      "name": "Hero",
+      "parent": {
+        "scene": "main"
+      }
+    }
+  ],
+  "steps": [
+    {
+      "tool": "try_book",
+      "arguments": {
+        "class": "knight"
+      },
+      "expect": {
+        "stops": "no book"
+      }
+    },
+    {
+      "tool": "start",
+      "arguments": {
+        "screens": false
+      },
+      "expect": {
+        "changes": true
+      }
+    },
+    {
+      "tool": "try_book",
+      "arguments": {
+        "class": "knight",
+        "level": 10,
+        "gear": [
+          "iron-sword"
+        ]
+      },
+      "expect": {
+        "changes": false,
+        "says": "Level 10 Knight"
+      }
+    },
+    {
+      "tool": "try_book",
+      "arguments": {
+        "class": "mage",
+        "level": 40
+      },
+      "expect": {
+        "changes": false,
+        "says": "damage a second"
+      }
+    },
+    {
+      "tool": "try_book",
+      "arguments": {
+        "table": "boss",
+        "level": 20,
+        "times": 200,
+        "luck": 50
+      },
+      "expect": {
+        "changes": false,
+        "says": "experience"
+      }
+    },
+    {
+      "tool": "try_book",
+      "arguments": {
+        "class": "poet"
+      },
+      "expect": {
+        "stops": "poet"
+      }
+    }
+  ]
+}

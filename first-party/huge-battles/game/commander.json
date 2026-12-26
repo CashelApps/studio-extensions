@@ -1,0 +1,216 @@
+{
+  "label": "Commander",
+  "version": 1,
+  "description": "Lets a player command an army with the mouse, touch or the battle's screens: pick regiments, march, charge, draw a line for them to form on, and look over the field. Put it on the object the player controls; the camera follows it.",
+  "settings": {
+    "army": {
+      "label": "Commands army",
+      "description": "Which army this player gives orders to, 1 to 4.",
+      "kind": {
+        "kind": "int",
+        "min": 1,
+        "max": 4
+      },
+      "default": {
+        "int": 1
+      }
+    },
+    "tap_orders": {
+      "label": "One button does it all",
+      "description": "A click or tap on your own regiment picks it; the next on an enemy attacks it and on the ground marches there. Off, the left button only picks and the right button gives orders.",
+      "kind": {
+        "kind": "bool"
+      },
+      "default": {
+        "bool": true
+      }
+    },
+    "pan_speed": {
+      "label": "Looks round at",
+      "description": "How fast the view moves over the field with the movement keys or stick, metres a second. 0 leaves the player's object to its own movement, such as a general on foot.",
+      "kind": {
+        "kind": "number",
+        "min": 0,
+        "max": 1000,
+        "step": 0.1
+      },
+      "default": {
+        "number": 40
+      }
+    },
+    "edge_pan": {
+      "label": "Edges move the view",
+      "description": "The view moves while the pointer is at an edge of the picture.",
+      "kind": {
+        "kind": "bool"
+      },
+      "default": {
+        "bool": false
+      }
+    },
+    "bounds": {
+      "label": "How far it looks",
+      "description": "How far from where it starts the view may go, metres.",
+      "kind": {
+        "kind": "number",
+        "min": 1,
+        "max": 100000,
+        "step": 0.1
+      },
+      "default": {
+        "number": 300
+      }
+    },
+    "marks": {
+      "label": "Draws orders on the ground",
+      "description": "Outlines picked regiments and draws where they are going.",
+      "kind": {
+        "kind": "bool"
+      },
+      "default": {
+        "bool": true
+      }
+    }
+  },
+  "state": {
+    "commander": {
+      "label": "Commander",
+      "fields": {
+        "drag": {
+          "label": "Dragging: 0 no, 1 picking, 2 drawing a line",
+          "kind": {
+            "kind": "int",
+            "min": 0,
+            "max": 2
+          },
+          "default": {
+            "int": 0
+          }
+        },
+        "start": {
+          "label": "Where the drag started",
+          "kind": {
+            "kind": "vector",
+            "min": -1000000,
+            "max": 1000000,
+            "step": 0.001
+          },
+          "default": {
+            "vector": [
+              0,
+              0
+            ]
+          }
+        },
+        "now": {
+          "label": "Where the pointer is on the ground",
+          "kind": {
+            "kind": "vector",
+            "min": -1000000,
+            "max": 1000000,
+            "step": 0.001
+          },
+          "default": {
+            "vector": [
+              0,
+              0
+            ]
+          }
+        },
+        "look": {
+          "label": "Which way the view looks",
+          "kind": {
+            "kind": "vector",
+            "min": -1,
+            "max": 1,
+            "step": 0.0001
+          },
+          "default": {
+            "vector": [
+              0,
+              -1
+            ]
+          }
+        },
+        "clicks": {
+          "label": "When each button was last clicked",
+          "kind": {
+            "kind": "vector",
+            "min": -1000,
+            "max": 10000000,
+            "step": 0.0001
+          },
+          "default": {
+            "vector": [
+              -100,
+              -100
+            ]
+          }
+        },
+        "centre": {
+          "label": "Where it started",
+          "kind": {
+            "kind": "vector",
+            "min": -1000000,
+            "max": 1000000,
+            "step": 0.001
+          },
+          "default": {
+            "vector": [
+              0,
+              0
+            ]
+          }
+        },
+        "picked": {
+          "label": "Regiments picked",
+          "kind": {
+            "kind": "int",
+            "min": 0,
+            "max": 100000
+          },
+          "default": {
+            "int": 0
+          }
+        },
+        "land": {
+          "label": "The terrain the marks are drawn on, plus one; 0 for none",
+          "kind": {
+            "kind": "int",
+            "min": 0,
+            "max": 9007199254740991
+          },
+          "default": {
+            "int": 0
+          }
+        },
+        "level": {
+          "label": "Which level this is, and of how many; 0 with none",
+          "kind": {
+            "kind": "vector",
+            "min": 0,
+            "max": 1024,
+            "step": 1
+          },
+          "default": {
+            "vector": [
+              0,
+              0
+            ]
+          }
+        },
+        "controls": {
+          "label": "The controls the game has, a bit for each; 0 before it looks",
+          "kind": {
+            "kind": "int",
+            "min": 0,
+            "max": 9007199254740991
+          },
+          "default": {
+            "int": 0
+          }
+        }
+      }
+    }
+  }
+}

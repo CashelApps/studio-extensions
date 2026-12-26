@@ -1,0 +1,9 @@
+{
+  "type": "object",
+  "properties": {
+    "count": {"type": "integer", "minimum": 1, "maximum": 10, "description": "How many; 3 when left out."},
+    "lights": {"type": "boolean", "description": "Whether they light up."},
+    "seed": {"type": "integer", "minimum": 0, "maximum": 999999, "description": "Another number gives others."}
+  },
+  "additionalProperties": false
+}

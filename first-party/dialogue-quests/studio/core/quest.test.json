@@ -1,0 +1,217 @@
+{
+  "about": "What every engine's version of a quest runner must do. For each play, start with the values and quests in having, do the acts in order and compare. An act is start, task.N, answer.N, route.N (each counted from 1), late (the step's time ran out) or fail.N (the quest's Nth way to fail). not_offered acts must be refused where they stand. more holds a second quest with its own plays, for counts, tests that fail it and quests that end each other.",
+  "quest": {
+    "title": "The Miller's Debt",
+    "about": "The miller swears he paid. The collector swears he didn't.",
+    "start": {
+      "who": "mara",
+      "offer": ["The collector is at the mill again.", "Will you find out who is lying?"],
+      "yes": "I'll go and ask him.",
+      "no": "Not my business.",
+      "accepted": "Bless you.",
+      "waiting": "Have you seen the miller yet?"
+    },
+    "steps": [
+      {
+        "id": "ask",
+        "title": "Find the truth",
+        "tasks": ["reach mill within 4: Go to the mill", "talk miller: Hear the miller out"],
+        "lines": ["miller: I did pay. Then I took it back out of his bag."],
+        "note": "The miller stole his own payment back."
+      },
+      {
+        "id": "decide",
+        "kind": "choice",
+        "who": "miller",
+        "asks": "You won't tell Mara, will you?",
+        "title": "Decide what to do",
+        "options": [
+          {
+            "words": "Your secret is safe.",
+            "reply": "You're a good soul.",
+            "changes": ["standing.miller +20", "standing.mara -5"],
+            "next": "collector"
+          },
+          {
+            "words": "She deserves the truth.",
+            "reply": "Then I'm finished.",
+            "changes": ["standing.miller -20", "facts.told_mara"],
+            "next": "tell"
+          },
+          {
+            "words": "Here, pay him with this.",
+            "needs": ["coins.count >= 10"],
+            "reply": "I won't forget it.",
+            "changes": ["coins.count -10", "standing.miller +40"],
+            "next": "paid"
+          }
+        ]
+      },
+      {
+        "id": "collector",
+        "kind": "race",
+        "title": "Deal with the collector",
+        "routes": [
+          {"task": "defeat collector: Drive the collector off", "next": "driven_off"},
+          {"task": "leave mill beyond 40: Walk away", "next": "burned"}
+        ]
+      },
+      {
+        "id": "tell",
+        "title": "Tell Mara",
+        "tasks": ["talk mara: Tell Mara"],
+        "lines": ["mara: So he lied to me."],
+        "seconds": 120,
+        "late": "burned",
+        "next": "judge"
+      },
+      {
+        "id": "judge",
+        "kind": "check",
+        "cases": [{"test": "standing.mara >= 10", "next": "paid"}],
+        "otherwise": "burned"
+      },
+      {
+        "id": "driven_off",
+        "kind": "ending",
+        "title": "The collector ran",
+        "lines": ["mara: Nobody has seen the collector since."],
+        "changes": ["coins.count +25"]
+      },
+      {
+        "id": "paid",
+        "kind": "ending",
+        "title": "The debt is settled",
+        "lines": ["mara: You settled it. I knew I'd asked the right person."],
+        "changes": ["coins.count +5", "standing.mara +10"]
+      },
+      {
+        "id": "burned",
+        "kind": "ending",
+        "outcome": "failed",
+        "title": "The mill burned",
+        "lines": ["mara: The mill is gone."]
+      }
+    ]
+  },
+  "plays": [
+    {"about": "Before it is taken", "acts": [], "expect": {"state": "open"}},
+    {
+      "about": "Both tasks are needed, in any order",
+      "acts": ["start", "task.2"],
+      "expect": {"state": "taken", "step": "ask"}
+    },
+    {
+      "about": "The choice comes once both are done",
+      "acts": ["start", "task.2", "task.1"],
+      "expect": {"state": "taken", "step": "decide", "notes": ["ask"]}
+    },
+    {
+      "about": "An answer changes how people feel and leads to the race",
+      "acts": ["start", "task.1", "task.2", "answer.1"],
+      "expect": {"state": "taken", "step": "collector", "values": {"standing.miller": 20, "standing.mara": -5}}
+    },
+    {
+      "about": "The first thing done in a race decides",
+      "acts": ["start", "task.1", "task.2", "answer.1", "route.1"],
+      "expect": {"state": "done", "ending": "driven_off", "values": {"coins.count": 25}}
+    },
+    {
+      "about": "The other way round the race fails it",
+      "acts": ["start", "task.1", "task.2", "answer.1", "route.2"],
+      "expect": {"state": "failed", "ending": "burned", "values": {"coins.count": 0}}
+    },
+    {
+      "about": "The truth is remembered, and Mara doesn't know the player well enough",
+      "acts": ["start", "task.1", "task.2", "answer.2", "task.1"],
+      "expect": {"state": "failed", "ending": "burned", "values": {"facts.told_mara": true}}
+    },
+    {
+      "about": "The same way with Mara's trust",
+      "having": {"values": {"standing.mara": 10}},
+      "acts": ["start", "task.1", "task.2", "answer.2", "task.1"],
+      "expect": {"state": "done", "ending": "paid", "values": {"standing.mara": 20}}
+    },
+    {
+      "about": "Too late to tell her",
+      "having": {"values": {"standing.mara": 10}},
+      "acts": ["start", "task.1", "task.2", "answer.2", "late"],
+      "expect": {"state": "failed", "ending": "burned"}
+    },
+    {
+      "about": "An answer whose condition isn't met can't be given",
+      "acts": ["start", "task.1", "task.2"],
+      "not_offered": "answer.3",
+      "expect": {"state": "taken", "step": "decide"}
+    },
+    {
+      "about": "With the coins it can, and they are spent",
+      "having": {"values": {"coins.count": 10}},
+      "acts": ["start", "task.1", "task.2", "answer.3"],
+      "expect": {"state": "done", "ending": "paid", "values": {"coins.count": 5, "standing.miller": 40}}
+    }
+  ],
+  "more": {
+    "about": "What a quest does with what the player carries, and a quest that fails by a value: that is looked at after every change and before anything else happens.",
+    "quest": {
+      "title": "The Smuggler's Oil",
+      "start": {"who": "mara", "offer": ["The keeper is out of oil."]},
+      "fails": ["standing.mara <= -50"],
+      "steps": [
+        {"id": "find", "tasks": ["collect oil_can 3: Find three cans of oil"]},
+        {"id": "hand_over", "tasks": ["deliver oil_can 2 to mara: Bring her two of them"]},
+        {"id": "save", "tasks": ["until coins.count >= 10: Save ten coins"]},
+        {
+          "id": "decide",
+          "kind": "choice",
+          "who": "mara",
+          "asks": "Where did you get these?",
+          "options": [
+            {"words": "Take the rest too.", "changes": ["pack.oil_can -5"], "next": "honest"},
+            {"words": "I stole them from you.", "changes": ["standing.mara -60"], "next": "honest"}
+          ]
+        },
+        {"id": "honest", "kind": "ending", "title": "Even"}
+      ]
+    },
+    "plays": [
+      {
+        "about": "What is collected is carried",
+        "acts": ["start", "task.1"],
+        "expect": {"state": "taken", "step": "hand_over", "values": {"pack.oil_can": 3}}
+      },
+      {
+        "about": "Only what is missing is collected",
+        "having": {"values": {"pack.oil_can": 5}},
+        "acts": ["start", "task.1"],
+        "expect": {"state": "taken", "step": "hand_over", "values": {"pack.oil_can": 5}}
+      },
+      {
+        "about": "What is delivered is handed over",
+        "acts": ["start", "task.1", "task.1"],
+        "expect": {"state": "taken", "step": "save", "values": {"pack.oil_can": 1}}
+      },
+      {
+        "about": "What a task waits for has come once it is done",
+        "acts": ["start", "task.1", "task.1", "task.1"],
+        "expect": {"state": "taken", "step": "decide", "values": {"coins.count": 10}}
+      },
+      {
+        "about": "Nobody carries fewer than none",
+        "acts": ["start", "task.1", "task.1", "task.1", "answer.1"],
+        "expect": {"state": "done", "ending": "honest", "values": {"pack.oil_can": 0}}
+      },
+      {
+        "about": "The value that fails it comes before the ending the answer leads to",
+        "acts": ["start", "task.1", "task.1", "task.1", "answer.2"],
+        "expect": {"state": "failed", "values": {"standing.mara": -60}}
+      },
+      {
+        "about": "A value that fails it from the start",
+        "having": {"values": {"standing.mara": -50}},
+        "acts": ["start"],
+        "expect": {"state": "failed"}
+      }
+    ]
+  }
+}

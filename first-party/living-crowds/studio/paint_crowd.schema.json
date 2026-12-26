@@ -1,0 +1,66 @@
+{
+  "type": "object",
+  "properties": {
+    "crowd": {
+      "type": "string",
+      "description": "The crowd's object id. The game's only crowd, or the chosen object, when left out."
+    },
+    "strokes": {
+      "type": "array",
+      "description": "Lines to paint, in order.",
+      "items": {
+        "type": "object",
+        "properties": {
+          "does": {
+            "type": "string",
+            "description": "more, fewer, or wipe to take paint off.",
+            "enum": [
+              "more",
+              "fewer",
+              "wipe"
+            ]
+          },
+          "points": {
+            "type": "array",
+            "description": "The line to paint along, each [x, y, z] or [x, z] in the world, or [x, y] in a 2D game.",
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              },
+              "minItems": 2,
+              "maxItems": 3
+            },
+            "minItems": 1,
+            "maxItems": 256
+          },
+          "reach": {
+            "type": "number",
+            "description": "Metres either side of the line; 6 if unset.",
+            "minimum": 0.5,
+            "maximum": 100
+          },
+          "strength": {
+            "type": "number",
+            "description": "How much, 0 to 1; 1 if unset.",
+            "minimum": 0,
+            "maximum": 1
+          }
+        },
+        "required": [
+          "points"
+        ]
+      },
+      "minItems": 1,
+      "maxItems": 64
+    },
+    "clear": {
+      "type": "boolean",
+      "description": "Takes all the paint off first."
+    },
+    "pointer": {
+      "type": "object",
+      "description": "What the person painted on the stage."
+    }
+  }
+}

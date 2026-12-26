@@ -1,0 +1,60 @@
+{
+  "label": "Quest",
+  "description": "Hands out one quest of the Dialogue and Quest Kit, to as many players at once as take it: when a talk or a script asks, as a player comes near, or by itself. The kit puts it on the quest's own object beside the mission it fills in, and sets it as the quest is built.",
+  "settings": {
+    "quest": {
+      "label": "Quest",
+      "kind": { "kind": "text", "max_chars": 28 },
+      "default": { "text": "" },
+      "description": "The quest's id, which is its value in the player's quests."
+    },
+    "starts": {
+      "label": "Starts",
+      "kind": { "kind": "choice", "options": ["asked", "by_itself", "near"] },
+      "default": { "text": "asked" },
+      "description": "asked waits for a talk, or for a script that raises the event quest_take at this object. by_itself gives it to each player as soon as what it needs is so, which is at once when it needs nothing. near gives it to a player who comes within Reach of Near."
+    },
+    "near": {
+      "label": "Near",
+      "kind": { "kind": "text", "max_chars": 64 },
+      "default": { "text": "" },
+      "description": "The object a player comes near to start it: this one when left empty."
+    },
+    "reach": {
+      "label": "Reach",
+      "kind": { "kind": "number", "min": 0.1, "max": 1000 },
+      "default": { "number": 3 },
+      "description": "How near a player comes to start it, in metres."
+    },
+    "needs": {
+      "label": "Needs",
+      "kind": { "kind": "text", "max_chars": 600 },
+      "default": { "text": "" },
+      "description": "What must be so before a player can take it: values of the player's with a number each, such as quests.lamp >= 100; standing.mara >= 10; pack.oil >= 2. Yes is 1 and no is 0."
+    },
+    "again": {
+      "label": "Again",
+      "kind": { "kind": "choice", "options": ["never", "after_fail", "always"] },
+      "default": { "text": "after_fail" },
+      "description": "Whether a player who has done it may take it again."
+    },
+    "together": {
+      "label": "Together",
+      "kind": { "kind": "bool" },
+      "default": { "bool": false },
+      "description": "On, everyone playing takes it as one crew, up to eight, and does it together."
+    }
+  },
+  "state": {
+    "quest_holder": {
+      "label": "Quest holder",
+      "fields": {
+        "copy": {
+          "label": "Copy",
+          "kind": { "kind": "bool" },
+          "default": { "bool": false }
+        }
+      }
+    }
+  }
+}

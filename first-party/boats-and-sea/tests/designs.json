@@ -1,0 +1,63 @@
+{
+  "about": "Working a boat out before it is built, and saving designs for later",
+  "space": "3d",
+  "start": [
+    {"edit": "create_scene", "scene": "sea", "name": "Sea"}
+  ],
+  "steps": [
+    {
+      "tool": "read_design",
+      "arguments": {"design": "dinghy, sail 14"},
+      "expect": {"says": "Sailing dinghy, 4.2 m", "changes": false}
+    },
+    {
+      "tool": "read_design",
+      "arguments": {"design": "speedboat, weight 60000"},
+      "expect": {"changes": false}
+    },
+    {
+      "tool": "read_sailing",
+      "arguments": {"design": "sloop", "wind_force": 5},
+      "expect": {"says": "Under sail in force 5", "changes": false}
+    },
+    {
+      "tool": "read_sailing",
+      "arguments": {"design": "tug", "wind_force": 5},
+      "expect": {"says": "knots", "changes": false}
+    },
+    {
+      "tool": "read_stability",
+      "arguments": {"design": "sloop", "gust_force": 8},
+      "expect": {"says": "It comes back from any lean", "changes": false}
+    },
+    {
+      "tool": "read_holes",
+      "arguments": {"design": "trawler", "hole_hold": 1, "hole_size": 60},
+      "expect": {"says": "in the bow", "changes": false}
+    },
+    {
+      "tool": "save_design",
+      "arguments": {"design": "cutter, paint #7a1f1f", "name": "Ruby"},
+      "expect": {"says": "Ruby is saved", "changes": false}
+    },
+    {
+      "tool": "read_saved",
+      "expect": {"says": "Ruby (cutter, paint #7a1f1f)", "changes": false}
+    },
+    {
+      "tool": "load_design",
+      "arguments": {"saved": "Ruby"},
+      "expect": {"says": "Ruby is on the Design page", "changes": false}
+    },
+    {
+      "tool": "save_design",
+      "arguments": {"forget": "Ruby"},
+      "expect": {"changes": false}
+    },
+    {
+      "tool": "load_design",
+      "arguments": {"saved": "Ruby"},
+      "expect": {"stops": "Ruby"}
+    }
+  ]
+}

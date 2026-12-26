@@ -1,0 +1,15 @@
+{
+  "viewer": "scene",
+  "trial": {
+    "tool": "rehearse",
+    "values_of": "fights",
+    "args": {
+      "shows": "fight",
+      "trial": true
+    }
+  },
+  "play": true,
+  "make": false,
+  "frame": "changed",
+  "about": "Everybody of the fight's biggest wave round a copy of your player, taking turns as these settings say. Nothing here changes the game."
+}

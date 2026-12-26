@@ -1,0 +1,29 @@
+{
+  "type": "object",
+  "properties": {
+    "graph": {
+      "type": "string",
+      "maxLength": 80,
+      "description": "The quest, by its title or id. The one being tried unless you say."
+    },
+    "act": {
+      "type": "string",
+      "maxLength": 40,
+      "description": "One thing for the popup's try: an id from acts or others, restart, back, or look to change nothing."
+    },
+    "acts": {
+      "type": "array",
+      "maxItems": 200,
+      "items": {
+        "type": "string",
+        "maxLength": 40
+      },
+      "description": "Plays all of these from the start, such as [\"start\", \"task.1\", \"answer.1\"], and leaves the popup's try as it is. The answer lists what the player can do next."
+    },
+    "having": {
+      "type": "string",
+      "maxLength": 2000,
+      "description": "What is so before it starts, a line each: coins.count = 5, facts.told, quest lamp done."
+    }
+  }
+}

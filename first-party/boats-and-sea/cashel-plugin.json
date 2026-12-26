@@ -1,0 +1,413 @@
+{
+  "id": "cashel.boats-and-sea",
+  "name": "Boats and Sea",
+  "version": "1.1.0",
+  "maker": "Cashel",
+  "licence": "Proprietary",
+  "description": "Design boats and sail them on any water in a 3D game. Sixteen kinds, from a raft to a brig, each float, heel, flood and sink by their own size and weight. Add storms, races with rivals and on-screen gauges, all from one Dockyard screen or by asking the assistant.",
+  "category": "plugin",
+  "needs": {
+    "studio_tools": 5,
+    "sockets": 30,
+    "script_api": 252
+  },
+  "docs": "docs",
+  "skill": "skills/boats-and-sea",
+  "reaches": {
+    "reads_game": "Finds the game's water, land, boats, players and controls, to put boats where they float and say what to fix.",
+    "changes_game": "Builds and refits boats, and adds the water, weather, races, gauges and controls you ask for."
+  },
+  "game_parts": [
+    {
+      "kind": "module",
+      "id": "sea",
+      "about": "Wind, seas and storms.",
+      "code": "game/sea.luau"
+    },
+    {
+      "kind": "module",
+      "id": "sails",
+      "about": "What a sail pulls.",
+      "code": "game/sails.luau"
+    },
+    {
+      "kind": "module",
+      "id": "hulls",
+      "about": "The kinds of boat.",
+      "code": "game/hulls.luau"
+    },
+    {
+      "kind": "module",
+      "id": "damage",
+      "about": "Holes and holds.",
+      "code": "game/damage.luau"
+    },
+    {
+      "kind": "module",
+      "id": "shapes",
+      "about": "What boats look like.",
+      "code": "game/shapes.luau"
+    },
+    {
+      "kind": "module",
+      "id": "plan",
+      "about": "Where a boat's parts and weights go.",
+      "code": "game/plan.luau"
+    },
+    {
+      "kind": "module",
+      "id": "course",
+      "about": "Races: laying a course and who is ahead.",
+      "code": "game/course.luau"
+    },
+    {
+      "kind": "module",
+      "id": "aboard",
+      "about": "What a boat's behaviours share.",
+      "code": "game/aboard.luau"
+    },
+    {
+      "kind": "module",
+      "id": "dress",
+      "about": "Draws a boat in the game.",
+      "code": "game/dress.luau"
+    },
+    {
+      "kind": "shader",
+      "id": "sail",
+      "about": "Sailcloth in the wind.",
+      "file": "game/shaders/sail.glsl"
+    },
+    {
+      "kind": "behaviour",
+      "id": "boat",
+      "about": "Sails the boat it is on.",
+      "declaration": "game/boat.json",
+      "code": "game/boat.luau"
+    },
+    {
+      "kind": "behaviour",
+      "id": "hull",
+      "about": "Holes, flooding and sinking.",
+      "declaration": "game/hull.json",
+      "code": "game/hull.luau"
+    },
+    {
+      "kind": "behaviour",
+      "id": "crew",
+      "about": "Who is aboard, mending and bailing.",
+      "declaration": "game/crew.json",
+      "code": "game/crew.luau"
+    },
+    {
+      "kind": "behaviour",
+      "id": "weather",
+      "about": "Plays a weather plan.",
+      "declaration": "game/weather.json",
+      "code": "game/weather.luau"
+    },
+    {
+      "kind": "behaviour",
+      "id": "skipper",
+      "about": "The game sails a boat itself.",
+      "declaration": "game/skipper.json",
+      "code": "game/skipper.luau"
+    },
+    {
+      "kind": "behaviour",
+      "id": "race",
+      "about": "Starts and follows a race.",
+      "declaration": "game/race.json",
+      "code": "game/race.luau"
+    },
+    {
+      "kind": "behaviour",
+      "id": "racer",
+      "about": "How a player's race is going.",
+      "declaration": "game/racer.json",
+      "code": "game/racer.luau"
+    },
+    {
+      "kind": "behaviour",
+      "id": "buoy",
+      "about": "Rides the waves.",
+      "declaration": "game/buoy.json",
+      "code": "game/buoy.luau"
+    },
+    {
+      "kind": "behaviour",
+      "id": "to_come",
+      "about": "Names boats the game adds later.",
+      "declaration": "game/to_come.json",
+      "code": "game/to_come.luau"
+    },
+    {
+      "kind": "world_maker",
+      "id": "fleet",
+      "about": "Draws the game's boats as it starts.",
+      "file": "game/fleet.luau"
+    }
+  ],
+  "studio_parts": [
+    {
+      "kind": "tool",
+      "id": "build_boat",
+      "label": "Put the boat in the game",
+      "code": "studio/build_boat.luau",
+      "input": "studio/build_boat.schema.json",
+      "description": "Launches a boat in a 3D game, or refits the one of the same `name` where she lies, keeping what you leave out as she has it. Give `design` in words: a kind, then changes, such as `sloop, length 12, sail 60, paint #1f5a3c`. Kinds: raft, rowboat, dinghy, skiff, speedboat, sloop, cutter, catamaran, outrigger, longship, brig, trawler, tug, lifeboat, patrol, barge. She gets a hull, cabin, masts and sails drawn from the design, floats, heels and sails by its real sizes and weights, and holes flood her holds. The players get a Crew and the controls to board and steer her; `sailing: hands` has them trim the sails too. Leave out `at` for the nearest open water to the player. Read a design first with read_design. One change, one Undo.",
+      "faces": [
+        {
+          "socket": "palette",
+          "label": "Put a boat in the game"
+        },
+        {
+          "socket": "assistant.commands",
+          "label": "boat"
+        }
+      ]
+    },
+    {
+      "kind": "tool",
+      "id": "load_design",
+      "label": "Open a design",
+      "code": "studio/load_design.luau",
+      "input": "studio/load_design.schema.json",
+      "description": "Opens a design on the Dockyard's Design page for the person to work on: `start` from a kind, `saved` by name, `open` a boat in the game, or `design` in words. Changes nothing in the game.",
+      "faces": []
+    },
+    {
+      "kind": "tool",
+      "id": "save_design",
+      "label": "Save the design",
+      "code": "studio/save_design.luau",
+      "input": "studio/save_design.schema.json",
+      "description": "Keeps a design under a `name` for this game's Dockyard, or drops one with `forget`. The game itself doesn't change.",
+      "faces": []
+    },
+    {
+      "kind": "tool",
+      "id": "read_design",
+      "label": "Read the design",
+      "code": "studio/read_design.luau",
+      "input": "studio/read_design.schema.json",
+      "description": "Works out a boat from its `design` in words before it is built: its sizes, how deep it sits, its hull speed and top speed, whether it floats, how stiff it is, and what would be wrong with it at sea. Changes nothing.",
+      "faces": [
+        {
+          "socket": "palette",
+          "label": "Read a boat's design"
+        }
+      ]
+    },
+    {
+      "kind": "tool",
+      "id": "read_sailing",
+      "label": "Read how she sails",
+      "code": "studio/read_sailing.luau",
+      "input": "studio/read_sailing.schema.json",
+      "description": "Works out how fast a design goes: at every angle to a wind of `wind_force` (Beaufort), how far she leans, the best ways upwind and downwind, and her speed under power. Changes nothing.",
+      "faces": []
+    },
+    {
+      "kind": "tool",
+      "id": "read_stability",
+      "label": "Read how steady she is",
+      "code": "studio/read_stability.luau",
+      "input": "studio/read_stability.schema.json",
+      "description": "Works out how hard a design comes back upright at every lean, the lean past which she goes over, and the wind that would do it. Changes nothing.",
+      "faces": []
+    },
+    {
+      "kind": "tool",
+      "id": "read_holes",
+      "label": "Try a hole in her",
+      "code": "studio/read_holes.luau",
+      "input": "studio/read_holes.schema.json",
+      "description": "Works out what a hole does to a design: how fast each hold fills, whether her pump keeps up, how she settles, and when she goes under. Changes nothing.",
+      "faces": []
+    },
+    {
+      "kind": "tool",
+      "id": "show_boat",
+      "label": "Show the boat",
+      "code": "studio/show_boat.luau",
+      "input": "studio/show_boat.schema.json",
+      "description": "Draws the Dockyard's live stages of the page's boat: sailing, leaning or holed. It works only on a stage's copy of the game and refuses anywhere else; build_boat puts a boat in the game.",
+      "faces": []
+    },
+    {
+      "kind": "tool",
+      "id": "read_saved",
+      "label": "List saved designs",
+      "code": "studio/read_saved.luau",
+      "input": "studio/read_saved.schema.json",
+      "description": "Lists the designs saved in this game's Dockyard, in words. Changes nothing.",
+      "faces": []
+    },
+    {
+      "kind": "tool",
+      "id": "pick_weather",
+      "label": "Open a weather",
+      "code": "studio/pick_weather.luau",
+      "input": "studio/pick_weather.schema.json",
+      "description": "Puts a weather plan on the Dockyard's Weather page to change: a `ready` one, a `plan` in words, or the game's own when neither is given. Changes nothing in the game.",
+      "faces": []
+    },
+    {
+      "kind": "tool",
+      "id": "read_weather",
+      "label": "Read the forecast",
+      "code": "studio/read_weather.luau",
+      "input": "studio/read_weather.schema.json",
+      "description": "Reads a weather `plan` in words as a forecast: the wind in knots, the waves and the sky of each weather and when it comes, and what the game plays now. Changes nothing.",
+      "faces": []
+    },
+    {
+      "kind": "tool",
+      "id": "set_weather",
+      "label": "Put the weather in the game",
+      "code": "studio/set_weather.luau",
+      "input": "studio/set_weather.schema.json",
+      "description": "Gives a 3D game with water a weather `plan`, such as `breeze 120 from west, storm 180 from north-west with lightning, repeat`: its wind, waves, clouds, rain and fog change with it as the game plays, and boats and sails feel it. `take_away` removes it. One change, one Undo.",
+      "faces": [
+        {
+          "socket": "palette",
+          "label": "Give the sea weather"
+        }
+      ]
+    },
+    {
+      "kind": "tool",
+      "id": "read_fleet",
+      "label": "Look over the fleet",
+      "code": "studio/read_fleet.luau",
+      "input": "studio/read_fleet.schema.json",
+      "description": "Lists the game's boats with who sails each and how she lies, the race if there is one, and what would stop them being sailed, each with the `fix` that mends it. Run it after building boats. Changes nothing.",
+      "faces": [
+        {
+          "socket": "palette",
+          "label": "Look over the boats"
+        }
+      ]
+    },
+    {
+      "kind": "tool",
+      "id": "set_skipper",
+      "label": "Set her skipper",
+      "code": "studio/set_skipper.luau",
+      "input": "studio/set_skipper.schema.json",
+      "description": "Has the game sail a boat by itself, tacking and keeping clear of the rest: `skipper_mode` round (through `skipper_marks`), follow, chase, flee or hold, and none gives her helm back to the players. One change, one Undo.",
+      "faces": [
+        {
+          "socket": "palette",
+          "label": "Give a boat a skipper"
+        }
+      ]
+    },
+    {
+      "kind": "tool",
+      "id": "lay_course",
+      "label": "Lay a race",
+      "code": "studio/lay_course.luau",
+      "input": "studio/lay_course.schema.json",
+      "description": "Lays a race on the water in front of a boat, turned to the wind: a start line, numbered buoys, laps, a countdown that waits for a player at a helm, and up to 7 rivals the game sails. Laying another replaces it; `take_away` removes it. One change, one Undo.",
+      "faces": [
+        {
+          "socket": "palette",
+          "label": "Lay a boat race"
+        }
+      ]
+    },
+    {
+      "kind": "tool",
+      "id": "add_gauges",
+      "label": "Add the gauges",
+      "code": "studio/add_gauges.luau",
+      "input": "studio/add_gauges.schema.json",
+      "description": "Adds the helm's gauges and the race board to the game's own screen, in a `gauges_look`: brass, glass, chart, pixel or cartoon. They show only to a player at a helm or in a race. Their colours are variables at the top of the block they add, for you to restyle to the game. Another look replaces them; `take_away` removes them. One change, one Undo.",
+      "faces": [
+        {
+          "socket": "palette",
+          "label": "Add a boat's gauges"
+        }
+      ]
+    },
+    {
+      "kind": "tool",
+      "id": "fix_boats",
+      "label": "Fix the boats",
+      "code": "studio/fix_boats.luau",
+      "input": "studio/fix_boats.schema.json",
+      "description": "Mends what read_fleet found: adds a missing sea, controls, crew or sailor, refits a boat built before a change, moves one lying ashore to open water, names a template boat's design in Boats to come and readies a boat of the game's own to take on water. Everything it can, or one `fix` on one `object`. One change, one Undo.",
+      "faces": [
+        {
+          "socket": "palette",
+          "label": "Fix the boats"
+        }
+      ]
+    },
+    {
+      "kind": "tool",
+      "id": "add_sea",
+      "label": "Add a sea",
+      "code": "studio/add_sea.luau",
+      "input": "studio/add_sea.schema.json",
+      "description": "Adds a wide sea to a 3D game that has no water, just under where the player stands, or at a `level` in metres. One change, one Undo.",
+      "faces": [
+        {
+          "socket": "palette",
+          "label": "Add a sea"
+        }
+      ]
+    },
+    {
+      "kind": "panel",
+      "id": "dockyard",
+      "socket": "popup",
+      "label": "Dockyard",
+      "ui": "studio/dockyard.json"
+    },
+    {
+      "kind": "panel",
+      "id": "preview",
+      "socket": "popup",
+      "label": "On the water",
+      "stage": "studio/preview.json"
+    },
+    {
+      "kind": "panel",
+      "id": "sailing",
+      "socket": "popup",
+      "label": "Under sail",
+      "stage": "studio/sailing.json"
+    },
+    {
+      "kind": "panel",
+      "id": "leaning",
+      "socket": "popup",
+      "label": "Leaned over",
+      "stage": "studio/leaning.json"
+    },
+    {
+      "kind": "panel",
+      "id": "holed",
+      "socket": "popup",
+      "label": "Taking on water",
+      "stage": "studio/holed.json"
+    },
+    {
+      "kind": "panel",
+      "id": "weather",
+      "socket": "popup",
+      "label": "Out in it",
+      "stage": "studio/weather.json"
+    },
+    {
+      "kind": "panel",
+      "id": "course",
+      "socket": "popup",
+      "label": "The course",
+      "stage": "studio/course.json"
+    }
+  ]
+}

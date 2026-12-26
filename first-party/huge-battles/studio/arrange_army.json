@@ -1,0 +1,54 @@
+{
+  "type": "object",
+  "properties": {
+    "army": {
+      "type": [
+        "string",
+        "integer"
+      ],
+      "description": "Which army to line up.",
+      "enum": [
+        "1",
+        "2",
+        "3",
+        "4",
+        1,
+        2,
+        3,
+        4
+      ]
+    },
+    "style": {
+      "type": "string",
+      "description": "How to line it up, where its front stands now.",
+      "enum": [
+        "line",
+        "two_lines",
+        "checkerboard",
+        "strong_centre",
+        "strong_wing",
+        "crescent",
+        "column"
+      ]
+    },
+    "gap": {
+      "type": "number",
+      "minimum": 5,
+      "maximum": 4000,
+      "description": "Metres from the army's front to the enemy's."
+    },
+    "stage": {
+      "type": "string",
+      "description": "Only for the planner's own live views: takes the rest from what its page shows.",
+      "enum": [
+        "line_up"
+      ]
+    },
+    "level": {
+      "type": "string",
+      "maxLength": 120,
+      "description": "Which level, in a game of several: its scene's id, its name or its number. Left out, it is the one open in the planner."
+    }
+  },
+  "additionalProperties": false
+}

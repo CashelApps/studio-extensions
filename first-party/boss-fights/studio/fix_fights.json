@@ -1,0 +1,25 @@
+{
+  "type": "object",
+  "properties": {
+    "which": {
+      "type": "string",
+      "maxLength": 200,
+      "description": "One finding's id, as read_fights or the Check page gives it. Absent or empty, every one with a fix."
+    },
+    "fighter": {
+      "type": "string",
+      "maxLength": 24,
+      "description": "Only this fighter's findings. Absent or empty, everybody's."
+    },
+    "attack": {
+      "type": "string",
+      "maxLength": 24,
+      "description": "With fighter, only what is wrong with this attack of theirs."
+    },
+    "tips": {
+      "type": "boolean",
+      "description": "Whether tips are followed too, not only what is unfair or worth a look. False if absent."
+    }
+  },
+  "additionalProperties": false
+}

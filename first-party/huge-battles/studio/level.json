@@ -1,0 +1,7 @@
+{
+ "viewer": "scene",
+ "frame": "subject",
+ "make": false,
+ "trial": {"tool": "set_level", "values_of": "battles", "args": {"stage": "level"}},
+ "about": "The level picked, as it stands in your game."
+}

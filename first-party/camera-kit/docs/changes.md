@@ -1,5 +1,10 @@
 # Changes
 
+## 1.1.2
+
+- Reads each shot with the Studio's own JSON reader. A shot whose object takes more than 400 lines in its scene file is now read and checked like any other.
+- Needs a Studio with version 10 of its plugin calls.
+
 ## 1.1.1
 
 - The assistant lists shots in the same priority order as the popup.

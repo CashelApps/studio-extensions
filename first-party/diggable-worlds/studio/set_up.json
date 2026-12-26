@@ -1,0 +1,50 @@
+{
+  "type": "object",
+  "properties": {
+    "world": {
+      "type": "string",
+      "maxLength": 40,
+      "description": "Which world: Gold rush hills, The deep mine, Ice caverns, Desert tombs, Candy planet, Volcano island, Moon base, Crystal deep or Free digging. Gold rush hills when left out."
+    },
+    "card": {
+      "type": "string",
+      "maxLength": 40,
+      "description": "The world's id, which the Worlds page's button sends. Use world instead."
+    },
+    "land": {
+      "type": "string",
+      "maxLength": 64,
+      "description": "Which land, by name or id. Left out, the one that already has layers, else the biggest."
+    },
+    "cover": {
+      "type": "string",
+      "enum": [
+        "auto",
+        "all",
+        "keep"
+      ],
+      "description": "What happens to the ground on top: all covers the land in the world's own ground, keep leaves it, auto (the default) covers land that is all one ground and leaves painted land."
+    },
+    "with_charges": {
+      "type": "boolean",
+      "description": "Players also throw blasting charges, and the shop sells more for 25 each."
+    },
+    "with_shop": {
+      "type": "boolean",
+      "description": "Add a stall that buys what players dig. On unless the world is Free digging."
+    },
+    "hud_look": {
+      "type": "string",
+      "enum": [
+        "plain",
+        "pixel",
+        "storybook",
+        "sci_fi",
+        "cartoon",
+        "industrial"
+      ],
+      "description": "How the digging screen looks. When left out, a game's digging screen keeps its look, and a new one takes the look that suits the world."
+    }
+  },
+  "additionalProperties": false
+}

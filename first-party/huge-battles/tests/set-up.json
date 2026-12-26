@@ -1,0 +1,70 @@
+{
+  "about": "Setting up a battle from words, changing it, and setting up a ready-made one in its place",
+  "space": "3d",
+  "start": [
+    {"edit": "create_scene", "scene": "main", "name": "Main"},
+    {"edit": "create_object", "object": "sky", "name": "Sky", "parent": {"scene": "main"}},
+    {"edit": "set_setting", "target": {"on": "object", "object": "sky", "key": "world"}, "value": {"bool": true}},
+    {"edit": "create_object", "object": "land", "name": "Land", "parent": {"scene": "main"}},
+    {"edit": "set_setting", "target": {"on": "object", "object": "land", "key": "shape"}, "value": {"text": "plane"}},
+    {
+      "edit": "set_setting",
+      "target": {"on": "object", "object": "land", "key": "scale"},
+      "value": {"vector3": [400.0, 1.0, 400.0]}
+    }
+  ],
+  "steps": [
+    {"tool": "read_battle", "expect": {"says": "The game has no battle yet", "changes": false}},
+    {
+      "tool": "set_up_battle",
+      "arguments": {
+        "army_1": "3 spearmen, 2 archers loose, heavy cavalry wedge, swordsmen general",
+        "army_2": "4 swordsmen, 2 crossbowmen, light cavalry, heavy infantry general",
+        "gap": 100,
+        "name_1": "House Arlen"
+      },
+      "expect": {"says": "shadows now reach the far side of the field", "changes": true, "game_has": "cashel.huge_battles.regiment"}
+    },
+    {"tool": "read_battle", "expect": {"says": "House Arlen", "changes": false}},
+    {"tool": "read_battle", "arguments": {"window": true}, "expect": {"changes": false}},
+    {
+      "tool": "set_regiments",
+      "arguments": {"which": "blue archers", "formation": "line", "percent": 150},
+      "expect": {"changes": true}
+    },
+    {
+      "tool": "set_regiments",
+      "arguments": {"which": "red swordsmen", "kind": "heavy infantry"},
+      "expect": {"changes": true}
+    },
+    {
+      "tool": "set_regiments",
+      "arguments": {"action": "add", "kind": "beasts", "army": 1, "count": 2},
+      "expect": {"changes": true}
+    },
+    {"tool": "set_regiments", "arguments": {"which": "beasts", "action": "remove"}, "expect": {"changes": true}},
+    {"tool": "arrange_army", "arguments": {"army": 2, "style": "crescent"}, "expect": {"changes": true}},
+    {"tool": "arrange_army", "arguments": {"army": 1, "gap": 60}, "expect": {"changes": true}},
+    {"tool": "set_battle", "arguments": {"feel": "heroic", "plan_2": "envelop"}, "expect": {"changes": true}},
+    {
+      "tool": "set_battle",
+      "arguments": {"name_1": "The River Watch"},
+      "expect": {"changes": true, "game_has": "hb-who\">The River Watch<"}
+    },
+    {"tool": "set_battle", "arguments": {"name_1": "The River Watch"}, "expect": {"says": "already", "changes": false}},
+    {
+      "tool": "add_battle_screens",
+      "arguments": {"look": "storybook", "show_signs": false},
+      "expect": {"changes": true, "game_has": "<!-- storybook without signs; "}
+    },
+    {
+      "tool": "make_soldiers",
+      "arguments": {"name": "river guard", "like": "spearmen", "stats": "attack 40"},
+      "expect": {"changes": true, "game_has": "'River guard'"}
+    },
+    {"tool": "add_battle_screens", "expect": {"says": "already there, in the storybook look", "changes": false}},
+    {"tool": "set_battle", "arguments": {"pace": 1.5, "lead": 2}, "expect": {"changes": true}},
+    {"tool": "set_up_battle", "arguments": {"ready": "horde", "replace": true}, "expect": {"changes": true}},
+    {"tool": "read_battle", "arguments": {"put_back": true}, "expect": {"says": "Back where it stands in the game", "changes": false}}
+  ]
+}

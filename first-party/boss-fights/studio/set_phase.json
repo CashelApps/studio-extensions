@@ -1,0 +1,92 @@
+{
+  "type": "object",
+  "properties": {
+    "fighter": {
+      "type": "string",
+      "maxLength": 24,
+      "description": "The fighter's id in the encounter book. Absent or empty, the one picked in the window."
+    },
+    "phase": {
+      "type": [
+        "integer",
+        "string"
+      ],
+      "description": "Which phase, 1 first. Absent, the one picked in the window."
+    },
+    "new": {
+      "type": "boolean",
+      "description": "Adds a phase after the last."
+    },
+    "remove": {
+      "type": "boolean",
+      "description": "Takes the phase out."
+    },
+    "at_percent": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 100,
+      "description": "The health it starts at, as a percentage. Use this or at."
+    },
+    "row": {
+      "type": "object",
+      "description": "The row of the window's table that was pressed: the fighter the phase calls in."
+    },
+    "name": {
+      "type": "string",
+      "maxLength": 40,
+      "description": "What the phase is called. The boss bar shows it."
+    },
+    "at": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1,
+      "description": "The share of health it starts at, 1 being full."
+    },
+    "speed": {
+      "type": "number",
+      "minimum": 0.1,
+      "maximum": 10,
+      "description": "Walking speed times this."
+    },
+    "damage": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 20,
+      "description": "Damage times this."
+    },
+    "pace": {
+      "type": "number",
+      "minimum": 0.1,
+      "maximum": 10,
+      "description": "Attacks come this many times as quickly."
+    },
+    "roar": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 10,
+      "description": "How long it stands and roars as the phase starts. It can't be hurt then. In seconds."
+    },
+    "play": {
+      "type": "string",
+      "maxLength": 40,
+      "description": "The animation while it roars."
+    },
+    "sound": {
+      "type": "string",
+      "maxLength": 80,
+      "description": "The sound of the roar."
+    },
+    "call": {
+      "type": "string",
+      "maxLength": 24,
+      "description": "The id of the fighter it calls to help as the phase starts."
+    },
+    "count": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 12,
+      "description": "How many of them come."
+    }
+  },
+  "additionalProperties": false
+}

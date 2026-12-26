@@ -1,0 +1,24 @@
+{
+  "type": "object",
+  "properties": {
+    "window": {
+      "type": "boolean",
+      "description": "Everything the planner's window shows. Leave out for a short answer."
+    },
+    "picked": {
+      "type": "string",
+      "description": "The object chosen in the scene.",
+      "maxLength": 120
+    },
+    "put_back": {
+      "type": "boolean",
+      "description": "Forget the places a person tried in the planner and hasn't kept. With `level`, the planner opens that level too."
+    },
+    "level": {
+      "type": "string",
+      "maxLength": 120,
+      "description": "Which level, in a game of several: its scene's id, its name or its number. Left out, it is the one open in the planner."
+    }
+  },
+  "additionalProperties": false
+}

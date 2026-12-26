@@ -1,0 +1,35 @@
+{
+  "type": "object",
+  "properties": {
+    "fair": {
+      "type": "string",
+      "description": "First make the enemy as big as this needs: hard (you win about 1 in 3), even, or easy (about 7 in 10).",
+      "enum": [
+        "hard",
+        "even",
+        "easy"
+      ]
+    },
+    "fc_lead": {
+      "type": "string",
+      "description": "How the player's own army is led while the battle is played; advance if unset.",
+      "enum": [
+        "advance",
+        "envelop",
+        "hold",
+        "rush",
+        "none"
+      ]
+    },
+    "fresh": {
+      "type": "boolean",
+      "description": "Forget the battles already played and start counting again."
+    },
+    "level": {
+      "type": "string",
+      "maxLength": 120,
+      "description": "Which level, in a game of several: its scene's id, its name or its number. Left out, it is the one open in the planner."
+    }
+  },
+  "additionalProperties": false
+}

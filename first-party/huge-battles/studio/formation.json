@@ -1,0 +1,9 @@
+{
+ "viewer": "scene",
+ "frame": "changed",
+ "trial": {"tool": "set_regiments", "values_of": "battles", "args": {"stage": "formation"}},
+ "pointer": [
+  {"pick": "ground", "label": "Pick a regiment", "about": "Click another regiment to try the formation on it."}
+ ],
+ "about": "The formation picked, on a regiment of the game."
+}

@@ -1,0 +1,657 @@
+{
+  "label": "Melee fighter",
+  "version": 1,
+  "description": "Fights hand to hand in any side-on, top-down or 3D game: light and heavy combos, blocks, parries, dodges, stamina and knock-downs, against anything with health. Pick a fighting style, or draw its own moves in the combo editor.",
+  "hears": [
+    "damaged",
+    "fight_light",
+    "fight_heavy",
+    "fight_special",
+    "fight_dodge",
+    "fight_parry",
+    "fight_guard",
+    "fight_stop",
+    "bt_light",
+    "bt_heavy",
+    "bt_special",
+    "bt_dodge",
+    "bt_parry",
+    "bt_guard"
+  ],
+  "settings": {
+    "style": {
+      "label": "Fighting style",
+      "kind": {
+        "kind": "choice",
+        "options": [
+          "fists",
+          "kickboxer",
+          "sword",
+          "greatsword",
+          "daggers",
+          "spear",
+          "sword_and_shield",
+          "hammer",
+          "axe",
+          "claws",
+          "staff"
+        ]
+      },
+      "default": {
+        "text": "fists"
+      },
+      "description": "The moves it fights with: fists, kickboxer, sword, greatsword, daggers, spear, sword_and_shield, hammer, axe, claws or staff. Its own moves below are used instead when they are written."
+    },
+    "moves": {
+      "label": "Its own moves",
+      "kind": {
+        "kind": "text",
+        "max_chars": 8000
+      },
+      "default": {
+        "text": ""
+      },
+      "description": "Its own move set, in words, such as start: light cut, heavy slam; cut: slash > light back; back: backslash; slam: overhead charge 0.8. The combo editor writes and checks it. Blank uses the fighting style."
+    },
+    "light": {
+      "label": "Light attack button",
+      "kind": {
+        "kind": "text",
+        "max_chars": 64
+      },
+      "default": {
+        "text": ""
+      },
+      "description": "The input action that throws a light attack. Blank: none."
+    },
+    "heavy": {
+      "label": "Heavy attack button",
+      "kind": {
+        "kind": "text",
+        "max_chars": 64
+      },
+      "default": {
+        "text": ""
+      },
+      "description": "The input action that throws a heavy attack. Held, it charges the moves that can. Blank: none."
+    },
+    "special": {
+      "label": "Special attack button",
+      "kind": {
+        "kind": "text",
+        "max_chars": 64
+      },
+      "default": {
+        "text": ""
+      },
+      "description": "The input action that throws a special attack. Blank: none."
+    },
+    "block": {
+      "label": "Block button",
+      "kind": {
+        "kind": "text",
+        "max_chars": 64
+      },
+      "default": {
+        "text": ""
+      },
+      "description": "The input action held to block. Pressed just before a blow lands, it parries. Blank: it can't block."
+    },
+    "dodge": {
+      "label": "Dodge button",
+      "kind": {
+        "kind": "text",
+        "max_chars": 64
+      },
+      "default": {
+        "text": ""
+      },
+      "description": "The input action that dodges. Blank: it can't dodge."
+    },
+    "lock": {
+      "label": "Lock-on button",
+      "kind": {
+        "kind": "text",
+        "max_chars": 64
+      },
+      "default": {
+        "text": ""
+      },
+      "description": "The input action that holds on to the nearest rival and lets go again. Blank where the camera has a lock-on of its own, which it follows."
+    },
+    "carries": {
+      "label": "Also carries",
+      "kind": {
+        "kind": "text",
+        "max_chars": 200
+      },
+      "default": {
+        "text": ""
+      },
+      "description": "Other styles it can change to while it plays, such as spear, axe 1.4. A number is how hard it hits with that one, in place of its Power. Blank: only its own."
+    },
+    "switch": {
+      "label": "Next weapon button",
+      "kind": {
+        "kind": "text",
+        "max_chars": 64
+      },
+      "default": {
+        "text": ""
+      },
+      "description": "The input action that changes to the next style it carries. Blank: none, and a script can still change it."
+    },
+    "power": {
+      "label": "Power",
+      "kind": {
+        "kind": "number",
+        "min": 0,
+        "max": 1000,
+        "step": 0.01
+      },
+      "default": {
+        "number": 1
+      },
+      "description": "How much of each move's damage it does. Moves are written for something with 100 health, so a rival with 3 health wants about 0.1."
+    },
+    "pace": {
+      "label": "Pace",
+      "kind": {
+        "kind": "number",
+        "min": 0.25,
+        "max": 4,
+        "step": 0.01
+      },
+      "default": {
+        "number": 1
+      },
+      "description": "How fast its moves go: 1 as written, 1.2 a fifth faster, 0.7 slow and heavy."
+    },
+    "reach": {
+      "label": "Reach",
+      "kind": {
+        "kind": "number",
+        "min": 0.1,
+        "max": 10,
+        "step": 0.01
+      },
+      "default": {
+        "number": 1
+      },
+      "description": "How far its blows reach: 1 as written for its size, 1.3 for a longer weapon."
+    },
+    "stamina": {
+      "label": "Stamina",
+      "kind": {
+        "kind": "number",
+        "min": 0,
+        "max": 1000,
+        "step": 1
+      },
+      "default": {
+        "number": 100
+      },
+      "description": "What attacks, dodges and blocks spend. At nothing it can't act, and a block breaks. 0: it never tires."
+    },
+    "stamina_back": {
+      "label": "Stamina back a second",
+      "kind": {
+        "kind": "number",
+        "min": 0,
+        "max": 1000,
+        "step": 1
+      },
+      "default": {
+        "number": 28
+      },
+      "description": "How much stamina comes back each second once it has rested for a moment."
+    },
+    "balance": {
+      "label": "Balance",
+      "kind": {
+        "kind": "number",
+        "min": 0,
+        "max": 1000,
+        "step": 1
+      },
+      "default": {
+        "number": 0
+      },
+      "description": "What it can take before a blow staggers it, for brutes and bosses. 0: every blow does."
+    },
+    "guards": {
+      "label": "Block strength",
+      "kind": {
+        "kind": "number",
+        "min": 0,
+        "max": 1,
+        "step": 0.01
+      },
+      "default": {
+        "number": 0.8
+      },
+      "description": "The share of a blocked blow that its guard stops: 1 lets nothing through."
+    },
+    "parry": {
+      "label": "Parry window",
+      "kind": {
+        "kind": "number",
+        "min": 0,
+        "max": 1,
+        "step": 0.01
+      },
+      "default": {
+        "number": 0.18
+      },
+      "description": "Seconds at the start of a block that parry a blow and leave whoever threw it open. 0: it can't parry."
+    },
+    "dodges": {
+      "label": "Dodge",
+      "kind": {
+        "kind": "choice",
+        "options": [
+          "roll",
+          "step",
+          "dash",
+          "none"
+        ]
+      },
+      "default": {
+        "text": "roll"
+      },
+      "description": "How it dodges: a long roll, a quick step that keeps facing its rival, a straight dash or none."
+    },
+    "dodge_distance": {
+      "label": "Dodge distance",
+      "kind": {
+        "kind": "number",
+        "min": 0,
+        "max": 20,
+        "step": 0.1
+      },
+      "default": {
+        "number": 3
+      },
+      "description": "How far a dodge takes it, in metres for a person's size."
+    },
+    "dodge_safe": {
+      "label": "Dodge safe time",
+      "kind": {
+        "kind": "number",
+        "min": 0,
+        "max": 1,
+        "step": 0.01
+      },
+      "default": {
+        "number": 0.28
+      },
+      "description": "Seconds of a dodge in which nothing can hit it. Dodging a blow at the last moment opens a stronger answer."
+    },
+    "snap": {
+      "label": "Closing in",
+      "kind": {
+        "kind": "number",
+        "min": 0,
+        "max": 10,
+        "step": 0.1
+      },
+      "default": {
+        "number": 1.2
+      },
+      "description": "How much further than a move's own step it goes to reach the rival it aims at, in metres. 0: it steps only as far as the move says."
+    },
+    "tough": {
+      "label": "Toughness",
+      "kind": {
+        "kind": "number",
+        "min": 0,
+        "max": 3,
+        "step": 0.01
+      },
+      "default": {
+        "number": 1
+      },
+      "description": "How much blows stagger and push it: 0 not at all, 1 as written, 2 twice as much."
+    },
+    "knock": {
+      "label": "Knock back",
+      "kind": {
+        "kind": "number",
+        "min": 0,
+        "max": 10,
+        "step": 0.01
+      },
+      "default": {
+        "number": 1
+      },
+      "description": "How hard its blows throw others: 0 never, 1 as written."
+    },
+    "hits": {
+      "label": "Whom it hits",
+      "kind": {
+        "kind": "choice",
+        "options": [
+          "rivals",
+          "everyone",
+          "players",
+          "others"
+        ]
+      },
+      "default": {
+        "text": "rivals"
+      },
+      "description": "rivals: another team, or players against everyone else where no team is set. everyone: whoever is near. players: only those a player controls. others: only those nobody does. Two of one team never hurt each other."
+    },
+    "only": {
+      "label": "Fights only",
+      "kind": {
+        "kind": "object"
+      },
+      "description": "The one object it fights, such as the other side of a duel or a hero it hunts. It goes for that one and its blows pass everyone else by, whatever Whom it hits and the teams say. Blank: anyone those allow."
+    },
+    "slows": {
+      "label": "Pace while blocking",
+      "kind": {
+        "kind": "number",
+        "min": 0,
+        "max": 1,
+        "step": 0.01
+      },
+      "default": {
+        "number": 0.45
+      },
+      "description": "The share of its walking pace it keeps behind its guard. 0: it stands still."
+    },
+    "hit_stop": {
+      "label": "Hit stop",
+      "kind": {
+        "kind": "number",
+        "min": 0,
+        "max": 4,
+        "step": 0.01
+      },
+      "default": {
+        "number": 1
+      },
+      "description": "How long both freeze for as a blow lands, which makes it feel heavy: 0 never, 1 as written."
+    },
+    "lock_range": {
+      "label": "Lock-on range",
+      "kind": {
+        "kind": "number",
+        "min": 1,
+        "max": 200,
+        "step": 0.5
+      },
+      "default": {
+        "number": 15
+      },
+      "description": "How far away a rival it holds on to can be, in metres, or tiles in a flat game."
+    },
+    "world": {
+      "label": "World",
+      "kind": {
+        "kind": "choice",
+        "options": [
+          "auto",
+          "side_on",
+          "top_down",
+          "three_d"
+        ]
+      },
+      "default": {
+        "text": "auto"
+      },
+      "description": "What kind of game it fights in. auto works it out from the world and how it moves."
+    },
+    "size": {
+      "label": "Size",
+      "kind": {
+        "kind": "number",
+        "min": 0,
+        "max": 100,
+        "step": 0.01
+      },
+      "default": {
+        "number": 0
+      },
+      "description": "How tall it is, in metres or tiles, which its reach and steps follow. 0: measured from its body."
+    },
+    "plays": {
+      "label": "Plays by itself",
+      "kind": {
+        "kind": "text",
+        "max_chars": 400
+      },
+      "default": {
+        "text": ""
+      },
+      "description": "What it does over and over without a player, such as come 1.5, light, light, wait 1, guard 0.8: a partner to practise on. Blank: nothing. An enemy's thinking comes from its brain, which can order light, heavy, dodge and guard."
+    }
+  },
+  "state": {
+    "melee": {
+      "label": "Melee fighter",
+      "fields": {
+        "doing": {
+          "label": "Doing: 0 ready, 1 winding up, 2 striking, 3 recovering, 4 guard",
+          "kind": {
+            "kind": "int",
+            "min": 0,
+            "max": 8
+          },
+          "default": {
+            "int": 0
+          }
+        },
+        "move": {
+          "label": "Move, by its place in the set",
+          "kind": {
+            "kind": "int",
+            "min": 0,
+            "max": 48
+          },
+          "default": {
+            "int": 0
+          }
+        },
+        "when": {
+          "label": "Began and ends on tick",
+          "kind": {
+            "kind": "vector",
+            "min": 0,
+            "max": 1000000000000000.0,
+            "step": 1
+          },
+          "default": {
+            "vector": [
+              0,
+              0
+            ]
+          }
+        },
+        "hold": {
+          "label": "Frozen until and follow-up until tick",
+          "kind": {
+            "kind": "vector",
+            "min": 0,
+            "max": 1000000000000000.0,
+            "step": 1
+          },
+          "default": {
+            "vector": [
+              0,
+              0
+            ]
+          }
+        },
+        "open": {
+          "label": "Chance and until tick",
+          "kind": {
+            "kind": "vector",
+            "min": 0,
+            "max": 1000000000000000.0,
+            "step": 1
+          },
+          "default": {
+            "vector": [
+              0,
+              0
+            ]
+          }
+        },
+        "stamina": {
+          "label": "Stamina",
+          "kind": {
+            "kind": "number",
+            "min": -1,
+            "max": 1000,
+            "step": 0.015625
+          },
+          "default": {
+            "number": -1
+          }
+        },
+        "balance": {
+          "label": "Balance",
+          "kind": {
+            "kind": "number",
+            "min": -1,
+            "max": 1000,
+            "step": 0.015625
+          },
+          "default": {
+            "number": -1
+          }
+        },
+        "combo": {
+          "label": "Hits in a row",
+          "kind": {
+            "kind": "int",
+            "min": 0,
+            "max": 100000
+          },
+          "default": {
+            "int": 0
+          }
+        },
+        "last": {
+          "label": "Last hit and last tired on tick",
+          "kind": {
+            "kind": "vector",
+            "min": 0,
+            "max": 1000000000000000.0,
+            "step": 1
+          },
+          "default": {
+            "vector": [
+              0,
+              0
+            ]
+          }
+        },
+        "hurt": {
+          "label": "Last hurt and last guarded on tick",
+          "kind": {
+            "kind": "vector",
+            "min": 0,
+            "max": 1000000000000000.0,
+            "step": 1
+          },
+          "default": {
+            "vector": [
+              0,
+              0
+            ]
+          }
+        },
+        "wants": {
+          "label": "Asked for and on tick",
+          "kind": {
+            "kind": "vector",
+            "min": 0,
+            "max": 1000000000000000.0,
+            "step": 1
+          },
+          "default": {
+            "vector": [
+              0,
+              0
+            ]
+          }
+        },
+        "target": {
+          "label": "Target",
+          "kind": {
+            "kind": "int",
+            "min": 0,
+            "max": 2147483647
+          },
+          "default": {
+            "int": 0
+          }
+        },
+        "aim": {
+          "label": "Way and charge",
+          "kind": {
+            "kind": "vector",
+            "min": -4,
+            "max": 4,
+            "step": 0.0001220703125
+          },
+          "default": {
+            "vector": [
+              0,
+              0
+            ]
+          }
+        },
+        "drive": {
+          "label": "Pace and packed",
+          "kind": {
+            "kind": "vector",
+            "min": 0,
+            "max": 4294967296,
+            "step": 0.015625
+          },
+          "default": {
+            "vector": [
+              0,
+              0
+            ]
+          }
+        },
+        "struck": {
+          "label": "Struck already",
+          "kind": {
+            "kind": "vector",
+            "min": 0,
+            "max": 281474976710656,
+            "step": 1
+          },
+          "default": {
+            "vector": [
+              0,
+              0
+            ]
+          }
+        },
+        "step": {
+          "label": "Routine step and since tick",
+          "kind": {
+            "kind": "vector",
+            "min": -1,
+            "max": 1000000000000000.0,
+            "step": 1
+          },
+          "default": {
+            "vector": [
+              0,
+              0
+            ]
+          }
+        }
+      }
+    }
+  }
+}
