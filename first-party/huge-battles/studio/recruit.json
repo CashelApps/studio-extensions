@@ -1,0 +1,9 @@
+{
+ "viewer": "scene",
+ "frame": "changed",
+ "trial": {"tool": "set_regiments", "values_of": "battles", "args": {"stage": "recruit"}},
+ "pointer": [
+  {"pick": "ground", "label": "Stand them here", "about": "Click the ground to choose where the new regiment stands."}
+ ],
+ "about": "A new regiment of the kind picked, tried out in the game before it is kept."
+}

@@ -4,7 +4,7 @@ Boats you can sail, motor, hole and sink on any water in a 3D game, and
 the Dockyard, a screen to design and test them in. [Its docs](docs/index.md)
 say how to use it. This page is for reading or changing the source.
 
-The plugin needs Studio tools 5, sockets 30 and game script API 237.
+The plugin needs Studio tools 5, sockets 30 and game script API 252.
 
 ## What is in it
 

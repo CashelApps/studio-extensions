@@ -11,6 +11,10 @@
 | Shield wall | Slow and locked together. Shrugs off arrows. |
 | Ring | A last stand round the banner. |
 
+Pick a formation on the page and the view shows it on a regiment of your own
+game. Click another regiment to try it there. **Make it in the game** keeps
+it.
+
 A regiment takes a moment to change, and is weak while it does. So a player
 who forms square with the riders already on them has left it too late.
 

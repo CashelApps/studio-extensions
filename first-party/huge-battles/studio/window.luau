@@ -1,14 +1,12 @@
 -- What the planner's window shows and what a person asked for in it: the
--- tables its pages read live, what stands in the way of a good battle, and
--- the board, drawn again whenever a tool changes the battle.
+-- lists and tables its pages read live, and what stands in the way of a good
+-- battle.
 local Army = require("./army")
 local Book = require("game/book")
-local Map = require("./map")
 local Plan = require("./plan")
 local Say = require("./say")
 local Scene = require("./scene")
 local Screens = require("./screens")
-local Signs = require("./signs")
 
 local Window = {}
 
@@ -25,42 +23,6 @@ Window.PLANS = {
 	rush = "Rushes in",
 }
 local SHORT = { none = "Its own orders", hold = "Holds", advance = "Advances", envelop = "Goes round", rush = "Rushes" }
-
--- A number for everything the board and the forecast come from, so the
--- window can tell when the game has changed under it.
-function Window.mark(model): string
-	local h = 7
-	local function mix(value)
-		local words = tostring(value)
-		for i = 1, #words do
-			h = (h * 31 + string.byte(words, i)) % 4294967291
-		end
-		h = (h * 31 + 1) % 4294967291
-	end
-	for _, r in model.regiments do
-		mix(r.object)
-		for _, key in { "kind", "soldiers", "army", "formation", "files", "stands", "general", "arrive" } do
-			mix(r.s[key])
-		end
-		for _, at in { r.x, r.z, r.fx, r.fz } do
-			mix(math.floor(at * 10 + 0.5))
-		end
-	end
-	for _, ground in model.grounds do
-		mix(ground.object)
-		for _, at in { ground.x, ground.z, ground.s.radius, ground.s.going, ground.s.cover } do
-			mix(math.floor(at * 10 + 0.5))
-		end
-	end
-	if model.battle then
-		for army = 1, Army.MOST do
-			mix(model.battle.s[`name_{army}`])
-			mix(model.battle.s[`side_{army}`])
-			mix(model.battle.s[`plan_{army}`])
-		end
-	end
-	return string.format("%d", h)
-end
 
 -- What one regiment is worth on the field.
 function Window.worth(model, r): number
@@ -238,7 +200,7 @@ function Window.problems(model)
 	if not model.battle then
 		say("no_battle", "error", "The regiments have no battle to fight", "Nothing steps the fight without the Battle object. Change anything on the Rules page, or set up the battle again.")
 	elseif model.battles > 1 then
-		say("two_battles", "error", "The game has more than one Battle object", "A game fights one battle at a time. Delete all but one.")
+		say("two_battles", "error", if #model.levels > 1 then `{Scene.name(model.scene)} has more than one Battle object` else "The game has more than one Battle object", "One battle at a time is fought in a scene. Delete all but one.")
 	end
 	local sides, names, now = {}, 0, {}
 	for _, r in model.regiments do
@@ -295,7 +257,7 @@ function Window.problems(model)
 	local crowded = Window.crowded(model)
 	if #crowded > 0 then
 		local a, b = crowded[1][1], crowded[1][2]
-		say("crowded", "warning", if #crowded == 1 then `{a.name} and {b.name} start inside each other` else `{#crowded} pairs of regiments start inside each other`, `{if #crowded > 1 then `{a.name} and {b.name}, for one. ` else ""}Drag them apart on the map, or line the army up again.`)
+		say("crowded", "warning", if #crowded == 1 then `{a.name} and {b.name} start inside each other` else `{#crowded} pairs of regiments start inside each other`, `{if #crowded > 1 then `{a.name} and {b.name}, for one. ` else ""}Drag them apart on the Battlefield page, or line the army up again.`)
 	end
 	local plain, own, unseen = 0, 0, 0
 	for _, r in model.regiments do
@@ -330,18 +292,31 @@ function Window.problems(model)
 	return out
 end
 
+-- How full a bar is, out of 100.
+local function part(value: number, most: number): number
+	return math.floor(math.max(0, math.min(1, value / most)) * 100 + 0.5)
+end
+
+-- What is said of a kind or a formation: the game's own words, those it came
+-- with, or what the game made it like.
+local function about(one, own, ready): string
+	if one.about then
+		return one.about
+	elseif not own then
+		return ready and ready.about or ""
+	end
+	return if own.like then `Like {string.gsub(own.like, "_", " ")}, in this game's own way.` else "One of this game's own."
+end
+
 -- The army book's kinds, with a bar for each thing that sets them apart.
 function Window.kinds(model)
 	local rows = {}
-	local function part(value: number, most: number): number
-		return math.floor(math.max(0, math.min(1, value / most)) * 100 + 0.5)
-	end
 	for _, name in model.kind_order do
 		local kind = model.kinds[name]
 		table.insert(rows, {
 			id = name, name = Say.title(name), own = model.own_kinds[name] ~= nil, soldiers = kind.soldiers,
-			about = kind.about or (Book.kinds[name] and not model.own_kinds[name] and Book.kinds[name].about) or (if model.own_kinds[name] and model.own_kinds[name].like then `Like {string.gsub(model.own_kinds[name].like, "_", " ")}, in this game's own way.` else "One of this game's own."),
-			picture = Signs.picture(model.kinds, name), worth = math.floor(Book.worth(kind) + 0.5),
+			about = about(kind, model.own_kinds[name], Book.kinds[name]),
+			worth = math.floor(Book.worth(kind) + 0.5),
 			attack = part(kind.attack, 60), defence = part(kind.defence + kind.armour, 110), charge = part(kind.charge, 90),
 			morale = part(kind.morale, 100), speed = part(kind.run, 11), reach = part(kind.range, 160),
 			shoots = kind.range > 0, reach_words = if kind.range > 0 then `Shoots {Book.number(kind.range)} m` else "Fights hand to hand",
@@ -350,41 +325,75 @@ function Window.kinds(model)
 	return rows
 end
 
--- The picture of a formation: its own or, for one the game made, that of
--- the one it is like.
-local function form_picture(model, name: string): string
-	local at, tries = name, 0
-	while model.own_forms[at] and model.own_forms[at].like and tries < 8 do
-		at, tries = Book.name(model.own_forms[at].like), tries + 1
-	end
-	return if Book.formations[at] then `pictures/formation-{string.gsub(at, "_", "-")}.png` else ""
-end
-
 function Window.forms(model)
 	local rows = {}
 	for _, name in model.form_order do
 		local form = model.forms[name]
 		table.insert(rows, {
 			id = name, name = Say.title(name), own = model.own_forms[name] ~= nil,
-			about = form.about or (Book.formations[name] and not model.own_forms[name] and Book.formations[name].about) or (if model.own_forms[name] and model.own_forms[name].like then `Like {string.gsub(model.own_forms[name].like, "_", " ")}, in this game's own way.` else "One of this game's own."),
-			picture = form_picture(model, name),
+			about = about(form, model.own_forms[name], Book.formations[name]),
+			front = part(form.front + 30, 60), flanks = part(1.5 - form.sides, 1.5), charge = part(form.press, 1.5),
+			speed = part(form.speed, 1.5), shots = part(1.5 - form.cover, 1.5),
 		})
 	end
 	return rows
 end
 
--- Shows what a tool did: the banner, the board as the battle now is, and
--- any other values the window keeps.
+-- The planner's lists. A row's id is what the page keeps when a person picks
+-- it: a regiment's object, `army:2` for a whole army, or the name of a kind
+-- or a formation.
+function Window.army_list(model)
+	local rows, by = {}, {}
+	for _, row in Window.armies(model) do
+		local army = { id = `army:{row.army}`, label = row.name, description = `{row.regiments_words}, {row.soldiers_words}`, icon = "flag", badge = { label = row.side, tone = row.tone }, children = {} }
+		by[tonumber(row.army)] = army
+		table.insert(rows, army)
+	end
+	for _, r in model.regiments do
+		local note = Window.note(r)
+		table.insert(by[r.s.army].children, {
+			id = r.object, label = r.name, description = `{Say.count(Army.soldiers(model, r))} in {string.lower(Say.title(r.s.formation))}{if note ~= "" then `, {note}` else ""}`,
+			icon = if r.s.general then "star" else nil,
+		})
+	end
+	return rows
+end
+
+local function named(rows)
+	local list = {}
+	for _, row in rows do
+		table.insert(list, { id = row.id, label = row.name, description = row.about, badge = if row.own then { label = "Yours", tone = "blue" } else nil })
+	end
+	return list
+end
+
+function Window.kind_list(model)
+	return named(Window.kinds(model))
+end
+
+function Window.form_list(model)
+	return named(Window.forms(model))
+end
+
+-- The row of such a list that is picked: the one kept, else the first.
+function Window.picked(rows, id)
+	for _, row in rows do
+		if row.id == id then
+			return row
+		end
+	end
+	return rows[1]
+end
+
+-- Shows what a tool did: the banner, and any other values the window keeps.
 function Window.show(model, status: string, title: string, more: string?, values)
 	local state = Say.kept()
 	state.banner_status, state.banner_title = status, Say.cut(title, 200)
 	state.banner_more = Say.cut(more or "", 300)
-	for key, value in Map.draw(model, state, Window.mark(model)) do
-		state[key] = value
-	end
 	for key, value in values or {} do
 		state[key] = value
 	end
+	state.level = model.scene
 	studio.write_panel({ part = Say.PANEL, state = state })
 end
 

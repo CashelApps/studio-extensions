@@ -39,6 +39,11 @@ local LOOK = 0.5
 local SLIP = 32
 -- How long the weight of a charge takes to die away, seconds.
 local IMPACT = 1.6
+-- Not every regiment steps off with the horn: for a battle's first seconds,
+-- one that stands misses its general's orders this often, less where the
+-- rules leave little to luck. So no two battles from the same marks are the
+-- same one.
+local HORN, DEAF = 6, 0.67
 
 -- A battle with nothing in it. `rules` holds any of the rules above.
 function Battle.new(rules, seed: number?)
@@ -947,7 +952,9 @@ end
 -- out who fights, who falls and who breaks, and how fast each regiment moves
 -- until the next step; `Battle.advance` then moves them. What happened is
 -- in `b.events`. Steps up to half a second long go the same way, within what
--- luck does; past a second, lines run through each other: take more steps.
+-- luck does. Longer ones do for a rough idea: at a second, a battle can be won
+-- one time in ten more or less often, and past that lines run through each
+-- other.
 -- The regiments look round first, unless they `looked` already: a game has
 -- `Battle.look` and the generals on another frame than the step.
 function Battle.step(b, dt: number, looked: boolean?)
@@ -1335,9 +1342,10 @@ function Battle.think(b, army: number, plan: string)
 	-- to the other's says nothing: each regiment goes for its own mark, or
 	-- both would stand about for ever.
 	local loose = plan ~= "hold" and closest > 0 and apart < 60
+	local deaf = if b.time < HORN then DEAF * min(1, b.rules.luck * 3) else 0
 	for i, r in own do
 		local row = fars[i]
-		if row then
+		if row and not (deaf > 0 and r.order == "hold" and luck(b) < deaf) then
 			local across = (r.x - ox) * rx + (r.z - oz) * rz
 			local fast = r.k.run > 6
 			local ranged = r.k.range > 0 and r.ammo >= 1
@@ -1452,21 +1460,42 @@ function Battle.think(b, army: number, plan: string)
 	end
 end
 
+-- Stands a regiment on ground this high, metres, and this steep, degrees: a
+-- slope slows it.
+function Battle.stand(r, height: number, slope: number)
+	r.y = height
+	r.going = if slope > 45 then 0.15 elseif slope > 8 then 1 - (slope - 8) * 0.023 else 1
+end
+
+-- Whether it is an army's turn to think after a step of `dt` seconds of the
+-- battle: each does once a second, one after another.
+function Battle.due(b, army: number, dt: number): boolean
+	local beat = max(1, floor(1 / dt + 0.5))
+	return (b.steps + army * max(1, floor(beat / 4))) % beat == 0
+end
+
+-- One whole step of a battle that plays by itself, in the order a game takes
+-- it: who fights and who falls, then, halfway to the next, the generals whose
+-- turn it is think, by the plan each army has in `plans`, and the regiments
+-- whose turn it is look round.
+function Battle.turn(b, dt: number, plans)
+	Battle.step(b, dt, true)
+	Battle.advance(b, dt * 0.5)
+	for army, plan in plans or {} do
+		if Battle.due(b, army, dt * b.rules.speed) then
+			Battle.think(b, army, plan)
+		end
+	end
+	Battle.look(b, dt)
+	Battle.advance(b, dt * 0.5)
+end
+
 -- Plays a battle on its own until it ends or `seconds` have passed, with a
 -- plan for each army, and calls `each(b)` every step when given.
 function Battle.play(b, seconds: number, plans, each)
 	local dt = min(0.1, 0.5 / b.rules.speed)
-	local thought = 0
 	while b.phase ~= "over" and b.time < seconds do
-		if thought <= 0 and plans then
-			for army, plan in plans do
-				Battle.think(b, army, plan)
-			end
-			thought = 1
-		end
-		thought -= dt * b.rules.speed
-		Battle.step(b, dt)
-		Battle.advance(b, dt)
+		Battle.turn(b, dt, plans)
 		if each then
 			each(b)
 		end

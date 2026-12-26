@@ -120,14 +120,14 @@
     },
     "seed": {
       "label": "Luck's seed",
-      "description": "The same seed plays the same battle again.",
+      "description": "0 gives every battle luck of its own. Any other number plays the same battle again, as long as the same orders are given.",
       "kind": {
         "kind": "int",
-        "min": 1,
+        "min": 0,
         "max": 2147483646
       },
       "default": {
-        "int": 1
+        "int": 0
       }
     },
     "starts": {
