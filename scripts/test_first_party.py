@@ -181,7 +181,7 @@ class TiledJob(unittest.TestCase):
 
     JOB = "0123456789abcdef01234567"
 
-    def run_job(self, changes, level="maps/level.tmj", edit=None):
+    def run_job(self, changes, level="maps/level.tmj", edit=None, more=None):
         scratch = tempfile.TemporaryDirectory()
         self.addCleanup(scratch.cleanup)
         folder = Path(scratch.name) / "jobs" / self.JOB
@@ -197,6 +197,8 @@ class TiledJob(unittest.TestCase):
                   "layers": [{"type": "tiles", "name": "Ground", "cells": [[-1] * 4 for _ in range(3)]},
                              {"type": "objects", "name": "Objects",
                               "objects": [{"name": "Coin", "x": 16, "y": 16}]}]}
+        if more:
+            more(mapped)
         (out / "maps" / "level.tmj").write_text(json.dumps(mapped), encoding="utf-8")
         job = {"layout": 1, "job": self.JOB, "plugin": "cashel.tiled-bridge", "tool": "change_level_in_tiled",
                "game": "game1", "app": {"name": "Tiled"}, "way": "job",
@@ -233,6 +235,30 @@ class TiledJob(unittest.TestCase):
         self.assertEqual([layer["name"] for layer in level["layers"]], ["Ground", "Objects", "Decor"])
         self.assertTrue((back / "tiles" / "ground.tsj").is_file() and (back / "tiles" / "ground.png").is_file())
         self.assertFalse((back / "maps" / ".backup.tmj").exists() or (back / "maps" / "notes.txt").exists())
+
+    def test_a_resize_moves_what_is_there_and_drops_what_falls_outside(self):
+        def more(mapped):
+            mapped["layers"][0]["cells"] = [[0, 1, 2, 3], [4, 5, 6, 7], [-1] * 4]
+            mapped["layers"][1]["objects"] += [
+                {"name": "Edge", "x": 40, "y": 0, "width": 16, "height": 16},
+                {"name": "Out", "x": 0, "y": 0, "width": 8, "height": 8},
+                # Turned a quarter, so it reaches back into the map.
+                {"name": "Turned", "x": 60, "y": 20, "width": 4, "height": 32, "rotation": 90},
+                {"name": "Shape", "x": 70, "y": 20, "polygon": [{"x": 0, "y": 0}, {"x": -40, "y": 0}, {"x": 0, "y": 9}]},
+                # A tile reaches up from its place: this one ends above the map.
+                {"name": "Tile", "x": 20, "y": -1, "width": 16, "height": 16, "tile": {"id": 1}},
+            ]
+            mapped["layers"].append({"type": "image", "name": "Sky", "offset": {"x": 5, "y": 6}})
+        ran, said, back = self.run_job(
+            [{"do": "resize", "width": 2, "height": 2, "x": -1, "y": 0}], more=more)
+        self.assertEqual(ran.returncode, 0, ran.stderr)
+        self.assertEqual(said["says"], "Level 1: resized the level to 2 by 2 cells.")
+        level = json.loads((back / "maps" / "level.tmj").read_text(encoding="utf-8"))
+        self.assertEqual((level["width"], level["height"]), (2, 2))
+        self.assertEqual(level["layers"][0]["cells"], [[1, 2], [5, 6]])
+        self.assertEqual([(o["name"], o["x"], o["y"]) for o in level["layers"][1]["objects"]],
+                         [("Coin", 0, 16), ("Edge", 24, 0), ("Turned", 44, 20), ("Shape", 54, 20)])
+        self.assertEqual(level["layers"][2]["offset"], {"x": -11, "y": 6})
 
     def test_a_job_that_is_not_its_own_or_escapes_the_level_folder_changes_nothing(self):
         cases = {

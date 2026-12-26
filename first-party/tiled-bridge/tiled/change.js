@@ -238,6 +238,41 @@ function fits(layer, x, y, width, height) {
     + ". Resize the level first.");
 }
 
+// The smallest upright box, in pixels, around everything an object draws.
+function boxOf(object) {
+  const shaped = (object.polygon || []).length > 0;
+  const corners = shaped ? object.polygon : [
+    { x: 0, y: 0 }, { x: object.width, y: 0 },
+    { x: 0, y: object.height }, { x: object.width, y: object.height }
+  ];
+  // A tile stands on its place, so it reaches up from it, not down.
+  const lift = object.tile ? object.height : 0;
+  const turn = object.rotation * Math.PI / 180;
+  const box = { left: Infinity, top: Infinity, right: -Infinity, bottom: -Infinity };
+  for (const corner of corners) {
+    const up = corner.y - lift;
+    const x = object.x + corner.x * Math.cos(turn) - up * Math.sin(turn);
+    const y = object.y + corner.x * Math.sin(turn) + up * Math.cos(turn);
+    box.left = Math.min(box.left, x);
+    box.right = Math.max(box.right, x);
+    box.top = Math.min(box.top, y);
+    box.bottom = Math.max(box.bottom, y);
+  }
+  return box;
+}
+
+// Shift every object on a layer, then remove those wholly outside the map.
+function moveObjects(layer, right, down, width, height) {
+  for (const object of layer.objects.slice()) {
+    object.x += right;
+    object.y += down;
+    const box = boxOf(object);
+    if (box.right < 0 || box.bottom < 0 || box.left > width || box.top > height) {
+      layer.removeObject(object);
+    }
+  }
+}
+
 const said = [];
 
 const doers = {
@@ -363,7 +398,20 @@ const doers = {
     check(width * height <= 262144, "A level may have at most 262,144 cells.");
     const x = change.x === undefined ? 0 : whole(change.x, -MOST_SIDE, MOST_SIDE, "x");
     const y = change.y === undefined ? 0 : whole(change.y, -MOST_SIDE, MOST_SIDE, "y");
-    map.resize(Qt.size(width, height), Qt.point(x, y), true);
+    // Tiled's own map.resize refuses a map that isn't open in its editor, so
+    // each layer is resized by itself, the way that one would.
+    const right = map.tileWidth * x;
+    const down = map.tileHeight * y;
+    for (const layer of allLayers(map)) {
+      if (layer.isTileLayer) {
+        layer.resize(Qt.size(width, height), Qt.point(x, y));
+      } else if (layer.isObjectLayer) {
+        moveObjects(layer, right, down, map.tileWidth * width, map.tileHeight * height);
+      } else if (layer.isImageLayer) {
+        layer.offset = Qt.point(layer.offset.x + right, layer.offset.y + down);
+      }
+    }
+    map.setSize(width, height);
     said.push("resized the level to " + width + " by " + height + " cells");
   }
 };

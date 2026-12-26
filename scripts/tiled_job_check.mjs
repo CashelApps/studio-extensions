@@ -75,6 +75,14 @@ class ObjectGroup extends Layer {
   }
 }
 
+class ImageLayer extends Layer {
+  constructor(name) {
+    super(name);
+    this.isImageLayer = true;
+    this.offset = { x: 0, y: 0 };
+  }
+}
+
 class MapObject {
   constructor(name) {
     this.name = name;
@@ -82,6 +90,9 @@ class MapObject {
     this.y = 0;
     this.width = 0;
     this.height = 0;
+    this.rotation = 0;
+    this.polygon = [];
+    this.tile = null;
     this.className = "";
     this.properties = {};
   }
@@ -114,6 +125,11 @@ function readMap(file) {
         layer.cells = l.cells;
         return layer;
       }
+      if (l.type === "image") {
+        const layer = new ImageLayer(l.name);
+        layer.offset = l.offset;
+        return layer;
+      }
       const layer = new ObjectGroup(l.name);
       layer.objects = l.objects.map((o) => Object.assign(new MapObject(o.name), o));
       return layer;
@@ -124,17 +140,14 @@ function readMap(file) {
     addLayer(layer) {
       this.layers.push(layer);
     },
-    resize(size, offset, removeObjects) {
-      if (removeObjects !== true) {
-        throw new Error("resize keeps objects outside");
-      }
-      for (const layer of this.layers) {
-        if (layer.isTileLayer) {
-          layer.resize(size, offset);
-        }
-      }
-      this.width = size.width;
-      this.height = size.height;
+    // As in Tiled 1.10 to 1.12: a map read from a file by a script isn't
+    // open in the editor, so it has setSize but refuses resize.
+    resize() {
+      throw new Error("Resize is currently not supported for detached maps");
+    },
+    setSize(width, height) {
+      this.width = width;
+      this.height = height;
     },
   };
   return map;
@@ -152,6 +165,8 @@ function writeMap(map, file) {
     layers: map.layers.map((l) =>
       l.isTileLayer
         ? { type: "tiles", name: l.name, cells: l.cells, properties: l.properties }
+        : l.isImageLayer
+        ? { type: "image", name: l.name, offset: l.offset, properties: l.properties }
         : {
             type: "objects",
             name: l.name,
