@@ -1,0 +1,62 @@
+{
+  "id": "cashel.marvelous-designer-bridge",
+  "name": "Bridge for Marvelous Designer",
+  "version": "1.0.0",
+  "maker": "Cashel",
+  "licence": "Proprietary",
+  "description": "Send a character to your own Marvelous Designer, make or drape its clothes, and bring them back fitted to the character's bones as one undoable change. Drape again or change the fabric from Studio or the assistant.",
+  "needs": { "studio_tools": 4, "sockets": 7, "script_api": 1 },
+  "docs": "docs",
+  "skill": "skills/marvelous-designer-bridge",
+  "reaches": {
+    "reads_game": "Sends the character you pick to Marvelous Designer as a GLB file.",
+    "changes_game": "Brings the character back wearing the clothes made in Marvelous Designer, as a new copy of the same model.",
+    "apps": "Opens Marvelous Designer, from the copy you installed and licensed, with this plugin's own Python script, which you run in its Python Editor to bring the character in and send the clothes back."
+  },
+  "studio_parts": [
+    {
+      "kind": "bridge",
+      "id": "marvelous",
+      "adapter": "marvelous/bridge.json"
+    },
+    {
+      "kind": "tool",
+      "id": "dress_in_marvelous",
+      "runs": "bridge",
+      "script": "marvelous/run.py",
+      "app": "open",
+      "description": "Open a character in Marvelous Designer to make or drape its clothes. Run the script once to bring the character in and again to send the clothes back, fitted to its bones, as one undoable change.",
+      "input": "studio/dress_in_marvelous.json",
+      "faces": [
+        { "socket": "tab.assets.item", "label": "Dress in Marvelous Designer" },
+        { "socket": "tab.objects.item", "label": "Dress character in Marvelous Designer" }
+      ]
+    },
+    {
+      "kind": "tool",
+      "id": "drape_clothes",
+      "runs": "bridge",
+      "script": "marvelous/run.py",
+      "app": "open",
+      "description": "Drape a dressed character's clothes again in Marvelous Designer with a number of simulation steps and a quality preset, then send them back. Opens Marvelous Designer; the person runs the script once.",
+      "input": "studio/drape_clothes.json",
+      "faces": [
+        { "socket": "tab.assets.item", "label": "Drape clothes in Marvelous Designer" },
+        { "socket": "assistant.commands", "label": "drape clothes" }
+      ]
+    },
+    {
+      "kind": "tool",
+      "id": "set_fabric",
+      "runs": "bridge",
+      "script": "marvelous/run.py",
+      "app": "open",
+      "description": "Put a fabric from Marvelous Designer's library or a colour on a dressed character's clothes, or on named pattern pieces, settle them and send them back. Opens Marvelous Designer; the person runs the script once.",
+      "input": "studio/set_fabric.json",
+      "faces": [
+        { "socket": "tab.assets.item", "label": "Change fabric in Marvelous Designer" },
+        { "socket": "assistant.commands", "label": "set fabric" }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+Bridge for Marvelous Designer (cashel.marvelous-designer-bridge), made by
+Cashel.
+
+Marvelous Designer is a separate program, made by CLO Virtual Fashion Inc.
+This plugin does not include Marvelous Designer or any of its code, and it
+is not made or endorsed by CLO Virtual Fashion. It opens the copy of
+Marvelous Designer the person installed and licensed themselves, as its own
+program, and hands it this plugin's own Python scripts.
+
+The scripts in the plugin's marvelous/ folder are written from scratch by
+Cashel against Marvelous Designer's public Python API documents, and read
+and write GLB files as the Khronos Group's glTF 2.0 specification
+describes. They contain no code from any other Marvelous Designer
+connector.
