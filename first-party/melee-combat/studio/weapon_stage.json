@@ -1,0 +1,8 @@
+{
+  "viewer": "scene",
+  "trial": {"tool": "practice", "values_of": "fight", "args": {"show": "moves", "from": "weapon", "moves": "", "string": "", "drill": "stands"}},
+  "make": false,
+  "play": true,
+  "frame": "changed",
+  "about": "The weapon you picked, swung at a partner by your own character on a copy of the game. Nothing changes in your own."
+}

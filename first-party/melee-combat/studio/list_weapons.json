@@ -1,0 +1,7 @@
+{
+  "type": "object",
+  "properties": {
+    "weapon": { "type": "string", "maxLength": 128, "description": "One to mark as chosen, by its id or its name. Leave it out for the plain list." }
+  },
+  "additionalProperties": false
+}

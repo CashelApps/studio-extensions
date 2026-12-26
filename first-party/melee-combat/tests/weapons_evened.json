@@ -1,0 +1,133 @@
+{
+  "about": "Weapons are set by what they come to in a fight and made as strong as each other",
+  "space": "3d",
+  "start": [
+    {
+      "edit": "create_scene",
+      "scene": "main",
+      "name": "Main"
+    }
+  ],
+  "steps": [
+    {
+      "tool": "set_weapon",
+      "arguments": {
+        "weapon": "Iron Sword",
+        "damage": 20
+      },
+      "expect": {
+        "stops": "no Weapon"
+      }
+    },
+    {
+      "tool": "even_weapons",
+      "expect": {
+        "stops": "Pick two or more"
+      }
+    },
+    {
+      "tool": "starter_weapons",
+      "expect": {
+        "says": "Iron Sword",
+        "changes": true
+      }
+    },
+    {
+      "tool": "set_weapon",
+      "arguments": {
+        "weapon": "Iron Sword",
+        "damage": 24
+      },
+      "expect": {
+        "says": "Iron Sword: 24 damage a blow",
+        "changes": true
+      }
+    },
+    {
+      "tool": "set_weapon",
+      "arguments": {
+        "weapon": "Iron Sword",
+        "field": "reach",
+        "value": 3
+      },
+      "expect": {
+        "says": "reaches 3 m",
+        "changes": true
+      }
+    },
+    {
+      "tool": "set_weapon",
+      "arguments": {
+        "weapon": "Iron Sword",
+        "field": "name",
+        "value": "Steel Sword"
+      },
+      "expect": {
+        "says": "Steel Sword: 24 damage a blow",
+        "changes": true
+      }
+    },
+    {
+      "tool": "set_weapon",
+      "arguments": {
+        "weapon": "Steel Sword",
+        "swings": 50
+      },
+      "expect": {
+        "says": "as near as it goes for its blows a second",
+        "changes": true
+      }
+    },
+    {
+      "tool": "set_weapon",
+      "arguments": {
+        "weapon": "Steel Sword",
+        "field": "string",
+        "value": 50
+      },
+      "expect": {
+        "stops": "isn't set here"
+      }
+    },
+    {
+      "tool": "even_weapons",
+      "arguments": {
+        "weapons": [
+          "Steel Sword"
+        ]
+      },
+      "expect": {
+        "stops": "Pick two or more"
+      }
+    },
+    {
+      "tool": "even_weapons",
+      "arguments": {
+        "weapons": [
+          "Steel Sword",
+          "Stone Maul"
+        ],
+        "by": "damage",
+        "to": 21
+      },
+      "expect": {
+        "says": "now each come to about 21 damage a blow",
+        "changes": true
+      }
+    },
+    {
+      "tool": "even_weapons",
+      "expect": {
+        "says": "Only how hard they hit changed",
+        "changes": true
+      }
+    },
+    {
+      "tool": "list_weapons",
+      "expect": {
+        "says": "4 Weapons",
+        "changes": false
+      }
+    }
+  ]
+}

@@ -1,0 +1,257 @@
+{
+  "label": "Weapon",
+  "version": 1,
+  "icon": "sword",
+  "group": "Combat",
+  "description": "Something to fight with: how it looks in the hand, how it fights and how it sounds. A Melee fighter holds one, and a script can hand over another.",
+  "picture": "picture",
+  "fields": {
+    "model": {
+      "label": "Model",
+      "description": "The 3D model shown in the hand. Blank: the plain weapon its style draws.",
+      "kind": {
+        "kind": "asset"
+      }
+    },
+    "picture": {
+      "label": "Picture",
+      "description": "What it is shown with in a list, a shop or a bag. A flat game also draws it in the hand.",
+      "kind": {
+        "kind": "asset"
+      }
+    },
+    "style": {
+      "label": "Fights like",
+      "description": "The moves it is fought with, and how it is held. own keeps the fighter's own.",
+      "kind": {
+        "kind": "choice",
+        "options": [
+          "own",
+          "fists",
+          "kickboxer",
+          "sword",
+          "greatsword",
+          "daggers",
+          "spear",
+          "sword_and_shield",
+          "hammer",
+          "axe",
+          "claws",
+          "staff"
+        ]
+      },
+      "default": {
+        "text": "sword"
+      }
+    },
+    "moves": {
+      "label": "Its own moves",
+      "description": "A move set of its own, in the words the combo editor writes, such as start: light cut; cut: slash. Blank uses the style's.",
+      "kind": {
+        "kind": "text",
+        "max_chars": 8000
+      },
+      "default": {
+        "text": ""
+      }
+    },
+    "power": {
+      "label": "Power",
+      "description": "How hard it hits: 1 as its moves are written, 1.5 half as hard again. The fighter's own Power counts too.",
+      "kind": {
+        "kind": "number",
+        "min": 0,
+        "max": 100,
+        "step": 0.01
+      },
+      "default": {
+        "number": 1
+      }
+    },
+    "pace": {
+      "label": "Pace",
+      "description": "How fast it swings: 1 as its moves are written, 1.2 a fifth faster, 0.7 slow and heavy.",
+      "kind": {
+        "kind": "number",
+        "min": 0.25,
+        "max": 4,
+        "step": 0.01
+      },
+      "default": {
+        "number": 1
+      }
+    },
+    "reach": {
+      "label": "Reach",
+      "description": "How far its blows reach: 1 as its moves are written, 1.3 for a longer weapon.",
+      "kind": {
+        "kind": "number",
+        "min": 0.1,
+        "max": 10,
+        "step": 0.01
+      },
+      "default": {
+        "number": 1
+      }
+    },
+    "knock": {
+      "label": "Knock back",
+      "description": "How hard its blows throw others: 0 never, 1 as its moves are written.",
+      "kind": {
+        "kind": "number",
+        "min": 0,
+        "max": 10,
+        "step": 0.01
+      },
+      "default": {
+        "number": 1
+      }
+    },
+    "size": {
+      "label": "Size in the hand",
+      "description": "How big the model is drawn: 1 as it was made. In a flat game, how long the picture's longer side is, in metres. It changes no blow.",
+      "kind": {
+        "kind": "number",
+        "min": 0.01,
+        "max": 100,
+        "step": 0.01
+      },
+      "default": {
+        "number": 1
+      }
+    },
+    "wide": {
+      "label": "Picture's shape",
+      "description": "In a flat game, how many times as wide as it is tall its picture is: 1 for a square one. Fitting it to the hand measures this.",
+      "kind": {
+        "kind": "number",
+        "min": 0.05,
+        "max": 20,
+        "step": 0.001
+      },
+      "default": {
+        "number": 1
+      }
+    },
+    "grip": {
+      "label": "Grip",
+      "description": "The place on the model the hand closes on, in the model's own space. In a flat game, the place on the picture, 0, 0 its middle and 0.5 the end of its longer side.",
+      "kind": {
+        "kind": "vector3",
+        "min": -1000,
+        "max": 1000
+      },
+      "default": {
+        "vector3": [
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "forward": {
+      "label": "Points along",
+      "description": "The way from the grip to the tip, in the model's own space: 0, 1, 0 is up, 0, 0, -1 is ahead.",
+      "kind": {
+        "kind": "vector3",
+        "min": -1000,
+        "max": 1000
+      },
+      "default": {
+        "vector3": [
+          0,
+          1,
+          0
+        ]
+      }
+    },
+    "edge_from": {
+      "label": "Edge starts",
+      "description": "The end of its sharp edge by the hand, in the model's own space.",
+      "kind": {
+        "kind": "vector3",
+        "min": -1000,
+        "max": 1000
+      },
+      "default": {
+        "vector3": [
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "edge_to": {
+      "label": "Edge ends",
+      "description": "The end of its sharp edge at the tip. Its swing's streak reaches this far, and the side the edge is on leads the blow. The same place as the start: no edge is marked, and it swings like its style's own weapon.",
+      "kind": {
+        "kind": "vector3",
+        "min": -1000,
+        "max": 1000
+      },
+      "default": {
+        "vector3": [
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "colour": {
+      "label": "Tint",
+      "description": "Colours the model, or the plain weapon. White leaves a model as it was made.",
+      "kind": {
+        "kind": "colour"
+      },
+      "default": {
+        "colour": "#ffffffff"
+      }
+    },
+    "streak": {
+      "label": "Streak colour",
+      "description": "The colour its swings leave in the air. Fully see-through: the fighter's own.",
+      "kind": {
+        "kind": "colour"
+      },
+      "default": {
+        "colour": "#80bdff00"
+      }
+    },
+    "swing_sound": {
+      "label": "Swing sound",
+      "description": "The sound of it cutting the air. Blank: the fighter's own.",
+      "kind": {
+        "kind": "asset"
+      }
+    },
+    "hit_sound": {
+      "label": "Hit sound",
+      "description": "The sound of it landing. Blank: the fighter's own.",
+      "kind": {
+        "kind": "asset"
+      }
+    },
+    "shape": {
+      "label": "Shape",
+      "description": "How the plugin's forge shaped its model, in the forge's own words, such as sword, length 1.1, glow #ff7a2a. Blank for a model of your own.",
+      "kind": {
+        "kind": "text",
+        "max_chars": 2000
+      },
+      "default": {
+        "text": ""
+      }
+    },
+    "forged": {
+      "label": "As the forge left it",
+      "description": "The files the forge drew last and where it put the hand and the edge, so it can tell what you changed since. Leave this to the forge.",
+      "kind": {
+        "kind": "text",
+        "max_chars": 1000
+      },
+      "default": {
+        "text": ""
+      }
+    }
+  }
+}

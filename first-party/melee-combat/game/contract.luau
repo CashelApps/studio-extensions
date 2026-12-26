@@ -67,6 +67,22 @@ function Contract.take_up(fighter, style, power)
 	return Layer.take_up(number_of(fighter), style, power)
 end
 
+-- Puts one of the game's Weapons in a fighter's hands from now on, by its id
+-- or its name, such as "Iron Sword": what a shop, a chest or a pick-up hands
+-- over. It hits with `power` (left out: its own). "" gives the fighter back
+-- the one it was made with. Answers whether it is a fighter and the game has
+-- such a Weapon.
+function Contract.take_weapon(fighter, weapon, power)
+	return Layer.take_weapon(number_of(fighter), weapon, power)
+end
+
+-- The id of the Weapon a fighter holds now, or nil when it fights with a
+-- style alone or is no fighter. `game.data(id)` reads all it says.
+function Contract.weapon(fighter)
+	local f = Layer.see(number_of(fighter))
+	return f and Layer.weapon_of(f)
+end
+
 -- The style a fighter fights with now, or nil for anything else.
 function Contract.style(fighter)
 	local f = Layer.see(number_of(fighter))

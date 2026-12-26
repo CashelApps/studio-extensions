@@ -1,0 +1,609 @@
+{
+  "theme": "studio",
+  "mode": "studio",
+  "ui": [
+    {
+      "astryx": "VStack",
+      "props": {"gap": 3},
+      "children": [
+        {
+          "astryx": "Text",
+          "props": {"type": "supporting"},
+          "children": "Choose what it is and how it is shaped, then press Draw it. The forge draws the model and its picture on this computer, and the numbers it fights with follow its size and weight."
+        },
+        {
+          "astryx": "HStack",
+          "props": {"gap": 2, "vAlign": "center", "wrap": "wrap"},
+          "children": [
+            {
+              "astryx": "Text",
+              "props": {"type": "supporting"},
+              "children": "A copy, or a Weapon from another game, shows a plain sword here until its shape is read."
+            },
+            {
+              "astryx": "Button",
+              "run": "make_weapon",
+              "args": {"read": true},
+              "props": {"label": "Read its shape", "variant": "secondary", "icon": "eye"}
+            }
+          ],
+          "when": {"key": "drawn_as", "is": null}
+        },
+        {
+          "astryx": "Text",
+          "props": {"type": "supporting"},
+          "bind": {"children": "drawn_as"},
+          "when": {"key": "drawn_as"}
+        },
+        {
+          "astryx": "Grid",
+          "props": {"columns": {"minWidth": 180, "max": 3}, "gap": 3},
+          "children": [
+            {
+              "astryx": "Selector",
+              "key": "kind",
+              "default": "sword",
+              "props": {
+                "label": "What it is",
+                "size": "sm",
+                "options": [
+                  {"value": "sword", "label": "Sword"},
+                  {"value": "greatsword", "label": "Greatsword"},
+                  {"value": "curved_sword", "label": "Curved sword"},
+                  {"value": "dagger", "label": "Dagger"},
+                  {"value": "spear", "label": "Spear"},
+                  {"value": "axe", "label": "Axe"},
+                  {"value": "hammer", "label": "Hammer"},
+                  {"value": "mace", "label": "Mace"},
+                  {"value": "staff", "label": "Staff"},
+                  {"value": "claws", "label": "Claws"}
+                ]
+              }
+            },
+            {
+              "astryx": "Selector",
+              "key": "look",
+              "default": "realistic",
+              "props": {
+                "label": "Art style",
+                "size": "sm",
+                "options": [
+                  {"value": "realistic", "label": "Realistic"},
+                  {"value": "toon", "label": "Toon"},
+                  {"value": "low_poly", "label": "Low poly"},
+                  {"value": "pixel", "label": "Pixel art"},
+                  {"value": "hand_drawn", "label": "Hand drawn"}
+                ]
+              }
+            },
+            {
+              "astryx": "Selector",
+              "key": "made_of",
+              "default": "metal",
+              "props": {
+                "label": "Blade or head of",
+                "size": "sm",
+                "options": [
+                  {"value": "metal", "label": "Metal"},
+                  {"value": "stone", "label": "Stone"},
+                  {"value": "wood", "label": "Wood"},
+                  {"value": "bone", "label": "Bone"},
+                  {"value": "crystal", "label": "Crystal"}
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "astryx": "HStack",
+          "props": {"gap": 2, "vAlign": "center", "wrap": "wrap"},
+          "children": [
+            {
+              "astryx": "Button",
+              "run": "make_weapon",
+              "args": {"form": true},
+              "props": {"label": "Draw it", "variant": "primary", "icon": "wand"}
+            },
+            {
+              "astryx": "Button",
+              "run": "make_weapon",
+              "args": {"form": true, "another": true},
+              "props": {"label": "Make another like it", "variant": "secondary", "icon": "copy"}
+            }
+          ]
+        },
+        {
+          "astryx": "Collapsible",
+          "props": {"trigger": "Size", "kind": "Controls", "note": "In metres", "defaultIsOpen": true},
+          "children": [
+            {
+              "astryx": "VStack",
+              "props": {"gap": 3},
+              "children": [
+                {
+                  "astryx": "Slider",
+                  "key": "length",
+                  "default": 0.95,
+                  "props": {"label": "From the hand to the tip", "min": 0.15, "max": 4, "step": 0.01, "valueDisplay": "text"}
+                },
+                {
+                  "astryx": "Grid",
+                  "props": {"columns": {"minWidth": 180, "max": 3}, "gap": 3},
+                  "children": [
+                    {
+                      "astryx": "NumberInput",
+                      "key": "width",
+                      "default": 0.052,
+                      "props": {
+                        "label": "Blade width, or how tall its head is",
+                        "min": 0.008,
+                        "max": 1.2,
+                        "step": 0.001,
+                        "units": "m",
+                        "size": "sm"
+                      }
+                    },
+                    {
+                      "astryx": "NumberInput",
+                      "key": "thick",
+                      "default": 0.007,
+                      "props": {"label": "How thick", "min": 0.003, "max": 0.6, "step": 0.001, "units": "m", "size": "sm"}
+                    },
+                    {
+                      "astryx": "NumberInput",
+                      "key": "handle",
+                      "default": 0.13,
+                      "props": {"label": "Handle length", "min": 0.05, "max": 2.5, "step": 0.01, "units": "m", "size": "sm"}
+                    },
+                    {
+                      "astryx": "NumberInput",
+                      "key": "handle_thick",
+                      "default": 0.0145,
+                      "props": {
+                        "label": "Handle thickness",
+                        "min": 0.006,
+                        "max": 0.08,
+                        "step": 0.0005,
+                        "units": "m",
+                        "size": "sm"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "astryx": "VStack",
+                  "props": {"gap": 0},
+                  "children": [
+                    {
+                      "astryx": "VStack",
+                      "props": {"gap": 0},
+                      "children": [
+                        {
+                          "astryx": "VStack",
+                          "props": {"gap": 0},
+                          "children": [
+                            {
+                              "astryx": "VStack",
+                              "props": {"gap": 0},
+                              "children": [
+                                {
+                                  "astryx": "VStack",
+                                  "props": {"gap": 0},
+                                  "children": [
+                                    {
+                                      "astryx": "VStack",
+                                      "props": {"gap": 0},
+                                      "children": [
+                                        {
+                                          "astryx": "NumberInput",
+                                          "key": "head",
+                                          "default": 0.2,
+                                          "props": {
+                                            "label": "How long its blade is, or how far its head stands out",
+                                            "min": 0.03,
+                                            "max": 1.5,
+                                            "step": 0.01,
+                                            "units": "m",
+                                            "size": "sm"
+                                          }
+                                        }
+                                      ],
+                                      "when": {"key": "kind", "not": "sword"}
+                                    }
+                                  ],
+                                  "when": {"key": "kind", "not": "greatsword"}
+                                }
+                              ],
+                              "when": {"key": "kind", "not": "curved_sword"}
+                            }
+                          ],
+                          "when": {"key": "kind", "not": "dagger"}
+                        }
+                      ],
+                      "when": {"key": "kind", "not": "staff"}
+                    }
+                  ],
+                  "when": {"key": "kind", "not": "claws"}
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "astryx": "VStack",
+          "props": {"gap": 0},
+          "children": [
+            {
+              "astryx": "VStack",
+              "props": {"gap": 0},
+              "children": [
+                {
+                  "astryx": "VStack",
+                  "props": {"gap": 0},
+                  "children": [
+                    {
+                      "astryx": "VStack",
+                      "props": {"gap": 0},
+                      "children": [
+                        {
+                          "astryx": "Collapsible",
+                          "props": {"trigger": "Blade", "kind": "Controls", "note": "Its outline", "defaultIsOpen": true},
+                          "children": [
+                            {
+                              "astryx": "VStack",
+                              "props": {"gap": 3},
+                              "children": [
+                                {
+                                  "astryx": "Slider",
+                                  "key": "curve",
+                                  "default": 0,
+                                  "props": {
+                                    "label": "Curve",
+                                    "min": -1,
+                                    "max": 1,
+                                    "step": 0.01,
+                                    "valueDisplay": "text",
+                                    "description": "How far it bows towards its edge."
+                                  }
+                                },
+                                {
+                                  "astryx": "Slider",
+                                  "key": "taper",
+                                  "default": 0.72,
+                                  "props": {
+                                    "label": "Taper",
+                                    "min": 0.15,
+                                    "max": 2,
+                                    "step": 0.01,
+                                    "valueDisplay": "text",
+                                    "description": "How wide it is by its tip, for its width at the guard."
+                                  }
+                                },
+                                {
+                                  "astryx": "Slider",
+                                  "key": "point",
+                                  "default": 2.2,
+                                  "props": {
+                                    "label": "Point",
+                                    "min": 0,
+                                    "max": 8,
+                                    "step": 0.1,
+                                    "valueDisplay": "text",
+                                    "description": "How long its point is, for its width."
+                                  }
+                                },
+                                {
+                                  "astryx": "Slider",
+                                  "key": "wave",
+                                  "default": 0,
+                                  "props": {
+                                    "label": "Wave",
+                                    "min": 0,
+                                    "max": 1,
+                                    "step": 0.01,
+                                    "valueDisplay": "text",
+                                    "description": "As a flame blade has."
+                                  }
+                                },
+                                {
+                                  "astryx": "Slider",
+                                  "key": "teeth",
+                                  "default": 0,
+                                  "props": {"label": "Teeth", "min": 0, "max": 24, "step": 1, "valueDisplay": "text"}
+                                },
+                                {
+                                  "astryx": "Switch",
+                                  "key": "single",
+                                  "default": false,
+                                  "props": {"label": "Sharp on one side only"}
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ],
+                      "when": {"key": "kind", "not": "axe"}
+                    }
+                  ],
+                  "when": {"key": "kind", "not": "hammer"}
+                }
+              ],
+              "when": {"key": "kind", "not": "mace"}
+            }
+          ],
+          "when": {"key": "kind", "not": "staff"}
+        },
+        {
+          "astryx": "VStack",
+          "props": {"gap": 0},
+          "children": [
+            {
+              "astryx": "VStack",
+              "props": {"gap": 0},
+              "children": [
+                {
+                  "astryx": "VStack",
+                  "props": {"gap": 0},
+                  "children": [
+                    {
+                      "astryx": "VStack",
+                      "props": {"gap": 0},
+                      "children": [
+                        {
+                          "astryx": "VStack",
+                          "props": {"gap": 0},
+                          "children": [
+                            {
+                              "astryx": "VStack",
+                              "props": {"gap": 0},
+                              "children": [
+                                {
+                                  "astryx": "VStack",
+                                  "props": {"gap": 0},
+                                  "children": [
+                                    {
+                                      "astryx": "Collapsible",
+                                      "props": {
+                                        "trigger": "Head",
+                                        "kind": "Controls",
+                                        "note": "Axes, hammers and maces",
+                                        "defaultIsOpen": true
+                                      },
+                                      "children": [
+                                        {
+                                          "astryx": "VStack",
+                                          "props": {"gap": 3},
+                                          "children": [
+                                            {
+                                              "astryx": "VStack",
+                                              "props": {"gap": 3},
+                                              "children": [
+                                                {
+                                                  "astryx": "Slider",
+                                                  "key": "beard",
+                                                  "default": 0,
+                                                  "props": {
+                                                    "label": "Beard",
+                                                    "min": 0,
+                                                    "max": 1,
+                                                    "step": 0.01,
+                                                    "valueDisplay": "text",
+                                                    "description": "How far the edge hangs below the head."
+                                                  }
+                                                },
+                                                {
+                                                  "astryx": "Switch",
+                                                  "key": "double",
+                                                  "default": false,
+                                                  "props": {"label": "A blade on both sides"}
+                                                }
+                                              ],
+                                              "when": {"key": "kind", "is": "axe"}
+                                            },
+                                            {
+                                              "astryx": "Switch",
+                                              "key": "spike",
+                                              "default": false,
+                                              "props": {"label": "A spike as well"}
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    }
+                                  ],
+                                  "when": {"key": "kind", "not": "sword"}
+                                }
+                              ],
+                              "when": {"key": "kind", "not": "greatsword"}
+                            }
+                          ],
+                          "when": {"key": "kind", "not": "curved_sword"}
+                        }
+                      ],
+                      "when": {"key": "kind", "not": "dagger"}
+                    }
+                  ],
+                  "when": {"key": "kind", "not": "spear"}
+                }
+              ],
+              "when": {"key": "kind", "not": "staff"}
+            }
+          ],
+          "when": {"key": "kind", "not": "claws"}
+        },
+        {
+          "astryx": "Collapsible",
+          "props": {"trigger": "Handle", "kind": "Controls", "note": "Guard and pommel", "defaultIsOpen": false},
+          "children": [
+            {
+              "astryx": "VStack",
+              "props": {"gap": 3},
+              "children": [
+                {
+                  "astryx": "Grid",
+                  "props": {"columns": {"minWidth": 180, "max": 3}, "gap": 3},
+                  "children": [
+                    {
+                      "astryx": "Selector",
+                      "key": "guard",
+                      "default": "bar",
+                      "props": {
+                        "label": "Guard",
+                        "size": "sm",
+                        "options": [
+                          {"value": "bar", "label": "Bar"},
+                          {"value": "disc", "label": "Disc"},
+                          {"value": "wings", "label": "Wings"},
+                          {"value": "hooks", "label": "Hooks"},
+                          {"value": "none", "label": "None"}
+                        ]
+                      }
+                    },
+                    {
+                      "astryx": "NumberInput",
+                      "key": "guard_wide",
+                      "default": 0.2,
+                      "props": {"label": "Guard width", "min": 0.03, "max": 1, "step": 0.005, "units": "m", "size": "sm"}
+                    },
+                    {
+                      "astryx": "Selector",
+                      "key": "pommel",
+                      "default": "ball",
+                      "props": {
+                        "label": "Pommel",
+                        "size": "sm",
+                        "options": [
+                          {"value": "ball", "label": "Ball"},
+                          {"value": "disc", "label": "Disc"},
+                          {"value": "ring", "label": "Ring"},
+                          {"value": "spike", "label": "Spike"},
+                          {"value": "gem", "label": "Gem"},
+                          {"value": "none", "label": "None"}
+                        ]
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "astryx": "Collapsible",
+          "props": {"trigger": "Colours", "kind": "Controls", "defaultIsOpen": false},
+          "children": [
+            {
+              "astryx": "VStack",
+              "props": {"gap": 3},
+              "children": [
+                {
+                  "astryx": "Grid",
+                  "props": {"columns": {"minWidth": 180, "max": 3}, "gap": 3},
+                  "children": [
+                    {"astryx": "Colour", "key": "metal", "default": "#b9c0c8", "props": {"label": "Blade or head"}},
+                    {"astryx": "Colour", "key": "edge", "default": "#dce0e4", "props": {"label": "Edge"}},
+                    {"astryx": "Colour", "key": "trim", "default": "#b48a3c", "props": {"label": "Guard and bands"}},
+                    {"astryx": "Colour", "key": "leather", "default": "#4a2f1f", "props": {"label": "Grip"}},
+                    {"astryx": "Colour", "key": "wood", "default": "#6d4a2c", "props": {"label": "Haft"}}
+                  ]
+                },
+                {
+                  "astryx": "Grid",
+                  "props": {"columns": {"minWidth": 180, "max": 3}, "gap": 3},
+                  "children": [
+                    {
+                      "astryx": "VStack",
+                      "props": {"gap": 2},
+                      "children": [
+                        {
+                          "astryx": "Switch",
+                          "key": "has_glow",
+                          "default": false,
+                          "props": {"label": "A light along it"}
+                        },
+                        {
+                          "astryx": "VStack",
+                          "props": {"gap": 0},
+                          "children": [{"astryx": "Colour", "key": "glow", "default": "#ff7a2a", "props": {"label": "Light"}}],
+                          "when": {"key": "has_glow"}
+                        }
+                      ]
+                    },
+                    {
+                      "astryx": "VStack",
+                      "props": {"gap": 2},
+                      "children": [
+                        {
+                          "astryx": "Switch",
+                          "key": "has_gem",
+                          "default": false,
+                          "props": {"label": "A stone set in it"}
+                        },
+                        {
+                          "astryx": "VStack",
+                          "props": {"gap": 0},
+                          "children": [{"astryx": "Colour", "key": "gem", "default": "#58c8ff", "props": {"label": "Stone"}}],
+                          "when": {"key": "has_gem"}
+                        }
+                      ]
+                    },
+                    {
+                      "astryx": "VStack",
+                      "props": {"gap": 2},
+                      "children": [
+                        {
+                          "astryx": "Switch",
+                          "key": "has_cloth",
+                          "default": false,
+                          "props": {"label": "A tassel, on a spear"}
+                        },
+                        {
+                          "astryx": "VStack",
+                          "props": {"gap": 0},
+                          "children": [{"astryx": "Colour", "key": "cloth", "default": "#8a2a2a", "props": {"label": "Tassel"}}],
+                          "when": {"key": "has_cloth"}
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "astryx": "Collapsible",
+          "props": {"trigger": "Age", "kind": "Controls", "defaultIsOpen": false},
+          "children": [
+            {
+              "astryx": "VStack",
+              "props": {"gap": 3},
+              "children": [
+                {
+                  "astryx": "Slider",
+                  "key": "wear",
+                  "default": 0.3,
+                  "props": {"label": "How old and scratched", "min": 0, "max": 1, "step": 0.01, "valueDisplay": "text"}
+                },
+                {
+                  "astryx": "NumberInput",
+                  "key": "seed",
+                  "default": 1,
+                  "props": {
+                    "label": "Which scratches",
+                    "description": "Another number draws others.",
+                    "min": 0,
+                    "max": 999999,
+                    "step": 1,
+                    "isIntegerOnly": true,
+                    "size": "sm"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "type": "object",
+  "properties": {
+    "weapon": { "type": "string", "maxLength": 128, "description": "The Weapon to try, by its id or its name." },
+    "back": { "type": "boolean", "description": "true gives back what they started the game with." }
+  },
+  "additionalProperties": false
+}

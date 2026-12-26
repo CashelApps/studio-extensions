@@ -1,9 +1,10 @@
 -- The practice tool: two stand-ins who show something of a fight. `show`
--- says what: a move set's strings or a few of its moves, one kind of blow,
--- both sides of a bout, or the fight bars on the player's own screen. The
--- popup tries it out on a copy of the game, which is the only place the bars
--- play. Run by itself it adds the pair to the game. So it only reads and
--- answers edits.
+-- says what: the strings of a move set or a Weapon, or a few of their moves,
+-- one kind of blow, both sides of a bout, or the fight bars on the player's
+-- own screen. The popup tries it out on a copy of the game, which is the only
+-- place the bars play. Run by itself it adds the pair to the game. So it only
+-- reads and answers edits.
+local Armoury = require("./armoury")
 local Bars = require("./bars")
 local Bouts = require("./bouts")
 local Common = require("./common")
@@ -33,7 +34,8 @@ local function feel_of(name)
 end
 
 -- Has `id`, which is `node` or a copy of it, fight by a routine. What `as`
--- leaves out stays as it is on the fighter.
+-- leaves out stays as it is on the fighter. `as.weapon` is a Weapon's id, or
+-- false to put down the one a copy was made holding.
 local function fights(edits, outline, node, id, as)
 	Common.give(edits, node, id, "health", "health", { most = if as.feel then { int = 100 } else nil, when_out = { text = "stay" } })
 	local settings = if as.feel then Common.feel_settings(as.feel) else {}
@@ -53,9 +55,17 @@ local function fights(edits, outline, node, id, as)
 	else
 		settings.hits = { text = "everyone" }
 	end
+	local at, had = Common.behaviour(node, Common.FIGHTER)
+	if as.weapon then
+		settings.weapon = { data = as.weapon }
+	elseif as.weapon == false and had and had.weapon then
+		edits[#edits + 1] = Armoury.let_go(id, at)
+	end
 	Common.give(edits, node, id, Common.FIGHT_ID, Common.FIGHTER, settings)
 	Common.give_facing(edits, outline, node, id)
-	Common.give_looks(edits, outline, node, id, 0, as.swing)
+	local felt = if as.feel then Common.feel_looks(as.feel) else {}
+	felt.shake = 0
+	Common.give_looks(edits, outline, node, id, felt, as.swing)
 end
 
 -- WHAT IT SHOWS --------------------------------------------------------
@@ -70,24 +80,34 @@ function SHOWS.moves(args, handed)
 	if Common.DRILLS[drill] == nil then
 		error("Pick a drill from the list: " .. Common.list_of(Common.DRILL_ORDER, "or") .. ".", 0)
 	end
+	-- Until a Weapon is picked, the fighter shows what it has in its hands.
+	if args.from == "weapon" and Common.given(args.weapon) == nil then
+		args = table.clone(args)
+		args.from, args.fighter = "fighter", nil
+	end
 	local f = Common.meant(args, handed)
 	if #f.set.order == 0 then
 		error("There are no moves to practise yet.", 0)
 	end
-	local one = { node = f.node, plays = Common.given(args.plays), moves = if f.own then f.text else "" }
+	local one = { node = f.node, plays = Common.given(args.plays), moves = if f.own then f.text else "", weapon = f.holds and f.holds.id }
 	local names = Moves.named(f.set, args.string)
 	if #names > 0 then
 		one.moves = Moves.alone(f.set, names)
-		one.plays = Frames.throws(Core.set_for(f.style, one.moves))
+		one.plays = Frames.throws(Core.set_for(f.style, one.moves), f.rules)
 	end
 	one.plays = one.plays or Frames.show_off(f.set, f.rules)
+	-- A Weapon brings its own moves. To throw others with it, or only some of
+	-- its own, they hold one just like it that knows those.
+	if f.brings and (#names > 0 or f.drawn) then
+		one.weapon = Armoury.knowing(f.holds, one.moves)
+	end
 	-- A fighter of the game's own is shown as it is set up.
 	if f.id == nil then
-		one.style, one.feel = f.style, feel_of(args.feel)
+		one.style, one.feel, one.weapon = f.style, feel_of(args.feel), one.weapon or false
 	end
-	local two = { style = f.style, moves = if f.own then f.text else "", feel = one.feel or "balanced", plays = Common.DRILLS[drill].plays, colour = BLUE }
+	local two = { style = f.style, moves = if f.own then f.text else "", feel = one.feel or "balanced", plays = Common.DRILLS[drill].plays, colour = BLUE, weapon = false }
 	return one, two, f.name .. (if #names > 0 then ", only " .. table.concat(names, ", ") else "")
-		.. ", played against a partner that " .. string.lower(Common.DRILLS[drill].label) .. ". It does: " .. one.plays .. "."
+		.. ", played against a partner that " .. string.lower(Common.DRILLS[drill].label) .. "."
 end
 
 function SHOWS.blow(args)
@@ -98,18 +118,19 @@ function SHOWS.blow(args)
 	-- Held as a style that uses it holds it.
 	local style = Moves.used_by(blow)[1] or Core.STYLE_ORDER[1]
 	local moves = "start: light " .. blow .. "; " .. blow .. ": " .. blow
-	return { style = style, moves = moves, feel = "balanced", plays = Frames.throws(Core.set_for(style, moves)) },
-		{ style = style, moves = "", feel = "balanced", plays = Common.DRILLS.stands.plays, colour = BLUE },
+	local set = Core.set_for(style, moves)
+	return { style = style, moves = moves, feel = "balanced", plays = Frames.throws(set, Core.rules()), weapon = false },
+		{ style = style, moves = "", feel = "balanced", plays = Common.DRILLS.stands.plays, colour = BLUE, weapon = false },
 		"One " .. blow .. " over and over. " .. Core.SHAPES[blow].about
 end
 
 function SHOWS.bout(args)
 	local feels = { feel_of(args.one_feel), feel_of(args.two_feel) }
-	local a = Bouts.side(Common.given(args.one) or "sword", feels[1])
-	local b = Bouts.side(Common.given(args.two) or "fists", feels[2])
+	local a = Bouts.side(Common.given(args.one) or "sword", feels[1], nil, args.one_weapon)
+	local b = Bouts.side(Common.given(args.two) or "fists", feels[2], nil, args.two_weapon)
 	local first, second = Bouts.routines(a, b, math.floor(tonumber(args.bout_nth) or 1), TURNS)
-	return { style = a.style, moves = "", feel = feels[1], plays = first .. ", rise 3", apart = 2.6, colour = BLUE, swing = BLUE_SWING },
-		{ style = b.style, moves = "", feel = feels[2], plays = second .. ", rise 3", colour = ORANGE, swing = ORANGE_SWING },
+	return { style = a.style, moves = "", feel = feels[1], plays = first .. ", rise 3", apart = 2.6, colour = BLUE, swing = BLUE_SWING, weapon = a.weapon or false },
+		{ style = b.style, moves = "", feel = feels[2], plays = second .. ", rise 3", colour = ORANGE, swing = ORANGE_SWING, weapon = b.weapon or false },
 		a.name .. " in blue against " .. b.name .. " in orange."
 end
 
@@ -153,7 +174,7 @@ function run(input)
 	if show == "bars" then
 		-- A routine plays the person's own fighter here, which no game wants kept.
 		if not (input.handed or {}).trying then
-			error("The bars play on a copy of the game, on the popup's Bars on screen page. To put them in the game, use add_bars.", 0)
+			error("The bars play on a copy of the game, under Bars on screen on the popup's Fighters page. To put them in the game, use add_bars.", 0)
 		end
 		return on_screen(args, outline, player)
 	end

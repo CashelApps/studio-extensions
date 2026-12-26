@@ -16,6 +16,11 @@
       "maxLength": 8000,
       "description": "A move set in words, such as \"start: light jab, heavy hook; jab: jab > light cross; cross: cross damage 10; hook: hook\". list_blows has every word."
     },
+    "weapon": {
+      "type": "string",
+      "maxLength": 120,
+      "description": "One of the game's own Weapons to give the moves to, by its id or its name, in place of a fighter. Everybody who holds it swings it so."
+    },
     "style": {
       "type": "string",
       "enum": [

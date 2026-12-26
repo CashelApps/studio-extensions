@@ -2,262 +2,278 @@
   "theme": "studio",
   "mode": "studio",
   "nav": "sidebar",
-  "reads": ["list_styles", "list_fighters", "frame_data", "list_blows"],
+  "reads": ["list_styles", "list_fighters", "list_weapons", "frame_data", "list_blows"],
   "pages": [
     {
-      "id": "make",
-      "title": "Make a fighter",
-      "icon": "plus",
-      "group": "Fighters",
+      "id": "fighters",
+      "title": "Fighters",
+      "icon": "users",
       "ui": [
         {
-          "split": "make_and_watch",
-          "panels": [
+          "astryx": "TabList",
+          "key": "fighters_tab",
+          "default": "make",
+          "props": {"hasDivider": true},
+          "children": [
+            {"astryx": "Tab", "props": {"value": "make", "label": "Make a fighter"}},
+            {"astryx": "Tab", "props": {"value": "fighters", "label": "In your game"}},
+            {"astryx": "Tab", "props": {"value": "bars", "label": "Bars on screen"}}
+          ]
+        },
+        {
+          "astryx": "VStack",
+          "when": {"key": "fighters_tab", "is": "make"},
+          "children": [
             {
-              "label": "Fighter",
-              "min": 340,
-              "start": 520,
-              "ui": [
+              "split": "make_and_watch",
+              "panels": [
                 {
-                  "astryx": "VStack",
-                  "props": {"gap": 4},
-                  "children": [
+                  "label": "Fighter",
+                  "min": 340,
+                  "start": 520,
+                  "ui": [
                     {
-                      "astryx": "Section",
-                      "props": {"title": "Who fights", "kind": "Controls", "padding": 4},
+                      "astryx": "VStack",
+                      "props": {"gap": 4},
                       "children": [
                         {
-                          "astryx": "VStack",
-                          "props": {"gap": 3},
+                          "astryx": "Section",
+                          "props": {"title": "Who fights", "kind": "Controls", "padding": 4},
                           "children": [
-                            {
-                              "astryx": "SegmentedControl",
-                              "key": "who",
-                              "default": "player",
-                              "props": {"label": "Who fights", "size": "sm", "layout": "fill"},
-                              "children": [
-                                {
-                                  "astryx": "SegmentedControlItem",
-                                  "props": {"value": "player", "label": "The player", "icon": "gamepad"}
-                                },
-                                {
-                                  "astryx": "SegmentedControlItem",
-                                  "props": {"value": "partner", "label": "A partner", "icon": "shield"}
-                                },
-                                {
-                                  "astryx": "SegmentedControlItem",
-                                  "props": {"value": "rival", "label": "A rival", "icon": "flame"}
-                                },
-                                {
-                                  "astryx": "SegmentedControlItem",
-                                  "props": {"value": "auto", "label": "An object", "icon": "box"}
-                                }
-                              ]
-                            },
-                            {
-                              "astryx": "Text",
-                              "when": {"key": "who", "is": "player"},
-                              "props": {"type": "supporting"},
-                              "children": "Gives the player's character the whole set of moves and finds a button for each."
-                            },
-                            {
-                              "astryx": "Text",
-                              "when": {"key": "who", "is": "partner"},
-                              "props": {"type": "supporting"},
-                              "children": "Someone to practise on, beside the player. They get back up."
-                            },
-                            {
-                              "astryx": "Text",
-                              "when": {"key": "who", "is": "rival"},
-                              "props": {"type": "supporting"},
-                              "children": "Someone who fights back and leaves play when beaten."
-                            },
                             {
                               "astryx": "VStack",
-                              "when": {"key": "who", "is": "auto"},
-                              "props": {"gap": 2},
-                              "children": [
-                                {"field": {"kind": "object", "key": "object", "label": "Object"}},
-                                {
-                                  "astryx": "Text",
-                                  "props": {"type": "supporting"},
-                                  "children": "An animal, a guard, a robot: anything with a body. If it thinks for itself already, it keeps its brain."
-                                }
-                              ]
-                            }
-                          ]
-                        }
-                      ]
-                    },
-                    {
-                      "astryx": "Section",
-                      "props": {
-                        "title": "Style",
-                        "kind": "Controls",
-                        "padding": 4,
-                        "note": "Eleven ready-made sets of moves"
-                      },
-                      "children": [
-                        {
-                          "astryx": "VStack",
-                          "props": {"gap": 3},
-                          "children": [
-                            {
-                              "astryx": "Grid",
-                              "props": {"columns": {"minWidth": 190, "max": 3}, "gap": 2},
+                              "props": {"gap": 3},
                               "children": [
                                 {
-                                  "astryx": "VStack",
-                                  "each": "read.list_styles.styles",
-                                  "props": {"gap": 0},
+                                  "astryx": "SegmentedControl",
+                                  "key": "who",
+                                  "default": "player",
+                                  "props": {"label": "Who fights", "size": "sm", "layout": "fill"},
                                   "children": [
                                     {
-                                      "astryx": "Card",
-                                      "when": {"key": "item.chosen"},
-                                      "props": {"variant": "blue", "padding": 3},
-                                      "children": [
-                                        {
-                                          "astryx": "VStack",
-                                          "props": {"gap": 1},
-                                          "children": [
-                                            {
-                                              "astryx": "HStack",
-                                              "props": {"gap": 2, "vAlign": "center"},
-                                              "children": [
-                                                {
-                                                  "astryx": "StackItem",
-                                                  "props": {"size": "fill"},
-                                                  "children": [
-                                                    {
-                                                      "astryx": "Text",
-                                                      "bind": {"children": "item.name"},
-                                                      "props": {"weight": "semibold"}
-                                                    }
-                                                  ]
-                                                },
-                                                {"astryx": "Icon", "props": {"icon": "check", "color": "accent"}}
-                                              ]
-                                            },
-                                            {
-                                              "astryx": "Text",
-                                              "bind": {"children": "item.about"},
-                                              "props": {"type": "supporting", "maxLines": 2}
-                                            }
-                                          ]
-                                        }
-                                      ]
+                                      "astryx": "SegmentedControlItem",
+                                      "props": {"value": "player", "label": "The player", "icon": "gamepad"}
                                     },
                                     {
-                                      "astryx": "ClickableCard",
-                                      "when": {"key": "item.other"},
-                                      "run": "pick",
-                                      "args": {"show": "style", "style": {"bind": "item.id"}},
-                                      "bind": {"label": "item.name"},
-                                      "props": {"variant": "default", "padding": 3},
-                                      "children": [
-                                        {
-                                          "astryx": "VStack",
-                                          "props": {"gap": 1},
-                                          "children": [
-                                            {
-                                              "astryx": "HStack",
-                                              "props": {"gap": 2, "vAlign": "center"},
-                                              "children": [
-                                                {
-                                                  "astryx": "StackItem",
-                                                  "props": {"size": "fill"},
-                                                  "children": [
-                                                    {
-                                                      "astryx": "Text",
-                                                      "bind": {"children": "item.name"},
-                                                      "props": {"weight": "semibold"}
-                                                    }
-                                                  ]
-                                                }
-                                              ]
-                                            },
-                                            {
-                                              "astryx": "Text",
-                                              "bind": {"children": "item.about"},
-                                              "props": {"type": "supporting", "maxLines": 2}
-                                            }
-                                          ]
-                                        }
-                                      ]
+                                      "astryx": "SegmentedControlItem",
+                                      "props": {"value": "partner", "label": "A partner", "icon": "shield"}
+                                    },
+                                    {
+                                      "astryx": "SegmentedControlItem",
+                                      "props": {"value": "rival", "label": "A rival", "icon": "flame"}
+                                    },
+                                    {
+                                      "astryx": "SegmentedControlItem",
+                                      "props": {"value": "auto", "label": "An object", "icon": "box"}
+                                    }
+                                  ]
+                                },
+                                {
+                                  "astryx": "Text",
+                                  "when": {"key": "who", "is": "player"},
+                                  "props": {"type": "supporting"},
+                                  "children": "Gives the player's character the whole set of moves and finds a button for each."
+                                },
+                                {
+                                  "astryx": "Text",
+                                  "when": {"key": "who", "is": "partner"},
+                                  "props": {"type": "supporting"},
+                                  "children": "Someone to practise on, beside the player. They get back up."
+                                },
+                                {
+                                  "astryx": "Text",
+                                  "when": {"key": "who", "is": "rival"},
+                                  "props": {"type": "supporting"},
+                                  "children": "Someone who fights back and leaves play when beaten."
+                                },
+                                {
+                                  "astryx": "VStack",
+                                  "when": {"key": "who", "is": "auto"},
+                                  "props": {"gap": 2},
+                                  "children": [
+                                    {"field": {"kind": "object", "key": "object", "label": "Object"}},
+                                    {
+                                      "astryx": "Text",
+                                      "props": {"type": "supporting"},
+                                      "children": "An animal, a guard, a robot: anything with a body. If it thinks for itself already, it keeps its brain."
                                     }
                                   ]
                                 }
                               ]
-                            },
+                            }
+                          ]
+                        },
+                        {
+                          "astryx": "Section",
+                          "props": {
+                            "title": "Style",
+                            "kind": "Controls",
+                            "padding": 4,
+                            "note": "Eleven ready-made sets of moves"
+                          },
+                          "children": [
                             {
                               "astryx": "VStack",
-                              "when": {"key": "read.list_styles.now"},
-                              "props": {"gap": 2},
+                              "props": {"gap": 3},
                               "children": [
                                 {
                                   "astryx": "Grid",
-                                  "props": {"columns": 3, "gap": 3},
+                                  "props": {"columns": {"minWidth": 190, "max": 3}, "gap": 2},
                                   "children": [
                                     {
-                                      "astryx": "ProgressBar",
-                                      "bind": {"value": "read.list_styles.now.speed"},
-                                      "props": {
-                                        "label": "Speed",
-                                        "max": 100,
-                                        "hasValueLabel": true,
-                                        "variant": "accent"
-                                      }
-                                    },
-                                    {
-                                      "astryx": "ProgressBar",
-                                      "bind": {"value": "read.list_styles.now.reach"},
-                                      "props": {
-                                        "label": "Reach",
-                                        "max": 100,
-                                        "hasValueLabel": true,
-                                        "variant": "success"
-                                      }
-                                    },
-                                    {
-                                      "astryx": "ProgressBar",
-                                      "bind": {"value": "read.list_styles.now.power"},
-                                      "props": {
-                                        "label": "Power",
-                                        "max": 100,
-                                        "hasValueLabel": true,
-                                        "variant": "warning"
-                                      }
+                                      "astryx": "VStack",
+                                      "each": "read.list_styles.styles",
+                                      "props": {"gap": 0},
+                                      "children": [
+                                        {
+                                          "astryx": "Card",
+                                          "when": {"key": "item.chosen"},
+                                          "props": {"variant": "blue", "padding": 3},
+                                          "children": [
+                                            {
+                                              "astryx": "VStack",
+                                              "props": {"gap": 1},
+                                              "children": [
+                                                {
+                                                  "astryx": "HStack",
+                                                  "props": {"gap": 2, "vAlign": "center"},
+                                                  "children": [
+                                                    {
+                                                      "astryx": "StackItem",
+                                                      "props": {"size": "fill"},
+                                                      "children": [
+                                                        {
+                                                          "astryx": "Text",
+                                                          "bind": {"children": "item.name"},
+                                                          "props": {"weight": "semibold"}
+                                                        }
+                                                      ]
+                                                    },
+                                                    {"astryx": "Icon", "props": {"icon": "check", "color": "accent"}}
+                                                  ]
+                                                },
+                                                {
+                                                  "astryx": "Text",
+                                                  "bind": {"children": "item.about"},
+                                                  "props": {"type": "supporting", "maxLines": 2}
+                                                }
+                                              ]
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "astryx": "ClickableCard",
+                                          "when": {"key": "item.other"},
+                                          "run": "pick",
+                                          "args": {"show": "style", "style": {"bind": "item.id"}},
+                                          "bind": {"label": "item.name"},
+                                          "props": {"variant": "default", "padding": 3},
+                                          "children": [
+                                            {
+                                              "astryx": "VStack",
+                                              "props": {"gap": 1},
+                                              "children": [
+                                                {
+                                                  "astryx": "HStack",
+                                                  "props": {"gap": 2, "vAlign": "center"},
+                                                  "children": [
+                                                    {
+                                                      "astryx": "StackItem",
+                                                      "props": {"size": "fill"},
+                                                      "children": [
+                                                        {
+                                                          "astryx": "Text",
+                                                          "bind": {"children": "item.name"},
+                                                          "props": {"weight": "semibold"}
+                                                        }
+                                                      ]
+                                                    }
+                                                  ]
+                                                },
+                                                {
+                                                  "astryx": "Text",
+                                                  "bind": {"children": "item.about"},
+                                                  "props": {"type": "supporting", "maxLines": 2}
+                                                }
+                                              ]
+                                            }
+                                          ]
+                                        }
+                                      ]
                                     }
                                   ]
                                 },
                                 {
-                                  "astryx": "Text",
-                                  "props": {"type": "supporting"},
-                                  "children": "Each out of 100, against the most of any style."
-                                },
-                                {
-                                  "astryx": "MetadataList",
-                                  "props": {"columns": "single"},
+                                  "astryx": "VStack",
+                                  "when": {"key": "read.list_styles.now"},
+                                  "props": {"gap": 2},
                                   "children": [
                                     {
-                                      "astryx": "MetadataListItem",
-                                      "props": {"label": "Moves"},
+                                      "astryx": "Grid",
+                                      "props": {"columns": 3, "gap": 3},
                                       "children": [
-                                        {"astryx": "Text", "bind": {"children": "read.list_styles.now.moves"}}
+                                        {
+                                          "astryx": "ProgressBar",
+                                          "bind": {"value": "read.list_styles.now.speed"},
+                                          "props": {
+                                            "label": "Speed",
+                                            "max": 100,
+                                            "hasValueLabel": true,
+                                            "variant": "accent"
+                                          }
+                                        },
+                                        {
+                                          "astryx": "ProgressBar",
+                                          "bind": {"value": "read.list_styles.now.reach"},
+                                          "props": {
+                                            "label": "Reach",
+                                            "max": 100,
+                                            "hasValueLabel": true,
+                                            "variant": "success"
+                                          }
+                                        },
+                                        {
+                                          "astryx": "ProgressBar",
+                                          "bind": {"value": "read.list_styles.now.power"},
+                                          "props": {
+                                            "label": "Power",
+                                            "max": 100,
+                                            "hasValueLabel": true,
+                                            "variant": "warning"
+                                          }
+                                        }
                                       ]
                                     },
                                     {
-                                      "astryx": "MetadataListItem",
-                                      "props": {"label": "Best string"},
-                                      "children": [
-                                        {"astryx": "Text", "bind": {"children": "read.list_styles.now.presses"}}
-                                      ]
+                                      "astryx": "Text",
+                                      "props": {"type": "supporting"},
+                                      "children": "Each out of 100, against the most of any style."
                                     },
                                     {
-                                      "astryx": "MetadataListItem",
-                                      "props": {"label": "Its damage, from 100"},
+                                      "astryx": "MetadataList",
+                                      "props": {"columns": "single"},
                                       "children": [
-                                        {"astryx": "Text", "bind": {"children": "read.list_styles.now.damage"}}
+                                        {
+                                          "astryx": "MetadataListItem",
+                                          "props": {"label": "Moves"},
+                                          "children": [
+                                            {"astryx": "Text", "bind": {"children": "read.list_styles.now.moves"}}
+                                          ]
+                                        },
+                                        {
+                                          "astryx": "MetadataListItem",
+                                          "props": {"label": "Best string"},
+                                          "children": [
+                                            {"astryx": "Text", "bind": {"children": "read.list_styles.now.presses"}}
+                                          ]
+                                        },
+                                        {
+                                          "astryx": "MetadataListItem",
+                                          "props": {"label": "Its damage, from 100"},
+                                          "children": [
+                                            {"astryx": "Text", "bind": {"children": "read.list_styles.now.damage"}}
+                                          ]
+                                        }
                                       ]
                                     }
                                   ]
@@ -265,250 +281,610 @@
                               ]
                             }
                           ]
-                        }
-                      ]
-                    },
-                    {
-                      "astryx": "Section",
-                      "when": {"key": "who", "is": "player"},
-                      "props": {
-                        "title": "Also carries",
-                        "kind": "Controls",
-                        "padding": 4,
-                        "note": "One button changes between them"
-                      },
-                      "children": [
+                        },
                         {
-                          "astryx": "Grid",
-                          "props": {"columns": 2, "gap": 3},
+                          "astryx": "Section",
+                          "when": {"key": "who", "is": "player"},
+                          "props": {
+                            "title": "Also carries",
+                            "kind": "Controls",
+                            "padding": 4,
+                            "note": "One button changes between them"
+                          },
                           "children": [
                             {
-                              "astryx": "Selector",
-                              "key": "second",
-                              "default": "none",
-                              "props": {
-                                "label": "Second weapon",
-                                "size": "sm",
-                                "options": [
-                                  {"value": "none", "label": "Nothing"},
-                                  {"value": "fists", "label": "Fists"},
-                                  {"value": "kickboxer", "label": "Kickboxer"},
-                                  {"value": "sword", "label": "Sword"},
-                                  {"value": "greatsword", "label": "Greatsword"},
-                                  {"value": "daggers", "label": "Daggers"},
-                                  {"value": "spear", "label": "Spear"},
-                                  {"value": "sword_and_shield", "label": "Sword and shield"},
-                                  {"value": "hammer", "label": "Hammer"},
-                                  {"value": "axe", "label": "Axe"},
-                                  {"value": "claws", "label": "Claws"},
-                                  {"value": "staff", "label": "Staff"}
-                                ]
-                              }
+                              "astryx": "Grid",
+                              "props": {"columns": 2, "gap": 3},
+                              "children": [
+                                {
+                                  "astryx": "Selector",
+                                  "key": "second",
+                                  "default": "none",
+                                  "props": {
+                                    "label": "Second weapon",
+                                    "size": "sm",
+                                    "options": [
+                                      {"value": "none", "label": "Nothing"},
+                                      {"value": "fists", "label": "Fists"},
+                                      {"value": "kickboxer", "label": "Kickboxer"},
+                                      {"value": "sword", "label": "Sword"},
+                                      {"value": "greatsword", "label": "Greatsword"},
+                                      {"value": "daggers", "label": "Daggers"},
+                                      {"value": "spear", "label": "Spear"},
+                                      {"value": "sword_and_shield", "label": "Sword and shield"},
+                                      {"value": "hammer", "label": "Hammer"},
+                                      {"value": "axe", "label": "Axe"},
+                                      {"value": "claws", "label": "Claws"},
+                                      {"value": "staff", "label": "Staff"}
+                                    ]
+                                  }
+                                },
+                                {
+                                  "astryx": "Selector",
+                                  "key": "third",
+                                  "default": "none",
+                                  "props": {
+                                    "label": "Third weapon",
+                                    "size": "sm",
+                                    "options": [
+                                      {"value": "none", "label": "Nothing"},
+                                      {"value": "fists", "label": "Fists"},
+                                      {"value": "kickboxer", "label": "Kickboxer"},
+                                      {"value": "sword", "label": "Sword"},
+                                      {"value": "greatsword", "label": "Greatsword"},
+                                      {"value": "daggers", "label": "Daggers"},
+                                      {"value": "spear", "label": "Spear"},
+                                      {"value": "sword_and_shield", "label": "Sword and shield"},
+                                      {"value": "hammer", "label": "Hammer"},
+                                      {"value": "axe", "label": "Axe"},
+                                      {"value": "claws", "label": "Claws"},
+                                      {"value": "staff", "label": "Staff"}
+                                    ]
+                                  }
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "astryx": "Section",
+                          "props": {
+                            "title": "Feel",
+                            "kind": "Controls",
+                            "padding": 4,
+                            "note": "Speed, stamina, guards and dodges"
+                          },
+                          "children": [
+                            {
+                              "astryx": "VStack",
+                              "props": {"gap": 3},
+                              "children": [
+                                {
+                                  "astryx": "SegmentedControl",
+                                  "key": "feel",
+                                  "default": "balanced",
+                                  "props": {"label": "How the fight feels", "size": "sm", "layout": "fill"},
+                                  "children": [
+                                    {"astryx": "SegmentedControlItem", "props": {"value": "balanced", "label": "Balanced"}},
+                                    {"astryx": "SegmentedControlItem", "props": {"value": "arcade", "label": "Arcade"}},
+                                    {"astryx": "SegmentedControlItem", "props": {"value": "weighty", "label": "Weighty"}},
+                                    {"astryx": "SegmentedControlItem", "props": {"value": "duel", "label": "Duel"}},
+                                    {"astryx": "SegmentedControlItem", "props": {"value": "brawl", "label": "Brawl"}}
+                                  ]
+                                },
+                                {
+                                  "astryx": "Text",
+                                  "when": {"key": "feel", "is": "balanced"},
+                                  "props": {"type": "supporting"},
+                                  "children": "Blows as written: some stamina, a roll, a fair parry."
+                                },
+                                {
+                                  "astryx": "Text",
+                                  "when": {"key": "feel", "is": "arcade"},
+                                  "props": {"type": "supporting"},
+                                  "children": "Fast and forgiving: never tires, dashes far and flies to its rival."
+                                },
+                                {
+                                  "astryx": "Text",
+                                  "when": {"key": "feel", "is": "weighty"},
+                                  "props": {"type": "supporting"},
+                                  "children": "Slow and heavy: every swing costs stamina and a mistake hurts."
+                                },
+                                {
+                                  "astryx": "Text",
+                                  "when": {"key": "feel", "is": "duel"},
+                                  "props": {"type": "supporting"},
+                                  "children": "One against one: strong guards, quick sidesteps, and parries that win the fight."
+                                },
+                                {
+                                  "astryx": "Text",
+                                  "when": {"key": "feel", "is": "brawl"},
+                                  "props": {"type": "supporting"},
+                                  "children": "One against a crowd: hard to stagger, leaps from rival to rival and sends them flying."
+                                },
+                                {
+                                  "astryx": "Selector",
+                                  "key": "drill",
+                                  "default": "stands",
+                                  "props": {
+                                    "label": "What the partner does",
+                                    "options": [
+                                      {
+                                        "value": "stands",
+                                        "label": "Stands still",
+                                        "description": "Takes every blow, gets back up and walks back to its place."
+                                      },
+                                      {
+                                        "value": "blocks",
+                                        "label": "Blocks",
+                                        "description": "Holds its guard up, with a short gap to slip through."
+                                      },
+                                      {
+                                        "value": "swings",
+                                        "label": "Swings slowly",
+                                        "description": "One blow at a time, to practise blocks, parries and dodges on."
+                                      },
+                                      {
+                                        "value": "parries",
+                                        "label": "Parries",
+                                        "description": "Parries what it sees coming and answers."
+                                      },
+                                      {
+                                        "value": "dodges",
+                                        "label": "Dodges",
+                                        "description": "Steps out of the way, left, right and back."
+                                      },
+                                      {
+                                        "value": "fights",
+                                        "label": "Fights back",
+                                        "description": "Walks up, strings blows together, guards and rolls away."
+                                      }
+                                    ],
+                                    "size": "sm"
+                                  }
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "astryx": "Button",
+                          "when": {"key": "who", "not": "auto"},
+                          "run": "make_fighter",
+                          "args": {"object": "", "moves": "", "weapon": ""},
+                          "props": {"label": "Make the fighter", "variant": "primary", "icon": "plus", "width": "100%"}
+                        },
+                        {
+                          "astryx": "Button",
+                          "when": {"key": "who", "is": "auto"},
+                          "run": "make_fighter",
+                          "args": {"moves": "", "weapon": ""},
+                          "props": {"label": "Make it a fighter", "variant": "primary", "icon": "plus", "width": "100%"}
+                        },
+                        {
+                          "astryx": "VStack",
+                          "when": {"key": "made_title", "not": ""},
+                          "props": {"gap": 3},
+                          "children": [
+                            {
+                              "astryx": "Banner",
+                              "bind": {"status": "made_status", "title": "made_title", "description": "made_more"}
                             },
                             {
-                              "astryx": "Selector",
-                              "key": "third",
-                              "default": "none",
+                              "astryx": "Table",
+                              "when": {"key": "made_buttons", "not": []},
+                              "bind": {"data": "made_buttons"},
                               "props": {
-                                "label": "Third weapon",
-                                "size": "sm",
-                                "options": [
-                                  {"value": "none", "label": "Nothing"},
-                                  {"value": "fists", "label": "Fists"},
-                                  {"value": "kickboxer", "label": "Kickboxer"},
-                                  {"value": "sword", "label": "Sword"},
-                                  {"value": "greatsword", "label": "Greatsword"},
-                                  {"value": "daggers", "label": "Daggers"},
-                                  {"value": "spear", "label": "Spear"},
-                                  {"value": "sword_and_shield", "label": "Sword and shield"},
-                                  {"value": "hammer", "label": "Hammer"},
-                                  {"value": "axe", "label": "Axe"},
-                                  {"value": "claws", "label": "Claws"},
-                                  {"value": "staff", "label": "Staff"}
-                                ]
+                                "columns": [
+                                  {"key": "button", "header": "To"},
+                                  {"key": "press", "header": "Press", "kind": "mono"}
+                                ],
+                                "density": "compact",
+                                "dividers": "rows"
                               }
                             }
                           ]
                         }
                       ]
-                    },
+                    }
+                  ]
+                },
+                {
+                  "label": "Watch",
+                  "min": 320,
+                  "start": 560,
+                  "ui": [
                     {
                       "astryx": "Section",
-                      "props": {
-                        "title": "Feel",
-                        "kind": "Controls",
-                        "padding": 4,
-                        "note": "Speed, stamina, guards and dodges"
-                      },
+                      "props": {"title": "Watch it fight", "kind": "Stage", "padding": 4, "note": "A copy of your game"},
                       "children": [
                         {
                           "astryx": "VStack",
                           "props": {"gap": 3},
                           "children": [
                             {
-                              "astryx": "SegmentedControl",
-                              "key": "feel",
-                              "default": "balanced",
-                              "props": {"label": "How the fight feels", "size": "sm", "layout": "fill"},
+                              "astryx": "VStack",
+                              "when": {"key": "read.list_fighters.ready"},
+                              "props": {"gap": 2},
                               "children": [
-                                {"astryx": "SegmentedControlItem", "props": {"value": "balanced", "label": "Balanced"}},
-                                {"astryx": "SegmentedControlItem", "props": {"value": "arcade", "label": "Arcade"}},
-                                {"astryx": "SegmentedControlItem", "props": {"value": "weighty", "label": "Weighty"}},
-                                {"astryx": "SegmentedControlItem", "props": {"value": "duel", "label": "Duel"}},
-                                {"astryx": "SegmentedControlItem", "props": {"value": "brawl", "label": "Brawl"}}
+                                {"stage": "fight_stage", "height": 360},
+                                {
+                                  "astryx": "Text",
+                                  "props": {"type": "supporting"},
+                                  "children": "Your own character throws the style's strings at a partner, on a copy of your game."
+                                }
                               ]
                             },
                             {
-                              "astryx": "Text",
-                              "when": {"key": "feel", "is": "balanced"},
-                              "props": {"type": "supporting"},
-                              "children": "Blows as written: some stamina, a roll, a fair parry."
-                            },
-                            {
-                              "astryx": "Text",
-                              "when": {"key": "feel", "is": "arcade"},
-                              "props": {"type": "supporting"},
-                              "children": "Fast and forgiving: never tires, dashes far and flies to its rival."
-                            },
-                            {
-                              "astryx": "Text",
-                              "when": {"key": "feel", "is": "weighty"},
-                              "props": {"type": "supporting"},
-                              "children": "Slow and heavy: every swing costs stamina and a mistake hurts."
-                            },
-                            {
-                              "astryx": "Text",
-                              "when": {"key": "feel", "is": "duel"},
-                              "props": {"type": "supporting"},
-                              "children": "One against one: strong guards, quick sidesteps, and parries that win the fight."
-                            },
-                            {
-                              "astryx": "Text",
-                              "when": {"key": "feel", "is": "brawl"},
-                              "props": {"type": "supporting"},
-                              "children": "One against a crowd: hard to stagger, leaps from rival to rival and sends them flying."
-                            },
-                            {
-                              "astryx": "Selector",
-                              "key": "drill",
-                              "default": "stands",
+                              "astryx": "EmptyState",
+                              "when": {"key": "read.list_fighters.not_ready"},
                               "props": {
-                                "label": "What the partner does",
-                                "options": [
-                                  {
-                                    "value": "stands",
-                                    "label": "Stands still",
-                                    "description": "Takes every blow, gets back up and walks back to its place."
-                                  },
-                                  {
-                                    "value": "blocks",
-                                    "label": "Blocks",
-                                    "description": "Holds its guard up, with a short gap to slip through."
-                                  },
-                                  {
-                                    "value": "swings",
-                                    "label": "Swings slowly",
-                                    "description": "One blow at a time, to practise blocks, parries and dodges on."
-                                  },
-                                  {
-                                    "value": "parries",
-                                    "label": "Parries",
-                                    "description": "Parries what it sees coming and answers."
-                                  },
-                                  {
-                                    "value": "dodges",
-                                    "label": "Dodges",
-                                    "description": "Steps out of the way, left, right and back."
-                                  },
-                                  {
-                                    "value": "fights",
-                                    "label": "Fights back",
-                                    "description": "Walks up, strings blows together, guards and rolls away."
-                                  }
-                                ],
-                                "size": "sm"
+                                "title": "Make your first fighter to watch it here",
+                                "icon": "play",
+                                "description": "Making one brings the fighter into your game. After that, any style and feel you pick plays here before you keep it."
                               }
                             }
                           ]
-                        }
-                      ]
-                    },
-                    {
-                      "astryx": "Button",
-                      "when": {"key": "who", "not": "auto"},
-                      "run": "make_fighter",
-                      "args": {"object": "", "moves": ""},
-                      "props": {"label": "Make the fighter", "variant": "primary", "icon": "plus", "width": "100%"}
-                    },
-                    {
-                      "astryx": "Button",
-                      "when": {"key": "who", "is": "auto"},
-                      "run": "make_fighter",
-                      "args": {"moves": ""},
-                      "props": {"label": "Make it a fighter", "variant": "primary", "icon": "plus", "width": "100%"}
-                    },
-                    {
-                      "astryx": "VStack",
-                      "when": {"key": "made_title", "not": ""},
-                      "props": {"gap": 3},
-                      "children": [
-                        {
-                          "astryx": "Banner",
-                          "bind": {"status": "made_status", "title": "made_title", "description": "made_more"}
-                        },
-                        {
-                          "astryx": "Table",
-                          "when": {"key": "made_buttons", "not": []},
-                          "bind": {"data": "made_buttons"},
-                          "props": {
-                            "columns": [
-                              {"key": "button", "header": "To"},
-                              {"key": "press", "header": "Press", "kind": "mono"}
-                            ],
-                            "density": "compact",
-                            "dividers": "rows"
-                          }
                         }
                       ]
                     }
                   ]
                 }
               ]
-            },
+            }
+          ]
+        },
+        {
+          "astryx": "VStack",
+          "when": {"key": "fighters_tab", "is": "fighters"},
+          "children": [
             {
-              "label": "Watch",
-              "min": 320,
-              "start": 560,
-              "ui": [
+              "split": "fighters_and_settings",
+              "panels": [
                 {
-                  "astryx": "Section",
-                  "props": {"title": "Watch it fight", "kind": "Stage", "padding": 4, "note": "A copy of your game"},
-                  "children": [
+                  "label": "Fighters",
+                  "min": 320,
+                  "start": 480,
+                  "ui": [
                     {
                       "astryx": "VStack",
                       "props": {"gap": 3},
                       "children": [
                         {
-                          "astryx": "VStack",
-                          "when": {"key": "read.list_fighters.ready"},
-                          "props": {"gap": 2},
+                          "astryx": "EmptyState",
+                          "when": {"key": "read.list_fighters.none"},
+                          "props": {
+                            "title": "No fighters yet",
+                            "icon": "users",
+                            "description": "Turn the player into a fighter first, then add a partner to practise on and a few rivals."
+                          },
+                          "slots": {
+                            "actions": [
+                              {
+                                "astryx": "Button",
+                                "run": "pick",
+                                "args": {"show": "page", "page": "make"},
+                                "props": {"label": "Make a fighter", "variant": "primary", "icon": "plus"}
+                              }
+                            ]
+                          }
+                        },
+                        {
+                          "astryx": "Card",
+                          "each": "read.list_fighters.fighters",
+                          "props": {"padding": 4},
                           "children": [
-                            {"stage": "fight_stage", "height": 360},
                             {
-                              "astryx": "Text",
-                              "props": {"type": "supporting"},
-                              "children": "Your own character throws the style's strings at a partner, on a copy of your game."
+                              "astryx": "VStack",
+                              "props": {"gap": 3},
+                              "children": [
+                                {
+                                  "astryx": "HStack",
+                                  "props": {"gap": 2, "vAlign": "center"},
+                                  "children": [
+                                    {
+                                      "astryx": "StackItem",
+                                      "props": {"size": "fill"},
+                                      "children": [
+                                        {
+                                          "astryx": "VStack",
+                                          "props": {"gap": 0},
+                                          "children": [
+                                            {
+                                              "astryx": "Text",
+                                              "bind": {"children": "item.name"},
+                                              "props": {"weight": "semibold"}
+                                            },
+                                            {
+                                              "astryx": "Text",
+                                              "bind": {"children": "item.who"},
+                                              "props": {"type": "supporting"}
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    },
+                                    {"astryx": "Badge", "bind": {"label": "item.style"}, "props": {"variant": "blue"}}
+                                  ]
+                                },
+                                {
+                                  "astryx": "HStack",
+                                  "props": {"gap": 2, "vAlign": "center", "wrap": "wrap"},
+                                  "children": [
+                                    {"astryx": "Badge", "bind": {"label": "item.feel"}},
+                                    {"astryx": "Badge", "bind": {"label": "item.health"}, "props": {"icon": "heart"}},
+                                    {"astryx": "Badge", "bind": {"label": "item.power"}, "props": {"icon": "bolt"}}
+                                  ]
+                                },
+                                {
+                                  "astryx": "Banner",
+                                  "when": {"key": "item.problem"},
+                                  "bind": {"title": "item.problem"},
+                                  "props": {"status": "warning"}
+                                },
+                                {
+                                  "astryx": "HStack",
+                                  "props": {"gap": 2, "vAlign": "center", "wrap": "wrap"},
+                                  "children": [
+                                    {
+                                      "astryx": "Button",
+                                      "run": "pick",
+                                      "args": {"show": "fighter", "fighter": {"bind": "item.id"}},
+                                      "props": {"label": "Tune", "variant": "secondary", "icon": "tune", "size": "sm"}
+                                    },
+                                    {
+                                      "astryx": "Button",
+                                      "run": "load_moves",
+                                      "args": {"fighter": {"bind": "item.id"}, "from": "fighter", "moves": "", "style": ""},
+                                      "props": {
+                                        "label": "Edit combos",
+                                        "variant": "secondary",
+                                        "icon": "gitBranch",
+                                        "size": "sm"
+                                      }
+                                    },
+                                    {
+                                      "astryx": "Button",
+                                      "run": "pick",
+                                      "args": {"show": "fighter", "fighter": {"bind": "item.id"}, "page": "frames"},
+                                      "props": {"label": "Frame data", "variant": "ghost", "icon": "chart", "size": "sm"}
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "label": "Tune",
+                  "min": 320,
+                  "start": 560,
+                  "ui": [
+                    {
+                      "astryx": "VStack",
+                      "props": {"gap": 3},
+                      "children": [
+                        {
+                          "astryx": "Section",
+                          "when": {"key": "fighter"},
+                          "props": {"title": "Watch it", "kind": "Stage", "padding": 4, "note": "On a copy of your game"},
+                          "children": [{"stage": "fighter_stage", "height": 300}]
+                        },
+                        {
+                          "astryx": "Section",
+                          "props": {"title": "Tune one", "kind": "Controls", "padding": 4, "note": "Every setting, live"},
+                          "children": [
+                            {
+                              "astryx": "VStack",
+                              "props": {"gap": 3},
+                              "children": [
+                                {"field": {"kind": "object", "key": "fighter", "label": "Fighter"}},
+                                {
+                                  "astryx": "EmptyState",
+                                  "when": {"key": "fighter", "is": ""},
+                                  "props": {
+                                    "title": "Pick a fighter to tune",
+                                    "icon": "tune",
+                                    "isCompact": true,
+                                    "description": "Press Tune on one. What you change here goes straight into the game, one Undo each."
+                                  }
+                                },
+                                {"settings": {"key": "fighter"}, "only": ["Melee fighter", "Fight looks", "Health"]}
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "astryx": "VStack",
+          "when": {"key": "fighters_tab", "is": "bars"},
+          "children": [
+            {
+              "split": "bars_and_place",
+              "panels": [
+                {
+                  "label": "Bars",
+                  "min": 300,
+                  "start": 400,
+                  "ui": [
+                    {
+                      "astryx": "VStack",
+                      "props": {"gap": 4},
+                      "children": [
+                        {
+                          "astryx": "Section",
+                          "props": {
+                            "title": "Look",
+                            "kind": "Controls",
+                            "padding": 4,
+                            "note": "Change any of it later in Screens"
+                          },
+                          "children": [
+                            {
+                              "astryx": "RadioList",
+                              "key": "bars_look",
+                              "default": "plain",
+                              "props": {"label": "Look", "isLabelHidden": true},
+                              "children": [
+                                {
+                                  "astryx": "RadioListItem",
+                                  "props": {
+                                    "value": "plain",
+                                    "label": "Plain",
+                                    "description": "Soft dark glass, for any modern game."
+                                  }
+                                },
+                                {
+                                  "astryx": "RadioListItem",
+                                  "props": {
+                                    "value": "pixel",
+                                    "label": "Pixel",
+                                    "description": "Hard edges and blocks, for pixel art."
+                                  }
+                                },
+                                {
+                                  "astryx": "RadioListItem",
+                                  "props": {
+                                    "value": "storybook",
+                                    "label": "Storybook",
+                                    "description": "Paper, ink and a serif, for fantasy."
+                                  }
+                                },
+                                {
+                                  "astryx": "RadioListItem",
+                                  "props": {
+                                    "value": "sci_fi",
+                                    "label": "Sci-fi",
+                                    "description": "Thin glowing lines on near black."
+                                  }
+                                },
+                                {
+                                  "astryx": "RadioListItem",
+                                  "props": {
+                                    "value": "cartoon",
+                                    "label": "Cartoon",
+                                    "description": "Fat outlines and bright colours."
+                                  }
+                                }
+                              ]
                             }
                           ]
                         },
                         {
-                          "astryx": "EmptyState",
-                          "when": {"key": "read.list_fighters.not_ready"},
-                          "props": {
-                            "title": "Make your first fighter to watch it here",
-                            "icon": "play",
-                            "description": "Making one brings the fighter into your game. After that, any style and feel you pick plays here before you keep it."
-                          }
+                          "astryx": "Section",
+                          "props": {"title": "What to show", "kind": "Controls", "padding": 4},
+                          "children": [
+                            {
+                              "astryx": "VStack",
+                              "props": {"gap": 3},
+                              "children": [
+                                {
+                                  "astryx": "SegmentedControl",
+                                  "key": "bars_place",
+                                  "default": "corner",
+                                  "props": {"label": "Where", "size": "sm", "layout": "fill"},
+                                  "children": [
+                                    {
+                                      "astryx": "SegmentedControlItem",
+                                      "props": {"value": "corner", "label": "In the corner"}
+                                    },
+                                    {
+                                      "astryx": "SegmentedControlItem",
+                                      "props": {"value": "versus", "label": "Along the top"}
+                                    }
+                                  ]
+                                },
+                                {
+                                  "astryx": "Switch",
+                                  "key": "bars_stamina",
+                                  "default": true,
+                                  "props": {"label": "Stamina", "description": "Under the player's health"}
+                                },
+                                {
+                                  "astryx": "Switch",
+                                  "key": "bars_rival",
+                                  "default": true,
+                                  "props": {
+                                    "label": "The rival's health",
+                                    "description": "Whoever the player is locked on to or hit last"
+                                  }
+                                },
+                                {
+                                  "astryx": "Switch",
+                                  "key": "bars_combo",
+                                  "default": true,
+                                  "props": {"label": "Combo counter", "description": "Hits in a row without being hit"}
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "astryx": "Button",
+                          "run": "add_bars",
+                          "props": {"label": "Add the bars", "variant": "primary", "icon": "plus", "width": "100%"}
+                        },
+                        {
+                          "astryx": "Banner",
+                          "when": {"key": "bars_title", "not": ""},
+                          "bind": {"status": "bars_status", "title": "bars_title", "description": "bars_more"}
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "label": "On screen",
+                  "min": 300,
+                  "start": 560,
+                  "ui": [
+                    {
+                      "astryx": "Section",
+                      "props": {
+                        "title": "On the player's screen",
+                        "kind": "Stage",
+                        "padding": 4,
+                        "note": "A copy of your game"
+                      },
+                      "children": [
+                        {
+                          "astryx": "VStack",
+                          "props": {"gap": 3},
+                          "children": [
+                            {
+                              "astryx": "VStack",
+                              "when": {"key": "read.list_fighters.ready"},
+                              "props": {"gap": 2},
+                              "children": [
+                                {"stage": "bars_stage", "height": 360},
+                                {
+                                  "astryx": "Text",
+                                  "props": {"type": "supporting"},
+                                  "children": "A fight in a copy of your game, seen as the player sees it. Each player sees their own on every screen they play on, and they follow the fight by themselves."
+                                }
+                              ]
+                            },
+                            {
+                              "astryx": "EmptyState",
+                              "when": {"key": "read.list_fighters.not_ready"},
+                              "props": {
+                                "title": "Make your first fighter to see them here",
+                                "icon": "play",
+                                "description": "Making one brings the fighter into your game. After that the bars play here in a fight, in the look you pick."
+                              }
+                            }
+                          ]
                         }
                       ]
                     }
@@ -521,125 +897,568 @@
       ]
     },
     {
-      "id": "fighters",
-      "title": "Fighters",
-      "icon": "users",
-      "group": "Fighters",
+      "id": "weapons",
+      "title": "Weapons",
+      "icon": "wand",
       "ui": [
         {
-          "split": "fighters_and_settings",
-          "panels": [
+          "astryx": "TabList",
+          "key": "weapons_tab",
+          "default": "weapons",
+          "props": {"hasDivider": true},
+          "children": [
+            {"astryx": "Tab", "props": {"value": "weapons", "label": "Your weapons"}},
+            {"astryx": "Tab", "props": {"value": "compare", "label": "Compare"}}
+          ]
+        },
+        {
+          "astryx": "VStack",
+          "when": {"key": "weapons_tab", "is": "weapons"},
+          "children": [
             {
-              "label": "Fighters",
-              "min": 320,
-              "start": 480,
-              "ui": [
+              "split": "weapons_and_forge",
+              "panels": [
                 {
-                  "astryx": "VStack",
-                  "props": {"gap": 3},
-                  "children": [
+                  "label": "Weapons",
+                  "min": 340,
+                  "start": 560,
+                  "ui": [
                     {
-                      "astryx": "EmptyState",
-                      "when": {"key": "read.list_fighters.none"},
-                      "props": {
-                        "title": "No fighters yet",
-                        "icon": "users",
-                        "description": "Turn the player into a fighter first, then add a partner to practise on and a few rivals."
-                      },
-                      "slots": {
-                        "actions": [
-                          {
-                            "astryx": "Button",
-                            "run": "pick",
-                            "args": {"show": "page", "page": "make"},
-                            "props": {"label": "Make a fighter", "variant": "primary", "icon": "plus"}
-                          }
-                        ]
-                      }
-                    },
-                    {
-                      "astryx": "Card",
-                      "each": "read.list_fighters.fighters",
-                      "props": {"padding": 4},
+                      "astryx": "VStack",
+                      "props": {"gap": 3},
                       "children": [
                         {
-                          "astryx": "VStack",
-                          "props": {"gap": 3},
+                          "astryx": "Banner",
+                          "bind": {"status": "forged_status", "title": "forged_title", "description": "forged_more"},
+                          "when": {"key": "forged_title"}
+                        },
+                        {
+                          "astryx": "EmptyState",
+                          "when": {"key": "read.list_weapons.none"},
+                          "slots": {
+                            "actions": [
+                              {
+                                "astryx": "Button",
+                                "run": "starter_weapons",
+                                "args": {"look": {"bind": "forge_look"}},
+                                "props": {"label": "Add four starter weapons", "variant": "secondary", "icon": "sparkles"}
+                              }
+                            ]
+                          },
+                          "props": {
+                            "title": "No weapons yet",
+                            "icon": "wand",
+                            "description": "A weapon is an asset of your game: how it looks in the hand, how it fights and how it sounds. Forge one here, start with four, or bring in a model and press Make it a weapon beside it in the Assets tab."
+                          }
+                        },
+                        {
+                          "astryx": "Card",
+                          "each": "read.list_weapons.weapons",
+                          "props": {"padding": 3},
                           "children": [
                             {
-                              "astryx": "HStack",
-                              "props": {"gap": 2, "vAlign": "center"},
+                              "astryx": "VStack",
+                              "props": {"gap": 2},
                               "children": [
                                 {
-                                  "astryx": "StackItem",
-                                  "props": {"size": "fill"},
+                                  "astryx": "HStack",
+                                  "props": {"gap": 3, "vAlign": "center"},
                                   "children": [
+                                    {
+                                      "astryx": "Thumbnail",
+                                      "bind": {"asset": "item.picture", "alt": "item.name"},
+                                      "when": {"key": "item.picture"},
+                                      "props": {"size": "md"}
+                                    },
+                                    {
+                                      "astryx": "StackItem",
+                                      "props": {"size": "fill"},
+                                      "children": [
+                                        {
+                                          "astryx": "VStack",
+                                          "props": {"gap": 0},
+                                          "children": [
+                                            {
+                                              "astryx": "Text",
+                                              "props": {"weight": "semibold"},
+                                              "bind": {"children": "item.name"}
+                                            },
+                                            {
+                                              "astryx": "Text",
+                                              "props": {"type": "supporting"},
+                                              "bind": {"children": "item.numbers"}
+                                            },
+                                            {
+                                              "astryx": "Text",
+                                              "props": {"type": "supporting"},
+                                              "bind": {"children": "item.held_by"},
+                                              "when": {"key": "item.held_by"}
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    },
+                                    {"astryx": "Badge", "bind": {"label": "item.style"}, "props": {"variant": "blue"}}
+                                  ]
+                                },
+                                {
+                                  "astryx": "Banner",
+                                  "bind": {"title": "item.problem"},
+                                  "when": {"key": "item.problem"},
+                                  "props": {"status": "warning"}
+                                },
+                                {
+                                  "astryx": "HStack",
+                                  "props": {"gap": 2, "vAlign": "center", "wrap": "wrap"},
+                                  "children": [
+                                    {
+                                      "astryx": "Button",
+                                      "run": "open_weapon",
+                                      "args": {"weapon": {"bind": "item.id"}},
+                                      "props": {"label": "Open it", "variant": "secondary", "icon": "cube", "size": "sm"}
+                                    },
+                                    {
+                                      "astryx": "Button",
+                                      "run": "pick",
+                                      "args": {"show": "weapon", "weapon": {"bind": "item.id"}},
+                                      "when": {"key": "item.other"},
+                                      "props": {"label": "Watch it", "variant": "secondary", "icon": "eye", "size": "sm"}
+                                    },
+                                    {
+                                      "astryx": "Badge",
+                                      "when": {"key": "item.chosen"},
+                                      "props": {"label": "On the stage", "variant": "green"}
+                                    },
+                                    {
+                                      "astryx": "Button",
+                                      "run": "give_weapon",
+                                      "args": {"weapon": {"bind": "item.id"}, "fighter": ""},
+                                      "props": {
+                                        "label": "Give to the player",
+                                        "variant": "secondary",
+                                        "icon": "person",
+                                        "size": "sm"
+                                      }
+                                    },
+                                    {
+                                      "astryx": "Button",
+                                      "run": "give_weapon",
+                                      "args": {"weapon": {"bind": "item.id"}, "fighter": "", "beside": true},
+                                      "props": {"label": "Carry it too", "variant": "secondary", "icon": "plus", "size": "sm"}
+                                    },
+                                    {
+                                      "astryx": "Button",
+                                      "run": "load_moves",
+                                      "args": {
+                                        "weapon": {"bind": "item.id"},
+                                        "from": "weapon",
+                                        "fighter": "",
+                                        "moves": "",
+                                        "style": ""
+                                      },
+                                      "props": {"label": "Edit its combos", "variant": "ghost", "icon": "gitBranch", "size": "sm"}
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "label": "Forge",
+                  "min": 320,
+                  "start": 520,
+                  "ui": [
+                    {
+                      "astryx": "VStack",
+                      "props": {"gap": 4},
+                      "children": [
+                        {
+                          "astryx": "Section",
+                          "props": {"title": "Forge one", "kind": "Controls", "padding": 4, "note": "Drawn on this computer"},
+                          "children": [
+                            {
+                              "astryx": "VStack",
+                              "props": {"gap": 3},
+                              "children": [
+                                {
+                                  "astryx": "Grid",
+                                  "props": {"columns": {"minWidth": 180, "max": 3}, "gap": 3},
+                                  "children": [
+                                    {
+                                      "astryx": "Selector",
+                                      "key": "forge_kind",
+                                      "default": "sword",
+                                      "props": {
+                                        "label": "What it is",
+                                        "size": "sm",
+                                        "options": [
+                                          {"value": "sword", "label": "Sword"},
+                                          {"value": "greatsword", "label": "Greatsword"},
+                                          {"value": "curved_sword", "label": "Curved sword"},
+                                          {"value": "dagger", "label": "Dagger"},
+                                          {"value": "spear", "label": "Spear"},
+                                          {"value": "axe", "label": "Axe"},
+                                          {"value": "hammer", "label": "Hammer"},
+                                          {"value": "mace", "label": "Mace"},
+                                          {"value": "staff", "label": "Staff"},
+                                          {"value": "claws", "label": "Claws"}
+                                        ]
+                                      }
+                                    },
+                                    {
+                                      "astryx": "Selector",
+                                      "key": "forge_made",
+                                      "default": "metal",
+                                      "props": {
+                                        "label": "Blade or head of",
+                                        "size": "sm",
+                                        "options": [
+                                          {"value": "metal", "label": "Metal"},
+                                          {"value": "stone", "label": "Stone"},
+                                          {"value": "wood", "label": "Wood"},
+                                          {"value": "bone", "label": "Bone"},
+                                          {"value": "crystal", "label": "Crystal"}
+                                        ]
+                                      }
+                                    },
+                                    {
+                                      "astryx": "Selector",
+                                      "key": "forge_look",
+                                      "default": "realistic",
+                                      "props": {
+                                        "label": "Art style",
+                                        "size": "sm",
+                                        "options": [
+                                          {"value": "realistic", "label": "Realistic"},
+                                          {"value": "toon", "label": "Toon"},
+                                          {"value": "low_poly", "label": "Low poly"},
+                                          {"value": "pixel", "label": "Pixel art"},
+                                          {"value": "hand_drawn", "label": "Hand drawn"}
+                                        ]
+                                      }
+                                    }
+                                  ]
+                                },
+                                {
+                                  "astryx": "TextInput",
+                                  "key": "forge_name",
+                                  "default": "",
+                                  "props": {"label": "Name", "placeholder": "Iron Sword", "size": "sm"}
+                                },
+                                {
+                                  "astryx": "HStack",
+                                  "props": {"gap": 2, "vAlign": "center", "wrap": "wrap"},
+                                  "children": [
+                                    {
+                                      "astryx": "Switch",
+                                      "key": "forge_lit",
+                                      "default": false,
+                                      "props": {"label": "A light along it"}
+                                    },
                                     {
                                       "astryx": "VStack",
                                       "props": {"gap": 0},
                                       "children": [
                                         {
-                                          "astryx": "Text",
-                                          "bind": {"children": "item.name"},
-                                          "props": {"weight": "semibold"}
+                                          "astryx": "Colour",
+                                          "key": "forge_light",
+                                          "default": "#ff7a2a",
+                                          "props": {"label": "Light"}
+                                        }
+                                      ],
+                                      "when": {"key": "forge_lit"}
+                                    }
+                                  ]
+                                },
+                                {
+                                  "astryx": "HStack",
+                                  "props": {"gap": 2, "vAlign": "center", "wrap": "wrap"},
+                                  "children": [
+                                    {
+                                      "astryx": "Button",
+                                      "run": "make_weapon",
+                                      "args": {
+                                        "another": true,
+                                        "weapon": "",
+                                        "name": {"bind": "forge_name"},
+                                        "kind": {"bind": "forge_kind"},
+                                        "look": {"bind": "forge_look"},
+                                        "made_of": {"bind": "forge_made"},
+                                        "has_glow": {"bind": "forge_lit"},
+                                        "glow": {"bind": "forge_light"},
+                                        "style": "",
+                                        "moves": ""
+                                      },
+                                      "props": {"label": "Forge it", "variant": "primary", "icon": "wand"}
+                                    },
+                                    {
+                                      "astryx": "Button",
+                                      "run": "starter_weapons",
+                                      "args": {"look": {"bind": "forge_look"}},
+                                      "props": {"label": "Add four starter weapons", "variant": "secondary", "icon": "sparkles"},
+                                      "when": {"key": "read.list_weapons.some"}
+                                    }
+                                  ]
+                                },
+                                {
+                                  "astryx": "Text",
+                                  "props": {"type": "supporting"},
+                                  "children": "Press Open it on its card to shape its blade, its handle and its colours."
+                                },
+                                {
+                                  "astryx": "Collapsible",
+                                  "props": {"trigger": "Use a model of your own", "kind": "Controls", "defaultIsOpen": false},
+                                  "children": [
+                                    {
+                                      "astryx": "VStack",
+                                      "props": {"gap": 3},
+                                      "children": [
+                                        {
+                                          "field": {
+                                            "kind": "asset",
+                                            "key": "fit_model",
+                                            "label": "Model or picture",
+                                            "kinds": ["model", "image"]
+                                          }
                                         },
                                         {
-                                          "astryx": "Text",
-                                          "bind": {"children": "item.who"},
-                                          "props": {"type": "supporting"}
+                                          "astryx": "HStack",
+                                          "props": {"gap": 2, "vAlign": "center", "wrap": "wrap"},
+                                          "children": [
+                                            {
+                                              "astryx": "Button",
+                                              "run": "fit_weapon",
+                                              "args": {"model": {"bind": "fit_model"}, "weapon": "", "name": "", "style": ""},
+                                              "props": {"label": "Fit it to the hand", "variant": "secondary", "icon": "tune"}
+                                            },
+                                            {
+                                              "astryx": "Text",
+                                              "props": {"type": "supporting"},
+                                              "children": "It is measured, so the hand closes on the handle and the edge leads."
+                                            }
+                                          ]
                                         }
                                       ]
                                     }
                                   ]
-                                },
-                                {"astryx": "Badge", "bind": {"label": "item.style"}, "props": {"variant": "blue"}}
-                              ]
-                            },
-                            {
-                              "astryx": "HStack",
-                              "props": {"gap": 2, "vAlign": "center", "wrap": "wrap"},
-                              "children": [
-                                {"astryx": "Badge", "bind": {"label": "item.feel"}},
-                                {"astryx": "Badge", "bind": {"label": "item.health"}, "props": {"icon": "heart"}},
-                                {"astryx": "Badge", "bind": {"label": "item.power"}, "props": {"icon": "bolt"}}
-                              ]
-                            },
-                            {
-                              "astryx": "Banner",
-                              "when": {"key": "item.problem"},
-                              "bind": {"title": "item.problem"},
-                              "props": {"status": "warning"}
-                            },
-                            {
-                              "astryx": "HStack",
-                              "props": {"gap": 2, "vAlign": "center", "wrap": "wrap"},
-                              "children": [
-                                {
-                                  "astryx": "Button",
-                                  "run": "pick",
-                                  "args": {"show": "fighter", "fighter": {"bind": "item.id"}},
-                                  "props": {"label": "Tune", "variant": "secondary", "icon": "tune", "size": "sm"}
-                                },
-                                {
-                                  "astryx": "Button",
-                                  "run": "load_moves",
-                                  "args": {"fighter": {"bind": "item.id"}, "from": "fighter", "moves": "", "style": ""},
-                                  "props": {
-                                    "label": "Edit combos",
-                                    "variant": "secondary",
-                                    "icon": "gitBranch",
-                                    "size": "sm"
-                                  }
-                                },
-                                {
-                                  "astryx": "Button",
-                                  "run": "pick",
-                                  "args": {"show": "fighter", "fighter": {"bind": "item.id"}, "page": "frames"},
-                                  "props": {"label": "Frame data", "variant": "ghost", "icon": "chart", "size": "sm"}
                                 }
                               ]
                             }
                           ]
+                        },
+                        {
+                          "astryx": "Section",
+                          "props": {"title": "Watch it fight", "kind": "Stage", "padding": 4, "note": "A copy of your game"},
+                          "children": [
+                            {
+                              "astryx": "VStack",
+                              "props": {"gap": 3},
+                              "children": [
+                                {
+                                  "astryx": "Text",
+                                  "when": {"key": "read.list_weapons.unpicked"},
+                                  "props": {"type": "supporting"},
+                                  "children": "Press Watch it on a card, and your own character swings it here."
+                                },
+                                {
+                                  "astryx": "VStack",
+                                  "props": {"gap": 2},
+                                  "children": [
+                                    {
+                                      "astryx": "VStack",
+                                      "props": {"gap": 2},
+                                      "children": [
+                                        {
+                                          "astryx": "Text",
+                                          "bind": {"children": "read.list_weapons.on_stage"},
+                                          "props": {"weight": "semibold"}
+                                        },
+                                        {"stage": "weapon_stage", "height": 400},
+                                        {
+                                          "astryx": "HStack",
+                                          "props": {"gap": 2, "vAlign": "center", "wrap": "wrap"},
+                                          "children": [
+                                            {
+                                              "astryx": "Button",
+                                              "run": "pick",
+                                              "args": {"show": "weapon", "weapon": {"bind": "weapon"}, "page": "frames"},
+                                              "props": {"label": "Practise its moves", "variant": "ghost", "icon": "play", "size": "sm"}
+                                            },
+                                            {
+                                              "astryx": "Text",
+                                              "props": {"type": "supporting"},
+                                              "children": "Your own character swings it at a partner. Your game stays as it is."
+                                            }
+                                          ]
+                                        }
+                                      ],
+                                      "when": {"key": "read.list_fighters.ready"}
+                                    },
+                                    {
+                                      "astryx": "EmptyState",
+                                      "when": {"key": "read.list_fighters.not_ready"},
+                                      "props": {
+                                        "title": "Make your first fighter to watch it here",
+                                        "icon": "play",
+                                        "isCompact": true,
+                                        "description": "Making one brings the fighter into your game."
+                                      }
+                                    }
+                                  ],
+                                  "when": {"key": "read.list_weapons.picked"}
+                                }
+                              ]
+                            }
+                          ],
+                          "when": {"key": "read.list_weapons.some"}
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "astryx": "VStack",
+          "when": {"key": "weapons_tab", "is": "compare"},
+          "props": {"gap": 4},
+          "children": [
+            {
+              "astryx": "Banner",
+              "bind": {"status": "even_status", "title": "even_title", "description": "even_more"},
+              "when": {"key": "even_title"}
+            },
+            {
+              "astryx": "EmptyState",
+              "when": {"key": "read.list_weapons.none"},
+              "props": {
+                "title": "No weapons to compare",
+                "icon": "columns",
+                "description": "Forge a few under Your weapons, then weigh them here."
+              },
+              "slots": {
+                "actions": [
+                  {
+                    "astryx": "Button",
+                    "run": "pick",
+                    "args": {"show": "page", "page": "weapons"},
+                    "props": {"label": "Forge one", "variant": "secondary", "icon": "wand"}
+                  }
+                ]
+              }
+            },
+            {
+              "astryx": "Section",
+              "when": {"key": "read.list_weapons.some"},
+              "props": {"title": "Every weapon", "kind": "Table", "padding": 4, "note": "For somebody whose own numbers are 1"},
+              "children": [
+                {
+                  "astryx": "VStack",
+                  "props": {"gap": 3},
+                  "children": [
+                    {
+                      "astryx": "Text",
+                      "props": {"type": "supporting"},
+                      "children": "Tick the ones to compare. Type over a number and the weapon's power, pace or reach is worked out for you."
+                    },
+                    {
+                      "astryx": "Table",
+                      "key": "picked_weapons",
+                      "bind": {"data": "read.list_weapons.weapons"},
+                      "tools": [
+                        {"kind": "button", "label": "Untick them all", "icon": "close", "does": "clear", "when": {"key": "picked_weapons"}}
+                      ],
+                      "open": {
+                        "data": {"row": "id"}
+                      },
+                      "props": {
+                        "edits": "set_weapon",
+                        "isSortable": true,
+                        "hasSearch": true,
+                        "sort": {"key": "per_second", "isDescending": true},
+                        "density": "compact",
+                        "dividers": "rows",
+                        "columns": [
+                          {"key": "picture", "header": "", "kind": "picture", "width": 48},
+                          {"key": "name", "header": "Weapon", "width": 132, "edit": true},
+                          {"key": "style", "header": "Fights as", "width": 96},
+                          {
+                            "key": "damage",
+                            "header": "A blow",
+                            "align": "end",
+                            "width": 78,
+                            "edit": {"kind": "number", "min": 0, "max": 10000, "step": 0.1}
+                          },
+                          {
+                            "key": "swings",
+                            "header": "Blows a second",
+                            "align": "end",
+                            "width": 120,
+                            "edit": {"kind": "number", "min": 0, "max": 60, "step": 0.1}
+                          },
+                          {
+                            "key": "per_second",
+                            "header": "A second",
+                            "align": "end",
+                            "width": 90,
+                            "edit": {"kind": "number", "min": 0, "max": 100000, "step": 0.1}
+                          },
+                          {
+                            "key": "reach",
+                            "header": "Reach, m",
+                            "align": "end",
+                            "width": 90,
+                            "edit": {"kind": "number", "min": 0, "max": 100, "step": 0.1}
+                          },
+                          {
+                            "key": "throws",
+                            "header": "Throws, m",
+                            "align": "end",
+                            "width": 90,
+                            "edit": {"kind": "number", "min": 0, "max": 10, "step": 0.1}
+                          },
+                          {"key": "string", "header": "Best string", "align": "end", "width": 100}
+                        ]
+                      }
+                    },
+                    {
+                      "astryx": "HStack",
+                      "props": {"gap": 2, "vAlign": "center", "wrap": "wrap"},
+                      "children": [
+                        {
+                          "astryx": "Selector",
+                          "key": "even_by",
+                          "default": "per_second",
+                          "props": {
+                            "label": "Make even",
+                            "size": "sm",
+                            "options": [
+                              {"value": "per_second", "label": "Damage a second"},
+                              {"value": "damage", "label": "Damage a blow"},
+                              {"value": "string", "label": "Best string"}
+                            ]
+                          }
+                        },
+                        {
+                          "astryx": "Button",
+                          "run": "even_weapons",
+                          "args": {
+                            "weapons": {"bind": "picked_weapons"},
+                            "by": {"bind": "even_by"}
+                          },
+                          "props": {"label": "Even them out", "variant": "secondary", "icon": "tune"}
+                        },
+                        {
+                          "astryx": "Text",
+                          "props": {"type": "supporting"},
+                          "children": "The ticked ones, or all of them, meet in the middle. A quick one stays quick."
                         }
                       ]
                     }
@@ -648,43 +1467,97 @@
               ]
             },
             {
-              "label": "Tune",
-              "min": 320,
-              "start": 560,
-              "ui": [
+              "astryx": "Section",
+              "when": {"key": "read.list_weapons.some"},
+              "props": {"title": "Side by side", "kind": "Stage", "padding": 4, "note": "At one scale"},
+              "children": [
                 {
-                  "astryx": "VStack",
-                  "props": {"gap": 3},
+                  "astryx": "Compare",
+                  "bind": {"rows": "read.list_weapons.weapons"},
+                  "tools": [
+                    {"kind": "button", "label": "Flat side", "about": "Looks at every one's broad side.", "does": "view:Front", "group": "look"},
+                    {"kind": "button", "label": "Edge on", "about": "Looks along every one's edge, to see how thick each is.", "does": "view:Side", "group": "look"},
+                    {"kind": "button", "label": "Show their wires", "icon": "wire", "does": "wireframe", "group": "look"}
+                  ],
+                  "props": {
+                    "label": "Weapons side by side",
+                    "model": "model",
+                    "picture": "picture",
+                    "pickedIn": "picked_weapons",
+                    "height": 260,
+                    "fields": [
+                      {"field": "damage", "label": "A blow", "better": "more"},
+                      {"field": "swings", "label": "Blows a second", "better": "more"},
+                      {"field": "per_second", "label": "Damage a second", "better": "more"},
+                      {"field": "string", "label": "Best string", "better": "more"},
+                      {"field": "reach", "label": "Reach", "unit": "m", "better": "more"},
+                      {"field": "throws", "label": "Throws", "unit": "m"},
+                      {"field": "style", "label": "Fights as"},
+                      {"field": "moves", "label": "Moves"}
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "astryx": "Grid",
+              "when": {"key": "read.list_weapons.some"},
+              "props": {
+                "columns": {"minWidth": 320, "max": 2},
+                "gap": 4
+              },
+              "children": [
+                {
+                  "astryx": "Section",
+                  "props": {"title": "What each is good at", "kind": "Curve", "padding": 4, "note": "Out of the best there is"},
                   "children": [
                     {
-                      "astryx": "Section",
-                      "when": {"key": "read.list_fighters.some"},
-                      "props": {"title": "Watch it", "kind": "Stage", "padding": 4, "note": "On a copy of your game"},
-                      "children": [{"stage": "fighter_stage", "height": 300}]
-                    },
+                      "astryx": "Chart",
+                      "bind": {"rows": "read.list_weapons.weapons"},
+                      "open": {
+                        "data": {"row": "id"}
+                      },
+                      "props": {
+                        "kind": "radar",
+                        "label": "What each weapon is good at",
+                        "x": "name",
+                        "height": 260,
+                        "series": [
+                          {"field": "damage", "label": "A blow"},
+                          {"field": "swings", "label": "Speed"},
+                          {"field": "reach", "label": "Reach"},
+                          {"field": "throws", "label": "Throws"},
+                          {"field": "string", "label": "Best string"}
+                        ],
+                        "pickedIn": "picked_weapons"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "astryx": "Section",
+                  "props": {"title": "Quick or heavy", "kind": "Curve", "padding": 4, "note": "A bigger dot reaches further"},
+                  "children": [
                     {
-                      "astryx": "Section",
-                      "props": {"title": "Tune one", "kind": "Controls", "padding": 4, "note": "Every setting, live"},
-                      "children": [
-                        {
-                          "astryx": "VStack",
-                          "props": {"gap": 3},
-                          "children": [
-                            {"field": {"kind": "object", "key": "fighter", "label": "Fighter"}},
-                            {
-                              "astryx": "EmptyState",
-                              "when": {"key": "fighter", "is": ""},
-                              "props": {
-                                "title": "Pick a fighter to tune",
-                                "icon": "tune",
-                                "isCompact": true,
-                                "description": "Press Tune on one. What you change here goes straight into the game, one Undo each."
-                              }
-                            },
-                            {"settings": {"key": "fighter"}, "only": ["Melee fighter", "Fight looks", "Health"]}
-                          ]
-                        }
-                      ]
+                      "astryx": "Chart",
+                      "bind": {"rows": "read.list_weapons.weapons"},
+                      "open": {
+                        "data": {"row": "id"}
+                      },
+                      "props": {
+                        "kind": "scatter",
+                        "label": "Blows a second against damage a blow",
+                        "x": "swings",
+                        "xLabel": "Blows a second",
+                        "yLabel": "Damage a blow",
+                        "name": "name",
+                        "size": "reach",
+                        "height": 260,
+                        "series": [
+                          {"field": "damage", "label": "Damage a blow"}
+                        ],
+                        "pickedIn": "picked_weapons"
+                      }
                     }
                   ]
                 }
@@ -694,15 +1567,26 @@
         }
       ]
     },
-    {"id": "combos", "title": "Combo editor", "icon": "gitBranch", "group": "Moves", "panels": ["moves_bar", "combos"]},
+    {"id": "combos", "title": "Combo editor", "icon": "gitBranch", "panels": ["moves_bar", "combos"]},
     {
-      "id": "frames",
-      "title": "Practice and frame data",
+      "id": "practice",
+      "title": "Practice",
       "icon": "play",
-      "group": "Moves",
       "ui": [
         {
+          "astryx": "TabList",
+          "key": "practice_tab",
+          "default": "frames",
+          "props": {"hasDivider": true},
+          "children": [
+            {"astryx": "Tab", "props": {"value": "frames", "label": "Frame data"}},
+            {"astryx": "Tab", "props": {"value": "bout", "label": "Try a bout"}},
+            {"astryx": "Tab", "props": {"value": "blows", "label": "Every blow"}}
+          ]
+        },
+        {
           "astryx": "VStack",
+          "when": {"key": "practice_tab", "is": "frames"},
           "props": {"gap": 4},
           "children": [
             {
@@ -742,6 +1626,10 @@
                                     {
                                       "astryx": "SegmentedControlItem",
                                       "props": {"value": "fighter", "label": "A fighter", "icon": "person"}
+                                    },
+                                    {
+                                      "astryx": "SegmentedControlItem",
+                                      "props": {"value": "weapon", "label": "A weapon", "icon": "wand"}
                                     }
                                   ]
                                 },
@@ -800,9 +1688,26 @@
                                 },
                                 {
                                   "astryx": "VStack",
+                                  "when": {"key": "from", "is": "weapon"},
+                                  "props": {"gap": 0},
+                                  "children": [
+                                    {"field": {"kind": "asset", "key": "weapon", "label": "Weapon", "data": "weapon"}}
+                                  ]
+                                },
+                                {
+                                  "astryx": "VStack",
                                   "when": {"key": "from", "is": "moves"},
                                   "props": {"gap": 2},
                                   "children": [
+                                    {
+                                      "field": {
+                                        "kind": "asset",
+                                        "key": "holds",
+                                        "label": "Thrown with",
+                                        "about": "A Weapon to throw them with. Leave it empty for the style's own.",
+                                        "data": "weapon"
+                                      }
+                                    },
                                     {
                                       "astryx": "HStack",
                                       "props": {},
@@ -1243,17 +2148,10 @@
               ]
             }
           ]
-        }
-      ]
-    },
-    {
-      "id": "bout",
-      "title": "Try a bout",
-      "icon": "trophy",
-      "group": "Moves",
-      "ui": [
+        },
         {
           "astryx": "VStack",
+          "when": {"key": "practice_tab", "is": "bout"},
           "props": {"gap": 4},
           "children": [
             {
@@ -1316,6 +2214,15 @@
                                               {"value": "staff", "label": "Staff"}
                                             ],
                                             "size": "sm"
+                                          }
+                                        },
+                                        {
+                                          "field": {
+                                            "kind": "asset",
+                                            "key": "one_weapon",
+                                            "label": "Or a weapon",
+                                            "about": "One of the game's own, which brings its own moves in place of the style.",
+                                            "data": "weapon"
                                           }
                                         },
                                         {
@@ -1398,6 +2305,15 @@
                                               {"value": "staff", "label": "Staff"}
                                             ],
                                             "size": "sm"
+                                          }
+                                        },
+                                        {
+                                          "field": {
+                                            "kind": "asset",
+                                            "key": "two_weapon",
+                                            "label": "Or a weapon",
+                                            "about": "One of the game's own, which brings its own moves in place of the style.",
+                                            "data": "weapon"
                                           }
                                         },
                                         {
@@ -1598,17 +2514,10 @@
               ]
             }
           ]
-        }
-      ]
-    },
-    {
-      "id": "blows",
-      "title": "Every blow",
-      "icon": "book",
-      "group": "Moves",
-      "ui": [
+        },
         {
           "astryx": "VStack",
+          "when": {"key": "practice_tab", "is": "blows"},
           "props": {"gap": 4},
           "children": [
             {
@@ -1846,196 +2755,6 @@
                     "textOverflow": "wrap",
                     "verticalAlign": "top"
                   }
-                }
-              ]
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "id": "bars",
-      "title": "Bars on screen",
-      "icon": "heart",
-      "group": "Screen",
-      "ui": [
-        {
-          "split": "bars_and_place",
-          "panels": [
-            {
-              "label": "Bars",
-              "min": 300,
-              "start": 400,
-              "ui": [
-                {
-                  "astryx": "VStack",
-                  "props": {"gap": 4},
-                  "children": [
-                    {
-                      "astryx": "Section",
-                      "props": {
-                        "title": "Look",
-                        "kind": "Controls",
-                        "padding": 4,
-                        "note": "Change any of it later in Screens"
-                      },
-                      "children": [
-                        {
-                          "astryx": "RadioList",
-                          "key": "bars_look",
-                          "default": "plain",
-                          "props": {"label": "Look", "isLabelHidden": true},
-                          "children": [
-                            {
-                              "astryx": "RadioListItem",
-                              "props": {
-                                "value": "plain",
-                                "label": "Plain",
-                                "description": "Soft dark glass, for any modern game."
-                              }
-                            },
-                            {
-                              "astryx": "RadioListItem",
-                              "props": {
-                                "value": "pixel",
-                                "label": "Pixel",
-                                "description": "Hard edges and blocks, for pixel art."
-                              }
-                            },
-                            {
-                              "astryx": "RadioListItem",
-                              "props": {
-                                "value": "storybook",
-                                "label": "Storybook",
-                                "description": "Paper, ink and a serif, for fantasy."
-                              }
-                            },
-                            {
-                              "astryx": "RadioListItem",
-                              "props": {
-                                "value": "sci_fi",
-                                "label": "Sci-fi",
-                                "description": "Thin glowing lines on near black."
-                              }
-                            },
-                            {
-                              "astryx": "RadioListItem",
-                              "props": {
-                                "value": "cartoon",
-                                "label": "Cartoon",
-                                "description": "Fat outlines and bright colours."
-                              }
-                            }
-                          ]
-                        }
-                      ]
-                    },
-                    {
-                      "astryx": "Section",
-                      "props": {"title": "What to show", "kind": "Controls", "padding": 4},
-                      "children": [
-                        {
-                          "astryx": "VStack",
-                          "props": {"gap": 3},
-                          "children": [
-                            {
-                              "astryx": "SegmentedControl",
-                              "key": "bars_place",
-                              "default": "corner",
-                              "props": {"label": "Where", "size": "sm", "layout": "fill"},
-                              "children": [
-                                {
-                                  "astryx": "SegmentedControlItem",
-                                  "props": {"value": "corner", "label": "In the corner"}
-                                },
-                                {
-                                  "astryx": "SegmentedControlItem",
-                                  "props": {"value": "versus", "label": "Along the top"}
-                                }
-                              ]
-                            },
-                            {
-                              "astryx": "Switch",
-                              "key": "bars_stamina",
-                              "default": true,
-                              "props": {"label": "Stamina", "description": "Under the player's health"}
-                            },
-                            {
-                              "astryx": "Switch",
-                              "key": "bars_rival",
-                              "default": true,
-                              "props": {
-                                "label": "The rival's health",
-                                "description": "Whoever the player is locked on to or hit last"
-                              }
-                            },
-                            {
-                              "astryx": "Switch",
-                              "key": "bars_combo",
-                              "default": true,
-                              "props": {"label": "Combo counter", "description": "Hits in a row without being hit"}
-                            }
-                          ]
-                        }
-                      ]
-                    },
-                    {
-                      "astryx": "Button",
-                      "run": "add_bars",
-                      "props": {"label": "Add the bars", "variant": "primary", "icon": "plus", "width": "100%"}
-                    },
-                    {
-                      "astryx": "Banner",
-                      "when": {"key": "bars_title", "not": ""},
-                      "bind": {"status": "bars_status", "title": "bars_title", "description": "bars_more"}
-                    }
-                  ]
-                }
-              ]
-            },
-            {
-              "label": "On screen",
-              "min": 300,
-              "start": 560,
-              "ui": [
-                {
-                  "astryx": "Section",
-                  "props": {
-                    "title": "On the player's screen",
-                    "kind": "Stage",
-                    "padding": 4,
-                    "note": "A copy of your game"
-                  },
-                  "children": [
-                    {
-                      "astryx": "VStack",
-                      "props": {"gap": 3},
-                      "children": [
-                        {
-                          "astryx": "VStack",
-                          "when": {"key": "read.list_fighters.ready"},
-                          "props": {"gap": 2},
-                          "children": [
-                            {"stage": "bars_stage", "height": 360},
-                            {
-                              "astryx": "Text",
-                              "props": {"type": "supporting"},
-                              "children": "A fight in a copy of your game, seen as the player sees it. Each player sees their own on every screen they play on, and they follow the fight by themselves."
-                            }
-                          ]
-                        },
-                        {
-                          "astryx": "EmptyState",
-                          "when": {"key": "read.list_fighters.not_ready"},
-                          "props": {
-                            "title": "Make your first fighter to see them here",
-                            "icon": "play",
-                            "description": "Making one brings the fighter into your game. After that the bars play here in a fight, in the look you pick."
-                          }
-                        }
-                      ]
-                    }
-                  ]
                 }
               ]
             }

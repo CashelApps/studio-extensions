@@ -25,7 +25,7 @@ function run(input)
 	local args = input.arguments or {}
 	local ok, f = pcall(Common.meant, args, input.handed)
 	if not ok then
-		return { title = "Nobody yet", moves = {}, count = 0, chart = {}, best = "", best_presses = "", strings = {}, notes = {}, none = true, says = tostring(f) }
+		return { title = "Nothing picked yet", moves = {}, count = 0, chart = {}, best = "", best_presses = "", strings = {}, notes = {}, none = true, says = tostring(f) }
 	end
 	local rows = Frames.rows(f.set, f.rules)
 	local moves, chart = {}, {}

@@ -2,8 +2,9 @@
 -- set up from its scene file, and bringing the plugin's parts into a game.
 -- Move sets are read by the same `game/core.luau` the game plays by.
 local Core = require("game/core")
+local Weapons = require("game/weapons")
 
-local max = math.max
+local ceil, floor, max, min = math.ceil, math.floor, math.max, math.min
 
 local Common = {}
 Common.Core = Core
@@ -16,6 +17,13 @@ Common.TITLE = "Melee combat"
 -- The popup, whose values every page but the combo editor keeps; the bar
 -- above the combo editor; and the editor's own drawing.
 Common.PANEL, Common.BAR, Common.EDITOR = "fight", "moves_bar", "combos"
+-- The popup's page that each of its tabs is on. A page keeps the tab it is
+-- turned to under its own id and `_tab`. The combo editor has none.
+Common.TABS = {
+	make = "fighters", fighters = "fighters", bars = "fighters",
+	weapons = "weapons", compare = "weapons",
+	frames = "practice", bout = "practice", blows = "practice",
+}
 
 -- WORDS ----------------------------------------------------------------
 
@@ -41,8 +49,8 @@ end
 
 -- READY-MADE FEELS AND ROUTINES ----------------------------------------
 
--- How a whole fight feels, as settings of the fighter (and `shake` of its
--- looks). Any of them can be changed one by one afterwards.
+-- How a whole fight feels, as settings of the fighter (`hit_stop` and
+-- `shake` of its looks). Any of them can be changed one by one afterwards.
 Common.FEEL_ORDER = { "balanced", "arcade", "weighty", "duel", "brawl" }
 Common.FEELS = {
 	balanced = {
@@ -87,6 +95,21 @@ Common.DRILLS = {
 	dodges = { label = "Dodges", about = "Steps out of the way, left, right and back.", plays = "near 3, dodge left, wait 0.8, dodge right, wait 0.8, dodge back, wait 0.8, rise 2" },
 	fights = { label = "Fights back", about = "Walks up, strings blows together, guards and rolls away.", plays = "come 1.5, light, light, heavy, wait 0.7, guard 0.9, dodge back, wait 0.6, rise 3" },
 }
+
+-- What somebody to practise on does, by its id or by the words on its
+-- button. They stand still when nothing is said.
+function Common.drill(named)
+	local said = Common.given(named) or "stands"
+	if Common.DRILLS[said] then
+		return said
+	end
+	for id, one in pairs(Common.DRILLS) do
+		if string.lower(one.label) == string.lower(said) then
+			return id
+		end
+	end
+	error(`There is no routine called {said}. Pick {Common.list_of(Common.DRILL_ORDER, "or")}.`, 0)
+end
 
 -- READING --------------------------------------------------------------
 
@@ -249,10 +272,10 @@ function Common.behaviour(node, kind)
 	return nil, nil
 end
 
--- The game's own file, as a table: its `inputs`, `space` and the rest.
+-- The game's own file, as a table: its `inputs`, `space`, `assets` and the
+-- rest.
 function Common.head()
-	local file = studio.read_game_file({ path = "game.json", limit = 2000 })
-	local head = read_value(file.content or "", 1, 0)
+	local head = studio.read_game_json({ path = "game.json" })
 	return if type(head) == "table" then head else {}
 end
 
@@ -271,6 +294,43 @@ end
 -- Every fighter in the game: `{ id, player }`.
 function Common.fighters()
 	return Common.carrying(Common.FIGHTER)
+end
+
+-- The ids of the objects that carry a scene's sky, sun and air.
+function Common.worlds()
+	local found = {}
+	for _, line in ipairs(lines({ settings = { "world" } })) do
+		found[#found + 1] = string.match(line, "^(%S+)")
+	end
+	return found
+end
+
+-- The work a swing that lands asks of one script call, in the engine's own
+-- units, and what each of those it meets in the same tick adds.
+local SWING_WORK, EACH_WORK = 1700000, 550000
+
+-- Online, a player's computer may run eight ticks again in one, so a script
+-- call has a ninth of the work it has in a game played alone, and one that
+-- needs more is stopped with nothing done: a swing that hits nobody. Gives
+-- the scene's World the `call_share` a swing needs, in percent of a tick's
+-- script work, and answers it, or nil when a call has enough already.
+function Common.make_room(edits, scene)
+	for _, line in ipairs(lines({ settings = { "world" }, fields = { "tick_rate", "script_share", "call_share" } })) do
+		if string.match(line, " scenes/([%w_%-]+)%.json:%d+") == scene then
+			local function whole(key, unset, low, high)
+				return min(high, max(low, floor(tonumber(string.match(line, key .. " (%d+)")) or unset)))
+			end
+			local rate = whole("tick_rate", 60, 10, 240)
+			local each = 1000000 // rate * whole("script_share", 25, 5, 50) // 100
+			local work = max(1000000, each // 9 * 10000)
+			local share = min(100, ceil((SWING_WORK + EACH_WORK * Core.meets(rate)) * 100 / work))
+			if share > whole("call_share", 25, 25, 100) then
+				edits[#edits + 1] = Common.set(string.match(line, "^(%S+)"), "call_share", { int = share })
+				return share
+			end
+		end
+	end
+	return nil
 end
 
 -- Whether the plugin's parts are in the game yet.
@@ -370,6 +430,37 @@ function Common.set_up(settings)
 	}
 end
 
+-- One of the game's own Weapons by its id or its name, `{ id, name, values }`,
+-- or nil.
+function Common.weapon(named)
+	if not Common.given(named) then
+		return nil
+	end
+	return (studio.read_data_assets({ kind = "weapon", asset = named }).assets or {})[1]
+end
+
+-- A fighter's settings as they count while it holds a Weapon: the moves the
+-- Weapon brings, and its share of how hard, how fast and how far.
+local function holding(settings, weapon)
+	local over, values = table.clone(settings), weapon.values
+	over.style, over.moves = Weapons.fights_as(values, settings.style or Core.STYLE_ORDER[1], settings.moves or "")
+	for share in pairs(Weapons.SHARES) do
+		over[share] = (tonumber(settings[share]) or Core.RULES[share]) * values[share]
+	end
+	return over
+end
+
+-- What a Weapon makes of somebody whose own numbers are `settings`, or of
+-- anybody: what `Common.set_up` answers, with the Weapon as `holds`, and
+-- whether it `brings` moves of its own.
+function Common.armed(weapon, settings)
+	local f = Common.set_up(holding(settings or {}, weapon))
+	f.holds = weapon
+	f.brings = weapon.values.style ~= "own" or Common.given(weapon.values.moves) ~= nil
+	f.name = weapon.name
+	return f
+end
+
 -- The fighter called `id`, read from the game.
 function Common.fighter(id)
 	local node = Common.object(id)
@@ -377,17 +468,32 @@ function Common.fighter(id)
 	if at == nil then
 		error(id .. " isn't a melee fighter yet. Make it one first with make_fighter.", 0)
 	end
-	local f = Common.set_up(settings)
+	-- How long a blow holds both still is one of its looks.
+	local _, looks = Common.behaviour(node, Common.LOOKS)
+	settings = table.clone(settings)
+	settings.hit_stop = looks and looks.hit_stop
+	local weapon = Common.weapon(settings.weapon)
+	local f = if weapon then Common.armed(weapon, settings) else Common.set_up(settings)
 	f.id, f.node, f.at, f.settings = id, node, at, settings
 	f.name = node.name or id
 	return f
 end
 
--- The move set a press means: words of its own, a style's, or a fighter's.
--- `args.from` picks one when several are filled in, as a popup's are.
+-- The move set a press means: words of its own, a Weapon's, a style's, or a
+-- fighter's. `args.from` picks one when several are filled in, as a popup's
+-- are.
 function Common.meant(args, handed)
 	local from = Common.given(args.from)
 	local moves, style = Common.given(args.moves), Common.given(args.style)
+	local item = (handed or {}).item
+	local held = Common.given(args.weapon) or if type(item) == "table" and item.kind == "data" then Common.given(item.id) else nil
+	if from == "weapon" or from == nil and held and moves == nil then
+		local weapon = Common.weapon(held)
+		if weapon == nil then
+			error(if held then "The game has no Weapon called " .. held .. "." else "Say which Weapon.", 0)
+		end
+		return Common.armed(weapon)
+	end
 	local id = Common.given(args.fighter) or Common.given(args.object) or Common.given((handed or {}).object)
 	if from == "fighter" or from == nil and moves == nil and style == nil then
 		id = id or Common.pick({ arguments = {}, handed = {} })
@@ -400,8 +506,13 @@ function Common.meant(args, handed)
 		error("The combo editor is empty. Open a style or a fighter in it first.", 0)
 	end
 	if from ~= "style" and moves then
-		local f = Common.set_up({ style = style, moves = moves })
-		f.name = "These moves"
+		-- Drawn from a Weapon's, they are thrown with it in hand.
+		local drawn = Common.weapon(args.holds)
+		if drawn then
+			drawn.values.moves = moves
+		end
+		local f = if drawn then Common.armed(drawn) else Common.set_up({ style = style, moves = moves })
+		f.name, f.drawn = "These moves", drawn ~= nil
 		return f
 	end
 	style = style or Core.STYLE_ORDER[1]
@@ -512,11 +623,16 @@ function Common.double(node, name, place, colour, turned, after)
 	return id, edits
 end
 
+-- What the looks say of a ready-made feel, the rest being the fighter's.
+function Common.feel_looks(feel)
+	return { shake = Common.FEELS[feel].shake, hit_stop = Common.FEELS[feel].hit_stop }
+end
+
 -- A ready-made feel as the fighter's settings.
 function Common.feel_settings(feel)
-	local settings = {}
+	local settings, shown = {}, Common.feel_looks(feel)
 	for key, value in pairs(Common.FEELS[feel]) do
-		if key ~= "label" and key ~= "about" and key ~= "shake" then
+		if key ~= "label" and key ~= "about" and shown[key] == nil then
 			settings[key] = if type(value) == "string" then { text = value } else { number = value }
 		end
 	end
@@ -546,12 +662,12 @@ local DRAWN_WITH = {
 }
 
 -- Adds the looks: the drawn swings and bursts, and in 3D what they are
--- drawn with.
-function Common.give_looks(edits, outline, node, id, shake, swing)
+-- drawn with. `felt` is what they say of how the fight feels, by setting.
+function Common.give_looks(edits, outline, node, id, felt, swing)
 	local settings = {}
 	local fresh = Common.behaviour(node, Common.LOOKS) == nil
-	if shake then
-		settings.shake = { number = shake }
+	for key, value in pairs(felt or {}) do
+		settings[key] = { number = value }
 	end
 	-- One colour for its blade and the streak it leaves.
 	if swing then
@@ -608,20 +724,26 @@ end
 
 -- POPUP ----------------------------------------------------------------
 
--- Writes some of a panel's values, keeping the rest the person set.
-function Common.show(panel, values)
+-- Writes some of a panel's values and empties the ones `emptied` names,
+-- keeping the rest the person set.
+function Common.show(panel, values, emptied)
 	local state = studio.read_panel({ part = panel })
 	state = if type(state) == "table" then state else {}
 	for key, value in pairs(values) do
 		state[key] = value
 	end
+	for _, key in ipairs(emptied or {}) do
+		state[key] = nil
+	end
 	studio.write_panel({ part = panel, state = state })
 end
 
--- Puts the combo editor's moves on show in Practice and Frame data, every
--- string of them, held as a fighter of `style` holds them.
-function Common.practise(moves, style)
-	Common.show(Common.PANEL, { from = "moves", moves = moves, style = style, string = "" })
+-- Puts the combo editor's moves on show under Frame data in Practice, every
+-- string of them, held as a fighter of `style` holds them, or with the
+-- Weapon they were drawn from, by its id.
+function Common.practise(moves, style, weapon)
+	local shown = { from = "moves", moves = moves, style = style, holds = weapon, string = "", practice_tab = "frames" }
+	Common.show(Common.PANEL, shown, if weapon then nil else { "holds" })
 end
 
 return Common

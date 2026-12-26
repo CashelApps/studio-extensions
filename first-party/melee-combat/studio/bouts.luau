@@ -1,6 +1,7 @@
 -- Both sides of a bout: how each is set up, and what it does turn by turn.
 -- The try-bout tool fights them by the rules alone, and the popup's stage
 -- sends the same two at each other in a copy of the game.
+local Armoury = require("./armoury")
 local Common = require("./common")
 local Core = Common.Core
 
@@ -11,16 +12,19 @@ local Bouts = {}
 local THROWS = { "light, light, heavy", "heavy, light", "special", "light, heavy, light", "light, light, light, heavy" }
 local KEEPS = { "wait 0.2, parry 0.7", "dodge back, wait 0.2", "guard 0.6", "wait 0.5" }
 
--- One side: its moves, its rules and how close it walks up.
-function Bouts.side(style, feel, moves)
-	local f = Common.meant({ style = style, moves = moves })
+-- One side: its moves, its rules and how close it walks up. `named` is one of
+-- the game's Weapons, by its id or its name, in place of a style.
+function Bouts.side(style, feel, moves, named)
+	local weapon = if Common.given(named) then Armoury.need(named) else nil
+	local f = if weapon then Common.armed(weapon, Common.felt({}, feel)) else Common.meant({ style = style, moves = moves })
+	local rules = if weapon then f.rules else Core.rules(Common.felt({}, feel))
 	if Common.FEELS[feel] == nil then
 		error("There is no feel called " .. feel .. ". Pick " .. Common.list_of(Common.FEEL_ORDER, "or") .. ".", 0)
 	end
 	local reach = 9
 	for _, link in ipairs(f.set.start) do
 		if #link.when == 0 then
-			reach = math.min(reach, f.set.moves[link.to].reach)
+			reach = math.min(reach, f.set.moves[link.to].reach * rules.reach)
 		end
 	end
 	return {
@@ -29,7 +33,8 @@ function Bouts.side(style, feel, moves)
 		text = f.text,
 		own = f.own,
 		set = f.set,
-		rules = Core.rules(Common.felt({}, feel)),
+		rules = rules,
+		weapon = weapon and weapon.id,
 		-- Close enough for its shortest opening.
 		near = Core.plain(math.floor(reach * 8) / 10),
 	}

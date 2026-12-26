@@ -35,6 +35,16 @@
       ],
       "description": "The second side's style."
     },
+    "one_weapon": {
+      "type": "string",
+      "maxLength": 120,
+      "description": "One of the game's own Weapons for the first side to fight with, by its id or its name, in place of a style."
+    },
+    "two_weapon": {
+      "type": "string",
+      "maxLength": 120,
+      "description": "One of the game's own Weapons for the second side to fight with, in place of a style."
+    },
     "one_feel": {
       "type": "string",
       "enum": [

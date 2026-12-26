@@ -1,0 +1,8 @@
+{
+  "type": "object",
+  "properties": {
+    "weapon": { "type": "string", "maxLength": 128, "description": "The Weapon to open, by its id or its name." }
+  },
+  "required": ["weapon"],
+  "additionalProperties": false
+}

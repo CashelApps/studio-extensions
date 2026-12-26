@@ -1,0 +1,282 @@
+{
+  "about": "A Weapon's moves are read, drawn over, practised and fought with",
+  "space": "3d",
+  "start": [
+    {
+      "edit": "create_scene",
+      "scene": "main",
+      "name": "Main"
+    },
+    {
+      "edit": "create_object",
+      "object": "hero",
+      "name": "Hero",
+      "parent": {
+        "scene": "main"
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "hero",
+        "key": "position"
+      },
+      "value": {
+        "vector3": [
+          0,
+          0.9,
+          0
+        ]
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "hero",
+        "key": "player"
+      },
+      "value": {
+        "int": 1
+      }
+    }
+  ],
+  "steps": [
+    {
+      "tool": "make_fighter",
+      "expect": {
+        "says": "can fight now",
+        "changes": true
+      }
+    },
+    {
+      "tool": "starter_weapons",
+      "arguments": {
+        "arm_the_player": true
+      },
+      "expect": {
+        "says": "Made Iron Sword",
+        "changes": true
+      }
+    },
+    {
+      "tool": "frame_data",
+      "arguments": {
+        "weapon": "Twin Fangs"
+      },
+      "expect": {
+        "says": "Twin Fangs: ",
+        "changes": false
+      }
+    },
+    {
+      "tool": "frame_data",
+      "arguments": {
+        "weapon": "Twin Fangs",
+        "from": "weapon"
+      },
+      "expect": {
+        "says": "best string",
+        "changes": false
+      }
+    },
+    {
+      "tool": "load_moves",
+      "arguments": {
+        "weapon": "Stone Maul"
+      },
+      "expect": {
+        "says": "Stone Maul",
+        "changes": false
+      }
+    },
+    {
+      "tool": "save_moves",
+      "arguments": {
+        "weapon": "Stone Maul",
+        "moves": "start: light swing, heavy drop; swing: slash > light drop; drop: slam"
+      },
+      "expect": {
+        "says": "Stone Maul",
+        "changes": true,
+        "game_has": "start: light swing"
+      }
+    },
+    {
+      "tool": "frame_data",
+      "arguments": {
+        "weapon": "Stone Maul"
+      },
+      "expect": {
+        "says": "2 moves",
+        "changes": false
+      }
+    },
+    {
+      "tool": "save_moves",
+      "arguments": {
+        "weapon": "Stone Maul",
+        "moves": "start: light nowhere"
+      },
+      "expect": {
+        "stops": "nowhere"
+      }
+    },
+    {
+      "tool": "try_bout",
+      "arguments": {
+        "one_weapon": "Hunter's Spear",
+        "two_weapon": "Twin Fangs"
+      },
+      "expect": {
+        "says": "of 10",
+        "changes": false
+      }
+    },
+    {
+      "tool": "try_bout",
+      "arguments": {
+        "one_weapon": "A kettle",
+        "two": "fists"
+      },
+      "expect": {
+        "stops": "no Weapon called A kettle"
+      }
+    },
+    {
+      "tool": "practice",
+      "arguments": {
+        "weapon": "Hunter's Spear"
+      },
+      "expect": {
+        "says": "Hunter's Spear, played against a partner",
+        "changes": true
+      }
+    },
+    {
+      "tool": "practice",
+      "arguments": {
+        "from": "weapon",
+        "weapon": "Iron Sword",
+        "string": "cut, rise"
+      },
+      "expect": {
+        "says": "Iron Sword, only cut, rise",
+        "changes": true,
+        "game_has": "Iron Sword, to practise"
+      }
+    },
+    {
+      "tool": "practice",
+      "arguments": {
+        "from": "moves",
+        "moves": "start: light swing; swing: slash",
+        "holds": "Stone Maul"
+      },
+      "expect": {
+        "says": "These moves, played against a partner",
+        "changes": true,
+        "game_has": "Stone Maul, to practise"
+      }
+    },
+    {
+      "tool": "practice",
+      "arguments": {
+        "from": "moves",
+        "moves": "start: light swing; swing: slash",
+        "holds": "Thrown away"
+      },
+      "expect": {
+        "says": "These moves, played against a partner",
+        "changes": true
+      }
+    },
+    {
+      "tool": "practice",
+      "arguments": {
+        "show": "bout",
+        "one_weapon": "Hunter's Spear",
+        "two": "claws"
+      },
+      "expect": {
+        "says": "Hunter's Spear in blue against Claws in orange",
+        "changes": true
+      }
+    },
+    {
+      "tool": "practice",
+      "arguments": {
+        "show": "bout",
+        "one_weapon": "A kettle"
+      },
+      "expect": {
+        "stops": "no Weapon called A kettle"
+      }
+    },
+    {
+      "tool": "pick",
+      "arguments": {
+        "show": "weapon",
+        "weapon": "Iron Sword",
+        "style": "fists",
+        "page": "frames"
+      },
+      "expect": {
+        "changes": false
+      }
+    },
+    {
+      "tool": "pick",
+      "arguments": {
+        "show": "weapon",
+        "weapon": "A kettle"
+      },
+      "expect": {
+        "stops": "no Weapon called A kettle"
+      }
+    },
+    {
+      "tool": "pick",
+      "arguments": {
+        "weapon": "Iron Sword",
+        "page": "weapons"
+      },
+      "expect": {
+        "changes": false
+      }
+    },
+    {
+      "tool": "weapon_range",
+      "arguments": {
+        "weapon": "Iron Sword"
+      },
+      "expect": {
+        "says": "A range with Iron Sword in your hands",
+        "changes": true,
+        "game_has": "weapon-range"
+      }
+    },
+    {
+      "tool": "make_fighter",
+      "arguments": {
+        "who": "rival",
+        "weapon": "Stone Maul"
+      },
+      "expect": {
+        "says": "Stone Maul",
+        "changes": true
+      }
+    },
+    {
+      "tool": "make_fighter",
+      "arguments": {
+        "style": "spear"
+      },
+      "expect": {
+        "says": "Hero is set up again, with the spear style",
+        "changes": true
+      }
+    }
+  ]
+}

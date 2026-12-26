@@ -16,7 +16,8 @@
     "bt_special",
     "bt_dodge",
     "bt_parry",
-    "bt_guard"
+    "bt_guard",
+    "melee_try_weapon"
   ],
   "settings": {
     "style": {
@@ -52,6 +53,14 @@
         "text": ""
       },
       "description": "Its own move set, in words, such as start: light cut, heavy slam; cut: slash > light back; back: backslash; slam: overhead charge 0.8. The combo editor writes and checks it. Blank uses the fighting style."
+    },
+    "weapon": {
+      "label": "Weapon",
+      "kind": {
+        "kind": "data",
+        "of": "weapon"
+      },
+      "description": "One of the game's Weapons from the Assets tab, such as iron-sword, which it holds and fights with: its model, moves, strength and sounds. Blank: it fights with the style above."
     },
     "light": {
       "label": "Light attack button",
@@ -128,7 +137,7 @@
       "default": {
         "text": ""
       },
-      "description": "Other styles it can change to while it plays, such as spear, axe 1.4. A number is how hard it hits with that one, in place of its Power. Blank: only its own."
+      "description": "What else it can change to while it plays: styles and the game's Weapons by their ids, such as spear, axe 1.4, iron-sword. A number is how hard it hits with that one, in place of its Power. Blank: only its own."
     },
     "switch": {
       "label": "Next weapon button",
@@ -139,7 +148,7 @@
       "default": {
         "text": ""
       },
-      "description": "The input action that changes to the next style it carries. Blank: none, and a script can still change it."
+      "description": "The input action that changes to the next thing it carries. Blank: none, and a script can still change it."
     },
     "power": {
       "label": "Power",
@@ -362,19 +371,6 @@
       },
       "description": "The share of its walking pace it keeps behind its guard. 0: it stands still."
     },
-    "hit_stop": {
-      "label": "Hit stop",
-      "kind": {
-        "kind": "number",
-        "min": 0,
-        "max": 4,
-        "step": 0.01
-      },
-      "default": {
-        "number": 1
-      },
-      "description": "How long both freeze for as a blow lands, which makes it feel heavy: 0 never, 1 as written."
-    },
     "lock_range": {
       "label": "Lock-on range",
       "kind": {
@@ -501,27 +497,18 @@
           }
         },
         "stamina": {
-          "label": "Stamina",
+          "label": "Stamina and balance",
           "kind": {
-            "kind": "number",
+            "kind": "vector",
             "min": -1,
             "max": 1000,
             "step": 0.015625
           },
           "default": {
-            "number": -1
-          }
-        },
-        "balance": {
-          "label": "Balance",
-          "kind": {
-            "kind": "number",
-            "min": -1,
-            "max": 1000,
-            "step": 0.015625
-          },
-          "default": {
-            "number": -1
+            "vector": [
+              -1,
+              -1
+            ]
           }
         },
         "combo": {
@@ -649,6 +636,17 @@
               0,
               0
             ]
+          }
+        },
+        "weapon": {
+          "label": "Weapon it was handed, as a number",
+          "kind": {
+            "kind": "int",
+            "min": 0,
+            "max": 2147483647
+          },
+          "default": {
+            "int": 0
           }
         }
       }

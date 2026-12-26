@@ -57,7 +57,7 @@ function Frames.rows(set, rules)
 			damage = move.damage * move.hits * rules.power,
 			on_hit = stun - hit - rest,
 			on_block = held - hit - rest - t(Core.BLOCK_MORE),
-			reach = move.reach,
+			reach = move.reach * rules.reach,
 			stamina = move.stamina,
 			from = from[name] or {},
 			follow = follow,
@@ -110,6 +110,31 @@ function Frames.best(set, rules, pressed, first)
 	return best
 end
 
+-- What a move set is like, in raw numbers: how quickly its opening blows come
+-- out, how hard one of those blows hits, and how far its blows reach: the
+-- furthest that leads on to another, or of its openings where none does.
+function Frames.weigh(set, rules)
+	local rows = {}
+	for _, row in ipairs(Frames.rows(set, rules)) do
+		rows[row.move] = row
+	end
+	local quick, hard, n, reach, opens = 0, 0, 0, 0, 0
+	for _, link in ipairs(set.start) do
+		if #link.when == 0 and link.button ~= "special" then
+			quick += rows[link.to].total
+			hard += rows[link.to].damage
+			opens = max(opens, rows[link.to].reach)
+			n += 1
+		end
+	end
+	for _, name in ipairs(set.order) do
+		if #set.moves[name].links > 0 then
+			reach = max(reach, set.moves[name].reach * rules.reach)
+		end
+	end
+	return { speed = n / max(1, quick), reach = if reach > 0 then reach else opens, power = hard / max(1, n), best = Frames.best(set, rules) }
+end
+
 -- What has to be so before the first blow of a string, said shortly.
 local FIRST = {
 	run = "running", air = "in the air", forward = "forward held", back = "back held", side = "left or right held",
@@ -150,14 +175,14 @@ function Frames.strings(set, rules)
 end
 
 -- Walking up to where a move reaches, as a step of a routine.
-local function come(move)
-	return "come " .. Core.plain(floor(max(0.8, (if move then move.reach else 1.4) * 0.75) * 10 + 0.5) / 10)
+local function come(move, rules)
+	return "come " .. Core.plain(floor(max(0.8, (if move then move.reach * rules.reach else 1.4) * 0.75) * 10 + 0.5) / 10)
 end
 
 -- A routine that throws a set of moves that each follow on light, over and
 -- over: `Moves.alone` makes such a set.
-function Frames.throws(set)
-	return come(set.moves[set.order[1]]) .. string.rep(", light", #set.order) .. ", wait 1.2, home, rise 2"
+function Frames.throws(set, rules)
+	return come(set.moves[set.order[1]], rules) .. string.rep(", light", #set.order) .. ", wait 1.2, home, rise 2"
 end
 
 -- A routine that shows a move set off: walk up, its best string, what heavy
@@ -166,7 +191,7 @@ function Frames.show_off(set, rules)
 	local words = {}
 	local best = Frames.best(set, rules, true)
 	if best.moves[1] then
-		words[1] = come(set.moves[best.moves[1]])
+		words[1] = come(set.moves[best.moves[1]], rules)
 		for _, press in ipairs(best.presses) do
 			words[#words + 1] = string.match(press, "(%a+)$")
 		end
@@ -177,7 +202,7 @@ function Frames.show_off(set, rules)
 			if link.button == button and #link.when == 0 then
 				-- Three of a button in a row, as far as its follow-ups go.
 				local name, n = link.to, 0
-				words[#words + 1] = come(set.moves[name])
+				words[#words + 1] = come(set.moves[name], rules)
 				while name and n < 3 do
 					words[#words + 1] = button
 					n += 1
@@ -307,7 +332,7 @@ function Frames.bout(a, b, seconds)
 				end
 			end
 			local move = Core.striking(me, side.set, now)
-			if move and #me.struck == 0 and Core.touches(move, 1, far, 0, 0.35) then
+			if move and #me.struck == 0 and Core.touches(move, side.rules.reach, far, 0, 0.35) then
 				me.struck = { 1 }
 				local hit = { move = move, charge = me.charge, points = Core.points(move, side.rules, me.charge), from = 0, way = 0 }
 				local got = Core.take(other.me, other.set, other.rules, hit, now)

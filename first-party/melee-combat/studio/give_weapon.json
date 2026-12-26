@@ -1,0 +1,9 @@
+{
+  "type": "object",
+  "properties": {
+    "weapon": { "type": "string", "maxLength": 128, "description": "The Weapon to give, by its id or its name. none takes the one it holds away." },
+    "fighter": { "type": "string", "maxLength": 128, "description": "The id of the fighter to give it to. The player when left out." },
+    "beside": { "type": "boolean", "description": "true adds it beside what the player holds, with a button that changes between them." }
+  },
+  "additionalProperties": false
+}

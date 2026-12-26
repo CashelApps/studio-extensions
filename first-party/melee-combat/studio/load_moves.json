@@ -11,6 +11,11 @@
       "maxLength": 128,
       "description": "The same as fighter."
     },
+    "weapon": {
+      "type": "string",
+      "maxLength": 120,
+      "description": "One of the game's own Weapons, by its id or its name: opens the moves it brings."
+    },
     "style": {
       "type": "string",
       "enum": [
@@ -39,6 +44,7 @@
       "enum": [
         "",
         "fighter",
+        "weapon",
         "style",
         "moves"
       ],

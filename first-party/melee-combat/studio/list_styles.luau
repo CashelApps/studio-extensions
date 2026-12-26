@@ -5,29 +5,6 @@ local Common = require("./common")
 local Frames = require("./frames")
 local Core = Common.Core
 
--- What a style is like, in raw numbers: how quickly its opening blows come
--- out, how far it reaches and how hard one of those blows hits.
-local function weigh(set, rules)
-	local rows = {}
-	for _, row in ipairs(Frames.rows(set, rules)) do
-		rows[row.move] = row
-	end
-	local quick, hard, n, reach = 0, 0, 0, 0
-	for _, link in ipairs(set.start) do
-		if #link.when == 0 and link.button ~= "special" then
-			quick += rows[link.to].total
-			hard += rows[link.to].damage
-			n += 1
-		end
-	end
-	for _, name in ipairs(set.order) do
-		if #set.moves[name].links > 0 then
-			reach = math.max(reach, set.moves[name].reach)
-		end
-	end
-	return { speed = n / math.max(1, quick), reach = reach, power = hard / math.max(1, n), best = Frames.best(set, rules) }
-end
-
 function run(input)
 	local args = input.arguments or {}
 	local picked = Common.given(args.style) or Core.STYLE_ORDER[1]
@@ -38,7 +15,7 @@ function run(input)
 	local rules = Core.rules(Common.felt({}, feel))
 	local styles, raw, most = {}, {}, { speed = 0, reach = 0, power = 0 }
 	for i, key in ipairs(Core.STYLE_ORDER) do
-		raw[i] = weigh(Core.set_for(key, ""), rules)
+		raw[i] = Frames.weigh(Core.set_for(key, ""), rules)
 		for what in pairs(most) do
 			most[what] = math.max(most[what], raw[i][what])
 		end

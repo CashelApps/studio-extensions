@@ -1,0 +1,244 @@
+{
+  "about": "Weapons are made, reshaped, listed, handed over and carried in a 3D game",
+  "space": "3d",
+  "start": [
+    {
+      "edit": "create_scene",
+      "scene": "main",
+      "name": "Main"
+    },
+    {
+      "edit": "create_object",
+      "object": "hero",
+      "name": "Hero",
+      "parent": {
+        "scene": "main"
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "hero",
+        "key": "position"
+      },
+      "value": {
+        "vector3": [
+          0,
+          0.9,
+          0
+        ]
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "hero",
+        "key": "player"
+      },
+      "value": {
+        "int": 1
+      }
+    }
+  ],
+  "steps": [
+    {
+      "tool": "list_weapons",
+      "expect": {
+        "says": "no Weapon yet",
+        "changes": false
+      }
+    },
+    {
+      "tool": "give_weapon",
+      "arguments": {
+        "weapon": "Sunblade"
+      },
+      "expect": {
+        "stops": "no Weapon called Sunblade"
+      }
+    },
+    {
+      "tool": "make_weapon",
+      "arguments": {
+        "name": "Sunblade",
+        "kind": "greatsword",
+        "made_of": "crystal",
+        "glow": "#ffcf6b"
+      },
+      "expect": {
+        "says": "Made Sunblade, a greatsword",
+        "changes": true,
+        "game_has": "cashel.melee_combat.weapon"
+      }
+    },
+    {
+      "tool": "make_weapon",
+      "arguments": {
+        "name": "Sunblade",
+        "kind": "broom"
+      },
+      "expect": {
+        "stops": "should be one of"
+      }
+    },
+    {
+      "tool": "make_weapon",
+      "arguments": {
+        "weapon": "Sunblade",
+        "length": 1.6
+      },
+      "expect": {
+        "says": "Reshaped Sunblade",
+        "changes": true
+      }
+    },
+    {
+      "tool": "make_weapon",
+      "arguments": {
+        "name": "Sunblade",
+        "another": true
+      },
+      "expect": {
+        "says": "Made Sunblade 2",
+        "changes": true
+      }
+    },
+    {
+      "tool": "list_weapons",
+      "expect": {
+        "says": "2 Weapons",
+        "changes": false
+      }
+    },
+    {
+      "tool": "give_weapon",
+      "arguments": {
+        "weapon": "Sunblade"
+      },
+      "expect": {
+        "stops": "no fighter yet"
+      }
+    },
+    {
+      "tool": "make_fighter",
+      "arguments": {
+        "weapon": "Sunblade"
+      },
+      "expect": {
+        "says": "can fight now",
+        "changes": true
+      }
+    },
+    {
+      "tool": "list_weapons",
+      "arguments": {
+        "weapon": "Sunblade"
+      },
+      "expect": {
+        "says": "Held by Hero",
+        "changes": false
+      }
+    },
+    {
+      "tool": "starter_weapons",
+      "arguments": {
+        "look": "low_poly",
+        "arm_the_player": true
+      },
+      "expect": {
+        "says": "Hero holds Iron Sword and carries the rest",
+        "changes": true
+      }
+    },
+    {
+      "tool": "starter_weapons",
+      "expect": {
+        "stops": "all four"
+      }
+    },
+    {
+      "tool": "give_weapon",
+      "arguments": {
+        "weapon": "Sunblade 2",
+        "beside": true
+      },
+      "expect": {
+        "says": "carries Sunblade 2 too",
+        "changes": true
+      }
+    },
+    {
+      "tool": "turn_weapon",
+      "arguments": {
+        "weapon": "Iron Sword"
+      },
+      "expect": {
+        "says": "turned 90 degrees",
+        "changes": true
+      }
+    },
+    {
+      "tool": "make_weapon",
+      "arguments": {
+        "weapon": "Iron Sword",
+        "length": 1.3
+      },
+      "expect": {
+        "says": "you moved is still moved",
+        "changes": true
+      }
+    },
+    {
+      "tool": "make_fighter",
+      "arguments": {
+        "style": "sword",
+        "feel": "duel"
+      },
+      "expect": {
+        "says": "is set up again, with Iron Sword, and carries the",
+        "changes": true
+      }
+    },
+    {
+      "tool": "make_fighter",
+      "arguments": {
+        "style": "axe"
+      },
+      "expect": {
+        "says": "It no longer holds Iron Sword",
+        "changes": true
+      }
+    },
+    {
+      "tool": "make_fighter",
+      "arguments": {
+        "weapon": "Iron Sword",
+        "second": "weapon:Sunblade",
+        "third": "spear"
+      },
+      "expect": {
+        "says": "with Iron Sword, and carries the Sunblade and spear too",
+        "changes": true
+      }
+    },
+    {
+      "tool": "list_fighters",
+      "expect": {
+        "says": "Iron Sword",
+        "changes": false
+      }
+    },
+    {
+      "tool": "give_weapon",
+      "arguments": {
+        "weapon": "none"
+      },
+      "expect": {
+        "says": "holds no Weapon of the game's now",
+        "changes": true
+      }
+    }
+  ]
+}

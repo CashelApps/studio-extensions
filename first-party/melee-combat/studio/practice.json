@@ -10,7 +10,7 @@
         "bout",
         "bars"
       ],
-      "description": "What to watch. moves, the usual: a style's, a fighter's or a move set's strings. blow: one kind of blow. bout: two styles against each other. bars: the player in a fight with the fight bars on screen, which only the popup plays."
+      "description": "What to watch. moves, the usual: a style's, a fighter's, a Weapon's or a move set's strings. blow: one kind of blow. bout: two styles or Weapons against each other. bars: the player in a fight with the fight bars on screen, which only the popup plays."
     },
     "style": {
       "type": "string",
@@ -30,6 +30,11 @@
       ],
       "description": "A ready-made style's moves."
     },
+    "weapon": {
+      "type": "string",
+      "maxLength": 120,
+      "description": "One of the game's own Weapons to practise with, by its id or its name, in place of a style."
+    },
     "moves": {
       "type": "string",
       "maxLength": 8000,
@@ -45,10 +50,16 @@
       "enum": [
         "",
         "fighter",
+        "weapon",
         "style",
         "moves"
       ],
       "description": "Which of them to use when several are given."
+    },
+    "holds": {
+      "type": "string",
+      "maxLength": 120,
+      "description": "With moves, the Weapon they are thrown with, by its id or its name. A style's own when left out."
     },
     "string": {
       "type": "string",
@@ -146,6 +157,11 @@
       ],
       "description": "The first side's style, for bout. It is tinted blue."
     },
+    "one_weapon": {
+      "type": "string",
+      "maxLength": 120,
+      "description": "One of the game's own Weapons for the first side of a bout, in place of a style."
+    },
     "two": {
       "type": "string",
       "enum": [
@@ -162,6 +178,11 @@
         "staff"
       ],
       "description": "The second side's style, for bout. It is tinted orange."
+    },
+    "two_weapon": {
+      "type": "string",
+      "maxLength": 120,
+      "description": "One of the game's own Weapons for the second side of a bout, in place of a style."
     },
     "one_feel": {
       "type": "string",

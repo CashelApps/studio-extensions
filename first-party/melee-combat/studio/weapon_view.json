@@ -1,0 +1,49 @@
+{
+  "viewer": "model",
+  "live": "model",
+  "handed": {"model": "model"},
+  "trial": {"tool": "show_swing", "values_of": "weapon_shape"},
+  "make": false,
+  "clock": {"seconds": {"key": "clock", "in": "answer"}, "loop": true},
+  "style": {"shading": "lit", "backdrop": "dark", "lighting": "studio", "grid": true, "shadow": true, "controls": "few"},
+  "views": [
+    {"name": "Flat side", "yaw": 0, "pitch": 0},
+    {"name": "Edge on", "yaw": 90, "pitch": 0},
+    {"name": "In the hand", "yaw": 25, "pitch": 10, "zoom": 4, "at": "grip"},
+    {"name": "Its tip", "yaw": 25, "pitch": 10, "zoom": 4, "at": "edge_to"},
+    {"name": "The whole swing", "yaw": 35, "pitch": 20, "zoom": 0.45}
+  ],
+  "tools": [
+    {"kind": "button", "label": "Swing it", "about": "Plays the blow on this model, as a fighter holding it throws it.", "icon": "play", "does": "play", "group": "swing"},
+    {"kind": "choice", "key": "blow", "label": "Blow", "about": "Which button's blow it shows, or the string of them worth the most.", "options": ["Light", "Heavy", "Special", "Best string"], "default": "Light", "group": "swing"},
+    {"kind": "switch", "key": "slow", "label": "Slow motion", "about": "Four times slower. The numbers stay as they are in the game.", "icon": "gauge", "default": false, "group": "swing"},
+    {"kind": "switch", "key": "show_path", "label": "Its path", "about": "The line its tip flies along, and what the blow does as it lands.", "icon": "route", "default": true, "group": "swing"},
+
+    {"kind": "point", "key": "grip", "label": "Set the grip", "about": "Click where the palm closes on it, or drag the mark there.", "icon": "pin", "shortcut": "Shift+G", "in": "asset", "colour": "#ff9f43", "place": "left", "group": "hold"},
+    {"kind": "direction", "key": "forward", "label": "Set where it points", "about": "From the grip to its tip. A blow turns it so this leads.", "icon": "arrowUp", "in": "asset", "from": "grip", "colour": "#4dd4ac", "place": "left", "group": "hold"},
+    {"kind": "line", "keys": ["edge_from", "edge_to"], "label": "Set its sharp edge", "about": "Click where the edge starts, by the hand, and then where it ends, at the tip.", "icon": "minus", "shortcut": "Shift+E", "in": "asset", "colour": "#7cc4ff", "place": "left", "group": "hold"},
+    {"kind": "button", "label": "Fit it for me", "about": "Measures the model and finds its handle, its tip and its sharp edge.", "icon": "wand", "tool": "fit_weapon", "place": "left", "group": "fit"},
+    {"kind": "button", "label": "Turn its edge", "about": "Has the next side of it lead a blow, a quarter of the way round.", "icon": "spin", "tool": "turn_weapon", "args": {"by": 90}, "place": "left", "group": "fit"},
+
+    {"kind": "button", "label": "Shape it", "about": "Everything the forge can change about it.", "icon": "tune", "opens": "weapon_shape", "place": "right", "group": "shape"},
+    {"kind": "slider", "key": "length", "label": "Length", "about": "From the hand to the tip. The forge draws it again.", "min": 0.15, "max": 3, "step": 0.01, "unit": "m", "in": "weapon_shape", "tool": "make_weapon", "args": {"only": "length"}, "place": "right", "group": "shape"},
+    {"kind": "slider", "key": "curve", "label": "Curve", "about": "How far its blade bows towards its edge.", "min": -1, "max": 1, "step": 0.01, "in": "weapon_shape", "tool": "make_weapon", "args": {"only": "curve"}, "place": "right", "group": "shape"},
+    {"kind": "slider", "key": "wear", "label": "Wear", "about": "How old and scratched it is.", "min": 0, "max": 1, "step": 0.01, "in": "weapon_shape", "tool": "make_weapon", "args": {"only": "wear"}, "place": "right", "group": "shape"},
+    {"kind": "colour", "key": "metal", "label": "Blade", "about": "The colour of its blade or its head.", "in": "weapon_shape", "tool": "make_weapon", "args": {"only": "metal"}, "place": "right", "group": "shape"},
+    {"kind": "colour", "key": "trim", "label": "Trim", "about": "The colour of its guard, its pommel and its bands.", "in": "weapon_shape", "tool": "make_weapon", "args": {"only": "trim"}, "place": "right", "group": "shape"},
+
+    {"kind": "readout", "key": "damage", "label": "Damage", "in": "answer", "digits": 1, "place": "top", "group": "numbers"},
+    {"kind": "readout", "key": "reach", "label": "Reach", "in": "answer", "unit": "m", "digits": 1, "place": "top", "group": "numbers"},
+    {"kind": "readout", "key": "wind_up", "label": "Lands in", "in": "answer", "unit": "s", "digits": 2, "place": "top", "group": "numbers"},
+    {"kind": "readout", "key": "lasts", "label": "Start to end", "in": "answer", "unit": "s", "digits": 2, "place": "top", "group": "numbers"},
+
+    {"kind": "menu", "label": "More", "icon": "more", "group": "more", "tools": [
+      {"kind": "button", "label": "Turn it slowly", "icon": "spin", "does": "spin"},
+      {"kind": "button", "label": "Show its wires", "icon": "wire", "does": "wireframe"},
+      {"kind": "button", "label": "Show the grid", "icon": "grid", "does": "grid"},
+      {"kind": "button", "label": "Use this view as its picture", "about": "Lists show the Weapon as you see it here, and the forge leaves that picture alone. One Undo takes it back.", "icon": "image", "does": "picture", "key": "picture", "in": "asset"},
+      {"kind": "button", "label": "Save a picture", "icon": "camera", "does": "picture"}
+    ]}
+  ],
+  "about": "How it lies in the hand and moves through a blow. Set its grip and its edge on the model, and press Swing it. Nothing in your game plays or changes until you change the Weapon."
+}

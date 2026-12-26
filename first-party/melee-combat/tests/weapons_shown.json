@@ -1,0 +1,209 @@
+{
+  "about": "A Weapon is played in its 3D view, tried on a range and tried in the running game",
+  "space": "3d",
+  "start": [
+    {
+      "edit": "create_scene",
+      "scene": "main",
+      "name": "Main"
+    },
+    {
+      "edit": "create_object",
+      "object": "hero",
+      "name": "Hero",
+      "parent": {
+        "scene": "main"
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "hero",
+        "key": "position"
+      },
+      "value": {
+        "vector3": [
+          0,
+          0.9,
+          0
+        ]
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "hero",
+        "key": "player"
+      },
+      "value": {
+        "int": 1
+      }
+    }
+  ],
+  "steps": [
+    {
+      "tool": "try_weapon",
+      "arguments": {
+        "weapon": "Iron Sword"
+      },
+      "expect": {
+        "stops": "Make the player a fighter"
+      }
+    },
+    {
+      "tool": "make_fighter",
+      "expect": {
+        "says": "can fight now",
+        "changes": true
+      }
+    },
+    {
+      "tool": "starter_weapons",
+      "arguments": {
+        "arm_the_player": true
+      },
+      "expect": {
+        "says": "Made Iron Sword",
+        "changes": true
+      }
+    },
+    {
+      "tool": "show_swing",
+      "arguments": {
+        "weapon": "Iron Sword"
+      },
+      "expect": {
+        "says": "Iron Sword, ",
+        "changes": false
+      }
+    },
+    {
+      "tool": "show_swing",
+      "arguments": {
+        "weapon": "Iron Sword",
+        "blow": "Best string",
+        "slow": true,
+        "show_path": false
+      },
+      "expect": {
+        "says": "seconds from start to end",
+        "changes": false
+      }
+    },
+    {
+      "tool": "show_swing",
+      "arguments": {
+        "weapon": "Stone Maul",
+        "blow": "Heavy"
+      },
+      "expect": {
+        "says": "Stone Maul, ",
+        "changes": false
+      }
+    },
+    {
+      "tool": "show_swing",
+      "arguments": {
+        "weapon": "Twin Fangs",
+        "blow": "Special"
+      },
+      "expect": {
+        "says": "Twin Fangs, ",
+        "changes": false
+      }
+    },
+    {
+      "tool": "show_swing",
+      "arguments": {
+        "weapon": "Excalibur"
+      },
+      "expect": {
+        "stops": "no Weapon called Excalibur"
+      }
+    },
+    {
+      "tool": "make_weapon",
+      "arguments": {
+        "weapon": "Iron Sword",
+        "only": "length",
+        "length": 1.4,
+        "curve": 0.9
+      },
+      "expect": {
+        "says": "Reshaped Iron Sword",
+        "changes": true
+      }
+    },
+    {
+      "tool": "make_weapon",
+      "arguments": {
+        "weapon": "Iron Sword",
+        "read": true
+      },
+      "expect": {
+        "says": "The form shows how Iron Sword is shaped",
+        "changes": false
+      }
+    },
+    {
+      "tool": "weapon_range",
+      "arguments": {
+        "weapon": "Iron Sword",
+        "drill": "Fights back"
+      },
+      "expect": {
+        "says": "The target fights back",
+        "changes": true
+      }
+    },
+    {
+      "tool": "weapon_range",
+      "arguments": {
+        "weapon": "Iron Sword",
+        "drill": "sleeps"
+      },
+      "expect": {
+        "stops": "no routine called sleeps"
+      }
+    },
+    {
+      "tool": "try_weapon",
+      "arguments": {
+        "weapon": "Twin Fangs"
+      },
+      "expect": {
+        "says": "You hold Twin Fangs now",
+        "changes": false
+      }
+    },
+    {
+      "tool": "try_weapon",
+      "arguments": {
+        "back": true
+      },
+      "expect": {
+        "says": "what you started with",
+        "changes": false
+      }
+    },
+    {
+      "tool": "try_weapon",
+      "arguments": {},
+      "expect": {
+        "stops": "Say which Weapon"
+      }
+    },
+    {
+      "tool": "open_weapon",
+      "arguments": {
+        "weapon": "Hunter's Spear"
+      },
+      "expect": {
+        "says": "Opened Hunter's Spear",
+        "changes": false
+      }
+    }
+  ]
+}

@@ -1,8 +1,8 @@
 -- The try-bout tool: two sides fight by the plugin's own rules, with no
--- game, so a style can be weighed against another in a moment. They fight
--- ten times, each time starting elsewhere in what they know and taking
--- turns to move first, and the popup shows one of the winner's bouts. The
--- same sides always fight the same ten.
+-- game, so a style or a Weapon can be weighed against another in a moment.
+-- They fight ten times, each time starting elsewhere in what they know and
+-- taking turns to move first, and the popup shows one of the winner's bouts.
+-- The same sides always fight the same ten.
 local Bouts = require("./bouts")
 local Common = require("./common")
 local Frames = require("./frames")
@@ -38,8 +38,8 @@ end
 
 function run(input)
 	local args = input.arguments or {}
-	local one = Bouts.side(Common.given(args.one) or "sword", Common.given(args.one_feel) or "balanced", args.one_moves)
-	local two = Bouts.side(Common.given(args.two) or "fists", Common.given(args.two_feel) or "balanced")
+	local one = Bouts.side(Common.given(args.one) or "sword", Common.given(args.one_feel) or "balanced", args.one_moves, args.one_weapon)
+	local two = Bouts.side(Common.given(args.two) or "fists", Common.given(args.two_feel) or "balanced", nil, args.two_weapon)
 	if one.name == two.name then
 		one.name, two.name = one.name .. " (first)", two.name .. " (second)"
 	end

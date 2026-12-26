@@ -166,6 +166,19 @@
         "number": 0.35
       }
     },
+    "hit_stop": {
+      "label": "Hit stop",
+      "kind": {
+        "kind": "number",
+        "min": 0,
+        "max": 4,
+        "step": 0.01
+      },
+      "default": {
+        "number": 1
+      },
+      "description": "How long both freeze for as a blow lands, which makes it feel heavy: 0 never, 1 as written."
+    },
     "swing_sound": {
       "label": "Swing sound",
       "kind": {
@@ -309,6 +322,18 @@
           },
           "default": {
             "int": 0
+          }
+        },
+        "hands": {
+          "label": "On tick its hands went up, below 0 when they went down",
+          "kind": {
+            "kind": "number",
+            "min": -1000000000000,
+            "max": 1000000000000,
+            "step": 1
+          },
+          "default": {
+            "number": 0
           }
         },
         "health": {
