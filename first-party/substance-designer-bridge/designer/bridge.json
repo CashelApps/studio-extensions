@@ -1,0 +1,28 @@
+{
+  "app": "Substance 3D Designer",
+  "find": {
+    "macos": [
+      "/Applications/Adobe Substance 3D Designer/Adobe Substance 3D Designer.app/Contents/MacOS/Adobe Substance 3D Designer",
+      "/Applications/Adobe Substance 3D Designer*/Adobe Substance 3D Designer.app/Contents/MacOS/Adobe Substance 3D Designer",
+      "~/Applications/Adobe Substance 3D Designer/Adobe Substance 3D Designer.app/Contents/MacOS/Adobe Substance 3D Designer",
+      "~/Library/Application Support/Steam/steamapps/common/Substance 3D Designer*/Adobe Substance 3D Designer.app/Contents/MacOS/Adobe Substance 3D Designer"
+    ],
+    "windows": [
+      "C:/Program Files/Adobe/Adobe Substance 3D Designer/Adobe Substance 3D Designer.exe",
+      "C:/Program Files/Adobe/Adobe Substance 3D Designer*/Adobe Substance 3D Designer.exe",
+      "C:/Program Files (x86)/Steam/steamapps/common/Substance 3D Designer*/Adobe Substance 3D Designer.exe"
+    ],
+    "linux": [
+      "/opt/Adobe/Adobe_Substance_3D_Designer/Adobe_Substance_3D_Designer",
+      "~/.local/share/Steam/steamapps/common/Substance 3D Designer*/Adobe_Substance_3D_Designer"
+    ]
+  },
+  "version": [],
+  "job": ["--startup-script", "${script}"],
+  "open": ["--startup-script", "${script}"],
+  "script": "py",
+  "sends": ["glb"],
+  "brings": ["glb"],
+  "get": "https://www.adobe.com/products/substance3d/apps/designer.html",
+  "seconds": 600
+}

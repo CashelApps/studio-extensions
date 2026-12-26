@@ -1,0 +1,20 @@
+{
+  "type": "object",
+  "properties": {
+    "asset": {
+      "type": "string",
+      "description": "The model asset's id. Not needed when pressed on a model in Assets or Objects."
+    },
+    "material": {
+      "type": "string",
+      "maxLength": 64,
+      "description": "The graph to open when the material package holds more than one. Leave out when it holds one."
+    },
+    "normal_format": {
+      "type": "string",
+      "enum": ["directx", "opengl"],
+      "description": "Which way the graph's normal map faces. Designer's own graphs face DirectX's way, the default."
+    }
+  },
+  "additionalProperties": false
+}

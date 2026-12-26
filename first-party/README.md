@@ -16,6 +16,8 @@ These are the plugins made by Cashel. Each folder contains a Studio plugin manif
 | [Bridge for Maya](maya-bridge/docs/index.md) | Edit models, rigs and animation in your installed copy of Maya, or clean up, rename bones or bake animation in the background. | A copy of a small rigged character |
 | [Bridge for Photoshop](photoshop-bridge/docs/index.md) | Edit pictures in your own Photoshop on a Mac, or resize a set, play an action, export layers as sprites or make a texture tile in the background. | A copy of a small texture |
 | [Bridge for REAPER](reaper-bridge/docs/index.md) | Edit sounds and music in your installed copy of REAPER, or trim, normalise, loop, vary and split them into stems. | A copy of a short sound effect |
+| [Bridge for Substance 3D Designer](substance-designer-bridge/docs/index.md) | Make a model's material in your installed copy of Substance 3D Designer, or change its sliders from the assistant. | A copy of a small model with a UV map |
+| [Bridge for Substance 3D Painter](substance-painter-bridge/docs/index.md) | Paint a model in your installed copy of Substance 3D Painter, or texture it in one go with a smart material. | A copy of a small model with a UV map |
 | [Bridge for Tiled](tiled-bridge/docs/index.md) | Edit a 2D level, or have the assistant change it, in your installed copy of Tiled. | A copy of a small Tiled map |
 | [Camera Kit](camera-kit/docs/index.md) | Frame a target, follow a path or switch cameras by priority. | Two shots with different priorities |
 | [Dialogue and Quests](dialogue-quests/docs/index.md) | Give characters conversations and link them to quest objectives. | A short conversation with two choices |

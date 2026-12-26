@@ -1,0 +1,67 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Cashel. See NOTICE-cashel.substance-designer-bridge.txt.
+"""Set a material's sliders in Designer and bring the model back with its maps.
+
+A hidden job: Designer opens the model's material package (a plain one
+the first time), sets the inputs the assistant gave, computes the maps,
+puts them on the model, saves the package and closes.
+"""
+
+import os
+import sys
+
+sys.dont_write_bytecode = True
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+
+import cashel_designer as designing  # noqa: E402
+import cashel_job as job  # noqa: E402
+
+TOOL = "render_material"
+FAILED = "Designer could not render this material. Check the GLB and your local work folder."
+
+
+def run(app, folder):
+    handoff = job.read_job(folder, TOOL)
+    arguments = handoff["arguments"]
+    entry = handoff["objects"][0]
+    known = {"asset", "inputs", "size", "material", "normal_format"}
+    job.require(set(arguments) <= known, f"Give only: {', '.join(sorted(known))}.")
+    size = job.choice(arguments, "size", 1024, designing.SIZES)
+    directx = job.choice(arguments, "normal_format", "directx", ("directx", "opengl")) == "directx"
+    wanted = job.words(arguments, "material", 64)
+    inputs = arguments.get("inputs", {})
+    path = job.checked(os.path.join(handoff["work"], entry["asset"] + ".sbs"))
+    made = not os.path.isfile(path)
+    package = designing.starter(app, path) if made else designing.load(app, path)
+    run.package = package
+    graph = designing.graph_of(package, wanted)
+    changed = designing.set_inputs(graph, inputs)
+    designing.set_size(graph, size)
+    count = designing.bring_back(graph, folder, entry, directx)
+    app.getPackageMgr().savePackage(package)
+    says = (f"Rendered {job.name_of(entry)} at {size} pixels with {changed} input"
+            f"{'s' if changed != 1 else ''} changed, on {count} part{'s' if count != 1 else ''}.")
+    if made:
+        says += " It had no Designer material, so it got a plain one; open it in Designer to build it."
+    return says
+
+
+def main():
+    app, folder = None, None
+    run.package = None
+    try:
+        app = designing.designer()
+        folder = job.job_folder()
+        job.say(folder, says=run(app, folder))
+    except Exception as error:
+        if folder is not None:
+            try:
+                job.say(folder, problem=designing.shown(error, FAILED))
+            except Exception:
+                pass
+    finally:
+        if app is not None:
+            designing.quit_designer(app, run.package)
+
+
+designing.later(0, main)

@@ -1,0 +1,32 @@
+{
+  "app": "Substance 3D Painter",
+  "find": {
+    "macos": [
+      "/Applications/Adobe Substance 3D Painter/Adobe Substance 3D Painter.app/Contents/MacOS/Adobe Substance 3D Painter",
+      "/Applications/Adobe Substance 3D Painter*/Adobe Substance 3D Painter.app/Contents/MacOS/Adobe Substance 3D Painter",
+      "~/Applications/Adobe Substance 3D Painter/Adobe Substance 3D Painter.app/Contents/MacOS/Adobe Substance 3D Painter",
+      "~/Library/Application Support/Steam/steamapps/common/Substance 3D Painter*/Adobe Substance 3D Painter.app/Contents/MacOS/Adobe Substance 3D Painter"
+    ],
+    "windows": [
+      "C:/Program Files/Adobe/Adobe Substance 3D Painter/Adobe Substance 3D Painter.exe",
+      "C:/Program Files/Adobe/Adobe Substance 3D Painter*/Adobe Substance 3D Painter.exe",
+      "C:/Program Files (x86)/Steam/steamapps/common/Substance 3D Painter*/Adobe Substance 3D Painter.exe"
+    ],
+    "linux": [
+      "/opt/Adobe/Adobe_Substance_3D_Painter/Adobe_Substance_3D_Painter",
+      "~/.local/share/Steam/steamapps/common/Substance 3D Painter*/Adobe_Substance_3D_Painter"
+    ]
+  },
+  "version": [],
+  "job": [],
+  "open": [],
+  "loads_from": {
+    "setting": "SUBSTANCE_PAINTER_PLUGINS_PATH",
+    "folder": "painter/loader"
+  },
+  "script": "py",
+  "sends": ["glb"],
+  "brings": ["glb"],
+  "get": "https://www.adobe.com/products/substance3d/apps/painter.html",
+  "seconds": 600
+}

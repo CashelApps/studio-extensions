@@ -1,0 +1,52 @@
+{
+  "id": "cashel.substance-designer-bridge",
+  "name": "Bridge for Substance 3D Designer",
+  "version": "1.0.0",
+  "maker": "Cashel",
+  "licence": "Proprietary, with its Substance 3D Designer scripts under the MIT licence",
+  "description": "Make a Studio model's material in your own Substance 3D Designer, or have the assistant change its sliders. Each save brings the colour, roughness, metal, normal and glow maps back to the same model in one undoable change.",
+  "needs": { "studio_tools": 4, "sockets": 7, "script_api": 1 },
+  "docs": "docs",
+  "skill": "skills/substance-designer-bridge",
+  "reaches": {
+    "reads_game": "Sends the model you pick to Substance 3D Designer as a GLB file.",
+    "changes_game": "Brings the model back with the material's maps on its materials, as a new copy of the same model.",
+    "apps": "Opens Adobe Substance 3D Designer on your computer and runs this plugin's own scripts in it to read your model's material, compute its maps and write the model back."
+  },
+  "studio_parts": [
+    {
+      "kind": "bridge",
+      "id": "designer",
+      "adapter": "designer/bridge.json"
+    },
+    {
+      "kind": "tool",
+      "id": "edit_in_designer",
+      "runs": "bridge",
+      "script": "designer/edit.py",
+      "app": "open",
+      "description": "Open a model's material in Substance 3D Designer to build or change its graph. Each save of the linked package sends the model back with the material's maps on every part. A model with no material yet gets a plain one. The model needs a UV map.",
+      "input": "studio/edit_in_designer.json",
+      "faces": [
+        { "socket": "tab.assets.item", "label": "Make material in Substance Designer" },
+        { "socket": "tab.objects.item", "label": "Make material in Substance Designer" }
+      ]
+    },
+    {
+      "kind": "tool",
+      "id": "render_material",
+      "runs": "bridge",
+      "script": "designer/render.py",
+      "description": "Set a model's Designer material sliders by their input names, compute its maps at a size, and bring the model back with them in one undoable change. Designer shows while it works and keeps the new values. Run list_material_inputs first to learn the names. The assistant chooses the values, so it has no button.",
+      "input": "studio/render_material.json"
+    },
+    {
+      "kind": "tool",
+      "id": "list_material_inputs",
+      "runs": "bridge",
+      "script": "designer/inputs.py",
+      "description": "Say which sliders a model's Designer material has, with each one's kind and value, and which maps its graph gives. It changes nothing.",
+      "input": "studio/list_material_inputs.json"
+    }
+  ]
+}

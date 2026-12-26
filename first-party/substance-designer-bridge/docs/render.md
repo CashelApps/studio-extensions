@@ -1,0 +1,17 @@
+# Change a material's sliders
+
+Ask the assistant to change a model's Designer material, for example "make the crate's material rougher" or "tint the barrel dark brown". The assistant reads the sliders with `list_material_inputs`, then sets them with `render_material`. Designer opens, sets the sliders, computes the maps, puts them on the model, saves the package with the new values and closes. The model comes back as one change you can undo.
+
+- Sliders are the graph's own inputs, the ones its parameter panel shows. A plain graph has none: build the graph in Designer first, and expose the settings you want the assistant to reach as inputs.
+- `inputs` names each slider by its input name, with a number, true or false, text, a colour as `#RRGGBB`, or a list of numbers.
+- `size` is each map's width and height: 1024 pixels unless given. Use 512 or less for small or pixel-art games. The size is saved into the package's graph with the sliders, so the next save from Designer makes maps of that size too.
+
+The job has ten minutes. A model with no material yet gets the plain one, so the next **Make material in Substance Designer** carries on from it.
+
+```cashel-call
+{
+  "tool": "render_material",
+  "arguments": { "asset": "crate", "size": 512 },
+  "expect": { "says": "Rendered" }
+}
+```

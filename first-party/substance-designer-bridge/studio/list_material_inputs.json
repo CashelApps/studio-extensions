@@ -1,0 +1,15 @@
+{
+  "type": "object",
+  "properties": {
+    "asset": {
+      "type": "string",
+      "description": "The model asset's id."
+    },
+    "material": {
+      "type": "string",
+      "maxLength": 64,
+      "description": "The graph to read when the material package holds more than one."
+    }
+  },
+  "additionalProperties": false
+}

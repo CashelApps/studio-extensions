@@ -14,7 +14,8 @@ EXTENSIONS = {".json", ".txt", ".md", ".lua", ".luau", ".py", ".glsl", ".js"}
 EXPECTED = {"aseprite-bridge", "audacity-bridge", "behaviour-trees", "blender-bridge", "camera-kit",
             "dialogue-quests", "figma-bridge", "gimp-bridge", "krita-bridge",
             "ldtk-bridge", "magicavoxel-bridge", "maya-bridge", "photoshop-bridge",
-            "project-health", "reaper-bridge", "river-tools", "tiled-bridge",
+            "project-health", "reaper-bridge", "river-tools",
+            "substance-designer-bridge", "substance-painter-bridge", "tiled-bridge",
             "toon-looks"}
 # Plugins whose scripts call an app's own library are under a licence that fits it, and
 # the manifest's licence names that part.
@@ -23,6 +24,8 @@ LICENCES = {
     "gimp-bridge": "Proprietary, with its GIMP scripts under the MIT licence",
     "krita-bridge": "Proprietary, with its Krita scripts under the MIT licence",
     "photoshop-bridge": "Proprietary, with its Photoshop scripts under the MIT licence",
+    "substance-designer-bridge": "Proprietary, with its Substance 3D Designer scripts under the MIT licence",
+    "substance-painter-bridge": "Proprietary, with its Substance 3D Painter scripts under the MIT licence",
 }
 # Changes to existing notices need explicit review, including the MIT component.
 NOTICES = {
@@ -40,6 +43,8 @@ NOTICES = {
     "maya-bridge": "d5ba17e76f529be5f625f67fcc05a1ae48f2b43793dd8c3b2f1fcdf200f211cd",
     "photoshop-bridge": "1be89d118fc1d8a1a59f77bf9a953dc14f288be55f664cf3ecbe8969309d6ce3",
     "reaper-bridge": "b4a8333f9b544bcdf97cc889d0a8c8d77be9545b3d49150a18e531d03b27d6b6",
+    "substance-designer-bridge": "88e996bcfd1f3d990beb44b0addd0c607ef5c6128aceb9a0bbff5f8809c4fd4e",
+    "substance-painter-bridge": "18692adaabda59ec803b4977435ed8c5bc13975b5467d7cbd1d46e46c7a3bf72",
     "tiled-bridge": "da88f66bb2d6e8525edcccc247fe9b20d4242eec9efd9ff6ea0df6fc949dad6a",
 }
 
