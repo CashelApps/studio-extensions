@@ -13,7 +13,7 @@ is pressed to go from one move to the next. **Start** holds the first moves.
    that fit, the one that waits for the most is taken.
 4. Join each follow-up to the move it leads to.
 5. Press **Check and play**. Mistakes are marked on their cards. With none,
-   [Practice](frames.md) opens and plays your moves against a partner.
+   [Practice](practice.md) opens and plays your moves against a partner.
 6. Press **Give to the fighter**. Moves that came from a Weapon go back to
    it, for whoever holds it.
 

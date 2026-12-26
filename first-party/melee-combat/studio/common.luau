@@ -17,6 +17,13 @@ Common.TITLE = "Melee combat"
 -- The popup, whose values every page but the combo editor keeps; the bar
 -- above the combo editor; and the editor's own drawing.
 Common.PANEL, Common.BAR, Common.EDITOR = "fight", "moves_bar", "combos"
+-- The popup's page that each of its tabs is on. A page keeps the tab it is
+-- turned to under its own id and `_tab`. The combo editor has none.
+Common.TABS = {
+	make = "fighters", fighters = "fighters", bars = "fighters",
+	weapons = "weapons", compare = "weapons",
+	frames = "practice", bout = "practice", blows = "practice",
+}
 
 -- WORDS ----------------------------------------------------------------
 
@@ -731,11 +738,11 @@ function Common.show(panel, values, emptied)
 	studio.write_panel({ part = panel, state = state })
 end
 
--- Puts the combo editor's moves on show in Practice and Frame data, every
+-- Puts the combo editor's moves on show under Frame data in Practice, every
 -- string of them, held as a fighter of `style` holds them, or with the
 -- Weapon they were drawn from, by its id.
 function Common.practise(moves, style, weapon)
-	local shown = { from = "moves", moves = moves, style = style, holds = weapon, string = "" }
+	local shown = { from = "moves", moves = moves, style = style, holds = weapon, string = "", practice_tab = "frames" }
 	Common.show(Common.PANEL, shown, if weapon then nil else { "holds" })
 end
 

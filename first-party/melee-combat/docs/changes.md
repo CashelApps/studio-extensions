@@ -8,10 +8,14 @@
   and draws one again when you change its shape.
 - A model or a picture you brought in is measured and fitted to the hand.
 - Four starter Weapons that fight nothing like each other.
+- Four pages where there would have been nine. **Fighters** makes them, tunes
+  them and puts the bars on the screen. **Weapons** has yours and compares them.
+  **Practice** has the frame data, the bouts and every blow, each on a tab of
+  its own. The combo editor keeps its page.
 - A Weapons page that plays one on a copy of your game.
-- Compare weapons: every Weapon in one table you can type into, up to four
-  models side by side, two charts, and a button that makes them as strong as
-  each other.
+- **Compare**, on that page: every Weapon in one table you can type into, up to
+  four models side by side, two charts, and a button that makes them as strong
+  as each other.
 - A 3D view of the open Weapon, where you set its grip and its sharp edge on
   the model, play each of its blows, reshape it with sliders and take the
   picture that lists show.
@@ -20,8 +24,8 @@
 - A Weapons button in the game you are playing: try one, keep it, and see how
   far your last blow reached.
 - **Open** in the right-click menu of a fighter that holds a Weapon.
-- The combo editor, Practice and frame data, and Try a bout take a Weapon as
-  well as a style. Your character throws the moves with it in hand, a string
+- The combo editor and Practice take a Weapon as well as a style, and so does
+  a bout. Your character throws the moves with it in hand, a string
   you pick too, and Practice on moves drawn from a Weapon does the same.
 - `take_weapon` and `weapon` in the `melee` contract, so a chest or a shop
   can hand one over.
@@ -32,6 +36,8 @@
 - Hits land in online games. Making a fighter gives the World the script time
   a swing needs there: make the fighters of an older game again.
 - The hand holds the weapon by its grip, whatever the move.
+- The fighter you are tuning plays beside its settings. Before, that view never
+  came up.
 - `melee.balance` is now the second number of `melee.stamina`, so a script
   reads both with `local stamina, balance = game.get(hero, "melee.stamina")`.
 - **Hit stop** is with a fighter's looks now, beside its camera shake. A game

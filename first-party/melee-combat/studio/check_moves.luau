@@ -74,7 +74,7 @@ function run(input)
 		-- The practice keeps the last moves that read until these do.
 		if wrong == 0 then
 			shown.moves = text
-			page = "frames"
+			page = Common.TABS.frames
 			local held = Common.weapon(graph.id)
 			Common.practise(text, nil, held and held.id)
 		end

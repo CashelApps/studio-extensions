@@ -174,7 +174,7 @@ function run(input)
 	if show == "bars" then
 		-- A routine plays the person's own fighter here, which no game wants kept.
 		if not (input.handed or {}).trying then
-			error("The bars play on a copy of the game, on the popup's Bars on screen page. To put them in the game, use add_bars.", 0)
+			error("The bars play on a copy of the game, under Bars on screen on the popup's Fighters page. To put them in the game, use add_bars.", 0)
 		end
 		return on_screen(args, outline, player)
 	end

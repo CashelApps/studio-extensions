@@ -9,7 +9,7 @@
     "style": {
       "type": "string",
       "enum": ["", "fists", "kickboxer", "sword", "greatsword", "daggers", "spear", "sword_and_shield", "hammer", "axe", "claws", "staff"],
-      "description": "The style to show on the popup's first page."
+      "description": "The style to show under Make a fighter."
     },
     "fighter": { "type": "string", "maxLength": 128, "description": "The fighter to show, by its object id." },
     "weapon": { "type": "string", "maxLength": 128, "description": "The Weapon to show, by its id or its name." },
@@ -21,13 +21,13 @@
     "blow": {
       "type": "string",
       "enum": ["", "jab", "cross", "hook", "uppercut", "elbow", "knee", "kick", "roundhouse", "sweep", "stomp", "bash", "tackle", "flurry", "dive", "slash", "backslash", "rising", "overhead", "thrust", "spin", "slam", "swipe", "bite", "pounce"],
-      "description": "The kind of blow to watch on the page of every blow."
+      "description": "The kind of blow to watch under Every blow."
     },
     "row": { "type": "object", "description": "The row of a table that was pressed: its move or its blow is shown." },
     "page": {
       "type": "string",
       "enum": ["", "make", "fighters", "weapons", "compare", "combos", "frames", "bout", "blows", "bars"],
-      "description": "The page of the popup to open."
+      "description": "The part of the popup to open. On the Fighters page: make, fighters, the ones in the game, and bars. On Weapons: weapons and compare. On Practice: frames, bout and blows. combos is the combo editor."
     }
   },
   "additionalProperties": false
