@@ -5,8 +5,11 @@ beside the sliders. The game itself changes only when you press **Put it
 in the game**, and that is one change with one Undo.
 
 Click the water to place her, or drag her handles to move and turn her.
-**Show her sizes** marks her length, beam, height and how much water she
-needs.
+Buttons in the view look at **Her side**, **Her bow**, **Off her bow** or
+**From above**, whichever way she lies, and so do the keys 1 to 4 once you
+click in it. **Her sizes** (S) marks her length, beam, height and how much
+water she needs. **Hull** and **Sails** change her colours there, and the
+colours further down the page follow.
 
 Beam, hull depth, weight, keel, sails, mast, power, rudder and pump are
 shares of what this kind of boat has at this size, where 100% is usual.

@@ -1,14 +1,14 @@
 {
   "id": "cashel.boats-and-sea",
   "name": "Boats and Sea",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "maker": "Cashel",
   "licence": "Proprietary",
   "description": "Design boats and sail them on any water in a 3D game. Sixteen kinds, from a raft to a brig, each float, heel, flood and sink by their own size and weight. Add storms, races with rivals and on-screen gauges, all from one Dockyard screen or by asking the assistant.",
   "category": "plugin",
   "needs": {
     "studio_tools": 5,
-    "sockets": 28,
+    "sockets": 30,
     "script_api": 237
   },
   "docs": "docs",

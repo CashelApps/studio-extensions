@@ -65,7 +65,7 @@ local function leaning(w, args, d, k)
 	local heading = place.sight(at.x, at.z, d.length * 2, at.heading, place.boats(nil))
 	local drawings, look, boat = stage.leaning(k, at.x, at.water.level, at.z, heading, heel)
 	float.build(w, d, boat, scene, { moors = false })
-	return drawings, look, `{Dock.title(d)}, leaned {math.floor(heel + 0.5)}°. Press Play to let her go.`
+	return drawings, look, `{Dock.title(d)}, leaned {math.floor(heel + 0.5)}°. Press Play to let her go.`, -heading
 end
 
 -- Holed: her side and the sea seen through, the water in each hold, and all
@@ -96,7 +96,7 @@ local function holed(w, args, d, k)
 		end
 	end
 	w:give(BOAT, "hull", { starts = harbour.hurt(ship, run, frame) })
-	return drawings, look, `{Dock.title(d)}, {Dock.lasting(frame.seconds)} after the hole. Press Play to see it go on.`
+	return drawings, look, `{Dock.title(d)}, {Dock.lasting(frame.seconds)} after the hole. Press Play to see it go on.`, -heading
 end
 
 local SHOWS = { sailing = sailing, leaning = leaning, holed = holed }
@@ -114,7 +114,8 @@ function run(input)
 	end
 	stage.lens(harbour.lens())
 	local w = yard.writer()
-	local drawings, look, says = (SHOWS[args.show or "sailing"] or sailing)(w, args, d, k)
+	local drawings, look, says, turned = (SHOWS[args.show or "sailing"] or sailing)(w, args, d, k)
 	studio.apply_game_edits({ edits = w.edits, reason = "Show " .. Dock.title(d) })
-	return { says = says, drawings = drawings, look = look }
+	-- Named views go round her, whichever way she lies.
+	return { says = says, drawings = drawings, look = look, stage = if turned then { turned = turned } else nil }
 end
