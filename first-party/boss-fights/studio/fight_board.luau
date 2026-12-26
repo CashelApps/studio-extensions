@@ -4,7 +4,6 @@
 local Bar = require("./bar")
 local Game = require("./game")
 local Rules = require("../game/rules")
-local View = require("./view")
 local Window = require("./window")
 
 local tidy = Rules.tidy
@@ -139,7 +138,7 @@ function run()
 	local arena = at.fight ~= "" and Game.arena(at.fight) or nil
 	local shown = {
 		there = fight ~= nil, name = fight and fight.name or "", line = "", standing = false, waves = 0, full = false,
-		arena = arena ~= nil, no_arena = fight ~= nil and arena == nil, arena_line = "", turns_line = "", alone = false,
+		arena = arena ~= nil, no_arena = fight ~= nil and arena == nil, arena_line = "", turns_line = "", alone = false, fought = false,
 	}
 	local come = {}
 	if fight then
@@ -159,10 +158,10 @@ function run()
 				icon = role.icon, role = role.word, tone = role.tone, comes = one.wave > 0,
 			}
 		end
-		-- The fields count as they stand, so the drawing follows them.
+		-- The fields count as they stand, so the words follow them.
 		local said = unsaved.fits and Window.draft("g", state) or {}
 		local draft = { turns = said.turns or fight.turns, far_turns = said.far_turns or fight.far_turns }
-		shown.turns = View.turns(draft, near, far)
+		shown.fought = near + far > 0
 		if near + far == 0 then
 			shown.turns_line = "Bring somebody in to see who attacks when."
 		elseif near + far == 1 then
@@ -175,8 +174,6 @@ function run()
 				shown.turns_line ..= (near > 0 and " " or "") .. (shoot == 0 and "Shooters wait for a turn like the others." or shoot .. " more may shoot from far off.")
 			end
 		end
-	else
-		shown.turns = View.turns(Rules.plain_fight(), 0, 0)
 	end
 
 	local stands = {}
@@ -199,13 +196,11 @@ function run()
 
 	local who = {
 		there = fighter ~= nil, name = "", role = "", tone = "neutral", icon = "user", line = "", health = 0, placed_line = "", placed = false,
-		attacks = 0, rows = "few", full = false, phases = 0, phases_full = false, none = fighter ~= nil and #fighter.attacks == 0,
+		attacks = 0, full = false, phases = 0, phases_full = false, changes = false, none = fighter ~= nil and #fighter.attacks == 0,
 	}
-	local attacks, phases, uses = {}, {}, {}
-	local plain = fighter or Rules.fighter({}, "fighter")
+	local attacks, phases, uses, lasts = {}, {}, {}, {}
 	if fighter then
 		local role = ROLES[fighter.role]
-		who.rows = #fighter.attacks <= 4 and "few" or #fighter.attacks <= 8 and "some" or "many"
 		local n = stands[at.fighter] or 0
 		who.name, who.role, who.tone, who.icon = fighter.name, role.word, role.tone, role.icon
 		who.line = fighter.health .. " health, " .. many(#fighter.attacks, "attack") .. (#fighter.phases > 1 and ", " .. many(#fighter.phases, "phase") or "")
@@ -213,6 +208,7 @@ function run()
 		who.placed_line = n > 0 and (n == 1 and "One stands in the scene." or n .. " stand in the scene.")
 			or fighter.object ~= "" and "It comes in with a wave or a call." or "It isn't in the scene yet."
 		who.health, who.attacks, who.phases = fighter.health, #fighter.attacks, #fighter.phases
+		who.changes = #fighter.phases > 1
 		who.full, who.phases_full = #fighter.attacks >= Rules.MOST_ATTACKS, #fighter.phases >= Rules.MOST_PHASES
 		for i, one in ipairs(fighter.attacks) do
 			attacks[i] = {
@@ -228,6 +224,11 @@ function run()
 			for _, attack in ipairs(fighter.attacks) do
 				n_used += Rules.used_in(attack, i) and 1 or 0
 			end
+			local after = fighter.phases[i + 1]
+			lasts[i] = {
+				phase = one.name ~= "" and one.name or "Phase " .. i,
+				health = math.floor(((i == 1 and 1 or one.at) - (after and after.at or 0)) * 100 + 0.5),
+			}
 			phases[i] = {
 				id = tostring(i), name = one.name ~= "" and one.name or "Phase " .. i, line = phase_line(book, one, i == 1),
 				from = i == 1 and "From full health" or "From " .. math.floor(one.at * 100 + 0.5) .. "% health", attacks = many(n_used, "attack"),
@@ -245,7 +246,7 @@ function run()
 	return {
 		says = "", ready = Game.ready(look), not_ready = not Game.ready(look), some = #fights > 0, none = #fights == 0, nobody = #fighters == 0,
 		fights = fights, fight = shown, comes = come, fighters = fighters, fighter = who, attacks = attacks, phases = phases, uses = uses,
-		reach = View.reaches(plain, at.attack), health = View.health(plain, at.phase_at),
+		lasts = lasts,
 		next_name = follows and follows.name or "Nothing", next_there = follows ~= nil,
 		phase_name = phases[at.phase_at] and phases[at.phase_at].name or "",
 		call_name = called and called.name or "Nobody", call_there = called ~= nil,

@@ -69,6 +69,13 @@ local function wanted(kit, arguments)
 		end
 	end
 	local weapon = book.weapon[forms.chosen(arguments.w_id) or forms.chosen(arguments.b_weapon) or ""] or book.weapons[1]
+	-- With the parts and the finish the page has on it, saved or not.
+	local fields = table.clone(arguments)
+	fields.w_id = weapon.id
+	local now = trying.weapon(kit, fields)
+	if now then
+		return now.book, now.build
+	end
 	return book, Rules.start(book, weapon.id)
 end
 
@@ -138,17 +145,15 @@ function showing.run(arguments, fires: boolean?, trial: boolean?)
 	local answer
 	if #moved > 0 then
 		common.join(more, common.save(kit, { edits = edits, reason = `Move {name}'s {string.lower(util.join(moved))}` }))
-		answer = common.tell(arguments, "fitting", common.say(`What goes in {name}'s {string.lower(util.join(moved))} slot sits there now, and {name} is on a stand near where the player starts.`, more))
+		answer = common.tell(arguments, common.say(`What goes in {name}'s {string.lower(util.join(moved))} slot sits there now, and {name} is on a stand near where the player starts.`, more))
 	else
 		common.apply(edits, `Stand up {name}`)
 		-- Tried out on a page, nothing has gone in the game yet.
 		local first = `{name} is on a stand near where the player starts.`
-		if trial and arguments.shows == "part" then
-			first = `Press Play to fire {name} at the target. Drag a part to move where it sits, then press Make it.`
-		elseif trial then
-			first = if fires then `Press Play to fire {name} at the target.` else `{name} wears this finish.`
+		if trial then
+			first = if fires then `Press Play to fire {name} at the target.` else `{name} in these colours.`
 		end
-		answer = common.tell(arguments, "fitting", common.say(first, more))
+		answer = common.tell(arguments, common.say(first, more))
 	end
 	-- A page's live view looks from here, in a Studio that can be told.
 	answer.look = look

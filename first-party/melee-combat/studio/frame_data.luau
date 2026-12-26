@@ -1,13 +1,17 @@
 -- The frame-data tool: how long each move takes, who can act first once it
--- lands or is blocked, which follow-ups nobody gets out of, the best string
--- and what is worth fixing. The popup reads it live and charts each move's
--- wind-up, hitting and recovery.
+-- lands or is blocked, which follow-ups nobody gets out of, the strings
+-- worth knowing and what is worth fixing. The popup reads it live, charts
+-- each move's wind-up, hitting and recovery, and shows up close the one
+-- that is being watched.
 local Common = require("./common")
 local Frames = require("./frames")
 local Moves = require("./moves")
 local Core = Common.Core
 
 local TONES = { punch = "yellow", kick = "blue", weapon = "red", body = "purple" }
+
+-- How the card of what is on show looks.
+local CHOSEN = "blue"
 
 local function signed(n)
 	return (if n > 0 then "+" else if n < 0 then "−" else "") .. math.abs(n)
@@ -21,7 +25,7 @@ function run(input)
 	local args = input.arguments or {}
 	local ok, f = pcall(Common.meant, args, input.handed)
 	if not ok then
-		return { title = "Nobody yet", moves = {}, count = 0, chart = {}, best = "", best_presses = "", notes = {}, none = true, says = tostring(f) }
+		return { title = "Nobody yet", moves = {}, count = 0, chart = {}, best = "", best_presses = "", strings = {}, notes = {}, none = true, says = tostring(f) }
 	end
 	local rows = Frames.rows(f.set, f.rules)
 	local moves, chart = {}, {}
@@ -61,6 +65,23 @@ function run(input)
 		wrong[#wrong + 1] = note
 	end
 	local presses = table.concat(best.presses, ", ")
+	-- What is on show: one move, a string of them or everything.
+	local string_of = Common.given(args.string) or ""
+	local whole = #Moves.named(f.set, string_of) == 0
+	local picked, strings = nil, {}
+	for _, row in ipairs(moves) do
+		picked = if row.move == string_of then row else picked
+	end
+	for i, one in ipairs(Frames.strings(f.set, f.rules)) do
+		strings[i] = {
+			moves = one.moves,
+			press = one.press,
+			damage = Core.plain(one.damage) .. " damage",
+			best = one.moves == table.concat(best.moves, ", "),
+			chosen = one.moves == string_of,
+			look = if one.moves == string_of then CHOSEN else "default",
+		}
+	end
 	local best_words = if #best.moves == 0
 		then "Nothing starts a fight yet."
 		else Core.plain(best.damage) .. " damage in " .. best.hits .. (if best.hits == 1 then " hit" else " hits") .. ": " .. table.concat(best.moves, ", ")
@@ -72,7 +93,14 @@ function run(input)
 		chart = chart,
 		best = best_words,
 		best_presses = presses,
+		best_moves = table.concat(best.moves, ", "),
 		best_damage = best.damage,
+		strings = strings,
+		picked = picked,
+		whole = whole,
+		whole_look = if whole then CHOSEN else "default",
+		playing = if whole then "Every string" else string_of,
+		ready = true,
 		notes = wrong,
 		unsure = #wrong > 0,
 		says = f.name .. ": " .. #moves .. " moves. The best string is " .. best_words

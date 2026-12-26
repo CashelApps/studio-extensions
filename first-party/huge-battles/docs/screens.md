@@ -5,8 +5,9 @@ to look round with, a card for every regiment they lead, and the orders and
 formations for the ones they picked. Every button works with a mouse, a
 finger or a gamepad.
 
-There are five looks: plain, pixel, storybook, sci-fi and cartoon. Press one
-to see it full size before you choose.
+There are five looks: plain, pixel, storybook, sci-fi and cartoon. Pick one
+and the view plays your own game with those screens on, through the player's
+eyes. Click into it to pick a regiment and give it an order.
 
 Choose what they hold: the map, a sign over each regiment, the buttons that
 slow and stop the battle, and Begin battle.

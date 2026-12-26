@@ -22,6 +22,11 @@ they look like: `heavy cavalry` can be knights, tanks or beetles.
 | Giants | A handful that take a whole regiment to bring down. |
 | Horde | A tide with no nerves and no plan. |
 
+Pick a kind on the page and the view stands a new regiment of it in your
+game, in the look your own soldiers have. Click the ground to stand it
+somewhere else, choose its army, its formation and how many, then press
+**Make it in the game**.
+
 ## Your own kind
 
 Give it a name and the kind it starts from, then say what differs. The

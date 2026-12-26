@@ -1,7 +1,0 @@
-{
-  "viewer": "scene",
-  "trial": {"tool": "test_fire", "values_of": "workshop", "args": {"shows": "build", "take_parts": false}},
-  "make": false,
-  "frame": "changed",
-  "about": "The build the Fitting room has up, its weapon, parts and finish, beside a target with a mark where each shot lands. Playing it fires it."
-}

@@ -1,6 +1,7 @@
 -- The check-moves tool: reads a move set, from words or from the combo
 -- editor, and says what is wrong and what is worth fixing. From the editor,
--- each note lands on its move and the practice above plays the new moves.
+-- each note lands on its move and once nothing is wrong Practice
+-- opens on the new moves.
 local Common = require("./common")
 local Frames = require("./frames")
 local Moves = require("./moves")
@@ -9,7 +10,7 @@ local Core = Common.Core
 function run(input)
 	local args = input.arguments or {}
 	local text = Common.given(args.moves)
-	local kept, graph, ids, notes
+	local kept, graph, ids, notes, page
 	if text == nil then
 		kept = studio.read_panel({ part = Common.EDITOR })
 		graph = Moves.find(kept, args.graph)
@@ -73,6 +74,8 @@ function run(input)
 		-- The practice keeps the last moves that read until these do.
 		if wrong == 0 then
 			shown.moves = text
+			page = "frames"
+			Common.practise(text)
 		end
 		Common.show(Common.BAR, shown)
 	end
@@ -80,6 +83,7 @@ function run(input)
 		reads = wrong == 0,
 		moves = text,
 		notes = found,
+		page = page,
 		says = title .. ". " .. more,
 	}
 end

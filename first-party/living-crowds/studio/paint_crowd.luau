@@ -16,7 +16,6 @@ local function how_full(share)
 end
 
 function run(input)
-	game.needs_3d()
 	local args = input.arguments or {}
 	local crowd = game.crowd(input, args.crowd)
 	if crowd.place ~= "streets" and crowd.place ~= "area" then
@@ -26,7 +25,8 @@ function run(input)
 	local function add(does, points, reach, strength)
 		local own = {}
 		for _, at in ipairs(points) do
-			local right, back = paint.to_crowd(at[1], at[#at], crowd.at, crowd.turn)
+			local on = if game.flat() then game.at(at) else at
+			local right, back = paint.to_crowd(on[1], on[#on], crowd.at, crowd.turn)
 			table.insert(own, { right, back })
 		end
 		if #own > 0 then
@@ -40,7 +40,7 @@ function run(input)
 		add(stroke.does or "more", stroke.points, stroke.reach, stroke.strength)
 	end
 	-- A stage looks down on the crowd's own ground, outlined.
-	local seen = if game.trying(input) then view.over(crowd, game.roads()) else {}
+	local seen = if game.trying(input) then game.staged(view.over(game.pictured(crowd), game.roads(), game.flat() ~= nil)) else {}
 	if #strokes == 0 and not args.clear then
 		return {
 			says = "Drag over the ground where “" .. crowd.name .. "” should be busier, quieter or empty.",

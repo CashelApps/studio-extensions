@@ -48,6 +48,46 @@ function holding.built_in(player)
 	return on, weapon
 end
 
+-- Whether `object` is a weapon a player holds or fires, so set-up can take it
+-- without being asked: not a fist, a turret or a thing that is thrown.
+local function held(object, held_ids, flat): boolean
+	if game.behaviour_of(object, common.KINDS.gun) then
+		return false
+	end
+	if flat then
+		return object.player and game.behaviour_of(object, "shooter") ~= nil
+	end
+	local on, weapon = game.behaviour_of(object, "weapon")
+	if not on then
+		return false
+	end
+	local kind = weapon.settings.kind or "hitscan"
+	if kind ~= "hitscan" and kind ~= "projectile" then
+		return false
+	end
+	return held_ids[object.id] or object.player or game.behaviour_of(object, "holdable") ~= nil
+end
+
+--- The game's own weapons that aren't the workshop's yet: what players hold,
+--- carry or fire.
+function holding.guns(flat: boolean)
+	local held_ids, out = {}, {}
+	for _, object in game.objects() do
+		local _, pack = game.behaviour_of(object, "pack")
+		for _, name in HOLDS do
+			if pack and type(pack.settings[name]) == "string" then
+				held_ids[pack.settings[name]] = true
+			end
+		end
+	end
+	for _, object in game.objects() do
+		if held(object, held_ids, flat) then
+			table.insert(out, object)
+		end
+	end
+	return out
+end
+
 --- Takes the gun `on` off `player`'s body.
 function holding.put_away(edits, player, on)
 	table.insert(edits, { edit = "detach_behaviour", object = player.id, behaviour = on })

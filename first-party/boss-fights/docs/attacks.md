@@ -3,12 +3,15 @@
 An attack warns, strikes and rests. The warning is drawn on the ground
 in the exact shape that will hurt, so what the player sees is what hits.
 
-The drawing in the middle is the attack from above, to scale. Drag
-**Moment** to run it, and pick whether the player walks out or stands
-still. The line under it shows the same moments: yellow for the warning,
-dark yellow once it stops following the player, red for the strike, green
-while the fighter stands open, and blue for the time the player needs to
-get out. If blue runs past red, nobody gets out in time.
+The view in the middle is your own fighter doing the attack over and over
+in your own game, to a copy of your player. Turn the camera, zoom in, or
+hold it still like any other view. Pick whether the player walks out or
+stands still, and how far away they are. Change a number and it plays
+again with the new one, before anything is saved.
+
+Under it stands whether a player gets out and with how much time to
+spare, and how long the attack warns, strikes and leaves the fighter open
+to hits.
 
 Its numbers are on the right:
 
@@ -129,7 +132,7 @@ Adding a beam that only the second phase uses:
 }
 ```
 
-What the page draws, for the attack that is picked:
+What the page says of the attack that is picked:
 
 ```cashel-call
 {
@@ -168,6 +171,53 @@ What the page draws, for the attack that is picked:
   "tool": "attack_view",
   "expect": {
     "changes": false
+  }
+}
+```
+
+What the live view runs. It only ever plays on the view's own copy of the
+game, so called without `trial` it is refused:
+
+```cashel-call
+{
+  "start": [
+    {
+      "edit": "create_scene",
+      "scene": "main",
+      "name": "Main"
+    },
+    {
+      "edit": "create_object",
+      "object": "hero",
+      "name": "Hero",
+      "parent": {
+        "scene": "main"
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "hero",
+        "key": "player"
+      },
+      "value": {
+        "int": 1
+      }
+    },
+    {
+      "edit": "replace_module",
+      "module": "encounters",
+      "language": "luau",
+      "source": "return {\n\tbook = 1,\n\tfighters = {\n\t\twarden = {\n\t\t\tname = \"The Warden\", role = \"boss\", health = 300,\n\t\t\tphases = { { name = \"Calm\" }, { name = \"Furious\", at = 0.5, speed = 1.3 } },\n\t\t\tattacks = {\n\t\t\t\t{ id = \"slam\", name = \"Slam\", shape = \"circle\", at = \"ahead\", radius = 2.6, far = 5, warn = 0.4 },\n\t\t\t\t{ id = \"charge\", name = \"Charge\", shape = \"line\", at = \"ahead\", length = 11, width = 2, near = 4, far = 11, warn = 1.2 },\n\t\t\t},\n\t\t},\n\t\thusk = { name = \"Husk\", role = \"helper\", health = 20, attacks = { { id = \"snap\", name = \"Snap\", radius = 1.6, far = 1.5, warn = 0.9 } } },\n\t},\n\tfights = {\n\t\tgate = { name = \"The gate\", waves = { { { fighter = \"warden\", count = 1 } } } },\n\t},\n}\n"
+    }
+  ],
+  "tool": "rehearse",
+  "arguments": {
+    "shows": "attack"
+  },
+  "expect": {
+    "stops": "on a copy of the game"
   }
 }
 ```

@@ -16,7 +16,7 @@ local BODIES = {
 			{ "box", 0, 0.94, -0.35, 0.34, 0.07, 0.04, "#ffb14a", true },
 			{ "box", -0.82, 0.55, 0, 0.42, 0.5, 0.62, "#6d7686" }, { "box", 0.82, 0.55, 0, 0.42, 0.5, 0.62, "#6d7686" },
 			{ "box", -0.84, -0.1, -0.1, 0.3, 0.95, 0.34, "#4b5260" }, { "box", 0.84, -0.1, -0.1, 0.3, 0.95, 0.34, "#4b5260" },
-			{ "box", 0.86, -0.42, -0.85, 0.26, 0.26, 1.5, "#8a93a3" },
+			{ "box", 0.87, -0.42, -0.85, 0.26, 0.26, 1.5, "#8a93a3" },
 		},
 	},
 	beast = {
@@ -53,7 +53,7 @@ local BODIES = {
 			{ "box", 0, 0.22, 0, 0.82, 0.78, 0.46, "#8b94a6" }, { "box", 0, 0.86, 0, 0.4, 0.44, 0.44, "#a4adbd" },
 			{ "box", 0, 0.88, -0.22, 0.3, 0.06, 0.04, "#8fe3ff", true }, { "box", 0, 1.16, 0.06, 0.08, 0.26, 0.5, "#b3283a" },
 			{ "box", 0, 0.05, 0.28, 0.76, 1.3, 0.05, "#b3283a" },
-			{ "box", 0.52, 0, -0.75, 0.07, 0.12, 1.5, "#dfe7f2" }, { "box", 0.52, 0, 0.02, 0.1, 0.12, 0.36, "#b0792f" },
+			{ "box", 0.52, 0, -0.75, 0.07, 0.12, 1.5, "#dfe7f2" }, { "box", 0.52, 0, 0.02, 0.1, 0.15, 0.36, "#b0792f" },
 		},
 	},
 	soldier = {
@@ -104,6 +104,18 @@ local function rests(look, node)
 	end
 	local model = type(node.bind) == "table" and node.bind.model
 	return type(model) == "string" and -Game.lowest(model) * tall or tall
+end
+Figures.rests = rests
+
+-- How tall a fighter is, by the model or the plain body it wears.
+function Figures.tall(look, node)
+	local body = look.three_d and node.scale or node.size
+	local tall = type(body) == "table" and tonumber(body[2]) or 1
+	local model = look.three_d and type(node.bind) == "table" and node.bind.model
+	if type(model) == "string" then
+		return Game.model(model).tall * tall
+	end
+	return look.three_d and tall * 2 or tall
 end
 
 -- Stands a 3D fighter that got a model on the model's own feet, where it
@@ -201,7 +213,7 @@ function Figures.make(edits, look, one)
 		edits[#edits + 1] = Game.set(id, "shape", { text = "capsule" })
 		edits[#edits + 1] = Game.set(id, "body", { text = "kinematic" })
 		edits[#edits + 1] = Game.sized(look, id, s, s, s)
-		Game.behave(edits, id, "move", "character.move")
+		Game.behave(edits, id, "move", "character.move", { facing = { text = "movement" } })
 		local parts = {}
 		for i, p in ipairs(shape.parts) do
 			parts[i] = id .. "-part-" .. i
@@ -264,7 +276,7 @@ function Figures.source(sheet)
 end
 
 -- The first free number after an object's id, which is what its copy goes by.
-local function next_id(id, taken)
+function Figures.next_id(id, taken)
 	local word = string.sub(id, 1, 52)
 	local used = {}
 	for _, one in ipairs(Game.ask({ name = word .. "*", fields = {} })) do
@@ -281,9 +293,9 @@ end
 -- Copies an object with everything it holds. It answers the ids the edit
 -- gives the copy and what that holds.
 function Figures.copy(edits, source, taken)
-	local id, parts = next_id(source.id, taken), {}
+	local id, parts = Figures.next_id(source.id, taken), {}
 	for i, part in ipairs(Figures.holds(source.id)) do
-		parts[i] = next_id(part, taken)
+		parts[i] = Figures.next_id(part, taken)
 	end
 	edits[#edits + 1] = { edit = "duplicate_objects", objects = { source.id } }
 	return id, parts

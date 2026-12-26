@@ -69,7 +69,8 @@ end
 -- The string of moves worth the most that nobody caught by its first blow
 -- can get out of, on the ground with nothing else going on. `pressed`
 -- leaves out what takes more than pressing buttons, for a routine to throw.
-function Frames.best(set, rules, pressed)
+-- `first` is the one follow-up of the start to begin with.
+function Frames.best(set, rules, pressed, first)
 	local best, spent = { damage = 0, moves = {}, presses = {} }, 0
 	local function t(seconds)
 		return Core.ticks(rules, seconds)
@@ -101,25 +102,71 @@ function Frames.best(set, rules, pressed)
 		end
 		moves[#moves], presses[#presses] = nil, nil
 	end
-	for _, link in ipairs(set.start) do
-		if #link.when == 0 then
+	for _, link in ipairs(if first then { first } else set.start) do
+		if first or #link.when == 0 then
 			go(link.to, Core.link_words(link), {}, {}, 0, if rules.stamina > 0 then rules.stamina else 1e9, 0)
 		end
 	end
 	return best
 end
 
+-- What has to be so before the first blow of a string, said shortly.
+local FIRST = {
+	run = "running", air = "in the air", forward = "forward held", back = "back held", side = "left or right held",
+	block = "while blocking", dodge = "after a dodge", perfect = "after a perfect dodge", parry = "after a parry",
+	behind = "from behind", stunned = "on a reeling rival", down = "on one that is down", low = "on a weak rival",
+	hit = "after a hit", blocked = "after a blocked blow",
+}
+
+-- A move set as strings to read: for each way a fight starts, the one worth
+-- the most, what is pressed for it and when.
+function Frames.strings(set, rules)
+	local strings, seen = {}, {}
+	for _, link in ipairs(set.start) do
+		local best = Frames.best(set, rules, false, link)
+		local moves = table.concat(best.moves, ", ")
+		if moves ~= "" and not seen[moves] then
+			seen[moves] = true
+			local presses, whens = { link.button }, {}
+			for i = 2, #best.presses do
+				-- Every blow of the string lands, so it goes without saying.
+				local press = string.gsub(string.gsub(best.presses[i], "hit%+", ""), "stunned%+", "")
+				presses[i] = (string.gsub(press, "%+", " "))
+			end
+			for i, when in ipairs(link.when) do
+				whens[i] = FIRST[when]
+			end
+			local press, when = table.concat(presses, ", "), table.concat(whens, ", ")
+			local words = if when == "" then press else when .. ": " .. press
+			strings[#strings + 1] = {
+				moves = moves,
+				press = string.upper(string.sub(words, 1, 1)) .. string.sub(words, 2),
+				damage = best.damage,
+				hits = best.hits,
+			}
+		end
+	end
+	return strings
+end
+
+-- Walking up to where a move reaches, as a step of a routine.
+local function come(move)
+	return "come " .. Core.plain(floor(max(0.8, (if move then move.reach else 1.4) * 0.75) * 10 + 0.5) / 10)
+end
+
+-- A routine that throws a set of moves that each follow on light, over and
+-- over: `Moves.alone` makes such a set.
+function Frames.throws(set)
+	return come(set.moves[set.order[1]]) .. string.rep(", light", #set.order) .. ", wait 1.2, home, rise 2"
+end
+
 -- A routine that shows a move set off: walk up, its best string, what heavy
 -- and special start with, a dodge and a guard, over and over.
 function Frames.show_off(set, rules)
-	local function near(name)
-		local move = set.moves[name]
-		return "come " .. Core.plain(floor(max(0.8, (if move then move.reach else 1.4) * 0.75) * 10 + 0.5) / 10)
-	end
 	local words = {}
 	local best = Frames.best(set, rules, true)
 	if best.moves[1] then
-		words[1] = near(best.moves[1])
+		words[1] = come(set.moves[best.moves[1]])
 		for _, press in ipairs(best.presses) do
 			words[#words + 1] = string.match(press, "(%a+)$")
 		end
@@ -130,7 +177,7 @@ function Frames.show_off(set, rules)
 			if link.button == button and #link.when == 0 then
 				-- Three of a button in a row, as far as its follow-ups go.
 				local name, n = link.to, 0
-				words[#words + 1] = near(name)
+				words[#words + 1] = come(set.moves[name])
 				while name and n < 3 do
 					words[#words + 1] = button
 					n += 1
@@ -148,7 +195,7 @@ function Frames.show_off(set, rules)
 			end
 		end
 	end
-	words[#words + 1] = "dodge back, wait 0.4, guard 0.6, rise 2"
+	words[#words + 1] = "dodge back, wait 0.4, guard 0.6, home, rise 2"
 	return table.concat(words, ", ")
 end
 

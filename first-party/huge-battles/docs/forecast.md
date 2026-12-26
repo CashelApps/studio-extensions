@@ -1,7 +1,9 @@
 # Forecast
 
 **Play it out** fights the battle many times over with the game's own rules,
-without starting the game. It takes a moment, and then shows:
+on the ground your armies stand on, without starting the game. Hills and
+slopes slow a regiment here as they do in the game. It takes a moment, and
+then shows:
 
 - how often your army wins, and how long the battle takes;
 - how many soldiers are left on each side as it goes on;

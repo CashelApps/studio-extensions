@@ -127,7 +127,7 @@ function run(input)
 		table.insert(more, `{same} the game has already stayed as {if string.match(same, "^1 [^,]*$") and not string.find(same, " and ") then "it was" else "they were"}`)
 	end
 	if bare > 0 then
-		table.insert(more, `{bare} of them {if bare == 1 then "has" else "have"} no model here yet, so press Draw missing models on the Overview`)
+		table.insert(more, `{bare} of them {if bare == 1 then "has" else "have"} no model here yet, so press Draw them on the Weapons page`)
 	end
 	common.join(more, common.save(kit, { reason = "Bring a weapon kit" }))
 	local first = if new then `Brought {new}.` elseif newer then `Brought {newer} over the game's own.` else "Nothing in it is new here."
@@ -137,5 +137,5 @@ function run(input)
 			shown[key] = value
 		end
 	end
-	return common.tell(arguments, "share", common.say(first, more), shown)
+	return common.tell(arguments, common.say(first, more), shown)
 end

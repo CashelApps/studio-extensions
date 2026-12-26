@@ -31,7 +31,7 @@ local WHOLES = { "rallies", "breaks", "seed" }
 
 function run(input)
 	local a = input.arguments or {}
-	local model = Army.read()
+	local model = Army.read(a.level)
 	Army.need_read(model)
 	if not model.battle then
 		Army.take_parts(model)
@@ -58,7 +58,7 @@ function run(input)
 	settings.starts = Window.one_of(a.starts, { "at_once", "on_begin" }, "a way to start")
 	for army = 1, Army.MOST do
 		local name = Say.given(a[`name_{army}`])
-		if name and #name > 40 then
+		if name and (utf8.len(name) or #name) > 40 then
 			error("An army's name holds up to 40 letters.", 0)
 		end
 		settings[`name_{army}`] = name

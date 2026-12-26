@@ -28,7 +28,6 @@ local WORDS = {
 			cards = { "How each part of the open slot stands", 200, "" },
 			marks = { "How each finish and ready-made build stands", 200, "" },
 			bars = { "Its ratings, now and next", 64, "" },
-			facts = { "Its figures, now and next", 120, "" },
 			spray = { "Where its shots land", 80, "" },
 			code = { "Its share code", 120, "" },
 			says = { "What the bench says", 120, "" },

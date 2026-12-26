@@ -266,6 +266,12 @@
       "maximum": 20000,
       "description": "The middle of the field, metres (in a 2D game, down the picture); 0 if unset."
     },
+    "turn": {
+      "type": "number",
+      "minimum": -360,
+      "maximum": 360,
+      "description": "Turns the whole field by this many degrees, to the right as a map has it."
+    },
     "at": {
       "type": "string",
       "description": "An object to set the battle up round, in place of x and z.",
@@ -303,6 +309,18 @@
       "minimum": 1,
       "maximum": 100,
       "description": "How many soldiers each drawn figure stands for; chosen by the battle's size if unset."
+    },
+    "stage": {
+      "type": "string",
+      "description": "Only for the planner's own live views: takes the rest from what its page shows.",
+      "enum": [
+        "new"
+      ]
+    },
+    "level": {
+      "type": "string",
+      "maxLength": 120,
+      "description": "Which level, in a game of several: its scene's id, its name or its number. Left out, it is the one open in the planner."
     }
   },
   "additionalProperties": false

@@ -12,8 +12,9 @@ Pick a feel, or set the rules one by one.
 The rules are the killing pace, how fast regiments lose their nerve and
 tire, how much flanks and high ground count, how often a regiment that ran
 may come back, how much of an army is left when all of it breaks, and how
-much luck there is. The same luck seed plays the same battle again, on every
-player's computer.
+much luck there is. Every battle has luck of its own. Give **Luck's seed** a
+number to have the same battle again each time, on every player's computer,
+for as long as the player gives the same orders.
 
 ## Who leads
 
