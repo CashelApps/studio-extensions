@@ -194,6 +194,9 @@ function jobs.normalise_sound(sounds, args)
     )
     load(sound)
     if loudness then
+      -- Audacity can't measure the loudness of a very quiet sound, so it is
+      -- turned up first.
+      send("Normalize", { PeakLevel = -1, ApplyVolume = true, RemoveDcOffset = false, StereoIndependent = false })
       send("LoudnessNormalization", { LUFSLevel = level, NormalizeTo = 0, StereoIndependent = false, DualMono = true })
       local made = export(sound, sound.seconds)
       if made.peak > -1 then

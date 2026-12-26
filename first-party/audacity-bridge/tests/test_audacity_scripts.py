@@ -177,6 +177,7 @@ class Audacity:
         assert NormalizeTo == 0 and DualMono and not StereoIndependent
         ones = [one for frame in self.chosen[0].sound for one in frame]
         power = math.sqrt(sum(one * one for one in ones) / len(ones))
+        assert db(power) > -55, "the real one fails on a sound this quiet"
         self.level(10 ** (LUFSLevel / 20) / power)
 
     def Amplify(self, _, Ratio, AllowClipping):
@@ -279,8 +280,10 @@ class Scripts(unittest.TestCase):
             self.assertAlmostEqual(db(peak(self.back(asset))), -6, 2)
             self.assertEqual(len(self.back(asset)[0]), channels)
 
+        sounds["faint"] = hum(1, level=0.001)
         self.hidden("normalise_sound", {"to": "loudness", "level": -18}, sounds)
-        self.assertAlmostEqual(db(peak(self.back("soft"))), -18 + db(math.sqrt(2)), 1)
+        for asset in ("soft", "faint"):
+            self.assertAlmostEqual(db(peak(self.back(asset))), -18 + db(math.sqrt(2)), 1)
         said = self.hidden("normalise_sound", {"to": "loudness", "level": -5},
                            {"spike": hum(1, level=0.1) + [(0.9,)]})["says"]
         self.assertIn("held at -1 dB peak", said)
