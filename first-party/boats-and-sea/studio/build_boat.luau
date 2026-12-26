@@ -217,6 +217,8 @@ function run(input)
 		local drawings, look = stage.sizes(Dock.know(d), lies.at, lies.heading, lies.level, toward)
 		answer.look = look
 		answer.drawings = if args.marks == false then nil else drawings
+		-- The views go round her, whichever way she lies.
+		answer.stage = { turned = -lies.heading }
 	end
 	return answer
 end

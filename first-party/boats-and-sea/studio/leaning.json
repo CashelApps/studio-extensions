@@ -10,5 +10,45 @@
   },
   "frame": "changed",
   "make": false,
+  "views": [
+    {
+      "name": "From astern",
+      "shortcut": "1",
+      "yaw": 0,
+      "pitch": 6
+    },
+    {
+      "name": "Her side",
+      "shortcut": "2",
+      "yaw": -90,
+      "pitch": 6
+    },
+    {
+      "name": "From above",
+      "shortcut": "3",
+      "yaw": 0,
+      "pitch": 80
+    }
+  ],
+  "tools": [
+    {
+      "kind": "button",
+      "label": "From astern",
+      "place": "top",
+      "does": "view:From astern"
+    },
+    {
+      "kind": "button",
+      "label": "Her side",
+      "place": "top",
+      "does": "view:Her side"
+    },
+    {
+      "kind": "button",
+      "label": "From above",
+      "place": "top",
+      "does": "view:From above"
+    }
+  ],
   "about": "Your design leaned over on a copy of the game, with her weight and the water's lift marked. Play lets her go."
 }
