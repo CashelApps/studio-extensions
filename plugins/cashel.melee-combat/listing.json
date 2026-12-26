@@ -2,12 +2,12 @@
   "id": "cashel.melee-combat",
   "title": "Melee combat",
   "about": "Hand-to-hand fights for any 2D or 3D game: combos, blocks, parries, dodges, hit reactions, lock-on and stamina, with eleven fighting styles and a combo editor to draw your own.",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "listing": "@cashel/melee-combat",
   "repository": "CashelApps/studio-extensions",
-  "commit": "60130d95091eef4ac419839952fe5c72e1e5cb35",
-  "tag": "melee-combat-v1.0.0",
-  "asset": "cashel.melee-combat-1.0.0.cashelplugin",
-  "sha256": "a92b756082b353976f59eec5b7ed227975f469dc97a4f69f352295fb83d8106d",
-  "bytes": 150315
+  "commit": "12ba842fe955e35381695b60d40e7392be3e463c",
+  "tag": "melee-combat-v1.1.0",
+  "asset": "cashel.melee-combat-1.1.0.cashelplugin",
+  "sha256": "fff11319991742c42169d0ac6064ffefa5d7095eb6fe99abbe5d35c5424aee88",
+  "bytes": 166536
 }
