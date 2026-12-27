@@ -60,8 +60,8 @@ def main():
     app, folder = None, None
     run.package = None
     try:
-        app = designing.designer()
         folder = job.job_folder()
+        app = designing.designer()
         job.say(folder, says=run(app, folder))
     except Exception as error:
         if folder is not None:
@@ -70,8 +70,7 @@ def main():
             except Exception:
                 pass
     finally:
-        if app is not None:
-            designing.quit_designer(app, run.package)
+        designing.quit_designer(app, run.package)
 
 
 designing.later(0, main)

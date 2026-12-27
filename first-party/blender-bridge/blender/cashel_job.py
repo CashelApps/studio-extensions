@@ -193,6 +193,31 @@ def finished(result, reason):
     require("FINISHED" in result, reason)
 
 
+def import_glb(bpy, path):
+    """Bring in a checked GLB and return its new objects, with each clip's notes on its action.
+
+    Blender reads the notes on objects and materials itself, but not those on
+    clips, such as a clip's named moments.
+    """
+    document = check_glb(path)
+    before = set(bpy.data.objects)
+    finished(bpy.ops.import_scene.gltf(filepath=path), "Blender could not import the GLB.")
+    objects = set(bpy.data.objects) - before
+    notes = {clip["name"]: clip["extras"] for clip in document.get("animations", [])
+             if isinstance(clip.get("name"), str) and isinstance(clip.get("extras"), dict)}
+    if notes:
+        for item in objects:
+            for owner in (item, item.data, getattr(item.data, "shape_keys", None)):
+                for track in getattr(getattr(owner, "animation_data", None), "nla_tracks", ()):
+                    for strip in track.strips:
+                        for key, value in notes.get(track.name, {}).items():
+                            try:
+                                strip.action[key] = value
+                            except (TypeError, ValueError, AttributeError):
+                                pass  # Blender has no place for this value.
+    return objects
+
+
 def has_shapes(items):
     return any(item.type == "MESH" and item.data.shape_keys is not None for item in items)
 
@@ -202,8 +227,10 @@ def export_glb(bpy, folder, entry, verify=None, **options):
     with tempfile.NamedTemporaryFile(dir=folder, suffix=".glb", delete=False) as file:
         path = file.name
     try:
+        # Blender keeps the notes a game puts on objects, materials and clips,
+        # such as a clip's named moments, as custom properties. They go back too.
         finished(bpy.ops.export_scene.gltf(
-            filepath=path, export_format="GLB", check_existing=False, **options,
+            filepath=path, export_format="GLB", check_existing=False, export_extras=True, **options,
         ), "Blender cancelled the GLB export.")
         document = check_glb(path)
         if verify:

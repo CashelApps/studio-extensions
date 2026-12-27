@@ -806,7 +806,8 @@ local NEEDS = { "AddMediaItemToTrack", "AddTakeToMediaItem", "PCM_Source_CreateF
   "EnumProjects", "IsProjectDirty", "RecursiveCreateDirectory", "UpdateItemInProject",
   "CalculateNormalization", "GetProjectLength", "defer", "atexit", "ShowMessageBox",
   "time_precise", "SelectProjectInstance", "GetProjectStateChangeCount", "EnumerateFiles",
-  "EnumerateSubdirectories", "DeleteTrack" }
+  "EnumerateSubdirectories", "DeleteTrack", "CountTrackMediaItems", "GetTrackMediaItem",
+  "GetActiveTake", "TakeIsMIDI", "GetMediaItemTake_Source", "GetMediaSourceParent", "GetMediaSourceFileName" }
 
 function J.check_reaper()
   local version = reaper.GetAppVersion and reaper.GetAppVersion() or ""

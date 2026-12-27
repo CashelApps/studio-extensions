@@ -9,6 +9,7 @@ connector, and uses only the public names of Designer's modules.
 
 import math
 import os
+import re
 import shutil
 
 import cashel_glb as glb
@@ -16,6 +17,7 @@ import cashel_job as job
 import cashel_png as png
 
 TITLE = "Bridge for Substance 3D Designer"
+TOO_OLD = "Bridge for Substance 3D Designer needs Designer 12 or newer."
 GRAPH = "material"
 # The usages Designer's outputs carry, and the identifiers and labels
 # a graph made by hand often has instead, for each map a GLB takes.
@@ -29,12 +31,23 @@ SLOTS = {
 }
 SIZES = (256, 512, 1024, 2048)
 MOST_INPUTS = 64
+# The oldest Designer these scripts are for. A release sold on Steam may
+# carry its year instead, and 2022 is the year of version 12.
+LEAST, LEAST_YEAR = 12, 2022
 
 
 def designer():
     """Designer's application. It exists only inside Designer's Python."""
     import sd
-    return sd.getContext().getSDApplication()
+    app = sd.getContext().getSDApplication()
+    try:
+        found = re.search(r"\d+", str(app.getVersion()))
+    except Exception:
+        found = None
+    if found is not None:
+        major = int(found.group())
+        job.require(major >= (LEAST_YEAR if major >= 2000 else LEAST), TOO_OLD)
+    return app
 
 
 def qt():
@@ -56,8 +69,11 @@ def tell(message):
     """Show a short line in Designer, where the person is working."""
     print(message)
     try:
-        _, QtWidgets = qt()
-        box = QtWidgets.QMessageBox(QtWidgets.QMessageBox.Information, TITLE, message)
+        QtCore, QtWidgets = qt()
+        box = QtWidgets.QMessageBox(QtWidgets.QMessageBox.Information, TITLE, "")
+        # A model's name is somebody else's text: show tags in it as they are.
+        box.setTextFormat(QtCore.Qt.PlainText)
+        box.setText(message)
         box.setModal(False)
         box.show()
         tell.boxes = [box]  # Keep it alive until the next one.
@@ -88,6 +104,21 @@ def load(app, path):
     package = app.getPackageMgr().loadUserPackage(path)
     job.require(package is not None, "Designer could not open the model's material.")
     return package
+
+
+def saved_at(app, path):
+    """The open package that is saved at `path` now, or None.
+
+    Save As moves the package a person had open to another file, and the
+    original can then be opened again as a new one.
+    """
+    try:
+        for package in app.getPackageMgr().getUserPackages():
+            if job.same_file(package.getFilePath(), path):
+                return package
+    except Exception:
+        pass
+    return None
 
 
 def graphs(package):

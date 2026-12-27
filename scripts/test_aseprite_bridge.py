@@ -771,6 +771,28 @@ class AsepriteBridge(unittest.TestCase):
         self.assertEqual([len(layer["cels"]) for layer in sprite["layers"]], [1, 0, 1])
         self.assertEqual(sprite["shown"][0], [INK])
 
+    def test_the_window_keeps_what_lies_past_the_edges_and_draws_linked_frames_as_one(self):
+        answer = self.work / f"hero.drawn-{DRAW}.json"
+        folder = self.job(EDIT, "edit_in_aseprite", "open", png(2, 2, [SKY] * 4))
+        actions = [{"act": "wide", "value": LEAF}, {"act": "link"},
+                   {"act": "wait", "path": str(answer), "seconds": 20}]
+        args, env, report_path = self.command("edit.lua", folder, actions)
+        window = subprocess.Popen(args, env=env, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+        stop = time.monotonic() + 20
+        while not (self.work / "hero.open.json").exists() and time.monotonic() < stop:
+            time.sleep(0.05)
+        draw = self.job(DRAW, "draw_in_aseprite", "job", png(2, 2, [SKY] * 4), arguments={
+            "palette": {"k": "#1a1c2c"}, "frames": [{"rows": ["k"]}, {"frame": 2, "x": 1, "y": 1, "rows": ["k"]}]})
+        self.run_script("draw.lua", draw)
+        self.assertIn("says", self.said(draw))
+        report = self.close_window(window, report_path)
+        sprite = [s for s in report["sprites"] if not s.get("closed")][0]
+        # Both frames show what was drawn on each, inside the picture.
+        self.assertEqual(sprite["shown"], [[INK, LEAF, LEAF, INK]] * 2)
+        for cel in sprite["layers"][0]["cels"]:
+            self.assertEqual((cel["x"], cel["y"], cel["w"], cel["h"]), (-1, -1, 4, 4))
+            self.assertEqual(cel["pixels"], [LEAF] * 5 + [INK] + [LEAF] * 4 + [INK] + [LEAF] * 5)
+
 
 class StandIn(unittest.TestCase):
     def test_the_stand_in_and_the_scripts_are_in_the_plugin(self):

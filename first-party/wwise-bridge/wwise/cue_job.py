@@ -15,6 +15,15 @@ LIMIT = 1024 * 1024
 INVALID = "Choose a supported event with its original WAV sounds and try again."
 BAD_JOB = "Choose a sound or music asset and start this tool again from Studio."
 CHANGED = "The project, event or target changed. Inspect the event and try again."
+WAITING = ("A different level change is waiting in REVIEW.txt, so nothing changed. "
+           "Approve that one, or delete the file yourself and ask for this one again.")
+LEFT = "Studio closed or stopped following this watch. Start it again from Studio."
+APPROVE_WITHIN = 15 * 60
+# A proposal somebody may be reading is never swapped for a different one.
+REVIEW_KEPT = 60 * 60
+# Studio writes this file in an open job's folder again every hour.
+OPEN_MARK = ".studio-open"
+MARK_QUIET = 90 * 60
 
 
 class Problem(Exception):
@@ -130,6 +139,7 @@ class Reading:
     target: str
     level: float
     project: str = field(repr=False)
+    target_name: str = "the first target"
 
     def __post_init__(self):
         # Project copies share object IDs. Use the editor's absolute project location
@@ -140,6 +150,10 @@ class Reading:
 
     def identity(self):
         return (self.cue["imported"], self.event_id, self.target, sha256(self.project.encode()).hexdigest())
+
+    def project_name(self):
+        """Just the project's file name, for the person who approves an edit."""
+        return self.project.replace("\\", "/").rstrip("/").split("/")[-1]
 
 
 def local(path, folder=False):
@@ -240,18 +254,52 @@ def approved(work, snapshot, args):
                    event=label(path, 256), event_id=label(event_id), target_id=label(target),
                    current_db=float(snapshot.level), requested_db=float(args["level_db"]),
                    assets=args["assets"], sounds=args.get("sounds", {}), parameters=args.get("parameters", {}))
-    proposal = (b"Change this live project level? Review the event, target and values below.\n"
-                b"To approve once, rename this file to APPROVED.txt and retry within 15 minutes.\n"
-                b"This edit can affect other uses of the target. Save separately in the editor.\n"
-                + encoded(details) + b"\n")
+    # A person reads this part. Every name is one printable line, so none can add a line of its own.
+    words = (f"Change this level in the open project?\n\n"
+             f"Project: {label(snapshot.project_name(), 256)}\n"
+             f"Event: {label(path, 256)}\n"
+             f"What changes: {label(snapshot.target_name, 256)}\n"
+             f"Level now: {float(snapshot.level):g} dB\n"
+             f"New level: {float(args['level_db']):g} dB\n\n"
+             "To approve once, rename this file to APPROVED.txt and retry within 15 minutes.\n"
+             "This edit can affect other uses of the target. Save separately in the editor.\n\n"
+             "The rest is for the bridge, to check that nothing changed since.\n")
+    proposal = words.encode() + encoded(details) + b"\n"
     approval = work / "APPROVED.txt"
     if os.path.lexists(approval):
-        valid = 0 <= time.time() - local(approval).stat().st_mtime <= 900 and read(approval) == proposal
+        valid = 0 <= time.time() - local(approval).stat().st_mtime <= APPROVE_WITHIN and read(approval) == proposal
         approval.unlink()
         check(valid, "Nothing changed. Approval expired or the request changed. Check the project and request again.")
         return True
-    publish(work / "REVIEW.txt", proposal)
+    review = work / "REVIEW.txt"
+    if os.path.lexists(review):
+        recent = time.time() - local(review).stat().st_mtime <= REVIEW_KEPT
+        check(not recent or read(review) == proposal, WAITING)
+    publish(review, proposal)
     return False
+
+
+class StudioOpen:
+    """Whether Studio still follows this job. A program's parent tells that on
+    a Mac or Linux. On Windows it doesn't, so the file Studio writes again
+    every hour does. The wait is counted while this computer is awake."""
+
+    def __init__(self, folder):
+        self.mark = folder / OPEN_MARK
+        self.written = self.when()
+        self.since = time.monotonic()
+
+    def when(self):
+        try:
+            return self.mark.stat().st_mtime_ns
+        except OSError:
+            return None
+
+    def quiet(self):
+        written = self.when()
+        if written != self.written:
+            self.written, self.since = written, time.monotonic()
+        return written is not None and time.monotonic() - self.since > MARK_QUIET
 
 
 def snapshot(adapter, args, asset, path):
@@ -320,10 +368,12 @@ def run(folder, app, adapter):
         previous = encoded(view.cue)
         publish(output, previous)
         publish(report, encoded({"says": info.strip()}))
+        studio = StudioOpen(folder)
         while watch and time.monotonic() < end:
             time.sleep(3)
             if not folder.is_dir() or os.getppid() != parent or not marker.exists() or read(marker) != token:
                 break
+            check(not studio.quiet(), LEFT)
             later, _ = snapshot(adapter, args, asset, view.cue["imported"])
             check(later.identity() == view.identity(), CHANGED)
             data = encoded(later.cue)

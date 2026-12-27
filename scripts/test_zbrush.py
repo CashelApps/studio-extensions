@@ -76,6 +76,9 @@ class Commands:
     def get_subtool_id(self):
         return self.tool
 
+    def exists(self, item):
+        return item in self.buttons
+
     def add_button(self, name, tip, callback):
         self.buttons[name] = callback
         return True
@@ -162,6 +165,10 @@ class SculptTests(unittest.TestCase):
         self.sdk.tool = 55
         self.sdk.send("Keep sculpt for bake")
         self.assertFalse(self.output.exists())
+        # The same window again could lose what is open in it. A new one starts from the sculpt.
+        with self.assertRaisesRegex(bridge.Problem, "close ZBrush"):
+            self.open()
+        self.sdk = Commands()
         self.open()
         self.assertEqual(self.sdk.source.count("f "), 1104)
         self.sdk.send("Send full sculpt")

@@ -82,6 +82,7 @@ class Session:
             return
         self.sending = True
         try:
+            self.package = designing.saved_at(self.app, self.path) or self.package
             graph = designing.graph_of(self.package, self.wanted)
             count = designing.bring_back(graph, self.folder, self.entry, self.directx)
             designing.tell(f"Sent {job.name_of(self.entry)} to Studio with the material on "

@@ -375,8 +375,15 @@ class Scripts(unittest.TestCase):
 
         self.refused('no track named "other"', self.open_project(
             "bring_from_audacity", {}, {"other": hum(1)}, tracks))
-        self.assertIn("says", self.open_project(
-            "bring_from_audacity", {"any_project": True}, {"other": hum(1)}, tracks))
+        self.assertNotIn("in front", said)
+        any_project = self.open_project(
+            "bring_from_audacity", {"any_project": True}, {"other": hum(1)}, tracks)
+        self.assertIn('with the tracks "Theme", "Drums": check', any_project["says"])
+        many = [Track("é" * 50 + "\n", 1, hum(1))] + [Track("Part", 1, hum(1)) for _ in range(6)]
+        any_project = self.open_project(
+            "bring_from_audacity", {"any_project": True}, {"other": hum(1)}, many)
+        self.assertIn('"%s..."' % ("é" * 40), any_project["says"])
+        self.assertIn('"Part" and 1 more: check', any_project["says"])
         self.refused("no sound in it", self.open_project(
             "bring_from_audacity", {}, {"theme": hum(1)}, [Track("Names", 1, kind="label")]))
         tracks[0].told["mute"] = tracks[1].told["mute"] = 1

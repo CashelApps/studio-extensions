@@ -6,12 +6,16 @@ import json
 import math
 import os
 import sys
+import xml.etree.ElementTree as tree
+import zipfile
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import cashel_job as kit  # noqa: E402
 
 # The most frames the game reads from one sheet.
 MOST_FRAMES = 1024
+# The largest list of layers that is read from a Krita file, in bytes.
+MOST_LISTED = 32 * 1024 * 1024
 
 
 def chosen_file(words):
@@ -23,7 +27,24 @@ def chosen_file(words):
     kit.require(not words.replace("\\", "/").startswith("//"),
                 "Give a Krita file that is on this computer, not on another one.")
     kit.require(os.path.isfile(words), "There is no Krita file at that path.")
+    all_its_own(words)
     return words
+
+
+def all_its_own(path):
+    """Refuses a Krita file with a layer that Krita fills from another
+    file as it opens it: that file could be anywhere."""
+    try:
+        with zipfile.ZipFile(path) as file:
+            kit.require(file.getinfo("maindoc.xml").file_size <= MOST_LISTED,
+                        "That Krita file lists more layers than this can read.")
+            layers = tree.fromstring(file.read("maindoc.xml"))
+    except (KeyError, OSError, RuntimeError, tree.ParseError, zipfile.BadZipFile):
+        kit.require(False, "That is not a Krita file this can read. Save it again in Krita.")
+    for layer in layers.iter():
+        kit.require(layer.get("nodetype") != "filelayer",
+                    "That Krita file has a file layer, which shows another file. In a copy, turn it "
+                    "into a paint layer (Layer > Convert), save, and give that file.")
 
 
 def drawings(document, first, last, most):

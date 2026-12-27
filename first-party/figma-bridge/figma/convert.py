@@ -8,7 +8,8 @@ listed by `plan`, fetched by the caller and handed to `build`.
 
 Every line it writes is short, except the line holding an inline picture, so
 the Studio's file reader shows each line whole and a later update can tell
-whether the screen was changed by hand (`fingerprint`).
+whether the screen was changed by hand (`fingerprint`, with the screen's size
+for what a picture's line hides).
 
 Written for Python 3.9, the oldest Python a Mac ships, with the standard
 library only.
@@ -17,6 +18,7 @@ library only.
 import hashlib
 import math
 import re
+import unicodedata
 
 # The most a game screen may hold, in bytes (the Game document's limit).
 SCREEN_LIMIT = 131072
@@ -25,6 +27,13 @@ SCREEN_MARGIN = 2048
 # How much of each line a fingerprint reads: the Studio's reader always
 # shows at least this much of a line too long to show whole.
 FINGERPRINT_LINE = 512
+# A line is broken at the next place it can be once it is this long, so what
+# comes after it stays inside FINGERPRINT_LINE.
+SHORT_LINE = 240
+# How much of a name from the design is said, and the longest layer name read
+# for attributes.
+SAID_NAME = 80
+MOST_NAME = 2000
 
 VECTOR_TYPES = {"VECTOR", "BOOLEAN_OPERATION", "STAR", "LINE", "ELLIPSE",
                 "REGULAR_POLYGON", "POLYGON"}
@@ -67,6 +76,38 @@ class ConvertError(Exception):
     """Why a frame can't become a screen, in words for the person."""
 
 
+def plain(name, most=SAID_NAME):
+    """A name from the design as it may be said: one line, no hidden
+    characters, and short. A design may come from anybody, and its names are
+    read by the assistant too."""
+    words = "".join(" " if unicodedata.category(c)[0] in "CZ" else c for c in str(name or "")[:4 * most])
+    words = " ".join(words.split())
+    return words if len(words) <= most else words[:most - 3].rstrip() + "..."
+
+
+def quoted(name, most=SAID_NAME):
+    """`plain`, in quotes, so where the name ends is clear."""
+    return '"%s"' % plain(name, most).replace('"', "'")
+
+
+def fold(text, mark, column=0, long=SHORT_LINE):
+    """`text` broken onto a new line at the next `mark` once a line is over
+    `long`: in place of a space, after any other mark."""
+    pieces = text.split(mark)
+    out = [pieces[0]]
+    column += len(pieces[0])
+    for piece in pieces[1:]:
+        if column > long:
+            out.append("\n" if mark == " " else mark + "\n")
+            column = 0
+        else:
+            out.append(mark)
+            column += len(mark)
+        out.append(piece)
+        column += len(piece)
+    return "".join(out)
+
+
 def number(value):
     """A CSS number: at most two decimals, no trailing zeros."""
     if value is None or not math.isfinite(value):
@@ -102,13 +143,33 @@ def escape_text(text):
     """Escapes text for HTML, leaving `{{ }}` joining words as written. Joining
     words holding a `<` are escaped and shown as text instead, since a `<` there
     could end the element for any reader that doesn't know them."""
-    out = []
-    for i, part in enumerate(re.split(r"(\{\{.*?\}\})", text, flags=re.S)):
-        if i % 2 and "<" not in part:
-            out.append(part)
-        else:
-            out.append(part.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;"))
-    return "".join(out)
+    return "".join(html for html, _ in escaped_pieces(text))
+
+
+def joining(text):
+    """`text` cut into (piece, whether it is `{{ }}` joining words), in one
+    pass however many braces are never closed."""
+    pieces, at = [], 0
+    while True:
+        start = text.find("{{", at)
+        end = text.find("}}", start + 2) if start >= 0 else -1
+        if end < 0:
+            pieces.append((text[at:], False))
+            return pieces
+        pieces.append((text[at:start], False))
+        pieces.append((text[start:end + 2], True))
+        at = end + 2
+
+
+def escaped_pieces(text):
+    """The text's HTML as (piece, whether a line may break at its spaces)."""
+    pieces = []
+    for part, joins in joining(text):
+        if joins and "<" not in part:
+            pieces.append((part, False))
+        elif part:
+            pieces.append((part.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;"), not joins))
+    return pieces
 
 
 def quote_attribute(value):
@@ -133,7 +194,7 @@ def layer_attributes(name):
     Gives (attributes, special, problems): attributes in order, the special
     `asset` and `tag` values, and words for anything refused.
     """
-    match = NAME_ATTRIBUTES.search(name or "")
+    match = NAME_ATTRIBUTES.search(name or "") if len(name or "") <= MOST_NAME else None
     if not match:
         return [], {}, []
     attributes, special, problems = [], {}, []
@@ -148,15 +209,15 @@ def layer_attributes(name):
             if value is None:
                 problems.append("`%s` in a layer's name needs a value, such as [%s=...]" % (key, key))
             elif key == "tag" and value.lower() not in TAGS:
-                problems.append("a layer can't be a <%s>; it may be one of %s" % (value, ", ".join(sorted(TAGS))))
+                problems.append("a layer can't be a <%s>; it may be one of %s" % (plain(value, 40), ", ".join(sorted(TAGS))))
             elif key == "asset" and not ASSET_ID.match(value):
-                problems.append("`%s` isn't an asset id" % value)
+                problems.append("`%s` isn't an asset id" % plain(value, 40))
             else:
                 special[key] = value.lower() if key == "tag" else value
         elif ATTRIBUTE.match(key) and not key.lower().lstrip("@:").startswith("on"):
             attributes.append((key, value))
         else:
-            problems.append("`%s` can't be set from a layer's name, so it was left out" % key)
+            problems.append("`%s` can't be set from a layer's name, so it was left out" % plain(key, 40))
     return attributes, special, problems
 
 
@@ -340,7 +401,10 @@ class Converter:
         asks for (`[class=glass]`), so the element carries one `class`."""
         self.count += 1
         name = "f%d" % self.count
-        self.rules.append(".%s{%s}" % (name, ";".join(declarations)))
+        rule = fold(".%s{%s}" % (name, ";".join(declarations)), ";")
+        # Only one declaration longer than that, such as a gradient of many
+        # colours, is broken inside.
+        self.rules.extend(fold(line, ",", long=FINGERPRINT_LINE - 100) for line in rule.split("\n"))
         for key, value in attributes:
             if key == "class" and value:
                 own = " ".join(re.sub(r"[^\w-]", "", word) for word in value.split())
@@ -349,7 +413,7 @@ class Converter:
         return name
 
     def _note(self, node, words):
-        line = "%s: %s" % (node.get("name") or node.get("id"), words)
+        line = "%s: %s" % (quoted(node.get("name") or node.get("id")), words)
         if line not in self.notes and len(self.notes) < 40:
             self.notes.append(line)
 
@@ -690,19 +754,25 @@ class Converter:
                       "justify-content:%s" % ("center" if vertical == "CENTER" else "flex-end")]
         self._effects(node, style, text=True)
         self._opacity(node, style)
-        content = self._runs(node, base)
-        if re.search(r"\{\{[^}]*<", node.get("characters", "") or ""):
+        characters = node.get("characters", "") or ""
+        if len(characters) > SCREEN_LIMIT:
+            raise ConvertError("The text layer %s holds more words than a game screen can. Shorten it, or "
+                               "link a smaller frame." % quoted(node.get("name")))
+        pieces = self._runs(characters, node, base)
+        if any(joins and "<" in part for part, joins in joining(characters)):
             self._note(node, "joining words with a `<` in them are shown as written; "
                              "turn the comparison round, `b > a`, to keep them")
         indent = " " * min(depth, 16)
         name = self._class(style, attributes)
         if vertical in ("CENTER", "BOTTOM") and resize not in ("HEIGHT", "WIDTH_AND_HEIGHT"):
-            content = "<span>%s</span>" % content
-        out.append('%s<%s class="%s"%s>%s</%s>' % (indent, tag, name, self._attributes(node, attributes),
-                                                    content, tag))
+            pieces = [("<span>", False)] + pieces + [("</span>", False)]
+        line = '%s<%s class="%s"%s>' % (indent, tag, name, self._attributes(node, attributes))
+        for html, breaks in pieces:
+            line += fold(html, " ", len(line) - line.rfind("\n") - 1) if breaks else html
+        out.append("%s</%s>" % (line, tag))
 
-    def _runs(self, node, base):
-        text = node.get("characters", "") or ""
+    def _runs(self, text, node, base):
+        """The text's HTML in pieces, as `escaped_pieces` gives them."""
         overrides = node.get("characterStyleOverrides") or []
         table = node.get("styleOverrideTable") or {}
         runs, current, chunk, unit = [], None, [], 0
@@ -718,16 +788,16 @@ class Converter:
             runs.append((current, "".join(chunk)))
         parts = []
         for style_id, chunk in runs:
-            html = escape_text(chunk).replace("\n", "<br>")
+            pieces = [(html.replace("\n", "<br>"), breaks) for html, breaks in escaped_pieces(chunk)]
             override = table.get(str(style_id)) if style_id else None
             if override:
                 merged = dict(base)
                 merged.update(override)
                 decl = self._text_style(merged, override.get("fills"), base=base)
                 if decl:
-                    html = '<span class="%s">%s</span>' % (self._class(decl), html)
-            parts.append(html)
-        return "".join(parts)
+                    pieces = [('<span class="%s">' % self._class(decl), False)] + pieces + [("</span>", False)]
+            parts.extend(pieces)
+        return parts
 
     # ---- vectors --------------------------------------------------------
 
@@ -756,7 +826,7 @@ class Converter:
         self._paths(node, geometry, fills, w, h, defs, lines, indent, "f")
         self._paths(node, node.get("strokeGeometry") or [], strokes, w, h, defs, lines, indent, "s")
         if defs:
-            lines.insert(1, "%s <defs>%s</defs>" % (indent, "".join(defs)))
+            lines.insert(1, "%s <defs>%s</defs>" % (indent, fold("".join(defs), ">")))
         lines.append("%s</svg>" % indent)
         out.extend(lines)
 
@@ -797,7 +867,7 @@ class Converter:
                     self._note(node, "a path with characters SVG doesn't use was left out")
                     continue
                 rule = ' fill-rule="evenodd"' if path.get("windingRule") == "EVENODD" else ""
-                lines.append('%s <path d="%s" fill="%s"%s/>' % (indent, d, fill, rule))
+                lines.append('%s <path fill="%s"%s d="%s"/>' % (indent, fill, rule, fold(d, " ")))
 
     def _svg_gradient(self, node, paint, w, h, defs, prefix):
         handles = paint.get("gradientHandlePositions") or []
@@ -831,7 +901,7 @@ def marker(link):
 def whole(source):
     """A hash of the screen's whole source, which tells an update whether
     anything at all changed (the fingerprint reads only what the Studio's file
-    reader shows, so it misses changes far along a long line)."""
+    reader shows, so it misses changes far along a picture's line)."""
     return "sha256:" + hashlib.sha256(source.encode("utf-8")).hexdigest()
 
 

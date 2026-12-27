@@ -11,7 +11,7 @@
   "reaches": {
     "reads_game": "Sends the pictures you pick to Krita as PNG files.",
     "changes_game": "Brings what Krita made back as a new copy of the same picture.",
-    "apps": "Opens Krita, the painting program on your computer, on your pictures, and runs this plugin's own scripts in Krita's script runner to change them. One tool also reads the Krita file you name."
+    "apps": "Opens Krita on your pictures and runs this plugin's scripts in Krita's script runner to change them. One tool reads any Krita file (.kra) you or the assistant names, and changes nothing in it."
   },
   "studio_parts": [
     {
@@ -30,7 +30,7 @@
       "runs": "bridge",
       "bridge": "edit",
       "app": "open",
-      "description": "Open a picture, sprite sheet or tile set in Krita for the builder to paint on. Each save there, with Ctrl+S or Cmd+S, updates the same asset. Krita saves it flat: to keep layers, the builder also saves a Krita file of their own.",
+      "description": "Open a picture, sprite sheet or tile set in Krita for the builder to paint on. Each save there, with Ctrl+S or Cmd+S, updates the same asset. Krita saves it flat: to keep layers, the builder also saves a Krita file in a folder of their own.",
       "input": "studio/edit_in_krita.json",
       "faces": [
         { "socket": "tab.assets.item", "label": "Edit in Krita" }

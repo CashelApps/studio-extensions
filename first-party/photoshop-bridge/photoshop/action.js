@@ -24,11 +24,27 @@ var cashelAction = (function () {
         return false;
     }
 
+    // The person's own open documents, of `list`, with changes that aren't
+    // saved. An action can step to any open document or close one, with
+    // Photoshop's questions off, so what isn't saved could be lost.
+    function unsaved(list, doc) {
+        var names = [];
+        for (var i = 0; i < list.length; i += 1) {
+            if (!cashel.same(list[i], doc) && cashel.alive(list[i]) && list[i].saved === false) {
+                names.push("\"" + String(list[i].name).replace(/[\x00-\x1f\x7f"]/g, " ").substr(0, 80) + "\"");
+            }
+        }
+        return names.slice(0, 5).join(", ") + (names.length > 5 ? " and " + (names.length - 5) + " more" : "");
+    }
+
     function play(doc, args) {
         var action = cashel.text(args, "action", 255);
         var set = cashel.given(args, "set") ? cashel.text(args, "set", 255) : "Default Actions";
         var before = cashel.sizeOf(doc);
         var open = openDocuments();
+        var waiting = unsaved(open, doc);
+        cashel.require(!waiting, "Changes in " + waiting + " aren't saved in Photoshop, and an action can change or "
+                       + "close any open picture. Save or close it there, then play the action again.");
         app.activeDocument = doc;
         try {
             app.doAction(action, set);
@@ -56,7 +72,12 @@ var cashelAction = (function () {
         if (extra) {
             words += ", and closed " + extra + " other picture" + (extra === 1 ? "" : "s") + " it opened";
         }
-        return { says: words + ".", changed: true };
+        words += ".";
+        var changed = unsaved(open, doc);
+        if (changed) {
+            words += " The action also changed " + changed + ", open in Photoshop. Look at it there, and undo or save it.";
+        }
+        return { says: words, changed: true };
     }
 
     return { play: play };

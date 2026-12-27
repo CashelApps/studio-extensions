@@ -338,6 +338,8 @@ class Logic(Folder):
                 ("from 0 to 1000 for horizontalamplitude", {"horizontalamplitude": 5000}),
                 ("something a call can't give it", {"colour": "red"}),
                 ("something a call can't give it", {"filename": "/etc/hosts"}),
+                ("as plain words", {"shape": "/etc/hosts"}),
+                ("as plain words", {"shape": '<pattern filename="me">'}),
                 ("no setting called size", {"size": 2})):
             with self.subTest(asked=asked):
                 self.refused(words, theirs, "wave", asked)
@@ -463,6 +465,28 @@ class Logic(Folder):
             with self.subTest(words=words), self.assertRaises(self.kit.Problem):
                 chosen(words)
         self.refused("on this computer", chosen, "//art/share/walk.kra")
+
+    def test_a_krita_file_that_shows_another_file_is_refused(self):
+        chosen = self.scripts["animation"].chosen_file
+        file = os.path.join(self.root, "walk.kra")
+
+        def save(kind, name="maindoc.xml"):
+            with zipfile.ZipFile(file, "w") as krita:
+                krita.writestr(name, '<!DOCTYPE DOC><DOC xmlns="http://www.calligra.org/DTD/krita">'
+                               '<IMAGE><layers><layer nodetype="grouplayer"><layers>'
+                               '<layer name="filelayer" nodetype="%s" source="../art/me.png"/>'
+                               '</layers></layer></layers></IMAGE></DOC>' % kind)
+
+        save("paintlayer")
+        self.assertEqual(chosen(file), file)
+        for kind in ("filelayer", "&#102;ilelayer"):
+            save(kind)
+            self.refused("has a file layer", chosen, file)
+        save("paintlayer", "other.xml")
+        self.refused("Save it again in Krita", chosen, file)
+        with open(file, "w") as other:
+            other.write("not a Krita file")
+        self.refused("Save it again in Krita", chosen, file)
 
 
 @unittest.skipUnless(RUNNER, "needs Linux with Krita's script runner, kritarunner, installed")

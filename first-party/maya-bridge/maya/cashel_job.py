@@ -155,6 +155,22 @@ def still_ours(work, entry):
             and entry["content"] == kept_content(work, entry["asset"]))
 
 
+def ours(path):
+    """Whether path, made canonical, is in this job's folder or the bridge's own work folder."""
+    try:
+        folder = job_folder()
+    except Problem:
+        return False
+    work = os.path.join(os.path.dirname(os.path.dirname(folder)), "work", PLUGIN)
+    return any(os.path.normcase(path).startswith(os.path.normcase(root) + os.sep) for root in (folder, work))
+
+
+def short(name, most=40):
+    """A name out of a model, cut short and on one line, for a message."""
+    name = "".join(c if c.isprintable() else " " for c in name)
+    return name if len(name) <= most else name[:most] + "..."
+
+
 def new_enough(version):
     require(type(version) is int and version >= OLDEST, OLDEST_WORDS)
 

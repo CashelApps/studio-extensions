@@ -104,6 +104,7 @@ def work(folder, handoff, entry):
     rest = maya.rest_of(root)
     start = min([c["start"] for c in clips] + ([rest] if rest is not None else []))
     end = max(c["end"] for c in clips)
+    job.require(end - start <= 2 * maya.glb.MOST_SECONDS * maya.fps(), maya.glb.TOO_LONG)
     cmds.bakeResults(nodes, simulation=True, time=(start, end), sampleBy=1, disableImplicitControl=True,
                      preserveOutsideKeys=True, sparseAnimCurveBake=False, minimizeRotation=True, attribute=attrs)
     found = cmds.listRelatives(root, allDescendents=True, fullPath=True) or []
@@ -118,13 +119,13 @@ def work(folder, handoff, entry):
         still(result)
         job.require(result["animations"], "There was no animation to bake. Nothing was changed.")
     scene = maya.export(root, folder, entry, animated)
-    names = ", ".join(a["name"] for a in scene["animations"][:5])
+    names = ", ".join(job.short(a["name"]) for a in scene["animations"][:5])
     more = len(scene["animations"]) - 5
     keys = sum(len(c["times"]) for a in scene["animations"] for c in a["channels"])
     count = len(scene["animations"])
     source = "your Maya file's rig" if rigged else "the model in Studio"
     return (f"Baked {count} clip{'s' if count != 1 else ''} ({names}{f' and {more} more' if more > 0 else ''}) "
-            f"from {source} at {maya.fps():g} frames a second: {keys:,} keys after thinning.")
+            f"from {source} at {maya.fps():g} frames a second: {keys:,} keys after thinning{maya.outside(scene)}." + maya.lost(root))
 
 
 if __name__ == "__main__":

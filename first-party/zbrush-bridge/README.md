@@ -10,4 +10,4 @@ Read the [setup and workflow](docs/index.md), [changes](docs/changes.md) and [li
 
 The ZBrush script uses Maxon's [Python startup support](https://developers.maxon.net/docs/zbrush/py/2026_1_0/manuals/quickstart.html) and [named file commands](https://developers.maxon.net/docs/zbrush/py/2026_1_0/examples/modeling_ex_mod_subtool_export.html). The Blender script uses background mode and [selected-to-active baking](https://docs.blender.org/manual/en/latest/render/cycles/baking.html). The bridge uses a local file exchange, with no listener, separate server, plugin installation inside the applications or screen automation.
 
-Run `python3 scripts/test_zbrush.py` from the directory root for a simulated ZBrush session and file checks. Set `CASHEL_BLENDER` to an absolute Blender executable to include real background jobs. Check the end-to-end workflow with a licensed desktop ZBrush before release.
+The scripts are tested with a simulated ZBrush and a real Blender. Try the whole round trip on a copy of your own project before using it for important work.

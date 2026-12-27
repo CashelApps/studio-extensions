@@ -11,7 +11,7 @@
   "reaches": {
     "reads_game": "Sends the character you pick to Marvelous Designer as a GLB file.",
     "changes_game": "Brings the character back wearing the clothes made in Marvelous Designer, as a new copy of the same model.",
-    "apps": "Opens Marvelous Designer, from the copy you installed and licensed, with this plugin's own Python script, which you run in its Python Editor to bring the character in and send the clothes back."
+    "apps": "Opens your Marvelous Designer with this plugin's Python script, which you run there. To change a fabric, it looks through the Marvelous Designer folders in your Documents and can name files it finds."
   },
   "studio_parts": [
     {

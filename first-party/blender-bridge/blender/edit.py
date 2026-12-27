@@ -3,6 +3,7 @@
 """Keep one named collection per Studio asset in the managed Blender file."""
 
 import os
+import shutil
 import sys
 
 # Keep the plugin folder unchanged when Blender imports the helper.
@@ -59,11 +60,27 @@ def tell(message):
 
 
 def watch(folder, entries, path):
+    seen = {"time": os.stat(path).st_mtime_ns}
+
+    def saving(*_):
+        """Blender can't be stopped from here, so keep what another window saved since."""
+        try:
+            time = os.stat(path).st_mtime_ns
+            if time == seen["time"]:
+                return
+            shutil.copy2(path, job.checked(f"{path[:-6]}-previous-{time}.blend"))
+            seen["time"] = time
+            tell("Another window saved this model since it was opened here. Its file is kept beside this one, "
+                 "with -previous- in its name.")
+        except (OSError, job.Problem):
+            tell("Another window may have saved this model since it was opened here. Use Save As to keep both.")
+
     def saved(*_):
         try:
             if os.path.realpath(bpy.data.filepath) != path:
                 tell("This copy is separate. Save the original linked Blender file to update Studio.")
                 return
+            seen["time"] = os.stat(path).st_mtime_ns
             write_back(folder, entries)
         except Exception as error:
             tell(str(error) if isinstance(error, job.Problem)
@@ -71,6 +88,7 @@ def watch(folder, entries, path):
 
     # An ordinary handler is removed when another file opens. Register only
     # after our initial save, so opening the bridge never updates the game.
+    bpy.app.handlers.save_pre.append(saving)
     bpy.app.handlers.save_post.append(saved)
 
 
@@ -85,10 +103,7 @@ def bring_in(folder, handoff, path):
     job.finished(bpy.ops.wm.read_homefile(use_empty=True), "Blender could not start a fresh scene.")
     scene = bpy.context.scene
     for entry in handoff["objects"]:
-        before = set(bpy.data.objects)
-        job.finished(bpy.ops.import_scene.gltf(filepath=os.path.join(folder, entry["file"])),
-                     "Blender could not import the GLB.")
-        objects = set(bpy.data.objects) - before
+        objects = job.import_glb(bpy, os.path.join(folder, entry["file"]))
         job.require(any(item.type == "MESH" for item in objects), "The GLB contains no mesh.")
         collection = bpy.data.collections.new(entry["name"] or entry["asset"])
         collection[LINK] = entry["link"]

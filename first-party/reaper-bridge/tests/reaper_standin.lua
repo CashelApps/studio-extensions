@@ -399,6 +399,13 @@ function R.SetMediaItemTake_Source(tk, src) tk.source = src return true end
 function R.SetMediaItemInfo_Value(it, key, value) it.info[key] = value return true end
 function R.SetMediaItemTakeInfo_Value(tk, key, value) tk.info[key] = value return true end
 function R.UpdateItemInProject() end
+function R.CountTrackMediaItems(t) return #t.items end
+function R.GetTrackMediaItem(t, i) return t.items[i + 1] end
+function R.GetActiveTake(it) return it.takes[1] end
+function R.TakeIsMIDI() return false end
+function R.GetMediaItemTake_Source(tk) return tk.source end
+function R.GetMediaSourceParent() return nil end
+function R.GetMediaSourceFileName(source) return source.path end
 
 function R.CalculateNormalization(src, to, target)
   local peak, sum, count = 0, 0, 0

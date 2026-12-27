@@ -217,6 +217,9 @@ function edit(photoshop, paths) {
         return;
     }
     var path = lines[1];
+    // Read before the message below, so a save made while it waits for an
+    // answer is seen as one.
+    var sent = stamp(path);
     // Apple events don't bring an app forward, and the picture should be in
     // front of the person.
     try {
@@ -227,7 +230,6 @@ function edit(photoshop, paths) {
     if (lines.length === 3) {
         show(lines[2]);
     }
-    var sent = stamp(path);
     // A save that couldn't be sent is not tried again until the file
     // changes, as Studio's own watcher does.
     var failed = "";

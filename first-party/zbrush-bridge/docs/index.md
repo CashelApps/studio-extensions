@@ -7,7 +7,7 @@ In Customize, check both program paths, approve the plugin if you trust it and e
 ## Start with a copy
 
 1. Duplicate one static, unpainted GLB asset. Changing it affects every object using that asset. Use a self-contained triangle mesh without animation, skinning, morph targets or required extensions. The bridge flattens the active scene into one shape. It leaves out materials, paint, UVs and the node hierarchy.
-2. Start with ZBrush closed. Select **Sculpt in ZBrush** in Assets or Objects. The bridge opens the last matching saved geometry or sends the current model. Place the imported tool on the canvas, enter Edit mode and sculpt by hand on that subtool. Keep the whole mesh visible.
+2. Save your work and start with ZBrush closed: bringing in a model can replace the tool you have selected in a window that is already open. Select **Sculpt in ZBrush** in Assets or Objects. The bridge opens the last matching saved geometry or sends the current model. Place the imported tool on the canvas, enter Edit mode and sculpt by hand on that subtool. Keep the whole mesh visible.
 3. Check ZBrush's OBJ import and export settings on an asymmetric test model before detailed edits. Keep the same axis conventions, flips, scale and offsets on both sides. A mismatch can mirror, rotate or move the result. Leave the tool's scale and offset settings alone after import.
 4. Save your ZBrush project separately. Choose **ZScript → Keep sculpt for bake** to keep a local copy of the active subtool's triangles and quads. This leaves the game unchanged. Close ZBrush and select the same Studio model.
 

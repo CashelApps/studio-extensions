@@ -33,7 +33,7 @@ def moving(scene):
 
 
 def listed(pairs):
-    shown = [f"{old} to {new}" for old, new in pairs[:SHOWN]]
+    shown = [f"{job.short(old)} to {job.short(new)}" for old, new in pairs[:SHOWN]]
     more = len(pairs) - SHOWN
     return "; ".join(shown) + (f"; and {more} more" if more > 0 else "")
 
@@ -81,7 +81,7 @@ def work(folder, handoff, entry):
     result = maya.export(root, folder, entry, kept_names)
     clips = len(result["animations"])
     kept = f", with its {clips} clip{'s' if clips != 1 else ''} kept" if clips else ""
-    return f"Renamed {len(pairs)} bones to Cashel's skeleton{kept}: {listed(pairs)}."
+    return f"Renamed {len(pairs)} bones to Cashel's skeleton{kept}: {listed(pairs)}." + maya.lost(root)
 
 
 if __name__ == "__main__":

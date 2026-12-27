@@ -354,6 +354,7 @@ test("an action plays on each picture with dialogs off and closes what it opened
                 doc.resizeImage(new Proxy({}, { get: () => () => 8 }), 8, 72, "BICUBIC");
             },
             "Mine/Close it": (doc) => doc.close(),
+            "Mine/Reach across": (doc, api) => api.documents[0].touch(),
         },
     });
     let folder = h.job("run_action", { a: [4, 4, fill(4, 4, RED)], b: [4, 4, fill(4, 4, RED)] }, { assets: ["a", "b"], action: "Make blue" });
@@ -371,6 +372,24 @@ test("an action plays on each picture with dialogs off and closes what it opened
     folder = h.job("run_action", { a: [4, 4, fill(4, 4, RED)] }, { action: "Close it", set: "Mine" });
     assert.equal(h.run("action.js", folder), "problem");
     assert.deepEqual(h.said(folder), { problem: "the action \"Close it\" closed the picture, so nothing came back." });
+
+    // The person's own open pictures: unsaved changes stop it before it
+    // plays, and a saved one it changes is named.
+    layered(h);
+    const own = h.ps.open(new (h.ps.evaluate("File"))(path.join(h.work, "hero.psd")));
+    const played = h.ps.log.actions.length;
+    folder = h.job("run_action", { a: [4, 4, fill(4, 4, RED)] }, { action: "Make blue" });
+    own.saved = false;
+    assert.equal(h.run("action.js", folder), "problem");
+    assert.match(h.said(folder).problem, /^Changes in "hero.psd" aren't saved in Photoshop/);
+    assert.equal(h.ps.log.actions.length, played);
+    assert.deepEqual(h.ps.documents, [own]);
+    own.saved = true;
+    folder = h.job("run_action", { a: [4, 4, fill(4, 4, RED)] }, { action: "Reach across", set: "Mine" });
+    assert.equal(h.run("action.js", folder), "done");
+    assert.equal(h.said(folder).says, "a: played \"Reach across\" from \"Mine\". The action also changed \"hero.psd\", open in Photoshop. Look at it there, and undo or save it.");
+    h.ps.app.activeDocument = own;
+    own.close();
 
     folder = h.job("run_action", { a: [4, 4, fill(4, 4, RED)] }, { action: "Nope" });
     assert.equal(h.run("action.js", folder), "problem");

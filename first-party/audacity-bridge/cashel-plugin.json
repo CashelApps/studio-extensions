@@ -11,7 +11,7 @@
   "reaches": {
     "reads_game": "Sends the sounds and music you pick to Audacity as WAV files.",
     "changes_game": "Brings what Audacity made back as a new copy of the same sound.",
-    "apps": "Opens Audacity, the audio program on your computer, on your sounds, and asks it for a fixed list of commands to change and export them."
+    "apps": "Opens Audacity on your sounds and asks it for a fixed list of commands to change and export them. Bring back and stems read the project open in Audacity and change only what is selected in it."
   },
   "studio_parts": [
     {

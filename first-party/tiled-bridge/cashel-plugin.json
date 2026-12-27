@@ -34,7 +34,7 @@
       "runs": "bridge",
       "bridge": "tiled-open",
       "app": "open",
-      "description": "Open a level that came in as a Tiled map in Tiled. Each save of that map updates the same Studio level, its tile maps, collisions, objects and start points, as one undoable change. Save As to another filename makes a separate map that Studio does not bring back.",
+      "description": "Open a level that came in as a Tiled map in Tiled. Each save of that map updates the same Studio level, its tile maps, collisions, objects and start points, as one undoable change. Save As makes a separate map that Studio does not bring back, so the person picks a folder of their own for it.",
       "input": "studio/edit_in_tiled.json",
       "faces": [
         {

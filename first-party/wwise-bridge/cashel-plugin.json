@@ -15,7 +15,7 @@
   "reaches": {
     "reads_game": "Receives a local WAV copy of each sound you select to identify the event’s main sound.",
     "changes_game": "Adds or refreshes one sound event for the first sound. Undo reverses one update to the game.",
-    "apps": "Runs this plugin’s scripts with Python 3 to read your open Wwise project via its Authoring API on 127.0.0.1 port 8090. An approved level edit also changes the live project. Save it in Wwise."
+    "apps": "Runs Python 3 to read your open Wwise project through its Authoring API (127.0.0.1:8090) and, once you approve, change a level. While that API is on, other programs can change the project too."
   },
   "studio_parts": [
     {

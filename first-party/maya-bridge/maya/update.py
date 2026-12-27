@@ -25,7 +25,7 @@ def work(folder, handoff, entry):
                 "or the model changed in Studio since the file was made.")
     root = maya.from_file(job.working_file(handoff["work"], entry["asset"]), entry)
     scene = maya.export(root, folder, entry)
-    return "Sent the model from your Maya file: " + maya.describe(scene) + "."
+    return "Sent the model from your Maya file: " + maya.describe(scene) + "." + maya.lost(root)
 
 
 if __name__ == "__main__":

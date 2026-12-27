@@ -15,7 +15,7 @@
   "reaches": {
     "reads_game": "Receives a local WAV copy of each sound you select to identify the event’s main sound.",
     "changes_game": "Adds or refreshes one sound event for the first sound. Undo reverses one update to the game.",
-    "apps": "Runs Python 3 to read your open FMOD Studio project through its Script Server on 127.0.0.1 port 3663. A separately approved level edit changes the live project. Save it in FMOD Studio."
+    "apps": "Runs Python 3 to read your open FMOD Studio project through its Script Server (127.0.0.1:3663) and, once you approve, change a level. While it is on, other programs can run code in FMOD Studio."
   },
   "studio_parts": [
     {

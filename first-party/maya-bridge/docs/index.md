@@ -28,6 +28,8 @@ With the plugin on, you can ask the assistant in the game's chat, in your own wo
 
 ## What comes through
 
-Meshes, UVs, vertex colours, normals, materials with their textures, skeletons, skin weights and animation clips. Maya works in centimetres and Studio in metres, so the bridge scales by 100 each way. Each clip is a named time slider bookmark in Maya, after a rest pose on frame 0. Blend shapes (morph targets) and extensions such as Draco compression aren't carried yet: the bridge refuses those models rather than lose part of them.
+Meshes, UVs, vertex colours, normals, materials with their textures, skeletons, skin weights and animation clips. Maya works in centimetres and Studio in metres, so the bridge scales by 100 each way. Each clip is a named time slider bookmark in Maya, after a rest pose on frame 0. Notes the game keeps on objects, materials and clips, such as a clip's moments, come back too. A clip's moments stay at the times they had, so check them in the game after you change a clip's timing. A clip you rename goes back without them.
+
+The bridge refuses a model with blend shapes (morph targets), a second set of texture positions, compression such as Draco or more than an hour of animation. Extra parts of a material's look, such as clear coat or a stronger glow, are lost on the way through Maya. The bridge names them when it opens the model and in each background tool's answer.
 
 See [changes](changes.md) and the [tool reference](REFERENCE.md).

@@ -171,6 +171,26 @@ function D.layer(sprite)
   return nil
 end
 
+-- The rectangle a drawing on `cel` needs, by its left, top, width and
+-- height: the picture, and whatever the person keeps past its edges.
+local function room(sprite, cel)
+  local left, top, right, bottom = 0, 0, sprite.width, sprite.height
+  if cel then
+    local at = cel.position
+    left, top = math.min(left, at.x), math.min(top, at.y)
+    right = math.max(right, at.x + cel.image.width)
+    bottom = math.max(bottom, at.y + cel.image.height)
+  end
+  return { left = left, top = top, width = right - left, height = bottom - top }
+end
+
+-- Which image `cel` shows, the same for frames linked to each other: nil
+-- when Aseprite doesn't say.
+local function shown(cel)
+  local told, id = pcall(function() return cel.image.id end)
+  return told and id or nil
+end
+
 -- Draws `drawing` into `sprite` on `layer`, adding frames as needed, then
 -- sets its durations and tags. Checks everything before changing any.
 -- Each frame drawn on gets one new image, however many drawings land on
@@ -198,35 +218,54 @@ function D.apply(sprite, drawing, layer)
       order[#order + 1] = entry.frame
     end
   end
+  local rooms, held = {}, 0
+  for _, frame in ipairs(order) do
+    rooms[frame] = room(sprite, frame <= #sprite.frames and layer:cel(frame) or nil)
+    held = held + rooms[frame].width * rooms[frame].height
+  end
+  J.check(held <= S.MOST_PIXELS,
+    "The layer holds too much past the picture's edges to draw on. Trim it, or choose another layer.")
   while #sprite.frames < frames do sprite:newEmptyFrame(#sprite.frames + 1) end
-  -- One image for each frame drawn on, holding what its cel showed.
-  local images = {}
+  -- One image for each frame drawn on, holding what its cel showed. Linked
+  -- frames show one image, so what is drawn on one shows on them all, as
+  -- it does when a person draws.
+  local images, linked = {}, {}
   for _, frame in ipairs(order) do
     local cel = layer:cel(frame)
-    local image = Image(sprite.spec)
-    image:clear()
-    if cel then image:drawImage(cel.image, cel.position, 255, BlendMode.SRC) end
+    local id = cel and shown(cel)
+    local image = id and linked[id]
+    if not image then
+      local at = rooms[frame]
+      local spec = ImageSpec(sprite.spec)
+      spec.width, spec.height = at.width, at.height
+      image = Image(spec)
+      image:clear()
+      if cel then
+        image:drawImage(cel.image, Point(cel.position.x - at.left, cel.position.y - at.top), 255, BlendMode.SRC)
+      end
+      if id then linked[id] = image end
+    end
     images[frame] = image
   end
   for _, entry in ipairs(drawing.frames) do
-    local image = images[entry.frame]
+    local image, at = images[entry.frame], rooms[entry.frame]
     for r, row in ipairs(entry.rows) do
       for c = 1, #row do
         local key = row:sub(c, c)
         if key ~= " " then
-          image:drawPixel(entry.x + c - 1, entry.y + r - 1, key == "." and clear or colour[key])
+          image:drawPixel(entry.x + c - 1 - at.left, entry.y + r - 1 - at.top, key == "." and clear or colour[key])
         end
       end
     end
     if entry.ms then sprite.frames[entry.frame].duration = entry.ms / 1000 end
   end
   for _, frame in ipairs(order) do
-    local cel = layer:cel(frame)
+    local cel, place = layer:cel(frame), Point(rooms[frame].left, rooms[frame].top)
     if cel then
       cel.image = images[frame]
-      cel.position = Point(0, 0)
+      cel.position = place
     else
-      sprite:newCel(layer, frame, images[frame], Point(0, 0))
+      sprite:newCel(layer, frame, images[frame], place)
     end
   end
   for _, tag in ipairs(drawing.tags) do S.tag(sprite, tag) end

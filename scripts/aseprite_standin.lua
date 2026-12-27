@@ -157,6 +157,10 @@ SpriteSheetDataFormat = { JSON_HASH = 1, JSON_ARRAY = 2 }
 BlendMode = { NORMAL = 0, SRC = 1 }
 
 function Point(x, y) return { x = x or 0, y = y or 0 } end
+function ImageSpec(from)
+  return { width = from.width, height = from.height, colorMode = from.colorMode,
+           transparentColor = from.transparentColor }
+end
 function Rectangle(x, y, w, h) return { x = x, y = y, width = w, height = h } end
 
 local function alpha_of(mode, v, transparent)
@@ -625,6 +629,25 @@ for _, action in ipairs(actions) do
     tag.name = action.name
     tag.aniDir = AniDir[action.dir or "FORWARD"]
     tag.repeats = math.tointeger(action.repeats or 0)
+  elseif action.act == "wide" then
+    -- The person's drawing on frame 1 reaches past the picture's edges, by
+    -- one pixel on every side.
+    local s = app.sprite
+    local cel = s.layers[#s.layers].cels[1]
+    cel.image = new_image(s.width + 2, s.height + 2, s.colorMode, math.tointeger(action.value))
+    cel.position = Point(-1, -1)
+  elseif action.act == "link" then
+    -- The person adds a frame linked to frame 1: the two cels are one.
+    local s = app.sprite
+    local n = s:newEmptyFrame(#s.frames + 1).frameNumber
+    local cels = s.layers[#s.layers].cels
+    local both = { image = cels[1].image, position = cels[1].position }
+    both.image.id = 7
+    for _, frame in ipairs({ 1, n }) do
+      cels[frame] = setmetatable({ frameNumber = frame, layer = s.layers[#s.layers] }, {
+        __index = both, __newindex = function(_, key, value) both[key] = value end,
+      })
+    end
   elseif action.act == "choose" then
     app.layer = app.sprite.layers[math.tointeger(action.layer)]
   elseif action.act == "layer" then

@@ -12,12 +12,13 @@ Select **Edit in LDtk** on a level in Assets. LDtk opens the project with its pi
 - Each level of the project becomes a group of tile maps, laid out where the project's world places it. An IntGrid layer becomes collision, one hidden tile map for each value.
 - An entity named or tagged `Start`, `Spawn`, `Player`, `PlayerStart`, `PlayerSpawn`, `SpawnPoint` or `StartPoint` (capitals, spaces and `_` don't matter) becomes a start point, as does one with a true Bool field of one of those names. A checkpoint or respawn entity is not a start point: name it something else, such as `Checkpoint`, and it comes in as a marker with its fields.
 - An entity named or tagged `Solid`, `Collision`, `Collider`, `Wall` or `Blocked` becomes a solid box.
-- **Save As** to another filename creates a separate project that Studio does not bring back. Close LDtk to end the session.
+- **Save As** creates a separate project that Studio does not bring back. Pick a folder of your own for it: LDtk offers the folder Studio opened the project in, which is only for this edit.
+- Close LDtk to end the session. If Studio refused your last save, use **Save As** in a folder of your own first, so you have your work in a place you chose.
 - A setting you changed on a level object in Studio stays as you left it when the same setting is unchanged in LDtk. An object you deleted in Studio stays deleted, and objects you added inside the level in Studio stay.
 
 ## Avoid overwriting newer edits
 
-Edit one level in one window at a time. If the level changed in Studio while LDtk has it open, Studio refuses the next save and says so. Close LDtk and open the level again from Studio.
+Edit one level in one window at a time. If the level changed in Studio while LDtk has it open, Studio refuses the next save and says so. Use **Save As** in a folder of your own to keep your version, then close LDtk and open the level again from Studio.
 
 ```cashel-call
 {

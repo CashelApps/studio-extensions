@@ -80,9 +80,12 @@ def tell(sp, message):
     except Exception:
         pass
     try:
-        _, QtWidgets = qt()
+        QtCore, QtWidgets = qt()
         box = QtWidgets.QMessageBox(QtWidgets.QMessageBox.Information,
-                                    "Bridge for Substance 3D Painter", message)
+                                    "Bridge for Substance 3D Painter", "")
+        # A model's name is somebody else's text: show tags in it as they are.
+        box.setTextFormat(QtCore.Qt.PlainText)
+        box.setText(message)
         box.setModal(False)
         box.show()
         tell.boxes = [box]  # Keep it alive until the next one.
@@ -158,7 +161,17 @@ def channel(dest, src, kind, name):
     return {"destChannel": dest, "srcChannel": src, "srcMapType": kind, "srcMapName": name}
 
 
-def preset(name, alpha, ao):
+def file_name(number, name):
+    """What a texture set's pictures are called: Painter's own name for the set.
+
+    The name comes from a material in the model, so one that could mean
+    another folder or another of Painter's tokens gets a plain name instead.
+    """
+    odd = (re.search(r'[\x00-\x1f/\\:*?"<>|$]|\.\.', name) or name.startswith(".") or len(name) > 100)
+    return f"cashel-set-{number}" if odd else "$textureSet"
+
+
+def preset(name, alpha, ao, start):
     """Painter's export preset for one material as the GLB takes it back."""
     colour = [channel(c, c, "documentMap", "basecolor") for c in "RGB"]
     if alpha:
@@ -169,13 +182,13 @@ def preset(name, alpha, ao):
     packed.insert(0, channel("R", "L", *AO) if ao else channel("R", "L", "documentMap", "roughness"))
     pictures = {"fileFormat": "png", "bitDepth": "8", "dithering": False, "paddingAlgorithm": "infinite"}
     return {"name": name, "maps": [
-        {"fileName": "$textureSet" + MAP_ENDINGS["base"][:-4], "channels": colour, "parameters": pictures},
-        {"fileName": "$textureSet" + MAP_ENDINGS["orm" if ao else "mr"][:-4], "channels": packed,
+        {"fileName": start + MAP_ENDINGS["base"][:-4], "channels": colour, "parameters": pictures},
+        {"fileName": start + MAP_ENDINGS["orm" if ao else "mr"][:-4], "channels": packed,
          "parameters": pictures},
-        {"fileName": "$textureSet" + MAP_ENDINGS["normal"][:-4],
+        {"fileName": start + MAP_ENDINGS["normal"][:-4],
          "channels": [channel(c, c, "virtualMap", "Normal_OpenGL") for c in "RGB"],
          "parameters": pictures},
-        {"fileName": "$textureSet" + MAP_ENDINGS["emissive"][:-4],
+        {"fileName": start + MAP_ENDINGS["emissive"][:-4],
          "channels": [channel(c, c, "documentMap", "emissive") for c in "RGB"],
          "parameters": pictures},
     ]}
@@ -224,10 +237,9 @@ def export_maps(sp, folder, entry):
     shutil.rmtree(painting, ignore_errors=True)
     os.mkdir(painting)
     try:
-        wants = {name: (blending(document, matched[name]), has_ao(sp, item))
-                 for name, item in zip(names, sets)}
-        presets = {key: f"cashel-{'alpha' if key[0] else 'solid'}-{'ao' if key[1] else 'flat'}"
-                   for key in set(wants.values())}
+        wants = {name: (blending(document, matched[name]), has_ao(sp, item), file_name(number, name))
+                 for number, (name, item) in enumerate(zip(names, sets))}
+        presets = {key: f"cashel-{number}" for number, key in enumerate(sorted(set(wants.values())))}
         config = {
             "exportShaderParams": False,
             "exportPath": painting,

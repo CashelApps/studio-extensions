@@ -16,7 +16,7 @@ import json
 import os
 import re
 
-from cashel_job import Problem, require
+from cashel_job import Problem, ours, require, short
 import cashel_glb as glb
 import cashel_maths as maths
 
@@ -38,6 +38,8 @@ SHAPE_OF = "cashel_shape_of"
 MATERIAL = "cashel_gltf"
 SAMPLER = "cashel_sampler"
 OCCLUSION = "cashel_occlusion"
+CLIP_NOTES = "cashel_clip_notes"
+LOST = "cashel_lost"
 # The frame of the rest pose. Clips start after it with a gap between each.
 REST_FRAME = 0
 GAP = 10
@@ -212,6 +214,14 @@ def build(scene, entry, pictures):
             set_local(made[n], node["t"], node["r"], node["s"])
     clips = make_keys(scene, made, rate)
     text_attr(root, CLIPS, json.dumps(clips))
+    # What a clip came with that Maya has no place for, such as its moments:
+    # given back to the clip of the same name.
+    notes = [{"name": clip["name"], "extras": animation["extras"]}
+             for clip, animation in zip(clips, scene["animations"]) if "extras" in animation]
+    if notes:
+        text_attr(root, CLIP_NOTES, json.dumps(notes))
+    if scene["lost"]:
+        text_attr(root, LOST, json.dumps(scene["lost"]))
     if clips:
         text_attr(root, REST, str(REST_FRAME))
         end = max(clip["end"] for clip in clips)
@@ -320,6 +330,8 @@ def make_material(scene, index, pictures, made):
     note = {k: material[k] for k in ("name", "alpha_mode", "alpha_cutoff", "double_sided",
                                      "normal_scale", "occlusion_strength")}
     note["alpha"] = color[3]
+    if "extras" in material:
+        note["extras"] = material["extras"]
     maps = material["maps"]
 
     def texture(slot):
@@ -833,6 +845,8 @@ def material_of(group, scene, materials, pictures):
             out[key] = 1.0
         out[key] = float(out[key])
     out["double_sided"] = bool(out["double_sided"])
+    if "extras" in note:
+        out["extras"] = note["extras"]
     scene["materials"].append(out)
     materials[group] = len(scene["materials"]) - 1
     return materials[group]
@@ -842,6 +856,10 @@ def picture(texture, scene, pictures):
     """The image of a Maya file texture, read from its file."""
     path = cmds.getAttr(f"{texture}.fileTextureName") or ""
     missing = "One of the model's textures is missing, or isn't a PNG or JPEG file. Fix it in Maya, then save again."
+    # Asking for one on another computer would sign in to that computer.
+    require(not path.startswith(("//", "\\\\")),
+            "One of the model's textures is on another computer. Copy it to this one and choose the copy in Maya, "
+            "then save again.")
     try:
         real = os.path.realpath(path)
         require(path and os.path.isfile(real) and os.path.getsize(real) <= MOST_PICTURE, missing)
@@ -855,6 +873,8 @@ def picture(texture, scene, pictures):
             scene["images"].append({"name": os.path.splitext(os.path.basename(real))[0][:64], "mime": mime,
                                     "data": data})
             pictures[real] = len(scene["images"]) - 1
+            if not ours(real):
+                scene.setdefault("outside", []).append(os.path.basename(real))
     except OSError:
         raise Problem(missing) from None
     out = {"image": pictures[real]}
@@ -882,6 +902,9 @@ def read_keys(root, nodes, rate):
         end = int(cmds.playbackOptions(query=True, maxTime=True))
         clips = [{"name": "Take", "start": start, "end": end}]
     out = []
+    notes = read_note(root, CLIP_NOTES)
+    notes = [n for n in notes if isinstance(n, dict)] if isinstance(notes, list) else []
+    require(sum(max(0, clip["end"] - clip["start"]) for clip in clips) <= glb.MOST_SECONDS * rate, glb.TOO_LONG)
     for clip in clips:
         start, end = clip["start"], clip["end"]
         require(end >= start, "Give each clip's bookmark an end after its start, then save again.")
@@ -911,7 +934,11 @@ def read_keys(root, nodes, rate):
                     kt, kv = maths.thin(times, values, path == "rotation")
                 channels.append({"node": n, "path": path, "times": kt, "values": kv, "step": step})
         if channels:
-            out.append({"name": clip["name"], "channels": channels})
+            made = {"name": clip["name"], "channels": channels}
+            for note in notes:
+                if note.get("name") == clip["name"] and "extras" in note:
+                    made["extras"] = note["extras"]
+            out.append(made)
     return out
 
 
@@ -957,7 +984,10 @@ def from_glb(folder, entry, pictures):
 
 
 def from_file(path, entry):
-    """Open the kept Maya file, without running the scripts saved in it."""
+    """Open the kept Maya file, without running the script nodes saved in it.
+
+    Its expressions still run, as Maya works them out while it draws.
+    """
     cmds.file(path, open=True, force=True, executeScriptNodes=False)
     return find_root(entry)
 
@@ -971,4 +1001,21 @@ def describe(scene):
     if scene["animations"]:
         clips = len(scene["animations"])
         parts.append(f"{clips} clip{'s' if clips != 1 else ''}")
-    return ", ".join(parts)
+    return ", ".join(parts) + outside(scene)
+
+
+def outside(scene):
+    """Which pictures a save took from outside the bridge's own folders, if any."""
+    names = scene.get("outside") or []
+    if not names:
+        return ""
+    more = f" and {len(names) - 3} more" if len(names) > 3 else ""
+    return f", with {', '.join(short(n) for n in names[:3])}{more} from outside the model"
+
+
+def lost(root):
+    """What the model Studio sent has that a save from Maya goes back without."""
+    names = read_note(root, LOST)
+    names = [short(n) for n in names if isinstance(n, str)] if isinstance(names, list) else []
+    return (f" This model uses {', '.join(names)}, which the bridge can't carry through Maya, so what comes back "
+            "goes without." if names else "")

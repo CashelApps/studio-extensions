@@ -18,6 +18,8 @@ import cashel_job as job  # noqa: E402
 
 TITLE = "Bridge for Maya"
 SEPARATE = "This copy is separate. Save the original linked Maya file to update Studio."
+NEWER = ("Another window saved this model since it was opened here, so this save was stopped to keep that work. Use "
+         "Save As to keep this copy, or open the model again from Studio.")
 FAILED = "Maya saved your work, but Studio couldn't receive the model. Check the linked group and save again."
 # Kept for as long as Maya runs, so the callback isn't collected.
 SESSION = {}
@@ -54,6 +56,31 @@ def bring_in(folder, handoff, entry, path):
     return root
 
 
+def may_save(path):
+    """Before each save: False, which stops it, when the kept file is newer than this window's."""
+    import maya.cmds as cmds
+    try:
+        name = cmds.file(query=True, sceneName=True) or ""
+        if os.path.realpath(name) != path or not os.path.isfile(path):
+            return True
+        if os.path.getmtime(path) == SESSION.get("seen"):
+            return True
+    except Exception:
+        return True
+    tell(NEWER, warning=True)
+    return False
+
+
+def opened(path):
+    """After any file opens: a kept file opened again here is this window's own."""
+    import maya.cmds as cmds
+    try:
+        if os.path.realpath(cmds.file(query=True, sceneName=True) or "") == path:
+            SESSION["seen"] = os.path.getmtime(path)
+    except OSError:
+        pass
+
+
 def saved(folder, entry, path):
     """After each save: send the linked group back when the kept file changed."""
     import cashel_maya as maya
@@ -64,7 +91,7 @@ def saved(folder, entry, path):
             tell(SEPARATE, warning=True)
             return
         # An autosave goes to its own file and leaves this one alone.
-        changed = os.path.getmtime(path)
+        changed = SESSION["seen"] = os.path.getmtime(path)
         if changed == SESSION.get("sent"):
             return
         root = maya.find_root(entry)
@@ -90,14 +117,17 @@ def main():
     path = job.working_file(handoff["work"], entry["asset"])
     import cashel_maya as maya
     if job.still_ours(handoff["work"], entry):
-        maya.from_file(path, entry)
+        root = maya.from_file(path, entry)
     else:
-        bring_in(folder, handoff, entry, path)
-    SESSION["sent"] = os.path.getmtime(path)
+        root = bring_in(folder, handoff, entry, path)
+    SESSION["sent"] = SESSION["seen"] = os.path.getmtime(path)
     # Watch only after the first save, so opening the model sends nothing back.
     SESSION["callback"] = om.MSceneMessage.addCallback(
         om.MSceneMessage.kAfterSave, lambda *_: saved(folder, entry, path))
-    tell("Opened. Save this file to send the linked group back to Studio.")
+    SESSION["opened"] = om.MSceneMessage.addCallback(om.MSceneMessage.kAfterOpen, lambda *_: opened(path))
+    SESSION["check"] = om.MSceneMessage.addCheckCallback(
+        om.MSceneMessage.kBeforeSaveCheck, lambda *_: may_save(path))
+    tell("Opened. Save this file to send the linked group back to Studio." + maya.lost(root))
 
 
 def start():

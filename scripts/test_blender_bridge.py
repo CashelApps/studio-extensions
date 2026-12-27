@@ -231,6 +231,62 @@ bpy.ops.wm.save_userpref()
 """])
         self.model = (self.root / "example.glb").read_bytes()
 
+    NOTED = """import bpy, os
+bpy.ops.wm.read_factory_settings(use_empty=True)
+bpy.ops.mesh.primitive_cube_add()
+cube = bpy.context.object
+cube['cost'] = 3
+cube.keyframe_insert('location', frame=0)
+cube.location.x = 1
+cube.keyframe_insert('location', frame=24)
+action = cube.animation_data.action
+action.name = 'step'
+action['markers'] = {'Footstep': [0.25, 0.5]}
+paint = bpy.data.materials.new('glow')
+paint['cashel'] = {'shadow': 'none'}
+cube.data.materials.append(paint)
+bpy.ops.export_scene.gltf(filepath=os.path.join(os.environ['HOME'], 'noted.glb'), export_format='GLB',
+                          export_extras=True)
+"""
+
+    def test_the_games_notes_come_back(self):
+        self.launch(["-b", "--factory-startup", "--disable-autoexec", "--python-exit-code", "1",
+                     "--python-expr", self.NOTED])
+        self.model = (self.root / "noted.glb").read_bytes()
+
+        def check(doc):
+            self.assertEqual(doc["nodes"][0]["extras"], {"cost": 3})
+            self.assertEqual(doc["materials"][0]["extras"], {"cashel": {"shadow": "none"}})
+            self.assertEqual(doc["animations"][0]["extras"], {"markers": {"Footstep": [0.25, 0.5]}})
+        check(glb_document(self.root / "noted.glb"))
+        check(self.bridge("unwrap_model")[1]["rock"])
+        path = self.edit("bpy.ops.wm.save_as_mainfile(filepath=bpy.data.filepath)")
+        check(glb_document(path / "back" / "rock.glb"))
+
+    def edit(self, then):
+        path = handoff(self.root, "edit_in_blender", ["rock"], self.model)
+        self.launch(["-b", "--factory-startup", "--disable-autoexec", "--python-exit-code", "1",
+                     "-P", str(ROOT / TOOLS["edit_in_blender"]["script"]),
+                     "--python-expr", "import bpy, os\n" + then, "--", str(path)])
+        return path
+
+    def test_another_windows_save_is_kept(self):
+        self.edit("""path = bpy.data.filepath
+folder = os.path.dirname(path)
+kept = lambda: [n for n in os.listdir(folder) if '-previous-' in n]
+bpy.ops.wm.save_as_mainfile(filepath=path)
+bpy.ops.wm.save_as_mainfile(filepath=path)
+assert not kept(), kept()
+with open(path, 'ab') as file:
+    file.write(b'theirs')
+os.utime(path, (1, 1))
+bpy.ops.wm.save_as_mainfile(filepath=path)
+bpy.ops.wm.save_as_mainfile(filepath=path)
+assert len(kept()) == 1, kept()
+with open(os.path.join(folder, kept()[0]), 'rb') as file:
+    assert file.read().endswith(b'theirs')
+""")
+
     def launch(self, argv, success=True):
         result = subprocess.run([os.environ["BLENDER_BIN"], "-t", "2", *argv],
                                 env=self.env, stdout=subprocess.PIPE,

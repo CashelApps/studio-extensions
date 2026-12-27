@@ -6,7 +6,23 @@ import tempfile
 from types import SimpleNamespace
 
 
+KEEP = "ZScript:Keep sculpt for bake"
+SEND = "ZScript:Send full sculpt"
+BUSY = ("This ZBrush window already has a model from Studio. Save your project, close ZBrush, then open the model "
+        "again from Studio.")
+
+
+def in_use(sdk):
+    """Whether this window already holds a model from Studio, which an import could replace."""
+    try:
+        return bool(sdk.exists(KEEP))
+    except Exception:
+        return False
+
+
 def start(sdk, bridge):
+    bridge.check(not in_use(sdk), BUSY)
+
     def transfer(command, path, problem):
         # A failed command must not redirect the artist's next file action.
         try:
@@ -41,17 +57,17 @@ def start(sdk, bridge):
                 transfer("Tool:Export", path, bridge.BAD_SCULPT)
                 bridge.check(path.is_file(), bridge.BAD_SCULPT)
                 job.save(bridge.from_obj(path), publish)
-            sdk.message_ok("Full mesh sent. Check the update in Studio." if publish else
+            sdk.message_ok("Full mesh sent. Check the update in Studio, and save your project separately." if publish else
                            "Sculpt kept for baking. Save your project separately, then close ZBrush and reduce the sculpt in Studio.")
         except Exception as error:
             sdk.message_ok(str(error) if isinstance(error, bridge.Problem) else
                            "Could not return this sculpt. Save your ZBrush project separately.")
 
     bridge.check(sdk.add_button(
-        "ZScript:Keep sculpt for bake", "Stage this subtool without changing the game.",
+        KEEP, "Stage this subtool without changing the game.",
         lambda sender: save(False)), retry)
     bridge.check(sdk.add_button(
-        "ZScript:Send full sculpt", "Replace the model in Studio with this full mesh.",
+        SEND, "Replace the model in Studio with this full mesh.",
         lambda sender: save(True)), retry)
     ready = True
     sdk.message_ok("Place the imported tool and enter Edit mode. Sculpt by hand. "

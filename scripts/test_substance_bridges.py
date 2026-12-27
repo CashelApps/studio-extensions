@@ -169,6 +169,14 @@ class Loop:
             Information = 1
 
             def __init__(self, _kind, _title, text):
+                assert text == "", "the text is set once the box shows plain text"
+                self.format = None
+
+            def setTextFormat(self, kind):
+                self.format = kind
+
+            def setText(self, text):
+                assert self.format == "plain", "a box may read tags in a name"
                 loop.boxes.append(text)
 
             def setModal(self, _modal):
@@ -187,7 +195,7 @@ class Loop:
                 loop.quit += 1
 
         core = types.ModuleType("PySide6.QtCore")
-        core.QTimer = QTimer
+        core.QTimer, core.Qt = QTimer, types.SimpleNamespace(PlainText="plain")
         widgets = types.ModuleType("PySide6.QtWidgets")
         widgets.QMessageBox, widgets.QApplication = QMessageBox, QApplication
         self.modules = {"PySide6": types.ModuleType("PySide6"), "PySide6.QtCore": core,
@@ -240,10 +248,11 @@ class Painter:
     """A stand-in for Painter's Python API, with the parts the scripts use."""
 
     def __init__(self, loop, sets=("Body",), shelf=(), emissive=False, version=(10, 1, 0),
-                 exported="Success", crawling=0):
+                 exported="Success", crawling=0, late=False):
         self.loop, self.sets, self.shelf, self.emissive = loop, list(sets), list(shelf), emissive
         # crawling: how many searches find nothing while Painter still reads its shelves.
         self.version, self.exported, self.crawling = version, exported, crawling
+        self.late = late  # Painter reports a save only after everything waiting has run.
         self.handlers, self.calls, self.layers = {}, [], []
         self.path, self.open = None, False
         self.modules = self.build()
@@ -295,7 +304,8 @@ class Painter:
             Path(path).write_text("project")
             painter.path = path
             painter.calls.append(("save_as", Path(path).name))
-            painter.emit("ProjectSaved")
+            if not painter.late:
+                painter.emit("ProjectSaved")
 
         def close():
             painter.open = False
@@ -396,6 +406,7 @@ class Painter:
                     if item["fileName"].endswith("-emissive") and not painter.emissive:
                         continue
                     path = folder / (item["fileName"].replace("$textureSet", entry["rootPath"]) + ".png")
+                    assert path.parent == folder and ".." not in path.name, "written outside the job"
                     path.write_bytes(flat(4, 4, (200, 60, 30)))
                     paths.append(str(path))
                 textures[(entry["rootPath"], "")] = paths
@@ -460,8 +471,8 @@ class Value:
 class Designer:
     """A stand-in for Designer's Python API. Packages are JSON files."""
 
-    def __init__(self, loop, callback=True):
-        self.loop, self.packages, self.calls = loop, [], []
+    def __init__(self, loop, callback=True, version="12.1.0"):
+        self.loop, self.opened, self.calls, self.version = loop, [], [], version
         self.callbacks = []
         self.callback = callback
         self.modules = self.build()
@@ -584,6 +595,9 @@ class Designer:
             def __init__(self):
                 self.graphs, self.path = [], None
 
+            def getFilePath(self):
+                return self.path
+
             def getChildrenResources(self, _recursive):
                 return list(self.graphs)
 
@@ -611,17 +625,22 @@ class Designer:
 
         class Manager:
             def newUserPackage(self):
-                return Package()
+                designer.opened.append(Package())
+                return designer.opened[-1]
 
             def loadUserPackage(self, path):
                 designer.calls.append(("load", Path(path).name))
-                return restore(path)
+                designer.opened.append(restore(path))
+                return designer.opened[-1]
 
             def savePackageAs(self, package, path):
                 save(package, path)
 
             def savePackage(self, package):
                 save(package, package.path)
+
+            def getUserPackages(self):
+                return list(designer.opened)
 
             def unloadUserPackage(self, package):
                 designer.calls.append(("unload",))
@@ -633,6 +652,9 @@ class Designer:
                 designer.calls.append(("editor", graph.identifier))
 
         class App:
+            def getVersion(self):
+                return designer.version
+
             def getPackageMgr(self):
                 return manager
 
@@ -785,6 +807,29 @@ class ModelRewriter(unittest.TestCase):
         document, _ = parse(self.glb.retexture(model(materials=()), {0: self.maps("base")}))
         self.assertEqual(len(document["materials"]), 1)
         self.assertEqual(document["meshes"][0]["primitives"][0]["material"], 0)
+
+    def test_a_model_made_to_fill_the_memory_stays_small(self):
+        document, binary = parse(model())
+        # Many views and lists over the same bytes: each alone is allowed.
+        crowded = json.loads(json.dumps(document))
+        crowded["bufferViews"] += [{"buffer": 0, "byteLength": len(binary)} for _ in range(300)]
+        data = self.glb.retexture(pack(crowded, binary), {0: self.maps("base")})
+        self.assertLess(len(data), 3 * len(pack(crowded, binary)))
+        after, _ = parse(data)
+        self.assertEqual(after["bufferViews"][0], document["bufferViews"][0])
+        busy = json.loads(json.dumps(document))
+        accessor = busy["accessors"][busy["meshes"][0]["primitives"][0]["attributes"]["POSITION"]]
+        part = busy["meshes"][0]["primitives"][0]
+        for _ in range(2000):
+            busy["accessors"].append(dict(accessor))
+            busy["meshes"][0]["primitives"].append(
+                dict(part, attributes=dict(part["attributes"], POSITION=len(busy["accessors"]) - 1)))
+        with self.assertRaisesRegex(self.glb.GlbProblem, "too many times over"):
+            self.glb.shape(pack(busy, binary))
+        # Parts that share one list read it once.
+        shared = json.loads(json.dumps(document))
+        shared["meshes"][0]["primitives"] = [part] * 2000
+        self.glb.shape(pack(shared, binary))
 
     def test_accessors_that_reach_past_the_data_are_refused(self):
         document, binary = parse(model())
@@ -969,6 +1014,40 @@ class PainterTools(unittest.TestCase):
         job, _, _ = self.run_tool("texture_model", "job", {}, data=model(("A", "B")), sets=("A", "Z"))
         self.assertIn("matches no material", job.said()["problem"])
 
+    def test_a_material_name_never_leads_to_another_folder(self):
+        names = ("Body", "../../up", "C:\\x", "$project")
+        job, painter, _ = self.run_tool("texture_model", "job", {"bake": False}, data=model(names), sets=names)
+        self.assertIn("on 4 materials", job.said()["says"])
+        for material in parse(job.back())[0]["materials"]:
+            self.assertIn("baseColorTexture", material["pbrMetallicRoughness"])
+        (painting,) = load(PAINTER / "painter", "cashel_painter")
+        for name in ("Body", "Metal (old) #2", "Bark.001", "Señal"):
+            self.assertEqual(painting.file_name(3, name), "$textureSet")
+        for name in ("a/b", "a\\b", "a:b", "..", ".x", "a..b", "$mesh", "x" * 101, "a\nb"):
+            self.assertEqual(painting.file_name(3, name), "cashel-set-3")
+
+    def test_the_first_save_sends_nothing_however_late_painter_reports_it(self):
+        job = Job(self, self.PLUGIN, "edit_in_painter", "open", {}, model())
+        loop = Loop()
+        painter = Painter(loop, late=True)
+        held = []
+        timer = loop.modules["PySide6.QtCore"].QTimer
+        timer.singleShot = staticmethod(
+            lambda ms, then: held.append(then) if ms > 30000 else loop.queue.append(then))
+        run_script(self, PAINTER / "painter" / "edit.py", job, painter.modules, loop)
+        painter.emit("ProjectSaved")  # The plugin's own save, at last.
+        self.assertIsNone(job.back())
+        painter.emit("ProjectSaved")
+        self.assertIsNotNone(job.back())
+        self.assertEqual(len(held), 1)
+        # A first save Painter never reports can't swallow the person's for long.
+        job = Job(self, self.PLUGIN, "edit_in_painter", "open", {}, model())
+        painter = Painter(loop, late=True)
+        run_script(self, PAINTER / "painter" / "edit.py", job, painter.modules, loop)
+        held.pop()()
+        painter.emit("ProjectSaved")
+        self.assertIsNotNone(job.back())
+
     def test_painting_sends_each_save_and_keeps_the_project(self):
         job, painter, loop = self.run_tool("edit_in_painter", "open", {})
         self.assertIsNone(job.back())  # The plugin's own first save sends nothing.
@@ -1015,13 +1094,13 @@ class DesignerTools(unittest.TestCase):
     SCRIPTS = {"edit_in_designer": "edit.py", "render_material": "render.py",
                "list_material_inputs": "inputs.py"}
 
-    def run_tool(self, tool, arguments, job=None, callback=True, before=None):
+    def run_tool(self, tool, arguments, job=None, callback=True, before=None, version="12.1.0"):
         way = "open" if tool == "edit_in_designer" else "job"
         job = job or Job(self, self.PLUGIN, tool, way, arguments, model(("Wood", "Metal")))
         if job is not None:
             job.write(self.PLUGIN, tool, way, arguments)
         loop = Loop()
-        standin = Designer(loop, callback=callback)
+        standin = Designer(loop, callback=callback, version=version)
         if before:
             before(standin, job)
         run_script(self, DESIGNER / "designer" / self.SCRIPTS[tool], job, standin.modules, loop,
@@ -1081,6 +1160,51 @@ class DesignerTools(unittest.TestCase):
         kept = json.loads((job.work / "crate.sbs").read_text())["graphs"][0]["values"]
         self.assertEqual(kept["roughness"], ["float", 0.8])
         self.assertEqual(kept["tint"][0], "ColorRGBA")
+
+    def test_the_material_from_before_is_kept(self):
+        job = Job(self, self.PLUGIN, "render_material", "job", {}, model())
+        before = {}
+
+        def made(designer, made_job):
+            self.made(designer, made_job, (("roughness", "float"),))
+            before["text"] = (made_job.work / "crate.sbs").read_text()
+        self.run_tool("render_material", {"inputs": {"roughness": 0.8}}, job=job, before=made)
+        self.assertIn("kept beside it, with -previous- in its name", job.said()["says"])
+        previous = job.work / f"crate-previous-{JOB_ID}.sbs"
+        self.assertEqual(previous.read_text(), before["text"])
+        self.assertNotEqual((job.work / "crate.sbs").read_text(), before["text"])
+        # A material this job made has nothing before it to keep.
+        plain = Job(self, self.PLUGIN, "render_material", "job", {}, model())
+        self.run_tool("render_material", {}, job=plain)
+        self.assertEqual([p.name for p in plain.work.glob("*-previous-*")], [])
+
+    def test_an_older_designer_is_told_it_is_too_old_and_closes(self):
+        for version in ("11.3.0", "2021.1.2", "Designer 10"):
+            job, designer, loop = self.run_tool("render_material", {}, version=version)
+            self.assertIn("needs Designer 12 or newer", job.said()["problem"])
+            self.assertIsNone(job.back())
+            self.assertEqual(loop.quit, 1)
+        _, _, loop = self.run_tool("edit_in_designer", {}, version="11.0")
+        self.assertIn("needs Designer 12 or newer", loop.boxes[-1])
+        for version in ("12.0.0", "2022.1", "15.0.3", "", None):
+            job, _, _ = self.run_tool("render_material", {}, version=version)
+            self.assertIn("Rendered", job.said()["says"])
+
+    def test_a_save_as_leaves_the_original_linked(self):
+        job, designer, loop = self.run_tool("edit_in_designer", {})
+        manager = designer.app.getPackageMgr()
+        original = job.work / "crate.sbs"
+        # Save As moved the open package to a copy, then the original was opened again.
+        designer.opened[0].path = str(job.work / "copy.sbs")
+        opened = manager.loadUserPackage(str(original))
+        opened.graphs[0].getOutputNodes()[0].source.colour = (1.0, 0.0, 0.0)
+        manager.savePackage(opened)
+        loop.run()
+        document, binary = parse(job.back())
+        base = image_bytes(document, binary, document["materials"][0]["pbrMetallicRoughness"]
+                           ["baseColorTexture"]["index"])
+        (pngs,) = load(DESIGNER / "designer", "cashel_png")
+        self.assertEqual(pngs.read(base).pixels[:3], bytes([255, 0, 0]))
 
     def test_unknown_or_wrong_sliders_change_nothing(self):
         job = Job(self, self.PLUGIN, "render_material", "job", {}, model())

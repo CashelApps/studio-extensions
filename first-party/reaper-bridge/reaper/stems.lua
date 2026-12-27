@@ -59,6 +59,19 @@ J.run("render_stems", function(job)
       #list, J.words(name)))
     picks[j] = list[1]
   end
+  -- REAPER renders silence for a sound file it can't find, and a job in
+  -- the background has nobody to ask, so a missing one stops it here.
+  for _, track in ipairs(all) do
+    for i = 0, reaper.CountTrackMediaItems(track) - 1 do
+      local take = reaper.GetActiveTake(reaper.GetTrackMediaItem(track, i))
+      local source = take and not reaper.TakeIsMIDI(take) and reaper.GetMediaItemTake_Source(take)
+      while source and reaper.GetMediaSourceParent(source) do source = reaper.GetMediaSourceParent(source) end
+      local file = source and reaper.GetMediaSourceFileName(source) or ""
+      local _, on = reaper.GetSetMediaTrackInfo_String(track, "P_NAME", "", false)
+      J.check(file == "" or J.exists(file), 'The track "' .. J.words(on or "") .. '" uses a sound file that is '
+        .. "missing. Open the music with Edit in REAPER, find or remove the file, save it there, then make stems.")
+    end
+  end
   local length = reaper.GetProjectLength(0)
   J.check(length > 0, "The REAPER project for " .. J.label(song) .. " is empty.")
   local shape = song.shape

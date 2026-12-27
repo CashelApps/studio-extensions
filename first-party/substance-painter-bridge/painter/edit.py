@@ -19,8 +19,10 @@ import cashel_job as job  # noqa: E402
 import cashel_painter as painting  # noqa: E402
 
 # A new project's first save is the plugin's own, not the person's: the
-# maps Painter would export then are blank, and must not reach the game.
-SETTLE = 2.0
+# maps Painter would export then are blank, and must not reach the game. It
+# is the first save Painter reports; this long after it, a save that was
+# never reported can't be taken for the person's.
+SETTLE = 60.0
 SIZE = 2048
 
 
@@ -49,6 +51,7 @@ class Session:
     def first_save(self, shape):
         try:
             self.ours = True
+            self.watch()
             self.sp.project.save_as(self.path, self.sp.project.ProjectSaveMode.Full)
             job.require(job.same_file(self.sp.project.file_path(), self.path),
                         "Painter could not save the working project.")
@@ -58,7 +61,6 @@ class Session:
             return
         finally:
             painting.later(SETTLE, self.settled)
-        self.watch()
 
     def settled(self):
         self.ours = False
@@ -72,6 +74,7 @@ class Session:
 
     def saved(self, _event):
         if self.ours:
+            self.ours = False
             return
         try:
             if not job.same_file(self.sp.project.file_path(), self.path):

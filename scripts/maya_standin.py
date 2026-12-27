@@ -687,6 +687,8 @@ class Commands(types.ModuleType):
             return None
         if kw.get("save"):
             assert kw.get("type") == "mayaAscii"
+            if not all(callback(None) for kind, callback in list(S.callbacks) if kind == "before-save-check"):
+                raise RuntimeError("The save was stopped.")
             saved = {k: getattr(S, k) for k in ("nodes", "next_id", "time", "unit", "playback")}
             with open(S.scene_name, "wb") as out:
                 out.write(b"//Maya ASCII stand-in\n" + pickle.dumps(saved))
@@ -703,6 +705,9 @@ class Commands(types.ModuleType):
             saved = pickle.loads(data[len(head):])
             S.__dict__.update(saved)
             S.scene_name = args[0]
+            for kind, callback in list(S.callbacks):
+                if kind == "after-open":
+                    callback(None)
             return args[0]
         raise TypeError("file: nothing to do")
 
@@ -967,9 +972,18 @@ class MGlobal:
 
 class MSceneMessage:
     kAfterSave = "after-save"
+    kAfterOpen = "after-open"
+    kBeforeSaveCheck = "before-save-check"
 
     @staticmethod
     def addCallback(kind, callback):
+        assert not kind.endswith("-check"), "Maya takes a check only through addCheckCallback"
+        S.callbacks.append((kind, callback))
+        return len(S.callbacks)
+
+    @staticmethod
+    def addCheckCallback(kind, callback):
+        assert kind.endswith("-check")
         S.callbacks.append((kind, callback))
         return len(S.callbacks)
 

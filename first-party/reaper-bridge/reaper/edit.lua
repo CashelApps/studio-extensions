@@ -17,10 +17,6 @@ local function message(text)
   reaper.ShowMessageBox(text, J.TITLE, 0)
 end
 
--- How many projects from before, made when the sound changed in Studio,
--- are kept beside the linked one.
-local KEEP = 3
-
 -- Point the project's render at this job, as a WAV of the master mix,
 -- keeping the person's own choices of length, rate, channels and the
 -- rest of their render settings.
@@ -51,27 +47,19 @@ local function aim(project, item)
 end
 
 -- What the bridge keeps beside a sound's project: a fingerprint of the
--- project as it was when its last save went to Studio, the copy of the
--- sound it was made from, and the projects kept from before. Anything
--- unexpected in it is dropped.
+-- project as it was when its last save went to Studio, and the copy of
+-- the sound it was made from. Anything unexpected in it is dropped.
 local function hex(value)
   return type(value) == "string" and #value == 24 and value:match("^[0-9a-f]+$") ~= nil
 end
 
 local function recall(path)
-  local record = { previous = J.array() }
+  local record = {}
   local text = J.read(path, 65537)
   local ok, value = pcall(J.decode, text or "")
   if not (text and #text <= 65536 and ok and J.is_object(value)) then return record end
   if type(value.sent) == "string" and value.sent:match("^%x+$") then record.sent = value.sent end
   if hex(value.media) then record.media = value.media end
-  if J.is_array(value.previous) then
-    for _, entry in ipairs(value.previous) do
-      if J.is_object(entry) and hex(entry.id) and (entry.media == nil or hex(entry.media)) then
-        record.previous[#record.previous + 1] = { id = entry.id, media = entry.media }
-      end
-    end
-  end
   return record
 end
 
@@ -132,30 +120,21 @@ local function named_in(work)
   return named
 end
 
--- Remove the oldest projects from before, then every copy of the sound in
--- the media folder that no project still uses, so the work folder doesn't
--- grow with every change. A copy stays while the linked project, one
--- kept from before or any other REAPER project in the work folder names
--- it: the person may have copied an item across from an older project, or
--- saved a copy with Save As, which REAPER starts in the project's folder.
--- Every copy stays if one of those projects can't be read, or there are
--- more than the bridge reads. Only the bridge's own copies are looked at.
-local function prune(record, media, base, work)
-  local previous = record.previous
-  if #previous <= KEEP then return end
-  while #previous > KEEP do
-    local old = table.remove(previous, 1)
-    local project = base .. "-previous-" .. old.id .. ".rpp"
-    os.remove(project)
-    os.remove(project .. "-bak")
-  end
-  local used = { [record.media or ""] = true }
-  for _, entry in ipairs(previous) do used[entry.media or ""] = true end
+-- Remove every copy of the sound in the media folder that no project
+-- uses, as when the person deleted an older project. The projects are the
+-- person's work, so the bridge never removes one. A copy stays while the
+-- linked project, one kept from before or any other REAPER project in the
+-- work folder names it: the person may have copied an item across from an
+-- older project, or saved a copy with Save As, which REAPER starts in the
+-- project's folder. Every copy stays if one of those projects can't be
+-- read, or there are more than the bridge reads. Only the bridge's own
+-- copies are looked at.
+local function prune(record, media, work)
   local named = named_in(work)
   if not named then return end
   for _, name in ipairs(J.list(media, J.MOST_NAMES)) do
     local id = name:match("^(%x+)%.wav$") or name:match("^(%x+)%.wav%.reapeaks$")
-    if id and hex(id) and not used[id] and not named[id] then os.remove(media .. "/" .. name) end
+    if id and hex(id) and id ~= record.media and not named[id] then os.remove(media .. "/" .. name) end
   end
 end
 
@@ -183,7 +162,6 @@ local ok, unsent = pcall(function()
       local previous = base .. "-previous-" .. J.id .. ".rpp"
       J.check(not J.exists(previous) and os.rename(kept, previous),
         "Could not keep the previous REAPER project. Check the work folder and try again.")
-      record.previous[#record.previous + 1] = { id = J.id, media = record.media }
       moved = true
     end
     -- The project's own copy of the sound, kept with it in the work
@@ -212,15 +190,14 @@ local ok, unsent = pcall(function()
   if fresh then J.write(note, J.encode({ content = item.content or "" })) end
   local hash = linked_hash(kept, item)
   if not unsent then record.sent = hash end
-  pcall(prune, record, media, base, job.work)
+  if moved then pcall(prune, record, media, job.work) end
   linked = { item = item, kept = kept, mine = mine, record = record, project = project,
     target = J.folder .. "/render/" .. item.asset .. ".wav", hash = hash, mono = item.shape.channels == 1,
     count = reaper.GetProjectStateChangeCount(project), size = -1, steady = 0, next = 0, told = false }
   keep(linked)
   if moved then
     message("The sound changed in Studio since you last edited it here, so this is a new project made "
-      .. "from Studio's copy. Your previous REAPER project is beside it, with -previous- in its name. "
-      .. "The newest " .. KEEP .. " are kept.")
+      .. "from Studio's copy. Your previous REAPER project is beside it, with -previous- in its name.")
   end
   return unsent
 end)

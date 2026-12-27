@@ -4,4 +4,4 @@ Build a game sound event from a live FMOD Studio event, watch it change or reque
 
 This plugin is made by Cashel and is not made, endorsed or supported by Firelight Technologies.
 
-Read the [setup and limits](docs/index.md) and [notice](NOTICE-cashel.fmod-bridge.txt). For a local check, run `python3 -B scripts/test_sound_bridges.py` from the repository root with Node.js available. The tests use stand-ins for both editors. Test on a copy of a real project before using it for important work.
+Read the [setup and limits](docs/index.md) and [notice](NOTICE-cashel.fmod-bridge.txt). Test on a copy of a real project before using it for important work.

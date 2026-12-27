@@ -20,6 +20,7 @@ import sys
 import tempfile
 import types
 import unittest
+import unittest.mock
 
 ROOT = Path(__file__).resolve().parent.parent
 PLUGIN = ROOT / "first-party" / "maya-bridge"
@@ -336,6 +337,9 @@ class Studio:
     def returned(self):
         return glb.read(self.back) if os.path.exists(self.back) else None
 
+    def linked_box(self):
+        return cashel_maya.tree(cashel_maya.find_root(self.job["objects"][0]))[0]
+
     def said(self):
         with open(os.path.join(self.folder, "said.json")) as file:
             return json.load(file)
@@ -497,6 +501,11 @@ class Glb(unittest.TestCase):
         self.refused(self.edited(scene, lambda d: d["meshes"][0]["primitives"][0].update(mode=1)), "points or lines")
         self.refused(self.edited(scene, lambda d: d["meshes"][0]["primitives"][0].update(
             targets=[{"POSITION": 0}])), "blend shapes")
+        self.refused(self.edited(scene, lambda d: d["materials"][0].update(
+            occlusionTexture={"index": 0, "texCoord": 1})), "second set of texture positions")
+        long, _ = character("mixamo")
+        long["animations"][0]["channels"][0]["times"][-1] = 3601.0
+        self.refused(glb.write(long), "more than an hour of animation")
         self.refused(glb.write(scene)[:40], "damaged")
         self.refused(self.edited(scene, lambda d: d["nodes"][0].update(children=[0])), "damaged")
 
@@ -770,6 +779,57 @@ class MayaScene(unittest.TestCase):
         self.assertEqual(back["images"][0]["data"], PNG)
         self.assertEqual(back["materials"][0]["normal_scale"], 0.5)
 
+    def test_a_texture_from_elsewhere_is_named_and_one_on_another_computer_refused(self):
+        scene = box_scene()
+        scene["images"].append({"name": "wood", "mime": "image/png", "data": PNG})
+        scene["materials"][0]["maps"] = {"base": {"image": 0}}
+        studio = Studio(self, scene, job.EDIT)
+        studio.open()
+        texture = cmds.ls(type="file")[0]
+        with unittest.mock.patch.dict(os.environ, CASHEL_BRIDGE_JOB=studio.folder):
+            cmds.setAttr(studio.linked_box() + ".translate", 1.0, 0.0, 0.0, type="double3")
+            cmds.file(save=True, type="mayaAscii")
+            self.assertEqual(standin.state().messages[-1], "Sent to Studio: 12 triangles.")
+            outside = os.path.join(studio.scratch, "holiday.png")
+            with open(outside, "wb") as file:
+                file.write(PNG)
+            cmds.setAttr(texture + ".fileTextureName", outside, type="string")
+            cmds.file(save=True, type="mayaAscii")
+            self.assertEqual(standin.state().messages[-1],
+                             "Sent to Studio: 12 triangles, with holiday.png from outside the model.")
+            for path in ("//server/share/wood.png", "\\\\server\\share\\wood.png"):
+                cmds.setAttr(texture + ".fileTextureName", path, type="string")
+                with self.assertRaisesRegex(job.Problem, "on another computer"):
+                    cashel_maya.read(cashel_maya.find_root(studio.job["objects"][0]))
+
+    def test_what_the_game_keeps_on_clips_and_materials_comes_back(self):
+        scene, _ = character("mixamo")
+        scene["animations"][0]["extras"] = {"moments": [{"name": "clap", "at": 0.5}]}
+        scene["materials"].append(material("skin"))
+        scene["materials"][0]["extras"] = {"wet": True}
+        scene["meshes"][0]["primitives"][0]["material"] = 0
+        root = self.build(scene)
+        back = cashel_maya.read(root)
+        self.assertEqual(back["animations"][0]["extras"], {"moments": [{"name": "clap", "at": 0.5}]})
+        self.assertEqual(back["materials"][0]["extras"], {"wet": True})
+        self.assertEqual(reread(back)["animations"][0]["extras"], back["animations"][0]["extras"])
+        # They belong to the clip of that name, not to another.
+        mark = cmds.ls(type="timeSliderBookmark")[0]
+        cmds.setAttr(mark + ".name", "clap", type="string")
+        self.assertNotIn("extras", cashel_maya.read(root)["animations"][0])
+
+    def test_a_look_maya_loses_is_said(self):
+        data = Glb.edited(self, box_scene(), lambda d: d.update(extensionsUsed=["KHR_materials_" + "x" * 60]))
+        root = cashel_maya.build(glb.read(self.kept(data)), self.entry, self.scratch)
+        self.assertEqual(cashel_maya.lost(root), " This model uses KHR_materials_" + "x" * 26 + "..., which the bridge "
+                         "can't carry through Maya, so what comes back goes without.")
+
+    def kept(self, data):
+        path = os.path.join(self.scratch, "x.glb")
+        with open(path, "wb") as file:
+            file.write(data)
+        return path
+
 
 class Tools(unittest.TestCase):
     def test_clean_up_welds_prunes_and_tidies(self):
@@ -957,7 +1017,7 @@ class EditInMaya(unittest.TestCase):
         cmds.file(rename=os.path.join(studio.work, "copy.ma"))
         cmds.file(save=True, type="mayaAscii")
         self.assertIsNone(studio.returned())
-        self.assertIn("warning: Bridge for Maya: " + job_separate(), standin.state().messages)
+        self.assertIn("warning: Bridge for Maya: " + edit_text("SEPARATE"), standin.state().messages)
 
         # Opened again with the same model, the kept file opens with the change.
         cmds.file(rename=path)
@@ -976,6 +1036,31 @@ class EditInMaya(unittest.TestCase):
         box = cashel_maya.tree(cashel_maya.find_root(studio.job["objects"][0]))[0]
         self.assertTrue(maths.close(cmds.getAttr(box + ".translate")[0], (25.0, 50.0, -100.0), 1e-9))
 
+    def test_a_save_over_another_windows_newer_one_is_stopped(self):
+        studio = Studio(self, box_scene(), job.EDIT)
+        studio.open()
+        path = job.working_file(studio.work, "hero")
+        cmds.file(save=True, type="mayaAscii")
+        os.unlink(studio.back)
+
+        # Another window saves the same file.
+        with open(path, "rb") as file:
+            theirs = file.read()
+        os.utime(path, (1, 1))
+        with self.assertRaises(RuntimeError):
+            cmds.file(save=True, type="mayaAscii")
+        self.assertIn("warning: Bridge for Maya: " + edit_text("NEWER"), standin.state().messages)
+        with open(path, "rb") as file:
+            self.assertEqual(file.read(), theirs)
+        self.assertIsNone(studio.returned())
+
+        # This window's copy can go elsewhere, and theirs can be opened and carried on.
+        cmds.file(rename=os.path.join(studio.work, "copy.ma"))
+        cmds.file(save=True, type="mayaAscii")
+        cmds.file(path, open=True, force=True, executeScriptNodes=False)
+        cmds.file(save=True, type="mayaAscii")
+        self.assertIsNotNone(studio.returned())
+
     def test_a_broken_group_warns_and_keeps_studio_as_it_was(self):
         studio = Studio(self, box_scene(), job.EDIT)
         studio.open()
@@ -993,9 +1078,9 @@ class EditInMaya(unittest.TestCase):
         self.assertFalse(os.path.exists(job.working_file(studio.work, "hero")))
 
 
-def job_separate():
+def edit_text(name):
     sys.path.insert(0, str(SCRIPTS))
-    return runpy.run_path(str(SCRIPTS / "edit.py"), run_name="edit_text")["SEPARATE"]
+    return runpy.run_path(str(SCRIPTS / "edit.py"), run_name="edit_text")[name]
 
 
 class Package(unittest.TestCase):

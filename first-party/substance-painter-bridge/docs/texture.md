@@ -7,7 +7,7 @@ Ask the assistant to texture a model in Substance 3D Painter, for example "make 
 - `bake` is on unless turned off. Smart materials look much better with baked maps; a plain fill does not need them, and leaving it off is quicker.
 - `size` is each map's width and height: 2048 pixels unless given. Use 1024 or less for small or pixel-art games.
 
-The job has ten minutes. The project is kept, so **Paint in Substance Painter** on the model carries on from what the job made. A project from before is kept beside it with `-previous-` in its filename.
+The job opens a Painter window of its own and closes it when it is done. Don't work in that window. It has ten minutes. The project is kept, so **Paint in Substance Painter** on the model carries on from what the job made. A project from before is kept beside it with `-previous-` in its filename.
 
 ```cashel-call
 {

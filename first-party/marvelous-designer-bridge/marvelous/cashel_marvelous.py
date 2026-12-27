@@ -34,17 +34,23 @@ FABRIC_FOLDERS = (
     "~/Documents/Marvelous Designer*/*/Assets/Fabric",
     "~/Documents/md/Assets/Fabric",
 )
+ALREADY_CLOTHES = ("There are already clothes in this window, and bringing the character in would replace them. "
+                   "Save them if you want them, start a new project in Marvelous Designer, then run the script again.")
+MOST_WORDS = 1200
 SOMETHING_WENT_WRONG = ("Marvelous Designer stopped while doing this, so nothing was sent to Studio. "
                         "Check the character and its clothes, then run the script again.")
 
 
 class Paths:
-    def __init__(self, work, asset, job_id):
+    def __init__(self, folder, work, asset, job_id):
         self.work = work
         self.asset = asset
         self.project = job.checked(os.path.join(work, asset + ".zprj"))
         self.previous = os.path.join(work, asset + "-previous-" + job_id + ".zprj")
-        self.session = os.path.join(work, asset + ".session.json")
+        # Clothes on their way to Studio wait here, so they outlast a send that stops halfway.
+        self.unsent = os.path.join(work, asset + "-unsent-" + job_id + ".zprj")
+        # In the job's own folder, because each window of Marvelous Designer has a job of its own.
+        self.session = os.path.join(folder, "session.json")
         self.body = os.path.join(work, asset + ".body.obj")
         self.export = os.path.join(work, asset + "-export")
 
@@ -54,11 +60,12 @@ def new_enough(md):
     require(type(major) is int and major >= OLDEST, OLDEST_WORDS)
 
 
-def session_job(paths):
+def session(paths):
+    """What this window's first press noted: {"job": ..., "opened": whether it opened a kept project}."""
     try:
-        return job.read_json(paths.session, 4096).get("job")
+        return job.read_json(paths.session, 4096)
     except (OSError, ValueError, Problem):
-        return None
+        return {}
 
 
 def still_ours(paths, work, entry):
@@ -78,16 +85,34 @@ def open_project(md, paths):
             "Marvelous Designer couldn't open the kept project. Close it and dress the character again from Studio.")
 
 
-def keep_project(md, paths):
-    # Saved beside the project, then put in its place, so a failed save
-    # never leaves the older project looking like the newest.
-    saving = paths.project[:-len(".zprj")] + ".saving.zprj"
-    if os.path.lexists(saving):
-        os.remove(job.checked(saving))
-    result = md.export_api.ExportZPrj(saving, False)
-    require(result and os.path.isfile(saving) and not os.path.islink(saving),
+def save_project(md, paths):
+    """Save what is open beside the kept project, which stays as it was."""
+    if os.path.lexists(paths.unsent):
+        os.remove(job.checked(paths.unsent))
+    result = md.export_api.ExportZPrj(paths.unsent, False)
+    require(result and os.path.isfile(paths.unsent) and not os.path.islink(paths.unsent),
             "Marvelous Designer couldn't save the project in the work folder.")
-    os.replace(saving, paths.project)
+
+
+def keep_project(paths):
+    """Put the saved project in the kept one's place, with a copy of the one this session opened."""
+    if session(paths).get("opened") and os.path.isfile(paths.project) and not os.path.lexists(paths.previous):
+        copying = paths.previous + ".copying"
+        if os.path.lexists(copying):
+            os.remove(job.checked(copying))
+        shutil.copyfile(paths.project, copying)
+        os.replace(copying, paths.previous)
+    os.replace(paths.unsent, paths.project)
+
+
+def left_unsent(paths):
+    """Words about clothes an earlier session saved but never sent, if there are any."""
+    ours = os.path.basename(paths.unsent)
+    start = paths.asset + "-unsent-"
+    found = [name for name in os.listdir(paths.work)
+             if name != ours and re.fullmatch(re.escape(start) + r"[a-f0-9]{24}\.zprj", name)]
+    return (" Clothes from an earlier session that never reached Studio are in the game's work folder, "
+            "with -unsent- in the name.") if found else ""
 
 
 def bring_in(md, folder, handoff, entry, paths):
@@ -110,24 +135,29 @@ def bring_in(md, folder, handoff, entry, paths):
     option.bInvertX = option.bInvertY = option.bInvertZ = False
     require(md.import_api.ImportOBJ(paths.body, option),
             "Marvelous Designer couldn't bring the character in. Check the model opens in Studio, then try again.")
-    keep_project(md, paths)
+    save_project(md, paths)
+    keep_project(paths)
     job.write_json(os.path.join(handoff["work"], entry["asset"] + ".studio.json"), {"content": entry.get("content")})
     return kept
 
 
 def start(md, folder, handoff, entry, paths, need_clothes):
     """Bring the character in once per job. Returns words for the person, or None if already in."""
-    if session_job(paths) == handoff["job"]:
+    if session(paths).get("job") == handoff["job"]:
         return None
-    if still_ours(paths, handoff["work"], entry):
+    kept = still_ours(paths, handoff["work"], entry)
+    require(kept or not need_clothes,
+            "Dress the character in Marvelous Designer first: choose Dress in Marvelous Designer in Studio.")
+    # Both ways of starting replace what is open, so clothes nobody saved stop them.
+    require(not md.pattern_api.GetPatternCount() > 0, ALREADY_CLOTHES)
+    unsent = left_unsent(paths)
+    if kept:
         open_project(md, paths)
         words = "Your kept project is open again."
     else:
-        require(not need_clothes,
-                "Dress the character in Marvelous Designer first: choose Dress in Marvelous Designer in Studio.")
         words = "The character is in Marvelous Designer as an avatar." + bring_in(md, folder, handoff, entry, paths)
-    job.write_json(paths.session, {"job": handoff["job"]})
-    return words
+    job.write_json(paths.session, {"job": handoff["job"], "opened": kept})
+    return words + unsent
 
 
 def export(md, paths, garment):
@@ -156,6 +186,9 @@ def send(md, folder, entry, paths):
     """Export the clothes, fit them to the character's bones and hand the character back."""
     require(md.pattern_api.GetPatternCount() > 0,
             "There are no clothes to send. Make or open a garment in Marvelous Designer, then run the script again.")
+    # Saved before the long part, so clothes made since the last send outlast
+    # a crash in it. The kept project changes only once the clothes fit.
+    save_project(md, paths)
     if os.path.lexists(paths.export):
         shutil.rmtree(job.checked(paths.export))
     os.mkdir(paths.export)
@@ -173,7 +206,7 @@ def send(md, folder, entry, paths):
         shutil.rmtree(paths.export, ignore_errors=True)
     # The project is kept first, so a send Studio takes always has its
     # project for the next drape or fabric job.
-    keep_project(md, paths)
+    keep_project(paths)
     job.write_bytes(os.path.join(folder, entry["back"]), data)
     triangles = sum(len(g["triangles"]) for g in garments)
     pieces = len(garments)
@@ -218,7 +251,7 @@ def find_fabric(word, home):
     matches = sorted((len(name), name.lower(), name, path) for name, path in zip(names, files)
                      if word.lower() in name.lower())
     if not matches:
-        some = ", ".join(sorted(set(names))[:8])
+        some = ", ".join(name[:60] for name in sorted(set(names))[:8])
         raise Problem("No fabric in the library is called %s. Some that are: %s." % (word, some))
     return matches[0][3], matches[0][2]
 
@@ -235,7 +268,8 @@ def pieces_named(md, wanted):
     for word in wanted:
         hits = [n for n, name in enumerate(names) if name.lower() == word.lower()]
         if not hits:
-            raise Problem("There is no pattern piece called %s. The pieces are: %s." % (word[:40], ", ".join(names[:20])))
+            raise Problem("There is no pattern piece called %s. The pieces are: %s." % (
+                word[:40], ", ".join(name[:40] for name in names[:20])))
         out += [n for n in hits if n not in out]
     return out
 
@@ -308,7 +342,7 @@ def run(md, environ=None, home=None):
     folder = job.job_folder(environ)
     handoff = job.read_job(folder)
     entry = handoff["objects"][0]
-    paths = Paths(handoff["work"], entry["asset"], handoff["job"])
+    paths = Paths(folder, handoff["work"], entry["asset"], handoff["job"])
     new_enough(md)
     tool = handoff["tool"]
     arguments = handoff["arguments"]
@@ -334,6 +368,12 @@ def tell_studio(environ, words, failed):
         pass
 
 
+def shown(words):
+    """The words as one plain line. Marvelous Designer's message box may read
+    tags in a piece's or fabric's name as formatting, so they never reach it."""
+    return " ".join(re.sub(r"[<>&\x00-\x1f\x7f]", " ", words).split())[:MOST_WORDS]
+
+
 def press(md, environ=None, home=None):
     """Run, and tell the person what happened in Marvelous Designer's own message box."""
     failed = True
@@ -346,6 +386,7 @@ def press(md, environ=None, home=None):
         words = SOMETHING_WENT_WRONG
         import traceback
         traceback.print_exc()
+    words = shown(words)
     print("Cashel: " + words)
     tell_studio(environ, words, failed)
     try:

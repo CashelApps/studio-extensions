@@ -14,6 +14,8 @@ import cashel_glb as glb
 from cashel_job import require
 
 MOST_INFLUENCES = 4
+# Far above any character: a body of a million small triangles fills about three million.
+MOST_PLACES = 8 * 1024 * 1024
 
 
 def placing(sent, exported):
@@ -96,11 +98,16 @@ class Grid:
         self.cell = size / 48.0
         self.low = low
         self.cells = {}
+        places = 0
         self.span = [int((high[n] - low[n]) / self.cell) + 1 for n in range(3)]
         for index, (a, b, c) in enumerate(triangles):
             pa, pb, pc = points[a], points[b], points[c]
             lo = [self.at(min(pa[n], pb[n], pc[n]), n) for n in range(3)]
             hi = [self.at(max(pa[n], pb[n], pc[n]), n) for n in range(3)]
+            places += (hi[0] - lo[0] + 1) * (hi[1] - lo[1] + 1) * (hi[2] - lo[2] + 1)
+            require(places <= MOST_PLACES,
+                    "This character's body is made of too many large triangles to fit clothes to. "
+                    "Use a simpler version of the model.")
             for x in range(lo[0], hi[0] + 1):
                 for y in range(lo[1], hi[1] + 1):
                     for z in range(lo[2], hi[2] + 1):

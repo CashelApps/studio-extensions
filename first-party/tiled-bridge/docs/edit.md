@@ -10,12 +10,14 @@ Select **Edit in Tiled** on a level in Assets. Tiled opens the level's map with 
 - A tile layer becomes a tile map, and its solid tiles become collision. A tile is solid when its tileset gives it collision shapes, or a true `collides` or `solid` property.
 - An object whose name or class is `Start`, `Spawn`, `Player`, `PlayerStart`, `PlayerSpawn`, `SpawnPoint` or `StartPoint` (capitals, spaces and `_` don't matter) becomes a start point, as does one with a true bool property of one of those names. A checkpoint or respawn point is not a start point: name it something else, such as `Checkpoint`, and it comes in as a marker with its properties.
 - An object with the class `Solid`, `Collision`, `Collider`, `Wall` or `Blocked`, or on a layer with one of those names, becomes a solid shape when it is a rectangle or an ellipse.
-- **Save As** to another filename creates a separate map that Studio does not bring back. Close Tiled to end the session.
+- **Save As** creates a separate map that Studio does not bring back. Pick a folder of your own for it: Tiled offers the folder Studio opened the map in, which is only for this edit.
+- If Tiled is already open, the level opens in a new tab there. Studio watches it until that Tiled closes.
+- Close Tiled to end the session. If Studio refused your last save, use **Save As** in a folder of your own first, so you have your work in a place you chose.
 - A setting you changed on a level object in Studio stays as you left it when the same setting is unchanged in Tiled. An object you deleted in Studio stays deleted, and objects you added inside the level in Studio stay.
 
 ## Avoid overwriting newer edits
 
-Edit one level in one window at a time. If the level changed in Studio while Tiled has it open, Studio refuses the next save and says so. Close Tiled and open the level again from Studio.
+Edit one level in one place at a time, and don't ask the assistant to change it in Tiled while you have it open. If the level changed in Studio while Tiled has it open, Studio refuses the next save and says so. Use **Save As** in a folder of your own to keep your version, then close the map and open the level again from Studio.
 
 ```cashel-call
 {

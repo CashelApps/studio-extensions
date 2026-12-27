@@ -9,11 +9,13 @@ Choose **Edit in Maya** on a model in Assets or **Edit model in Maya** on an obj
 
 **Save As** to another filename makes a separate copy. The next edit reopens the original working file while its Studio version matches, with your rig, constraints and layers as you left them. If Studio has a newer model, the previous file is kept alongside the new one with `-previous-` in the filename. The textures for each opening are kept in the work folder's `pictures` folder.
 
-The bridge reads each bone's place from its local transform at the rest frame and samples each clip on every frame, so IK and constraints move what is sent. To send them as plain keys on the bones, use [Bake animation in Maya](bake.md). Keep a skin's method on Classic Linear, the one GLB plays: the bridge reads a posed skin back to the pose it was bound in, whatever frame you save on. Maya features GLB has no place for, such as deformers other than a skin, may not transfer. Scripts saved in your file do not run when the bridge opens it.
+The bridge reads each bone's place from its local transform at the rest frame and samples each clip on every frame, so IK and constraints move what is sent. To send them as plain keys on the bones, use [Bake animation in Maya](bake.md). Keep a skin's method on Classic Linear, the one GLB plays: the bridge reads a posed skin back to the pose it was bound in, whatever frame you save on. Maya features GLB has no place for, such as deformers other than a skin, may not transfer. The script nodes saved in your file do not run when the bridge opens it. Its expressions do, and an expression can run code, so only bring in rigs from people you trust.
+
+A save sends the model's textures from wherever Maya reads them on this computer. When one comes from outside the bridge's own folders, Maya's window names the file, so check it is a picture you mean to put in your game. A texture on another computer stops the save from being sent: copy it to this computer first.
 
 ## Avoid overwriting newer edits
 
-Edit one model in one window at a time. Avoid changing it in Studio while Maya has it open. An older window can overwrite newer changes. If Studio or another window changed the model, stop saving the linked file. Use **Save As** to a different filename, close the session and reopen the current model from Studio. Bring across only the edits you want to keep.
+Edit one model in one window at a time. Avoid changing it in Studio while Maya has it open. If another Maya window saved the same file since this one opened it, the bridge stops this window's save and says so. If Studio changed the model, stop saving the linked file: an older window can overwrite newer changes. Use **Save As** to a different filename, close the session and reopen the current model from Studio. Bring across only the edits you want to keep.
 
 ```cashel-call
 {

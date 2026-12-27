@@ -248,5 +248,13 @@ def keep_previous(path, job_id):
     return True
 
 
+def copy_previous(path, job_id):
+    """Copy a working file beside itself before a job changes it, once for each job."""
+    stem, ending = os.path.splitext(checked(path))
+    previous = f"{stem}-previous-{job_id}{ending}"
+    if not os.path.lexists(previous):
+        write_bytes(previous, read_bytes(path))
+
+
 def digest(data):
     return hashlib.sha256(data).hexdigest()

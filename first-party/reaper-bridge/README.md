@@ -8,7 +8,7 @@ Start with [the setup guide](docs/index.md). [Edit in REAPER](docs/edit.md) keep
 
 ## Files and privacy
 
-Studio hands the scripts a local job folder with the chosen sounds as WAV files and the tool's arguments. Background jobs work in a project of their own in that folder. The editing script keeps each sound's REAPER project, its own copy of the sound, a note naming its Studio version and a note of the last save it sent in the game's work folder, with the newest three projects from before a change in Studio. The scripts check the folder and file names they are given and return WAV files through Studio. They make no network requests.
+Studio hands the scripts a local job folder with the chosen sounds as WAV files and the tool's arguments. Background jobs work in a project of their own in that folder. The editing script keeps each sound's REAPER project, its own copy of the sound, a note naming its Studio version and a note of the last save it sent in the game's work folder, with every project from before a change in Studio. The scripts check the folder and file names they are given and return WAV files through Studio. They make no network requests.
 
 The `tests` folder holds checks for the scripts' own logic, run against a stand-in for REAPER's scripting rather than REAPER itself. They need Python 3 and the lupa package, and skip with a note when lupa isn't installed.
 

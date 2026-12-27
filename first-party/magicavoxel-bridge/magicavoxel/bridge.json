@@ -9,7 +9,6 @@
     ],
     "windows": [
       "C:/Program Files/MagicaVoxel*/MagicaVoxel.exe",
-      "C:/MagicaVoxel*/MagicaVoxel.exe",
       "~/MagicaVoxel*/MagicaVoxel.exe"
     ]
   },

@@ -684,6 +684,11 @@ class Bridge(unittest.TestCase):
     def media(self, job_id):
         return os.path.join(self.work, "theme-media", job_id + ".wav")
 
+    def delete_previous(self, *numbers):
+        """As the person may, in the work folder: projects from before are theirs to delete."""
+        for n in numbers:
+            os.unlink(os.path.join(self.work, f"theme-previous-{n:024x}.rpp"))
+
     def change_and_save(self, s, volume):
         item = s.current.tracks[1]["items"][1]
         item["takes"][1]["info"]["D_VOL"] = volume
@@ -808,17 +813,17 @@ class Bridge(unittest.TestCase):
         self.assertIn("no longer the one linked", self.messages(s)[0])
         self.assertEqual(len(s.defers), 0)
 
-    def test_edit_keeps_only_the_newest_previous_projects(self):
+    def test_edit_never_removes_a_project(self):
         for n in range(1, 7):
             self.again(f"c{n}")
         names = os.listdir(self.work)
         previous = [n for n in names if "-previous-" in n and n.endswith(".rpp")]
-        self.assertEqual(len(previous), 3)
+        self.assertEqual(len(previous), 5)
         media = os.listdir(os.path.join(self.work, "theme-media"))
-        self.assertEqual(len(media), 4)
+        self.assertEqual(len(media), 6)
         with open(os.path.join(self.work, "theme.bridge.json")) as f:
             record = json.load(f)
-        self.assertEqual(len(record["previous"]), 3)
+        self.assertNotIn("previous", record)
         self.assertIn(record["media"] + ".wav", media)
 
     def test_edit_keeps_a_copy_of_the_sound_an_older_project_still_names(self):
@@ -838,24 +843,25 @@ class Bridge(unittest.TestCase):
         """)
         with open(os.path.join(self.work, "theme.rpp")) as f:
             self.assertIn(JOB_ID + ".wav", f.read())
-        for n in (3, 4, 5):
-            self.again(f"c{n}")
         previous = lambda n: os.path.join(self.work, f"theme-previous-{n:024x}.rpp")
-        self.assertFalse(os.path.exists(previous(1)))
+        # The person deletes the first project. The one after still uses its sound.
+        self.delete_previous(1)
+        self.again("c3")
         self.assertTrue(os.path.exists(previous(2)))
         self.assertTrue(os.path.exists(first))
-        # Once no kept project names it, it goes too.
-        self.again("c6")
-        self.assertFalse(os.path.exists(previous(2)))
+        # Once no project names it, it goes too.
+        self.delete_previous(2)
+        self.again("c4")
         self.assertFalse(os.path.exists(first))
-        self.assertEqual(len(os.listdir(os.path.join(self.work, "theme-media"))), 4)
+        self.assertEqual(len(os.listdir(os.path.join(self.work, "theme-media"))), 2)
 
     def test_edit_keeps_every_copy_while_a_kept_project_cant_be_read(self):
-        # The fourth change removes the first project, the last to name
-        # its copy, but a project still kept is held by another program:
-        # it is there, so nothing is taken for unused.
+        # The person deletes the last project to name the first copy, but
+        # another project is held by some program: it is there, so nothing
+        # is taken for unused.
         for n in range(1, 5):
             self.again(f"c{n}")
+        self.delete_previous(2)
         held = os.path.join(self.work, f"theme-previous-{3:024x}.rpp")
         self.again("c5", setup=self.locking(held))
         self.assertTrue(os.path.exists(self.media(f"{1:024x}")))
@@ -864,7 +870,7 @@ class Bridge(unittest.TestCase):
         # project names.
         self.again("c6")
         self.assertFalse(os.path.exists(self.media(f"{1:024x}")))
-        self.assertEqual(len(os.listdir(os.path.join(self.work, "theme-media"))), 4)
+        self.assertEqual(len(os.listdir(os.path.join(self.work, "theme-media"))), 5)
 
     def test_edit_keeps_the_copies_the_persons_own_projects_name(self):
         # The person saved copies with Save As, which REAPER starts in the
@@ -875,17 +881,20 @@ class Bridge(unittest.TestCase):
         shutil.copy(os.path.join(self.work, "theme.rpp"), os.path.join(self.work, "old", "first.rpp"))
         self.again("c2")
         shutil.copy(os.path.join(self.work, "theme.rpp"), os.path.join(self.work, "mine.rpp"))
-        for n in range(3, 8):
+        for n in range(3, 7):
             self.again(f"c{n}")
+        self.delete_previous(1, 2, 3)
+        self.again("c7")
         self.assertTrue(os.path.exists(self.media(JOB_ID)))
         self.assertTrue(os.path.exists(self.media(f"{1:024x}")))
-        # A copy only the removed projects named still goes.
+        # A copy only the deleted projects named goes.
         self.assertFalse(os.path.exists(self.media(f"{2:024x}")))
         self.assertEqual(len(os.listdir(os.path.join(self.work, "theme-media"))), 6)
 
     def test_edit_removes_nothing_past_what_it_reads(self):
         for n in range(1, 5):
             self.again(f"c{n}")
+        self.delete_previous(2, 3)
         # A project in the work folder too big to read: nothing goes.
         huge = os.path.join(self.work, "huge.rpp")
         with open(huge, "wb") as f:
@@ -982,6 +991,7 @@ class Bridge(unittest.TestCase):
         # the bridge removing copies no project uses.
         for n in range(1, 5):
             self.again(f"c{n}")
+        self.delete_previous(2)
         backups = os.path.join(self.work, "Backups")
         os.makedirs(backups)
         for n in range(4097):
@@ -990,6 +1000,7 @@ class Bridge(unittest.TestCase):
         self.again("c5")
         self.assertFalse(os.path.exists(self.media(f"{1:024x}")))
         self.assertEqual(len(os.listdir(os.path.join(self.work, "theme-media"))), 4)
+        self.delete_previous(3)
         # Past 65,536 files in one folder, it can't see every project, so
         # every copy is kept.
         for n in range(4097, 65537):
@@ -1067,6 +1078,17 @@ class Bridge(unittest.TestCase):
         self.sound("theme_drums", tone(1.0))
         self.run_tool("render_stems", "stems.lua", {"asset": "theme", "assets": ["theme_drums"], "tracks": ["Drums"]})
         self.assertIn("Edit in REAPER", self.said()["problem"])
+
+    def test_stems_refuse_a_missing_sound_file(self):
+        self.open_edit("c1", sound=tone(1.0, amp=0.3))
+        self.write_song()
+        os.unlink(os.path.join(self.work, "theme-media", "bass.wav"))
+        self.objects = []
+        self.sound("theme", tone(1.0, amp=0.3), content="c1")
+        self.sound("theme_drums", tone(1.0))
+        self.run_tool("render_stems", "stems.lua", {"asset": "theme", "assets": ["theme_drums"], "tracks": ["Drums"]})
+        self.assertIn('track "Bass" uses a sound file that is missing', self.said()["problem"])
+        self.assertFalse(self.has_back("theme_drums"))
 
     def test_stems_name_a_missing_track(self):
         self.open_edit("c1")

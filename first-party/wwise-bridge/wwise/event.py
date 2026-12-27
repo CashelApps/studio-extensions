@@ -232,7 +232,8 @@ def read_event(path, bindings):
             cue["layers"].append(layer)
     # A full read takes several HTTP requests. Discard it on a project change.
     check(project.location() == location, CHANGED)
-    return Reading(cue, event["id"], targets[0]["id"], targets[0]["@Volume"], location)
+    target = targets[0]
+    return Reading(cue, event["id"], target["id"], target["@Volume"], location, f'{target["type"]} "{target["name"]}"')
 
 
 def edit(view, level):

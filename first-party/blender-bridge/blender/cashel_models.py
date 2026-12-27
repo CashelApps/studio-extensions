@@ -209,10 +209,7 @@ def verify_result(document, action):
 
 def process(folder, entry, action, args):
     job.finished(bpy.ops.wm.read_factory_settings(use_empty=True), "Could not start Blender.")
-    path = os.path.join(folder, entry["file"])
-    job.check_glb(path)
-    job.finished(bpy.ops.import_scene.gltf(filepath=path),
-                 "Blender could not import the GLB.")
+    job.import_glb(bpy, os.path.join(folder, entry["file"]))
     meshes = [item for item in bpy.data.objects if item.type == "MESH"]
     job.require(meshes and all(item.data.polygons for item in meshes), "Choose a model with faces.")
     target = job.integer(args, "faces", 2000, 20, 200000) if action is retopologise else 0

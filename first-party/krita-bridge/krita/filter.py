@@ -4,6 +4,7 @@
 
 import math
 import os
+import re
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -108,6 +109,8 @@ def ours(job, name, asked):
     return known["krita"], settings, told
 
 
+# What a setting kept as words may be given.
+PLAIN = re.compile(r"[\w ,.#+-]{0,200}", re.ASCII)
 KINDS = {bool: "true or false", int: "a whole number", float: "a number", str: "words"}
 
 
@@ -135,9 +138,14 @@ def theirs(name, asked):
             ok = isinstance(value, (int, float)) and abs(value) <= 1e6
             ok = ok and (type(usual) is float or value == int(value))
         else:
-            ok = isinstance(usual, str) and isinstance(value, str) and len(value) <= 2000
+            ok = isinstance(usual, str) and isinstance(value, str)
         kit.require(ok, "Krita's %s keeps %s as %s. Give it one of that kind." % (
             name, key, KINDS[type(usual)]))
+        # Words can name a file for Krita to read, by its path or inside
+        # settings of their own.
+        kit.require(not isinstance(value, str) or PLAIN.fullmatch(value),
+                    "Give %s as plain words: letters, digits, spaces and , . _ # + -, at most 200."
+                    % key)
         if key in REACHES or key in BLOCKS:
             least = 1 if key in BLOCKS else 0
             kit.require(least <= value <= MOST_REACH, "Choose from %d to %d for %s." % (

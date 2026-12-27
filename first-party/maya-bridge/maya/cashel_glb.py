@@ -12,13 +12,19 @@ import base64
 import json
 import struct
 
-from cashel_job import Problem, checked, require
+from cashel_job import Problem, checked, require, short
 import cashel_maths as maths
 
 MOST_JSON = 64 * 1024 * 1024
 MOST_VALUES = 16 * 1024 * 1024
 GENERATOR = "Cashel Bridge for Maya"
 DAMAGED = "The GLB is damaged or not one the bridge can read. Export it again from the program that made it."
+# The most seconds of animation a model may hold in all.
+MOST_SECONDS = 3600
+TOO_LONG = "This model has more than an hour of animation, more than the bridge carries. Shorten its clips, then try again."
+SECOND_UVS = ("This model's material uses a second set of texture positions (UVs), as baked shading does. The bridge "
+              "can't carry them through Maya yet, so nothing was changed. Edit it in a program that keeps them, such "
+              "as Blender.")
 MORPHS = ("This model has blend shapes (morph targets). The bridge can't carry them through Maya yet, "
           "so nothing was changed. Edit it in a program that keeps them, such as Blender.")
 COMPONENTS = {5120: ("b", 1), 5121: ("B", 1), 5122: ("h", 2), 5123: ("H", 2), 5125: ("I", 4), 5126: ("f", 4)}
@@ -153,11 +159,15 @@ def read(path):
     required = document.get("extensionsRequired", [])
     damaged(isinstance(required, list))
     if required:
-        names = ", ".join(str(name)[:64] for name in required[:4])
+        names = ", ".join(short(str(name)) for name in required[:4])
         raise Problem(f"This GLB needs {names}, which the bridge can't read. Export it again from the program "
                       "that made it without compression or other extensions.")
     reader = Reader(document, binary)
     scene = {"nodes": [], "meshes": [], "materials": [], "images": [], "skins": [], "animations": []}
+    # Parts of the look glTF adds with extensions, which Maya's copy loses.
+    used = document.get("extensionsUsed", [])
+    damaged(isinstance(used, list))
+    scene["lost"] = sorted({short(name) for name in used if isinstance(name, str)})[:8]
 
     nodes = reader.list("nodes")
     parents = [None] * len(nodes)
@@ -214,7 +224,8 @@ def read(path):
     used_materials, used_images = {}, {}
 
     def texture(info):
-        damaged(isinstance(info, dict))
+        damaged(isinstance(info, dict) and integer(info.get("texCoord", 0)))
+        require(info.get("texCoord", 0) == 0, SECOND_UVS)
         source = reader.item("textures", info.get("index"))
         image = source.get("source")
         reader.item("images", image)
@@ -299,6 +310,8 @@ def read(path):
         out["normal_scale"] = normal.get("scale", 1.0)
         out["occlusion_strength"] = occlusion.get("strength", 1.0)
         damaged(maths.finite([out["normal_scale"], out["occlusion_strength"]]))
+        if "extras" in material:
+            out["extras"] = material["extras"]
         scene["materials"].append(out)
 
     for index in sorted(used_images, key=used_images.get):
@@ -332,6 +345,7 @@ def read(path):
             for prim in scene["meshes"][node["mesh"]]["primitives"]:
                 damaged("joints" in prim and all(j < limit for js in prim["joints"] for j in js))
 
+    seconds = 0.0
     for animation in reader.list("animations"):
         damaged(isinstance(animation, dict))
         samplers = animation.get("samplers")
@@ -366,6 +380,10 @@ def read(path):
                                     "values": [tuple(v) for v in values],
                                     "step": interpolation == "STEP"})
         if out["channels"]:
+            seconds += max(channel["times"][-1] for channel in out["channels"])
+            require(seconds <= MOST_SECONDS, TOO_LONG)
+            if "extras" in animation:
+                out["extras"] = animation["extras"]
             scene["animations"].append(out)
     return scene
 
@@ -512,6 +530,8 @@ def write(scene):
                 entry["alphaCutoff"] = float(material["alpha_cutoff"])
         if material.get("double_sided"):
             entry["doubleSided"] = True
+        if "extras" in material:
+            entry["extras"] = material["extras"]
         materials.append(entry)
 
     meshes = []
@@ -563,6 +583,8 @@ def write(scene):
         entry = {"samplers": samplers_out, "channels": channels}
         if animation.get("name"):
             entry["name"] = animation["name"]
+        if "extras" in animation:
+            entry["extras"] = animation["extras"]
         animations.append(entry)
 
     for key, value in (("meshes", meshes), ("materials", materials), ("textures", textures),

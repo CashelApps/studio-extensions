@@ -332,6 +332,87 @@ class Bridge(unittest.TestCase):
         self.assertEqual(model.list("images")[texture["source"]]["mimeType"], "image/png")
         self.assertIn("TEXCOORD_0", primitive["attributes"])
 
+    def kept(self, part):
+        return sorted(name for name in os.listdir(self.place.work) if part in name)
+
+    def test_clothes_already_in_the_window_are_never_replaced(self):
+        self.md.scene.avatar = [(0.0, 0.0, 0.0), (1.0, 2.0, 1.0)]
+        self.md.sew_shirt()
+        for tool in ("dress_in_marvelous", "kept"):
+            with self.subTest(tool=tool):
+                before = self.md.scene
+                with self.assertRaises(job.Problem) as caught:
+                    self.press()
+                self.assertIn("already clothes in this window", str(caught.exception))
+                self.assertIs(self.md.scene, before)
+                self.assertNotIn("NewProject", self.md.calls)
+                self.assertNotIn(("ImportZprj", False), self.md.calls)
+                # The same with a project kept from an earlier session.
+                Path(self.place.work, ASSET + ".zprj").write_text(json.dumps(before.to_json()))
+                Path(self.place.work, ASSET + ".studio.json").write_text('{"content": "c1"}')
+        # Once the person starts a new project, the same window carries on.
+        self.md.NewProject()
+        self.assertIn("kept project is open again", self.press())
+
+    def test_a_second_window_does_not_make_the_first_open_the_project_again(self):
+        self.press()
+        first = dict(self.place.env)
+        other = Marvelous()
+        self.place.new_job(job_id="8123456789abcdef01234567")
+        self.assertIn("kept project is open again", self.press(other))
+        self.md.sew_shirt()
+        words = md_side.run(self.md, first, home=self.place.root)
+        self.assertIn("Sent 1 piece", words)
+        self.assertEqual(len(self.md.scene.pieces), 2)
+
+    def test_the_project_a_session_opened_is_kept_beside_the_new_one(self):
+        self.dress()
+        self.assertEqual(self.kept("-previous-"), [])
+        opened = Path(self.place.work, ASSET + ".zprj").read_text()
+        data = self.place.studio_brings_back("c2")
+        self.md = Marvelous()
+        self.place.new_job(tool="drape_clothes", content="c2", glb_bytes=data, job_id="9123456789abcdef01234567")
+        self.press()
+        name = ASSET + "-previous-9123456789abcdef01234567.zprj"
+        self.assertEqual(self.kept("-previous-"), [name])
+        self.assertEqual(Path(self.place.work, name).read_text(), opened)
+        self.assertNotEqual(Path(self.place.work, ASSET + ".zprj").read_text(), opened)
+        # Another send in the same window leaves that copy as it is.
+        self.press()
+        self.assertEqual(Path(self.place.work, name).read_text(), opened)
+        self.assertEqual(self.kept("-unsent-"), [])
+
+    def test_clothes_that_never_reached_studio_are_kept(self):
+        self.press()
+        self.md.sew_shirt()
+        kept = Path(self.place.work, ASSET + ".zprj").read_text()
+
+        def stops(*_):
+            raise KeyboardInterrupt
+        real, md_side.fit.fit = md_side.fit.fit, stops
+        try:
+            with self.assertRaises(KeyboardInterrupt):
+                self.press()
+        finally:
+            md_side.fit.fit = real
+        self.assertEqual(Path(self.place.work, ASSET + ".zprj").read_text(), kept)
+        unsent = self.kept("-unsent-")
+        self.assertEqual(len(unsent), 1)
+        self.assertEqual(len(json.loads(Path(self.place.work, unsent[0]).read_text())["pieces"]), 2)
+        self.md = Marvelous()
+        self.place.new_job(job_id="a123456789abcdef01234567")
+        self.assertIn("-unsent- in the name", self.press())
+        self.assertEqual(self.kept("-unsent-"), unsent)
+
+    def test_names_cant_format_the_message_box(self):
+        self.fabric_job({"colour": "#112233", "pieces": ["<img src=x>&amp;"]})
+        words = md_side.press(self.md, self.place.env, home=self.place.root)
+        self.assertIn("There is no pattern piece called", words)
+        self.assertEqual(self.md.messages, [words])
+        for mark in "<>&":
+            self.assertNotIn(mark, words)
+        self.assertLessEqual(len(md_side.shown("x\n" * 5000)), md_side.MOST_WORDS)
+
     def test_no_clothes_is_refused(self):
         self.press()
         with self.assertRaises(job.Problem) as caught:
@@ -574,6 +655,34 @@ class Parts(unittest.TestCase):
             best = min(fit.closest_on_triangle(p, *(points[i] for i in f))[1] for f in faces)
             got = fit.closest_on_triangle(p, *(points[i] for i in faces[index]))[1]
             self.assertAlmostEqual(got, best)
+
+    def test_a_body_too_big_to_dress_is_refused_before_it_is_read(self):
+        model = glb.Model(*_parts(character()))
+        model.doc["nodes"] += [{"mesh": 0, "skin": 0} for _ in range(3)]
+        real = glb.MOST_POINTS, glb.MOST_TRIANGLES
+        points = len(glb.body(model).points)
+        try:
+            glb.MOST_POINTS = points - 1
+            with self.assertRaises(job.Problem) as caught:
+                glb.body(model)
+            self.assertEqual(str(caught.exception), glb.TOO_BIG)
+            glb.MOST_POINTS, glb.MOST_TRIANGLES = points, 40
+            with self.assertRaises(job.Problem) as caught:
+                glb.body(model)
+            self.assertEqual(str(caught.exception), glb.TOO_BIG)
+        finally:
+            glb.MOST_POINTS, glb.MOST_TRIANGLES = real
+
+    def test_large_triangles_cant_fill_the_memory(self):
+        points = [(0.0, 0.0, 0.0), (1.0, 1.0, 0.0), (0.0, 1.0, 1.0)]
+        fit.Grid(points, [(0, 1, 2)] * 10)
+        with self.assertRaises(job.Problem) as caught:
+            real, fit.MOST_PLACES = fit.MOST_PLACES, 500_000
+            try:
+                fit.Grid(points, [(0, 1, 2)] * 10)
+            finally:
+                fit.MOST_PLACES = real
+        self.assertIn("too many large triangles", str(caught.exception))
 
     def test_obj_faces_split_by_material_with_negative_indices(self):
         folder = tempfile.mkdtemp()

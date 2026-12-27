@@ -161,7 +161,8 @@ def read_event(path, bindings: Bindings):
         cue["music"] = music(beat["tempo"], beat.get("top", 4), beat["start"], raw["marks"])
     else:
         check(not raw["marks"], "Add one tempo marker to import named music markers.")
-    return Reading(cue, label(raw["eventId"]), label(raw["target"]), raw["db"], raw["project"])
+    return Reading(cue, label(raw["eventId"]), label(raw["target"]), raw["db"], raw["project"],
+                   "the event's master track")
 
 
 def edit(view, level):

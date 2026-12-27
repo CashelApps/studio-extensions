@@ -100,7 +100,7 @@ def work(folder, handoff, entry):
         parts.append(f"{removed} empty group{'s' if removed != 1 else ''} removed")
     if prune > 0 and scene["skins"]:
         parts.append(f"skin weights under {prune:g} pruned")
-    return "Maya cleaned up the model: " + ", ".join(parts) + "."
+    return "Maya cleaned up the model: " + ", ".join(parts) + "." + maya.lost(root)
 
 
 if __name__ == "__main__":

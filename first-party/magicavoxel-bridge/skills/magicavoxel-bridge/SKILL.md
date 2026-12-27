@@ -25,6 +25,6 @@ Use one model per call. When an asset button supplies the model, omit the `asset
 
 ## Check the result
 
-- Each save of the opened file comes back as one change that Undo reverses. **Save As** to another filename detaches that copy; Studio does not bring it back.
-- If Studio or another window changed the model, a save from the older window is refused and the game is left alone. Ask the builder to save with **Save As**, close MagicaVoxel and reopen the current model, or import the separate file as a new asset.
+- Each save of the opened file comes back as one change that Undo reverses. **Save As** makes a separate copy that Studio does not bring back. Ask the builder to pick a folder of their own for it.
+- If Studio or another window changed the model, a save from the older window is refused and the game is left alone. Ask the builder to save with **Save As** in a folder of their own, close MagicaVoxel and reopen the current model, or import the separate file as a new asset.
 - Confirm Studio accepted the update before reporting success. Check the new size and look in the game.

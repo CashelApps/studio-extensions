@@ -4,7 +4,8 @@
 
 A hidden job: Designer opens the model's material package (a plain one
 the first time), sets the inputs the assistant gave, computes the maps,
-puts them on the model, saves the package and closes.
+puts them on the model, saves the package and closes. A copy of the package
+from before the change stays beside it.
 """
 
 import os
@@ -37,12 +38,16 @@ def run(app, folder):
     graph = designing.graph_of(package, wanted)
     changed = designing.set_inputs(graph, inputs)
     designing.set_size(graph, size)
+    if not made:
+        job.copy_previous(path, handoff["job"])
     count = designing.bring_back(graph, folder, entry, directx)
     app.getPackageMgr().savePackage(package)
     says = (f"Rendered {job.name_of(entry)} at {size} pixels with {changed} input"
             f"{'s' if changed != 1 else ''} changed, on {count} part{'s' if count != 1 else ''}.")
     if made:
         says += " It had no Designer material, so it got a plain one; open it in Designer to build it."
+    else:
+        says += " The material from before is kept beside it, with -previous- in its name."
     return says
 
 
@@ -50,8 +55,8 @@ def main():
     app, folder = None, None
     run.package = None
     try:
-        app = designing.designer()
         folder = job.job_folder()
+        app = designing.designer()
         job.say(folder, says=run(app, folder))
     except Exception as error:
         if folder is not None:
@@ -60,8 +65,7 @@ def main():
             except Exception:
                 pass
     finally:
-        if app is not None:
-            designing.quit_designer(app, run.package)
+        designing.quit_designer(app, run.package)
 
 
 designing.later(0, main)

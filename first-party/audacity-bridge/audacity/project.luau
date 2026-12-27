@@ -48,6 +48,20 @@ local function sound_tracks()
   return tracks, finish
 end
 
+-- The first few tracks by name, so the person can tell which project it
+-- was. Each name is cut short and kept on one line.
+local function named(tracks)
+  local names = {}
+  for at = 1, math.min(#tracks, 6) do
+    local name = string.gsub(tracks[at].name, '[%c"]', " ")
+    if utf8.len(name) > 40 then
+      name = string.sub(name, 1, utf8.offset(name, 41) - 1) .. "..."
+    end
+    table.insert(names, '"' .. name .. '"')
+  end
+  return table.concat(names, ", ") .. (#tracks > 6 and string.format(" and %d more", #tracks - 6) or "")
+end
+
 -- Selects from the project's start, as Audacity's own export goes and not
 -- from its first sound, to just past `finish`: Audacity ends what it writes
 -- where the sound does, so nothing is added and nothing is lost.
@@ -63,13 +77,13 @@ function jobs.bring_from_audacity(sounds, args)
   -- Audacity names a track after the file it was opened on.
   local opened_as = string.match(sound.back, "([^/]+)%.%w+$")
   local tracks, finish = sound_tracks()
-  local ours, channels = args.any_project == true, 1
+  local ours, channels = false, 1
   for _, track in ipairs(tracks) do
     ours = ours or key(track.name) == key(opened_as)
     channels = math.max(channels, track.channels)
   end
   check(
-    ours,
+    ours or args.any_project == true,
     string.format(
       'The project in front in Audacity has no track named "%s", so it may not be %s. Bring its window to the front, or name one of its tracks "%s", then try again.',
       opened_as,
@@ -83,12 +97,13 @@ function jobs.bring_from_audacity(sounds, args)
   local made = studio.measure({ file = sound.back })
   check(made.peak > SILENT, "What Audacity mixed is silent. Check that its tracks aren't muted.")
   return string.format(
-    "Brought %s back from Audacity: %.2f s, %s, at %d samples a second, with its peak at %.1f dB.%s",
+    "Brought %s back from Audacity: %.2f s, %s, at %d samples a second, with its peak at %.1f dB.%s%s",
     label(sound),
     made.seconds,
     made.channels == 2 and "stereo" or "mono",
     made.rate,
     made.peak,
+    ours and "" or string.format(" It came from the project in front, with the tracks %s: check that is the one you meant. Undo in Studio takes it back.", named(tracks)),
     made.peak > -0.1 and " It reaches full scale, so its loudest parts may be cut off: turn it down in Audacity." or ""
   )
 end

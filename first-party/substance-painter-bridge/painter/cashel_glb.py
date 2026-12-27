@@ -190,6 +190,16 @@ def drop_unused(document, binary, candidates):
                   if type(i) is int and 0 <= i < len(views) and i not in named}
     if not gone_views:
         return binary
+    kept_bytes = 0
+    for i, view in enumerate(views):
+        start, size = view.get("byteOffset", 0), view.get("byteLength")
+        need(type(start) is int and type(size) is int and 0 <= start and 0 <= size
+             and start + size <= len(binary), "The model's GLB is damaged.")
+        kept_bytes += size if i not in gone_views else 0
+    if kept_bytes > len(binary):
+        # Views that share bytes would each get a copy. The old pictures'
+        # bytes stay in the file instead, so it can only shrink here.
+        return binary
     renumber_views = renumbered(len(views), gone_views)
     for owner in view_refs(document):
         owner["bufferView"] = renumber_views[owner["bufferView"]]
@@ -199,9 +209,7 @@ def drop_unused(document, binary, candidates):
         if i in gone_views:
             continue
         start = view.get("byteOffset", 0)
-        size = view.get("byteLength")
-        need(type(start) is int and type(size) is int and 0 <= start and 0 <= size
-             and start + size <= len(binary), "The model's GLB is damaged.")
+        size = view["byteLength"]
         # Keep each view's place within four bytes, which its accessors rely on.
         packed += b"\0" * ((start - len(packed)) % 4)
         view["byteOffset"] = len(packed)
@@ -353,36 +361,48 @@ def shape(data):
     document, binary = read(data)
     accessors = listed(document, "accessors")
     views = listed(document, "bufferViews")
-    digest = hashlib.sha256(b"cashel shape 1")
+    digest = hashlib.sha256(b"cashel shape 2")
+    # Each list of numbers is read once however many parts share it, and all
+    # of them together never read more than a few times the model's own size.
+    known, room = {}, 4 * len(binary)
     sizes = {5120: 1, 5121: 1, 5122: 2, 5123: 2, 5125: 4, 5126: 4}
     parts = {"SCALAR": 1, "VEC2": 2, "VEC3": 3, "VEC4": 4, "MAT2": 4, "MAT3": 9, "MAT4": 16}
 
     def accessor(number):
         need(type(number) is int and 0 <= number < len(accessors), "The model's GLB is damaged.")
-        item = accessors[number]
+        if number not in known:
+            known[number] = values(accessors[number])
+        digest.update(known[number])
+
+    def values(item):
+        nonlocal room
+        digest = hashlib.sha256()
         head = {key: item.get(key) for key in ("componentType", "type", "count", "normalized",
                                                 "sparse", "byteOffset")}
         digest.update(json.dumps(head, sort_keys=True).encode())
         view = item.get("bufferView")
         if type(view) is not int or not 0 <= view < len(views) or views[view].get("buffer", 0) != 0:
-            return
+            return digest.digest()
         size = sizes.get(item.get("componentType"), 0) * parts.get(item.get("type"), 0)
         count = item.get("count")
         start = views[view].get("byteOffset", 0) + item.get("byteOffset", 0)
         stride = views[view].get("byteStride") or size
         # glTF's own limits: a stride from the element's size to 252 bytes,
-        # and no more elements than the binary holds, so a hostile file
-        # can never make this loop run long.
+        # and no more elements than the binary holds.
         need(size > 0 and type(count) is int and 0 <= count <= len(binary) // size,
              "The model's GLB is damaged.")
         need(type(start) is int and start >= 0 and type(stride) is int and size <= stride <= 252
              and (count == 0 or start + stride * (count - 1) + size <= len(binary)),
              "The model's GLB is damaged.")
+        room -= size * count
+        need(room >= 0, "This model's parts read the same data too many times over. Export it again "
+                        "from the app that made it.")
         if stride == size:
             digest.update(binary[start:start + size * count])
         else:
             for at in range(start, start + stride * count, stride):
                 digest.update(binary[at:at + size])
+        return digest.digest()
 
     for part in primitives(document):
         digest.update(b"part")

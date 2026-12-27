@@ -2,6 +2,10 @@
 
 Ask the assistant to change a model's Designer material, for example "make the crate's material rougher" or "tint the barrel dark brown". The assistant reads the sliders with `list_material_inputs`, then sets them with `render_material`. Designer opens, sets the sliders, computes the maps, puts them on the model, saves the package with the new values and closes. The model comes back as one change you can undo.
 
+Undo in Studio brings back the model, not the material's values. So each change first keeps a copy of the package beside it, with `-previous-` in its filename. To go back, open that copy in Designer. The copies are in the game's work folder, and you can delete the ones you don't need.
+
+The job opens a Designer window of its own and closes it when it is done. Don't work in that window.
+
 - Sliders are the graph's own inputs, the ones its parameter panel shows. A plain graph has none: build the graph in Designer first, and expose the settings you want the assistant to reach as inputs.
 - `inputs` names each slider by its input name, with a number, true or false, text, a colour as `#RRGGBB`, or a list of numbers.
 - `size` is each map's width and height: 1024 pixels unless given. Use 512 or less for small or pixel-art games. The size is saved into the package's graph with the sliders, so the next save from Designer makes maps of that size too.

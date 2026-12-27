@@ -18,6 +18,12 @@ from cashel_job import Problem, checked, require
 MOST_JSON = 64 * 1024 * 1024
 MOST_BYTES = 512 * 1024 * 1024
 MOST_VALUES = 16 * 1024 * 1024
+# A body is worked through point by point in Python, so these are far above
+# any character in a game and stop one made to fill the memory.
+MOST_POINTS = 1024 * 1024
+MOST_TRIANGLES = 1024 * 1024
+TOO_BIG = ("This character's body has more than a million points or triangles, which is too many to dress. "
+           "Use a version with fewer.")
 CLOTHES = "cashel_clothes"
 DAMAGED = "The character's GLB is damaged or not one the bridge can read. Export it again from the program that made it."
 COMPONENTS = {5120: ("b", 1), 5121: ("B", 1), 5122: ("h", 2), 5123: ("H", 2), 5125: ("I", 4), 5126: ("f", 4)}
@@ -122,6 +128,12 @@ class Model:
         length = view.get("byteLength")
         damaged(whole(start) and whole(length, 1) and start + length <= len(self.bin))
         return view, start, length
+
+    def count(self, index):
+        """How many values the accessor holds, without reading them."""
+        count = self.item("accessors", index).get("count")
+        damaged(whole(count, 1))
+        return count
 
     def accessor(self, index):
         """The accessor's values as tuples of numbers."""
@@ -285,26 +297,33 @@ def body(model):
         joint_nodes = model.item("skins", out.skin)["joints"]
         place = {node: n for n, node in enumerate(joint_nodes)}
         parent = parents(model)
-        nodes = model.list("nodes")
+        nearest = dict(place)
 
         def nearest_joint(node):
             # A part on no bone of the chosen skin (a helmet under the head,
             # a mesh on another skin) moves with the nearest bone above it.
-            seen = 0
-            while node is not None and node not in place and seen <= len(nodes):
-                node, seen = parent.get(node), seen + 1
-            return place.get(node)
+            passed = set()
+            while node is not None and node not in nearest and node not in passed:
+                passed.add(node)
+                node = parent.get(node)
+            joint = nearest.get(node)
+            nearest.update((below, joint) for below in passed)
+            return joint
         follow = nearest_joint
     cache = {}
+    skins = {}
     for index, node, primitives in found:
         skinned = node.get("skin")
         own = skinned is not None and skinned == out.skin
-        matrices = joint_matrices(model, skinned, world) if skinned is not None else None
+        matrices = mapping = None
         if own:
             matrices = out.joints
-        if follow and skinned is not None and not own:
-            other = model.item("skins", skinned)["joints"]
-            mapping = [follow(joint) for joint in other]
+        elif skinned is not None:
+            if skinned not in skins:
+                other = joint_matrices(model, skinned, world)
+                skins[skinned] = (other, [follow(joint) for joint in model.item("skins", skinned)["joints"]]
+                                  if follow else None)
+            matrices, mapping = skins[skinned]
         rigid = [(follow(index), 1.0)] if follow and follow(index) is not None else []
         for primitive in primitives:
             damaged(isinstance(primitive, dict) and isinstance(primitive.get("attributes"), dict))
@@ -312,6 +331,11 @@ def body(model):
                 continue
             attributes = primitive["attributes"]
             damaged("POSITION" in attributes)
+            # Counted before anything is read: many parts can share one long list.
+            points = model.count(attributes["POSITION"])
+            corners = model.count(primitive["indices"]) if "indices" in primitive else points
+            require(len(out.points) + points <= MOST_POINTS and
+                    len(out.triangles) + corners // 3 <= MOST_TRIANGLES, TOO_BIG)
             key = ("a", attributes["POSITION"])
             if key not in cache:
                 cache[key] = model.accessor(attributes["POSITION"])
@@ -324,6 +348,7 @@ def body(model):
             base = len(out.points)
             if matrices is not None:
                 damaged("JOINTS_0" in attributes and "WEIGHTS_0" in attributes)
+                damaged(model.count(attributes["JOINTS_0"]) == model.count(attributes["WEIGHTS_0"]) == points)
                 joints = model.accessor(attributes["JOINTS_0"])
                 weights = model.accessor(attributes["WEIGHTS_0"])
                 damaged(len(joints) == len(positions) == len(weights))

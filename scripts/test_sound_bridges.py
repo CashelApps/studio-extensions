@@ -322,6 +322,43 @@ class SoundBridges(unittest.TestCase):
         self.invoke()
         self.assertEqual(len(self.ww.writes), 1)
 
+    def test_review_names_the_project_target_and_levels(self):
+        for app, editor, level, target in [(fmod, self.fm, -9, "the event's master track"),
+                                           (wwise, self.ww, -9.5, 'RandomSequenceContainer "Item"')]:
+            self.job(app, event=editor.path, level_db=level)
+            self.invoke()
+            lines = (self.work / "REVIEW.txt").read_text().splitlines()
+            name = editor.location.replace("\\", "/").split("/")[-1]
+            for line in (f"Project: {name}", f"Event: {editor.path}", f"What changes: {target}",
+                         "Level now: -6 dB", f"New level: {level} dB"):
+                self.assertIn(line, lines)
+
+    def test_a_proposal_being_read_is_not_swapped_for_another(self):
+        for app, editor in [(fmod, self.fm), (wwise, self.ww)]:
+            self.job(app, event=editor.path, level_db=-10)
+            self.invoke()
+            review = self.work / "REVIEW.txt"
+            first = review.read_bytes()
+            self.job(app, event=editor.path, level_db=0)
+            with self.assertRaisesRegex(kit.Problem, "waiting in REVIEW.txt"):
+                self.invoke()
+            self.assertEqual(review.read_bytes(), first)
+            # The same request may ask again, and the person's own delete lets another in.
+            self.job(app, event=editor.path, level_db=-10)
+            self.invoke()
+            self.assertEqual(review.read_bytes(), first)
+            review.unlink()
+            self.job(app, event=editor.path, level_db=0)
+            self.invoke()
+            self.assertIn("New level: 0 dB", review.read_text())
+            # Nobody reads one for an hour.
+            hours = time.time() - 2 * 3600
+            os.utime(review, (hours, hours))
+            self.job(app, event=editor.path, level_db=-10)
+            self.invoke()
+            self.assertEqual(review.read_bytes(), first)
+        self.assertEqual(self.ww.writes, [])
+
     def test_approval_expires_and_cannot_move_to_another_target(self):
         self.job(wwise, event=self.ww.path, level_db=-10)
         self.invoke()
@@ -485,6 +522,28 @@ class SoundBridges(unittest.TestCase):
                 self.invoke()
         self.assertFalse((self.work / "WATCHING.txt").exists())
         self.assertEqual(len(json.loads(self.back.read_bytes())["layers"][0]["sounds"]), 2)
+
+    def test_watch_ends_once_studio_stops_writing_its_mark(self):
+        for app in (fmod, wwise):
+            self.job(app, watch=True)
+            mark = self.folder / ".studio-open"
+            mark.write_text("open")
+            now = [1000.0]
+            ticks = []
+
+            def tick(_):
+                ticks.append(now[0])
+                now[0] += 3000
+                if len(ticks) <= 3:
+                    os.utime(mark, (len(ticks), len(ticks)))
+                self.assertLess(len(ticks), 10)
+
+            with patch.object(kit.time, "sleep", tick), patch.object(kit.time, "monotonic", lambda: now[0]), \
+                    self.assertRaisesRegex(kit.Problem, "Studio closed"):
+                self.invoke()
+            self.assertEqual(len(ticks), 5)
+            self.assertFalse((self.work / "WATCHING.txt").exists())
+            self.assertIn("Studio closed", (self.work / "Status.txt").read_text())
 
     def test_bounds_collisions_and_bad_protocol_responses(self):
         for raw in (b'{"a":1,"a":2}', b'{"a":NaN}', b" " * (kit.LIMIT + 1)):

@@ -27,6 +27,7 @@
   "open": [
     "${file}"
   ],
+  "hands_over": true,
   "sends": [
     "tmx",
     "tmj"

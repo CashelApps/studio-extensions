@@ -24,7 +24,7 @@
       "id": "edit_in_magicavoxel",
       "runs": "bridge",
       "app": "open",
-      "description": "Open a model that came in as a MagicaVoxel (.vox) file in MagicaVoxel. Each save of that file updates the same Studio asset as one undoable change. Save As to another filename makes a separate file that Studio does not bring back.",
+      "description": "Open a model that came in as a MagicaVoxel (.vox) file in MagicaVoxel. Each save of that file updates the same Studio asset as one undoable change. Save As makes a separate file that Studio does not bring back, so the builder picks a folder of their own for it.",
       "input": "studio/edit_in_magicavoxel.json",
       "faces": [
         { "socket": "tab.assets.item", "label": "Edit in MagicaVoxel" }

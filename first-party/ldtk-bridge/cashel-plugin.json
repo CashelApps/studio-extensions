@@ -28,7 +28,7 @@
       "id": "edit_in_ldtk",
       "runs": "bridge",
       "app": "open",
-      "description": "Open a level that came in as an LDtk project in LDtk. Each save of that project updates the same Studio level, its tile maps, IntGrid collision, entities and start points, as one undoable change. Save As to another filename makes a separate project that Studio does not bring back.",
+      "description": "Open a level that came in as an LDtk project in LDtk. Each save of that project updates the same Studio level, its tile maps, IntGrid collision, entities and start points, as one undoable change. Save As makes a separate project that Studio does not bring back, so the person picks a folder of their own for it.",
       "input": "studio/edit_in_ldtk.json",
       "faces": [
         {
