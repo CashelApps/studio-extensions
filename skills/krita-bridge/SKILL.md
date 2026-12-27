@@ -19,7 +19,7 @@ Find the exact picture, sprite sheet or tile set by its asset ID in the game's a
 - **Animation:** only for an animation the builder drew on Krita's timeline. Ask for the Krita file's full path. The tool can only fill a picture that exists, so make one first with `set_asset` when there is none, and have an object show it, since only the objects that show the picture get its animation. Then call `animation_to_sheet` with `{"asset":"hero_walk","file":"/full/path/hero.kra","name":"walk"}`. The new sheet replaces the picture's old frames and animations.
 - **Cut frames:** make a copy of the sheet for each frame with `set_asset`, then call `cut_frames` with `{"asset":"coins","assets":["coin_icon","gem_icon"],"frames":[0,5]}`. Frames count from 0, across and then down.
 
-To make a copy with `set_asset`, give a new asset ID and the original's whole record with a new name, keeping its `kind`, `content` and `provenance`. A tool takes up to 16 pictures in one call, or a sheet and up to 31 copies for `cut_frames`. One call is one undoable change.
+To make a copy with `set_asset`, give a new asset ID and the original's whole record with a new name, keeping its `kind`, `content` and `provenance`. A tool takes up to 16 pictures in one call, or a sheet and up to 15 copies for `cut_frames`. One call is one undoable change.
 
 ## Check the result
 

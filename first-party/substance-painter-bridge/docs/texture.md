@@ -9,7 +9,7 @@ Ask the assistant to texture a model in Substance 3D Painter, for example "make 
 
 If you still have the model's project open in Painter, the job says so and changes nothing. Close it there first.
 
-The job opens a Painter window of its own and closes it when it is done. Don't work in that window. It has ten minutes. The project is kept, so **Paint in Substance Painter** on the model carries on from what the job made. A project from before is kept beside it with `-previous-` in its filename.
+The job opens a Painter window of its own and closes it when it is done. Don't work in that window. If you open another project in it, the job stops and changes nothing, and anything you hadn't saved in that project is kept as a copy in the game's work folder. The job has ten minutes. The project is kept, so **Paint in Substance Painter** on the model carries on from what the job made. A project from before is kept beside it with `-previous-` in its filename.
 
 ```cashel-call
 {

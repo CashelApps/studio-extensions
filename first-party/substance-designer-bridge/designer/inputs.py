@@ -60,7 +60,7 @@ def main():
     app, folder = None, None
     run.package = None
     try:
-        folder = job.job_folder()
+        folder = job.hidden_folder()
         app = designing.designer()
         job.say(folder, says=run(app, folder))
     except Exception as error:
@@ -70,7 +70,8 @@ def main():
             except Exception:
                 pass
     finally:
-        # Run by hand, outside a job of Studio's, this is the person's own Designer.
+        # Run by hand, or in the window Studio opened to work in, this is the
+        # person's own Designer.
         if folder is not None:
             designing.quit_designer(app, run.package)
 

@@ -9,14 +9,14 @@
       "type": "array",
       "items": { "type": "string" },
       "minItems": 1,
-      "maxItems": 31,
+      "maxItems": 15,
       "description": "The pictures to fill, one for each layer, by asset id: make each first as a copy of the picture with set_asset."
     },
     "layers": {
       "type": "array",
       "items": { "type": "string", "minLength": 1, "maxLength": 255 },
       "minItems": 1,
-      "maxItems": 31,
+      "maxItems": 15,
       "description": "The top layer or group for each picture in assets, by its name, in the same order."
     },
     "trim": {

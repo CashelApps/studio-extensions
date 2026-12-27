@@ -267,7 +267,7 @@ test("hand-offs that are not whole or not Studio's are refused", (t) => {
         [(j) => { j.objects[0].kind = "model"; }, "This tool works only on pictures."],
         [(j) => { j.objects.push(j.objects[0]); }, incomplete],
         [(j) => { j.objects = []; }, "Choose a picture and start this tool again."],
-        [(j) => { j.objects = Array.from({ length: 33 }, () => j.objects[0]); }, "Choose at most 32 pictures for one call."],
+        [(j) => { j.objects = Array.from({ length: 17 }, () => j.objects[0]); }, "Choose at most 16 pictures for one call."],
     ];
     for (const [change, message] of cases) {
         const folder = h.job("resize_pictures", { hero: [4, 4, fill(4, 4, RED)] }, {}, change);
@@ -613,6 +613,24 @@ test("a picture changed in Studio starts a fresh working file and keeps the old 
     assert.ok(fs.readdirSync(h.work).includes(previous));
     assert.deepEqual(h.ps.log.alerts, []);
     assert.deepEqual(JSON.parse(fs.readFileSync(path.join(h.work, "hero.studio.json"), "utf8")), { content: "v2" });
+});
+
+test("a fresh start that fails puts the earlier working file back", (t) => {
+    const h = home(t);
+    let folder = h.job("edit_in_photoshop", { hero: [4, 4, fill(4, 4, RED), "v1"] });
+    h.run("edit.js", folder, "open");
+    let doc = h.ps.app.activeDocument;
+    paint(doc, BLUE);
+    save(h, doc);
+    doc.close();
+    const psd = path.join(h.work, "hero.psd");
+    const before = fs.readFileSync(psd);
+
+    folder = h.job("edit_in_photoshop", { hero: [4, 4, fill(4, 4, RED), "v2"] });
+    fs.writeFileSync(path.join(folder, "out", "hero.png"), "not a picture");
+    assert.match(h.run("edit.js", folder, "open"), /^problem\n/);
+    assert.deepEqual(fs.readFileSync(psd), before);
+    assert.deepEqual(fs.readdirSync(h.work).sort(), ["hero.psd", "hero.studio.json"]);
 });
 
 test("an edit hand-off that is not whole is told in Photoshop and opens nothing", (t) => {

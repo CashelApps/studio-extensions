@@ -14,7 +14,7 @@ Each save makes Painter export the model's maps with the plugin's own export set
 
 ## Files and privacy
 
-Studio hands the scripts a local job folder with the chosen GLB and the tool's settings. The scripts keep the Painter project and two small notes, naming the model's Studio version and its shape, in the game's work folder. They check the folder and file names they are given, and give back only a GLB through Studio. They make no network requests. Painter itself may contact Adobe for its licence and updates, as it always does.
+Studio hands the scripts a local job folder with the chosen GLB and the tool's settings. The scripts keep the Painter project and two small notes, naming the model's Studio version and its shape, in the game's work folder. While a project is open in a window, a third note there says so. They check the folder and file names they are given, and give back only a GLB through Studio. They make no network requests. Painter itself may contact Adobe for its licence and updates, as it always does.
 
 Save a separate copy of important projects before replacing or clearing local game data. Studio Undo changes the game asset. The project and previous copies remain on this computer.
 

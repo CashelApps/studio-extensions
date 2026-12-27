@@ -56,7 +56,7 @@ def load():
             spec.loader.exec_module(module)
             if name == "cashel_job":
                 # Each script ends by running its job.
-                module.run = lambda tool, work: None
+                module.run_job, module.run = module.run, lambda tool, work: None
             found[name] = module
         return found
     finally:
@@ -249,6 +249,41 @@ class Logic(Folder):
                "back": "back/../up.png"}
         self.refused(self.kit.INVALID, self.opened, "tile", {}, {},
                      changed={"objects": [odd]})
+
+    def test_what_goes_wrong_is_said_without_a_folder_of_this_computer(self):
+        folder = self.job("tile", {}, {"stone": self.stone})
+
+        def broken(_job):
+            raise RuntimeError("cannot read " + self.root)
+
+        def refused(_job):
+            self.kit.require(False, "Choose a smaller picture.")
+        with mock.patch.dict(os.environ, {"CASHEL_BRIDGE_JOB": folder}):
+            for work, said in ((broken, {"problem": self.kit.FAILED}),
+                               (refused, {"problem": "Choose a smaller picture."}),
+                               (lambda _job: "Done.", {"says": "Done."})):
+                self.kit.run_job("tile", work)
+                with open(os.path.join(folder, "said.json"), encoding="utf-8") as file:
+                    self.assertEqual(json.load(file), said)
+
+    def test_a_damaged_krita_file_is_refused_in_plain_words(self):
+        whole = os.path.join(self.root, "whole.kra")
+        with zipfile.ZipFile(whole, "w", zipfile.ZIP_DEFLATED) as file:
+            file.writestr("maindoc.xml", '<DOC><IMAGE width="8" height="8"/></DOC>' + " " * 4000)
+        self.scripts["animation"].all_its_own(whole)
+        with open(whole, "rb") as file:
+            data = bytearray(file.read())
+        at = data.index(b"maindoc.xml") + len("maindoc.xml")
+        data[at:at + 6] = b"\xff" * 6
+        torn = os.path.join(self.root, "torn.kra")
+        with open(torn, "wb") as file:
+            file.write(data)
+        odd = os.path.join(self.root, "odd.kra")
+        with zipfile.ZipFile(odd, "w") as file:
+            file.writestr("maindoc.xml", '<?xml version="1.0" encoding="no-such"?><DOC><IMAGE width="8" height="8"/></DOC>')
+        for path in (torn, odd):
+            with self.subTest(path=os.path.basename(path)):
+                self.refused("not a Krita file this can read", self.scripts["animation"].all_its_own, path)
 
     def test_a_link_out_of_the_job_is_refused(self):
         job = self.opened("tile", {}, {"stone": self.stone})

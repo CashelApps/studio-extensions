@@ -18,6 +18,7 @@ from krita import InfoObject, Krita
 
 PLUGIN = "cashel.krita-bridge"
 INVALID = "The picture hand-off is incomplete. Start the tool again from Studio."
+FAILED = "Krita could not do this. Check that the file opens in Krita, then try again."
 # The colour Studio's pictures are in.
 MODEL = "RGBA"
 PROFILE = "sRGB-elle-V2-srgbtrc.icc"
@@ -275,4 +276,7 @@ def run(tool, work):
         said = {"says": work(Job(tool))}
     except Problem as problem:
         said = {"problem": str(problem)}
+    except Exception:
+        # Whatever else went wrong may name folders on this computer.
+        said = {"problem": FAILED}
     write_json(os.path.join(folder, "said.json"), said)

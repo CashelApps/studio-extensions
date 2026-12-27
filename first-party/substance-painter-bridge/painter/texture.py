@@ -26,6 +26,13 @@ BAKED = ("AO", "Curvature", "WorldSpaceNormal", "Position", "Thickness")
 FAILED = "Painter could not texture this model. Check the GLB and try again."
 # How long a smart material is looked for while Painter reads its shelves.
 LOOKING, LOOK_EVERY = 30, 2
+# How long the person's own project gets to open before the job ends.
+SETTLE = 2
+SWAPPED = ("The project Painter was texturing was closed, or another one was opened in its window, so nothing "
+           "was changed. Leave that window alone while it works, and try again.")
+KEPT = " What wasn't saved in the other project is kept as {name} in this plugin's work folder for the game."
+SAVE_NOW = ("Studio's job in this window has stopped, and Studio closes the window within ten minutes. Save your "
+            "own project now.")
 
 
 class Run:
@@ -43,14 +50,22 @@ class Run:
         self.waiting = []
         self.material = None
         self.looked = 0
+        self.path = job.checked(os.path.join(self.work, self.entry["asset"] + ".spp"))
+        # Whether this job's own project is the open one, and is on the disk.
+        self.made, self.saved, self.done = False, False, False
 
     def start(self):
         self.check_closed()
+        job.require(not self.sp.project.is_open(), SWAPPED)
         mesh = os.path.join(self.folder, self.entry["file"])
         self.shape = glb.shape(job.read_bytes(mesh))
         # A name several materials hold is said before anything is baked;
         # one not found yet is looked for again once the maps are baked.
         self.material = self.find_smart() if self.smart else None
+        closing = getattr(self.sp.event, "ProjectAboutToClose", None)
+        if closing is not None:
+            painting.once(self.sp, closing, lambda _event: self.swapped())
+        self.made = True
         painting.create(self.sp, mesh, self.size)
         painting.when_ready(self.sp, lambda: self.step(self.bake_next))
 
@@ -58,9 +73,29 @@ class Run:
         """The person may have this model's project open: never swap it under them."""
         job.require(not job.open_elsewhere(self.work, self.entry, self.handoff["job"]), job.STILL_OPEN)
 
+    def swapped(self):
+        """Painter is closing this job's project. The job never does that itself
+        before it is done, so the person did, maybe to open one of theirs."""
+        if not self.done:
+            self.made = False
+            painting.later(SETTLE, lambda: self.step(self.check_ours))
+
+    def is_ours(self):
+        """Whether the open project is the one this job made."""
+        if not (self.made and self.sp.project.is_open()):
+            return False
+        path = self.sp.project.file_path()
+        return not path or (self.saved and job.same_file(path, self.path))
+
+    def check_ours(self):
+        job.require(self.is_ours(), SWAPPED)
+
     def step(self, then, *values):
         """Run the next step from Painter's loop, and end the job on any problem."""
+        if self.done:
+            return
         try:
+            self.check_ours()
             then(*values)
         except Exception as error:
             self.finish(problem=str(error) if isinstance(error, (job.Problem, glb.GlbProblem)) else FAILED)
@@ -159,10 +194,12 @@ class Run:
 
     def export(self):
         data, count = painting.export_maps(self.sp, self.folder, self.entry)
-        path = job.checked(os.path.join(self.work, self.entry["asset"] + ".spp"))
+        path = self.path
         self.check_closed()
+        self.check_ours()
         kept = job.keep_previous(path, self.handoff["job"])
         try:
+            self.saved = True
             self.sp.project.save_as(path, self.sp.project.ProjectSaveMode.Full)
             job.require(job.same_file(self.sp.project.file_path(), path),
                         "Painter could not save the working project.")
@@ -182,16 +219,26 @@ class Run:
         self.finish(says=words)
 
     def finish(self, says=None, problem=None):
+        """Say how it went and close Painter, never losing a project of the person's."""
+        self.done, kept = True, False
+        if problem and self.sp.project.is_open() and not self.is_ours():
+            name = f"your-project-{self.handoff['job']}.spp"
+            kept = painting.keep_theirs(self.sp, os.path.join(self.work, name))
+            if kept:
+                problem += KEPT.format(name=name)
         try:
             job.say(self.folder, says=says, problem=problem)
         finally:
-            painting.quit_painter(self.sp)
+            if kept is None:
+                painting.tell(self.sp, SAVE_NOW)
+            else:
+                painting.quit_painter(self.sp)
 
 
 def main():
-    folder, sp = None, None
+    folder, sp, run = None, None, None
     try:
-        folder = job.job_folder()
+        folder = job.hidden_folder()
         sp = painting.painter()
         handoff = job.read_job(folder, TOOL)
         run = Run(sp, folder, handoff)
@@ -199,12 +246,16 @@ def main():
         run.start()
     except Exception as error:
         message = str(error) if isinstance(error, (job.Problem, glb.GlbProblem)) else FAILED
+        if run is not None:
+            run.finish(problem=message)
+            return
         try:
             if folder is not None:
                 job.say(folder, problem=message)
         finally:
             # Quits through Qt when Painter's modules didn't load. Run by
-            # hand, outside a job of Studio's, this is the person's own Painter.
+            # hand, or in the window Studio opened to paint in, this is the
+            # person's own Painter.
             if folder is not None:
                 painting.quit_painter(sp)
 

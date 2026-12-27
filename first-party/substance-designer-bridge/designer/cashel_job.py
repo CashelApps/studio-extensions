@@ -44,6 +44,17 @@ def job_folder():
     return folder
 
 
+def hidden_folder():
+    """The folder of a background job, never of a window opened for the person.
+
+    A background job's script ends the app when it is done. Started in the
+    window Studio opened to work in, it must leave that window alone.
+    """
+    folder = job_folder()
+    require(read_json(os.path.join(folder, "job.json"), 2 * 1024 * 1024).get("way") == "job")
+    return folder
+
+
 def plain(value):
     return isinstance(value, str) and re.fullmatch(r"[A-Za-z0-9_-]{1,64}", value)
 

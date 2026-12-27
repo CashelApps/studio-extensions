@@ -76,15 +76,25 @@ var cashelEdit = (function () {
 
     // Start a fresh working file from Studio's PNG, keeping any older one.
     function bringIn(folder, at, told) {
+        var previous = null;
         if (new File(at.path).exists) {
-            var previous = at.entry.asset + "-previous-" + at.job.job + ".psd";
+            previous = at.entry.asset + "-previous-" + at.job.job + ".psd";
             cashel.require(!cashel.exists(cashel.join(at.job.work, previous)));
             cashel.require(cashel.file(at.path).rename(previous), "Photoshop could not keep your previous file.");
             told.push(PREVIOUS);
         }
-        var doc = cashel.openPicture(folder, at.entry);
-        doc.saveAs(cashel.file(at.path), psdOptions(), false, Extension.LOWERCASE);
-        cashel.require(new File(at.path).exists, "Photoshop could not save the working file.");
+        var doc = null;
+        try {
+            doc = cashel.openPicture(folder, at.entry);
+            doc.saveAs(cashel.file(at.path), psdOptions(), false, Extension.LOWERCASE);
+            cashel.require(new File(at.path).exists, "Photoshop could not save the working file.");
+        } catch (error) {
+            // Nothing took the older file's place, so it goes back there.
+            if (previous !== null && !new File(at.path).exists) {
+                cashel.file(cashel.join(at.job.work, previous)).rename(at.entry.asset + ".psd");
+            }
+            throw error;
+        }
         cashel.writeText(at.note, cashel.writeJson({ content: at.entry.content || null }));
         return doc;
     }

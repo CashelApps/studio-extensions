@@ -31,6 +31,15 @@ def stamp(path):
     return info.st_mtime_ns, info.st_size
 
 
+def unmake(path, loaded, handoff):
+    """Take the plain package away again when the job that made it changed nothing."""
+    try:
+        if not job.open_elsewhere(handoff["work"], handoff["objects"][0], handoff["job"]) and stamp(path) == loaded:
+            os.unlink(path)
+    except OSError:
+        pass
+
+
 def run(app, folder):
     handoff = job.read_job(folder, TOOL)
     arguments = handoff["arguments"]
@@ -50,6 +59,8 @@ def run(app, folder):
     package = designing.starter(app, path) if made else designing.load(app, path)
     run.package = package
     loaded = stamp(path)
+    if made:
+        run.unmake = lambda: unmake(path, loaded, handoff)
     graph = designing.graph_of(package, wanted)
     changed = designing.set_inputs(graph, inputs)
     designing.set_size(graph, size)
@@ -64,6 +75,7 @@ def run(app, folder):
     count = designing.bring_back(graph, folder, entry, directx, ready,
                                  lambda: designing.still_open(handoff["work"], entry, handoff["job"]))
     app.getPackageMgr().savePackage(package)
+    run.unmake = None
     says = (f"Rendered {job.name_of(entry)} at {size} pixels with {changed} input"
             f"{'s' if changed != 1 else ''} changed, on {count} part{'s' if count != 1 else ''}.")
     if made:
@@ -77,11 +89,14 @@ def main():
     app, folder = None, None
     run.package = None
     run.closed = None
+    run.unmake = None
     try:
-        folder = job.job_folder()
+        folder = job.hidden_folder()
         app = designing.designer()
         job.say(folder, says=run(app, folder))
     except Exception as error:
+        if run.unmake is not None:
+            run.unmake()
         if folder is not None:
             try:
                 job.say(folder, problem=designing.shown(error, FAILED))
@@ -90,7 +105,8 @@ def main():
     finally:
         if run.closed is not None:
             run.closed()
-        # Run by hand, outside a job of Studio's, this is the person's own Designer.
+        # Run by hand, or in the window Studio opened to work in, this is the
+        # person's own Designer.
         if folder is not None:
             designing.quit_designer(app, run.package)
 

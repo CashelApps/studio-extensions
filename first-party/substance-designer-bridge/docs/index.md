@@ -11,6 +11,8 @@ Use Adobe Substance 3D Designer to make a model's material from desktop Studio, 
 
 One material covers the whole model: every material of the model gets the same maps. The textures a model already had in Studio are replaced.
 
+On Linux, use **Make material in Substance Designer**. Reading and changing the sliders from the chat needs a screen, which Studio does not give a hidden program there yet.
+
 The plugin and Designer run only in desktop Studio. Keep a backup of important packages. See the [changes](changes.md) and the [tool reference](REFERENCE.md).
 
 Adobe Substance 3D Designer is made and sold by Adobe. This plugin is made by Cashel. It is not made, endorsed or supported by Adobe, and it includes no part of Designer.

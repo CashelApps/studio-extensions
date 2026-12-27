@@ -2,7 +2,7 @@
 
 Choose **Make smaller in Photoshop** on a picture in Assets, or type `/photoshop-smaller` to the assistant, to halve the picture's width and height. Photoshop resizes it in the background and reports the old and new size. Studio brings the result back to the same asset, where Undo reverses the change.
 
-Ask the assistant to resize a set of pictures the same way in one go, up to 32 at a time, as one change you can undo. It can give a **percent**, such as 200 to double both sides, or a **width**, a **height** or both in pixels. With a width and height, each picture keeps its shape and fits inside that size. With **keep shape** off, it stretches to exactly that size.
+Ask the assistant to resize a set of pictures the same way in one go, up to 16 at a time, as one change you can undo. It can give a **percent**, such as 200 to double both sides, or a **width**, a **height** or both in pixels. With a width and height, each picture keeps its shape and fits inside that size. With **keep shape** off, it stretches to exactly that size.
 
 The **method** decides how new pixels are worked out:
 

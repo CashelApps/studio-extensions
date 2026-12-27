@@ -11,6 +11,8 @@ Use Adobe Substance 3D Painter to paint a model from desktop Studio, or let the 
 
 Painter starts from blank maps: the textures a model already had in Studio are replaced by what you paint. Each material of the model is one texture set in Painter, named after it.
 
+On Linux, use **Paint in Substance Painter**. Texturing in one go needs a screen, which Studio does not give a hidden program there yet.
+
 The plugin and Painter run only in desktop Studio. Keep a backup of important projects. See the [changes](changes.md) and the [tool reference](REFERENCE.md).
 
 Adobe Substance 3D Painter is made and sold by Adobe. This plugin is made by Cashel. It is not made, endorsed or supported by Adobe, and it includes no part of Painter.

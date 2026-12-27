@@ -26,7 +26,7 @@ var cashel = (function () {
     // minutes. A picture already started is not cut short.
     var MOST_SECONDS = 240;
     // The most pictures one call may change.
-    var MOST_PICTURES = 32;
+    var MOST_PICTURES = 16;
 
     function Problem(message) {
         this.message = message;
@@ -426,7 +426,7 @@ var cashel = (function () {
         require(entries instanceof Array && entries.length > 0,
                 "Choose a picture and start this tool again.");
         require(kinds === "many" || entries.length === 1, "Choose exactly one picture and start this tool again.");
-        require(entries.length <= MOST_PICTURES, "Choose at most 32 pictures for one call.");
+        require(entries.length <= MOST_PICTURES, "Choose at most 16 pictures for one call.");
         var root = parent(parent(folder));
         var work = join(join(join(root, "work"), PLUGIN), job.game);
         require(typeof job.work === "string" && new Folder(job.work).fsName === new Folder(work).fsName

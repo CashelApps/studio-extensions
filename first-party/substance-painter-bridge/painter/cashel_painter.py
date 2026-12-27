@@ -103,7 +103,8 @@ def tell(sp, message):
 
 
 def quit_painter(sp):
-    """End a hidden job. Its project is saved or thrown away by then.
+    """End a hidden job. Its project is saved or thrown away by then, and a
+    project the person opened in its window is kept by `keep_theirs` first.
 
     With no Painter modules (`sp` None, when they didn't load), Painter
     is closed through its Qt loop, so a job never waits out its time.
@@ -120,6 +121,22 @@ def quit_painter(sp):
         except Exception:
             _, QtWidgets = qt()
             QtWidgets.QApplication.instance().quit()
+
+
+def keep_theirs(sp, path):
+    """Keep what isn't saved yet of a project the person opened in a job's window.
+
+    True when it went into a copy at `path`, False when there was nothing
+    to keep, and None when it couldn't be kept.
+    """
+    try:
+        if not sp.project.needs_saving():
+            return False
+        job.require(not os.path.lexists(path))
+        sp.project.save_as_copy(path)
+        return True if os.path.isfile(path) else None
+    except Exception:
+        return None
 
 
 def once(sp, kind, then):

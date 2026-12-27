@@ -271,8 +271,16 @@ class Painter:
         self.version, self.exported, self.crawling = version, exported, crawling
         self.late = late  # Painter reports a save only after everything waiting has run.
         self.handlers, self.calls, self.layers = {}, [], []
-        self.path, self.open = None, False
+        self.path, self.open, self.unsaved = None, False, False
         self.modules = self.build()
+
+    def person_opens(self, path, unsaved=False):
+        """The person opens a project of their own in this window. Painter holds
+        one project, so it closes the open one first."""
+        if self.open:
+            self.modules["substance_painter"].project.close()
+        self.open, self.path, self.unsaved = True, path, unsaved
+        self.emit("ProjectEditionEntered")
 
     def emit(self, kind, event=None):
         for handler in list(self.handlers.get(kind, [])):
@@ -291,7 +299,7 @@ class Painter:
         mods["colormanagement"].Color = lambda *rgb: ("colour",) + tuple(rgb)
 
         event = mods["event"]
-        for kind in ("ProjectSaved", "ProjectEditionEntered", "BakingProcessEnded"):
+        for kind in ("ProjectSaved", "ProjectEditionEntered", "BakingProcessEnded", "ProjectAboutToClose"):
             setattr(event, kind, kind)
 
         class Dispatcher:
@@ -310,6 +318,7 @@ class Painter:
         project.Settings = lambda **settings: settings
 
         def create(mesh_file_path, settings):
+            assert not painter.open, "Painter makes no project over an open one"
             painter.calls.append(("create", Path(mesh_file_path).name, settings))
             painter.open, painter.path = True, None
 
@@ -324,8 +333,15 @@ class Painter:
             if not painter.late:
                 painter.emit("ProjectSaved")
 
+        def save_as_copy(path):
+            Path(path).write_text("the person's paint")
+            painter.calls.append(("copy", Path(path).name))
+
         def close():
+            painter.calls.append(("close", painter.path and Path(painter.path).name))
+            painter.emit("ProjectAboutToClose")
             painter.open = False
+        project.save_as_copy, project.needs_saving = save_as_copy, lambda: painter.unsaved
         project.create, project.open, project.save_as, project.close = create, open_, save_as, close
         project.is_open = lambda: painter.open
         project.is_in_edition_state = lambda: painter.open
@@ -1144,6 +1160,90 @@ class PainterTools(unittest.TestCase):
         self.assertIsNone(job.back())
         self.assertEqual(project.read_text(), "the person's paint")
 
+    def swapped(self, at, path=None, unsaved=True, change=None, **arguments):
+        """A job during which the person opens a project of their own in its window."""
+        job = Job(self, self.PLUGIN, "texture_model", "job", arguments, model())
+        earlier = job.work / "crate.spp"
+        earlier.write_text("the person's paint")
+        loop = Loop()
+        painter = Painter(loop, shelf=("Steel",))
+        own = painter.modules["substance_painter"]
+        if change is not None:
+            change(painter, own)
+        where, name = at
+        real = getattr(getattr(own, where), name)
+
+        def meanwhile(*given, **named):
+            made = real(*given, **named)
+            if not painter.calls or painter.calls[-1] != ("theirs",):
+                painter.calls.append(("theirs",))
+                loop.queue.insert(0, lambda: painter.person_opens(path and path(job), unsaved))
+            return made
+        setattr(getattr(own, where), name, meanwhile)
+        run_script(self, PAINTER / "painter" / "texture.py", job, painter.modules, loop)
+        self.assertIsNone(job.back())
+        self.assertEqual(earlier.read_text(), "the person's paint")
+        self.assertEqual(list(job.work.glob("*-previous-*")), [])
+        return job, painter, loop, job.work / f"your-project-{JOB_ID}.spp"
+
+    def test_a_project_the_person_opens_in_a_job_s_window_is_kept(self):
+        # With and without the close event, and while the maps are baked.
+        def silent(_painter, own):
+            del own.event.ProjectAboutToClose
+        theirs = {"unsaved": lambda job: None, "saved": lambda job: str(job.root / "mine.spp"),
+                  "the model's own": lambda job: str(job.work / "crate.spp")}
+        for what, path in theirs.items():
+            for change in (None, silent):
+                for at, arguments in ((("project", "create"), {"bake": False}), (("baking", "bake_async"), {})):
+                    if what == "unsaved" and change is silent:
+                        continue  # Only the event tells one new project from another.
+                    with self.subTest(what=what, silent=change is not None, at=at):
+                        job, painter, loop, kept = self.swapped(at, path, change=change, **arguments)
+                        said = job.said()["problem"]
+                        self.assertIn("another one was opened in its window, so nothing was changed", said)
+                        self.assertIn(kept.name, said)
+                        self.assertNotIn(str(job.root), said)
+                        self.assertEqual(kept.read_text(), "the person's paint")
+                        self.assertNotIn("export", [c[0] for c in painter.calls])
+                        self.assertEqual(loop.quit, 1)
+
+    def test_a_person_s_project_with_nothing_to_save_leaves_no_copy(self):
+        job, _, loop, kept = self.swapped(("project", "create"), lambda job: str(job.root / "mine.spp"),
+                                          unsaved=False, bake=False)
+        self.assertNotIn("kept as", job.said()["problem"])
+        self.assertFalse(kept.exists())
+        self.assertEqual(loop.quit, 1)
+
+    def test_a_person_s_project_that_cannot_be_kept_stays_open(self):
+        def full(_painter, own):
+            def fails(_path):
+                raise RuntimeError("Failed to save copy")
+            own.project.save_as_copy = fails
+        job, painter, loop, kept = self.swapped(("project", "create"), change=full, bake=False)
+        self.assertIn("nothing was changed", job.said()["problem"])
+        self.assertEqual(loop.quit, 0)
+        self.assertTrue(painter.open)
+        self.assertIn("Save your own project now", loop.boxes[-1])
+
+    def test_a_project_open_before_the_job_starts_is_left_alone(self):
+        job = Job(self, self.PLUGIN, "texture_model", "job", {"bake": False}, model())
+        loop = Loop()
+        painter = Painter(loop)
+        painter.person_opens(None, unsaved=True)
+        run_script(self, PAINTER / "painter" / "texture.py", job, painter.modules, loop)
+        self.assertIn(f"your-project-{JOB_ID}.spp", job.said()["problem"])
+        self.assertNotIn("create", [c[0] for c in painter.calls])
+        self.assertTrue((job.work / f"your-project-{JOB_ID}.spp").is_file())
+
+    def test_a_job_script_run_in_the_painting_window_changes_nothing(self):
+        job, _, _ = self.run_tool("edit_in_painter", "open", {})
+        loop = Loop()
+        painter = Painter(loop)
+        painter.person_opens(str(job.work / "crate.spp"), unsaved=True)
+        run_script(self, PAINTER / "painter" / "texture.py", job, painter.modules, loop)
+        self.assertEqual((loop.quit, painter.open, painter.calls), (0, True, []))
+        self.assertIsNone(job.said())
+
     def test_a_window_that_cannot_make_a_new_project_puts_the_earlier_one_back(self):
         for step in ("create", "save_as"):
             with self.subTest(step=step):
@@ -1433,6 +1533,27 @@ class DesignerTools(unittest.TestCase):
             designer = Designer(loop)
             run_script(self, DESIGNER / "designer" / self.SCRIPTS[script], job, designer.modules, loop)
             self.assertEqual(loop.quit, 0)
+
+    def test_a_job_script_run_in_the_editing_window_changes_nothing(self):
+        for script in ("render.py", "inputs.py"):
+            with self.subTest(script=script):
+                job = Job(self, self.PLUGIN, "edit_in_designer", "open", {}, model())
+                loop = Loop()
+                standin = Designer(loop)
+                run_script(self, DESIGNER / "designer" / script, job, standin.modules, loop)
+                self.assertEqual(loop.quit, 0)
+                self.assertIsNone(job.said())
+                self.assertEqual(list(job.work.iterdir()), [])
+
+    def test_a_first_render_that_fails_leaves_no_plain_material(self):
+        for arguments, data, words in (({"inputs": {"roughness": 1}}, model(), "no inputs to set"),
+                                       ({}, model(uv=False), "UV")):
+            with self.subTest(words=words):
+                job = Job(self, self.PLUGIN, "render_material", "job", arguments, data)
+                job, _, loop = self.run_tool("render_material", arguments, job=job)
+                self.assertIn(words, job.said()["problem"])
+                self.assertEqual(list(job.work.iterdir()), [])
+                self.assertEqual(loop.quit, 1)
 
     def test_a_save_made_while_the_last_one_is_sent_is_sent_next(self):
         job, designer, loop = self.run_tool("edit_in_designer", {})

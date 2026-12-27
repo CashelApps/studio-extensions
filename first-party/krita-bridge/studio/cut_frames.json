@@ -9,14 +9,14 @@
       "type": "array",
       "items": { "type": "string" },
       "minItems": 1,
-      "maxItems": 31,
+      "maxItems": 15,
       "description": "The pictures to fill, by asset id: make each first as a copy of the sheet with set_asset."
     },
     "frames": {
       "type": "array",
       "items": { "type": "integer", "minimum": 0, "maximum": 1048575 },
       "minItems": 1,
-      "maxItems": 31,
+      "maxItems": 15,
       "description": "The frame for each picture in assets, in the same order, counted from 0 across and then down. The first ones unless said."
     },
     "columns": {

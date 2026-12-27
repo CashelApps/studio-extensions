@@ -9,6 +9,7 @@ import re
 import sys
 import xml.etree.ElementTree as tree
 import zipfile
+import zlib
 from urllib.parse import unquote
 from xml.parsers import expat
 
@@ -94,7 +95,7 @@ def all_its_own(path):
         sizes = [int(one.attrib["width"]) * int(one.attrib["height"]) for one in image]
         if not sizes:
             raise ValueError(path)
-    except (KeyError, OSError, RuntimeError, ValueError, tree.ParseError, zipfile.BadZipFile):
+    except (LookupError, EOFError, OSError, RuntimeError, ValueError, tree.ParseError, zipfile.BadZipFile, zlib.error):
         kit.require(False, "That is not a Krita file this can read. Save it again in Krita.")
     kit.require(max(sizes) <= kit.MOST_PIXELS, "That Krita file is too large for these jobs. "
                 "Use one of at most 8192 x 8192 pixels.")

@@ -98,7 +98,11 @@ def shown(error, otherwise):
 
 
 def quit_designer(app, package=None):
-    """End a hidden job. Its package is saved by then."""
+    """End a hidden job. Its package is saved by then.
+
+    A job is one call that holds Designer's only thread from start to end,
+    so the person can't have begun anything of their own in its window.
+    """
     try:
         if package is not None:
             app.getPackageMgr().unloadUserPackage(package)
