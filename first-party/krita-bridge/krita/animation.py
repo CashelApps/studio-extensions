@@ -2,6 +2,7 @@
 # Copyright (c) 2026 Cashel. See NOTICE-cashel.krita-bridge.txt.
 """Lay the frames of an animation drawn in Krita out as a sprite sheet."""
 
+import io
 import json
 import locale
 import math
@@ -14,6 +15,7 @@ import zipfile
 import zlib
 from urllib.parse import unquote
 from xml.parsers import expat
+from xml.sax.saxutils import XMLGenerator
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import cashel_job as kit  # noqa: E402
@@ -23,7 +25,7 @@ MOST_FRAMES = 1024
 # The largest list of layers that is read from a Krita file, in bytes.
 MOST_LISTED = 32 * 1024 * 1024
 # The most a Krita file holds when unpacked, in bytes.
-MOST_HELD = 2 * 1024 * 1024 * 1024
+MOST_HELD = 2 * 1000 * 1000 * 1000
 UNREADABLE = "That is not a Krita file this can read. Save it again in Krita."
 
 
@@ -57,25 +59,28 @@ def named(part):
 
 
 def copied(path, own):
-    """Writes each part this finds in a Krita file to a new one at `own`. A
-    file can be made so that Krita finds other parts in it than Python does.
-    The new one has only these, so what is checked is what Krita opens."""
+    """Writes each part this finds in a Krita file to a new one at `own`, and
+    its lists again. A file can be made so that Krita finds other parts in
+    it, or reads other words in a list, than Python does. The new one has
+    only what this read, so what is checked is what Krita opens."""
     try:
-        with zipfile.ZipFile(path) as given, zipfile.ZipFile(own, "w") as new:
-            parts, names = given.infolist(), set()
-            kit.require(sum(part.file_size for part in parts) <= MOST_HELD,
+        with zipfile.ZipFile(path) as given, \
+                zipfile.ZipFile(own, "w", zipfile.ZIP_DEFLATED, compresslevel=1) as new:
+            parts = [(zipfile.ZipInfo(named(part)).filename, part) for part in given.infolist()]
+            # Of two parts with one name, Krita could open either.
+            if len({name.replace("\\", "/").casefold() for name, _ in parts}) != len(parts):
+                raise KeyError(path)
+            kit.require(sum(part.file_size for _, part in parts) <= MOST_HELD,
                         "That Krita file is too large for these jobs. In a copy, take out the layers the "
                         "animation doesn't need, save, and give that file.")
-            for part in parts:
-                fresh = zipfile.ZipInfo(named(part))
-                fresh.file_size = part.file_size
-                # Of two parts with one name, Krita could open either.
-                name = fresh.filename.replace("\\", "/").casefold()
-                if name in names:
-                    raise KeyError(name)
-                names.add(name)
-                with given.open(part) as one, new.open(fresh, "w") as other:
-                    shutil.copyfileobj(one, other, 1024 * 1024)
+            kit.require(sum(part.file_size for name, part in parts if is_list(name)) <= MOST_LISTED,
+                        "That Krita file lists more layers than this can read.")
+            for name, part in parts:
+                if is_list(name):
+                    new.writestr(name, again(given.read(part)))
+                else:
+                    with given.open(part) as one, new.open(name, "w") as other:
+                        shutil.copyfileobj(one, other, 1024 * 1024)
     except OSError:
         kit.require(False, "That Krita file could not be copied for this job. Check that it opens in Krita "
                     "and that this computer has room for a copy, then try again.")
@@ -83,47 +88,45 @@ def copied(path, own):
         kit.require(False, UNREADABLE)
 
 
-def listed(path):
-    """What a Krita file lists, by the name of each part: its layers,
+def is_list(name):
+    """Whether a part of a Krita file is written in XML: its layers,
     reference pictures, sounds, vector drawings and the settings of its
     filter, fill and transform layers."""
-    parts = {}
-    with zipfile.ZipFile(path) as file:
-        wanted = [part for part in file.infolist()
-                  if part.filename.casefold().endswith(
-                      (".xml", ".svg", ".filterconfig", ".transformconfig"))]
-        kit.require(sum(part.file_size for part in wanted) <= MOST_LISTED,
-                    "That Krita file lists more layers than this can read.")
-        for part in wanted:
-            data = file.read(part)
-            # A layer whose filter has no settings can have an empty part.
-            if data.strip() or part.filename.casefold().endswith((".xml", ".svg")):
-                plain(data)
-                parts[part.filename] = tree.fromstring(data)
-    return parts
+    return name.casefold().endswith((".xml", ".svg", ".filterconfig", ".transformconfig"))
 
 
-def plain(data):
-    """Refuses a list with words of its own to spell out: a few lines of
-    those can fill the computer's memory. Also one in other letters than
-    UTF-8, which Krita could read as another list. Krita never writes
-    either."""
+def again(data):
+    """A list written again with the same elements, settings and words, all
+    as plain UTF-8 letters. Refuses one with words of its own to spell out: a
+    few lines of those can fill the computer's memory. Krita writes none."""
     def spells(*_):
         raise ValueError("an entity")
-
-    def starts(_, letters, *__):
-        if (letters or "utf-8").casefold() != "utf-8":
-            raise ValueError("other letters")
-    if b"\0" in data:
-        raise ValueError("other letters")
-    data.decode("utf-8")
-    reader = expat.ParserCreate()
+    # A layer whose filter has no settings can have an empty part.
+    if not data.strip():
+        return b""
+    new = io.StringIO()
+    writer, reader = XMLGenerator(new, "utf-8", True), expat.ParserCreate()
     reader.EntityDeclHandler = spells
-    reader.XmlDeclHandler = starts
+    # Krita looks for the kind of list here.
+    reader.StartDoctypeDeclHandler = lambda name, *_: new.write("<!DOCTYPE %s>\n" % name)
+    reader.StartElementHandler = writer.startElement
+    reader.EndElementHandler = writer.endElement
+    reader.CharacterDataHandler = writer.characters
+    writer.startDocument()
     try:
         reader.Parse(data, True)
     except expat.ExpatError as error:
         raise ValueError(str(error)) from None
+    writer.endDocument()
+    return new.getvalue().encode("utf-8")
+
+
+def listed(path):
+    """What a Krita file lists, by the name of each part."""
+    with zipfile.ZipFile(path) as file:
+        parts = {name: file.read(name) for name in file.namelist() if is_list(name)}
+    return {name: tree.fromstring(data) for name, data in parts.items()
+            if data or name.casefold().endswith((".xml", ".svg"))}
 
 
 def away(words):

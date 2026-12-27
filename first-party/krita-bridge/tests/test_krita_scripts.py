@@ -457,6 +457,9 @@ class Logic(Folder):
         self.assertEqual(kept(), [("three", "three"), ("one", "one")])
         call("four", layers.LAST)
         self.assertEqual(kept(), [("four", "four"), ("three", "three")])
+        # On most disks two names that differ only in capitals are one.
+        names = [job.kept({"asset": asset}, ".kra").casefold() for asset in ("rock", "Rock", "rocK")]
+        self.assertEqual(len(set(names)), 3)
 
     def test_a_layers_size_goes_with_its_picture(self):
         layers = self.scripts["layers"]
@@ -658,13 +661,26 @@ class Logic(Folder):
         for width in ("", "wide"):
             save(width=width)
             self.refused("Save it again in Krita", chosen, file)
-        # A list in other letters could be two lists in one.
-        for words in ('<?xml version="1.0" encoding="cp037"?>' + start % (8, 8, ""),
-                      '<?xml version="1.0" encoding="latin-1"?>' + start % (8, 8, "")):
-            with self.subTest(words=words):
-                with zipfile.ZipFile(file, "w") as krita:
-                    krita.writestr("maindoc.xml", words)
-                self.refused("Save it again in Krita", chosen, file)
+
+    def test_krita_reads_the_lists_as_they_were_checked(self):
+        again = self.scripts["animation"].again
+        # What Krita writes keeps its kind, elements, settings and words.
+        for given, kept in (
+                ("<!DOCTYPE DOC PUBLIC '-//KDE//DTD krita 2.0//EN' 'http://www.calligra.org/DTD/krita-2.0.dtd'>\n"
+                 '<DOC xmlns="http://www.calligra.org/DTD/krita"><IMAGE name="A &amp; &quot;b&quot;&#10;c"/>\n</DOC>',
+                 "<!DOCTYPE DOC>\n"
+                 '<DOC xmlns="http://www.calligra.org/DTD/krita"><IMAGE name=\'A &amp; "b"&#10;c\'/>\n</DOC>'),
+                ('<!DOCTYPE params><params><param name="curve"><![CDATA[0,0;<1>,1;]]></param></params>',
+                 '<!DOCTYPE params>\n<params><param name="curve">0,0;&lt;1&gt;,1;</param></params>'),
+                ('<svg xmlns:xlink="http://www.w3.org/1999/xlink"><use xlink:href="#a"/></svg>',) * 2,
+                # Krita cuts a number this high down to the letter f, Python doesn't.
+                ('<a b="&#x10066;ile">&#65638;<!-- c -->ile</a>', '<a b="\U00010066ile">\U00010066ile</a>'),
+                ('<?xml version="1.0" encoding="latin-1"?><a b="\u00e9"/>'.encode("latin-1"), '<a b="\u00e9"/>')):
+            given = given if isinstance(given, bytes) else given.encode()
+            with self.subTest(given=given):
+                start, _, words = again(given).decode().partition("?>\n")
+                self.assertEqual((start, words), ('<?xml version="1.0" encoding="utf-8"', kept))
+        self.assertEqual(again(b" \n"), b"")
 
     def test_krita_opens_only_what_was_checked(self):
         file = os.path.join(self.root, "walk.kra")
@@ -690,8 +706,9 @@ class Logic(Folder):
         self.assertEqual(self.chosen(file), self.own)
         with open(self.own, "rb") as own:
             own = own.read()
-        self.assertIn(b"paintlayer", own)
-        self.assertNotIn(b"filelayer", own)
+        self.assertEqual((own.count(b"PK\3\4"), own.count(b"PK\6\7")), (2, 0))
+        with zipfile.ZipFile(self.own) as own:
+            self.assertIn(b"paintlayer", own.read("maindoc.xml"))
         # A second name, which newer Pythons follow and Krita doesn't.
         with open(file, "wb") as krita:
             krita.write(made((second_name("maindoc.xml", "notes.bin"), trick), (second_name("notes.txt", "maindoc.xml"), fine)))
@@ -904,6 +921,12 @@ class RealKrita(Folder):
                 self.assertIn("a sheet of 1 drawing, 20 x 12 pixels", said.get("says", said))
                 _, _, rows = read_png(self.back("hero"))
                 self.assertEqual(rows[5][10], (7, 80, 160, 255))
+        # Krita would cut this number down to the letter p.
+        with zipfile.ZipFile(file) as given, zipfile.ZipFile(both, "w") as kept:
+            for name in given.namelist():
+                kept.writestr(name, given.read(name).replace(b'"paintlayer"', b'"&#x10070;aintlayer"'))
+        said = self.run_job("animation", "animation_to_sheet", {"asset": "hero", "file": both}, {"hero": hero})
+        self.assertIn("has no animation in it", said.get("problem", said))
 
     def test_layers_are_kept_until_the_picture_changes(self):
         wall = self.picture("wall", 16, 16, lambda x, y: (200, 200, 200, 255))

@@ -113,8 +113,12 @@ class Job:
         return inside(self.folder, name)
 
     def kept(self, picture, ending):
-        """A file of this plugin's own, kept for the game between jobs."""
-        return inside(self.work, picture["asset"] + ending)
+        """A file of this plugin's own, kept for the game between jobs. Most
+        disks on Windows and a Mac take `Rock` and `rock` for one name."""
+        asset = picture["asset"]
+        if asset != asset.lower():
+            asset += "-" + hashlib.sha256(asset.encode()).hexdigest()[:8]
+        return inside(self.work, asset + ending)
 
     def number(self, key, usual, least, most, whole=False, among=None):
         among = self.arguments if among is None else among
