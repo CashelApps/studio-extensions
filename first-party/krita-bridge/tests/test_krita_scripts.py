@@ -596,6 +596,13 @@ class Logic(Folder):
             with self.subTest(given=given):
                 filtered(*given)
                 self.refused("a filter or fill layer that uses another file", chosen, file)
+        # Krita joins the words around an element inside a setting.
+        for name, words in (("filename", "<b/>one.png"), ("any", "<b/>//art/share/one.png"),
+                            ("any", "/<b/>/art/share/one.png"), ("filename", "<b>one.png</b>")):
+            with self.subTest(words=words):
+                save("", [("walk/layers/layer4.filterconfig",
+                           '<params><param name="%s">%s</param></params>' % (name, words))])
+                self.refused("a filter or fill layer that uses another file", chosen, file)
         # A few lines that spell each other out can fill the memory.
         laughs = ('<!DOCTYPE DOC [<!ENTITY a "ha"><!ENTITY b "%s">]><DOC><IMAGE width="8" height="8" name="&b;"/></DOC>'
                   % ("&a;" * 10))

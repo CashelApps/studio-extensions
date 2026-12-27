@@ -102,8 +102,9 @@ def all_its_own(path):
     for name, part in parts.items():
         settings = name.casefold().endswith((".filterconfig", ".transformconfig"))
         for one in part.iter():
-            # A filter keeps each setting as an element's own words.
-            kept = (one.text or "").strip() if settings else ""
+            # A filter keeps each setting as an element's own words. Krita
+            # joins the pieces when something stands between them.
+            kept = "".join(one.itertext()).strip() if settings else ""
             kit.require(not kept or one.get("name") != "filename" and not elsewhere(kept),
                         "That Krita file has a filter or fill layer that uses another file. In a copy, flatten or "
                         "remove that layer, save, and give that file.")
