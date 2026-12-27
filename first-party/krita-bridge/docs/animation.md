@@ -10,7 +10,8 @@ Draw an animation on Krita's timeline, save it as a Krita file (`.kra`), and ask
 - `name` names the animation, such as `walk`. Without it, it takes the picture's asset ID. The new sheet and its animation take the place of the picture's old ones.
 - `first` and `last` take other frames than the clip's. `scale`, from 0.05 to 1, draws them smaller. `columns` sets how many go in a row.
 - A sheet holds up to 1,024 drawings and must fit the largest picture the game keeps. If it doesn't, the tool says so: choose fewer frames or a smaller scale.
-- A file with no frames on its timeline, or with only empty ones, is refused. So is one with a file layer, which shows another file: in a copy, turn that layer into a paint layer first. A linked reference picture, a picture linked from a vector layer and a sound on another computer are refused too: in a copy, embed the picture or take it out.
+- A file with no frames on its timeline, or with only empty ones, is refused. So is one with a file layer, which shows another file, or a vector layer, whose shapes and text Krita doesn't draw without its window: in a copy, turn that layer into a paint layer first. A vector selection, a filter or fill layer that uses another file, and a sound on another computer are refused too: in a copy, take them out.
+- Reference pictures aren't part of the sheet.
 - A file that holds more than 2 GB when unpacked is refused too.
 
 ```cashel-call

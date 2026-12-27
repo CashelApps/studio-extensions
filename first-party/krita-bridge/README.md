@@ -8,7 +8,7 @@ Start with [the setup guide](docs/index.md). [Edit in Krita](docs/edit.md) opens
 
 ## Files and privacy
 
-Studio hands the scripts a local job folder with the pictures you or the assistant chose as PNG files and the tool's arguments. The layers tool keeps a Krita file of its layers and a short note in the game's work folder. The animation tool also reads the Krita file you or the assistant names. It works on a copy in the job folder and never writes to yours. To run a background job, Studio puts one small file of its own, named `cashel_studio_` and a code, in the folder where Krita's script runner looks for scripts, and takes it away when the job ends. The scripts check the folder and file names they are given and return PNG files through Studio. They make no network requests.
+Studio hands the scripts a local job folder with the pictures you or the assistant chose as PNG files and the tool's arguments. The layers tool keeps a Krita file of its layers and a short note in the game's work folder. The animation tool also reads the Krita file you or the assistant names. It works on a copy in the job folder and never writes to yours. To run a background job, Studio puts one small file of its own, named `cashel_studio_` and a code, in the folder where Krita's script runner looks for scripts, and takes it away when the job ends. The first job also has the script runner make a folder of its own for brushes and settings, about 85 MB on Linux, which stays. The scripts check the folder and file names they are given and return PNG files through Studio. They make no network requests.
 
 The `tests` folder checks the scripts' own logic with Python 3 alone. On Linux, when Krita's script runner is installed, it also runs each tool in the real Krita.
 

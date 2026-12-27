@@ -26,7 +26,13 @@ MOST_FRAMES = 1024
 MOST_LISTED = 32 * 1024 * 1024
 # The most a Krita file holds when unpacked, in bytes.
 MOST_HELD = 2 * 1000 * 1000 * 1000
+# The kinds of layer and mask a sheet can show. Krita draws no shapes or
+# text without its window, so a vector layer isn't one.
+DRAWN = {"paintlayer", "grouplayer", "adjustmentlayer", "generatorlayer", "clonelayer", "transparencymask",
+         "filtermask", "transformmask", "selectionmask", "colorizemask"}
 UNREADABLE = "That is not a Krita file this can read. Save it again in Krita."
+VECTOR = ("That Krita file has a vector layer or a vector selection, which this can't draw. In a copy, turn a vector "
+          "layer into a paint layer (Layer > Convert) or take the selection out, save, and give that file.")
 
 
 def chosen_file(words, own):
@@ -89,18 +95,40 @@ def copied(path, own):
 
 
 def is_list(name):
-    """Whether a part of a Krita file is written in XML: its layers,
-    reference pictures, sounds, vector drawings and the settings of its
-    filter, fill and transform layers."""
+    """Whether a part of a Krita file is written in XML: its layers, frames,
+    sounds, vector drawings and the settings of its filter, fill and
+    transform layers."""
     return name.casefold().endswith((".xml", ".svg", ".filterconfig", ".transformconfig"))
 
 
 def again(data):
     """A list written again with the same elements, settings and words, all
-    as plain UTF-8 letters. Refuses one with words of its own to spell out: a
-    few lines of those can fill the computer's memory. Krita writes none."""
+    as plain UTF-8 letters, but without the reference pictures, which are no
+    part of the drawing and can be other files. Refuses one with words of its
+    own to spell out: a few lines of those can fill the computer's memory.
+    Krita writes none."""
+    left_out = 0
+
     def spells(*_):
         raise ValueError("an entity")
+
+    def starts(name, settings):
+        nonlocal left_out
+        if left_out or "referenceimages" in kinds(settings):
+            left_out += 1
+        else:
+            writer.startElement(name, settings)
+
+    def ends(name):
+        nonlocal left_out
+        if left_out:
+            left_out -= 1
+        else:
+            writer.endElement(name)
+
+    def says(words):
+        if not left_out:
+            writer.characters(words)
     # A layer whose filter has no settings can have an empty part.
     if not data.strip():
         return b""
@@ -109,9 +137,9 @@ def again(data):
     reader.EntityDeclHandler = spells
     # Krita looks for the kind of list here.
     reader.StartDoctypeDeclHandler = lambda name, *_: new.write("<!DOCTYPE %s>\n" % name)
-    reader.StartElementHandler = writer.startElement
-    reader.EndElementHandler = writer.endElement
-    reader.CharacterDataHandler = writer.characters
+    reader.StartElementHandler = starts
+    reader.EndElementHandler = ends
+    reader.CharacterDataHandler = says
     writer.startDocument()
     try:
         reader.Parse(data, True)
@@ -119,6 +147,11 @@ def again(data):
         raise ValueError(str(error)) from None
     writer.endDocument()
     return new.getvalue().encode("utf-8")
+
+
+def kinds(settings):
+    """What kind of layer an element is, as newer and older Kritas say it."""
+    return {settings[key] for key in ("nodetype", "layertype") if key in settings}
 
 
 def listed(path):
@@ -155,6 +188,8 @@ def all_its_own(path):
         kit.require(False, UNREADABLE)
     kit.require(max(sizes) <= kit.MOST_PIXELS, "That Krita file is too large for these jobs. "
                 "Use one of at most 8192 x 8192 pixels.")
+    kit.require(not any(re.search(r"\.shape(layer|selection)[/\\]|content\.svg$", name.casefold()) for name in parts),
+                VECTOR)
     for name, part in parts.items():
         settings = name.casefold().endswith((".filterconfig", ".transformconfig"))
         for one in part.iter():
@@ -164,16 +199,13 @@ def all_its_own(path):
             kit.require(not kept or one.get("name") != "filename" and not elsewhere(kept),
                         "That Krita file has a filter or fill layer that uses another file. In a copy, flatten or "
                         "remove that layer, save, and give that file.")
-            kit.require("filelayer" not in (one.get("nodetype"), one.get("layertype")),
-                        "That Krita file has a file layer, which shows another file. In a copy, turn it "
-                        "into a paint layer (Layer > Convert), save, and give that file.")
+            kind = {one.casefold() for one in kinds(one.attrib)}
+            kit.require("filelayer" not in kind, "That Krita file has a file layer, which shows another file. In a "
+                        "copy, turn it into a paint layer (Layer > Convert), save, and give that file.")
+            kit.require("shapelayer" not in kind, VECTOR)
+            kit.require(kind <= DRAWN, "That Krita file has a kind of layer this can't draw. In a copy, flatten or "
+                        "remove that layer, save, and give that file.")
             for what, words in one.attrib.items():
-                what = what.rpartition("}")[2]
-                linked = (what == "src" and re.match("/|[^/]*:", words.replace("\\", "/"))
-                          or what == "href" and name.casefold().endswith(".svg")
-                          and not words.strip().startswith(("data:", "#")))
-                kit.require(not linked, "That Krita file shows a picture kept in another file, such as a "
-                            "linked reference picture. In a copy, take it out or embed it, save, and give that file.")
                 kit.require(what == "name" or not elsewhere(words), "That Krita file uses a file on another "
                             "computer. In a copy, take it out, save, and give that file.")
 

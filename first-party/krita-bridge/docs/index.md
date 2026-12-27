@@ -33,7 +33,7 @@ For the last one, give the full path of your Krita file.
 
 ## What to expect
 
-- A background job runs in Krita's script runner and opens no window. It works while Krita is open, and most take a second or two.
+- A background job runs in Krita's script runner and opens no window. It works while Krita is open, and most take a second or two. The first one takes longer, because the script runner then makes a folder of its own for brushes and settings, about 85 MB on Linux.
 - A background call has five minutes. If it runs longer it is stopped and nothing changes.
 - Pictures go to Krita and come back as PNG files. If the picture came in larger than the game keeps it, Krita gets your own original. A tool takes pictures of up to 67 million pixels, such as 8192 x 8192, and Studio fits what comes back to the size the game keeps.
 - If you use Krita's AppImage on Linux, Studio can open Krita but can't reach its script runner. Use your distribution's Krita package for the background tools.

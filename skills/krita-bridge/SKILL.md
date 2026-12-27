@@ -25,5 +25,5 @@ To make a copy with `set_asset`, give a new asset ID and the original's whole re
 
 - Read what the tool reports: the step across a tile's edges, the filter and its settings, the layers from the bottom up, or the sheet's drawings and time. Report it plainly.
 - Look at the picture in the game. A tile can meet at its edges and still show an obvious repeat, and a filter can be too strong at the size the game shows it.
-- A refusal says what to change: see-through parts in a tile, a setting out of range, a layer with nothing to show, a file with no animation, one that shows a picture from another file, or a sheet that doesn't divide evenly. Fix that and try once more rather than repeating the same call.
+- A refusal says what to change: see-through parts in a tile, a setting out of range, a layer with nothing to show, a file with no animation, one with a vector layer or that shows a picture from another file, or a sheet that doesn't divide evenly. Fix that and try once more rather than repeating the same call.
 - Confirm Studio accepted the update before reporting success. Undo in Studio reverses an accepted change and leaves the builder's Krita files alone.

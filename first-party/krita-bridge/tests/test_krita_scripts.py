@@ -596,27 +596,37 @@ class Logic(Folder):
         def reference(src):
             return '<layer nodetype="referenceimages"><referenceimage src="%s"/></layer>' % src
 
-        # What Krita keeps in the file itself, a sound on this computer and
-        # a layer somebody named oddly are all fine.
-        save(reference("reference_images/1.png") + '<layer name="//ink" nodetype="paintlayer"/>', [
-            ("walk/audio/index.xml", '<audio><clip filePath="C:/Sounds/step.wav"/></audio>'),
-            ("walk/layers/layer3.shapelayer/content.svg",
-             '<svg xmlns:xlink="http://www.w3.org/1999/xlink"><use xlink:href="#a"/>'
-             '<image xlink:href="data:image/png;base64,AA=="/></svg>')])
+        # A sound on this computer and a layer somebody named oddly are fine.
+        # Reference pictures, wherever they are, are left out.
+        save('<layer name="//ink" nodetype="paintlayer"/>' + "".join(
+            '<layer nodetype="%s"><referenceimage src="%s">x</referenceimage></layer>' % given for given in (
+                ("referenceimages", "reference_images/1.png"), ("referenceimages", "file:///home/sam/face.png"),
+                ("referenceimages", r"\\art\share\face.png"), ('" layertype="referenceimages', "/face.png"))), [
+            ("walk/audio/index.xml", '<audio><clip filePath="C:/Sounds/step.wav"/></audio>')])
         self.assertEqual(chosen(file), self.own)
-        for src in ("file:///home/sam/face.png", "FILE:/face.png", "//art/share/face.png",
-                    r"\\art\share\face.png", "C:/face.png", "/face.png"):
-            with self.subTest(src=src):
-                save(reference(src))
-                self.refused("a picture kept in another file", chosen, file)
+        with zipfile.ZipFile(self.own) as own:
+            self.assertTrue(own.read("maindoc.xml").decode().endswith(
+                (start % (8, 8, '<layer name="//ink" nodetype="paintlayer"/>'))))
+        # Shapes and text would be missing from the sheet, and can hold pictures that hold others.
+        for layers, more in (('<layer nodetype="shapelayer"/>', ()), ('<layer layertype="ShapeLayer"/>', ()),
+                             ("", [("walk/layers/layer3.shapelayer/content.svg", "<svg/>")]),
+                             ("", [("walk/layers/mask4.shapeselection/content.xml", "<a/>")]),
+                             ("", [("walk/layers/layer3/content.SVG", "<svg/>")])):
+            with self.subTest(layers=layers, more=more):
+                save(layers, more)
+                self.refused("a vector layer or a vector selection", chosen, file)
+        # Krita would cut the number down to the letter f.
+        for kind in ("hologram", "ReferenceImages", "&#x10066;ilelayer"):
+            save('<layer nodetype="%s"/>' % kind)
+            self.refused("a kind of layer this can't draw", chosen, file)
+        for kind in ("adjustmentlayer", "colorizeMask", "transformmask"):
+            save('<layer nodetype="%s"/>' % kind)
+            self.assertEqual(chosen(file), self.own)
         for path in ("//art/share/step.wav", r"\\art\share\step.wav", " //art/step.wav", "file://art/step.wav",
                      "file:////art/step.wav", "file:///%2Fart/step.wav", "file:art"):
             with self.subTest(path=path):
                 save("", [("walk/audio/index.xml", '<audio><clip filePath="%s"/></audio>' % path)])
                 self.refused("on another computer", chosen, file)
-        save("", [("walk/layers/layer3.shapelayer/content.SVG",
-                   '<svg xmlns:xlink="http://www.w3.org/1999/xlink"><image xlink:href="face.png"/></svg>')])
-        self.refused("a picture kept in another file", chosen, file)
         # The settings of a filter, fill or transform layer are kept as words.
         def filtered(words, name="radius", kind="filterconfig"):
             save("", [("walk/layers/layer4." + kind, '<!DOCTYPE params><params version="1"><param type="string" '
@@ -921,12 +931,6 @@ class RealKrita(Folder):
                 self.assertIn("a sheet of 1 drawing, 20 x 12 pixels", said.get("says", said))
                 _, _, rows = read_png(self.back("hero"))
                 self.assertEqual(rows[5][10], (7, 80, 160, 255))
-        # Krita would cut this number down to the letter p.
-        with zipfile.ZipFile(file) as given, zipfile.ZipFile(both, "w") as kept:
-            for name in given.namelist():
-                kept.writestr(name, given.read(name).replace(b'"paintlayer"', b'"&#x10070;aintlayer"'))
-        said = self.run_job("animation", "animation_to_sheet", {"asset": "hero", "file": both}, {"hero": hero})
-        self.assertIn("has no animation in it", said.get("problem", said))
 
     def test_layers_are_kept_until_the_picture_changes(self):
         wall = self.picture("wall", 16, 16, lambda x, y: (200, 200, 200, 255))
