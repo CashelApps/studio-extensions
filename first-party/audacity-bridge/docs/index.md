@@ -22,6 +22,15 @@ Audacity is a registered trademark of MuseCY SM Ltd. This plugin is made by Cash
 
 Each update affects every use of that asset. Duplicate the asset first if you need a version alongside the original.
 
+## Ask the assistant
+
+With the plugin on, you can ask the assistant in the game's chat, in your own words. For example:
+
+- "Trim the silence off the door sound."
+- "Make the rain loop without a click."
+- "Give me four variations of the footstep."
+- "Bring back what I have open in Audacity."
+
 ## What to expect
 
 - Trim, normalise, loop and variations start a copy of Audacity, work in it and close it again. Its window shows for a few seconds: leave it alone until it closes. **Close your own Audacity first.** The tools never share a copy that holds your work, so they stop and say so if one is open.

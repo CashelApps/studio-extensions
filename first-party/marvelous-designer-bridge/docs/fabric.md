@@ -4,10 +4,10 @@ Choose **Change fabric in Marvelous Designer** on a character you already dresse
 
 - `fabric` names a fabric in Marvelous Designer's own fabric library, such as `Denim` or `Silk`. The bridge picks the shortest fabric name that contains that word. If none matches, the message lists some it found.
 - `colour` is a colour such as `#7a2f2f`. With a fabric, it colours the new fabric. On its own, it colours the fabric the pieces already have; when pieces you didn't name share that fabric, the named pieces get their own copy first, so only they change.
-
-Give a fabric, a colour or both.
 - `pieces` names the pattern pieces to change, as Marvelous Designer names them. Leave it out to change every piece.
 - `steps` is how many simulation steps settle the new fabric, from 0 to 3,000. The default is 60.
+
+Give a fabric, a colour or both.
 
 A character with no saved project needs [Dress in Marvelous Designer](dress.md) first.
 

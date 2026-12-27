@@ -10,3 +10,11 @@ Use Tiled, the free map editor, to make and change 2D levels for a desktop Studi
 [Edit in Tiled](edit.md) opens the level for you to work on. Each save comes back. [Change a level in Tiled](change.md) is how the assistant changes the same map, in Tiled itself, so you can carry on by hand afterwards. Each change comes back to the same level as one change that Undo in Studio takes back.
 
 The editor and the plugin run only in desktop Studio. Bridge for Tiled is made by Cashel. Tiled is a separate program, not made, endorsed or supported by Cashel. You can also read the [changes](changes.md) and [tool reference](REFERENCE.md).
+
+## Ask the assistant
+
+With the plugin on, you can ask the assistant in the game's chat, in your own words. For example:
+
+- "Open the forest level in Tiled."
+- "Add a row of ground tiles along the bottom of the forest level."
+- "Move the player's start next to the bridge."

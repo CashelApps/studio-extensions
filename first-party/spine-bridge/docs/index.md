@@ -23,6 +23,14 @@ Both tools take the same options. The assistant can call `import_spine` or `watc
 - One skin comes in at a time, with all supported animations. By default the first exported animation starts playing. Clips loop.
 - A 200-pixel rig is two tiles tall at 100 pixels per tile. Choose 1 to 10,000 to match the game.
 
+## Ask the assistant
+
+With the plugin on, you can ask the assistant in the game's chat, in your own words. For example:
+
+- "Watch the kite for new Spine exports."
+- "Bring in the kite's red skin and play its flap animation."
+- "Make the kite two tiles tall."
+
 ## Check an export
 
 - Use Spine 3.8 or 4.x standard JSON with a visible setup pose. Use up to 256 skins, 256 bones, 4,096 slots with at most 64 visible, 4,096 vertices and 8,192 triangles. Each mesh vertex may follow up to four bones. Use 1 to 32 English letters, digits, spaces, dots, underscores or hyphens for each bone, slot and animation name.

@@ -43,6 +43,14 @@ Only request this when you want to change **the event's master track** in the op
 
 The first call prepares `REVIEW.txt` in the sound's work folder. Check the open project, sound and parameter mappings, event, target ID and old and new levels. To approve this one change, rename the file yourself to `APPROVED.txt` and retry the same request within 15 minutes. To decline, leave it alone. An approval is used once. Switching project files or changing the target, level, assets or mappings requires a new proposal and approval. The editor stays unsaved. Verify the result before saving, especially if Studio could not finish importing it. Studio Undo cannot reverse this external edit.
 
+## Ask the assistant
+
+With the plugin on, you can ask the assistant in the game's chat, in your own words. For example:
+
+- "What is in the event I have selected in FMOD Studio?"
+- "Bring in the FMOD event for the left step, and use the right step sound for `Right Step.wav`."
+- "Follow this FMOD event while I work on it."
+
 ## Supported events
 
 - Use timeline tracks with single instruments or multi instruments containing WAVs. An instrument becomes one layer. The bridge reads playlist choice, weight, start delay, level and pitch. Keep each start within two seconds of the start of the event.

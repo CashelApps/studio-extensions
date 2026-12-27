@@ -12,3 +12,12 @@ Use GIMP, the free image editor, to edit a picture, tile set or sprite sheet fro
 The plugin and GIMP run only in desktop Studio. Keep a backup of important layered files. See the [changes](changes.md) and the [tool reference](REFERENCE.md).
 
 GIMP is made by the GIMP team and released under the GNU General Public License. This plugin is made by Cashel. It is not made, endorsed or supported by the GIMP team, and it includes no part of GIMP.
+
+## Ask the assistant
+
+With the plugin on, you can ask the assistant in the game's chat, in your own words. For example:
+
+- "Open the poster in GIMP."
+- "Make the tree picture fit 256 by 256."
+- "Blur the sky a little."
+- "Cut the flower out of its white background."

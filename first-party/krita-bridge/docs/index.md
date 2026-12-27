@@ -20,6 +20,17 @@ Krita is a trademark of the Stichting Krita Foundation. This plugin is made by C
 
 Each update affects every use of that asset. Duplicate the asset first if you need a version alongside the original.
 
+## Ask the assistant
+
+With the plugin on, you can ask the assistant in the game's chat, in your own words. For example:
+
+- "Open the hero in Krita."
+- "Make the grass repeat with no seam."
+- "Put moss over the stone wall, and darken it a little."
+- "Turn the walk I drew in Krita into a sprite sheet."
+
+For the last one, give the full path of your Krita file.
+
 ## What to expect
 
 - A background job runs in Krita's script runner and opens no window. It works while Krita is open, and most take a second or two.

@@ -12,3 +12,13 @@ Marvelous Designer has no way to run a script by itself, so every job opens it w
 [Dress in Marvelous Designer](dress.md) needs two presses: one to bring the character in, one to send the clothes. [Drape clothes](drape.md) and [Change fabric](fabric.md) need one press each.
 
 See [changes](changes.md) and the [tool reference](REFERENCE.md).
+
+## Ask the assistant
+
+With the plugin on, you can ask the assistant in the game's chat, in your own words. For example:
+
+- "Open the hero in Marvelous Designer so I can make a coat."
+- "Drape the hero's clothes again, with 300 steps."
+- "Make the hero's jacket dark blue denim."
+
+Each of these opens Marvelous Designer. You then press **Run** there.

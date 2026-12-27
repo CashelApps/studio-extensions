@@ -14,9 +14,9 @@ Use a Houdini Digital Asset (HDA) to generate a static mesh for a model in your 
 
 Create a folder named **Cashel Houdini** in your home folder. Copy your trusted library there. Use up to 48 letters A–Z or a–z, digits, hyphens or underscores before its extension. Open a terminal in that folder and record its SHA-256 digest alongside the file. For a file named `tower.hda`, use one of these commands.
 
-- macOS — `shasum -a 256 tower.hda > tower.hda.sha256`
-- Linux — `sha256sum tower.hda > tower.hda.sha256`
-- Windows PowerShell — `(Get-FileHash tower.hda -Algorithm SHA256).Hash | Set-Content tower.hda.sha256 -Encoding ascii`
+- macOS: `shasum -a 256 tower.hda > tower.hda.sha256`
+- Linux: `sha256sum tower.hda > tower.hda.sha256`
+- Windows PowerShell: `(Get-FileHash tower.hda -Algorithm SHA256).Hash | Set-Content tower.hda.sha256 -Encoding ascii`
 
 Keep up to 24 approved files here. Avoid aliases and links. Review updated files before replacing the digest. Remove the digest to withdraw approval. The plugin checks a local copy before loading it. Keep referenced resources inside the asset.
 
@@ -51,6 +51,14 @@ Choose **Generate model in Houdini** for the sole approved generator's defaults.
 ```
 
 For eight floors, change `floors` to 8, keeping the other settings and the same model ID. Check the scale, origin, shading and silhouette after import. A failed job leaves the original in place.
+
+## Ask the assistant
+
+With the plugin on, you can ask the assistant in the game's chat, in your own words. For example:
+
+- "Which Houdini generators can I use?"
+- "What can I change on the tower generator?"
+- "Make the tower ten floors tall in brick."
 
 ## Geometry and limits
 

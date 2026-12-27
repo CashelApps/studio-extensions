@@ -10,3 +10,13 @@ Use LDtk, the free level editor, to make and change 2D levels for a desktop Stud
 [Edit in LDtk](edit.md) opens the project for you to work on. Each save comes back to the same level as one change that Undo in Studio takes back.
 
 The editor and the plugin run only in desktop Studio. Bridge for LDtk is made by Cashel. LDtk is a separate program, not made, endorsed or supported by Cashel. You can also read the [changes](changes.md) and [tool reference](REFERENCE.md).
+
+## Ask the assistant
+
+With the plugin on, you can ask the assistant in the game's chat, in your own words. For example:
+
+- "Open the cave level in LDtk."
+- "Did my last save come back?"
+- "How do I mark where the player starts?"
+
+LDtk runs no scripts, so the assistant can't draw in it. It can tell you what to change there, or build that part of the level in Studio instead.

@@ -14,3 +14,11 @@ Painter starts from blank maps: the textures a model already had in Studio are r
 The plugin and Painter run only in desktop Studio. Keep a backup of important projects. See the [changes](changes.md) and the [tool reference](REFERENCE.md).
 
 Adobe Substance 3D Painter is made and sold by Adobe. This plugin is made by Cashel. It is not made, endorsed or supported by Adobe, and it includes no part of Painter.
+
+## Ask the assistant
+
+With the plugin on, you can ask the assistant in the game's chat, in your own words. For example:
+
+- "Open the crate in Substance Painter."
+- "Make the crate rusty steel."
+- "Paint the ball a plain glossy red."

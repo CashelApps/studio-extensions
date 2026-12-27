@@ -14,3 +14,11 @@ One material covers the whole model: every material of the model gets the same m
 The plugin and Designer run only in desktop Studio. Keep a backup of important packages. See the [changes](changes.md) and the [tool reference](REFERENCE.md).
 
 Adobe Substance 3D Designer is made and sold by Adobe. This plugin is made by Cashel. It is not made, endorsed or supported by Adobe, and it includes no part of Designer.
+
+## Ask the assistant
+
+With the plugin on, you can ask the assistant in the game's chat, in your own words. For example:
+
+- "Open the crate's material in Substance Designer."
+- "Which sliders does the crate's material have?"
+- "Make the crate's material rougher."

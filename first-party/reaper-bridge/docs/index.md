@@ -20,6 +20,17 @@ REAPER is a trademark of Cockos Incorporated. This plugin is made by Cashel. It 
 
 Each update affects every use of that asset. Duplicate the asset first if you need a version alongside the original.
 
+## Ask the assistant
+
+With the plugin on, you can ask the assistant in the game's chat, in your own words. For example:
+
+- "Open the theme music in REAPER."
+- "Set all the footsteps to the same loudness."
+- "Make the wind loop without a click."
+- "Split the theme into drums and melody stems."
+
+For stems, the assistant needs the names of your tracks in the project that Edit in REAPER opened.
+
 ## What to expect
 
 - A background job starts REAPER, works in a project of its own in Studio's job folder, renders the result and closes REAPER again. Its window may show for a moment. If REAPER shows a window of its own as it starts, such as its evaluation reminder, the job may wait until you close it. If REAPER can't read the job Studio hands it, for example when it isn't allowed into Studio's folder, it says so on screen and stays open, and the call ends with nothing changed when its five minutes are up.

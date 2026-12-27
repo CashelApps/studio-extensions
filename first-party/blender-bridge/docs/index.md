@@ -16,3 +16,11 @@ For background jobs, keep each model within 1,024 mesh objects, two million vert
 The optional [official Blender Lab connector](https://www.blender.org/lab/mcp-server/) for Blender 5.1 and later can run Python in an open Blender session. It needs separate approval and can reach your files. The bridge's linked saves and background jobs work without it.
 
 See [changes](changes.md) and the [tool reference](REFERENCE.md).
+
+## Ask the assistant
+
+With the plugin on, you can ask the assistant in the game's chat, in your own words. For example:
+
+- "Open the arch in Blender."
+- "Cut the rock to a quarter of its triangles."
+- "Unwrap the crate, then bake its shading."

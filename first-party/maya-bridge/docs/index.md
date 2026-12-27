@@ -17,6 +17,15 @@ Use desktop Studio with your own copy of Autodesk Maya to edit a game's model, r
 
 Every tool replaces the same Studio asset in one undoable change. Studio starter models that can't be sent to another program must stay in Studio.
 
+## Ask the assistant
+
+With the plugin on, you can ask the assistant in the game's chat, in your own words. For example:
+
+- "Open the knight in Maya."
+- "Check how the knight's bones match Cashel's skeleton, but don't change anything yet."
+- "Bake the knight's animation at 30 frames a second."
+- "Bring back what I saved in Maya."
+
 ## What comes through
 
 Meshes, UVs, vertex colours, normals, materials with their textures, skeletons, skin weights and animation clips. Maya works in centimetres and Studio in metres, so the bridge scales by 100 each way. Each clip is a named time slider bookmark in Maya, after a rest pose on frame 0. Blend shapes (morph targets) and extensions such as Draco compression aren't carried yet: the bridge refuses those models rather than lose part of them.

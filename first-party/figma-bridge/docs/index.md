@@ -24,6 +24,16 @@ To change the token later, store the new one the same way; on a Mac, add `-U` to
 - [Links](links.md) lists what follows Figma, checks what changed and unlinks a screen. It also lists a file's frames.
 - [Layer names](layers.md) make a layer a button, show it only sometimes, repeat it for a list, or draw one of the game's pictures in it.
 
+## Ask the assistant
+
+With the plugin on, you can ask the assistant in the game's chat, in your own words. For example:
+
+- "Make the main menu from this Figma frame."
+- "Update every screen that came from Figma."
+- "Which screens have changed in Figma since we made them?"
+
+For the first one, paste the frame's link in the same message. In Figma, select the frame and choose **Copy link to selection**.
+
 ## What to expect
 
 - The screen is made of the game's own HTML, CSS and SVG, so it scales with the window and the assistant can change it like any other screen. Layers keep their Figma constraints (left, right, centre, scale and both sides) and auto layout becomes the screen's own flex layout.

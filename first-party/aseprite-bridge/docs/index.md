@@ -16,3 +16,11 @@ A picture cut into animation frames travels with its frame data: where each fram
 The editor and the plugin run only in desktop Studio. Keep a backup of important layered files. You can also read the [changes](changes.md) and [tool reference](REFERENCE.md).
 
 Aseprite is made by Igara Studio S.A. This plugin is made by Cashel and is not made, endorsed or supported by Igara Studio.
+
+## Ask the assistant
+
+With the plugin on, you can ask the assistant in the game's chat, in your own words. For example:
+
+- "Open the hero in Aseprite."
+- "Draw a green slime that bounces in four frames, and tag them as its idle animation."
+- "Make the coin sheet twice as big."

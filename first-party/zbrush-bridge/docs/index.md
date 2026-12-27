@@ -19,6 +19,14 @@ In Customize, check both program paths, approve the plugin if you trust it and e
 
 A successful return replaces the same model in one undoable change. Inspect orientation, silhouette, UV seams and shadows at game distance. If details bleed across folds, undo and keep more triangles. Undo in Studio leaves the local sculpt alone.
 
+## Ask the assistant
+
+With the plugin on, you can ask the assistant in the game's chat, in your own words. For example:
+
+- "Open the rock in ZBrush."
+- "I've kept the sculpt and closed ZBrush. Bring it back with a quarter of its triangles and its detail in the maps."
+- "Bring back the full sculpt."
+
 ## Limits and recovery
 
 - Use one editing window per model. Keep the game open. If the Studio model changes elsewhere, close the older session, then reopen the current model. A different GLB requires its own sculpt. Reopen after an external edit or a return that resized textures.

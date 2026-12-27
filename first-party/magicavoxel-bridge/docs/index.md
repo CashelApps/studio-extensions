@@ -10,6 +10,16 @@ Use MagicaVoxel to edit a voxel model in the desktop Studio. The bridge works wi
 
 Importing a `.vox` file works without the plugin. The plugin adds the round trip: open, save, and see the change in the game.
 
+## Ask the assistant
+
+With the plugin on, you can ask the assistant in the game's chat, in your own words. For example:
+
+- "Open the crate in MagicaVoxel."
+- "Did my last save come back?"
+- "How big is the castle in the game?"
+
+The assistant can't edit voxels in MagicaVoxel for you. It opens the model, and you make the changes.
+
 ## What comes in
 
 - Each voxel is 10 cm across. A 32-voxel model is 3.2 m wide. Scale the object in the game to change its size.

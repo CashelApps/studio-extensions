@@ -14,3 +14,14 @@ The first time, macOS asks whether Cashel Studio may control Adobe Photoshop. Ch
 Photoshop has no hidden mode, so it opens on screen while a background job runs, and closes again afterwards only if the job opened it and nothing else is open. Photoshop is busy until the job ends, so wait for it before you carry on there. The job works on its own copy of each picture, and your own open files are left as they were, with the one you had in front back in front. The plugin runs only in desktop Studio. Keep a backup of important layered files. See the [changes](changes.md) and the [tool reference](REFERENCE.md).
 
 Adobe and Photoshop are trademarks of Adobe. This plugin is made by Cashel. It is not made, endorsed or supported by Adobe, it includes no part of Photoshop, and it does not give you a Photoshop licence.
+
+## Ask the assistant
+
+With the plugin on, you can ask the assistant in the game's chat, in your own words. For example:
+
+- "Open the hero in Photoshop."
+- "Make the backdrop fit 960 by 540."
+- "Play my Old Paper action on every card picture."
+- "Turn the Body and Hat layers of the hero into two sprites."
+
+An action is one you recorded or added in Photoshop. Give its name and its set as Photoshop's Actions panel shows them.
