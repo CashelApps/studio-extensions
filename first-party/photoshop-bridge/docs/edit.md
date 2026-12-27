@@ -4,7 +4,7 @@ Choose **Edit in Photoshop** on a picture in Assets. Photoshop opens the picture
 
 - Hidden layers stay in the working file and are left out of the PNG. Blend modes, masks, adjustment layers and groups are sent as they look.
 - Studio always gets an 8-bit RGB PNG, even when the working file uses 16 bits or another colour mode.
-- **Save As** to another filename makes a separate copy, which is not sent. Save the original working file again to carry on sending changes.
+- **Save As** to another filename makes a separate copy, which is not sent, and ends the link. Choose **Edit in Photoshop** again to go back to the original working file and carry on sending changes.
 - If Studio cannot take a save, such as a picture too big for Studio, Studio says why, not Photoshop. That save is not tried again: change the picture and save again. Your layered working file keeps your work either way.
 - Closing the working file's window ends the link, and a save made just before closing still reaches Studio. If you quit Photoshop straight after a save, the next **Edit in Photoshop** on the picture sends that save and tells you so.
 - The next session reopens the layered working file if its version matches Studio. If the picture changed in Studio, or Studio refused your last save, a fresh working file starts from Studio's PNG. The older one stays beside it with `-previous-` in its filename.

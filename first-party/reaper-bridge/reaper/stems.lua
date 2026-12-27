@@ -102,4 +102,5 @@ J.run("render_stems", function(job)
   end
   return string.format("Rendered %d stem%s of %s, each %s long. ", #targets, #targets == 1 and "" or "s",
     J.label(song), J.seconds(length)) .. table.concat(lines, " ")
+    .. " REAPER leaves out an effect whose plugin is missing here and doesn't say so, so listen to them."
 end)

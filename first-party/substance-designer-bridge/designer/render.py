@@ -5,7 +5,9 @@
 A hidden job: Designer opens the model's material package (a plain one
 the first time), sets the inputs the assistant gave, computes the maps,
 puts them on the model, saves the package and closes. A copy of the package
-from before the change stays beside it.
+from before the change stays beside it. While it runs, the material is
+noted as open, so no window opens it, and a package that changed all the
+same is never written over.
 """
 
 import os
@@ -19,6 +21,14 @@ import cashel_job as job  # noqa: E402
 
 TOOL = "render_material"
 FAILED = "Designer could not render this material. Check the GLB and your local work folder."
+CHANGED = ("This model's material was saved in Designer while its maps were being made, so nothing was changed. "
+           "Close it there and try again.")
+
+
+def stamp(path):
+    """The package on the disk as it is now."""
+    info = os.stat(path)
+    return info.st_mtime_ns, info.st_size
 
 
 def run(app, folder):
@@ -34,15 +44,25 @@ def run(app, folder):
     path = job.checked(os.path.join(handoff["work"], entry["asset"] + ".sbs"))
     # The person may have this material open: their next save would undo this change.
     job.require(not job.open_elsewhere(handoff["work"], entry, handoff["job"]), job.STILL_OPEN)
+    job.say_open(handoff["work"], entry, handoff["job"])
+    run.closed = lambda: job.say_closed(handoff["work"], entry, handoff["job"])
     made = not os.path.isfile(path)
     package = designing.starter(app, path) if made else designing.load(app, path)
     run.package = package
+    loaded = stamp(path)
     graph = designing.graph_of(package, wanted)
     changed = designing.set_inputs(graph, inputs)
     designing.set_size(graph, size)
-    if not made:
-        job.copy_previous(path, handoff["job"])
-    count = designing.bring_back(graph, folder, entry, directx)
+
+    def ready():
+        # One map can take so long that this job looks stopped, and the
+        # person opens the material: what they saved then stays.
+        job.require(not job.open_elsewhere(handoff["work"], entry, handoff["job"]), job.STILL_OPEN)
+        job.require(stamp(path) == loaded, CHANGED)
+        if not made:
+            job.copy_previous(path, handoff["job"])
+    count = designing.bring_back(graph, folder, entry, directx, ready,
+                                 lambda: designing.still_open(handoff["work"], entry, handoff["job"]))
     app.getPackageMgr().savePackage(package)
     says = (f"Rendered {job.name_of(entry)} at {size} pixels with {changed} input"
             f"{'s' if changed != 1 else ''} changed, on {count} part{'s' if count != 1 else ''}.")
@@ -56,6 +76,7 @@ def run(app, folder):
 def main():
     app, folder = None, None
     run.package = None
+    run.closed = None
     try:
         folder = job.job_folder()
         app = designing.designer()
@@ -67,6 +88,8 @@ def main():
             except Exception:
                 pass
     finally:
+        if run.closed is not None:
+            run.closed()
         # Run by hand, outside a job of Studio's, this is the person's own Designer.
         if folder is not None:
             designing.quit_designer(app, run.package)

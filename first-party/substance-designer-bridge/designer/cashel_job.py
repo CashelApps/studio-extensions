@@ -82,12 +82,17 @@ def check_glb(path):
     require(isinstance(document, dict), message)
     for group in ("buffers", "images"):
         resources = document.get(group, [])
-        require(isinstance(resources, list), message)
-        for resource in resources:
-            require(isinstance(resource, dict), message)
-            if "uri" in resource:
-                uri = resource["uri"]
-                require(isinstance(uri, str) and uri.startswith("data:") and ";base64," in uri, message)
+        require(isinstance(resources, list) and all(isinstance(one, dict) for one in resources), message)
+    # An extension can name a file too, so every part of the document is looked at.
+    left = [document]
+    while left:
+        value = left.pop()
+        if isinstance(value, dict):
+            uri = value.get("uri", "data:;base64,")
+            require(isinstance(uri, str) and uri.startswith("data:") and ";base64," in uri, message)
+            left.extend(value.values())
+        elif isinstance(value, list):
+            left.extend(value)
 
 
 def read_job(folder, tool):

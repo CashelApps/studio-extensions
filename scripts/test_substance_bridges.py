@@ -1144,6 +1144,32 @@ class PainterTools(unittest.TestCase):
         self.assertIsNone(job.back())
         self.assertEqual(project.read_text(), "the person's paint")
 
+    def test_a_window_that_cannot_make_a_new_project_puts_the_earlier_one_back(self):
+        for step in ("create", "save_as"):
+            with self.subTest(step=step):
+                job = Job(self, self.PLUGIN, "edit_in_painter", "open", {}, model())
+                project = job.work / "crate.spp"
+                project.write_text("the person's paint")
+                loop = Loop()
+                painter = Painter(loop)
+
+                def full(*_given, **_named):
+                    raise RuntimeError("no space left")
+                setattr(painter.modules["substance_painter"].project, step, full)
+                run_script(self, PAINTER / "painter" / "edit.py", job, painter.modules, loop)
+                self.assertIn("could not open this model", loop.boxes[-1])
+                self.assertEqual(project.read_text(), "the person's paint")
+                self.assertEqual(list(job.work.glob("*-previous-*")), [])
+                self.assertFalse((job.work / "crate.open.json").exists())
+
+    def test_a_job_script_run_by_hand_never_closes_the_person_s_painter(self):
+        job = Job(self, self.PLUGIN, "texture_model", "job", {}, model())
+        shutil.rmtree(job.folder)
+        loop = Loop()
+        painter = Painter(loop)
+        run_script(self, PAINTER / "painter" / "texture.py", job, painter.modules, loop)
+        self.assertEqual(loop.quit, 0)
+
     def test_a_job_that_cannot_save_puts_the_earlier_project_back(self):
         job = Job(self, self.PLUGIN, "texture_model", "job", {"bake": False}, model())
         project = job.work / "crate.spp"
@@ -1355,6 +1381,49 @@ class DesignerTools(unittest.TestCase):
         note.write_text(json.dumps({"job": "f" * 24, "at": time.time()}))
         self.run_tool("list_material_inputs", {}, job=job)
         self.assertIn("material", job.said()["says"])
+
+    def test_a_material_saved_while_its_sliders_are_changed_is_never_written_over(self):
+        job = Job(self, self.PLUGIN, "render_material", "job", {}, model())
+        note, package = job.work / "crate.open.json", job.work / "crate.sbs"
+
+        def meanwhile(act):
+            """Has the person do something while Designer makes the maps."""
+            def before(designer, made_job):
+                if not package.exists():
+                    self.made(designer, made_job, (("roughness", "float"),))
+                compute = designer.Graph.compute
+
+                def slow(graph):
+                    self.assertEqual(json.loads(note.read_text())["job"], JOB_ID)
+                    act()
+                    return compute(graph)
+                designer.Graph.compute = slow
+            return before
+
+        def opened():
+            package.write_text("the person's save")
+            note.write_text(json.dumps({"job": "f" * 24, "at": time.time()}))
+
+        def saved_and_closed():
+            package.write_text("the person's save")
+        for act, words in ((opened, "still open in another Designer window"),
+                           (saved_and_closed, "was saved in Designer while")):
+            with self.subTest(words=words):
+                for left in (package, note, job.folder / "said.json"):
+                    left.unlink(missing_ok=True)
+                self.run_tool("render_material", {"inputs": {"roughness": 0.8}}, job=job, before=meanwhile(act))
+                self.assertIn(words, job.said()["problem"])
+                self.assertIsNone(job.back())
+                self.assertEqual(package.read_text(), "the person's save")
+                self.assertEqual(list(job.work.glob("*-previous-*")), [])
+                # Another window's note is never taken away.
+                self.assertEqual(note.exists(), act is opened)
+        # Its own note is gone once it is done.
+        for left in (package, note, job.folder / "said.json"):
+            left.unlink(missing_ok=True)
+        self.run_tool("render_material", {"inputs": {"roughness": 0.8}}, job=job, before=meanwhile(lambda: None))
+        self.assertIn("Rendered", job.said()["says"])
+        self.assertFalse(note.exists())
 
     def test_a_slider_script_run_by_hand_never_closes_the_person_s_designer(self):
         for script in ("render_material", "list_material_inputs"):

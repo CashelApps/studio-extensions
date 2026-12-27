@@ -10,6 +10,7 @@ import sys
 import xml.etree.ElementTree as tree
 import zipfile
 from urllib.parse import unquote
+from xml.parsers import expat
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import cashel_job as kit  # noqa: E402
@@ -25,8 +26,9 @@ def chosen_file(words):
     kit.require(isinstance(words, str) and os.path.isabs(words)
                 and words.lower().endswith(".kra"),
                 "Give file as the full path of the Krita file with the animation, ending in .kra.")
-    # Looking at another computer's file on Windows signs in to it first.
-    kit.require(not words.replace("\\", "/").startswith("//"),
+    # Looking at another computer's file on Windows signs in to it first,
+    # and only a path that starts with a drive is sure not to be one.
+    kit.require(not away(words) and (os.name != "nt" or re.match(r"[A-Za-z]:[\\/]", words)),
                 "Give a Krita file that is on this computer, not on another one.")
     kit.require(os.path.isfile(words), "There is no Krita file at that path.")
     all_its_own(words)
@@ -35,7 +37,8 @@ def chosen_file(words):
 
 def listed(path):
     """What a Krita file lists, by the name of each part: its layers,
-    reference pictures, sounds and vector drawings."""
+    reference pictures, sounds, vector drawings and the settings of its
+    filter, fill and transform layers."""
     parts = {}
     with zipfile.ZipFile(path) as file:
         # Two parts of one name could show this one and Krita the other.
@@ -43,19 +46,42 @@ def listed(path):
         if len(names) != len(set(names)):
             raise KeyError(path)
         wanted = [part for part in file.infolist()
-                  if part.filename.casefold().endswith((".xml", ".svg"))]
+                  if part.filename.casefold().endswith(
+                      (".xml", ".svg", ".filterconfig", ".transformconfig"))]
         kit.require(sum(part.file_size for part in wanted) <= MOST_LISTED,
                     "That Krita file lists more layers than this can read.")
         for part in wanted:
-            parts[part.filename] = tree.fromstring(file.read(part))
+            data = file.read(part)
+            # A layer whose filter has no settings can have an empty part.
+            if data.strip() or part.filename.casefold().endswith((".xml", ".svg")):
+                plain(data)
+                parts[part.filename] = tree.fromstring(data)
     return parts
+
+
+def plain(data):
+    """Refuses a list with words of its own to spell out: a few lines of
+    those can fill the computer's memory. Krita never writes one."""
+    def spells(*_):
+        raise ValueError("an entity")
+    reader = expat.ParserCreate()
+    reader.EntityDeclHandler = spells
+    try:
+        reader.Parse(data, True)
+    except expat.ExpatError as error:
+        raise ValueError(str(error)) from None
+
+
+def away(words):
+    """Whether Windows could take this path for one on another computer."""
+    return words.replace("\\", "/").startswith(("//", "/??/"))
 
 
 def elsewhere(words):
     """Whether Krita would look for a file named like this on another
     computer, which on Windows signs in to it."""
     words = unquote(words).strip().replace("\\", "/").casefold()
-    return words.startswith("//") or (
+    return away(words) or (
         words.startswith("file:") and not re.match("file:(//)?/(?!/)", words))
 
 
@@ -73,7 +99,13 @@ def all_its_own(path):
     kit.require(max(sizes) <= kit.MOST_PIXELS, "That Krita file is too large for these jobs. "
                 "Use one of at most 8192 x 8192 pixels.")
     for name, part in parts.items():
+        settings = name.casefold().endswith((".filterconfig", ".transformconfig"))
         for one in part.iter():
+            # A filter keeps each setting as an element's own words.
+            kept = (one.text or "").strip() if settings else ""
+            kit.require(not kept or one.get("name") != "filename" and not elsewhere(kept),
+                        "That Krita file has a filter or fill layer that uses another file. In a copy, flatten or "
+                        "remove that layer, save, and give that file.")
             kit.require("filelayer" not in (one.get("nodetype"), one.get("layertype")),
                         "That Krita file has a file layer, which shows another file. In a copy, turn it "
                         "into a paint layer (Layer > Convert), save, and give that file.")

@@ -46,12 +46,13 @@ var cashelAction = (function () {
         cashel.require(!waiting, "Changes in " + waiting + " aren't saved in Photoshop, and an action can change or "
                        + "close any open picture. Save or close it there, then play the action again.");
         app.activeDocument = doc;
+        var failed = "";
         try {
             app.doAction(action, set);
         } catch (error) {
-            cashel.require(false, "Photoshop could not play the action \"" + action + "\" in the set \"" + set
-                           + "\". Check both names in Photoshop's Actions panel, and that the action needs no picture "
-                           + "it can't find.");
+            failed = "Photoshop could not play the action \"" + action + "\" in the set \"" + set
+                     + "\". Check both names in Photoshop's Actions panel, and that the action needs no picture "
+                     + "it can't find.";
         }
         // Close any document the action opened, such as a duplicate: only the
         // picture Studio sent comes back.
@@ -63,7 +64,18 @@ var cashelAction = (function () {
                 extra += 1;
             }
         }
-        cashel.require(cashel.alive(doc), "the action \"" + action + "\" closed the picture, so nothing came back.");
+        if (!failed && !cashel.alive(doc)) {
+            failed = "the action \"" + action + "\" closed the picture, so nothing came back.";
+        }
+        // Said before anything else is played: the next look at what isn't
+        // saved couldn't tell that the action did it.
+        var changed = unsaved(open, doc);
+        if (changed) {
+            failed = (failed || "the action \"" + action + "\" didn't keep to its own picture, so nothing came back.")
+                     + " It changed " + changed + ", open in Photoshop. Undo that there before you save, then close "
+                     + "what you have open or pick another action.";
+        }
+        cashel.require(!failed, failed);
         var after = cashel.sizeOf(doc);
         var words = "played \"" + action + "\" from \"" + set + "\"";
         if (after.width !== before.width || after.height !== before.height) {
@@ -73,9 +85,14 @@ var cashelAction = (function () {
             words += ", and closed " + extra + " other picture" + (extra === 1 ? "" : "s") + " it opened";
         }
         words += ".";
-        var changed = unsaved(open, doc);
-        if (changed) {
-            words += " The action also changed " + changed + ", open in Photoshop. Look at it there, and undo or save it.";
+        var gone = 0;
+        for (var j = 0; j < open.length; j += 1) {
+            if (!cashel.alive(open[j])) {
+                gone += 1;
+            }
+        }
+        if (gone) {
+            words += " The action also closed " + gone + " picture" + (gone === 1 ? "" : "s") + " you had open.";
         }
         return { says: words, changed: true };
     }

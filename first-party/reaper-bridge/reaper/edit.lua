@@ -279,11 +279,31 @@ local function render(project, again)
   return false
 end
 
+-- A project saved under another name is the person's own. It still names
+-- this job's folder as the place to render to, which Studio clears away
+-- once REAPER closes, so REAPER's usual place is put back.
+local function stop_aiming()
+  local i = 0
+  while true do
+    local project = reaper.EnumProjects(i)
+    if not project then return end
+    if project == linked.project then
+      local _, folder = reaper.GetSetProjectInfo_String(project, "RENDER_FILE", "", false)
+      if folder and folder ~= "" and J.same_file(folder, J.folder .. "/render") then
+        reaper.GetSetProjectInfo_String(project, "RENDER_FILE", "", true)
+      end
+      return
+    end
+    i = i + 1
+  end
+end
+
 -- The project is gone from REAPER's tabs. A save it had that never went
 -- is said plainly, and goes the next time the sound is opened.
 local function gone()
   hand_over(true)
   let_go()
+  stop_aiming()
   if linked.told then return end
   linked.told = true
   local hash = J.hash_file(linked.kept)
@@ -298,7 +318,8 @@ local function gone()
     if not project then return end
     if project == linked.project and type(path) == "string" and path ~= "" then
       message("This project is no longer the one linked to Studio. If you saved it under another name, that copy "
-        .. "is yours and its saves stay in REAPER. To send changes again, open the sound again from Studio.")
+        .. "is yours and its saves stay in REAPER. Save it once more before you close it: it then renders to a folder "
+        .. "of yours, not to Studio's, which Studio clears away. To send changes again, open the sound again from Studio.")
       return
     end
     i = i + 1

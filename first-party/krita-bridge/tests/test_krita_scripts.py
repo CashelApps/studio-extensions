@@ -15,6 +15,7 @@ Run them from the repository's root with:
 """
 import importlib.util
 import json
+import ntpath
 import os
 import random
 import shutil
@@ -27,6 +28,7 @@ import unittest
 import warnings
 import zipfile
 import zlib
+from unittest import mock
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 PLUGIN = os.path.dirname(HERE)
@@ -462,10 +464,25 @@ class Logic(Folder):
         for words in (None, "walk.kra", self.stone, "/etc/passwd"):
             self.refused("the full path of the Krita file", chosen, words)
         self.refused("no Krita file at that path", chosen, os.path.join(self.root, "none.kra"))
-        for words in ("//art/share/walk.kra", r"\\art\share\walk.kra", r"/\art/share/walk.kra"):
+        for words in ("//art/share/walk.kra", r"\\art\share\walk.kra", r"/\art/share/walk.kra",
+                      "/??/UNC/art/share/walk.kra", r"/\??\UNC\art\share\walk.kra".replace("/", "", 1),
+                      r"\\?\UNC\art\share\walk.kra", r"\\.\C:\walk.kra"):
             with self.subTest(words=words), self.assertRaises(self.kit.Problem):
                 chosen(words)
         self.refused("on this computer", chosen, "//art/share/walk.kra")
+        # On Windows only a path that starts with its drive is on this computer.
+        animation = self.scripts["animation"]
+        with mock.patch.object(animation, "os", mock.Mock(wraps=os, path=ntpath)) as windows, \
+                mock.patch.object(ntpath, "isabs", return_value=True), \
+                mock.patch.object(ntpath, "isfile") as looked:
+            windows.name = "nt"
+            looked.return_value = False
+            for words in ("\\??\\UNC\\art\\share\\walk.kra", "\\Device\\Mup\\art\\walk.kra", "/walk.kra", "C:walk.kra"):
+                with self.subTest(words=words):
+                    self.refused("on this computer", chosen, words)
+            looked.assert_not_called()
+            for words in ("C:\\Art\\walk.kra", "d:/Art/walk.kra"):
+                self.refused("no Krita file at that path", chosen, words)
 
     def test_a_krita_file_that_shows_another_file_is_refused(self):
         chosen = self.scripts["animation"].chosen_file
@@ -528,6 +545,29 @@ class Logic(Folder):
         save("", [("walk/layers/layer3.shapelayer/content.SVG",
                    '<svg xmlns:xlink="http://www.w3.org/1999/xlink"><image xlink:href="face.png"/></svg>')])
         self.refused("a picture kept in another file", chosen, file)
+        # The settings of a filter, fill or transform layer are kept as words.
+        def filtered(words, name="radius", kind="filterconfig"):
+            save("", [("walk/layers/layer4." + kind, '<!DOCTYPE params><params version="1"><param type="string" '
+                       'name="%s"><![CDATA[%s]]></param></params>' % (name, words))])
+        for words in ("5", "0,0;0.5,0.7;1,1;", "a/b", ""):
+            filtered(words)
+            self.assertEqual(chosen(file), file)
+        filtered("", "filename")
+        self.assertEqual(chosen(file), file)
+        save("", [("walk/layers/layer4.filterconfig", "")])
+        self.assertEqual(chosen(file), file)
+        for given in (("//art/share/one.png",), (r"\??\UNC\art\one.png", "any", "transformconfig"),
+                      ("file://art/one.png",), ("one.png", "filename"), ("//art/one", "any", "FilterConfig")):
+            with self.subTest(given=given):
+                filtered(*given)
+                self.refused("a filter or fill layer that uses another file", chosen, file)
+        # A few lines that spell each other out can fill the memory.
+        laughs = ('<!DOCTYPE DOC [<!ENTITY a "ha"><!ENTITY b "%s">]><DOC><IMAGE width="8" height="8" name="&b;"/></DOC>'
+                  % ("&a;" * 10))
+        for words in (laughs.encode(), laughs.encode("utf-16")):
+            with zipfile.ZipFile(file, "w") as krita:
+                krita.writestr("maindoc.xml", words)
+            self.refused("Save it again in Krita", chosen, file)
         # Python and Krita might each read a different one of two.
         with warnings.catch_warnings():
             warnings.simplefilter("ignore")

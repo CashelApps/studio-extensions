@@ -895,10 +895,22 @@ class Bridge(unittest.TestCase):
 
     def test_edit_save_as_unlinks(self):
         s = self.open_edit()
+        self.assertEqual(s.current.sinfo["RENDER_FILE"], self.job + "/render")
         s.current.path = os.path.join(self.base, "mine.rpp")
         s.tick(0.5)
         self.assertIn("no longer the one linked", self.messages(s)[0])
+        self.assertIn("Save it once more", self.messages(s)[0])
         self.assertEqual(len(s.defers), 0)
+        # It no longer renders into the folder that Studio clears away.
+        self.assertEqual(s.current.sinfo["RENDER_FILE"], "")
+
+    def test_edit_save_as_keeps_a_folder_the_person_chose_to_render_to(self):
+        s = self.open_edit()
+        mine = os.path.join(self.base, "bounces")
+        s.current.sinfo["RENDER_FILE"] = mine
+        s.current.path = os.path.join(self.base, "mine.rpp")
+        s.tick(0.5)
+        self.assertEqual(s.current.sinfo["RENDER_FILE"], mine)
 
     def test_edit_never_removes_a_project(self):
         for n in range(1, 7):

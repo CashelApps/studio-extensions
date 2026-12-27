@@ -1,6 +1,6 @@
 # Paint in Substance Painter
 
-Choose **Paint in Substance Painter** on a model in Assets, or **Paint model in Substance Painter** on an object that uses it. Painter opens the model in a new project of its own. Paint, add layers and smart materials, then save with Ctrl+S or Cmd+S. Each save sends the model to Studio with the maps you painted on its materials, and Studio updates the same asset. Undo in Studio reverses that game change.
+Choose **Paint in Substance Painter** on a model in Assets, or **Paint model in Substance Painter** on an object that uses it. Painter opens the model in a new project of its own. The project starts blank, without the textures the model has in the game, so your first save replaces those. Paint, add layers and smart materials, then save with Ctrl+S or Cmd+S. Each save sends the model to Studio with the maps you painted on its materials, and Studio updates the same asset. Undo in Studio reverses that game change.
 
 - Every material of the model is a texture set in Painter. Keep the texture sets Painter made; one that matches no material stops the save reaching Studio.
 - Studio gets 8-bit PNG maps: Base Color, a picture packing ambient occlusion, roughness and metal, the normal map with height mixed in, and Emissive when the project has that channel. A model whose material is see-through also gets Opacity in its colour map.

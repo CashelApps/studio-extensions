@@ -333,12 +333,27 @@ def starter(app, path):
     return package
 
 
-def maps(graph, folder, directx):
-    """Compute the graph and turn its outputs into the maps a GLB carries."""
+def still_open(work, entry, job_id):
+    """Note the material as open again between two slow steps, unless another window has it now."""
+    try:
+        if not job.open_elsewhere(work, entry, job_id):
+            job.say_open(work, entry, job_id)
+    except Exception:
+        # A note that can't be written must never get in the way of the work.
+        pass
+
+
+def maps(graph, folder, directx, alive=None):
+    """Compute the graph and turn its outputs into the maps a GLB carries.
+
+    `alive` is called between the slow steps.
+    """
+    alive = alive or (lambda: None)
     found = outputs(graph)
     job.require("base" in found, "The graph has no base colour output. Give one output the "
                                  "baseColor usage.")
     graph.compute()
+    alive()
     scratch = job.checked(os.path.join(folder, "maps"))
     shutil.rmtree(scratch, ignore_errors=True)
     os.mkdir(scratch)
@@ -349,6 +364,7 @@ def maps(graph, folder, directx):
             texture(node).save(path)
             job.require(os.path.isfile(path), "Designer could not save a map.")
             pictures[slot] = png.read(job.read_bytes(path, 256 * 1024 * 1024))
+            alive()
     finally:
         shutil.rmtree(scratch, ignore_errors=True)
     slots = {"base": png.colour(pictures["base"])}
@@ -362,10 +378,13 @@ def maps(graph, folder, directx):
     return slots
 
 
-def bring_back(graph, folder, entry, directx):
-    """Put the material's maps on every material of the model and publish it."""
+def bring_back(graph, folder, entry, directx, ready=None, alive=None):
+    """Put the material's maps on every material of the model and publish it.
+
+    `ready` is called once the model is made, and stops it by raising.
+    """
     mesh = job.read_bytes(os.path.join(folder, entry["file"]))
-    slots = maps(graph, folder, directx)
+    slots = maps(graph, folder, directx, alive)
     document, _ = glb.read(mesh)
     count = len(glb.materials(document))
     data = glb.retexture(mesh, {number: dict(slots) for number in range(count)})
@@ -373,6 +392,8 @@ def bring_back(graph, folder, entry, directx):
     try:
         job.write_bytes(saving, data)
         job.check_glb(saving)
+        if ready is not None:
+            ready()
         job.publish(saving, job.checked(os.path.join(folder, entry["back"])))
     finally:
         if os.path.exists(saving):

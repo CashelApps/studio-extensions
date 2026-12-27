@@ -355,6 +355,12 @@ test("an action plays on each picture with dialogs off and closes what it opened
             },
             "Mine/Close it": (doc) => doc.close(),
             "Mine/Reach across": (doc, api) => api.documents[0].touch(),
+            "Mine/Reach and fail": (doc, api) => {
+                api.documents[0].touch();
+                doc.duplicate("extra", false);
+                throw new Error("The object is not available.");
+            },
+            "Mine/Shut the other": (doc, api) => api.documents[0].close(),
         },
     });
     let folder = h.job("run_action", { a: [4, 4, fill(4, 4, RED)], b: [4, 4, fill(4, 4, RED)] }, { assets: ["a", "b"], action: "Make blue" });
@@ -374,7 +380,7 @@ test("an action plays on each picture with dialogs off and closes what it opened
     assert.deepEqual(h.said(folder), { problem: "the action \"Close it\" closed the picture, so nothing came back." });
 
     // The person's own open pictures: unsaved changes stop it before it
-    // plays, and a saved one it changes is named.
+    // plays, and a saved one it changes stops it there and is named.
     layered(h);
     const own = h.ps.open(new (h.ps.evaluate("File"))(path.join(h.work, "hero.psd")));
     const played = h.ps.log.actions.length;
@@ -385,11 +391,25 @@ test("an action plays on each picture with dialogs off and closes what it opened
     assert.equal(h.ps.log.actions.length, played);
     assert.deepEqual(h.ps.documents, [own]);
     own.saved = true;
-    folder = h.job("run_action", { a: [4, 4, fill(4, 4, RED)] }, { action: "Reach across", set: "Mine" });
+    const undo = " It changed \"hero.psd\", open in Photoshop. Undo that there before you save, then close what you have open or pick another action.";
+    const asked = h.ps.log.actions.length;
+    folder = h.job("run_action", { a: [4, 4, fill(4, 4, RED)], b: [4, 4, fill(4, 4, RED)] }, { assets: ["a", "b"], action: "Reach across", set: "Mine" });
+    assert.equal(h.run("action.js", folder), "problem");
+    assert.deepEqual(h.said(folder), { problem: "the action \"Reach across\" didn't keep to its own picture, so nothing came back." + undo });
+    // The second picture is never played.
+    assert.equal(h.ps.log.actions.length, asked + 1);
+    assert.deepEqual(h.ps.documents, [own]);
+    own.saved = true;
+    folder = h.job("run_action", { a: [4, 4, fill(4, 4, RED)] }, { action: "Reach and fail", set: "Mine" });
+    assert.equal(h.run("action.js", folder), "problem");
+    assert.match(h.said(folder).problem, /^Photoshop could not play the action "Reach and fail" in the set "Mine"\./);
+    assert.ok(h.said(folder).problem.endsWith(undo));
+    // What a failed action opened is closed too.
+    assert.deepEqual(h.ps.documents, [own]);
+    own.saved = true;
+    folder = h.job("run_action", { a: [4, 4, fill(4, 4, RED)] }, { action: "Shut the other", set: "Mine" });
     assert.equal(h.run("action.js", folder), "done");
-    assert.equal(h.said(folder).says, "a: played \"Reach across\" from \"Mine\". The action also changed \"hero.psd\", open in Photoshop. Look at it there, and undo or save it.");
-    h.ps.app.activeDocument = own;
-    own.close();
+    assert.equal(h.said(folder).says, "a: played \"Shut the other\" from \"Mine\". The action also closed 1 picture you had open.");
 
     folder = h.job("run_action", { a: [4, 4, fill(4, 4, RED)] }, { action: "Nope" });
     assert.equal(h.run("action.js", folder), "problem");

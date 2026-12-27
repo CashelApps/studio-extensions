@@ -4,7 +4,7 @@ Ask the assistant to change a model's Designer material, for example "make the c
 
 Undo in Studio brings back the model, not the material's values. So each change first keeps a copy of the package beside it, with `-previous-` in its filename. To go back, open that copy in Designer. The copies are in the game's work folder, and you can delete the ones you don't need.
 
-If you still have the material open in Designer, the job says so and changes nothing. Close it there first.
+If you still have the material open in Designer, or save it there while the job runs, the job says so and changes nothing. Close it there first.
 
 The job opens a Designer window of its own and closes it when it is done. Don't work in that window.
 

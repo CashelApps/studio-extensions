@@ -203,8 +203,10 @@ def main():
             if folder is not None:
                 job.say(folder, problem=message)
         finally:
-            # Quits through Qt when Painter's modules didn't load.
-            painting.quit_painter(sp)
+            # Quits through Qt when Painter's modules didn't load. Run by
+            # hand, outside a job of Studio's, this is the person's own Painter.
+            if folder is not None:
+                painting.quit_painter(sp)
 
 
 main()

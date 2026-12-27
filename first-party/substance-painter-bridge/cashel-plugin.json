@@ -11,7 +11,7 @@
   "reaches": {
     "reads_game": "Sends the model you pick to Substance 3D Painter as a GLB file.",
     "changes_game": "Replaces the model in your game with one that has Painter's maps on it, everywhere it is used. Undo in Studio brings the old one back.",
-    "apps": "Opens Adobe Substance 3D Painter on your computer, with this plugin's painter/loader folder as one of its plugins, and runs this plugin's own scripts in it to read, texture and write back your model."
+    "apps": "Opens your Substance 3D Painter, with your own plugins and this one's painter/loader folder, and runs this plugin's scripts in it to texture your model, save its project and write the model back."
   },
   "studio_parts": [
     {

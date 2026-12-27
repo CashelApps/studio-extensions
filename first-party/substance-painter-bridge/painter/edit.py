@@ -34,6 +34,7 @@ class Session:
         self.path = job.checked(os.path.join(self.work, self.entry["asset"] + ".spp"))
         self.ours = False
         self.watching = False
+        self.moved = False
 
     def start(self):
         job.require(not job.open_elsewhere(self.work, self.entry, self.handoff["job"]), job.STILL_OPEN)
@@ -42,7 +43,14 @@ class Session:
             self.open()
         except Exception:
             self.closed()
+            self.put_back()
             raise
+
+    def put_back(self):
+        """No new project was made, so the earlier one is the model's again."""
+        if self.moved:
+            self.moved = False
+            job.put_back(self.path, self.handoff["job"])
 
     def open(self):
         mesh = os.path.join(self.folder, self.entry["file"])
@@ -51,7 +59,8 @@ class Session:
             self.sp.project.open(self.path)
             painting.when_ready(self.sp, self.opened)
             return
-        if job.keep_previous(self.path, self.handoff["job"]):
+        self.moved = job.keep_previous(self.path, self.handoff["job"])
+        if self.moved:
             painting.tell(self.sp, "The model's shape changed in Studio, so it has a new Painter "
                                    "project. Your previous project is beside it in the work folder.")
         painting.create(self.sp, mesh, SIZE)
@@ -64,10 +73,12 @@ class Session:
             self.sp.project.save_as(self.path, self.sp.project.ProjectSaveMode.Full)
             job.require(job.same_file(self.sp.project.file_path(), self.path),
                         "Painter could not save the working project.")
+            self.moved = False
             job.keep_notes(self.work, self.entry, shape)
             self.beat()
         except Exception as error:
             self.closed()
+            self.put_back()
             self.problem(error)
             return
         finally:

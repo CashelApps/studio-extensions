@@ -80,6 +80,11 @@ class Session:
             pass
         designing.later(job.BEAT, self.beat)
 
+    def alive(self):
+        """Between two slow steps of a save: `beat` waits until it is sent."""
+        if designing.saved_at(self.app, self.path) is not None:
+            designing.still_open(self.handoff["work"], self.entry, self.handoff["job"])
+
     def closed(self):
         job.say_closed(self.handoff["work"], self.entry, self.handoff["job"])
 
@@ -117,7 +122,7 @@ class Session:
         try:
             self.package = designing.saved_at(self.app, self.path) or self.package
             graph = designing.graph_of(self.package, self.wanted)
-            count = designing.bring_back(graph, self.folder, self.entry, self.directx)
+            count = designing.bring_back(graph, self.folder, self.entry, self.directx, None, self.alive)
             designing.tell(f"Handed {job.name_of(self.entry)} to Studio with the material on "
                            f"{count} part{'s' if count != 1 else ''}. Studio says so if it can't take it.")
         except Exception as error:
