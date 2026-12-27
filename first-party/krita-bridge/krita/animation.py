@@ -3,9 +3,11 @@
 """Lay the frames of an animation drawn in Krita out as a sprite sheet."""
 
 import json
+import locale
 import math
 import os
 import re
+import shutil
 import sys
 import xml.etree.ElementTree as tree
 import zipfile
@@ -20,10 +22,13 @@ import cashel_job as kit  # noqa: E402
 MOST_FRAMES = 1024
 # The largest list of layers that is read from a Krita file, in bytes.
 MOST_LISTED = 32 * 1024 * 1024
+# The most a Krita file holds when unpacked, in bytes.
+MOST_HELD = 2 * 1024 * 1024 * 1024
+UNREADABLE = "That is not a Krita file this can read. Save it again in Krita."
 
 
-def chosen_file(words):
-    """The person's Krita file, which this only reads."""
+def chosen_file(words, own):
+    """A copy at `own` of the person's Krita file, which this only reads."""
     kit.require(isinstance(words, str) and os.path.isabs(words)
                 and words.lower().endswith(".kra"),
                 "Give file as the full path of the Krita file with the animation, ending in .kra.")
@@ -32,8 +37,50 @@ def chosen_file(words):
     kit.require(not away(words) and (os.name != "nt" or re.match(r"[A-Za-z]:[\\/]", words)),
                 "Give a Krita file that is on this computer, not on another one.")
     kit.require(os.path.isfile(words), "There is no Krita file at that path.")
-    all_its_own(words)
+    copied(words, own)
+    all_its_own(own)
+    return own
+
+
+def named(part):
+    """What Krita calls a part of its file. It writes the names as UTF-8 or
+    in the computer's own letters, and doesn't say so in the file. Any second
+    name a part has is passed over, as Krita does."""
+    words = part.orig_filename
+    if not part.flag_bits & 0x800:
+        for letters in ("utf-8", locale.getpreferredencoding(False)):
+            try:
+                return words.encode("cp437").decode(letters)
+            except UnicodeError:
+                pass
     return words
+
+
+def copied(path, own):
+    """Writes each part this finds in a Krita file to a new one at `own`. A
+    file can be made so that Krita finds other parts in it than Python does.
+    The new one has only these, so what is checked is what Krita opens."""
+    try:
+        with zipfile.ZipFile(path) as given, zipfile.ZipFile(own, "w") as new:
+            parts, names = given.infolist(), set()
+            kit.require(sum(part.file_size for part in parts) <= MOST_HELD,
+                        "That Krita file is too large for these jobs. In a copy, take out the layers the "
+                        "animation doesn't need, save, and give that file.")
+            for part in parts:
+                fresh = zipfile.ZipInfo(named(part))
+                fresh.file_size = part.file_size
+                # Of two parts with one name, Krita could open either.
+                name = fresh.filename.replace("\\", "/").casefold()
+                if name in names:
+                    raise KeyError(name)
+                names.add(name)
+                with given.open(part) as one, new.open(fresh, "w") as other:
+                    shutil.copyfileobj(one, other, 1024 * 1024)
+    except OSError:
+        kit.require(False, "That Krita file could not be copied for this job. Check that it opens in Krita "
+                    "and that this computer has room for a copy, then try again.")
+    except (LookupError, EOFError, RuntimeError, ValueError, zipfile.BadZipFile, zlib.error):
+        kit.require(False, UNREADABLE)
 
 
 def listed(path):
@@ -42,10 +89,6 @@ def listed(path):
     filter, fill and transform layers."""
     parts = {}
     with zipfile.ZipFile(path) as file:
-        # Two parts of one name could show this one and Krita the other.
-        names = [name.replace("\\", "/").casefold() for name in file.namelist()]
-        if len(names) != len(set(names)):
-            raise KeyError(path)
         wanted = [part for part in file.infolist()
                   if part.filename.casefold().endswith(
                       (".xml", ".svg", ".filterconfig", ".transformconfig"))]
@@ -62,11 +105,21 @@ def listed(path):
 
 def plain(data):
     """Refuses a list with words of its own to spell out: a few lines of
-    those can fill the computer's memory. Krita never writes one."""
+    those can fill the computer's memory. Also one in other letters than
+    UTF-8, which Krita could read as another list. Krita never writes
+    either."""
     def spells(*_):
         raise ValueError("an entity")
+
+    def starts(_, letters, *__):
+        if (letters or "utf-8").casefold() != "utf-8":
+            raise ValueError("other letters")
+    if b"\0" in data:
+        raise ValueError("other letters")
+    data.decode("utf-8")
     reader = expat.ParserCreate()
     reader.EntityDeclHandler = spells
+    reader.XmlDeclHandler = starts
     try:
         reader.Parse(data, True)
     except expat.ExpatError as error:
@@ -96,7 +149,7 @@ def all_its_own(path):
         if not sizes:
             raise ValueError(path)
     except (LookupError, EOFError, OSError, RuntimeError, ValueError, tree.ParseError, zipfile.BadZipFile, zlib.error):
-        kit.require(False, "That is not a Krita file this can read. Save it again in Krita.")
+        kit.require(False, UNREADABLE)
     kit.require(max(sizes) <= kit.MOST_PIXELS, "That Krita file is too large for these jobs. "
                 "Use one of at most 8192 x 8192 pixels.")
     for name, part in parts.items():
@@ -158,7 +211,7 @@ def laid_out(count, width, height, most, asked):
 def animation_to_sheet(job):
     picture = job.named(job.arguments.get("asset"))
     kit.require(picture is not None, "Name the picture to fill as asset.")
-    document = kit.opened(chosen_file(job.arguments.get("file")), "that file")
+    document = kit.opened(chosen_file(job.arguments.get("file"), job.scratch("chosen.kra")), "that file")
     kit.require(document.animationLength() > 0 and any(
         node.animated() for node in every(document.rootNode())),
         "That Krita file has no animation in it. Draw its frames on Krita's timeline first.")

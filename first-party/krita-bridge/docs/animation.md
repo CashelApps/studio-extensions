@@ -1,6 +1,6 @@
 # Animation to sheet in Krita
 
-Draw an animation on Krita's timeline, save it as a Krita file (`.kra`), and ask the assistant to turn it into a sprite sheet. The background tool reads the file, lays its frames out in rows and brings the sheet back into a picture of the game. The objects that already show that picture get its animation too, ready to play. It never changes your Krita file.
+Draw an animation on Krita's timeline, save it as a Krita file (`.kra`), and ask the assistant to turn it into a sprite sheet. The background tool reads the file, lays its frames out in rows and brings the sheet back into a picture of the game. The objects that already show that picture get its animation too, ready to play. It works on a copy and never changes your Krita file.
 
 1. In Krita, set the animation's speed and its clip's start and end in the Animation Timeline docker's settings. The tool uses those frames.
 2. Save the file on this computer, and give the assistant its full path.
@@ -11,6 +11,7 @@ Draw an animation on Krita's timeline, save it as a Krita file (`.kra`), and ask
 - `first` and `last` take other frames than the clip's. `scale`, from 0.05 to 1, draws them smaller. `columns` sets how many go in a row.
 - A sheet holds up to 1,024 drawings and must fit the largest picture the game keeps. If it doesn't, the tool says so: choose fewer frames or a smaller scale.
 - A file with no frames on its timeline, or with only empty ones, is refused. So is one with a file layer, which shows another file: in a copy, turn that layer into a paint layer first. A linked reference picture, a picture linked from a vector layer and a sound on another computer are refused too: in a copy, embed the picture or take it out.
+- A file that holds more than 2 GB when unpacked is refused too.
 
 ```cashel-call
 {

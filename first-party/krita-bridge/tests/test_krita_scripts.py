@@ -14,6 +14,7 @@ Run them from the repository's root with:
     python3 -B -m unittest discover -s first-party/krita-bridge/tests -p 'test_*.py'
 """
 import importlib.util
+import io
 import json
 import ntpath
 import os
@@ -81,7 +82,7 @@ def png(path, width, height, pixel):
                 b"IDAT", zlib.compress(rows)) + chunk(b"IEND", b""))
 
 
-def krita_animation(path, width, height, drawings, held, speed):
+def krita_animation(path, width, height, drawings, held, speed, called="walk"):
     """Writes a Krita file whose one layer shows each of `drawings`, a
     `pixel(x, y)` like a PNG's, for `held` frames at `speed` frames a
     second. The picture fits one of Krita's tiles, 64 pixels a side."""
@@ -105,25 +106,54 @@ def krita_animation(path, width, height, drawings, held, speed):
             "<!DOCTYPE DOC PUBLIC '-//KDE//DTD krita 2.0//EN' "
             "'http://www.calligra.org/DTD/krita-2.0.dtd'>"
             '<DOC xmlns="http://www.calligra.org/DTD/krita" syntaxVersion="2.0" editor="Krita">'
-            '<IMAGE x-res="72" y-res="72" profile="sRGB-elle-V2-srgbtrc.icc" name="walk" '
+            '<IMAGE x-res="72" y-res="72" profile="sRGB-elle-V2-srgbtrc.icc" name="%s" '
             'mime="application/x-kra" width="%d" height="%d" colorspacename="RGBA"><layers>'
             '<layer name="Walk" nodetype="paintlayer" filename="layer2" x="0" y="0" '
             'keyframes="layer2.keyframes.xml" colorspacename="RGBA" compositeop="normal" '
             'visible="1" opacity="255" intimeline="1"/>'
-            "</layers><animation>%s</animation></IMAGE></DOC>") % (width, height, timing))
-        file.writestr("walk/animation/index.xml", (
+            "</layers><animation>%s</animation></IMAGE></DOC>") % (called, width, height, timing))
+        file.writestr(called + "/animation/index.xml", (
             '<?xml version="1.0" encoding="UTF-8"?>'
             '<animation-metadata xmlns="http://www.calligra.org/DTD/krita">%s'
             "</animation-metadata>") % timing)
-        file.writestr("walk/layers/layer2.keyframes.xml", (
+        file.writestr(called + "/layers/layer2.keyframes.xml", (
             '<?xml version="1.0" encoding="UTF-8"?>'
             '<keyframes xmlns="http://www.calligra.org/DTD/krita-keyframes">'
             '<channel name="content">%s</channel></keyframes>') % "".join(
                 '<keyframe time="%d" frame="%s" color-label="0"><offset x="0" y="0" '
                 'type="point"/></keyframe>' % (at * held, name) for at, name in enumerate(names)))
         for name, pixel in zip(names, drawings):
-            file.writestr("walk/layers/" + name, tile(pixel))
-            file.writestr("walk/layers/" + name + ".defaultpixel", bytes(4))
+            file.writestr(called + "/layers/" + name, tile(pixel))
+            file.writestr(called + "/layers/" + name + ".defaultpixel", bytes(4))
+
+
+def without_a_word(path):
+    """Clears the mark that says a zip's names are UTF-8, as Krita leaves
+    it."""
+    with open(path, "rb") as file:
+        data = bytearray(file.read())
+    with zipfile.ZipFile(path) as file:
+        starts, at = [one.header_offset for one in file.infolist()], file.start_dir
+    for start in starts:
+        data[start + 7] &= ~8
+        data[at + 9] &= ~8
+        at += 46 + sum(struct.unpack("<3H", data[at + 28:at + 34]))
+    with open(path, "wb") as file:
+        file.write(data)
+
+
+def two_lists(shown, hidden):
+    """One file with the parts of two zips. Python finds those of `shown`,
+    and Krita those of `hidden`, by a second list named in the comment."""
+    def ending(data):
+        at = data.rindex(b"PK\5\6")
+        return at, struct.unpack("<4s4H2LH", data[at:at + 22])
+    _, (_, _, _, _, count, size, start, _) = ending(hidden)
+    body = hidden[:start + size]
+    second = struct.pack("<4sQ2H2L4Q", b"PK\6\6", 44, 45, 45, 0, 0, count, count, size, start)
+    leads = struct.pack("<4sLQL", b"PK\6\7", 0, len(body), 1)
+    at, end = ending(shown)
+    return body + second + shown[:at] + struct.pack("<4s4H2LH", *end[:7], len(leads)) + leads
 
 
 def read_png(path):
@@ -212,6 +242,10 @@ class Logic(Folder):
         super().setUp()
         self.stone = os.path.join(self.root, "stone.png")
         png(self.stone, 4, 2, lambda x, y: (x, y, 0, 255))
+        self.own = os.path.join(self.root, "own.kra")
+
+    def chosen(self, words):
+        return self.scripts["animation"].chosen_file(words, self.own)
 
     def opened(self, *args, **kwargs):
         folder = self.job(*args, **kwargs)
@@ -495,7 +529,7 @@ class Logic(Folder):
         self.refused("at most 2 drawings", animation.drawings, Document(), 0, 5, 2)
 
     def test_only_a_krita_file_is_read(self):
-        chosen = self.scripts["animation"].chosen_file
+        chosen = self.chosen
         for words in (None, "walk.kra", self.stone, "/etc/passwd"):
             self.refused("the full path of the Krita file", chosen, words)
         self.refused("no Krita file at that path", chosen, os.path.join(self.root, "none.kra"))
@@ -520,7 +554,7 @@ class Logic(Folder):
                 self.refused("no Krita file at that path", chosen, words)
 
     def test_a_krita_file_that_shows_another_file_is_refused(self):
-        chosen = self.scripts["animation"].chosen_file
+        chosen = self.chosen
         file = os.path.join(self.root, "walk.kra")
 
         def save(kind, name="maindoc.xml"):
@@ -531,7 +565,7 @@ class Logic(Folder):
                                '</layers></layer></layers></IMAGE></DOC>' % kind)
 
         save("paintlayer")
-        self.assertEqual(chosen(file), file)
+        self.assertEqual(chosen(file), self.own)
         for kind in ("filelayer", "&#102;ilelayer"):
             save(kind)
             self.refused("has a file layer", chosen, file)
@@ -545,7 +579,7 @@ class Logic(Folder):
 
 
     def test_a_krita_file_that_links_other_files_or_is_too_large_is_refused(self):
-        chosen = self.scripts["animation"].chosen_file
+        chosen = self.chosen
         file = os.path.join(self.root, "walk.kra")
         start = ('<DOC xmlns="http://www.calligra.org/DTD/krita"><IMAGE width="%s" height="%s">'
                  '<layers>%s</layers></IMAGE></DOC>')
@@ -566,7 +600,7 @@ class Logic(Folder):
             ("walk/layers/layer3.shapelayer/content.svg",
              '<svg xmlns:xlink="http://www.w3.org/1999/xlink"><use xlink:href="#a"/>'
              '<image xlink:href="data:image/png;base64,AA=="/></svg>')])
-        self.assertEqual(chosen(file), file)
+        self.assertEqual(chosen(file), self.own)
         for src in ("file:///home/sam/face.png", "FILE:/face.png", "//art/share/face.png",
                     r"\\art\share\face.png", "C:/face.png", "/face.png"):
             with self.subTest(src=src):
@@ -586,11 +620,11 @@ class Logic(Folder):
                        'name="%s"><![CDATA[%s]]></param></params>' % (name, words))])
         for words in ("5", "0,0;0.5,0.7;1,1;", "a/b", ""):
             filtered(words)
-            self.assertEqual(chosen(file), file)
+            self.assertEqual(chosen(file), self.own)
         filtered("", "filename")
-        self.assertEqual(chosen(file), file)
+        self.assertEqual(chosen(file), self.own)
         save("", [("walk/layers/layer4.filterconfig", "")])
-        self.assertEqual(chosen(file), file)
+        self.assertEqual(chosen(file), self.own)
         for given in (("//art/share/one.png",), (r"\??\UNC\art\one.png", "any", "transformconfig"),
                       ("file://art/one.png",), ("one.png", "filename"), ("//art/one", "any", "FilterConfig")):
             with self.subTest(given=given):
@@ -624,6 +658,56 @@ class Logic(Folder):
         for width in ("", "wide"):
             save(width=width)
             self.refused("Save it again in Krita", chosen, file)
+        # A list in other letters could be two lists in one.
+        for words in ('<?xml version="1.0" encoding="cp037"?>' + start % (8, 8, ""),
+                      '<?xml version="1.0" encoding="latin-1"?>' + start % (8, 8, "")):
+            with self.subTest(words=words):
+                with zipfile.ZipFile(file, "w") as krita:
+                    krita.writestr("maindoc.xml", words)
+                self.refused("Save it again in Krita", chosen, file)
+
+    def test_krita_opens_only_what_was_checked(self):
+        file = os.path.join(self.root, "walk.kra")
+        start = '<DOC><IMAGE width="8" height="8"><layers><layer nodetype="%s"/></layers></IMAGE></DOC>'
+
+        def made(*parts):
+            whole = io.BytesIO()
+            with zipfile.ZipFile(whole, "w", zipfile.ZIP_DEFLATED) as krita:
+                for part, words in parts:
+                    krita.writestr(part, words)
+            return whole.getvalue()
+
+        def second_name(first, second):
+            part = zipfile.ZipInfo(first)
+            part.extra = struct.pack("<HHBL", 0x7075, 5 + len(second), 1, zlib.crc32(first.encode())) + second.encode()
+            return part
+
+        fine, trick = start % "paintlayer", start % "filelayer"
+        # A second list, which Krita follows and Python doesn't.
+        with open(file, "wb") as krita:
+            krita.write(two_lists(made(("mimetype", "application/x-krita"), ("maindoc.xml", fine)),
+                                  made(("maindoc.xml", trick))))
+        self.assertEqual(self.chosen(file), self.own)
+        with open(self.own, "rb") as own:
+            own = own.read()
+        self.assertIn(b"paintlayer", own)
+        self.assertNotIn(b"filelayer", own)
+        # A second name, which newer Pythons follow and Krita doesn't.
+        with open(file, "wb") as krita:
+            krita.write(made((second_name("maindoc.xml", "notes.bin"), trick), (second_name("notes.txt", "maindoc.xml"), fine)))
+        self.refused("has a file layer", self.chosen, file)
+        # Krita doesn't say that its names are UTF-8.
+        with open(file, "wb") as krita:
+            krita.write(made(("maindoc.xml", fine), ("\u00c9b\u00e8ne \u7d75/layers/layer2", "ink" * 999)))
+        without_a_word(file)
+        self.chosen(file)
+        with zipfile.ZipFile(self.own) as own:
+            self.assertEqual(own.namelist(), ["maindoc.xml", "\u00c9b\u00e8ne \u7d75/layers/layer2"])
+            self.assertEqual(own.read(own.namelist()[1]), b"ink" * 999)
+        with mock.patch.object(self.scripts["animation"], "MOST_HELD", 2000):
+            self.refused("too large", self.chosen, file)
+        with mock.patch.object(self.scripts["animation"].shutil, "copyfileobj", side_effect=OSError(28, "full")):
+            self.refused("has room for a copy", self.chosen, file)
 
 
 @unittest.skipUnless(RUNNER, "needs Linux with Krita's script runner, kritarunner, installed")
@@ -804,6 +888,22 @@ class RealKrita(Folder):
                             {"asset": "hero", "file": file, "first": 2, "last": 3, "scale": 0.5},
                             {"hero": hero})
         self.assertIn("a sheet of 1 drawing, 10 x 6 pixels", said["says"])
+
+        # Krita sees what was checked, and not a second list in the file.
+        still = os.path.join(self.root, "still.kra")
+        krita_animation(still, 20, 12, [lambda x, y: (7, 80, 160, 255)], 1, 12, "\u00c9b\u00e8ne \u7d75")
+        without_a_word(still)
+        with open(still, "rb") as shown:
+            shown = shown.read()
+        for name, data in (("still", shown), ("both", two_lists(shown, before))):
+            with self.subTest(name=name):
+                both = os.path.join(self.root, name + ".kra")
+                with open(both, "wb") as kept:
+                    kept.write(data)
+                said = self.run_job("animation", "animation_to_sheet", {"asset": "hero", "file": both}, {"hero": hero})
+                self.assertIn("a sheet of 1 drawing, 20 x 12 pixels", said.get("says", said))
+                _, _, rows = read_png(self.back("hero"))
+                self.assertEqual(rows[5][10], (7, 80, 160, 255))
 
     def test_layers_are_kept_until_the_picture_changes(self):
         wall = self.picture("wall", 16, 16, lambda x, y: (200, 200, 200, 255))
