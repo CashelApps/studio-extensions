@@ -11,7 +11,7 @@
   "reaches": {
     "reads_game": "Sends the pictures you pick to Krita as PNG files.",
     "changes_game": "Replaces the picture in your game with what Krita made, everywhere it is used. Undo in Studio brings the old one back.",
-    "apps": "Opens Krita on your pictures, runs this plugin's scripts to change them, and keeps layers it builds on your computer. One tool reads any Krita file (.kra) you or the assistant names, and never changes it"
+    "apps": "Opens Krita on your pictures, runs this plugin's scripts to change them, and keeps layers it builds on your computer. One tool reads a Krita file (.kra) you or the assistant names, never changing it."
   },
   "studio_parts": [
     {
