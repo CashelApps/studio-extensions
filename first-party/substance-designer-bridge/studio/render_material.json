@@ -1,0 +1,30 @@
+{
+  "type": "object",
+  "properties": {
+    "asset": {
+      "type": "string",
+      "description": "The model asset's id. It needs a UV map."
+    },
+    "inputs": {
+      "type": "object",
+      "maxProperties": 64,
+      "description": "The sliders to set, by the input names list_material_inputs gives, such as {\"roughness\": 0.7, \"tint\": \"#8A5A3C\", \"scale\": [4, 4]}. A number, true or false, text, a colour as #RRGGBB, or a list of numbers, as each input's kind needs. Leave out to render it as it is."
+    },
+    "size": {
+      "type": "integer",
+      "enum": [256, 512, 1024, 2048],
+      "description": "Each map's width and height in pixels. 1024 when left out; 512 or less for small or pixel-art games."
+    },
+    "material": {
+      "type": "string",
+      "maxLength": 64,
+      "description": "The graph to render when the material package holds more than one."
+    },
+    "normal_format": {
+      "type": "string",
+      "enum": ["directx", "opengl"],
+      "description": "Which way the graph's normal map faces. Designer's own graphs face DirectX's way, the default."
+    }
+  },
+  "additionalProperties": false
+}

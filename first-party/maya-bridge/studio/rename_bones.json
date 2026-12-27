@@ -1,0 +1,23 @@
+{
+  "type": "object",
+  "properties": {
+    "asset": {
+      "type": "string",
+      "description": "The model asset's id. Not needed when pressed on a model in Assets or Objects."
+    },
+    "names": {
+      "type": "object",
+      "maxProperties": 256,
+      "additionalProperties": {
+        "type": "string"
+      },
+      "description": "Your own names: from each bone's name in the model to a Cashel bone name, such as {\"Bip01 Pelvis\": \"hips\"}. Leave it out to have the bridge match the bones."
+    },
+    "check": {
+      "type": "boolean",
+      "default": false,
+      "description": "Only say which bones would be renamed, and change nothing."
+    }
+  },
+  "additionalProperties": false
+}

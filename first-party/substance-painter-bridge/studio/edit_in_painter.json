@@ -1,0 +1,10 @@
+{
+  "type": "object",
+  "properties": {
+    "asset": {
+      "type": "string",
+      "description": "The model asset's id. Not needed when pressed on a model in Assets or Objects."
+    }
+  },
+  "additionalProperties": false
+}

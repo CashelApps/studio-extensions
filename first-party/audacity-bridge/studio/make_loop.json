@@ -1,0 +1,40 @@
+{
+  "type": "object",
+  "properties": {
+    "asset": {
+      "type": "string",
+      "description": "The sound or music asset's id. Not needed when pressed on a sound in Assets."
+    },
+    "assets": {
+      "type": "array",
+      "items": { "type": "string" },
+      "minItems": 1,
+      "maxItems": 16,
+      "description": "Several sounds to loop the same way, by asset id."
+    },
+    "crossfade": {
+      "type": "number",
+      "minimum": 0.005,
+      "maximum": 30,
+      "default": 0.25,
+      "description": "Seconds of the end blended into the start. At most a third of the part that loops."
+    },
+    "kind": {
+      "type": "string",
+      "enum": ["changing", "steady"],
+      "default": "changing",
+      "description": "What the sound is: changing for wind, rain, a crowd or music, steady for a hum or a held tone. It keeps the blend's level even."
+    },
+    "start": {
+      "type": "number",
+      "minimum": 0,
+      "description": "For one sound: the loop starts this many seconds in. Leave out to loop the whole sound."
+    },
+    "end": {
+      "type": "number",
+      "minimum": 0,
+      "description": "For one sound: the loop ends this many seconds in. Leave out to loop the whole sound."
+    }
+  },
+  "additionalProperties": false
+}

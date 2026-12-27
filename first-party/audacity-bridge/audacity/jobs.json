@@ -1,0 +1,22 @@
+{
+  "app": "Audacity 3",
+  "find": {
+    "macos": [
+      "/Applications/Audacity 3*.app/Contents/MacOS/Audacity",
+      "/Applications/Audacity.app/Contents/MacOS/Audacity",
+      "~/Applications/Audacity.app/Contents/MacOS/Audacity"
+    ],
+    "windows": [
+      "C:/Program Files/Audacity 3*/Audacity.exe",
+      "C:/Program Files/Audacity/Audacity.exe",
+      "C:/Program Files (x86)/Audacity/Audacity.exe"
+    ],
+    "linux": ["audacity"]
+  },
+  "script": "luau",
+  "pipe": "audacity",
+  "sends": ["wav"],
+  "brings": ["wav"],
+  "get": "https://www.audacityteam.org/download/",
+  "seconds": 300
+}

@@ -1,0 +1,15 @@
+{
+  "type": "object",
+  "properties": {
+    "asset": { "type": "string", "description": "ID of the model to replace. Omit on the selected model's button." },
+    "hda": { "type": "string", "description": "Approved filename such as tower.hda. Omit only when there is one approved generator." },
+    "settings": {
+      "type": "object",
+      "maxProperties": 64,
+      "additionalProperties": { "type": ["boolean", "number", "string"] },
+      "description": "Control names from inspect_hda with numbers, true or false, or exact menu tokens. Every run starts from defaults."
+    },
+    "use_input": { "type": "boolean", "description": "Feed the chosen model into the first geometry input. Defaults to true for a required input and false otherwise." }
+  },
+  "additionalProperties": false
+}

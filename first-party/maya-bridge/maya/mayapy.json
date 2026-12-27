@@ -1,0 +1,28 @@
+{
+  "app": "mayapy",
+  "find": {
+    "macos": [
+      "/Applications/Autodesk/maya*/Maya.app/Contents/bin/mayapy"
+    ],
+    "windows": [
+      "C:/Program Files/Autodesk/Maya*/bin/mayapy.exe"
+    ],
+    "linux": [
+      "/usr/autodesk/maya*/bin/mayapy",
+      "mayapy"
+    ]
+  },
+  "job": [
+    "${script}",
+    "${job}"
+  ],
+  "script": "py",
+  "sends": [
+    "glb"
+  ],
+  "brings": [
+    "glb"
+  ],
+  "get": "https://www.autodesk.com/products/maya/",
+  "seconds": 300
+}

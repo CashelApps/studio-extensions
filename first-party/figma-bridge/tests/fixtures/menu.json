@@ -1,0 +1,795 @@
+{
+ "name": "Game UI",
+ "lastModified": "2026-12-17T10:00:00Z",
+ "version": "1111",
+ "role": "owner",
+ "editorType": "figma",
+ "nodes": {
+  "12:34": {
+   "document": {
+    "id": "12:34",
+    "name": "Main menu",
+    "type": "FRAME",
+    "absoluteBoundingBox": {
+     "x": 100,
+     "y": 200,
+     "width": 1280,
+     "height": 720
+    },
+    "size": {
+     "x": 1280,
+     "y": 720
+    },
+    "relativeTransform": [
+     [
+      1,
+      0,
+      100
+     ],
+     [
+      0,
+      1,
+      200
+     ]
+    ],
+    "clipsContent": true,
+    "fills": [
+     {
+      "type": "SOLID",
+      "color": {
+       "r": 0.05,
+       "g": 0.07,
+       "b": 0.12,
+       "a": 1
+      },
+      "blendMode": "NORMAL"
+     }
+    ],
+    "strokes": [],
+    "effects": [],
+    "blendMode": "PASS_THROUGH",
+    "constraints": {
+     "horizontal": "LEFT",
+     "vertical": "TOP"
+    },
+    "children": [
+     {
+      "id": "12:35",
+      "name": "Title",
+      "type": "TEXT",
+      "absoluteBoundingBox": {
+       "x": 340,
+       "y": 260,
+       "width": 800,
+       "height": 80
+      },
+      "size": {
+       "x": 800,
+       "y": 80
+      },
+      "relativeTransform": [
+       [
+        1,
+        0,
+        240
+       ],
+       [
+        0,
+        1,
+        60
+       ]
+      ],
+      "constraints": {
+       "horizontal": "CENTER",
+       "vertical": "TOP"
+      },
+      "characters": "Hollow <Peak> & {{ level }}",
+      "style": {
+       "fontFamily": "Inter",
+       "fontPostScriptName": "Inter-Bold",
+       "fontWeight": 700,
+       "fontSize": 64,
+       "textAlignHorizontal": "CENTER",
+       "textAlignVertical": "CENTER",
+       "letterSpacing": 0,
+       "lineHeightPx": 77.45,
+       "lineHeightUnit": "INTRINSIC_%",
+       "textAutoResize": "NONE"
+      },
+      "characterStyleOverrides": [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1
+      ],
+      "styleOverrideTable": {
+       "1": {
+        "fontWeight": 400,
+        "italic": true,
+        "fills": [
+         {
+          "type": "SOLID",
+          "color": {
+           "r": 1,
+           "g": 0.8,
+           "b": 0.2,
+           "a": 1
+          },
+          "blendMode": "NORMAL"
+         }
+        ]
+       }
+      },
+      "fills": [
+       {
+        "type": "SOLID",
+        "color": {
+         "r": 1,
+         "g": 1,
+         "b": 1,
+         "a": 1
+        },
+        "blendMode": "NORMAL"
+       }
+      ],
+      "effects": [
+       {
+        "type": "DROP_SHADOW",
+        "visible": true,
+        "radius": 8,
+        "offset": {
+         "x": 0,
+         "y": 4
+        },
+        "color": {
+         "r": 0,
+         "g": 0,
+         "b": 0,
+         "a": 0.5
+        }
+       }
+      ]
+     },
+     {
+      "id": "12:36",
+      "name": "Buttons",
+      "type": "FRAME",
+      "absoluteBoundingBox": {
+       "x": 540,
+       "y": 420,
+       "width": 400,
+       "height": 280
+      },
+      "size": {
+       "x": 400,
+       "y": 280
+      },
+      "relativeTransform": [
+       [
+        1,
+        0,
+        440
+       ],
+       [
+        0,
+        1,
+        220
+       ]
+      ],
+      "constraints": {
+       "horizontal": "CENTER",
+       "vertical": "CENTER"
+      },
+      "layoutMode": "VERTICAL",
+      "itemSpacing": 16,
+      "paddingTop": 20,
+      "paddingBottom": 20,
+      "paddingLeft": 24,
+      "paddingRight": 24,
+      "primaryAxisAlignItems": "CENTER",
+      "counterAxisAlignItems": "CENTER",
+      "fills": [],
+      "cornerRadius": 12,
+      "effects": [
+       {
+        "type": "BACKGROUND_BLUR",
+        "visible": true,
+        "radius": 20
+       }
+      ],
+      "children": [
+       {
+        "id": "12:37",
+        "name": "Play [@click=start tag=button]",
+        "type": "INSTANCE",
+        "absoluteBoundingBox": {
+         "x": 564,
+         "y": 440,
+         "width": 352,
+         "height": 64
+        },
+        "size": {
+         "x": 352,
+         "y": 64
+        },
+        "relativeTransform": [
+         [
+          1,
+          0,
+          24
+         ],
+         [
+          0,
+          1,
+          20
+         ]
+        ],
+        "layoutSizingHorizontal": "FILL",
+        "layoutSizingVertical": "FIXED",
+        "fills": [
+         {
+          "type": "GRADIENT_LINEAR",
+          "gradientHandlePositions": [
+           {
+            "x": 0,
+            "y": 0.5
+           },
+           {
+            "x": 1,
+            "y": 0.5
+           },
+           {
+            "x": 0,
+            "y": 1
+           }
+          ],
+          "gradientStops": [
+           {
+            "position": 0,
+            "color": {
+             "r": 1,
+             "g": 0.4,
+             "b": 0.2,
+             "a": 1
+            }
+           },
+           {
+            "position": 1,
+            "color": {
+             "r": 0.9,
+             "g": 0.1,
+             "b": 0.4,
+             "a": 1
+            }
+           }
+          ]
+         }
+        ],
+        "strokes": [
+         {
+          "type": "SOLID",
+          "color": {
+           "r": 1,
+           "g": 1,
+           "b": 1,
+           "a": 1
+          },
+          "blendMode": "NORMAL",
+          "opacity": 0.6
+         }
+        ],
+        "strokeWeight": 2,
+        "strokeAlign": "INSIDE",
+        "rectangleCornerRadii": [
+         16,
+         16,
+         16,
+         16
+        ],
+        "children": [
+         {
+          "id": "12:38",
+          "name": "Label",
+          "type": "TEXT",
+          "absoluteBoundingBox": {
+           "x": 564,
+           "y": 440,
+           "width": 352,
+           "height": 64
+          },
+          "size": {
+           "x": 352,
+           "y": 64
+          },
+          "relativeTransform": [
+           [
+            1,
+            0,
+            0
+           ],
+           [
+            0,
+            1,
+            0
+           ]
+          ],
+          "constraints": {
+           "horizontal": "LEFT_RIGHT",
+           "vertical": "TOP_BOTTOM"
+          },
+          "characters": "Play",
+          "style": {
+           "fontFamily": "Inter",
+           "fontPostScriptName": "Inter-Bold",
+           "fontWeight": 700,
+           "fontSize": 24,
+           "textAlignHorizontal": "CENTER",
+           "textAlignVertical": "CENTER",
+           "letterSpacing": 0,
+           "lineHeightPx": 29.05,
+           "lineHeightUnit": "INTRINSIC_%",
+           "textAutoResize": "NONE"
+          },
+          "fills": [
+           {
+            "type": "SOLID",
+            "color": {
+             "r": 1,
+             "g": 1,
+             "b": 1,
+             "a": 1
+            },
+            "blendMode": "NORMAL"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "id": "12:39",
+        "name": "Continue [v-if=\"has_save\" @click=resume]",
+        "type": "FRAME",
+        "visible": false,
+        "absoluteBoundingBox": {
+         "x": 564,
+         "y": 520,
+         "width": 352,
+         "height": 64
+        },
+        "size": {
+         "x": 352,
+         "y": 64
+        },
+        "relativeTransform": [
+         [
+          1,
+          0,
+          24
+         ],
+         [
+          0,
+          1,
+          100
+         ]
+        ],
+        "fills": [
+         {
+          "type": "SOLID",
+          "color": {
+           "r": 1,
+           "g": 1,
+           "b": 1,
+           "a": 0.1
+          },
+          "blendMode": "NORMAL"
+         }
+        ],
+        "children": []
+       },
+       {
+        "id": "12:40",
+        "name": "Quit [onclick=evil() @click=quit]",
+        "type": "RECTANGLE",
+        "absoluteBoundingBox": {
+         "x": 564,
+         "y": 600,
+         "width": 352,
+         "height": 64
+        },
+        "size": {
+         "x": 352,
+         "y": 64
+        },
+        "relativeTransform": [
+         [
+          1,
+          0,
+          24
+         ],
+         [
+          0,
+          1,
+          180
+         ]
+        ],
+        "fills": [
+         {
+          "type": "SOLID",
+          "color": {
+           "r": 0.2,
+           "g": 0.2,
+           "b": 0.25,
+           "a": 1
+          },
+          "blendMode": "NORMAL"
+         }
+        ],
+        "cornerRadius": 16
+       }
+      ]
+     },
+     {
+      "id": "12:41",
+      "name": "Logo",
+      "type": "RECTANGLE",
+      "absoluteBoundingBox": {
+       "x": 116,
+       "y": 216,
+       "width": 96,
+       "height": 96
+      },
+      "size": {
+       "x": 96,
+       "y": 96
+      },
+      "relativeTransform": [
+       [
+        1,
+        0,
+        16
+       ],
+       [
+        0,
+        1,
+        16
+       ]
+      ],
+      "constraints": {
+       "horizontal": "LEFT",
+       "vertical": "TOP"
+      },
+      "fills": [
+       {
+        "type": "IMAGE",
+        "scaleMode": "FIT",
+        "imageRef": "abc123ref"
+       }
+      ]
+     },
+     {
+      "id": "12:42",
+      "name": "Settings icon",
+      "type": "VECTOR",
+      "absoluteBoundingBox": {
+       "x": 1316,
+       "y": 216,
+       "width": 48,
+       "height": 48
+      },
+      "size": {
+       "x": 48,
+       "y": 48
+      },
+      "relativeTransform": [
+       [
+        1,
+        0,
+        1216
+       ],
+       [
+        0,
+        1,
+        16
+       ]
+      ],
+      "constraints": {
+       "horizontal": "RIGHT",
+       "vertical": "TOP"
+      },
+      "fills": [
+       {
+        "type": "SOLID",
+        "color": {
+         "r": 1,
+         "g": 1,
+         "b": 1,
+         "a": 1
+        },
+        "blendMode": "NORMAL"
+       }
+      ],
+      "strokes": [
+       {
+        "type": "SOLID",
+        "color": {
+         "r": 0,
+         "g": 0,
+         "b": 0,
+         "a": 1
+        },
+        "blendMode": "NORMAL"
+       }
+      ],
+      "strokeWeight": 2,
+      "strokeAlign": "CENTER",
+      "fillGeometry": [
+       {
+        "path": "M0 0L48 0L48 48L0 48Z M12 12L36 12L36 36L12 36Z",
+        "windingRule": "EVENODD"
+       }
+      ],
+      "strokeGeometry": [
+       {
+        "path": "M-1 -1L49 -1L49 49L-1 49Z",
+        "windingRule": "NONZERO"
+       }
+      ]
+     },
+     {
+      "id": "12:43",
+      "name": "Version",
+      "type": "TEXT",
+      "absoluteBoundingBox": {
+       "x": 1180,
+       "y": 880,
+       "width": 180,
+       "height": 24
+      },
+      "size": {
+       "x": 180,
+       "y": 24
+      },
+      "relativeTransform": [
+       [
+        1,
+        0,
+        1080
+       ],
+       [
+        0,
+        1,
+        680
+       ]
+      ],
+      "constraints": {
+       "horizontal": "RIGHT",
+       "vertical": "BOTTOM"
+      },
+      "characters": "v1.0\nbeta",
+      "style": {
+       "fontFamily": "Space \"Mono\"",
+       "fontPostScriptName": "Inter-Bold",
+       "fontWeight": 400,
+       "fontSize": 14,
+       "textAlignHorizontal": "RIGHT",
+       "textAlignVertical": "TOP",
+       "letterSpacing": 0,
+       "lineHeightPx": 29.05,
+       "lineHeightUnit": "INTRINSIC_%",
+       "textAutoResize": "NONE"
+      },
+      "fills": [
+       {
+        "type": "SOLID",
+        "color": {
+         "r": 1,
+         "g": 1,
+         "b": 1,
+         "a": 1
+        },
+        "blendMode": "NORMAL",
+        "opacity": 0.5
+       }
+      ],
+      "opacity": 0.8
+     },
+     {
+      "id": "12:44",
+      "name": "Badge",
+      "type": "GROUP",
+      "absoluteBoundingBox": {
+       "x": 140,
+       "y": 800,
+       "width": 120,
+       "height": 40
+      },
+      "size": {
+       "x": 120,
+       "y": 40
+      },
+      "relativeTransform": [
+       [
+        1,
+        0,
+        40
+       ],
+       [
+        0,
+        1,
+        600
+       ]
+      ],
+      "constraints": {
+       "horizontal": "LEFT",
+       "vertical": "BOTTOM"
+      },
+      "fills": [],
+      "children": [
+       {
+        "id": "12:45",
+        "name": "Pill",
+        "type": "RECTANGLE",
+        "absoluteBoundingBox": {
+         "x": 140,
+         "y": 800,
+         "width": 120,
+         "height": 40
+        },
+        "size": {
+         "x": 120,
+         "y": 40
+        },
+        "relativeTransform": [
+         [
+          1,
+          0,
+          0
+         ],
+         [
+          0,
+          1,
+          0
+         ]
+        ],
+        "fills": [
+         {
+          "type": "GRADIENT_RADIAL",
+          "gradientHandlePositions": [
+           {
+            "x": 0.5,
+            "y": 0.5
+           },
+           {
+            "x": 1,
+            "y": 0.5
+           },
+           {
+            "x": 0.5,
+            "y": 1
+           }
+          ],
+          "gradientStops": [
+           {
+            "position": 0,
+            "color": {
+             "r": 0.2,
+             "g": 0.8,
+             "b": 0.4,
+             "a": 1
+            }
+           },
+           {
+            "position": 1,
+            "color": {
+             "r": 0.1,
+             "g": 0.4,
+             "b": 0.2,
+             "a": 1
+            }
+           }
+          ]
+         }
+        ],
+        "cornerRadius": 20,
+        "constraints": {
+         "horizontal": "SCALE",
+         "vertical": "SCALE"
+        }
+       },
+       {
+        "id": "12:46",
+        "name": "Mask",
+        "type": "RECTANGLE",
+        "isMask": true,
+        "absoluteBoundingBox": {
+         "x": 140,
+         "y": 800,
+         "width": 120,
+         "height": 40
+        },
+        "fills": [
+         {
+          "type": "SOLID",
+          "color": {
+           "r": 0,
+           "g": 0,
+           "b": 0,
+           "a": 1
+          },
+          "blendMode": "NORMAL"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "id": "12:47",
+      "name": "Tilted",
+      "type": "RECTANGLE",
+      "absoluteBoundingBox": {
+       "x": 1000,
+       "y": 700,
+       "width": 141.42,
+       "height": 141.42
+      },
+      "size": {
+       "x": 100,
+       "y": 100
+      },
+      "relativeTransform": [
+       [
+        0.7071,
+        0.7071,
+        900
+       ],
+       [
+        -0.7071,
+        0.7071,
+        570.71
+       ]
+      ],
+      "fills": [
+       {
+        "type": "SOLID",
+        "color": {
+         "r": 0.5,
+         "g": 0.5,
+         "b": 1,
+         "a": 1
+        },
+        "blendMode": "NORMAL"
+       }
+      ],
+      "constraints": {
+       "horizontal": "LEFT",
+       "vertical": "TOP"
+      }
+     },
+     {
+      "id": "12:48",
+      "name": "Sticky",
+      "type": "STICKY",
+      "absoluteBoundingBox": {
+       "x": 0,
+       "y": 0,
+       "width": 10,
+       "height": 10
+      }
+     }
+    ]
+   },
+   "components": {},
+   "styles": {},
+   "schemaVersion": 0
+  }
+ }
+}

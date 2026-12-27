@@ -24,6 +24,7 @@
   "script": "lua",
   "sends": ["png"],
   "brings": ["png"],
+  "frame_data": true,
   "get": "https://www.aseprite.org/",
   "seconds": 120
 }

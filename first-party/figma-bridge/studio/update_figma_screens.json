@@ -1,0 +1,20 @@
+{
+  "type": "object",
+  "properties": {
+    "screens": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "The screens to update; every screen made from Figma when left out."
+    },
+    "screen": {
+      "type": "string",
+      "description": "One screen to update, as screens; empty means all."
+    },
+    "replace_my_changes": {
+      "type": "boolean",
+      "description": "Also update screens changed in the Studio since they came from Figma, writing over those changes."
+    }
+  }
+}

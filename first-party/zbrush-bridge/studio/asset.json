@@ -1,0 +1,10 @@
+{
+  "type": "object",
+  "properties": {
+    "asset": {
+      "type": "string",
+      "description": "The model asset ID. Omit it on a model button."
+    }
+  },
+  "additionalProperties": false
+}

@@ -1,4 +1,6 @@
-Blender Bridge (cashel.blender-bridge), made by Cashel.
+Bridge for Blender (cashel.blender-bridge), made by Cashel.
+
+This plugin is not made, endorsed or supported by the Blender Foundation.
 
 Blender is a separate program, made by the Blender Foundation and its
 contributors under the GNU General Public License. This plugin does not

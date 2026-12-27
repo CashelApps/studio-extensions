@@ -1,0 +1,94 @@
+{
+  "type": "object",
+  "properties": {
+    "asset": {
+      "type": "string",
+      "description": "The picture asset's id."
+    },
+    "palette": {
+      "type": "object",
+      "description": "The colours the rows use: one letter, digit or sign for each, as #rrggbb or #rrggbbaa, such as {\"k\": \"#1a1c2c\", \"r\": \"#b13e53\"}. In rows, . clears a pixel and a space leaves it as it is. At most 64. An indexed picture takes only colours already in its palette.",
+      "maxProperties": 64,
+      "additionalProperties": {
+        "type": "string",
+        "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+      }
+    },
+    "frames": {
+      "type": "array",
+      "description": "What to draw, each on one frame: its rows of letters from the top, placed at x and y. A frame past the last adds empty frames up to it. At most 256 drawings and 262,144 letters in all.",
+      "maxItems": 256,
+      "items": {
+        "type": "object",
+        "properties": {
+          "frame": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1024,
+            "default": 1,
+            "description": "Which frame, counted from 1 as Aseprite shows them."
+          },
+          "x": {
+            "type": "integer",
+            "minimum": 0,
+            "default": 0,
+            "description": "How far from the left the rows start, in pixels."
+          },
+          "y": {
+            "type": "integer",
+            "minimum": 0,
+            "default": 0,
+            "description": "How far from the top the first row is, in pixels."
+          },
+          "rows": {
+            "type": "array",
+            "maxItems": 256,
+            "items": { "type": "string", "maxLength": 256 },
+            "description": "One line of letters for each row of pixels, such as [\"..kk..\", \".krrk.\"]."
+          },
+          "duration": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 65535,
+            "description": "How long the frame shows, in milliseconds. Leave it out to keep its time."
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "tags": {
+      "type": "array",
+      "description": "Runs of frames to name as animations, which the game plays by name. A tag replaces one of the same name.",
+      "maxItems": 64,
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": { "type": "string", "minLength": 1, "maxLength": 64 },
+          "from": { "type": "integer", "minimum": 1, "maximum": 1024, "description": "Its first frame, counted from 1." },
+          "to": { "type": "integer", "minimum": 1, "maximum": 1024, "description": "Its last frame, counted from 1." },
+          "direction": {
+            "type": "string",
+            "enum": ["forward", "reverse", "pingpong", "pingpong_reverse"],
+            "default": "forward"
+          },
+          "repeat": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 65535,
+            "default": 0,
+            "description": "How many times it plays; 0 plays for ever. A ping-pong tag's play is one way through."
+          }
+        },
+        "required": ["name", "from", "to"],
+        "additionalProperties": false
+      }
+    },
+    "save": {
+      "type": "boolean",
+      "default": false,
+      "description": "When the picture is open in Aseprite, save it there after drawing, which brings it to the game at once. Ask the person first: it saves their open file."
+    }
+  },
+  "required": ["asset"],
+  "additionalProperties": false
+}

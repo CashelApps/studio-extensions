@@ -1,0 +1,23 @@
+{
+  "app": "Audacity",
+  "find": {
+    "macos": [
+      "/Applications/Audacity.app/Contents/MacOS/Audacity",
+      "~/Applications/Audacity.app/Contents/MacOS/Audacity",
+      "/Applications/Audacity*.app/Contents/MacOS/Audacity"
+    ],
+    "windows": [
+      "C:/Program Files/Audacity/Audacity.exe",
+      "C:/Program Files (x86)/Audacity/Audacity.exe",
+      "C:/Program Files/Audacity*/Audacity*.exe",
+      "C:/Program Files/Audacity*/bin/Audacity*.exe"
+    ],
+    "linux": ["audacity"]
+  },
+  "open": ["${file}"],
+  "hands_over": true,
+  "saves_with": "File > Export Audio",
+  "sends": ["wav"],
+  "brings": ["wav"],
+  "get": "https://www.audacityteam.org/download/"
+}

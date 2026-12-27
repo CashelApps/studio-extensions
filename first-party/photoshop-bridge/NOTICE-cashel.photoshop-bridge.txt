@@ -1,0 +1,39 @@
+Bridge for Photoshop (cashel.photoshop-bridge), made by Cashel.
+
+Adobe Photoshop is a separate program, made and sold by Adobe Inc. Adobe and
+Photoshop are either registered trademarks or trademarks of Adobe in the
+United States and other countries. This plugin does not include Photoshop
+or any of its code, libraries, pictures, icons, logos or documents, and it
+gives no right to use Photoshop: each person needs their own licence for
+the copy of Photoshop they installed themselves. The plugin asks that copy,
+as its own program, to run this plugin's own scripts. The name Photoshop is
+used only to say which program the plugin works with. This plugin is not
+made, endorsed or supported by Adobe.
+
+The scripts in the plugin's photoshop/ folder run through Photoshop's public
+scripting interface (the Photoshop JavaScript Reference) and through macOS's
+own JavaScript for Automation. They are written from scratch by Cashel
+against that public documentation, copy no code from Adobe or from any
+other Photoshop connector, and are under the MIT licence:
+
+MIT License
+
+Copyright (c) 2026 Cashel
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of the scripts in the photoshop/ folder of this plugin (the "Software"), to
+deal in the Software without restriction, including without limitation the
+rights to use, copy, modify, merge, publish, distribute, sublicense, and/or
+sell copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS
+IN THE SOFTWARE.

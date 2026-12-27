@@ -1,0 +1,25 @@
+{
+  "type": "object",
+  "properties": {
+    "asset": {
+      "type": "string",
+      "description": "The picture ID. Omit when starting from that picture in Assets. Every placed sprite that uses it will change."
+    },
+    "skin": {
+      "type": "string",
+      "description": "Exact skin name. Uses default if present, otherwise the first skin."
+    },
+    "animation": {
+      "type": "string",
+      "description": "Exact name of the animation to loop on import. Defaults to the first exported animation."
+    },
+    "pixels_per_tile": {
+      "type": "number",
+      "minimum": 1,
+      "maximum": 10000,
+      "default": 100,
+      "description": "Spine pixels in one game tile. At 100, a 200 pixel character stands two tiles tall."
+    }
+  },
+  "additionalProperties": false
+}

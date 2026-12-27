@@ -1,0 +1,36 @@
+{
+  "type": "object",
+  "properties": {
+    "asset": {
+      "type": "string",
+      "description": "The picture's asset id. Not needed when pressed on a picture in Assets."
+    },
+    "assets": {
+      "type": "array",
+      "items": { "type": "string" },
+      "minItems": 1,
+      "maxItems": 16,
+      "description": "Several pictures to put the same filter on, by asset id."
+    },
+    "filter": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 60,
+      "description": "blur, sharpen, colour, tint, grey, invert, posterise, pixelate, oil_paint or normal_map, or another of Krita's filters by Krita's own name, such as edge detection."
+    },
+    "settings": {
+      "type": "object",
+      "description": "The filter's settings by name. blur: radius (0.5 to 100, usually 2). sharpen: amount (0.05 to 5, usually 0.5), radius (1 to 20, usually 1). colour: hue (-180 to 180), saturation and lightness (-100 to 100). tint: hue (0 to 360, usually 30), saturation (0 to 100, usually 50), lightness. posterise: steps (2 to 128, usually 6). pixelate: size in pixels (2 to 256, usually 8). oil_paint: brush (1 to 20, usually 4), smooth (10 to 255, usually 30). normal_map: radius (1 to 20, usually 1). grey and invert take none.",
+      "additionalProperties": {
+        "type": ["number", "boolean", "string"]
+      }
+    },
+    "repeats": {
+      "type": "boolean",
+      "default": false,
+      "description": "Whether the pictures tile. The filter then reads each edge as going on at the opposite one, so they still meet."
+    }
+  },
+  "required": ["filter"],
+  "additionalProperties": false
+}

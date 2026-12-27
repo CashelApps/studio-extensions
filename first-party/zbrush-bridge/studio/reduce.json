@@ -1,0 +1,29 @@
+{
+  "type": "object",
+  "properties": {
+    "asset": {
+      "type": "string",
+      "description": "The model asset ID. Omit it on a model button."
+    },
+    "keep": {
+      "type": "number",
+      "description": "Target fraction of the saved sculpt's triangles to keep.",
+      "minimum": 0.02,
+      "maximum": 0.95,
+      "default": 0.25
+    },
+    "resolution": {
+      "type": "integer",
+      "description": "Pixels along each edge of both square maps.",
+      "enum": [
+        128,
+        256,
+        512,
+        1024,
+        2048
+      ],
+      "default": 512
+    }
+  },
+  "additionalProperties": false
+}

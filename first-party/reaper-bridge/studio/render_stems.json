@@ -1,0 +1,25 @@
+{
+  "type": "object",
+  "properties": {
+    "asset": {
+      "type": "string",
+      "description": "The music whose REAPER project holds the tracks, by asset id. Edit it in REAPER first."
+    },
+    "assets": {
+      "type": "array",
+      "items": { "type": "string" },
+      "minItems": 1,
+      "maxItems": 15,
+      "description": "The sounds to fill with stems, by asset id: make each first as a copy of the music with set_asset."
+    },
+    "tracks": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1, "maxLength": 128 },
+      "minItems": 1,
+      "maxItems": 15,
+      "description": "The REAPER track for each sound in assets, by its name, in the same order."
+    }
+  },
+  "required": ["asset", "assets", "tracks"],
+  "additionalProperties": false
+}

@@ -1,0 +1,19 @@
+{
+  "app": "Krita",
+  "find": {
+    "macos": [
+      "/Applications/krita.app/Contents/MacOS/krita",
+      "~/Applications/krita.app/Contents/MacOS/krita"
+    ],
+    "windows": [
+      "C:/Program Files/Krita (x64)/bin/krita.exe",
+      "C:/Program Files/Krita*/bin/krita.exe"
+    ],
+    "linux": ["krita"]
+  },
+  "open": ["${file}"],
+  "hands_over": true,
+  "sends": ["png"],
+  "brings": ["png"],
+  "get": "https://krita.org/en/download/"
+}

@@ -1,0 +1,29 @@
+{
+  "type": "object",
+  "properties": {
+    "asset": {
+      "type": "string",
+      "description": "The sound or music asset's id. Not needed when pressed on a sound in Assets."
+    },
+    "assets": {
+      "type": "array",
+      "items": { "type": "string" },
+      "minItems": 1,
+      "maxItems": 16,
+      "description": "Several sounds to normalise to the same level, by asset id."
+    },
+    "to": {
+      "type": "string",
+      "enum": ["peak", "loudness"],
+      "default": "peak",
+      "description": "peak sets the loudest sample; loudness sets how loud it sounds overall, in LUFS."
+    },
+    "level": {
+      "type": "number",
+      "minimum": -40,
+      "maximum": 0,
+      "description": "For peak, from -40 to 0 dB (default -1). For loudness, from -40 to -5 LUFS (default -16)."
+    }
+  },
+  "additionalProperties": false
+}
