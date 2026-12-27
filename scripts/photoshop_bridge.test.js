@@ -524,6 +524,16 @@ test("Edit in Photoshop opens a layered working file and sends each save", (t) =
     assert.equal(fs.existsSync(path.join(folder, "sending.psd")), false);
     assert.deepEqual(h.ps.log.alerts, []);
 
+    // Another picture the person has moved on to stays in front.
+    const other = h.ps.app.open(new (h.ps.evaluate("File"))(path.join(folder, "out", "hero.png")));
+    h.ps.app.activeDocument = other;
+    assert.equal(h.run("edit.js", folder, "send"), "sent");
+    assert.equal(h.ps.app.activeDocument, other);
+    save(h, doc);
+    h.ps.app.activeDocument = other;
+    assert.equal(h.run("edit.js", folder, "send"), "sent");
+    assert.equal(h.ps.app.activeDocument, other);
+
     doc.close();
     assert.equal(h.run("edit.js", folder, "look"), "closed");
 });
@@ -575,7 +585,7 @@ test("a picture changed in Studio starts a fresh working file and keeps the old 
 
     doc.close();
     assert.equal(h.run("edit.js", folder, "open"), "open\n" + path.join(h.work, "hero.psd")
-                 + "\nThe picture changed in Studio. Your previous Photoshop file is beside this one, with \"previous\" in its name.");
+                 + "\nYour earlier Photoshop file doesn't match the picture Studio has now, so it is kept beside this one, with \"previous\" in its name.");
     doc = h.ps.app.activeDocument;
     assert.equal(doc.list.length, 1);
     assert.deepEqual(Array.from(doc.list[0].px.slice(0, 4)), [0, 255, 0, 255]);
@@ -970,7 +980,7 @@ test("Edit brings Photoshop forward and shows the open step's message from the d
     mac = driver(h, { running: true, at: { 1: () => h.ps.app.activeDocument.close() } });
     mac.start(folder, "edit.js");
     assert.equal(mac.activated, 1);
-    assert.deepEqual(mac.alerts, ["The picture changed in Studio. Your previous Photoshop file is beside this one, with \"previous\" in its name."]);
+    assert.deepEqual(mac.alerts, ["Your earlier Photoshop file doesn't match the picture Studio has now, so it is kept beside this one, with \"previous\" in its name."]);
 
     // A refused open is shown and nothing is watched.
     folder = h.job("edit_in_photoshop", { a: [4, 4, fill(4, 4, RED)], b: [4, 4, fill(4, 4, RED)] });

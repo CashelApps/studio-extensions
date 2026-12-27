@@ -10,7 +10,7 @@
   "skill": "skills/audacity-bridge",
   "reaches": {
     "reads_game": "Sends the sounds and music you pick to Audacity as WAV files.",
-    "changes_game": "Brings what Audacity made back as a new copy of the same sound.",
+    "changes_game": "Replaces the sound in your game with what Audacity made, everywhere it is used. Undo in Studio brings the old one back.",
     "apps": "Opens Audacity on your sounds and asks it for a fixed list of commands to change and export them. Bring back and stems read the project open in Audacity and change only what is selected in it."
   },
   "studio_parts": [

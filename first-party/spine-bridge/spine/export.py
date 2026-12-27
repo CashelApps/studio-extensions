@@ -24,6 +24,9 @@ MAX_PNG = 12 * MIB
 INVALID = "Check the export and use standard Spine JSON with its matching PNG."
 BAD_JOB = "Choose one PNG in Studio and start this tool again."
 BAD_LINK = "Use regular local files and folders without links."
+# Studio writes this file in the job's folder again every hour while it is open.
+OPEN_MARK = ".studio-open"
+MARK_QUIET = 90 * 60
 SIMPLE_RIG = "Export an unconstrained rig with ordinary bone transforms."
 SIMPLE_CLIP = "Export bone rotation, translation and scale tracks only."
 
@@ -505,6 +508,29 @@ def identifier(value):
     return value
 
 
+class StudioOpen:
+    """Whether Studio still follows this job. A program's parent tells that on
+    a Mac or Linux. On Windows it doesn't, so the file Studio writes again
+    every hour does. The wait is counted while this computer is awake."""
+
+    def __init__(self, job):
+        self.mark = job / OPEN_MARK
+        self.written = self.when()
+        self.since = time.monotonic()
+
+    def when(self):
+        try:
+            return self.mark.stat().st_mtime_ns
+        except OSError:
+            return None
+
+    def quiet(self):
+        written = self.when()
+        if written != self.written:
+            self.written, self.since = written, time.monotonic()
+        return written is not None and time.monotonic() - self.since > MARK_QUIET
+
+
 class Export:
     def __init__(self, job):
         self.job = job
@@ -590,9 +616,14 @@ class Export:
         status = "Waiting for a new JSON export from Spine."
         publish(self.status, (status + "\n").encode())
         publish(self.marker, self.ticket)
+        ended = "Stopped watching Spine exports."
+        studio = StudioOpen(self.job)
         while time.monotonic() < deadline:
             time.sleep(.5)
             if os.getppid() != parent or not self.job.is_dir() or not self.active():
+                break
+            if studio.quiet():
+                ended = "Studio closed or stopped following this watch. Start it again from Studio."
                 break
             try:
                 state = self.snapshot()
@@ -610,7 +641,7 @@ class Export:
                 status = message
         if self.active():
             self.marker.unlink()
-            publish(self.status, b"Stopped watching Spine exports.\n")
+            publish(self.status, (ended + "\n").encode())
 
 
 INPUT_ERRORS = (Problem, ValueError, TypeError, KeyError, IndexError, RecursionError,

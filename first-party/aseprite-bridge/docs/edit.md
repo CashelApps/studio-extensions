@@ -10,7 +10,9 @@ Select **Edit in Aseprite** on a picture in Assets. Draw in the linked document 
 
 ## Avoid overwriting newer edits
 
-Edit one picture in one window at a time. Avoid changing or scaling it in Studio while Aseprite has it open. An older window can overwrite newer changes. If Studio or another window changed the picture, stop saving the linked document. Use **Save As** to a different filename, close the session and reopen the current picture from Studio. Copy across only the edits you want to keep.
+Edit one picture in one window at a time. If it is still open in another Aseprite window, the bridge says so and doesn't open it again.
+
+Avoid changing or scaling the picture in Studio while Aseprite has it open. If you do, Studio refuses the next save from Aseprite, says so, and keeps the newer picture in the game. Your layered file is still saved. Close it and open the picture again from Studio: a fresh document starts, and the older one stays beside it with `-previous-` in the filename. Copy across the edits you want to keep.
 
 ```cashel-call
 {

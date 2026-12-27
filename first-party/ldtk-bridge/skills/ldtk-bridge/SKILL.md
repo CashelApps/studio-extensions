@@ -19,9 +19,10 @@ Use one level per call. When an asset button supplies the level, omit the `asset
 
 ## Check the result
 
+- Ask the person to close LDtk before Studio: a save made after Studio has closed doesn't reach the game.
 - Confirm Studio accepted the update before reporting success. Undo in Studio reverses the whole change.
 - The LDtk project is the source. Change the level's tiles and entities in LDtk, not by editing its tile maps in Studio, or the next save from LDtk sets them back.
-- A save from an older window is refused when the level changed in Studio. Ask the person to use **Save As** in a folder of their own to keep their version, then close LDtk and open the level again from Studio.
+- A save from an older window is refused when the level changed in Studio. Ask the person to use **Save As** in a folder of their own to keep their version, since some versions of Studio remove a save they refused, then close LDtk and open the level again from Studio.
 - Keep pictures and separately saved levels inside the project's folder. Studio brings back at most 128 files and 64 MB.
 - Tileset pictures must be PNG or JPEG files. Studio refuses any other kind.
 - Studio refuses a project or level file holding anything a current LDtk doesn't write, and says where. Ask the person to open the project in a current LDtk, save it again and bring it again.

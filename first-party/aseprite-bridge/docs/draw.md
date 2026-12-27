@@ -20,7 +20,7 @@ The assistant uses **Draw in Aseprite** to draw pixel art and animate it from wo
 - What you keep past the picture's edges on a layer stays there. Frames linked to each other in Aseprite share one picture, so drawing on one changes them all, as it does by hand: unlink them first to draw them apart.
 - A picture with indexed colours keeps its palette: draw with colours already in it. A greyscale picture takes greys.
 
-When the picture is open with [Edit in Aseprite](edit.md), the drawing appears in that window on the layer you have chosen, as one step you can undo there, and reaches the game when you save. With `"save": true` it is saved there at once; the assistant asks you first. With no window open, it is drawn in the background on the game's copy and comes back to the same asset, where Undo in Studio reverses it.
+When the picture is open with [Edit in Aseprite](edit.md), the drawing appears in that window on the layer you have chosen, as one step you can undo there, and reaches the game when you save. With `"save": true` it is saved there at once; the assistant asks you first. If that window isn't answering, for example while it shows a question, nothing is drawn and the tool says so. With no window open, it is drawn in the background on the game's copy and comes back to the same asset, where Undo in Studio reverses it.
 
 The window draws only drawings Studio started for that picture. It refuses one, and says why, when its picture was saved as a copy somewhere else, or when `save` is on and the picture has changes you haven't saved: save or undo them there first, or draw without `save`.
 

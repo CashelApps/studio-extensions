@@ -10,7 +10,7 @@
   "skill": "skills/substance-painter-bridge",
   "reaches": {
     "reads_game": "Sends the model you pick to Substance 3D Painter as a GLB file.",
-    "changes_game": "Brings the model back with Painter's maps on its materials, as a new copy of the same model.",
+    "changes_game": "Replaces the model in your game with one that has Painter's maps on it, everywhere it is used. Undo in Studio brings the old one back.",
     "apps": "Opens Adobe Substance 3D Painter on your computer, with this plugin's painter/loader folder as one of its plugins, and runs this plugin's own scripts in it to read, texture and write back your model."
   },
   "studio_parts": [

@@ -5,9 +5,11 @@
 import json
 import math
 import os
+import re
 import sys
 import xml.etree.ElementTree as tree
 import zipfile
+from urllib.parse import unquote
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import cashel_job as kit  # noqa: E402
@@ -31,20 +33,59 @@ def chosen_file(words):
     return words
 
 
+def listed(path):
+    """What a Krita file lists, by the name of each part: its layers,
+    reference pictures, sounds and vector drawings."""
+    parts = {}
+    with zipfile.ZipFile(path) as file:
+        # Two parts of one name could show this one and Krita the other.
+        names = [name.replace("\\", "/").casefold() for name in file.namelist()]
+        if len(names) != len(set(names)):
+            raise KeyError(path)
+        wanted = [part for part in file.infolist()
+                  if part.filename.casefold().endswith((".xml", ".svg"))]
+        kit.require(sum(part.file_size for part in wanted) <= MOST_LISTED,
+                    "That Krita file lists more layers than this can read.")
+        for part in wanted:
+            parts[part.filename] = tree.fromstring(file.read(part))
+    return parts
+
+
+def elsewhere(words):
+    """Whether Krita would look for a file named like this on another
+    computer, which on Windows signs in to it."""
+    words = unquote(words).strip().replace("\\", "/").casefold()
+    return words.startswith("//") or (
+        words.startswith("file:") and not re.match("file:(//)?/(?!/)", words))
+
+
 def all_its_own(path):
-    """Refuses a Krita file with a layer that Krita fills from another
-    file as it opens it: that file could be anywhere."""
+    """Refuses a Krita file that Krita would fill from another file as it
+    opens it, since that file could be anywhere, and one too large to open."""
     try:
-        with zipfile.ZipFile(path) as file:
-            kit.require(file.getinfo("maindoc.xml").file_size <= MOST_LISTED,
-                        "That Krita file lists more layers than this can read.")
-            layers = tree.fromstring(file.read("maindoc.xml"))
-    except (KeyError, OSError, RuntimeError, tree.ParseError, zipfile.BadZipFile):
+        parts = listed(path)
+        image = [one for one in parts["maindoc.xml"].iter() if one.tag.rpartition("}")[2] == "IMAGE"]
+        sizes = [int(one.attrib["width"]) * int(one.attrib["height"]) for one in image]
+        if not sizes:
+            raise ValueError(path)
+    except (KeyError, OSError, RuntimeError, ValueError, tree.ParseError, zipfile.BadZipFile):
         kit.require(False, "That is not a Krita file this can read. Save it again in Krita.")
-    for layer in layers.iter():
-        kit.require(layer.get("nodetype") != "filelayer",
-                    "That Krita file has a file layer, which shows another file. In a copy, turn it "
-                    "into a paint layer (Layer > Convert), save, and give that file.")
+    kit.require(max(sizes) <= kit.MOST_PIXELS, "That Krita file is too large for these jobs. "
+                "Use one of at most 8192 x 8192 pixels.")
+    for name, part in parts.items():
+        for one in part.iter():
+            kit.require("filelayer" not in (one.get("nodetype"), one.get("layertype")),
+                        "That Krita file has a file layer, which shows another file. In a copy, turn it "
+                        "into a paint layer (Layer > Convert), save, and give that file.")
+            for what, words in one.attrib.items():
+                what = what.rpartition("}")[2]
+                linked = (what == "src" and re.match("/|[^/]*:", words.replace("\\", "/"))
+                          or what == "href" and name.casefold().endswith(".svg")
+                          and not words.strip().startswith(("data:", "#")))
+                kit.require(not linked, "That Krita file shows a picture kept in another file, such as a "
+                            "linked reference picture. In a copy, take it out or embed it, save, and give that file.")
+                kit.require(what == "name" or not elsewhere(words), "That Krita file uses a file on another "
+                            "computer. In a copy, take it out, save, and give that file.")
 
 
 def drawings(document, first, last, most):

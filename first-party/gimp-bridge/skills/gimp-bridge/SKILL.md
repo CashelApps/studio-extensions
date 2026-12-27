@@ -9,7 +9,7 @@ Use this desktop plugin when the artist asks for GIMP, or wants a picture resize
 
 ## Choose the work
 
-Use one picture per call. When an asset button supplies the picture, omit the `asset` argument. Otherwise find the exact PNG asset ID in the game's assets, and if several match, ask which one the artist means. The game keeps the same asset ID, so every use changes. For a variant, work on a duplicate. Never change a picture in Studio, or open a second window on it, while the artist is editing it in GIMP.
+Use one picture per call. When an asset button supplies the picture, omit the `asset` argument. Otherwise find the exact PNG asset ID in the game's assets, and if several match, ask which one the artist means. The result replaces the picture under the same asset ID, so every use changes. For a variant, work on a duplicate. Never change a picture in Studio, or open a second window on it, while the artist is editing it in GIMP.
 
 The background tools run hidden and change the picture straight away as one undoable change. A button or slash command gives no settings, so each tool's defaults are what it does then:
 
@@ -27,6 +27,7 @@ Only open a window when the artist wants to work in GIMP themselves. Choose **Ed
 - Filters turn grey and indexed pictures into full colour. Blur and sharpen also change see-through edges. Run one filter at a time and look before the next.
 - Cutting colours makes partly see-through pixels fully see-through or solid. Check soft edges, shadows and glows.
 - A background tool has four minutes. If GIMP stops with a problem, pass on its words and change nothing else.
-- An older GIMP window can overwrite newer Studio edits. If Studio or another window changed the picture, the artist should stop saving the working file, use **Save As** to another filename, close the window and reopen the current picture from Studio.
+- Edit in GIMP refuses a second window on a picture that is still open. If GIMP stopped by itself, the artist can try again after two minutes.
+- If the picture changed in Studio while GIMP had it open, Studio refuses the artist's next save and keeps the newer picture. The artist should use **Save As** to another filename, close the window and reopen the current picture from Studio.
 
 GIMP is free software made by the GIMP team. This plugin is made by Cashel and is not made, endorsed or supported by the GIMP team.

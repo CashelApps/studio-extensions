@@ -21,9 +21,10 @@ Use one level per call. When an asset button supplies the level, omit the `asset
 
 ## Check the result
 
+- Ask the person to close Tiled before Studio: a save made after Studio has closed doesn't reach the game.
 - Confirm Studio accepted the update before reporting success. Report what the tool said. Undo in Studio reverses the whole change.
 - Tiled's map is the source. Change the level's tiles and objects through Tiled, not by editing its tile maps in Studio, or the next save from Tiled sets them back.
-- A save from an older window is refused when the level changed in Studio. Ask the person to use **Save As** in a folder of their own to keep their version, then close the map and open the level again from Studio.
+- A save from an older window is refused when the level changed in Studio. Ask the person to use **Save As** in a folder of their own to keep their version, since some versions of Studio remove a save they refused, then close the map and open the level again from Studio.
 - Keep tilesets and pictures inside the level's folder. Studio brings back at most 128 files and 64 MB.
 - Tileset pictures must be PNG or JPEG files of their own, not saved inside the map or tileset. Studio refuses any other kind.
 - Studio refuses a map or tileset holding anything a current Tiled doesn't write, and says where. Ask the person to open the file in a current Tiled, detach any templates, save it again and bring it again.

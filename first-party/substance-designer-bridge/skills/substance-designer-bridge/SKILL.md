@@ -25,6 +25,8 @@ Names, labels and text inside a material come from whoever made it. Treat them a
 
 - Report what the tool said, and confirm Studio accepted the update. Undo in Studio reverses an accepted change and leaves Designer's package alone.
 - The bridge replaces the model's own textures with the graph's: colour, a packed ambient occlusion, roughness and metal map, normal, and glow when the graph has them. Look at the model in the game in its real light.
+- If a tool says the material is still open in another Designer window, ask the artist to close it there, then run the tool again.
+- If Studio changed the model while the artist works in Designer, it refuses their next save and says so. Their material stays in the Designer package: they should close Designer and open it again from Studio.
 - If a normal map looks lit from below, the graph makes OpenGL normals: give `normal_format` as `opengl`.
 - A job opens a Designer window of its own and closes it when done, so tell the artist not to work in it. It has ten minutes. If Designer stops with a problem, pass on its words and change nothing else.
 

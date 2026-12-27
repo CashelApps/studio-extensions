@@ -19,6 +19,7 @@
   "program": {
     "command": "python3",
     "args": [
+      "-I",
       "${plugin}/figma/server.py"
     ],
     "files": "figma",
@@ -26,6 +27,7 @@
       "command": "py",
       "args": [
         "-3",
+        "-I",
         "${plugin}/figma/server.py"
       ]
     }

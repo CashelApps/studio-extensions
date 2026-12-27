@@ -61,7 +61,7 @@ def new_enough(md):
 
 
 def session(paths):
-    """What this window's first press noted: {"job": ..., "opened": whether it opened a kept project}."""
+    """What this window noted: {"job": ..., "opened": whether it opened a kept project, "project": when that was written}."""
     try:
         return job.read_json(paths.session, 4096)
     except (OSError, ValueError, Problem):
@@ -94,15 +94,39 @@ def save_project(md, paths):
             "Marvelous Designer couldn't save the project in the work folder.")
 
 
+def stamp(path):
+    """The time a file was written, or None. As text, so a note keeps it whole."""
+    try:
+        return str(os.stat(path).st_mtime_ns)
+    except OSError:
+        return None
+
+
 def keep_project(paths):
-    """Put the saved project in the kept one's place, with a copy of the one this session opened."""
-    if session(paths).get("opened") and os.path.isfile(paths.project) and not os.path.lexists(paths.previous):
-        copying = paths.previous + ".copying"
-        if os.path.lexists(copying):
-            os.remove(job.checked(copying))
-        shutil.copyfile(paths.project, copying)
-        os.replace(copying, paths.previous)
+    """Put the saved project in the kept one's place, with a copy of the one this session opened.
+
+    A project that another window kept since this one last looked is set
+    aside too. Returns words about that one, if there is one.
+    """
+    noted = session(paths)
+    words = ""
+    if os.path.isfile(paths.project):
+        now = stamp(paths.project)
+        if noted.get("project") not in (None, now):
+            other = "%s-%s.zprj" % (paths.previous[:-5], now)
+            os.replace(job.checked(paths.project), job.checked(other))
+            words = (" Another window kept a clothes project for this character meanwhile. It is beside this one, "
+                     "with -previous- in its name.")
+        elif noted.get("opened") and not os.path.lexists(paths.previous):
+            copying = paths.previous + ".copying"
+            if os.path.lexists(copying):
+                os.remove(job.checked(copying))
+            shutil.copyfile(paths.project, copying)
+            os.replace(copying, paths.previous)
     os.replace(paths.unsent, paths.project)
+    if noted:
+        job.write_json(paths.session, dict(noted, project=stamp(paths.project)))
+    return words
 
 
 def left_unsent(paths):
@@ -122,7 +146,8 @@ def bring_in(md, folder, handoff, entry, paths):
     if os.path.lexists(paths.project):
         require(os.path.isfile(paths.project) and not os.path.lexists(paths.previous))
         os.rename(paths.project, paths.previous)
-        kept = " The character changed in Studio, so your earlier project is kept beside it with -previous- in its name."
+        kept = (" Your earlier clothes project doesn't match the character Studio has now, so it is kept beside "
+                "this one with -previous- in its name.")
     else:
         kept = ""
     md.utility_api.NewProject()
@@ -156,7 +181,7 @@ def start(md, folder, handoff, entry, paths, need_clothes):
         words = "Your kept project is open again."
     else:
         words = "The character is in Marvelous Designer as an avatar." + bring_in(md, folder, handoff, entry, paths)
-    job.write_json(paths.session, {"job": handoff["job"], "opened": kept})
+    job.write_json(paths.session, {"job": handoff["job"], "opened": kept, "project": stamp(paths.project)})
     return words + unsent
 
 
@@ -206,12 +231,13 @@ def send(md, folder, entry, paths):
         shutil.rmtree(paths.export, ignore_errors=True)
     # The project is kept first, so a send Studio takes always has its
     # project for the next drape or fabric job.
-    keep_project(paths)
+    other = keep_project(paths)
     job.write_bytes(os.path.join(folder, entry["back"]), data)
     triangles = sum(len(g["triangles"]) for g in garments)
     pieces = len(garments)
     return ("Sent %d piece%s of clothing (%s triangles) to Studio, fitted to the character's bones. "
-            "Each send is one change you can undo in Studio." % (pieces, "" if pieces == 1 else "s", format(triangles, ",")))
+            "Check in Studio that they arrived. Each send is one change you can undo there."
+            % (pieces, "" if pieces == 1 else "s", format(triangles, ","))) + other
 
 
 def drape(md, arguments):

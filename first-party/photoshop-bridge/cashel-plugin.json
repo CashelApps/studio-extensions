@@ -10,7 +10,7 @@
   "skill": "skills/photoshop-bridge",
   "reaches": {
     "reads_game": "Sends the pictures you pick to Photoshop as PNG files.",
-    "changes_game": "Brings what Photoshop made back as a new copy of the same picture.",
+    "changes_game": "Replaces the picture in your game with what Photoshop made, everywhere it is used. Undo in Studio brings the old one back.",
     "apps": "Has macOS's osascript ask your Photoshop to run this plugin's scripts, which change and write back your pictures. One tool plays any of your own actions, which can do whatever you recorded."
   },
   "studio_parts": [

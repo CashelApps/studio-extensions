@@ -137,12 +137,12 @@ def known(arguments, keys):
     require(not extra, f"This tool has no setting called {extra[0][:40]}." if extra else INVALID)
 
 
-def kept_content(work, asset):
+def note_of(work, asset):
+    """What the kept file was made from ("content"), and what Bring back sent of it ("sent")."""
     try:
-        note = read_json(os.path.join(work, asset + ".studio.json"), 4096)
-        return note.get("content")
+        return read_json(os.path.join(work, asset + ".studio.json"), 4096)
     except (OSError, ValueError, Problem):
-        return None
+        return {}
 
 
 def working_file(work, asset):
@@ -151,8 +151,9 @@ def working_file(work, asset):
 
 def still_ours(work, entry):
     """Whether the Maya file in the work folder is of the model Studio has now."""
+    note = note_of(work, entry["asset"])
     return (os.path.isfile(working_file(work, entry["asset"])) and bool(entry.get("content"))
-            and entry["content"] == kept_content(work, entry["asset"]))
+            and entry["content"] in (note.get("content"), note.get("sent")))
 
 
 def ours(path):

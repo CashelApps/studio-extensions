@@ -24,6 +24,7 @@ import sys
 import tempfile
 import types
 import unittest
+import warnings
 import zipfile
 import zlib
 
@@ -473,7 +474,7 @@ class Logic(Folder):
         def save(kind, name="maindoc.xml"):
             with zipfile.ZipFile(file, "w") as krita:
                 krita.writestr(name, '<!DOCTYPE DOC><DOC xmlns="http://www.calligra.org/DTD/krita">'
-                               '<IMAGE><layers><layer nodetype="grouplayer"><layers>'
+                               '<IMAGE width="8" height="8"><layers><layer nodetype="grouplayer"><layers>'
                                '<layer name="filelayer" nodetype="%s" source="../art/me.png"/>'
                                '</layers></layer></layers></IMAGE></DOC>' % kind)
 
@@ -482,11 +483,65 @@ class Logic(Folder):
         for kind in ("filelayer", "&#102;ilelayer"):
             save(kind)
             self.refused("has a file layer", chosen, file)
+        save('other" layertype="filelayer')
+        self.refused("has a file layer", chosen, file)
         save("paintlayer", "other.xml")
         self.refused("Save it again in Krita", chosen, file)
         with open(file, "w") as other:
             other.write("not a Krita file")
         self.refused("Save it again in Krita", chosen, file)
+
+
+    def test_a_krita_file_that_links_other_files_or_is_too_large_is_refused(self):
+        chosen = self.scripts["animation"].chosen_file
+        file = os.path.join(self.root, "walk.kra")
+        start = ('<DOC xmlns="http://www.calligra.org/DTD/krita"><IMAGE width="%s" height="%s">'
+                 '<layers>%s</layers></IMAGE></DOC>')
+
+        def save(layers="", more=(), width=8, height=8):
+            with zipfile.ZipFile(file, "w") as krita:
+                krita.writestr("maindoc.xml", start % (width, height, layers))
+                for name, text in more:
+                    krita.writestr(name, text)
+
+        def reference(src):
+            return '<layer nodetype="referenceimages"><referenceimage src="%s"/></layer>' % src
+
+        # What Krita keeps in the file itself, a sound on this computer and
+        # a layer somebody named oddly are all fine.
+        save(reference("reference_images/1.png") + '<layer name="//ink" nodetype="paintlayer"/>', [
+            ("walk/audio/index.xml", '<audio><clip filePath="C:/Sounds/step.wav"/></audio>'),
+            ("walk/layers/layer3.shapelayer/content.svg",
+             '<svg xmlns:xlink="http://www.w3.org/1999/xlink"><use xlink:href="#a"/>'
+             '<image xlink:href="data:image/png;base64,AA=="/></svg>')])
+        self.assertEqual(chosen(file), file)
+        for src in ("file:///home/sam/face.png", "FILE:/face.png", "//art/share/face.png",
+                    r"\\art\share\face.png", "C:/face.png", "/face.png"):
+            with self.subTest(src=src):
+                save(reference(src))
+                self.refused("a picture kept in another file", chosen, file)
+        for path in ("//art/share/step.wav", r"\\art\share\step.wav", " //art/step.wav", "file://art/step.wav",
+                     "file:////art/step.wav", "file:///%2Fart/step.wav", "file:art"):
+            with self.subTest(path=path):
+                save("", [("walk/audio/index.xml", '<audio><clip filePath="%s"/></audio>' % path)])
+                self.refused("on another computer", chosen, file)
+        save("", [("walk/layers/layer3.shapelayer/content.SVG",
+                   '<svg xmlns:xlink="http://www.w3.org/1999/xlink"><image xlink:href="face.png"/></svg>')])
+        self.refused("a picture kept in another file", chosen, file)
+        # Python and Krita might each read a different one of two.
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore")
+            for name in ("maindoc.xml", "MainDoc.xml"):
+                with self.subTest(name=name):
+                    save("", [(name, start % (8, 8, ""))])
+                    self.refused("Save it again in Krita", chosen, file)
+        save("", [("walk/layers/layer2.keyframes.xml", "<keyframes>")])
+        self.refused("Save it again in Krita", chosen, file)
+        save(width=100000, height=100000)
+        self.refused("too large", chosen, file)
+        for width in ("", "wide"):
+            save(width=width)
+            self.refused("Save it again in Krita", chosen, file)
 
 
 @unittest.skipUnless(RUNNER, "needs Linux with Krita's script runner, kritarunner, installed")

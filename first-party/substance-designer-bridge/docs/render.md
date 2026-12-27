@@ -4,6 +4,8 @@ Ask the assistant to change a model's Designer material, for example "make the c
 
 Undo in Studio brings back the model, not the material's values. So each change first keeps a copy of the package beside it, with `-previous-` in its filename. To go back, open that copy in Designer. The copies are in the game's work folder, and you can delete the ones you don't need.
 
+If you still have the material open in Designer, the job says so and changes nothing. Close it there first.
+
 The job opens a Designer window of its own and closes it when it is done. Don't work in that window.
 
 - Sliders are the graph's own inputs, the ones its parameter panel shows. A plain graph has none: build the graph in Designer first, and expose the settings you want the assistant to reach as inputs.

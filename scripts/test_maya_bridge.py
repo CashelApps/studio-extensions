@@ -7,6 +7,7 @@ Maya, and each tool end to end through its job folder. A run against real
 Maya is the Mac job in the engine repository.
 """
 
+import hashlib
 import json
 import math
 import os
@@ -797,7 +798,8 @@ class MayaScene(unittest.TestCase):
             cmds.file(save=True, type="mayaAscii")
             self.assertEqual(standin.state().messages[-1],
                              "Sent to Studio: 12 triangles, with holiday.png from outside the model.")
-            for path in ("//server/share/wood.png", "\\\\server\\share\\wood.png"):
+            for path in ("//server/share/wood.png", "\\\\server\\share\\wood.png",
+                         "/\\server/share/wood.png", "\\/server/share/wood.png"):
                 cmds.setAttr(texture + ".fileTextureName", path, type="string")
                 with self.assertRaisesRegex(job.Problem, "on another computer"):
                     cashel_maya.read(cashel_maya.find_root(studio.job["objects"][0]))
@@ -841,10 +843,12 @@ class Tools(unittest.TestCase):
             "indices": [0, 1, 2, 3, 4, 5, 6, 7, 8]}]})
         scene["nodes"].append(node("Sheet", mesh=1))
         scene["nodes"].append(node("Socket", t=(0, 2, 0)))
+        scene["nodes"] += [node("Empty%d" % n + "x" * 60 * (n == 1)) for n in range(1, 8)]
         studio = Studio(self, scene, "clean_up_model")
         said = studio.run("clean_up.py")
         self.assertEqual(said, {"says": "Maya cleaned up the model: 15 to 14 triangles, 33 to 28 points, "
-                                        "1 empty group removed."})
+                                        '8 empty groups removed ("Socket", "Empty1' + "x" * 34 + '...", '
+                                        '"Empty2", "Empty3", "Empty4", "Empty5" and 2 more).'})
         back = studio.returned()
         self.assertEqual([n["name"] for n in back["nodes"]], ["Box", "Sheet"])
         self.assertEqual(len(back["meshes"][1]["primitives"][0]["positions"]), 4)
@@ -853,6 +857,17 @@ class Tools(unittest.TestCase):
         studio = Studio(self, box_scene(), "clean_up_model")
         self.assertEqual(studio.run("clean_up.py"), {"says": "Nothing to clean up: the model was left as it was."})
         self.assertIsNone(studio.returned())
+
+    def test_clean_up_keeps_a_point_under_a_bone(self):
+        scene, index = character("mixamo", animate=False)
+        hand = next(at for at, one in enumerate(scene["nodes"]) if one["name"].endswith("RightHand"))
+        scene["nodes"].append(node("Sword point", parent=hand))
+        scene["nodes"].append(node("Loose"))
+        studio = Studio(self, scene, "clean_up_model", {"prune": 0})
+        self.assertIn('1 empty group removed ("Loose")', studio.run("clean_up.py")["says"])
+        names = [n["name"] for n in studio.returned()["nodes"]]
+        self.assertIn("Sword point", names)
+        self.assertNotIn("Loose", names)
 
     def test_clean_up_prunes_weights(self):
         scene, _ = character("mixamo", animate=False)
@@ -963,6 +978,13 @@ class Tools(unittest.TestCase):
         studio.note(CONTENT)
         self.assertEqual(studio.run("update.py"), {"says": "Sent the model from your Maya file: 12 triangles."})
         self.assertTrue(maths.close(studio.returned()["nodes"][0]["t"], (0.0, 3.0, 0.0), 1e-9))
+        # Once Studio has what was sent, the kept file is still of its model.
+        with open(studio.back, "rb") as file:
+            taken = file.read()
+        entry = studio.job["objects"][0]
+        self.assertTrue(job.still_ours(studio.work, entry), "a refused model leaves the kept file as it was")
+        self.assertTrue(job.still_ours(studio.work, dict(entry, content="sha256:" + hashlib.sha256(taken).hexdigest())))
+        self.assertFalse(job.still_ours(studio.work, dict(entry, content="sha256:" + "b" * 64)))
         self.assertIn(("file", {"open": True, "force": True, "executeScriptNodes": False}),
                       [(c[0], {k: v for k, v in c[1].items()}) for c in standin.state().calls if c[0] == "file"])
 
@@ -996,7 +1018,7 @@ class EditInMaya(unittest.TestCase):
         messages = studio.open()
         path = job.working_file(studio.work, "hero")
         self.assertTrue(os.path.isfile(path))
-        self.assertEqual(job.kept_content(studio.work, "hero"), CONTENT)
+        self.assertEqual(job.note_of(studio.work, "hero"), {"content": CONTENT})
         self.assertEqual(messages[-1], "Opened. Save this file to send the linked group back to Studio.")
         self.assertIsNone(studio.returned(), "opening sends nothing back")
 
@@ -1031,7 +1053,8 @@ class EditInMaya(unittest.TestCase):
         # A newer model in Studio sets the old file aside and starts fresh.
         studio.new_job(box_scene(), job.EDIT, content="sha256:" + "b" * 64)
         messages = studio.open()
-        self.assertIn("The model changed in Studio. Your previous Maya file is beside this one.", messages)
+        self.assertIn("Your earlier Maya file doesn't match the model Studio has now, so it is kept beside this one, "
+                      "with -previous- in its name.", messages)
         self.assertTrue(os.path.isfile(os.path.join(studio.work, f"hero-previous-{studio.hex}.ma")))
         box = cashel_maya.tree(cashel_maya.find_root(studio.job["objects"][0]))[0]
         self.assertTrue(maths.close(cmds.getAttr(box + ".translate")[0], (25.0, 50.0, -100.0), 1e-9))

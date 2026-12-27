@@ -13,7 +13,9 @@ import http.client
 import io
 import json
 import os
+import shutil
 import stat
+import subprocess
 import sys
 import tempfile
 import time
@@ -581,7 +583,9 @@ class ToolTests(unittest.TestCase):
         self.assertEqual(len(self.studio.applied), 1)
         self.assertEqual([e["screen"] for e in self.studio.applied[0]], ["main-menu"])
         source = self.studio.files["screens/main-menu.html"]
-        self.assertTrue(source.startswith("<!-- Made from Figma by Bridge for Figma"))
+        self.assertTrue(source.startswith("<!-- Made from Figma by Bridge for Figma. -->\n"))
+        # The screen goes wherever the game does, so it never names the file.
+        self.assertNotIn(KEY, source)
         self.assertIn("data:image/png;base64,", source)  # the logo's own picture
         self.assertEqual(answer["pictures"], 1)
         self.assertLessEqual(len(source.encode("utf-8")), convert.SCREEN_LIMIT)
@@ -782,6 +786,36 @@ class ToolTests(unittest.TestCase):
         self.assertNotIn("<p>mine</p>", self.studio.files[path])
         with self.assertRaisesRegex(server.ToolError, "wasn't made from Figma"):
             run(self.studio, self.figma(), "update_figma_screens", screens=["nope"])
+
+    def test_update_leaves_a_screen_it_has_no_record_of(self):
+        self.make()
+        del self.studio.store["link:main-menu"]["fingerprint"]
+        self.fake.files[KEY]["version"] = "2222"
+        with self.assertRaisesRegex(server.ToolError, "changed in the Studio"):
+            run(self.studio, self.figma(), "update_figma_screens")
+
+    def test_update_says_when_the_design_changes_what_a_layer_does(self):
+        data = self.fake.files[KEY]
+        title = data["nodes"]["12:34"]["document"]["children"][0]
+        title["name"] = "Title [@click=start v-if='lives > 0' class=big]"
+        self.make()
+        asks = self.studio.store["link:main-menu"]["asks"]
+        self.assertEqual(asks[title["id"]], ["Title", "@click=start v-if=lives > 0"])
+
+        def update(name):
+            data["version"] += "1"
+            title["name"] = name
+            return run(self.studio, self.figma(), "update_figma_screens")["says"]
+
+        says = update("Heading [@click=start v-if='lives > 0' class=small]")
+        self.assertNotIn("what its layers send", says)
+        says = update("Title [@click=shop v-if='lives > 0' class=small]")
+        self.assertIn('what its layers send the game or when they show. main-menu: new "Title: @click=shop '
+                      'v-if=lives > 0"; gone "Heading: @click=start v-if=lives > 0".', says)
+        # A link from before this was kept has nothing to compare with.
+        del self.studio.store["link:main-menu"]["asks"]
+        self.assertNotIn("what its layers send", update("Title [@click=buy]"))
+        self.assertIn('main-menu: gone "Title: @click=buy".', update("Title"))
 
     def test_update_with_nothing_linked(self):
         with self.assertRaisesRegex(server.ToolError, "No screen of this game was made from Figma"):
@@ -1003,6 +1037,18 @@ class ProgramTests(unittest.TestCase):
         text = sent[0]["result"]["content"][0]["text"]
         self.assertTrue(sent[0]["result"]["isError"])
         self.assertIn("RuntimeError: boom [token]", text)
+
+    def test_started_as_studio_starts_it_it_leaves_its_folder_as_it_was(self):
+        with tempfile.TemporaryDirectory() as scratch:
+            folder = os.path.join(scratch, "figma")
+            shutil.copytree(os.path.join(PLUGIN, "figma"), folder, ignore=shutil.ignore_patterns("__pycache__"))
+            shutil.copy(os.path.join(PLUGIN, "cashel-plugin.json"), scratch)
+            before = sorted(os.listdir(folder))
+            ran = subprocess.run([sys.executable, "-I", os.path.join(folder, "server.py")],
+                                 input=b'{"jsonrpc": "2.0", "id": 1, "method": "tools/list"}\n',
+                                 stdout=subprocess.PIPE, timeout=30)
+            self.assertEqual(len(json.loads(ran.stdout)["result"]["tools"]), len(server.TOOLS))
+            self.assertEqual(sorted(os.listdir(folder)), before)
 
     def test_tool_list_matches_the_manifest(self):
         with open(os.path.join(PLUGIN, "cashel-plugin.json"), encoding="utf-8") as handle:

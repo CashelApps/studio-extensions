@@ -8,12 +8,13 @@ Select **Edit in Audacity** on a sound or music in Assets. Audacity opens it on 
 
 If you turned on Audacity 3's scripting, [Bring back from Audacity](bring-back.md) does all this in one step.
 
-- **Save Project** keeps your tracks and effects in an Audacity project of your own. It doesn't change the game: export to do that.
+- **Save Project** keeps your tracks and effects in an Audacity project of your own. Save it in a folder of your own: Studio may remove the folder it gave Audacity once Audacity closes. Saving a project doesn't change the game: export to do that.
 - Audacity opens one copy at a time. If it is open already, the sound opens in a new window of it.
+- Keep Studio open while you work. An export made after Studio has closed doesn't reach the game.
 
 ## Avoid overwriting newer edits
 
-Edit a sound in one place at a time. If the sound changed in Studio while Audacity had it open, Studio says so and doesn't take the older version. Open the sound again from Studio and copy across the edits you want to keep.
+Edit a sound in one place at a time. If the sound changed in Studio while Audacity had it open, Studio says so and doesn't take the older version. Before you close Audacity, save your project or export the sound in a folder of your own: some versions of Studio remove an export they refused. Open the sound again from Studio and copy across the edits you want to keep.
 
 ```cashel-call
 {

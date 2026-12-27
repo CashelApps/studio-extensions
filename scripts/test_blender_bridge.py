@@ -287,6 +287,52 @@ with open(os.path.join(folder, kept()[0]), 'rb') as file:
     assert file.read().endswith(b'theirs')
 """)
 
+    def test_another_windows_save_is_kept_when_it_cant_be_copied(self):
+        self.edit("""import shutil
+path = bpy.data.filepath
+folder = os.path.dirname(path)
+with open(path, 'ab') as file:
+    file.write(b'theirs')
+os.utime(path, (1, 1))
+def full(source, target):
+    open(target, 'wb').close()
+    raise OSError(28, 'No space left on device')
+shutil.copy2 = full
+bpy.ops.wm.save_as_mainfile(filepath=path)
+kept = [n for n in os.listdir(folder) if '-previous-' in n]
+assert len(kept) == 1, kept
+with open(os.path.join(folder, kept[0]), 'rb') as file:
+    assert file.read().endswith(b'theirs')
+with open(path, 'rb') as file:
+    assert not file.read().endswith(b'theirs')
+""")
+
+    def test_the_models_file_is_followed_again_when_it_is_opened_again(self):
+        self.edit("""import sys
+path = bpy.data.filepath
+back = os.path.join(sys.argv[-1], 'back', 'rock.glb')
+def comes_back():
+    try:
+        os.unlink(back)
+    except FileNotFoundError:
+        return False
+    return True
+bpy.ops.wm.save_as_mainfile(filepath=path)
+assert comes_back()
+bpy.ops.wm.save_as_mainfile(filepath=path[:-6] + '-mine.blend', copy=True)
+comes_back()
+bpy.ops.wm.open_mainfile(filepath=path[:-6] + '-mine.blend')
+bpy.ops.wm.save_as_mainfile(filepath=bpy.data.filepath)
+assert not comes_back()
+bpy.ops.wm.open_mainfile(filepath=path)
+assert not comes_back()
+bpy.ops.wm.save_as_mainfile(filepath=path)
+assert comes_back()
+bpy.ops.wm.revert_mainfile()
+bpy.ops.wm.save_as_mainfile(filepath=path)
+assert comes_back()
+""")
+
     def launch(self, argv, success=True):
         result = subprocess.run([os.environ["BLENDER_BIN"], "-t", "2", *argv],
                                 env=self.env, stdout=subprocess.PIPE,

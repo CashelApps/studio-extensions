@@ -65,6 +65,15 @@ def later(seconds, then):
     QtCore.QTimer.singleShot(int(seconds * 1000), then)
 
 
+def at_quit(then):
+    """Run `then` when Designer closes in the ordinary way."""
+    try:
+        _, QtWidgets = qt()
+        QtWidgets.QApplication.instance().aboutToQuit.connect(then)
+    except Exception:
+        pass
+
+
 def tell(message):
     """Show a short line in Designer, where the person is working."""
     print(message)

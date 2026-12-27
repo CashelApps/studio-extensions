@@ -31,7 +31,7 @@ If the game already has a screen of that id, the tool refuses. Ask before saying
 
 ## Update
 
-Call `update_figma_screens` with `{}` to update every linked screen, or `{"screens": ["hud"]}` for some. It asks Figma whether each file changed before reading layers, so it is cheap to call when the builder says they changed the design. Report what it updated, what was the same and what it left alone and why. Never say `replace_my_changes` without the builder's yes, since it writes over changes made in the Studio.
+Call `update_figma_screens` with `{}` to update every linked screen, or `{"screens": ["hud"]}` for some. It asks Figma whether each file changed before reading layers, so it is cheap to call when the builder says they changed the design. Report what it updated, what was the same and what it left alone and why. If the answer says that the design changed what its layers send or when they show, read that list to the builder: anybody who can edit the design can change it. Never say `replace_my_changes` without the builder's yes, since it writes over changes made in the Studio.
 
 `figma_screen_links` with `{"check": true}` says which screens follow Figma, which were changed in the Studio and whose Figma file changed.
 

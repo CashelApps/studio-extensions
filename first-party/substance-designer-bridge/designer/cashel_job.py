@@ -248,12 +248,55 @@ def keep_previous(path, job_id):
     return True
 
 
+def put_back(path, job_id):
+    """Undo `keep_previous` when nothing took the working file's place."""
+    stem, ending = os.path.splitext(path)
+    if not os.path.lexists(path):
+        os.rename(f"{stem}-previous-{job_id}{ending}", path)
+
+
 def copy_previous(path, job_id):
     """Copy a working file beside itself before a job changes it, once for each job."""
     stem, ending = os.path.splitext(checked(path))
     previous = f"{stem}-previous-{job_id}{ending}"
     if not os.path.lexists(previous):
         write_bytes(previous, read_bytes(path))
+
+
+# How long an open window's last sign of life counts, in seconds: long
+# enough for Designer to finish one slow step without looking closed.
+OPEN_FOR = 120
+# How often an open window gives one.
+BEAT = 5
+STILL_OPEN = ("This model is still open in another Designer window, so nothing was changed. Close it there "
+              "first. If Designer stopped by itself, wait two minutes and try again.")
+
+
+def open_path(work, asset):
+    return os.path.join(work, asset + ".open.json")
+
+
+def say_open(work, entry, job_id):
+    """Note that this window has the model's working file open."""
+    write_json(open_path(work, entry["asset"]), {"job": job_id, "at": time.time()})
+
+
+def say_closed(work, entry, job_id):
+    """Take this window's note away, never another window's."""
+    path = open_path(work, entry["asset"])
+    try:
+        if read_note(path).get("job") == job_id:
+            os.unlink(path)
+    except OSError:
+        pass
+
+
+def open_elsewhere(work, entry, job_id):
+    """Whether another Designer window has the model's working file open."""
+    note = read_note(open_path(work, entry["asset"]))
+    at = note.get("at")
+    return (note.get("job") != job_id and type(at) in (int, float)
+            and abs(time.time() - at) <= OPEN_FOR)
 
 
 def digest(data):

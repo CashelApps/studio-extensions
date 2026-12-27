@@ -10,7 +10,7 @@
   "skill": "skills/magicavoxel-bridge",
   "reaches": {
     "reads_game": "Sends the MagicaVoxel file a model came in as to MagicaVoxel.",
-    "changes_game": "Brings each save you make in MagicaVoxel back as a new copy of the same model.",
+    "changes_game": "Replaces the model in your game with each save you make in MagicaVoxel, everywhere it is used. Undo in Studio brings the old one back.",
     "apps": "Opens MagicaVoxel, the voxel editor on your computer, on the model's .vox file. It runs no scripts in MagicaVoxel."
   },
   "studio_parts": [

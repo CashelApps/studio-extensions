@@ -1,6 +1,6 @@
 # Links
 
-Each screen made from Figma remembers the frame it came from, in the game's notes for this plugin. These tools look after those links.
+Each screen made from Figma remembers the frame it came from, in the game's notes for this plugin. The screen itself says only that it was made from Figma, not from which file. These tools look after those links.
 
 ## List the linked screens
 

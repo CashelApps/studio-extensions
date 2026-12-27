@@ -10,7 +10,7 @@
   "skill": "skills/marvelous-designer-bridge",
   "reaches": {
     "reads_game": "Sends the character you pick to Marvelous Designer as a GLB file.",
-    "changes_game": "Brings the character back wearing the clothes made in Marvelous Designer, as a new copy of the same model.",
+    "changes_game": "Replaces the character in your game with one wearing the clothes you made, everywhere it is used. Undo in Studio brings the old one back.",
     "apps": "Opens your Marvelous Designer with this plugin's Python script, which you run there. To change a fabric, it looks through the Marvelous Designer folders in your Documents and can name files it finds."
   },
   "studio_parts": [

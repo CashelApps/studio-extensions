@@ -14,8 +14,8 @@
   "skill": "skills/maya-bridge",
   "reaches": {
     "reads_game": "Sends the model you pick to Maya as a GLB file.",
-    "changes_game": "Brings what Maya made back as a new copy of the same model.",
-    "apps": "Opens Autodesk Maya, or mayapy for background jobs, from the copy you installed and licensed, and runs this plugin's own scripts in it to read, change and write back your model."
+    "changes_game": "Replaces the model in your game with what Maya made, everywhere it is used. Undo in Studio brings the old one back.",
+    "apps": "Opens your own Maya, or mayapy for background jobs, and runs this plugin's scripts in it. Expressions saved in a Maya file run too and can run code. Pictures your materials use are sent with a save."
   },
   "studio_parts": [
     {

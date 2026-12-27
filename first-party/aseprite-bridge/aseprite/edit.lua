@@ -57,6 +57,10 @@ end
 local function open_picture(work, game, item)
   local base = J.join(work, item.asset)
   local kept, note = base .. ".aseprite", base .. ".studio.json"
+  local age, opener = J.open_age(work, item.asset)
+  J.check(not age or opener == J.id,
+    "This picture is still open in another Aseprite window, so it wasn't opened again. Go on there, or close it first. "
+    .. "If Aseprite stopped by itself, wait two minutes and try again.")
   local sprite, aside, flat, layout
   if still_ours(item, kept, note) then
     sprite = app.open(kept)
@@ -69,7 +73,7 @@ local function open_picture(work, game, item)
       local previous = base .. "-previous-" .. J.id .. ".aseprite"
       J.check(not app.fs.isFile(previous) and os.rename(kept, previous),
         "Could not preserve the previous layered file. Check the work folder and retry.")
-      app.alert("The picture changed in Studio. Your previous layered file is beside this one.")
+      app.alert("Your earlier layered file doesn't match the picture Studio has now, so it is kept beside this one, with -previous- in its name.")
     end
     J.check(sprite:saveAs(kept) ~= false and app.fs.isFile(kept)
       and J.normalized(sprite.filename) == J.normalized(kept),
@@ -197,7 +201,7 @@ local function draw(entry, rid, claimed, folder)
       local sent, problem = send(entry)
       J.check(sent, "Drew it and saved it, but Studio didn't receive it. "
         .. (problem or "Check file access and save again."))
-      return string.format("%s: %s in your open Aseprite window and saved it, so it's back in the game.",
+      return string.format("%s: %s in your open Aseprite window and saved it, which hands it to the game.",
         label, D.said(drawing))
     end
     return string.format("%s: %s in your open Aseprite window, as one step to undo there. Save there to bring it to the game.",

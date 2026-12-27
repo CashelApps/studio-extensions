@@ -35,8 +35,21 @@ class Session:
         self.package = None
         self.stamp = None
         self.sending = False
+        self.again = False
 
     def start(self):
+        job.require(not job.open_elsewhere(self.handoff["work"], self.entry, self.handoff["job"]),
+                    job.STILL_OPEN)
+        job.say_open(self.handoff["work"], self.entry, self.handoff["job"])
+        try:
+            self.open()
+        except Exception:
+            self.closed()
+            raise
+        designing.at_quit(self.closed)
+        self.beat()
+
+    def open(self):
         if os.path.isfile(self.path):
             self.package = designing.load(self.app, self.path)
         else:
@@ -51,6 +64,24 @@ class Session:
         else:
             designing.later(LOOK, self.look)
         designing.tell(f"Change the material and save to send {job.name_of(self.entry)} to Studio.")
+
+    def beat(self):
+        """Every few seconds, say that the material is open here.
+
+        Another window, or Change the sliders, then leaves its file alone.
+        """
+        try:
+            if designing.saved_at(self.app, self.path) is not None:
+                job.say_open(self.handoff["work"], self.entry, self.handoff["job"])
+            else:
+                self.closed()
+        except Exception:
+            # A note that can't be written must never get in the way of the work.
+            pass
+        designing.later(job.BEAT, self.beat)
+
+    def closed(self):
+        job.say_closed(self.handoff["work"], self.entry, self.handoff["job"])
 
     def now(self):
         try:
@@ -79,18 +110,23 @@ class Session:
 
     def send(self):
         if self.sending:
+            # Computing the maps can let another save in. Send that one next.
+            self.again = True
             return
         self.sending = True
         try:
             self.package = designing.saved_at(self.app, self.path) or self.package
             graph = designing.graph_of(self.package, self.wanted)
             count = designing.bring_back(graph, self.folder, self.entry, self.directx)
-            designing.tell(f"Sent {job.name_of(self.entry)} to Studio with the material on "
-                           f"{count} part{'s' if count != 1 else ''}.")
+            designing.tell(f"Handed {job.name_of(self.entry)} to Studio with the material on "
+                           f"{count} part{'s' if count != 1 else ''}. Studio says so if it can't take it.")
         except Exception as error:
             designing.tell(designing.shown(error, SENDING))
         finally:
             self.sending = False
+            if self.again:
+                self.again = False
+                designing.later(0, self.send)
 
 
 def main():

@@ -151,6 +151,23 @@ function M.work(job)
   return job.work
 end
 
+-- How long an open window's last sign of life counts, in seconds: long
+-- enough for a window held up by a dialog, which stops its timer.
+M.OPEN_FOR = 120
+
+-- How many seconds ago a window last said it has `asset` open, and the
+-- job that opened it. Nil when none does.
+function M.open_age(work, asset)
+  local text = M.read(M.join(work, asset .. ".open.json"), 4097)
+  if not text or #text > 4096 then return nil end
+  local ok, value = pcall(json.decode, text)
+  if not ok or type(value) ~= "table" or value.asset ~= asset then return nil end
+  local at = M.whole(value.at, 0, 1e12)
+  local age = at and os.time() - at
+  if not age or math.abs(age) > M.OPEN_FOR then return nil end
+  return age, value.job
+end
+
 function M.dimensions(path)
   local header = M.read(path, 24)
   M.check(header and #header == 24 and header:sub(1, 8) == "\137PNG\r\n\26\n"

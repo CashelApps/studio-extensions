@@ -50,7 +50,8 @@ def bring_in(Gimp, Gio, folder, handoff, entry, path):
         previous = path[:-4] + "-previous-" + handoff["job"] + ".xcf"
         job.require(os.path.isfile(path) and not os.path.lexists(previous))
         os.rename(path, previous)
-        tell(Gimp, "The picture changed in Studio. Your previous GIMP file is beside this one.")
+        tell(Gimp, "Your earlier GIMP file doesn't match the picture Studio has now, so it is kept beside this one, "
+                   "with -previous- in its name.")
     working = Gio.File.new_for_path(path)
     Gimp.file_save(Gimp.RunMode.NONINTERACTIVE, image, working, None)
     job.require(os.path.isfile(path), "GIMP could not save the working file.")
@@ -59,6 +60,7 @@ def bring_in(Gimp, Gio, folder, handoff, entry, path):
     image.clean_all()
     job.write_json(os.path.join(handoff["work"], entry["asset"] + ".studio.json"),
                    {"content": entry.get("content")})
+    note_sent(handoff["work"], entry, job.stamp(path))
     return image
 
 
@@ -83,8 +85,14 @@ class Watched:
         return ready
 
 
+def note_sent(work, entry, stamp):
+    """Keep which save of the working file went to Studio last."""
+    job.write_json(job.sent_path(work, entry["asset"]), {"stamp": list(stamp) if stamp else None})
+
+
 def send_saved(Gimp, Gio, folder, entry, path):
     """Export what the working file holds now, not what the window shows later."""
+    stamp = job.stamp(path)
     saved = Gimp.file_load(Gimp.RunMode.NONINTERACTIVE, Gio.File.new_for_path(path))
     job.require(saved is not None, "GIMP could not read the saved working file.")
     try:
@@ -92,18 +100,23 @@ def send_saved(Gimp, Gio, folder, entry, path):
         job.export_png(Gimp, Gio, saved, folder, entry)
     finally:
         saved.delete()
+    note_sent(os.path.dirname(path), entry, stamp)
 
 
 def unsent(path, work, entry):
     """Whether the working file holds a save that never reached Studio.
 
-    Studio rewrites the kept note each time it takes a save, so a working
-    file newer than the note was saved after that, such as just before
-    GIMP quit.
+    Either the save was never handed over, such as one made just before
+    GIMP quit, or Studio wasn't there to take it: Studio rewrites the kept
+    note each time it takes a save, so the working file is then newer.
     """
+    stamp = job.stamp(path)
+    sent = job.read_note(job.sent_path(work, entry["asset"])).get("stamp")
+    if sent is not None and stamp is not None and sent != list(stamp):
+        return True
     try:
         note = os.stat(os.path.join(work, entry["asset"] + ".studio.json"))
-        return os.stat(path).st_mtime_ns > note.st_mtime_ns
+        return stamp is not None and stamp[1] > note.st_mtime_ns
     except OSError:
         return False
 
@@ -119,18 +132,32 @@ def send_unsent(Gimp, Gio, folder, entry, path):
         tell(Gimp, UNSENT)
 
 
-def send_overwritten(folder, entry):
-    """File > Overwrite writes Studio's PNG in the job folder. Pass it on whole."""
+def keep_overwritten(Gimp, Gio, image, folder, entry, path):
+    """File > Overwrite writes only Studio's PNG in the job folder.
+
+    Save the working file too, so it never falls behind the game. When the
+    window has closed its layers are gone, so the working file starts again
+    from that PNG and the older layers stay beside it.
+    """
+    working = Gio.File.new_for_path(path)
+    if alive(image):
+        Gimp.file_save(Gimp.RunMode.NONINTERACTIVE, image, working, None)
+        return
     source = os.path.join(folder, entry["file"])
+    if job.stamp(source)[1] <= job.stamp(path)[1]:
+        # Ctrl+S came after it, so the working file holds this and its layers.
+        return
     job.check_png(source)
-    copy = os.path.join(folder, "copying-" + entry["asset"] + ".png")
+    flat = Gimp.file_load(Gimp.RunMode.NONINTERACTIVE, Gio.File.new_for_path(source))
+    job.require(flat is not None, "GIMP could not open the PNG.")
     try:
-        shutil.copyfile(source, copy)
-        job.check_png(copy)
-        job.publish(copy, job.checked(os.path.join(folder, entry["back"])))
+        # This session may have set an older file aside under the job's own name.
+        previous = f"{path[:-4]}-previous-{os.path.basename(folder)}-layers.xcf"
+        job.require(not os.path.lexists(previous))
+        shutil.copyfile(path, previous)
+        Gimp.file_save(Gimp.RunMode.NONINTERACTIVE, flat, working, None)
     finally:
-        if os.path.exists(copy):
-            os.unlink(copy)
+        flat.delete()
 
 
 def same_file(image, path):
@@ -150,14 +177,20 @@ def watch(Gimp, Gio, image, folder, entry, path):
     """Look for saves until the picture's window closes or GIMP quits."""
     working = Watched(path)
     overwritten = Watched(os.path.join(folder, entry["file"]))
-    separate = False
+    separate, beat = False, 0
     while True:
         closing = not alive(image)
         try:
+            if time.monotonic() - beat >= job.BEAT and not closing:
+                beat = time.monotonic()
+                job.say_open(os.path.dirname(path), entry["asset"], os.path.basename(folder))
+            if overwritten.saved(closing):
+                if separate:
+                    tell(Gimp, SEPARATE)
+                else:
+                    keep_overwritten(Gimp, Gio, image, folder, entry, path)
             if working.saved(closing):
                 send_saved(Gimp, Gio, folder, entry, path)
-            if overwritten.saved(closing):
-                send_overwritten(folder, entry)
             if closing:
                 return
             ours = same_file(image, path)
@@ -179,6 +212,16 @@ def main(Gimp, Gio):
     folder = job.job_folder()
     handoff = job.read_job(folder, job.EDIT)
     entry = handoff["objects"][0]
+    held = handoff["work"], entry["asset"], handoff["job"]
+    job.require(not job.open_elsewhere(*held), job.STILL_OPEN)
+    job.say_open(*held)
+    try:
+        edit(Gimp, Gio, folder, handoff, entry)
+    finally:
+        job.say_closed(*held)
+
+
+def edit(Gimp, Gio, folder, handoff, entry):
     path = job.checked(os.path.join(handoff["work"], entry["asset"] + ".xcf"))
     late = False
     if still_ours(path, handoff["work"], entry):

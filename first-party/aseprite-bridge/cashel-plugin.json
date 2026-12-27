@@ -10,7 +10,7 @@
   "skill": "skills/aseprite-bridge",
   "reaches": {
     "reads_game": "Sends the picture you pick to Aseprite as a PNG file, with its frame data when it is cut into animation frames.",
-    "changes_game": "Brings what Aseprite made back as a new copy of the same picture, and its frames, tags and frame times as the animations of the objects that show it.",
+    "changes_game": "Replaces the picture in your game with what Aseprite made, everywhere it is used, and its frames and tags become the animations of the objects that show it. Undo in Studio brings the old one back.",
     "apps": "Opens Aseprite, the pixel art program on your computer, and runs this plugin's own scripts in it to read, change and write back your picture."
   },
   "studio_parts": [

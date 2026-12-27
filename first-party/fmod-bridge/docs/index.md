@@ -4,13 +4,13 @@ Use your own licensed copy of FMOD Studio and recordings you have the right to u
 
 ## Set up
 
-1. In **FMOD Studio 2.03**, enable **Script Server** in Preferences under Interface. Use port **3663**, restart FMOD Studio and open a copy of your project. While Script Server is on, any program that can reach that port can run code in FMOD Studio with your project open. Keep it to this computer and turn it off when you finish. Select one event in the Events browser.
+1. In **FMOD Studio 2.03**, enable **Script Server** in Preferences under Interface. Use port **3663**, restart FMOD Studio and open a copy of your project. While Script Server is on, any program that can reach that port can run code in FMOD Studio with your project open. A web page open in your browser may be able to send to it too, so close pages you don't trust. Keep it to this computer and turn it off when you finish. Select one event in the Events browser.
 2. In desktop Studio, enable **Bridge for FMOD Studio** for the game. Review its permissions and [Python 3.10 or newer](https://www.python.org/downloads/) in Customize. Choose your installed Python executable there if needed.
 3. Add every WAV the event uses to your game first. For a simple import, match each asset ID to its WAV filename without the extension, including capitals. Use distinct filenames. Studio gives the plugin a local WAV copy of the selected asset. The plugin leaves the WAVs in both projects alone.
 
 ## Bring it in
 
-In Assets, choose a sound used by the event and press **Import FMOD Studio event**. This is the main sound. Its ID can be up to 60 characters long. For a sound called `step_left`, play `cue_step_left` in the game. Repeating the import on the same sound refreshes that event. For another event, use a different main sound. Check Studio's report and play the game to verify the result.
+In Assets, choose a sound used by the event and press **Import FMOD Studio event**. This is the main sound. Its ID can be up to 60 characters long. For a sound called `step_left`, play `cue_step_left` in the game. Repeating the import on the same sound refreshes that event: it replaces changes you made to the event in Studio, and one Undo brings them back. For another event, use a different main sound. Check Studio's report and play the game to verify the result.
 
 The assistant can read the selected event without changing either project by calling `import_fmod_event` with `{"asset":"step_left","inspect":true}`. The report gives the event path, level of the event's master track, layer count and a list of parameter and source names.
 
@@ -41,7 +41,7 @@ Studio Undo reverses one accepted update to the game. Stop watching before undoi
 
 Only request this when you want to change **the event's master track** in the open project. Ask the assistant to use `import_fmod_event` with the exact event path and an absolute level between −80 and 0 dB, for example `{"asset":"step_left","event":"event:/Player/Step","level_db":-6}`. Add any needed sound and parameter mappings.
 
-The first call prepares `REVIEW.txt` in the sound's work folder. It names the open project, the event, what changes and the old and new levels, followed by the sound and parameter mappings. Check all of them. To approve this one change, rename the file yourself to `APPROVED.txt` and retry the same request within 15 minutes. To decline, delete it or leave it alone. A request for a different change won't replace a proposal you may still be reading: for an hour it is refused until you delete `REVIEW.txt`. An approval is used once. Switching project files or changing the target, level, assets or mappings requires a new proposal and approval. The editor stays unsaved. Verify the result before saving, especially if Studio could not finish importing it. Studio Undo cannot reverse this external edit.
+The first call prepares `REVIEW.txt` in the sound's work folder. It names the open project, the event, what changes and the old and new levels, followed by the sound and parameter mappings. Check all of them. To approve this one change, rename the file yourself to `APPROVED.txt` and retry the same request within 15 minutes. The bridge can't tell who renamed the file, so keep other programs and assistants that can change your files away from it. To decline, delete it or leave it alone. A request for a different change won't replace a proposal you may still be reading: for an hour it is refused until you delete `REVIEW.txt`. An approval is used once. Switching project files or changing the target, level, assets or mappings requires a new proposal and approval. The editor stays unsaved. Verify the result before saving, especially if Studio could not finish importing it. Studio Undo cannot reverse this external edit.
 
 ## Ask the assistant
 

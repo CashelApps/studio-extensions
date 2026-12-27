@@ -189,11 +189,7 @@ def name_of(entry):
 
 
 def kept_content(work, asset):
-    try:
-        note = read_json(os.path.join(work, asset + ".studio.json"), 4096)
-        return note.get("content")
-    except (OSError, ValueError, Problem):
-        return None
+    return read_note(os.path.join(work, asset + ".studio.json")).get("content")
 
 
 def stamp(path):
@@ -203,6 +199,54 @@ def stamp(path):
     except OSError:
         return None
     return info.st_size, info.st_mtime_ns
+
+
+# How long an open window's last sign of life counts, in seconds: long
+# enough for GIMP to write one big picture without looking closed.
+OPEN_FOR = 120
+# How often an open window gives one.
+BEAT = 5
+STILL_OPEN = ("This picture is still open in another GIMP window, so it was not opened again. Go on there, or close "
+              "it first. If GIMP stopped by itself, wait two minutes and try again.")
+
+
+def read_note(path):
+    """A small note kept beside a working file, or nothing."""
+    try:
+        return read_json(path, 4096)
+    except (OSError, ValueError, Problem):
+        return {}
+
+
+def open_path(work, asset):
+    return os.path.join(work, asset + ".open.json")
+
+
+def say_open(work, asset, job_id):
+    """Note that this window has the picture's working file open."""
+    write_json(open_path(work, asset), {"job": job_id, "at": time.time()})
+
+
+def say_closed(work, asset, job_id):
+    """Take this window's note away, never another window's."""
+    path = open_path(work, asset)
+    try:
+        if read_note(path).get("job") == job_id:
+            os.unlink(path)
+    except OSError:
+        pass
+
+
+def open_elsewhere(work, asset, job_id):
+    """Whether another GIMP window has the picture's working file open."""
+    note = read_note(open_path(work, asset))
+    at = note.get("at")
+    return (note.get("job") != job_id and type(at) in (int, float)
+            and abs(time.time() - at) <= OPEN_FOR)
+
+
+def sent_path(work, asset):
+    return os.path.join(work, asset + ".sent.json")
 
 
 def last_values(result, count):

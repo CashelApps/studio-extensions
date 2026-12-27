@@ -118,7 +118,7 @@ function jobs.render_stems(sounds, args)
   check(#targets >= 1 and #names == #targets, "Give tracks: one Audacity track name for each sound in assets, in the same order.")
   local tracks, finish = sound_tracks()
   for _, track in ipairs(tracks) do
-    check(track.solo ~= 1, 'The track "' .. track.name .. '" is on Solo in Audacity. Turn Solo off, then try again.')
+    check(track.solo ~= 1, "The track " .. named({ track }) .. ' is on Solo in Audacity. Turn Solo off, then try again.')
   end
   local picked = {}
   for at, name in ipairs(names) do

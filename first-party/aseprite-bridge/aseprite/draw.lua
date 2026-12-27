@@ -15,19 +15,16 @@ local D = require "cashel_aseprite_drawing"
 
 J.start()
 
--- How long an open window's last sign of life counts; how long it has to
+-- How new an open window's last sign of life is while it takes drawings;
+-- how long it has to
 -- take a drawing, about two ticks of its half-second timer; and how long
 -- it then has to draw it and answer. In seconds.
 local FRESH, CLAIM, GRACE = 3, 1.2, 3
-
-local function beat(work, asset)
-  local text = J.read(J.join(work, asset .. ".open.json"), 4097)
-  if not text or #text > 4096 then return nil end
-  local ok, value = pcall(json.decode, text)
-  if not ok or type(value) ~= "table" or value.asset ~= asset then return nil end
-  local age = os.time() - (S.whole(value.at, 0, 1e12) or 0)
-  return age >= 0 and age <= FRESH
-end
+-- Drawing on the game's copy instead would make Studio refuse the next
+-- save from that window.
+local BUSY = "The picture is open in an Aseprite window that isn't answering, so nothing was drawn. "
+  .. "Answer any question it shows, or close the picture there, then draw again. "
+  .. "If Aseprite stopped by itself, wait two minutes and try again."
 
 -- Waits up to `seconds` until `done()` is true. A hidden job has no
 -- timers and Aseprite's scripts no sleep, so it reads the clock: kept
@@ -99,12 +96,13 @@ local ok = pcall(function()
   local says
   local work = job.work and J.normalized(job.work) == J.root .. "/work/" .. J.plugin .. "/" .. job.game
     and app.fs.isDirectory(job.work) and job.work
-  if work and beat(work, item.asset) then
-    says = to_window(item, work)
-  end
-  if not says then
+  local age = work and J.open_age(work, item.asset)
+  if age then
+    says = age <= FRESH and to_window(item, work)
+    J.check(says, BUSY)
+  else
     hidden(job, item, drawing)
-    says = string.format("%s: %s. It's back in the game.", label, D.said(drawing))
+    says = string.format("%s: %s. It goes straight to the game.", label, D.said(drawing))
   end
   J.said({ says = says })
 end)

@@ -11,7 +11,7 @@ Start with a **PNG used by a placed 2D sprite**. Every sprite using that picture
 3. Export standard **JSON** with animations into the folder Studio gave you. For `kite`, use `kite.json`, `kite.png` and, for packed art, `kite.atlas`. Pack all regions onto **one PNG page** with straight alpha. Turn off image rotation, whitespace stripping and indexes. For a single unpacked image, copy it there as `kite.png` and omit the atlas. When transferring files separately, put the JSON in last.
 4. Check `Status.txt` in that folder, then verify the correct skin and movement in Studio. Edit a key in Spine and export again. The same sprite should move differently. **Undo** in Studio reverses one accepted change and leaves the artist's files alone.
 
-Watching skips pre-existing exports. After the first new JSON, a delayed PNG or atlas also refreshes the sprite. For one undo per export, finish the artwork and atlas first and write the JSON last, or stop watching and use Import once after all files are ready. To stop, delete `WATCHING.txt`. A new watch replaces the previous watch for this picture. Each watch lasts at most eight hours. Closing the Spine editor alone leaves the watch on.
+Watching skips pre-existing exports. After the first new JSON, a delayed PNG or atlas also refreshes the sprite. For one undo per export, finish the artwork and atlas first and write the JSON last, or stop watching and use Import once after all files are ready. To stop, delete `WATCHING.txt`. A new watch replaces the previous watch for this picture. Each watch lasts at most eight hours and ends when Studio closes. If Studio stopped by itself, delete `WATCHING.txt` or start a new watch. Closing the Spine editor alone leaves the watch on.
 
 ## Import once or switch skins
 
@@ -39,7 +39,7 @@ With the plugin on, you can ask the assistant in the game's chat, in your own wo
 - Use at most 2 MiB of JSON and 1 MiB of atlas text. Keep each PNG under 12 MiB, up to 32,767 pixels on either side and 67,108,864 pixels in total. The converted rig must fit 256 KiB and the whole encoded import must fit 16 MiB. Reduce the texture size or simplify keys if needed.
 - If a watch stops updating, check the folder and `Status.txt`. Use **Import Spine export** for a direct check. If another edit changed the sprite in Studio, check which version you want before importing again.
 
-Use a dedicated local folder with regular files. Each run refreshes `Studio Source.png`. The bridge also manages `Status.txt` and `WATCHING.txt`. Store your project and original artwork elsewhere. The PNG copy and exports can remain on this computer after the watch stops.
+Use a dedicated local folder with regular files. Each run writes `Studio Source.png` again, so don't paint on that copy. The bridge also manages `Status.txt` and `WATCHING.txt`. Store your project and original artwork elsewhere. The PNG copy and exports can remain on this computer after the watch stops.
 
 See [changes](changes.md) and the [tool reference](REFERENCE.md).
 

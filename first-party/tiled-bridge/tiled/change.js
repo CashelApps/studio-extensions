@@ -262,15 +262,19 @@ function boxOf(object) {
 }
 
 // Shift every object on a layer, then remove those wholly outside the map.
+// Gives back how many went.
 function moveObjects(layer, right, down, width, height) {
+  let gone = 0;
   for (const object of layer.objects.slice()) {
     object.x += right;
     object.y += down;
     const box = boxOf(object);
     if (box.right < 0 || box.bottom < 0 || box.left > width || box.top > height) {
       layer.removeObject(object);
+      gone += 1;
     }
   }
+  return gone;
 }
 
 const said = [];
@@ -402,17 +406,19 @@ const doers = {
     // each layer is resized by itself, the way that one would.
     const right = map.tileWidth * x;
     const down = map.tileHeight * y;
+    let gone = 0;
     for (const layer of allLayers(map)) {
       if (layer.isTileLayer) {
         layer.resize(Qt.size(width, height), Qt.point(x, y));
       } else if (layer.isObjectLayer) {
-        moveObjects(layer, right, down, map.tileWidth * width, map.tileHeight * height);
+        gone += moveObjects(layer, right, down, map.tileWidth * width, map.tileHeight * height);
       } else if (layer.isImageLayer) {
         layer.offset = Qt.point(layer.offset.x + right, layer.offset.y + down);
       }
     }
     map.setSize(width, height);
-    said.push("resized the level to " + width + " by " + height + " cells");
+    said.push("resized the level to " + width + " by " + height + " cells" +
+      (gone > 0 ? " and removed " + gone + (gone === 1 ? " object" : " objects") + " outside it" : ""));
   }
 };
 

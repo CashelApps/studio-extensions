@@ -10,8 +10,8 @@
   "skill": "skills/blender-bridge",
   "reaches": {
     "reads_game": "Sends selected models to Blender as self-contained GLBs.",
-    "changes_game": "Updates the same model assets with Blender’s results.",
-    "apps": "Runs scripts in your Blender. Listing or using operators loads your enabled add-ons. Add-ons can access your files and network. Approve only operators you trust in Blender’s local settings folder."
+    "changes_game": "Updates the same model assets with Blender's results.",
+    "apps": "Runs scripts in your Blender. Editing, or listing or using operators, loads your enabled add-ons, which can reach your files and network. Approve only operators you trust in Blender's settings folder."
   },
   "studio_parts": [
     {

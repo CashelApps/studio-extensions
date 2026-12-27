@@ -11,7 +11,7 @@ Find the exact model asset ID. Confirm which asset to use when ambiguous. Every 
 
 ## Artist step
 
-Open a window only when the person wants to sculpt. Use `sculpt_in_zbrush` with `{"asset":"rock"}` or the Sculpt in ZBrush button. A button on a model supplies the asset. Close other ZBrush sessions first. Check import and export axis flips and scale on an asymmetric test shape.
+Open a window only when the person wants to sculpt. Use `sculpt_in_zbrush` with `{"asset":"rock"}` or the Sculpt in ZBrush button. A button on a model supplies the asset. Before you call it, ask them to save their work and close ZBrush: the model can replace the tool selected in an open window. ZBrush asks once more before it brings the model in. Check import and export axis flips and scale on an asymmetric test shape.
 
 Let the person place the imported tool, enter Edit mode and sculpt by hand. Keep the original subtool active and the whole mesh visible. Ask them to save a separate project, then use **ZScript → Keep sculpt for bake** and close the window. Wait for confirmation before finishing the same model. **Send full sculpt** immediately replaces the Studio model with the dense geometry. Ordinary ZBrush project saves stay separate.
 

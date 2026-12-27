@@ -11,6 +11,7 @@ import sys
 import tempfile
 import time
 import unittest
+from unittest.mock import patch
 import zlib
 
 
@@ -301,6 +302,27 @@ class Job(unittest.TestCase):
         self.wait_for(lambda: base64.b64decode(json.loads(self.output.read_bytes())["png"]) == later)
         self.marker.unlink()
         self.assertEqual(watcher.wait(timeout=3), 0)
+
+    def test_a_watch_ends_once_studio_stops_writing_its_mark(self):
+        self.prepare("watch_spine")
+        (self.job / "job.json").write_text(json.dumps(self.spec))
+        mark = self.job / ".studio-open"
+        mark.write_text("open")
+        now, ticks = [1000.0], []
+
+        def tick(_):
+            ticks.append(now[0])
+            now[0] += 3000
+            if len(ticks) <= 3:
+                os.utime(mark, (len(ticks), len(ticks)))
+            self.assertLess(len(ticks), 10)
+
+        clock = MODULE["time"]
+        with patch.object(clock, "sleep", tick), patch.object(clock, "monotonic", lambda: now[0]):
+            MODULE["Export"](self.job).run()
+        self.assertEqual(len(ticks), 5)
+        self.assertFalse(self.marker.exists())
+        self.assertIn("Studio closed", self.status.read_text())
 
     def test_another_folders_case_is_not_a_match(self):
         with self.assertRaises(MODULE["Problem"]):

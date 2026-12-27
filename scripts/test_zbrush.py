@@ -55,6 +55,8 @@ class Commands:
         self.tool = 55
         self.buttons = {}
         self.messages = []
+        self.asked = []
+        self.answer = True
         self.pending = ""
 
     def set_next_filename(self, value=""):
@@ -85,6 +87,10 @@ class Commands:
 
     def message_ok(self, message):
         self.messages.append(message)
+
+    def message_ok_cancel(self, message):
+        self.asked.append(message)
+        return self.answer
 
     def send(self, name):
         self.buttons["ZScript:" + name](name)
@@ -194,6 +200,33 @@ class SculptTests(unittest.TestCase):
         self.assertEqual(bridge.Job(self.folder, True).sculpt(), local)
         self.source.write_bytes(self.output.read_bytes())
         self.assertEqual(bridge.Job(self.folder, True).sculpt(), local)
+
+    def test_the_artist_is_asked_before_a_model_comes_in(self):
+        for answer in (False, 0, None):
+            self.sdk = Commands()
+            self.sdk.answer = answer
+            with self.subTest(answer=answer), self.assertRaisesRegex(bridge.Problem, "Nothing was brought in"):
+                self.open()
+            self.assertIn("replace the one selected", self.sdk.asked[0])
+            self.assertFalse(hasattr(self.sdk, "source"))
+            self.assertEqual(self.sdk.buttons, {})
+        # A window that can't say whether it holds a model is asked about all the same.
+        self.sdk = Commands()
+        with patch.object(self.sdk, "exists", side_effect=RuntimeError):
+            self.open()
+        self.assertEqual(len(self.sdk.asked), 1)
+
+    def test_the_artist_is_told_which_sculpt_came_in(self):
+        self.open()
+        self.assertTrue(self.sdk.messages[-1].startswith("Place the imported tool"))
+        self.sdk.send("Keep sculpt for bake")
+        self.sdk = Commands()
+        self.open()
+        self.assertTrue(self.sdk.messages[-1].startswith("This is the sculpt you last kept"))
+        self.source.write_bytes(change_json(self.source.read_bytes(), lambda d: d.update(scene=0, extras={})))
+        self.sdk = Commands()
+        self.open()
+        self.assertIn("your kept sculpt was left out", self.sdk.messages[-1])
 
     def test_asset_isolation(self):
         self.open()

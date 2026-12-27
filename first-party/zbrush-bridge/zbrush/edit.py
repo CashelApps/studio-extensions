@@ -8,6 +8,12 @@ from types import SimpleNamespace
 
 KEEP = "ZScript:Keep sculpt for bake"
 SEND = "ZScript:Send full sculpt"
+ASK = ("The model comes in as a new tool, which can replace the one selected in this window. Choose OK if nothing here "
+       "needs saving. Otherwise choose Cancel, save your work, close ZBrush and open the model again from Studio.")
+LEFT = "Nothing was brought in. Save your work, close ZBrush, then open the model again from Studio."
+KEPT = "This is the sculpt you last kept, not the game's model. "
+OLD = ("The model has changed in the game since you last kept a sculpt, so this is the game's model and your kept sculpt "
+       "was left out. Keeping two new sculpts removes it. ")
 BUSY = ("This ZBrush window already has a model from Studio. Save your project, close ZBrush, then open the model "
         "again from Studio.")
 
@@ -22,6 +28,8 @@ def in_use(sdk):
 
 def start(sdk, bridge):
     bridge.check(not in_use(sdk), BUSY)
+    # Only the artist can tell whether the window holds work that isn't saved.
+    bridge.check(sdk.message_ok_cancel(ASK), LEFT)
 
     def transfer(command, path, problem):
         # A failed command must not redirect the artist's next file action.
@@ -70,7 +78,8 @@ def start(sdk, bridge):
         SEND, "Replace the model in Studio with this full mesh.",
         lambda sender: save(True)), retry)
     ready = True
-    sdk.message_ok("Place the imported tool and enter Edit mode. Sculpt by hand. "
+    which = KEPT if job.previous else OLD if job.state else ""
+    sdk.message_ok(which + "Place the imported tool and enter Edit mode. Sculpt by hand. "
                    "Use ZScript > Keep sculpt for bake, or Send full sculpt to replace the game model immediately.")
 
 

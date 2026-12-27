@@ -6,6 +6,7 @@ the game's work folder, if it is still of the model Studio has, and sends
 its linked group back as the same model.
 """
 
+import hashlib
 import os
 import sys
 
@@ -25,6 +26,12 @@ def work(folder, handoff, entry):
                 "or the model changed in Studio since the file was made.")
     root = maya.from_file(job.working_file(handoff["work"], entry["asset"]), entry)
     scene = maya.export(root, folder, entry)
+    # Studio marks a model by its bytes. Once it takes these, the kept file is
+    # still of the model it has. If it refuses them, the old mark still holds.
+    with open(job.checked(os.path.join(folder, entry["back"])), "rb") as file:
+        sent = "sha256:" + hashlib.sha256(file.read()).hexdigest()
+    job.write_json(os.path.join(handoff["work"], entry["asset"] + ".studio.json"),
+                   {"content": entry["content"], "sent": sent})
     return "Sent the model from your Maya file: " + maya.describe(scene) + "." + maya.lost(root)
 
 

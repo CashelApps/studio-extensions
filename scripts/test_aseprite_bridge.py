@@ -489,7 +489,7 @@ class AsepriteBridge(unittest.TestCase):
         folder = self.job(DRAW, "draw_in_aseprite", "job", png(3, 3, [SKY] * 9), arguments=self.slime())
         report = self.run_script("draw.lua", folder)
         self.assertTrue(report["ran"], report.get("error"))
-        self.assertEqual(self.said(folder), {"says": "Hero: drew on 2 frames and tagged idle. It's back in the game."})
+        self.assertEqual(self.said(folder), {"says": "Hero: drew on 2 frames and tagged idle. It goes straight to the game."})
         data = json.loads((folder / "back" / "hero.json").read_text(encoding="utf-8"))
         width, height, pixels = unpng(folder / "back" / "hero.png")
         self.assertEqual([f["duration"] for f in data["frames"]], [150, 300])
@@ -653,7 +653,7 @@ class AsepriteBridge(unittest.TestCase):
                         arguments=self.slime(save=True))
         self.run_script("draw.lua", draw)
         report = self.close_window(window, edit_report)
-        self.assertIn("and saved it, so it's back in the game", self.said(draw)["says"])
+        self.assertIn("and saved it, which hands it to the game", self.said(draw)["says"])
         self.assertIn(str(self.work / "hero.aseprite"), report["saved"])
         data = json.loads((edit / "back" / "hero.json").read_text(encoding="utf-8"))
         self.assertEqual(len(data["frames"]), 2)
@@ -673,21 +673,49 @@ class AsepriteBridge(unittest.TestCase):
 
     def test_a_stale_window_is_passed_by_and_the_drawing_comes_straight_back(self):
         (self.work / "hero.open.json").write_text(json.dumps({"asset": "hero", "job": EDIT,
-                                                                "at": int(time.time()) - 60}))
+                                                                "at": int(time.time()) - 180}))
         draw = self.job(DRAW, "draw_in_aseprite", "job", png(3, 3, [SKY] * 9), arguments=self.slime())
         self.run_script("draw.lua", draw)
-        self.assertIn("It's back in the game", self.said(draw)["says"])
+        self.assertIn("It goes straight to the game", self.said(draw)["says"])
         self.assertFalse(list(self.work.glob("hero.draw-*")))
 
-    def test_a_window_that_never_answers_gives_the_drawing_back_to_draw_once_here(self):
+    def test_a_window_held_up_by_a_question_keeps_the_picture_from_changing_under_it(self):
+        (self.work / "hero.open.json").write_text(json.dumps({"asset": "hero", "job": EDIT,
+                                                                "at": int(time.time()) - 60}))
+        draw = self.job(DRAW, "draw_in_aseprite", "job", png(3, 3, [SKY] * 9), arguments=self.slime())
+        report = self.run_script("draw.lua", draw)
+        self.assertFalse(report["ran"])
+        self.assertIn("isn't answering, so nothing was drawn", self.said(draw)["problem"])
+        self.assertEqual(list((draw / "back").iterdir()), [])
+
+    def test_a_second_window_never_opens_the_same_layered_file(self):
+        picture = png(2, 2, [INK] * 4)
+        beat = self.work / "hero.open.json"
+        kept = self.work / "hero.aseprite"
+        kept.write_text("the first window's layers")
+        for age, opens in ((0, False), (60, False), (180, True)):
+            with self.subTest(age=age):
+                beat.write_text(json.dumps({"asset": "hero", "job": DRAW, "at": int(time.time()) - age}))
+                folder = self.job(EDIT, "edit_in_aseprite", "open", picture)
+                report = self.run_script("edit.lua", folder, [{"act": "save"}] if opens else [])
+                refused = any("still open in another Aseprite window" in said for said in report["alerts"])
+                self.assertEqual(refused, not opens)
+                self.assertEqual((folder / "back" / "hero.png").is_file(), opens)
+                if not opens:
+                    self.assertEqual(kept.read_text(), "the first window's layers")
+                    self.assertEqual(json.loads(beat.read_text())["job"], DRAW)
+                shutil.rmtree(self.root / "jobs", ignore_errors=True)
+
+    def test_a_window_that_never_answers_gives_the_drawing_back_and_says_so(self):
         # A fresh sign of life from a window that has stopped reading.
         (self.work / "hero.open.json").write_text(json.dumps({"asset": "hero", "job": EDIT,
                                                                 "at": int(time.time()) + 2}))
         draw = self.job(DRAW, "draw_in_aseprite", "job", png(3, 3, [SKY] * 9), arguments=self.slime())
-        self.run_script("draw.lua", draw)
-        self.assertIn("It's back in the game", self.said(draw)["says"])
+        report = self.run_script("draw.lua", draw)
+        self.assertFalse(report["ran"])
+        self.assertIn("isn't answering, so nothing was drawn", self.said(draw)["problem"])
         self.assertFalse(list(self.work.glob("hero.draw-*")))
-        self.assertTrue((draw / "back" / "hero.png").is_file())
+        self.assertFalse((draw / "back" / "hero.png").is_file())
 
     def test_the_window_draws_only_drawings_studio_started_for_its_picture(self):
         gone, scale, other_game, pipe = ("a" * 24, "b" * 24, "c" * 24, "d" * 24)

@@ -13,7 +13,9 @@ Studio starts a separate Designer for this, even if Designer is already open.
 
 ## Avoid overwriting newer edits
 
-Work on one model's material in one window at a time. Avoid changing the model with another tool in Studio while Designer has it open: the next save replaces its maps.
+Work on one model's material in one window at a time. If it is still open in another Designer window, the bridge says so and opens nothing.
+
+Avoid changing the model with another tool in Studio while Designer has its material open. If you do, Studio refuses the next save from Designer, says so, and keeps the newer model in the game. Your material is safe in the Designer package. Close Designer and open the material again from Studio, then save it to put its maps on the newer model.
 
 ```cashel-call
 {

@@ -252,7 +252,7 @@ class TiledJob(unittest.TestCase):
         ran, said, back = self.run_job(
             [{"do": "resize", "width": 2, "height": 2, "x": -1, "y": 0}], more=more)
         self.assertEqual(ran.returncode, 0, ran.stderr)
-        self.assertEqual(said["says"], "Level 1: resized the level to 2 by 2 cells.")
+        self.assertEqual(said["says"], "Level 1: resized the level to 2 by 2 cells and removed 2 objects outside it.")
         level = json.loads((back / "maps" / "level.tmj").read_text(encoding="utf-8"))
         self.assertEqual((level["width"], level["height"]), (2, 2))
         self.assertEqual(level["layers"][0]["cells"], [[1, 2], [5, 6]])

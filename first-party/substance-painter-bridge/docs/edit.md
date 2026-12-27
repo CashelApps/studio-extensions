@@ -13,7 +13,9 @@ Studio starts a separate Painter for this, even if Painter is already open. It u
 
 ## Avoid overwriting newer edits
 
-Paint one model in one window at a time. Avoid changing it with another tool in Studio while Painter has it open. An older project can overwrite newer maps. If Studio or another window changed the model, use **Save As** to a different filename, close the project and reopen the current model from Studio.
+Paint one model in one window at a time. If its project is still open in another Painter window, the bridge says so and opens nothing.
+
+Avoid changing the model with another tool in Studio while Painter has it open. If you do, Studio refuses the next save from Painter, says so, and keeps the newer model in the game. Your paint is safe in the Painter project. Close it and open the model again from Studio. If only the model's maps changed, your project opens again and your next save replaces those maps. Undo in Studio brings them back.
 
 ```cashel-call
 {

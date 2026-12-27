@@ -10,7 +10,7 @@
   "skill": "skills/krita-bridge",
   "reaches": {
     "reads_game": "Sends the pictures you pick to Krita as PNG files.",
-    "changes_game": "Brings what Krita made back as a new copy of the same picture.",
+    "changes_game": "Replaces the picture in your game with what Krita made, everywhere it is used. Undo in Studio brings the old one back.",
     "apps": "Opens Krita on your pictures and runs this plugin's scripts in Krita's script runner to change them. One tool reads any Krita file (.kra) you or the assistant names, and changes nothing in it."
   },
   "studio_parts": [

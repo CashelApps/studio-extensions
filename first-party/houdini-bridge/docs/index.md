@@ -10,9 +10,9 @@ Use a Houdini Digital Asset (HDA) to generate a static mesh for a model in your 
 
 ## Approve a generator
 
-**An HDA can run code as you, even when inspected.** Review the file and its source first. Only the person who owns the computer should approve a generator. A matching digest confirms the file stayed the same after approval.
+**An HDA can run code as you, even when inspected.** Review the file and its source first. Only the person who owns the computer should approve a generator. A matching digest confirms the file stayed the same after approval. Always make the digest yourself: never use one that came with a file.
 
-Create a folder named **Cashel Houdini** in your home folder. Copy your trusted library there. Use up to 48 letters A–Z or a–z, digits, hyphens or underscores before its extension. Open a terminal in that folder and record its SHA-256 digest alongside the file. For a file named `tower.hda`, use one of these commands.
+Create a folder named **Cashel Houdini** in your home folder. Copy your trusted library there. Use up to 48 letters A to Z or a to z, digits, hyphens or underscores before its extension. Open a terminal in that folder and record its SHA-256 digest alongside the file. For a file named `tower.hda`, use one of these commands.
 
 - macOS: `shasum -a 256 tower.hda > tower.hda.sha256`
 - Linux: `sha256sum tower.hda > tower.hda.sha256`

@@ -857,7 +857,7 @@ def picture(texture, scene, pictures):
     path = cmds.getAttr(f"{texture}.fileTextureName") or ""
     missing = "One of the model's textures is missing, or isn't a PNG or JPEG file. Fix it in Maya, then save again."
     # Asking for one on another computer would sign in to that computer.
-    require(not path.startswith(("//", "\\\\")),
+    require(not path.replace("\\", "/").startswith("//"),
             "One of the model's textures is on another computer. Copy it to this one and choose the copy in Maya, "
             "then save again.")
     try:

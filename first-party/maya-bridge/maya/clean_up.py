@@ -16,6 +16,8 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import cashel_job as job  # noqa: E402
 
 TOOL = "clean_up_model"
+# How many of the groups it deleted the answer names.
+MOST_NAMED = 6
 
 
 def tidy(scene):
@@ -46,21 +48,25 @@ def tidy(scene):
 
 
 def empty_groups(root, maya):
-    """Delete groups under root that hold nothing and move no bone or mesh."""
+    """Delete groups under root that hold nothing and move no bone or mesh. Returns their names.
+
+    One under a bone stays, since games hang a sword or a hat on those.
+    """
     import maya.cmds as cmds
-    removed = 0
+    removed = []
     bones = set()
     for cluster in cmds.ls(type="skinCluster") or []:
         bones.update(cmds.ls(cmds.skinCluster(cluster, query=True, influence=True) or [], long=True))
     while True:
         gone = [node for node in maya.tree(root)
                 if cmds.nodeType(node) == "transform" and node not in bones
+                and not any(node.startswith(bone + "|") for bone in bones)
                 and not cmds.listRelatives(node, children=True, fullPath=True)
                 and not maya.animated(node, sum(maya.ATTRS.values(), ()), -1e9, 1e9)]
         if not gone:
             return removed
+        removed += [maya.exported_name(node) for node in gone]
         cmds.delete(gone)
-        removed += len(gone)
 
 
 def work(folder, handoff, entry):
@@ -97,7 +103,9 @@ def work(folder, handoff, entry):
     parts = [f"{maya.glb.triangles(before):,} to {maya.glb.triangles(scene):,} triangles",
              f"{maya.glb.vertices(before):,} to {maya.glb.vertices(scene):,} points"]
     if removed:
-        parts.append(f"{removed} empty group{'s' if removed != 1 else ''} removed")
+        named = ", ".join(f'"{job.short(name)}"' for name in removed[:MOST_NAMED])
+        more = f" and {len(removed) - MOST_NAMED} more" if len(removed) > MOST_NAMED else ""
+        parts.append(f"{len(removed)} empty group{'s' if len(removed) != 1 else ''} removed ({named}{more})")
     if prune > 0 and scene["skins"]:
         parts.append(f"skin weights under {prune:g} pruned")
     return "Maya cleaned up the model: " + ", ".join(parts) + "." + maya.lost(root)

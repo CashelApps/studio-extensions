@@ -46,7 +46,8 @@ def bring_in(folder, handoff, entry, path):
         previous = path[:-3] + "-previous-" + handoff["job"] + ".ma"
         job.require(os.path.isfile(path) and not os.path.lexists(previous))
         os.rename(path, previous)
-        tell("The model changed in Studio. Your previous Maya file is beside this one.")
+        tell("Your earlier Maya file doesn't match the model Studio has now, so it is kept beside this one, "
+             "with -previous- in its name.")
     pictures = job.checked(os.path.join(handoff["work"], "pictures", handoff["job"]))
     root = maya.from_glb(folder, entry, pictures)
     cmds.file(rename=path)

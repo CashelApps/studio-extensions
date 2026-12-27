@@ -21,7 +21,7 @@
 
 var cashelEdit = (function () {
     var UNSENT = "Your last save had not reached Studio, so it has been sent now.";
-    var PREVIOUS = "The picture changed in Studio. Your previous Photoshop file is beside this one, with \"previous\" in its name.";
+    var PREVIOUS = "Your earlier Photoshop file doesn't match the picture Studio has now, so it is kept beside this one, with \"previous\" in its name.";
     var STALE = "This picture changed in Studio since its Photoshop file was opened. Save that file under another name "
         + "if you want to keep it, close it, then choose Edit in Photoshop again.";
     var FAILED = "Studio could not open this picture in Photoshop. Check the PNG and your local work folder.";
@@ -168,9 +168,15 @@ var cashelEdit = (function () {
                 return cashel.openAt(at.path) !== null ? "open" : "closed";
             }
             cashel.require(which === "send");
-            cashel.quietly(function () {
-                sendSaved(folder, at);
-            });
+            // The person may be painting in another picture by now.
+            var front = cashel.activeNow();
+            try {
+                cashel.quietly(function () {
+                    sendSaved(folder, at);
+                });
+            } finally {
+                cashel.makeActive(front);
+            }
             return "sent";
         } catch (error) {
             return "problem\n" + line(cashel.isProblem(error) ? error.message : (which === "send" ? NOT_SENT : FAILED));

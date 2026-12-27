@@ -986,10 +986,47 @@ end
 -- game's copy.
 function J.still_ours(item, kept, note)
   if not item.content or item.content == "" or not J.exists(kept) then return false end
+  return J.taken(note) == item.content
+end
+
+-- How long an open window's last sign of life counts, in seconds: long
+-- enough for REAPER to render a long project without looking closed.
+J.OPEN_FOR = 120
+-- How often an open window gives one.
+J.BEAT = 5
+
+local function open_path(work, item)
+  return work .. "/" .. item.asset .. ".open.json"
+end
+
+local function read_open(work, item)
+  local text = read(open_path(work, item), 4097)
+  local ok, value = pcall(J.decode, text and #text <= 4096 and text or "")
+  return ok and J.is_object(value) and value or {}
+end
+
+-- Note that this window has the sound's project open.
+function J.say_open(work, item)
+  return (pcall(J.write, open_path(work, item), J.encode({ job = J.id, at = os.time() })))
+end
+
+-- Take this window's note away, never another window's.
+function J.say_closed(work, item)
+  if read_open(work, item).job == J.id then os.remove(open_path(work, item)) end
+end
+
+-- Whether another REAPER window has the sound's project open.
+function J.open_elsewhere(work, item)
+  local note = read_open(work, item)
+  return note.job ~= J.id and type(note.at) == "number" and math.abs(os.time() - note.at) <= J.OPEN_FOR
+end
+
+-- The copy of the sound Studio last took, from the note beside its
+-- project, or nil when there is none to read.
+function J.taken(note)
   local text = read(note, 4097)
-  if not text or #text > 4096 then return false end
-  local ok, value = pcall(J.decode, text)
-  return ok and J.is_object(value) and value.content == item.content
+  local ok, value = pcall(J.decode, text and #text <= 4096 and text or "")
+  if ok and J.is_object(value) and type(value.content) == "string" then return value.content end
 end
 
 -- REAPER may spell a path with other slashes or letter case, so two paths

@@ -382,6 +382,26 @@ class Bridge(unittest.TestCase):
         self.assertEqual(Path(self.place.work, name).read_text(), opened)
         self.assertEqual(self.kept("-unsent-"), [])
 
+    def test_another_windows_clothes_project_is_kept(self):
+        self.press()
+        first, mine = dict(self.place.env), self.md
+        other = Marvelous()
+        self.place.new_job(job_id="8123456789abcdef01234567")
+        self.press(other)
+        other.sew_shirt()
+        self.press(other)
+        theirs = Path(self.place.work, ASSET + ".zprj").read_text()
+        before = self.kept("-previous-")
+        mine.sew_shirt()
+        words = md_side.run(mine, first, home=self.place.root)
+        self.assertIn("Another window kept a clothes project", words)
+        added = [name for name in self.kept("-previous-") if name not in before]
+        self.assertEqual(len(added), 1)
+        self.assertEqual(Path(self.place.work, added[0]).read_text(), theirs)
+        # Sending again from the same window sets nothing more aside.
+        self.assertNotIn("Another window", md_side.run(mine, first, home=self.place.root))
+        self.assertEqual(self.kept("-previous-"), sorted(before + added))
+
     def test_clothes_that_never_reached_studio_are_kept(self):
         self.press()
         self.md.sew_shirt()

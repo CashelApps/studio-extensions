@@ -11,8 +11,8 @@ Select **Edit in Tiled** on a level in Assets. Tiled opens the level's map with 
 - An object whose name or class is `Start`, `Spawn`, `Player`, `PlayerStart`, `PlayerSpawn`, `SpawnPoint` or `StartPoint` (capitals, spaces and `_` don't matter) becomes a start point, as does one with a true bool property of one of those names. A checkpoint or respawn point is not a start point: name it something else, such as `Checkpoint`, and it comes in as a marker with its properties.
 - An object with the class `Solid`, `Collision`, `Collider`, `Wall` or `Blocked`, or on a layer with one of those names, becomes a solid shape when it is a rectangle or an ellipse.
 - **Save As** creates a separate map that Studio does not bring back. Pick a folder of your own for it: Tiled offers the folder Studio opened the map in, which is only for this edit.
-- If Tiled is already open, the level opens in a new tab there. Studio watches it until that Tiled closes.
-- Close Tiled to end the session. If Studio refused your last save, use **Save As** in a folder of your own first, so you have your work in a place you chose.
+- If Tiled is already open, the level opens in a new tab there. Studio watches it until that Tiled or Studio closes.
+- Close Tiled to end the session, and close it before Studio. A save made after Studio has closed doesn't reach the game, and Studio may remove it later. If Studio refused your last save, use **Save As** in a folder of your own first, so you have your work in a place you chose.
 - A setting you changed on a level object in Studio stays as you left it when the same setting is unchanged in Tiled. An object you deleted in Studio stays deleted, and objects you added inside the level in Studio stay.
 
 ## Avoid overwriting newer edits

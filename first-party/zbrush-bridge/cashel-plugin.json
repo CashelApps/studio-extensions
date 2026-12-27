@@ -19,7 +19,7 @@
     {
       "kind": "tool", "id": "sculpt_in_zbrush", "runs": "bridge", "bridge": "zbrush",
       "script": "zbrush/edit.py", "app": "open",
-      "description": "Open a static model in ZBrush. Use ZScript > Keep sculpt for bake to stage detail or Send full sculpt to update Studio with geometry only. Work on a duplicate to preserve materials.",
+      "description": "Open a static model in ZBrush. Save and close ZBrush first. ZScript > Keep sculpt for bake stages detail, and Send full sculpt updates Studio with geometry only. Work on a duplicate to preserve materials.",
       "input": "studio/asset.json",
       "faces": [
         { "socket": "tab.assets.item", "label": "Sculpt in ZBrush" },

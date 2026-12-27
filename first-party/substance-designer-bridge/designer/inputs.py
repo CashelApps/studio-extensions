@@ -70,7 +70,9 @@ def main():
             except Exception:
                 pass
     finally:
-        designing.quit_designer(app, run.package)
+        # Run by hand, outside a job of Studio's, this is the person's own Designer.
+        if folder is not None:
+            designing.quit_designer(app, run.package)
 
 
 designing.later(0, main)

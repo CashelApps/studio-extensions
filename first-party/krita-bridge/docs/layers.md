@@ -2,7 +2,7 @@
 
 Ask the assistant to build a picture up from others, such as "put moss over the stone, and darken it a little". The background tool keeps the picture at the bottom and adds layers over it. Each shows another picture of the game or one colour, with its own blend, opacity and place. The flat result goes into the same asset, where Undo reverses the change.
 
-The layers stay on this computer, so a later call can change one by its name: turn the moss down, move a badge or take a layer out. After one Undo, the next call goes on from the layers as they were before it. If the picture changes some other way, such as a new file, the next call starts again from the picture as it is. The answer says when either happens.
+The layers stay on this computer, so a later call can change one by its name: turn the moss down, move a badge or take a layer out. After one Undo, the next call goes on from the layers as they were before it. If the picture changes some other way, such as a new file, the next call starts again from the picture as it is. The answer says when either happens. The tool keeps only the layers of its last two calls, so once it has started again, one more call removes the older layers for good.
 
 - `layers` lists what to add or change, the lowest first. A new `name` adds a layer on top, and a name used before changes that layer. What you leave out stays as it was.
 - A layer shows an `asset` or a `colour`, such as `#3a5f2c`. List each picture it shows in `assets` too. Those pictures stay as they are.

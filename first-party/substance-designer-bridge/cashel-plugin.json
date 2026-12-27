@@ -10,7 +10,7 @@
   "skill": "skills/substance-designer-bridge",
   "reaches": {
     "reads_game": "Sends the model you pick to Substance 3D Designer as a GLB file.",
-    "changes_game": "Brings the model back with the material's maps on its materials, as a new copy of the same model.",
+    "changes_game": "Replaces the model in your game with one that has the material's maps on it, everywhere it is used. Undo in Studio brings the old one back.",
     "apps": "Opens Adobe Substance 3D Designer on your computer and runs this plugin's own scripts in it to read your model's material, compute its maps and write the model back."
   },
   "studio_parts": [

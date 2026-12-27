@@ -45,6 +45,7 @@ class Run:
         self.looked = 0
 
     def start(self):
+        self.check_closed()
         mesh = os.path.join(self.folder, self.entry["file"])
         self.shape = glb.shape(job.read_bytes(mesh))
         # A name several materials hold is said before anything is baked;
@@ -52,6 +53,10 @@ class Run:
         self.material = self.find_smart() if self.smart else None
         painting.create(self.sp, mesh, self.size)
         painting.when_ready(self.sp, lambda: self.step(self.bake_next))
+
+    def check_closed(self):
+        """The person may have this model's project open: never swap it under them."""
+        job.require(not job.open_elsewhere(self.work, self.entry, self.handoff["job"]), job.STILL_OPEN)
 
     def step(self, then, *values):
         """Run the next step from Painter's loop, and end the job on any problem."""
@@ -155,10 +160,16 @@ class Run:
     def export(self):
         data, count = painting.export_maps(self.sp, self.folder, self.entry)
         path = job.checked(os.path.join(self.work, self.entry["asset"] + ".spp"))
+        self.check_closed()
         kept = job.keep_previous(path, self.handoff["job"])
-        self.sp.project.save_as(path, self.sp.project.ProjectSaveMode.Full)
-        job.require(job.same_file(self.sp.project.file_path(), path),
-                    "Painter could not save the working project.")
+        try:
+            self.sp.project.save_as(path, self.sp.project.ProjectSaveMode.Full)
+            job.require(job.same_file(self.sp.project.file_path(), path),
+                        "Painter could not save the working project.")
+        except Exception:
+            if kept:
+                job.put_back(path, self.handoff["job"])
+            raise
         job.keep_notes(self.work, self.entry, self.shape)
         # Published last, so a job that fails before here brings nothing back.
         painting.publish_glb(self.folder, self.entry, data)

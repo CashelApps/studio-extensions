@@ -35,7 +35,17 @@ J.run("render_stems", function(job)
   -- still hold and the project itself is never changed.
   -- The copy, and what REAPER may keep of it (a backup, its undo history
   -- and timestamped copies), are removed before REAPER quits.
-  local name = song.asset .. "-stems-" .. J.id
+  -- One left by a job Studio had to stop goes first, once its job is gone.
+  local start = song.asset .. "-stems-"
+  for _, left in ipairs(J.list(job.work, J.MOST_NAMES)) do
+    local ours = left:sub(1, #start) == start and left:sub(#start + 1) or ""
+    local id, ending = ours:match("^(%x+)%.rpp(.*)$")
+    if id and #id == 24 and (ending == "" or ending == "-bak" or ending == "-UNDO")
+      and not J.exists(J.root .. "/jobs/" .. id) then
+      os.remove(job.work .. "/" .. left)
+    end
+  end
+  local name = start .. J.id
   local copy = job.work .. "/" .. name .. ".rpp"
   J.copy(base .. ".rpp", copy, "Could not read the REAPER project for " .. J.label(song) .. ". Close any program "
     .. "that may be holding it, such as a virus checker or a file sync app, then try again.")

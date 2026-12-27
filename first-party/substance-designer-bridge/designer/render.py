@@ -32,6 +32,8 @@ def run(app, folder):
     wanted = job.words(arguments, "material", 64)
     inputs = arguments.get("inputs", {})
     path = job.checked(os.path.join(handoff["work"], entry["asset"] + ".sbs"))
+    # The person may have this material open: their next save would undo this change.
+    job.require(not job.open_elsewhere(handoff["work"], entry, handoff["job"]), job.STILL_OPEN)
     made = not os.path.isfile(path)
     package = designing.starter(app, path) if made else designing.load(app, path)
     run.package = package
@@ -65,7 +67,9 @@ def main():
             except Exception:
                 pass
     finally:
-        designing.quit_designer(app, run.package)
+        # Run by hand, outside a job of Studio's, this is the person's own Designer.
+        if folder is not None:
+            designing.quit_designer(app, run.package)
 
 
 designing.later(0, main)

@@ -7,7 +7,7 @@ Use your own Adobe Photoshop to edit a picture, tile set or sprite sheet from de
 3. Switch the plugin on for the game.
 4. In Assets, choose the picture you want to change.
 
-The first time, macOS asks whether Cashel Studio may control Adobe Photoshop. Choose **Allow**. If you chose **Don't Allow**, open System Settings > Privacy & Security > Automation, find Cashel Studio and switch on Adobe Photoshop.
+The first time, macOS asks whether Cashel Studio may control Adobe Photoshop. Choose **Allow**. If you chose **Don't Allow**, open System Settings > Privacy & Security > Automation, find Cashel Studio and switch on Adobe Photoshop. That permission belongs to Cashel Studio and stays when you remove this plugin, so switch it off there if you no longer want it.
 
 [Edit in Photoshop](edit.md) opens the picture as a layered working file. [Make smaller in Photoshop](resize.md) halves the picture and [Make tileable in Photoshop](tile.md) blends its edges so it repeats without seams. Ask the assistant for other sizes, to [play an action](action.md) on a set of pictures, or to [export layers as sprites](layers.md). Each update changes every use of that asset as one change you can undo. Duplicate the asset first if you need a variant.
 

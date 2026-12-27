@@ -12,10 +12,12 @@ import shutil
 import struct
 import sys
 import tempfile
+import time
 import types
 import unittest
 import zlib
 from pathlib import Path
+from unittest import mock
 
 from catalog import ROOT
 
@@ -158,12 +160,15 @@ class Loop:
 
     def __init__(self):
         self.queue, self.quit, self.boxes = [], 0, []
+        self.beats, self.leaving = [], []
         loop = self
 
         class QTimer:
             @staticmethod
-            def singleShot(_ms, then):
-                loop.queue.append(then)
+            def singleShot(ms, then):
+                # An open window's sign of life comes round for as long as it
+                # is open: `beat` runs it when a test wants the next one.
+                (loop.beats if ms == 5000 else loop.queue).append(then)
 
         class QMessageBox:
             Information = 1
@@ -190,6 +195,8 @@ class Loop:
             def instance():
                 return QApplication
 
+            aboutToQuit = types.SimpleNamespace(connect=lambda then: loop.leaving.append(then))
+
             @staticmethod
             def quit():
                 loop.quit += 1
@@ -201,6 +208,16 @@ class Loop:
         self.modules = {"PySide6": types.ModuleType("PySide6"), "PySide6.QtCore": core,
                         "PySide6.QtWidgets": widgets}
         self.modules["PySide6"].QtCore, self.modules["PySide6"].QtWidgets = core, widgets
+
+    def beat(self):
+        beats, self.beats = self.beats, []
+        for then in beats:
+            then()
+
+    def leave(self):
+        """The person closes the app in the ordinary way."""
+        for then in self.leaving:
+            then()
 
     def run(self, most=500, strict=True):
         while self.queue and most:
@@ -728,7 +745,8 @@ class SharedCode(unittest.TestCase):
     def test_the_job_helpers_differ_only_in_their_names(self):
         def masked(path, slug, app):
             text = path.read_text()
-            return text.replace(slug, "SLUG").replace(f'EDIT = "edit_in_{app}"', 'EDIT = "EDIT"')
+            return (text.replace(slug, "SLUG").replace(f'EDIT = "edit_in_{app}"', 'EDIT = "EDIT"')
+                    .replace(app.capitalize(), "APP"))
         self.assertEqual(masked(PAINTER / "painter" / "cashel_job.py", "substance-painter-bridge", "painter"),
                          masked(DESIGNER / "designer" / "cashel_job.py", "substance-designer-bridge", "designer"))
 
@@ -1033,7 +1051,7 @@ class PainterTools(unittest.TestCase):
         held = []
         timer = loop.modules["PySide6.QtCore"].QTimer
         timer.singleShot = staticmethod(
-            lambda ms, then: held.append(then) if ms > 30000 else loop.queue.append(then))
+            lambda ms, then: (held if ms > 30000 else loop.beats if ms == 5000 else loop.queue).append(then))
         run_script(self, PAINTER / "painter" / "edit.py", job, painter.modules, loop)
         painter.emit("ProjectSaved")  # The plugin's own save, at last.
         self.assertIsNone(job.back())
@@ -1054,7 +1072,7 @@ class PainterTools(unittest.TestCase):
         self.assertEqual([c[0] for c in painter.calls][:2], ["create", "save_as"])
         painter.emit("ProjectSaved")
         self.assertIn("baseColorTexture", parse(job.back())[0]["materials"][0]["pbrMetallicRoughness"])
-        self.assertIn("Sent Crate to Studio", loop.boxes[-1])
+        self.assertIn("Handed Crate to Studio", loop.boxes[-1])
         painter.path = str(job.work / "other.spp")
         painter.emit("ProjectSaved")
         self.assertIn("separate", loop.boxes[-1])
@@ -1075,6 +1093,71 @@ class PainterTools(unittest.TestCase):
         self.assertEqual(painter.calls[0][0], "create")
         self.assertTrue((job.work / f"crate-previous-{JOB_ID}.spp").is_file())
         self.assertIn("shape changed", loop.boxes[0])
+
+    def test_a_project_open_in_a_window_is_never_swapped_or_opened_twice(self):
+        job, painter, loop = self.run_tool("edit_in_painter", "open", {})
+        note = job.work / "crate.open.json"
+        project = job.work / "crate.spp"
+        self.assertEqual(json.loads(note.read_text())["job"], JOB_ID)
+        # Saved elsewhere, the project is no longer the linked one.
+        painter.path = str(job.work / "other.spp")
+        loop.beat()
+        self.assertFalse(note.exists())
+        painter.path = str(project)
+        loop.beat()
+        self.assertTrue(note.exists())
+        loop.leave()
+        self.assertFalse(note.exists())
+
+        other = "f" * 24
+        for tool, way in (("texture_model", "job"), ("edit_in_painter", "open")):
+            for age, runs in ((0, False), (60, False), (180, True)):
+                with self.subTest(tool=tool, age=age):
+                    project.write_text("the person's paint")
+                    note.write_text(json.dumps({"job": other, "at": time.time() - age}))
+                    job.write(self.PLUGIN, tool, way, {"bake": False} if way == "job" else {})
+                    (job.folder / "said.json").unlink(missing_ok=True)
+                    _, painter, loop = self.run_tool(tool, way, {}, job=job)
+                    self.assertEqual(bool(painter.calls), runs)
+                    if not runs:
+                        said = job.said()["problem"] if way == "job" else loop.boxes[-1]
+                        self.assertIn("still open in another Painter window", said)
+                        self.assertEqual(project.read_text(), "the person's paint")
+                        self.assertEqual(json.loads(note.read_text())["job"], other)
+                    for old in job.work.glob("*-previous-*"):
+                        old.unlink()
+
+    def test_a_window_opened_while_a_job_runs_keeps_its_project(self):
+        job = Job(self, self.PLUGIN, "texture_model", "job", {"bake": False}, model())
+        project, note = job.work / "crate.spp", job.work / "crate.open.json"
+        loop = Loop()
+        painter = Painter(loop)
+        create = painter.modules["substance_painter"].project.create
+
+        def created(**given):
+            create(**given)
+            project.write_text("the person's paint")
+            note.write_text(json.dumps({"job": "f" * 24, "at": time.time()}))
+        painter.modules["substance_painter"].project.create = created
+        run_script(self, PAINTER / "painter" / "texture.py", job, painter.modules, loop)
+        self.assertIn("still open", job.said()["problem"])
+        self.assertIsNone(job.back())
+        self.assertEqual(project.read_text(), "the person's paint")
+
+    def test_a_job_that_cannot_save_puts_the_earlier_project_back(self):
+        job = Job(self, self.PLUGIN, "texture_model", "job", {"bake": False}, model())
+        project = job.work / "crate.spp"
+        project.write_text("the person's paint")
+        loop = Loop()
+        painter = Painter(loop)
+
+        def full(_path, _mode):
+            raise RuntimeError("no space left")
+        painter.modules["substance_painter"].project.save_as = full
+        run_script(self, PAINTER / "painter" / "texture.py", job, painter.modules, loop)
+        self.assertIn("problem", job.said())
+        self.assertEqual(project.read_text(), "the person's paint")
+        self.assertEqual(list(job.work.glob("*-previous-*")), [])
 
     def test_a_job_for_another_plugin_or_tool_is_refused(self):
         job = Job(self, "cashel.other", "texture_model", "job", {}, model())
@@ -1242,6 +1325,61 @@ class DesignerTools(unittest.TestCase):
         self.assertRegex(listed, r"\] and \d+ more \(name one with material")
         json.loads(listed[:listed.rindex("]") + 1])  # Whole entries only.
 
+    def test_a_material_open_in_a_window_is_never_changed_or_opened_twice(self):
+        job, designer, loop = self.run_tool("edit_in_designer", {})
+        note, package = job.work / "crate.open.json", job.work / "crate.sbs"
+        self.assertEqual(json.loads(note.read_text())["job"], JOB_ID)
+        designer.opened[0].path = str(job.work / "copy.sbs")
+        loop.beat()
+        self.assertFalse(note.exists())
+        designer.opened[0].path = str(package)
+        loop.beat()
+        self.assertTrue(note.exists())
+        loop.leave()
+        self.assertFalse(note.exists())
+
+        before = package.read_bytes()
+        for tool in ("render_material", "edit_in_designer"):
+            for age, runs in ((0, False), (60, False), (180, True)):
+                with self.subTest(tool=tool, age=age):
+                    note.write_text(json.dumps({"job": "f" * 24, "at": time.time() - age}))
+                    (job.folder / "said.json").unlink(missing_ok=True)
+                    _, designer, loop = self.run_tool(tool, {}, job=job)
+                    self.assertEqual(bool(designer.opened), runs)
+                    if not runs:
+                        said = job.said()["problem"] if tool == "render_material" else loop.boxes[-1]
+                        self.assertIn("still open in another Designer window", said)
+                        self.assertEqual(package.read_bytes(), before)
+                    before = package.read_bytes()
+        # Reading the sliders changes nothing, so it may run beside the window.
+        note.write_text(json.dumps({"job": "f" * 24, "at": time.time()}))
+        self.run_tool("list_material_inputs", {}, job=job)
+        self.assertIn("material", job.said()["says"])
+
+    def test_a_slider_script_run_by_hand_never_closes_the_person_s_designer(self):
+        for script in ("render_material", "list_material_inputs"):
+            job = Job(self, self.PLUGIN, script, "job", {}, model())
+            shutil.rmtree(job.folder)
+            loop = Loop()
+            designer = Designer(loop)
+            run_script(self, DESIGNER / "designer" / self.SCRIPTS[script], job, designer.modules, loop)
+            self.assertEqual(loop.quit, 0)
+
+    def test_a_save_made_while_the_last_one_is_sent_is_sent_next(self):
+        job, designer, loop = self.run_tool("edit_in_designer", {})
+        session = loop.leaving[0].__self__
+        sent, bring_back = [], sys.modules["cashel_designer"].bring_back
+
+        def slow(*given):
+            sent.append(1)
+            if len(sent) == 1:
+                session.send()
+            return bring_back(*given)
+        with mock.patch.object(sys.modules["cashel_designer"], "bring_back", slow):
+            session.send()
+            loop.run()
+        self.assertEqual(len(sent), 2)
+
     def test_editing_sends_each_save_of_the_linked_package(self):
         for callback in (True, False):
             job, designer, loop = self.run_tool("edit_in_designer", {}, callback=callback)
@@ -1259,7 +1397,7 @@ class DesignerTools(unittest.TestCase):
                 designer.callbacks[0](str(job.work / "crate.sbs"), True)
                 loop.run()
                 self.assertIsNotNone(job.back())
-                self.assertIn("Sent Crate", loop.boxes[-1])
+                self.assertIn("Handed Crate", loop.boxes[-1])
             else:
                 # Without a save callback the script looks at the file's stamp.
                 with open(job.work / "crate.sbs", "a") as package:

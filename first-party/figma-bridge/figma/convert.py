@@ -53,6 +53,8 @@ PLAIN_ATTRIBUTE = r"(?:class|id|title|aria-[a-z]+|role|disabled)"
 ATTRIBUTE = re.compile(r"^(?:@[a-zA-Z][\w.:-]*|(?::|v-bind:)" + PLAIN_ATTRIBUTE +
                        r"|v-(?:if|else-if|else|show|for)|" + PLAIN_ATTRIBUTE + r")$")
 SPECIAL = {"asset", "tag"}
+# The attributes that say when a layer shows.
+SHOWS = {"v-if", "v-show", "v-else", "v-else-if"}
 ASSET_ID = re.compile(r"^[A-Za-z0-9_][A-Za-z0-9_./-]{0,127}$")
 NAME_ATTRIBUTES = re.compile(r"\[([^\[\]]*)\]\s*$")
 ATTRIBUTE_TOKEN = re.compile(r"""\s*([^\s=]+)(?:\s*=\s*("[^"]*"|'[^']*'|[^\s"']+))?""")
@@ -316,6 +318,9 @@ class Converter:
         self.pictures = dict(pictures or {})
         self.notes = []
         self.fonts = {}
+        # What the layers' names make the screen do, by layer: the actions
+        # they send the game and when they show.
+        self.asks = {}
         self.rules = []
         self.count = 0
         self.needs = []
@@ -364,7 +369,7 @@ class Converter:
             return False
         if node.get("visible", True) is False:
             attributes, _, _ = layer_attributes(node.get("name", ""))
-            return any(k in ("v-if", "v-show", "v-else", "v-else-if") for k, _ in attributes)
+            return any(k in SHOWS for k, _ in attributes)
         return True
 
     def _image_fill(self, node):
@@ -387,7 +392,7 @@ class Converter:
             self.plan()
         images = images or {}
         self.drawn = set(drawn)
-        self.rules, self.count, self.notes, self.fonts = [], 0, [], {}
+        self.rules, self.count, self.notes, self.fonts, self.asks = [], 0, [], {}, {}
         body = []
         self._element(self.frame, None, body, images, root=True, depth=0)
         head = ["<style>",
@@ -430,6 +435,11 @@ class Converter:
         attributes, special, problems = layer_attributes(node.get("name", ""))
         for problem in problems:
             self._note(node, problem)
+        asks = " ".join(key if value is None else "%s=%s" % (key, value)
+                        for key, value in attributes if key.startswith("@") or key in SHOWS)
+        if asks:
+            layer = NAME_ATTRIBUTES.sub("", node.get("name", ""))
+            self.asks[plain(node.get("id"))] = [plain(layer, 40), plain(asks, 80)]
         style = self._place(node, parent, root, flow)
         tag = special.get("tag", "div")
         asset = special.get("asset") or self._mapped_asset(node)
@@ -891,11 +901,10 @@ class Converter:
         return "url(#%s)" % gid
 
 
-def marker(link):
-    """The first line of a screen made from Figma: says where it came from."""
-    return "<!-- Made from Figma by Bridge for Figma: file %s, frame %s. -->" % (
-        re.sub(r"[^A-Za-z0-9]", "", link.get("file", "")),
-        re.sub(r"[^0-9:;-]", "", link.get("node", "")))
+# The first line of a screen made from Figma. It doesn't name the file: a
+# screen goes wherever the game does, and with a file's key anybody could try
+# to open the design.
+MARKER = "<!-- Made from Figma by Bridge for Figma. -->"
 
 
 def whole(source):

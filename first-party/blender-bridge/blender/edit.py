@@ -68,12 +68,35 @@ def watch(folder, entries, path):
             time = os.stat(path).st_mtime_ns
             if time == seen["time"]:
                 return
-            shutil.copy2(path, job.checked(f"{path[:-6]}-previous-{time}.blend"))
+            theirs = job.checked(f"{path[:-6]}-previous-{time}.blend")
+            try:
+                shutil.copy2(path, theirs)
+            except OSError:
+                # A full disk can still rename. This save writes a new file.
+                os.replace(path, theirs)
             seen["time"] = time
             tell("Another window saved this model since it was opened here. Its file is kept beside this one, "
                  "with -previous- in its name.")
         except (OSError, job.Problem):
             tell("Another window may have saved this model since it was opened here. Use Save As to keep both.")
+
+    def listen():
+        # Ordinary handlers go when another file opens, so what is saved there
+        # never reaches this model.
+        bpy.app.handlers.save_pre.append(saving)
+        bpy.app.handlers.save_post.append(saved)
+
+    @bpy.app.handlers.persistent
+    def loaded(*_):
+        """Follow the model's file again when it is opened again here, and say so when another is."""
+        try:
+            if os.path.realpath(bpy.data.filepath) == path:
+                seen["time"] = os.stat(path).st_mtime_ns
+                listen()
+            else:
+                tell("Another file is open, so saves don't go to Studio. Open the model's own file again to go on.")
+        except OSError:
+            tell("The model's own file is missing. Open the model again from Studio.")
 
     def saved(*_):
         try:
@@ -86,10 +109,9 @@ def watch(folder, entries, path):
             tell(str(error) if isinstance(error, job.Problem)
                  else "Blender saved your work, but Studio could not receive the GLB. Check the link and retry.")
 
-    # An ordinary handler is removed when another file opens. Register only
-    # after our initial save, so opening the bridge never updates the game.
-    bpy.app.handlers.save_pre.append(saving)
-    bpy.app.handlers.save_post.append(saved)
+    # Only after our initial save, so opening the bridge never updates the game.
+    listen()
+    bpy.app.handlers.load_post.append(loaded)
 
 
 def still_ours(path, work, entries):
@@ -123,7 +145,8 @@ def bring_in(folder, handoff, path):
         previous = path[:-6] + "-previous-" + handoff["job"] + ".blend"
         job.require(os.path.isfile(path) and not os.path.lexists(previous))
         os.rename(path, previous)
-        tell("The model changed in Studio. Your previous Blender file is beside this one.")
+        tell("Your earlier Blender file doesn't match the model Studio has now, so it is kept beside this one, "
+             "with -previous- in its name.")
     job.finished(bpy.ops.wm.save_as_mainfile(filepath=path), "Blender could not save the working file.")
     job.require(os.path.isfile(path) and os.path.realpath(bpy.data.filepath) == path)
     for entry in handoff["objects"]:

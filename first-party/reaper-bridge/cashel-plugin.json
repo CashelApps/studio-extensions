@@ -10,7 +10,7 @@
   "skill": "skills/reaper-bridge",
   "reaches": {
     "reads_game": "Sends the sounds and music you pick to REAPER as WAV files.",
-    "changes_game": "Brings what REAPER made back as a new copy of the same sound.",
+    "changes_game": "Replaces the sound in your game with what REAPER made, everywhere it is used. Undo in Studio brings the old one back.",
     "apps": "Opens REAPER, the audio program on your computer, and runs this plugin's own scripts in it to read, change and render your sounds."
   },
   "studio_parts": [

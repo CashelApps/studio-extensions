@@ -18,6 +18,9 @@ import os
 import re
 import sys
 
+# Python would otherwise write its cache into the plugin's own folder.
+sys.dont_write_bytecode = True
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 if HERE not in sys.path:
     sys.path.insert(0, HERE)
@@ -35,6 +38,8 @@ MOST_LINKS = 64
 MOST_PICTURE_MAP = 32
 # How many pages of one screen file a fingerprint reads at most.
 MOST_PAGES = 64
+# How many layers' actions and conditions a screen's link remembers.
+MOST_ASKS = 64
 # The most pictures one frame may ask Figma for.
 MOST_PICTURES = 64
 PICTURE_TYPES = {b"\x89PNG": "image/png", b"\xff\xd8\xff": "image/jpeg"}
@@ -155,9 +160,9 @@ class Studio:
         """Whether `screen` differs from what this program last wrote there.
         Its size, as `screens` last read it, tells for a change in the part of
         a picture's line the Studio's reader leaves out; its lines tell for
-        everything else."""
+        everything else. With no record of what was written, it may well."""
         if not link.get("fingerprint"):
-            return False
+            return True
         size, written = self.sizes.get(screen), link.get("bytes")
         if size is not None and written is not None and size != written:
             return True
@@ -308,8 +313,7 @@ def make_screen(figma, studio, key, node, frame, screen, options, version=None):
                                   keep_background=options.get("keep_background"), pictures=pictures)
     needs = converter.plan()
     bare = converter.build({})
-    link = {"file": key, "node": node}
-    head = convert.marker(link) + "\n"
+    head = convert.MARKER + "\n"
     budget = convert.SCREEN_LIMIT - convert.SCREEN_MARGIN - len(head.encode("utf-8")) - len(bare.encode("utf-8"))
     if budget < 0:
         raise ToolError("Frame %s makes a screen of %d KB, over the 128 KB a game screen holds. Link a "
@@ -330,7 +334,7 @@ def make_screen(figma, studio, key, node, frame, screen, options, version=None):
     fonts = [{"family": convert.plain(family), "styles": sorted(styles)}
              for family, styles in sorted(converter.fonts.items())]
     return source, {"pictures": len(images), "left_out": left, "missing": got["missing"],
-                    "fonts": fonts, "notes": list(converter.notes)}
+                    "fonts": fonts, "notes": list(converter.notes), "asks": dict(list(converter.asks.items())[:MOST_ASKS])}
 
 
 def options_of(arguments, kept=None):
@@ -375,6 +379,20 @@ def words_for(made):
                   "again later, or add them to the game's assets and name each with `pictures`."
                   % said_names(made["missing"]))
     return words + font_words(made["fonts"])
+
+
+def asks_words(screen, before, now):
+    """What an update changed in the actions a screen sends or when its layers
+    show, which anybody who can edit the design can change."""
+    if not isinstance(before, dict):
+        return []
+    said = []
+    for word, asks, other in (("new", now, before), ("gone", before, now)):
+        changed = ["%s: %s" % tuple(asks[layer]) for layer in asks if asks[layer][1] != other.get(layer, ["", ""])[1]]
+        if changed:
+            said.append("%s %s%s" % (word, said_names(changed),
+                                     " and %d more" % (len(changed) - 8) if len(changed) > 8 else ""))
+    return ["%s: %s" % (screen, "; ".join(said))] if said else []
 
 
 CHANGED_HERE = ("Screen %s has been changed in the Studio since it came from Figma. Say `replace: true` to write "
@@ -423,7 +441,7 @@ def screen_from_figma(studio, figma, arguments):
     links[screen] = {"file": key, "node": node, "name": convert.plain(frame.get("name")),
                      "version": data.get("version"), "modified": data.get("lastModified"),
                      "fingerprint": convert.fingerprint(source), "whole": convert.whole(source),
-                     "bytes": len(source.encode("utf-8")),
+                     "bytes": len(source.encode("utf-8")), "asks": made["asks"],
                      "options": options}
     studio.keep_links(links, [screen])
     says = "%s screen %s from Figma frame %s." % ("Updated" if existing else "Made", screen,
@@ -461,7 +479,7 @@ def update_figma_screens(studio, figma, arguments):
     mine = bool(arguments.get("replace_my_changes"))
     present = set(studio.screens())
     report = {"updated": [], "unchanged": [], "skipped": []}
-    sources, notes, fonts, left, missing = {}, [], {}, [], []
+    sources, notes, fonts, left, missing, asks = {}, [], {}, [], [], []
     by_file, hand_changed = {}, set()
     for screen in screens:
         if screen not in present:
@@ -506,6 +524,7 @@ def update_figma_screens(studio, figma, arguments):
             links[screen]["fingerprint"] = print_
             links[screen]["whole"] = all_of_it
             links[screen]["bytes"] = len(source.encode("utf-8"))
+            links[screen]["asks"] = made["asks"]
             sources[screen] = (source, made)
     # Asking Figma takes a while, and somebody may have worked on a screen
     # meanwhile: what they did there stays.
@@ -517,6 +536,7 @@ def update_figma_screens(studio, figma, arguments):
             notes.extend("%s: %s" % (screen, n) for n in made["notes"][:10])
             left.extend("%s: %s" % (screen, convert.quoted(n)) for n in made["left_out"][:8])
             missing.extend("%s: %s" % (screen, convert.quoted(n)) for n in made["missing"][:8])
+            asks.extend(asks_words(screen, before[screen].get("asks"), made["asks"]))
             for font in made["fonts"]:
                 fonts.setdefault(font["family"], set()).update(font["styles"])
             continue
@@ -541,6 +561,8 @@ def update_figma_screens(studio, figma, arguments):
                                                        "is" if len(report["unchanged"]) == 1 else "are"))
     for skipped in report["skipped"]:
         parts.append("Left %s as it is: %s." % (skipped["screen"], skipped["why"].rstrip(".")))
+    if asks:
+        parts.append("The design changed what its layers send the game or when they show. %s." % ". ".join(asks[:8]))
     if left:
         parts.append("Pictures left out for room: %s." % ", ".join(left[:8]))
     if missing:

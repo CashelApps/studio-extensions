@@ -47,8 +47,9 @@ local function aim(project, item)
 end
 
 -- What the bridge keeps beside a sound's project: a fingerprint of the
--- project as it was when its last save went to Studio, and the copy of
--- the sound it was made from. Anything unexpected in it is dropped.
+-- project as it was when its last save went to Studio, the sound Studio
+-- had then, and the copy of the sound the project was made from. Anything
+-- unexpected in it is dropped.
 local function hex(value)
   return type(value) == "string" and #value == 24 and value:match("^[0-9a-f]+$") ~= nil
 end
@@ -59,6 +60,7 @@ local function recall(path)
   local ok, value = pcall(J.decode, text or "")
   if not (text and #text <= 65536 and ok and J.is_object(value)) then return record end
   if type(value.sent) == "string" and value.sent:match("^%x+$") then record.sent = value.sent end
+  if type(value.over) == "string" and #value.over <= 4096 then record.over = value.over end
   if hex(value.media) then record.media = value.media end
   return record
 end
@@ -138,13 +140,18 @@ local function prune(record, media, work)
   end
 end
 
-local linked
+local linked, held
 local ok, unsent = pcall(function()
   local job = J.start("edit_in_reaper", "open")
   J.check_reaper()
   J.check(#job.objects == 1, "Choose exactly one sound and start this tool again.")
   local item = job.objects[1]
   reaper.RecursiveCreateDirectory(job.work, 0)
+  -- Two windows on one project would each save over the other's work.
+  J.check(not J.open_elsewhere(job.work, item), "This sound is still open in another REAPER window, so it was "
+    .. "not opened again. Go on there, or close it first. If REAPER stopped by itself, wait two minutes and try again.")
+  held = { work = job.work, item = item }
+  J.say_open(job.work, item)
   local base = job.work .. "/" .. item.asset
   local kept, note, mine = base .. ".rpp", base .. ".studio.json", base .. ".bridge.json"
   local media = base .. "-media"
@@ -153,9 +160,11 @@ local ok, unsent = pcall(function()
   local fresh = not J.still_ours(item, kept, note)
   if not fresh then
     -- A save made as the project closed never reached Studio: the project
-    -- differs from the one last sent, so it is sent now.
+    -- differs from the one last sent, so it is sent now. So is one that was
+    -- sent but not taken, as when Studio had closed: the sound is still the
+    -- one Studio had before it.
     local hash = linked_hash(kept, item)
-    unsent = record.sent ~= nil and hash ~= record.sent
+    unsent = record.sent ~= nil and (hash ~= record.sent or record.over == item.content)
     project = J.open(kept)
   else
     if J.exists(kept) then
@@ -169,7 +178,7 @@ local ok, unsent = pcall(function()
     reaper.RecursiveCreateDirectory(media, 0)
     local sound = media .. "/" .. J.id .. ".wav"
     J.copy(item.path, sound)
-    record.media, record.sent = J.id, nil
+    record.media, record.sent, record.over = J.id, nil, nil
     J.write(kept, J.BLANK)
     project = J.open(kept)
     local shape = item.shape
@@ -189,11 +198,11 @@ local ok, unsent = pcall(function()
     "Could not save the REAPER project. Allow REAPER to write in Studio's work folder.")
   if fresh then J.write(note, J.encode({ content = item.content or "" })) end
   local hash = linked_hash(kept, item)
-  if not unsent then record.sent = hash end
+  if not unsent then record.sent, record.over = hash, nil end
   if moved then pcall(prune, record, media, job.work) end
-  linked = { item = item, kept = kept, mine = mine, record = record, project = project,
+  linked = { item = item, kept = kept, note = note, mine = mine, record = record, project = project,
     target = J.folder .. "/render/" .. item.asset .. ".wav", hash = hash, mono = item.shape.channels == 1,
-    count = reaper.GetProjectStateChangeCount(project), size = -1, steady = 0, next = 0, told = false }
+    count = reaper.GetProjectStateChangeCount(project), size = -1, steady = 0, next = 0, beat = 0, told = false }
   keep(linked)
   if moved then
     message("The sound changed in Studio since you last edited it here, so this is a new project made "
@@ -202,7 +211,12 @@ local ok, unsent = pcall(function()
   return unsent
 end)
 
+local function let_go()
+  if held then pcall(J.say_closed, held.work, held.item) end
+end
+
 if not ok then
+  let_go()
   message(J.problem() or "Check the sound and allow REAPER to read and write this Studio job.")
   return
 end
@@ -238,8 +252,10 @@ local function ours()
 end
 
 -- Render the saved project and send it. True once it has gone, and then
--- the save is remembered as sent.
-local function render(project)
+-- the save is remembered as sent, with the sound Studio had before it. A
+-- save sent again as the project opened (`again`) is not sent a third time.
+local function render(project, again)
+  local before = J.taken(linked.note)
   local current = reaper.EnumProjects(-1)
   if current ~= project then reaper.SelectProjectInstance(project) end
   aim(project, linked.item)
@@ -256,7 +272,7 @@ local function render(project)
   elseif not hand_over(true) then
     message("Your REAPER project is saved. Studio could not receive the sound. Check file access and save again.")
   else
-    linked.record.sent = linked.hash
+    linked.record.sent, linked.record.over = linked.hash, not again and before or nil
     keep(linked)
     return true
   end
@@ -267,6 +283,7 @@ end
 -- is said plainly, and goes the next time the sound is opened.
 local function gone()
   hand_over(true)
+  let_go()
   if linked.told then return end
   linked.told = true
   local hash = J.hash_file(linked.kept)
@@ -297,6 +314,10 @@ local function watch()
       gone()
       return
     end
+    if now >= linked.beat then
+      linked.beat = now + J.BEAT
+      J.say_open(held.work, held.item)
+    end
     -- A save leaves the project clean after a change. The file is read
     -- only then, and a render runs only when what was saved isn't what
     -- Studio last got, so a save after one that didn't go tries again.
@@ -322,11 +343,14 @@ local function watch()
 end
 
 if unsent then
-  local sent_ok, sent = pcall(render, linked.project)
+  local sent_ok, sent = pcall(render, linked.project, true)
   if sent_ok and sent then
     message("Your last save of " .. J.label(linked.item) .. " had not reached Studio, so it was sent now.")
   end
 end
 
-reaper.atexit(function() pcall(hand_over, true) end)
+reaper.atexit(function()
+  pcall(hand_over, true)
+  let_go()
+end)
 watch()

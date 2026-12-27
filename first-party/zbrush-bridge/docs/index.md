@@ -7,7 +7,7 @@ In Customize, check both program paths, approve the plugin if you trust it and e
 ## Start with a copy
 
 1. Duplicate one static, unpainted GLB asset. Changing it affects every object using that asset. Use a self-contained triangle mesh without animation, skinning, morph targets or required extensions. The bridge flattens the active scene into one shape. It leaves out materials, paint, UVs and the node hierarchy.
-2. Save your work and start with ZBrush closed: bringing in a model can replace the tool you have selected in a window that is already open. Select **Sculpt in ZBrush** in Assets or Objects. The bridge opens the last matching saved geometry or sends the current model. Place the imported tool on the canvas, enter Edit mode and sculpt by hand on that subtool. Keep the whole mesh visible.
+2. Save your work and start with ZBrush closed: bringing in a model can replace the tool you have selected in a window that is already open. ZBrush asks you before the model comes in, so choose Cancel if anything there isn't saved. Select **Sculpt in ZBrush** in Assets or Objects. The bridge opens the last matching saved geometry or sends the current model, and says which. Place the imported tool on the canvas, enter Edit mode and sculpt by hand on that subtool. Keep the whole mesh visible.
 3. Check ZBrush's OBJ import and export settings on an asymmetric test model before detailed edits. Keep the same axis conventions, flips, scale and offsets on both sides. A mismatch can mirror, rotate or move the result. Leave the tool's scale and offset settings alone after import.
 4. Save your ZBrush project separately. Choose **ZScript → Keep sculpt for bake** to keep a local copy of the active subtool's triangles and quads. This leaves the game unchanged. Close ZBrush and select the same Studio model.
 
@@ -31,7 +31,7 @@ With the plugin on, you can ask the assistant in the game's chat, in your own wo
 
 - Use one editing window per model. Keep the game open. If the Studio model changes elsewhere, close the older session, then reopen the current model. A different GLB requires its own sculpt. Reopen after an external edit or a return that resized textures.
 - The bridge accepts GLBs up to 192 MiB and up to two million triangles after splitting quads. Hidden Blender jobs stop after ten minutes. Try smaller maps or a less dense sculpt if a job runs out of time.
-- The work area keeps up to two geometry copies per model. Only the latest matching geometry reopens. Subdivision levels, masks and layers stay in your separate ZBrush project. Keep that file for recovery.
+- The work area keeps up to two geometry copies per model. Only the latest matching geometry reopens. If the model has changed in the game since, the game's model opens and the bridge says that your kept sculpt was left out; keeping two new sculpts removes it. The copies stay on your computer until you delete them. Subdivision levels, masks and layers stay in your separate ZBrush project. Keep that file for recovery.
 
 ## Examples
 

@@ -940,9 +940,12 @@ class Edit(Bridge):
         self.assertTrue(until(lambda: self.back() == (2, 1, [RED, MAGENTA])))
         self.assertEqual(len(image.layers), 3)
 
-        # File > Overwrite hero.png writes Studio's PNG in the job folder.
+        # File > Overwrite hero.png writes only Studio's PNG in the job folder.
+        # The working file is saved with it, so its layers don't fall behind.
+        image.layers[1].pixels = [WHITE, WHITE]
         (folder / "out" / "hero.png").write_bytes(png(2, 1, [WHITE, WHITE]))
         self.assertTrue(until(lambda: self.back() == (2, 1, [WHITE, WHITE])))
+        self.assertEqual(shown(xcf.read_bytes()), [WHITE, WHITE])
 
         # Save As makes a separate copy, and GIMP says so once.
         self.gimp.person_saves(image, str(self.root / "copy.xcf"))
@@ -977,7 +980,7 @@ class Edit(Bridge):
         self.assertEqual(shown(previous.read_bytes()), [RED])
         self.assertEqual(shown(xcf.read_bytes()), [WHITE])
         self.assertEqual(json.loads((self.work / "hero.studio.json").read_text()), {"content": "v2"})
-        self.assertIn("previous GIMP file", self.gimp.messages[-1])
+        self.assertIn("Your earlier GIMP file doesn't match", self.gimp.messages[-1])
         self.assertIsNone(self.back())
 
     def test_a_save_made_just_before_quitting_is_sent_next_time(self):
@@ -1005,6 +1008,65 @@ class Edit(Bridge):
         self.close(*self.start(folder))
         self.assertIsNone(self.back())
         self.assertEqual(len(self.gimp.messages), 1)
+
+    def test_a_second_save_studio_never_saw_is_sent_next_time_whatever_the_clock_says(self):
+        folder = self.job("edit_in_gimp", picture=(1, 1, [RED]))
+        image, thread = self.start(folder)
+        self.close(image, thread)
+        # Saved again and GIMP quit at once. Studio's note on the save before
+        # it came a moment later, so it is the newer of the two.
+        xcf, note = self.work / "hero.xcf", self.work / "hero.studio.json"
+        image.layers[0].pixels = [MAGENTA]
+        self.gimp.person_saves(image, str(xcf))
+        saved = xcf.stat().st_mtime_ns
+        os.utime(note, ns=(saved + 10**9, saved + 10**9))
+
+        folder = self.job("edit_in_gimp", picture=(1, 1, [RED]))
+        image, thread = self.start(folder)
+        self.assertTrue(until(lambda: self.back() == (1, 1, [MAGENTA])))
+        self.close(image, thread)
+
+    def test_an_overwrite_just_before_closing_leaves_a_working_file_that_matches_it(self):
+        folder = self.job("edit_in_gimp", picture=(1, 1, [RED]))
+        image, thread = self.start(folder)
+        xcf = self.work / "hero.xcf"
+        source = folder / "out" / "hero.png"
+        image.valid = False
+        source.write_bytes(png(1, 1, [MAGENTA]))
+        later = xcf.stat().st_mtime_ns + 10**9
+        os.utime(source, ns=(later, later))
+        thread.join(10)
+        self.assertFalse(thread.is_alive())
+        if self.back() is None:
+            self.skipTest("the window was seen to close before the overwrite")
+        self.assertEqual(self.back(), (1, 1, [MAGENTA]))
+        self.assertEqual(shown(xcf.read_bytes()), [MAGENTA])
+        previous = self.work / f"hero-previous-{JOB_ID}-layers.xcf"
+        self.assertEqual(shown(previous.read_bytes()), [RED])
+
+    def test_a_second_window_never_opens_the_same_working_file(self):
+        folder = self.job("edit_in_gimp", picture=(1, 1, [RED]))
+        image, thread = self.start(folder)
+        beat = self.work / "hero.open.json"
+        self.assertEqual(json.loads(beat.read_text())["job"], JOB_ID)
+        self.close(image, thread)
+        self.assertFalse(beat.exists())
+
+        other = "f" * 24
+        for age, opens in ((0, False), (60, False), (180, True)):
+            with self.subTest(age=age):
+                self.gimp.messages.clear()
+                displays = len(self.gimp.displays)
+                beat.write_text(json.dumps({"job": other, "at": time.time() - age}))
+                folder = self.job("edit_in_gimp", picture=(1, 1, [RED]))
+                if opens:
+                    self.close(*self.start(folder))
+                    self.assertFalse(beat.exists())
+                    continue
+                self.batch("open", self.scripts / "edit.py", stand_ins(self.gimp), folder)
+                self.assertEqual(len(self.gimp.displays), displays)
+                self.assertIn("still open in another GIMP window", self.gimp.messages[0])
+                self.assertEqual(json.loads(beat.read_text())["job"], other)
 
     def test_a_refused_hand_off_is_told_in_gimp_and_opens_nothing(self):
         folder = self.job("edit_in_gimp", change=lambda h: h.update(way="job"))

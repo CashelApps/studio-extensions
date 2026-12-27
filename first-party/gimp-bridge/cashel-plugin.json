@@ -10,7 +10,7 @@
   "skill": "skills/gimp-bridge",
   "reaches": {
     "reads_game": "Sends the picture you pick to GIMP as a PNG file.",
-    "changes_game": "Brings what GIMP made back as a new copy of the same picture.",
+    "changes_game": "Replaces the picture in your game with what GIMP made, everywhere it is used. Undo in Studio brings the old one back.",
     "apps": "Opens GIMP, the free image editor on your computer, and runs this plugin's own scripts in it to read, change and write back your picture."
   },
   "studio_parts": [

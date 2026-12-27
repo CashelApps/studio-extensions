@@ -18,6 +18,7 @@ import random
 import shutil
 import struct
 import tempfile
+import time
 import unittest
 
 try:
@@ -109,7 +110,7 @@ class Bridge(unittest.TestCase):
         self.work = os.path.join(self.root, "work", "cashel.reaper-bridge", "game1")
         os.makedirs(self.work)
         self.env = os.environ.get("CASHEL_BRIDGE_JOB")
-        self.jobs = 0
+        self.jobs, self.window = 0, None
         self.use_job(JOB_ID)
 
     def use_job(self, job_id):
@@ -665,10 +666,13 @@ class Bridge(unittest.TestCase):
 
     def open_edit(self, content="c1", sound=None, setup=None):
         self.sound("theme", sound or tone(1.0, amp=0.3, channels=2), name="Theme", content=content)
-        return self.run_tool("edit_in_reaper", "edit.lua", way="open", setup=setup)
+        self.window = self.run_tool("edit_in_reaper", "edit.lua", way="open", setup=setup)
+        return self.window
 
-    def again(self, content="c1", sound=None, setup=None):
-        """Studio opens the sound again, in a new job."""
+    def again(self, content="c1", sound=None, setup=None, close=True):
+        """Studio opens the sound again, in a new job, once REAPER has closed."""
+        if close and self.window:
+            self.window.exit()
         self.jobs += 1
         self.use_job(f"{self.jobs:024x}")
         return self.open_edit(content, sound, setup)
@@ -680,6 +684,16 @@ class Bridge(unittest.TestCase):
             for path in paths:
                 standin.locked[path] = True
         return setup
+
+    def take(self, content):
+        """Studio takes what came back, and notes which copy of the sound that is."""
+        os.remove(os.path.join(self.job, "back", "theme.wav"))
+        with open(os.path.join(self.work, "theme.studio.json"), "w") as f:
+            json.dump({"content": content}, f)
+
+    def note(self):
+        with open(os.path.join(self.work, "theme.open.json")) as f:
+            return json.load(f)
 
     def media(self, job_id):
         return os.path.join(self.work, "theme-media", job_id + ".wav")
@@ -800,11 +814,84 @@ class Bridge(unittest.TestCase):
         self.change_and_save(s, 0.5)
         s.tick(0.5)
         self.assertTrue(self.has_back("theme"))
+        self.take("c2")
         s.close(s.current)
         s.tick(0.5)
         self.assertEqual(self.messages(s), [])
-        s = self.again("c1")
+        s = self.again("c2")
+        self.assertEqual(self.messages(s), [])
         self.assertEqual(s.renders, 0)
+
+    def test_edit_sends_a_save_studio_never_took_next_time(self):
+        s = self.open_edit("c1")
+        self.change_and_save(s, 0.5)
+        # Studio had closed, so nothing took this one.
+        s.tick(0.5)
+        self.assertTrue(self.has_back("theme"))
+        s = self.again("c1")
+        self.assertIn("had not reached Studio, so it was sent now", self.messages(s)[0])
+        _, _, out = self.back("theme")
+        self.assertAlmostEqual(db(peak(out)), db(0.15), delta=0.1)
+        # A save that leaves the sound as it was is sent once more, not every time.
+        s = self.again("c1")
+        self.assertEqual(self.messages(s), [])
+        self.assertEqual(s.renders, 0)
+
+    def test_edit_refuses_a_second_window_while_one_is_open(self):
+        s = self.open_edit("c1")
+        first = self.job_id
+        self.assertEqual(self.note()["job"], first)
+        self.assertAlmostEqual(self.note()["at"], time.time(), delta=5)
+        self.change_and_save(s, 0.5)
+        with open(os.path.join(self.work, "theme.rpp")) as f:
+            saved = f.read()
+        for content in ("c1", "c2"):
+            second = self.again(content, close=False)
+            self.assertIn("still open in another REAPER window", self.messages(second)[0])
+            self.assertEqual(len(second.defers), 0)
+            self.assertEqual(second.renders, 0)
+            second.exit()
+        with open(os.path.join(self.work, "theme.rpp")) as f:
+            self.assertEqual(f.read(), saved)
+        self.assertEqual([n for n in os.listdir(self.work) if "-previous-" in n], [])
+        self.assertEqual(self.note()["job"], first)
+
+    def test_edit_says_it_is_open_until_it_closes(self):
+        s = self.open_edit("c1")
+        path = os.path.join(self.work, "theme.open.json")
+        old = {"job": self.job_id, "at": 5}
+        with open(path, "w") as f:
+            json.dump(old, f)
+        s.tick(1)
+        s.tick(5)
+        self.assertAlmostEqual(self.note()["at"], time.time(), delta=5)
+        s.close(s.current)
+        s.tick(0.5)
+        self.assertFalse(os.path.exists(path))
+        # REAPER quitting with the project open takes the note away too.
+        s = self.again("c1")
+        self.assertTrue(os.path.exists(path))
+        s.exit()
+        self.assertFalse(os.path.exists(path))
+
+    def test_edit_opens_again_after_reaper_stopped_by_itself(self):
+        self.open_edit("c1")
+        path = os.path.join(self.work, "theme.open.json")
+        for note in ({"job": "f" * 24, "at": time.time() - 200}, {"job": "f" * 24}, [], {"at": "now"}):
+            with open(path, "w") as f:
+                json.dump(note, f)
+            s = self.again("c1")
+            self.assertEqual(self.messages(s), [])
+            self.assertEqual(self.note()["job"], self.job_id)
+        with open(path, "w") as f:
+            f.write("{")
+        self.assertEqual(self.messages(self.again("c1")), [])
+
+    def test_edit_that_could_not_open_leaves_no_note(self):
+        self.open_edit("c1")
+        s = self.again("c1", setup=self.locking(os.path.join(self.work, "theme.rpp")))
+        self.assertIn("could not read the REAPER project", self.messages(s)[0])
+        self.assertFalse(os.path.exists(os.path.join(self.work, "theme.open.json")))
 
     def test_edit_save_as_unlinks(self):
         s = self.open_edit()
@@ -1054,6 +1141,13 @@ class Bridge(unittest.TestCase):
         theirs = os.path.join(backups, "theme-2026-12-01_120000.rpp-bak")
         with open(theirs, "w") as f:
             f.write("theirs")
+        # A job Studio had to stop left its copy. One still running, and a
+        # project of the person's own with a name like it, stay.
+        running = "a" * 24
+        os.makedirs(os.path.join(self.root, "jobs", running))
+        stay = [f"theme-stems-{running}.rpp", "theme-stems-mine.rpp"]
+        for name in stay + [f"theme-stems-{'b' * 24}.rpp", f"theme-stems-{'b' * 24}.rpp-bak"]:
+            shutil.copy(kept, os.path.join(self.work, name))
         s = self.run_tool("render_stems", "stems.lua",
                           {"asset": "theme", "assets": ["theme_drums", "theme_bass"], "tracks": ["drums", " Bass"]},
                           setup=lambda s: setattr(s, "backups", True))
@@ -1070,7 +1164,7 @@ class Bridge(unittest.TestCase):
         self.assertLess(peak(bass[: rate // 2 - 1]), 0.001)
         with open(kept) as f:
             self.assertEqual(f.read(), before)
-        self.assertEqual([f for f in os.listdir(self.work) if "-stems-" in f], [])
+        self.assertEqual(sorted(f for f in os.listdir(self.work) if "-stems-" in f), sorted(stay))
         self.assertTrue(s.quit)
 
     def test_stems_need_a_project_in_step(self):
