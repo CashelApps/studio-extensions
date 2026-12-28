@@ -1,5 +1,10 @@
 # Changes
 
+## 1.2.0
+
+- Hurt through the engine's one shared hit, `game.damage` (engine #6652): what a target wears and its armour take their shares, safe time holds, and a hit that takes the last of its health takes it out as every other hit does.
+- Turn on whoever landed any hit, a weapon's, a touch, a creature's blow or a script's, from the one `damaged` event every hit raises. Needs script API 203.
+
 ## 1.1.2
 
 - Reads a character's tree brain with the Studio's own JSON reader. A character whose object takes more than 2,000 lines in its scene file can now have its tree changed.
