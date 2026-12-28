@@ -1,0 +1,19 @@
+{
+  "type": "object",
+  "properties": {
+    "recipe": {
+      "type": "string",
+      "enum": ["guard", "patroller", "hunter", "ranged", "coward", "critter", "turret", "swarm", "boss"],
+      "description": "The ready-made brain: guard, patroller, hunter, ranged, coward, critter, turret, swarm or boss. Guard if absent."
+    },
+    "object": {
+      "type": "string",
+      "description": "The id of the object to give the brain. Absent or empty, it makes a new enemy beside the first player (or the object the button was pressed on)."
+    },
+    "speed": { "type": "number", "minimum": 0, "maximum": 100, "description": "Walking speed. Run speed is 1.5 times this, capped at 100. Absent or 0 keeps the brain's own." },
+    "sight": { "type": "number", "minimum": 0, "maximum": 1000, "description": "How far it sees. Absent or 0 keeps the brain's own." },
+    "damage": { "type": "number", "minimum": 0, "maximum": 1000, "description": "How much health one hit or shot takes. Absent or 0 keeps the brain's own." },
+    "shot": { "type": "string", "maxLength": 64, "description": "The id of a template object carrying the Tree shot behaviour that a ranged, turret or boss fires copies of. Absent or empty, the game's tree-shot is used, made the first time." }
+  },
+  "additionalProperties": false
+}

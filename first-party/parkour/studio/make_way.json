@@ -1,0 +1,12 @@
+{
+  "type": "object",
+  "properties": {
+    "from": { "type": "array", "minItems": 3, "maxItems": 3, "items": { "type": "number" }, "description": "Where the character stands before it, x, y and z in metres." },
+    "to": { "type": "array", "minItems": 3, "maxItems": 3, "items": { "type": "number" }, "description": "The place to get to, x, y and z in metres." },
+    "with": { "type": "string", "enum": ["best", "blocks", "zipline", "rail", "grapple"], "description": "What to put there. best, if absent, picks one its moves can use." },
+    "object": { "type": "string", "description": "The character. Absent, the one that has parkour." },
+    "miss": { "type": "string", "description": "A place on the plugin's own map. Leave it out and give from and to." },
+    "who": { "type": "string", "description": "The character the plugin's own window shows. Leave it out and use object." }
+  },
+  "additionalProperties": false
+}

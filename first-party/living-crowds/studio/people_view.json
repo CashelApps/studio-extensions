@@ -1,0 +1,7 @@
+{
+  "viewer": "scene",
+  "trial": { "tool": "show_crowds", "values_of": "crowds", "args": { "shows": "crowd" } },
+  "make": false,
+  "play": true,
+  "about": "The crowd as full as you have picked, before it is kept."
+}

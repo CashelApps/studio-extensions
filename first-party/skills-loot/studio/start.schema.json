@@ -1,0 +1,59 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "book": {
+      "type": "string",
+      "enum": [
+        "fantasy",
+        "sci_fi",
+        "cosy",
+        "empty"
+      ],
+      "description": "What the game's book begins with, when it has none yet. fantasy: swords, bows and spells. sci_fi: guns, gadgets and a turret to unfold. cosy: gardening, fishing and cooking, with nobody to fight. empty: only levels, to write your own. Left out, fantasy."
+    },
+    "hero": {
+      "type": "string",
+      "description": "The object that is the hero, by its id. Left out, the game's first player."
+    },
+    "class": {
+      "type": "string",
+      "description": "The class the hero begins as. Left out, the player picks one."
+    },
+    "level": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "The level the hero begins at. Left out, 1."
+    },
+    "slots": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 8,
+      "description": "How many abilities the hero has ready at once. Left out, 4 for a new hero."
+    },
+    "saves": {
+      "type": "boolean",
+      "description": "Whether the hero's progress is kept between plays. Left out, yes for a new hero."
+    },
+    "items": {
+      "type": "boolean",
+      "description": "Whether to make an object for every item and effect the book names. Left out, yes."
+    },
+    "look": {
+      "type": "string",
+      "enum": [
+        "dark_fantasy",
+        "sci_fi",
+        "storybook",
+        "pixel",
+        "clean",
+        "suits"
+      ],
+      "description": "How the screens look, as add_screens has it. Left out, or suits: the one that suits the book."
+    },
+    "screens": {
+      "type": "boolean",
+      "description": "Whether to add the HUD and the hero, skills, chest and class screens. Left out, yes."
+    }
+  }
+}

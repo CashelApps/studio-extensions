@@ -1,0 +1,9 @@
+{
+  "type": "object",
+  "properties": {
+    "level": {
+      "type": "number",
+      "description": "The height of the water, in metres. Just under where the player stands when left out."
+    }
+  }
+}

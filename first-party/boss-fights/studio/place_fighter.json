@@ -1,0 +1,73 @@
+{
+  "type": "object",
+  "properties": {
+    "fighter": {
+      "type": "string",
+      "maxLength": 24,
+      "description": "The fighter's id in the encounter book. Absent or empty, the one picked in the window."
+    },
+    "object": {
+      "type": "string",
+      "maxLength": 64,
+      "description": "The id of an object to make a fighter of. Absent or empty, the object chosen in the Studio, else a new body is made."
+    },
+    "beside": {
+      "type": "boolean",
+      "description": "Makes a new body beside the object instead of using it."
+    },
+    "fight": {
+      "type": "string",
+      "maxLength": 24,
+      "description": "The id of the fight it stands in, so it waits for that arena. Absent or empty, it fights whoever it sees."
+    },
+    "template": {
+      "type": "boolean",
+      "description": "Keeps it out of play as the one that waves and helpers copy."
+    },
+    "stands": {
+      "type": "boolean",
+      "description": "It never walks."
+    },
+    "body": {
+      "type": "string",
+      "enum": [
+        "giant",
+        "beast",
+        "robed",
+        "engine",
+        "knight",
+        "soldier",
+        "archer",
+        "critter"
+      ],
+      "description": "The plain body a new one gets. Absent, one that suits its role."
+    },
+    "x": {
+      "type": "number",
+      "minimum": -100000,
+      "maximum": 100000,
+      "description": "Where, in the game's own metres. Give x and z in a 3D game, x and y in a 2D one."
+    },
+    "y": {
+      "type": "number",
+      "minimum": -100000,
+      "maximum": 100000,
+      "description": "See x. In a 3D game it finds the ground by itself."
+    },
+    "z": {
+      "type": "number",
+      "minimum": -100000,
+      "maximum": 100000,
+      "description": "See x."
+    },
+    "pointer": {
+      "type": "object",
+      "description": "Where the person clicked in the window's preview. The Studio fills it in."
+    },
+    "trial": {
+      "type": "boolean",
+      "description": "True while the window tries it on a copy. The Studio fills it in."
+    }
+  },
+  "additionalProperties": false
+}

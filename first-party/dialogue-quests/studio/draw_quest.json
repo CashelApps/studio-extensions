@@ -1,0 +1,29 @@
+{
+  "type": "object",
+  "properties": {
+    "quest": {
+      "type": "string",
+      "maxLength": 80,
+      "description": "The quest to open, by its title or id."
+    },
+    "new_title": {
+      "type": "string",
+      "maxLength": 80,
+      "description": "In place of quest: starts a new one with this title."
+    },
+    "new_who": {
+      "type": "string",
+      "maxLength": 64,
+      "description": "Who gives the new one: an object id or name."
+    },
+    "new_shape": {
+      "type": "string",
+      "enum": [
+        "job",
+        "choice",
+        "chase"
+      ],
+      "description": "What the new one starts as. job: one thing to do. choice: a choice with two endings. chase: whichever comes first decides."
+    }
+  }
+}

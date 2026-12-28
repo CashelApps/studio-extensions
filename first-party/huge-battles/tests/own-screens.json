@@ -1,0 +1,34 @@
+{
+  "about": "Screens somebody changed by hand stay as they are until they are put in again",
+  "space": "2d",
+  "start": [
+    {
+      "edit": "replace_screen",
+      "screen": "hud",
+      "source": "<p>Score</p>\n\n<!-- huge-battles:battle -->\n<p>My own army bar</p>\n<!-- /huge-battles:battle -->\n"
+    }
+  ],
+  "steps": [
+    {
+      "tool": "set_up_battle",
+      "arguments": {"ready": "clash", "screens": false},
+      "expect": {"changes": true, "game_has": "My own army bar"}
+    },
+    {
+      "tool": "set_battle",
+      "arguments": {"name_1": "Owls"},
+      "expect": {"says": "changed by hand", "changes": true, "game_has": "My own army bar"}
+    },
+    {"tool": "add_battle_screens", "expect": {"changes": true, "game_has": "hb-who\">Owls<"}},
+    {
+      "tool": "set_battle",
+      "arguments": {"name_1": "Herons"},
+      "expect": {"changes": true, "game_has": "hb-who\">Herons<"}
+    },
+    {
+      "tool": "add_battle_screens",
+      "arguments": {"remove": true},
+      "expect": {"changes": true, "game_has": "<p>Score</p>"}
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "about": "Before the game takes the kit's parts, each tool says to take them and changes nothing",
+  "space": "3d",
+  "start": [
+    { "edit": "create_scene", "scene": "main", "name": "Main" },
+    { "edit": "create_object", "object": "hero", "name": "Hero", "parent": { "scene": "main" } }
+  ],
+  "steps": [
+    {
+      "tool": "add_camera_shot",
+      "arguments": { "kind": "follow", "targets": "hero" },
+      "socket": "palette",
+      "expect": { "stops": "take_plugin_parts", "changes": false }
+    },
+    {
+      "tool": "list_camera_shots",
+      "socket": "palette",
+      "expect": { "says": "take_plugin_parts", "changes": false }
+    },
+    {
+      "tool": "check_cameras",
+      "socket": "palette",
+      "expect": { "says": "take_plugin_parts", "changes": false }
+    }
+  ]
+}

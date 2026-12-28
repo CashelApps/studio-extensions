@@ -1,0 +1,63 @@
+{
+  "type": "object",
+  "properties": {
+    "land": {
+      "type": "string",
+      "maxLength": 64,
+      "description": "Which land, by name or id. Left out, the one that already has layers, else the biggest."
+    },
+    "layers": {
+      "type": "string",
+      "maxLength": 2048,
+      "description": "The layers from the top down, such as \"Grass 0.4, Ground 2.5, Sandstone 8, Rock\": each a ground and how many metres thick, the last one going all the way down. \"Rock to -20\" ends a layer at a height instead, \"wavy 0.8\" makes layers wander up and down, and \";\" parts what lies under different grounds on top: \"Grass 0.4, Ground 3, Rock; Sand 3, Sandstone 6, Rock; all 0.5, Rock\". \"none\" clears them."
+    },
+    "veins": {
+      "type": "string",
+      "maxLength": 2048,
+      "description": "The ore in the layers, such as \"Basalt: in Sandstone Rock, shape seams, share 0.05/0.02, size 3, from 3, to 45\": a ground, the grounds it runs through, its shape (pockets, seams or threads), how much of the ground it is at its top and at its bottom (0 to 0.12), how wide its pieces are in metres, and the depths it lies between. \";\" parts one ore from the next. \"none\" clears them."
+    },
+    "sheer": {
+      "type": "boolean",
+      "description": "Holes keep upright walls and overhangs, so players can tunnel sideways. On for a digging game; off lets holes slump into slopes."
+    },
+    "leaves": {
+      "type": "string",
+      "maxLength": 400,
+      "description": "Grounds nothing digs or blasts, such as \"Slate, Concrete\". \"none\" clears them."
+    },
+    "layer_list": {
+      "type": "array",
+      "maxItems": 12,
+      "items": {
+        "type": "object"
+      },
+      "description": "The popup's list of layers. Use layers instead."
+    },
+    "ore_list": {
+      "type": "array",
+      "maxItems": 24,
+      "items": {
+        "type": "object"
+      },
+      "description": "The popup's list of ores. Use veins instead."
+    },
+    "surface_name": {
+      "type": "string",
+      "maxLength": 40,
+      "description": "The ground on top that the popup's layers lie under. Land that is all one ground is covered in it."
+    },
+    "top_thick": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1000,
+      "description": "How thick the popup's top ground is, in metres."
+    },
+    "layers_wander": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 100,
+      "description": "How far the popup's layers wander up and down, in metres."
+    }
+  },
+  "additionalProperties": false
+}

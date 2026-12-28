@@ -1,0 +1,7 @@
+{
+  "viewer": "scene",
+  "trial": { "tool": "show_crowds", "values_of": "crowds", "args": { "shows": "homes" } },
+  "make": false,
+  "play": true,
+  "about": "The homes, workplaces and places to go the town was found to have, with its people about."
+}

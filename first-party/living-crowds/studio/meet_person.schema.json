@@ -1,0 +1,17 @@
+{
+  "type": "object",
+  "properties": {
+    "number": {
+      "type": "integer",
+      "description": "Which of them, from 1. Anybody if unset.",
+      "minimum": 1,
+      "maximum": 100000
+    },
+    "after": {
+      "type": "integer",
+      "description": "The number of whoever was met last, so that somebody else comes next.",
+      "minimum": 1,
+      "maximum": 100000
+    }
+  }
+}

@@ -1,0 +1,73 @@
+{
+  "type": "object",
+  "properties": {
+    "one": {
+      "type": "string",
+      "enum": [
+        "fists",
+        "kickboxer",
+        "sword",
+        "greatsword",
+        "daggers",
+        "spear",
+        "sword_and_shield",
+        "hammer",
+        "axe",
+        "claws",
+        "staff"
+      ],
+      "description": "The first side's style."
+    },
+    "two": {
+      "type": "string",
+      "enum": [
+        "fists",
+        "kickboxer",
+        "sword",
+        "greatsword",
+        "daggers",
+        "spear",
+        "sword_and_shield",
+        "hammer",
+        "axe",
+        "claws",
+        "staff"
+      ],
+      "description": "The second side's style."
+    },
+    "one_feel": {
+      "type": "string",
+      "enum": [
+        "balanced",
+        "arcade",
+        "weighty",
+        "duel",
+        "brawl"
+      ],
+      "description": "How the first side fights. balanced when left out."
+    },
+    "two_feel": {
+      "type": "string",
+      "enum": [
+        "balanced",
+        "arcade",
+        "weighty",
+        "duel",
+        "brawl"
+      ],
+      "description": "How the second side fights. balanced when left out."
+    },
+    "one_moves": {
+      "type": "string",
+      "maxLength": 8000,
+      "description": "Moves of its own for the first side, instead of its style's."
+    },
+    "seconds": {
+      "type": "number",
+      "minimum": 5,
+      "maximum": 60,
+      "description": "The longest it may last. 40 when left out."
+    }
+  },
+  "additionalProperties": false
+}

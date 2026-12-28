@@ -1,0 +1,172 @@
+{
+  "type": "object",
+  "properties": {
+    "kind": {
+      "type": "string",
+      "description": "The kind of place: street follows the pavements of the game's roads; market, square, station and park fill an open place; stadium, concert, rally and queue stand or sit in rows; stroll, parade and race follow a line. square if unset.",
+      "enum": [
+        "street",
+        "market",
+        "square",
+        "stadium",
+        "concert",
+        "rally",
+        "queue",
+        "stroll",
+        "parade",
+        "race",
+        "park",
+        "station"
+      ]
+    },
+    "full": {
+      "type": "string",
+      "description": "How full it is: quiet, usual, busy, packed, or exact for how_many people. usual if unset.",
+      "enum": [
+        "quiet",
+        "usual",
+        "busy",
+        "packed",
+        "exact"
+      ]
+    },
+    "how_many": {
+      "type": "integer",
+      "description": "Exactly how many people, in place of full.",
+      "minimum": 0,
+      "maximum": 20000
+    },
+    "name": {
+      "type": "string",
+      "description": "What to call it, such as Fish market. The kind's own name if unset.",
+      "maxLength": 60
+    },
+    "at": {
+      "type": "array",
+      "items": {
+        "type": "number"
+      },
+      "minItems": 2,
+      "maxItems": 3,
+      "description": "Its middle, [x, y, z] in metres, or [x, z] to find the ground's height; [x, y] in tiles in a 2D game. A stand's is the middle of its front row."
+    },
+    "turn": {
+      "type": "number",
+      "description": "Degrees it is turned to the left. At 0 a stand looks along -z, or down the picture in a 2D game seen from above.",
+      "minimum": -360,
+      "maximum": 360
+    },
+    "size": {
+      "type": "array",
+      "items": {
+        "type": "number"
+      },
+      "minItems": 2,
+      "maxItems": 3,
+      "description": "Metres across, up and back, [40, 0, 30]. A stand's height is how far its back row is over its front one. In a 2D game, tiles across and up the picture, [20, 12]."
+    },
+    "path": {
+      "type": "array",
+      "description": "The line of a stroll, parade or race, or a line round a place or along a stand's front row: 2 to 48 points, each [x, y, z] or [x, z]; [x, y] in a 2D game.",
+      "items": {
+        "type": "array",
+        "items": {
+          "type": "number"
+        },
+        "minItems": 2,
+        "maxItems": 3
+      },
+      "minItems": 2,
+      "maxItems": 512
+    },
+    "width": {
+      "type": "number",
+      "description": "Metres wide, or tiles in a 2D game, for one that follows a line.",
+      "minimum": 0.5,
+      "maximum": 60
+    },
+    "round": {
+      "type": "boolean",
+      "description": "Whether a line joins its end back to its beginning."
+    },
+    "on": {
+      "type": "string",
+      "description": "The object to put it on, such as a square's floor: it takes that object's place and size."
+    },
+    "watches": {
+      "type": "string",
+      "description": "The object id a stand or an audience looks at, such as the stage or the ball."
+    },
+    "looks": {
+      "type": "array",
+      "description": "The templates its people are copies of. The people this plugin made, or those of the game's fullest crowd, if unset.",
+      "items": {
+        "type": "string",
+        "description": "A template's object id."
+      },
+      "minItems": 0,
+      "maxItems": 32
+    },
+    "style": {
+      "type": "string",
+      "description": "How the people made when the game has nobody look: rounded or blocky shapes, or in a 2D game a smooth cartoon or pixel art. As the game is, if unset.",
+      "enum": [
+        "game",
+        "rounded",
+        "blocky"
+      ]
+    },
+    "palette": {
+      "type": "string",
+      "description": "The clothes of the people made when the game has nobody.",
+      "enum": [
+        "everyday",
+        "festival",
+        "medieval",
+        "future",
+        "plain"
+      ]
+    },
+    "day": {
+      "type": "string",
+      "description": "When people are about. What suits the kind of place if unset; event needs from and to.",
+      "enum": [
+        "always",
+        "town",
+        "shops",
+        "market",
+        "commute",
+        "daylight",
+        "evening",
+        "night",
+        "event"
+      ]
+    },
+    "from": {
+      "type": "number",
+      "description": "The hour an event starts, 0 to 24.",
+      "minimum": 0,
+      "maximum": 24
+    },
+    "to": {
+      "type": "number",
+      "description": "The hour an event ends, 0 to 24.",
+      "minimum": 0,
+      "maximum": 24
+    },
+    "noise": {
+      "type": "string",
+      "description": "What they do about a loud noise, such as a gunshot or an explosion.",
+      "enum": [
+        "none",
+        "look",
+        "gather",
+        "flee"
+      ]
+    },
+    "pointer": {
+      "type": "object",
+      "description": "What the person drew on the stage: the last line is where the crowd goes."
+    }
+  }
+}

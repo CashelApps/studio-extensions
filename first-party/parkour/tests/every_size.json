@@ -1,0 +1,277 @@
+{
+  "about": "A mouse and a giant are told what the moves are worth at their own size",
+  "space": "3d",
+  "start": [
+    {
+      "edit": "create_scene",
+      "scene": "level",
+      "name": "Level"
+    },
+    {
+      "edit": "create_object",
+      "object": "ground",
+      "name": "Ground",
+      "parent": {
+        "scene": "level"
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "ground",
+        "key": "shape"
+      },
+      "value": {
+        "text": "box"
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "ground",
+        "key": "body"
+      },
+      "value": {
+        "text": "static"
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "ground",
+        "key": "position"
+      },
+      "value": {
+        "vector3": [
+          0,
+          -0.5,
+          0
+        ]
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "ground",
+        "key": "scale"
+      },
+      "value": {
+        "vector3": [
+          80,
+          1,
+          80
+        ]
+      }
+    },
+    {
+      "edit": "create_object",
+      "object": "mouse",
+      "name": "Mouse",
+      "parent": {
+        "scene": "level"
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "mouse",
+        "key": "body"
+      },
+      "value": {
+        "text": "kinematic"
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "mouse",
+        "key": "collider"
+      },
+      "value": {
+        "text": "capsule"
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "mouse",
+        "key": "position"
+      },
+      "value": {
+        "vector3": [
+          0,
+          0.11,
+          20
+        ]
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "mouse",
+        "key": "scale"
+      },
+      "value": {
+        "vector3": [
+          0.1,
+          0.1,
+          0.1
+        ]
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "mouse",
+        "key": "player"
+      },
+      "value": {
+        "int": 1
+      }
+    },
+    {
+      "edit": "attach_behaviour",
+      "object": "mouse",
+      "behaviour": "move",
+      "kind": "character.move"
+    },
+    {
+      "edit": "create_object",
+      "object": "giant",
+      "name": "Giant",
+      "parent": {
+        "scene": "level"
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "giant",
+        "key": "body"
+      },
+      "value": {
+        "text": "kinematic"
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "giant",
+        "key": "collider"
+      },
+      "value": {
+        "text": "capsule"
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "giant",
+        "key": "position"
+      },
+      "value": {
+        "vector3": [
+          10,
+          5.2,
+          20
+        ]
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "giant",
+        "key": "scale"
+      },
+      "value": {
+        "vector3": [
+          5,
+          5,
+          5
+        ]
+      }
+    },
+    {
+      "edit": "attach_behaviour",
+      "object": "giant",
+      "behaviour": "move",
+      "kind": "character.move"
+    }
+  ],
+  "steps": [
+    {
+      "tool": "give_parkour",
+      "arguments": {
+        "object": "mouse"
+      },
+      "socket": "palette",
+      "expect": {
+        "says": "Mouse (mouse) moves in the arcade style",
+        "changes": true
+      }
+    },
+    {
+      "tool": "give_parkour",
+      "arguments": {
+        "object": "giant",
+        "style": "cartoon",
+        "controls": false
+      },
+      "socket": "palette",
+      "expect": {
+        "says": "Giant (giant) moves in the cartoon style",
+        "changes": true
+      }
+    },
+    {
+      "tool": "list_parkour",
+      "arguments": {
+        "object": "mouse"
+      },
+      "expect": {
+        "says": "0.2 m tall",
+        "changes": false
+      }
+    },
+    {
+      "tool": "list_parkour",
+      "arguments": {
+        "object": "giant"
+      },
+      "expect": {
+        "says": "10 m tall",
+        "changes": false
+      }
+    },
+    {
+      "tool": "practice_course",
+      "arguments": {
+        "object": "mouse",
+        "at": [
+          0,
+          0,
+          15
+        ],
+        "facing": 0
+      },
+      "socket": "palette",
+      "expect": {
+        "says": "sized by Mouse's own numbers",
+        "changes": true
+      }
+    }
+  ]
+}

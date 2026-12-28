@@ -1,0 +1,133 @@
+{
+  "about": "A game's own soldiers, one look for every army and one for the red army alone, which a kind with no look of its own borrows",
+  "space": "3d",
+  "start": [
+    {
+      "edit": "create_scene",
+      "scene": "main",
+      "name": "Main"
+    },
+    {
+      "edit": "create_object",
+      "object": "figure_archers",
+      "name": "Archer",
+      "parent": {
+        "scene": "main"
+      }
+    },
+    {
+      "edit": "create_object",
+      "object": "figure_red_archers",
+      "name": "Red archer",
+      "parent": {
+        "scene": "main"
+      }
+    },
+    {
+      "edit": "create_object",
+      "object": "captain",
+      "name": "Captain",
+      "parent": {
+        "scene": "main"
+      }
+    }
+  ],
+  "steps": [
+    {
+      "tool": "set_up_battle",
+      "arguments": {
+        "army_1": "archers of 60",
+        "army_2": "archers"
+      },
+      "expect": {
+        "changes": true,
+        "game_has": "set coloured = false\n        set count = 80\n        set figure = object(figure_red_archers)\n"
+      }
+    },
+    {
+      "tool": "read_battle",
+      "arguments": {},
+      "expect": {
+        "game_has": "set coloured = true\n        set count = 60\n        set figure = object(figure_archers)\n"
+      }
+    },
+    {
+      "tool": "set_regiments",
+      "arguments": {
+        "which": "blue archers",
+        "army": 2
+      },
+      "expect": {
+        "changes": true,
+        "game_has": "set coloured = false\n        set count = 60\n        set figure = object(figure_red_archers)\n"
+      }
+    },
+    {
+      "tool": "set_regiments",
+      "arguments": {
+        "which": "Red archers 2",
+        "soldiers": 50
+      },
+      "expect": {
+        "changes": true,
+        "game_has": "\"Red archers 2\""
+      }
+    },
+    {
+      "tool": "set_regiments",
+      "arguments": {
+        "which": "Red archers 2",
+        "kind": "skirmishers",
+        "soldiers": 44
+      },
+      "expect": {
+        "changes": true,
+        "game_has": "set coloured = false\n        set count = 44\n        set figure = object(figure_red_archers)\n"
+      }
+    },
+    {
+      "tool": "set_regiments",
+      "arguments": {
+        "which": "red archers",
+        "kind": "spearmen"
+      },
+      "expect": {
+        "changes": true,
+        "game_has": "set figure = object(figure_soldier)\n"
+      }
+    },
+    {
+      "tool": "set_regiments",
+      "arguments": {
+        "which": "red spearmen",
+        "figure": "captain"
+      },
+      "expect": {
+        "changes": true,
+        "game_has": "set figure = object(captain)\n"
+      }
+    },
+    {
+      "tool": "set_regiments",
+      "arguments": {
+        "which": "red spearmen",
+        "own_colours": true
+      },
+      "expect": {
+        "changes": true,
+        "game_has": "set coloured = false\n"
+      }
+    },
+    {
+      "tool": "set_regiments",
+      "arguments": {
+        "which": "red spearmen",
+        "kind": "archers"
+      },
+      "expect": {
+        "changes": true,
+        "game_has": "set figure = object(captain)\n"
+      }
+    }
+  ]
+}

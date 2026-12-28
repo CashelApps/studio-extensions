@@ -1,0 +1,8 @@
+{
+  "viewer": "scene",
+  "eyes": "player",
+  "trial": {"tool": "show_play", "values_of": "kit", "args": {"what": "talk", "trial": true}},
+  "make": false,
+  "tick": 90,
+  "about": "The character you named starting their story, on a copy of your game, with the player beside them. Make them talk puts it in the game."
+}

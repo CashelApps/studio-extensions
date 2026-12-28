@@ -1,0 +1,60 @@
+{
+  "about": "A game that starts on its menu: the live views show that scene, so they say where the water is",
+  "space": "3d",
+  "start": [
+    {"edit": "create_scene", "scene": "sea", "name": "Sea"},
+    {"edit": "create_scene", "scene": "menu", "name": "Main menu"},
+    {"edit": "set_start_scene", "scene": "menu"},
+    {"edit": "create_object", "object": "world", "name": "World", "parent": {"scene": "sea"}},
+    {"edit": "set_setting", "target": {"on": "object", "object": "world", "key": "world"}, "value": {"bool": true}},
+    {"edit": "set_setting", "target": {"on": "object", "object": "world", "key": "global_wind"}, "value": {"vector3": [6.0, 0.0, 0.0]}},
+    {"edit": "create_object", "object": "ocean", "name": "Ocean", "parent": {"scene": "sea"}},
+    {"edit": "set_setting", "target": {"on": "object", "object": "ocean", "key": "water"}, "value": {"text": "ocean"}},
+    {"edit": "set_setting", "target": {"on": "object", "object": "ocean", "key": "shape"}, "value": {"text": "plane"}},
+    {"edit": "set_setting", "target": {"on": "object", "object": "ocean", "key": "scale"}, "value": {"vector3": [2000.0, 1.0, 2000.0]}},
+    {"edit": "create_object", "object": "pier", "name": "Pier", "parent": {"scene": "sea"}},
+    {"edit": "set_setting", "target": {"on": "object", "object": "pier", "key": "shape"}, "value": {"text": "box"}},
+    {"edit": "set_setting", "target": {"on": "object", "object": "pier", "key": "collider"}, "value": {"text": "box"}},
+    {"edit": "set_setting", "target": {"on": "object", "object": "pier", "key": "body"}, "value": {"text": "static"}},
+    {"edit": "set_setting", "target": {"on": "object", "object": "pier", "key": "scale"}, "value": {"vector3": [6.0, 3.0, 6.0]}},
+    {"edit": "set_setting", "target": {"on": "object", "object": "pier", "key": "position"}, "value": {"vector3": [0.0, 0.4, 0.0]}},
+    {"edit": "create_object", "object": "hero", "name": "Hero", "parent": {"scene": "sea"}},
+    {"edit": "set_setting", "target": {"on": "object", "object": "hero", "key": "player"}, "value": {"int": 1}},
+    {"edit": "set_setting", "target": {"on": "object", "object": "hero", "key": "shape"}, "value": {"text": "capsule"}},
+    {"edit": "set_setting", "target": {"on": "object", "object": "hero", "key": "body"}, "value": {"text": "kinematic"}},
+    {"edit": "set_setting", "target": {"on": "object", "object": "hero", "key": "collider"}, "value": {"text": "capsule"}},
+    {"edit": "set_setting", "target": {"on": "object", "object": "hero", "key": "position"}, "value": {"vector3": [0.0, 3.0, 0.0]}}
+  ],
+  "steps": [
+    {
+      "tool": "fix_boats",
+      "arguments": {"fix": "parts"},
+      "expect": {"changes": true}
+    },
+    {
+      "tool": "build_boat",
+      "arguments": {"design": "sloop", "name": "Kestrel", "trial": true},
+      "expect": {"stops": "This view shows Main menu, the scene the game starts in, and the water is in Sea"}
+    },
+    {
+      "tool": "build_boat",
+      "arguments": {"design": "sloop", "name": "Kestrel"},
+      "expect": {"says": "Kestrel", "changes": true, "game_has": "kestrel-look"}
+    },
+    {
+      "tool": "show_boat",
+      "arguments": {"design": "cutter", "show": "leaning", "trial": true},
+      "expect": {"stops": "the water is in Sea"}
+    },
+    {
+      "tool": "set_weather",
+      "arguments": {"plan": "gale 60 from west", "trial": true},
+      "expect": {"stops": "the water is in Sea"}
+    },
+    {
+      "tool": "lay_course",
+      "arguments": {"course": "triangle", "trial": true},
+      "expect": {"stops": "the water is in Sea"}
+    }
+  ]
+}

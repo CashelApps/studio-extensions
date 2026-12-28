@@ -1,0 +1,47 @@
+{
+  "type": "object",
+  "properties": {
+    "town_people": {
+      "type": "integer",
+      "description": "How many people the town is to have.",
+      "minimum": 1,
+      "maximum": 50000
+    },
+    "town_rhythm": {
+      "type": "string",
+      "description": "How the town is to live.",
+      "enum": [
+        "working",
+        "market",
+        "village",
+        "late",
+        "holiday"
+      ]
+    },
+    "town_homes": {
+      "type": "string",
+      "description": "What its homes are called.",
+      "maxLength": 4000
+    },
+    "town_work": {
+      "type": "string",
+      "description": "What its workplaces are called.",
+      "maxLength": 4000
+    },
+    "town_out": {
+      "type": "string",
+      "description": "What its places to go are called.",
+      "maxLength": 4000
+    },
+    "town_food": {
+      "type": "string",
+      "description": "What its places to eat are called.",
+      "maxLength": 4000
+    },
+    "town_leave_out": {
+      "type": "string",
+      "description": "Object ids left out.",
+      "maxLength": 4000
+    }
+  }
+}

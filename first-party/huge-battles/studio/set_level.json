@@ -1,0 +1,51 @@
+{
+  "type": "object",
+  "properties": {
+    "level": {
+      "type": "string",
+      "maxLength": 120,
+      "description": "Which level, in a game of several: its scene's id, its name or its number. Left out, it is the one open in the planner."
+    },
+    "name": {
+      "type": "string",
+      "maxLength": 60,
+      "description": "What to call it."
+    },
+    "at": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 1000,
+      "description": "Which level it is to be: 1 for the first."
+    },
+    "move": {
+      "type": "string",
+      "enum": [
+        "earlier",
+        "later"
+      ],
+      "description": "Swaps it with the level before it or after it."
+    },
+    "wins": {
+      "type": "integer",
+      "minimum": 3,
+      "maximum": 98,
+      "description": "How often a player should win this one, out of 100 battles, whatever the others do. tune_levels then makes it so."
+    },
+    "follow_climb": {
+      "type": "boolean",
+      "description": "Forgets that number, so it gets harder in turn with the others."
+    },
+    "remove": {
+      "type": "boolean",
+      "description": "Takes the level out of the game, with its scene and all that is in it. The person is asked first."
+    },
+    "stage": {
+      "type": "string",
+      "description": "Only for the planner's own live view: shows the level.",
+      "enum": [
+        "level"
+      ]
+    }
+  },
+  "additionalProperties": false
+}

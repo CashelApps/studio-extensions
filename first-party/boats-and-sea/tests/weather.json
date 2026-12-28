@@ -1,0 +1,66 @@
+{
+  "about": "A weather plan put in the game from words and from the page, read back and taken away",
+  "space": "3d",
+  "start": [
+    {"edit": "create_scene", "scene": "sea", "name": "Sea"},
+    {"edit": "create_object", "object": "world", "name": "World", "parent": {"scene": "sea"}},
+    {"edit": "set_setting", "target": {"on": "object", "object": "world", "key": "world"}, "value": {"bool": true}},
+    {"edit": "set_setting", "target": {"on": "object", "object": "world", "key": "global_wind"}, "value": {"vector3": [6.0, 0.0, 0.0]}},
+    {"edit": "create_object", "object": "ocean", "name": "Ocean", "parent": {"scene": "sea"}},
+    {"edit": "set_setting", "target": {"on": "object", "object": "ocean", "key": "water"}, "value": {"text": "ocean"}},
+    {"edit": "set_setting", "target": {"on": "object", "object": "ocean", "key": "shape"}, "value": {"text": "plane"}},
+    {"edit": "set_setting", "target": {"on": "object", "object": "ocean", "key": "scale"}, "value": {"vector3": [2000.0, 1.0, 2000.0]}},
+    {"edit": "create_object", "object": "pier", "name": "Pier", "parent": {"scene": "sea"}},
+    {"edit": "set_setting", "target": {"on": "object", "object": "pier", "key": "shape"}, "value": {"text": "box"}},
+    {"edit": "set_setting", "target": {"on": "object", "object": "pier", "key": "collider"}, "value": {"text": "box"}},
+    {"edit": "set_setting", "target": {"on": "object", "object": "pier", "key": "body"}, "value": {"text": "static"}},
+    {"edit": "set_setting", "target": {"on": "object", "object": "pier", "key": "scale"}, "value": {"vector3": [6.0, 3.0, 6.0]}},
+    {"edit": "set_setting", "target": {"on": "object", "object": "pier", "key": "position"}, "value": {"vector3": [0.0, 0.4, 0.0]}},
+    {"edit": "create_object", "object": "hero", "name": "Hero", "parent": {"scene": "sea"}},
+    {"edit": "set_setting", "target": {"on": "object", "object": "hero", "key": "player"}, "value": {"int": 1}},
+    {"edit": "set_setting", "target": {"on": "object", "object": "hero", "key": "shape"}, "value": {"text": "capsule"}},
+    {"edit": "set_setting", "target": {"on": "object", "object": "hero", "key": "body"}, "value": {"text": "kinematic"}},
+    {"edit": "set_setting", "target": {"on": "object", "object": "hero", "key": "collider"}, "value": {"text": "capsule"}},
+    {"edit": "set_setting", "target": {"on": "object", "object": "hero", "key": "position"}, "value": {"vector3": [0.0, 3.0, 0.0]}}
+  ],
+  "steps": [
+    {
+      "tool": "set_weather",
+      "arguments": {"plan": "breeze 120 from west, storm 180 from north-west with lightning, repeat"},
+      "expect": {"says": "moderate breeze, then storm, round and round", "changes": true, "game_has": "cashel.boats_and_sea.weather"}
+    },
+    {
+      "tool": "read_weather",
+      "expect": {"says": "5 minutes of weather", "changes": false}
+    },
+    {
+      "tool": "pick_weather",
+      "expect": {"says": "The game's weather is on the page: breeze 120 from west, storm 180 from north-west with lightning, repeat", "changes": false}
+    },
+    {
+      "tool": "set_weather",
+      "arguments": {"weather_steps": [{"weather": "5 fresh", "minutes": 1, "from": "south", "brings": "fog"}], "weather_again": false, "weather_waves": 0.3},
+      "expect": {"says": "fresh breeze, and the last one stays", "changes": true, "game_has": "fresh 60 from south with fog"}
+    },
+    {
+      "tool": "set_weather",
+      "arguments": {"plan": "windyish 20"},
+      "expect": {"stops": "doesn't start with a weather"}
+    },
+    {
+      "tool": "set_weather",
+      "arguments": {"plan": "gale 0"},
+      "expect": {"stops": "must last from 1 to 36000 seconds"}
+    },
+    {
+      "tool": "set_weather",
+      "arguments": {"take_away": true},
+      "expect": {"says": "The weather plan is gone", "changes": true}
+    },
+    {
+      "tool": "pick_weather",
+      "arguments": {"ready": "hurricane"},
+      "expect": {"says": "Hurricane is on the page", "changes": false}
+    }
+  ]
+}

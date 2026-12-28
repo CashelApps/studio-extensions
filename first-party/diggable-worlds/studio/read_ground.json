@@ -1,0 +1,11 @@
+{
+  "type": "object",
+  "properties": {
+    "land": {
+      "type": "string",
+      "maxLength": 64,
+      "description": "Which land, by name or id. Left out, the one that already has layers, else the biggest."
+    }
+  },
+  "additionalProperties": false
+}

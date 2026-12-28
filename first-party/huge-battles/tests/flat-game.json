@@ -1,0 +1,19 @@
+{
+  "about": "The same battle in a flat 2D game, with its screens put in and taken out",
+  "space": "2d",
+  "steps": [
+    {
+      "tool": "set_up_battle",
+      "arguments": {"ready": "clash", "look": "pixel"},
+      "expect": {"changes": true, "game_has": "cashel.huge_battles.battle"}
+    },
+    {"tool": "add_battle_screens", "arguments": {"look": "storybook", "show_map": false}, "expect": {"changes": true}},
+    {
+      "tool": "add_battle_screens",
+      "arguments": {"remove": true},
+      "expect": {"says": "Took the battle's screens out", "changes": true}
+    },
+    {"tool": "add_battle_screens", "arguments": {"remove": true}, "expect": {"says": "has none", "changes": false}},
+    {"tool": "forecast_battle", "expect": {"changes": false}}
+  ]
+}

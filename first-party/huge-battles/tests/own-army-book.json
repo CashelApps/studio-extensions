@@ -1,0 +1,60 @@
+{
+  "about": "A game's own soldiers and formations, used, changed and taken out again",
+  "space": "3d",
+  "start": [
+    {"edit": "create_scene", "scene": "main", "name": "Main"},
+    {"edit": "create_object", "object": "land", "name": "Land", "parent": {"scene": "main"}},
+    {"edit": "set_setting", "target": {"on": "object", "object": "land", "key": "shape"}, "value": {"text": "plane"}},
+    {
+      "edit": "set_setting",
+      "target": {"on": "object", "object": "land", "key": "scale"},
+      "value": {"vector3": [400.0, 1.0, 400.0]}
+    }
+  ],
+  "steps": [
+    {
+      "tool": "make_soldiers",
+      "arguments": {"what": "kind", "name": "Royal guard", "like": "heavy infantry", "attack_percent": 130},
+      "expect": {"says": "in the army book", "changes": true, "game_has": "royal guard like heavy infantry"}
+    },
+    {"tool": "set_up_battle", "arguments": {"ready": "clash"}, "expect": {"changes": true}},
+    {
+      "tool": "make_soldiers",
+      "arguments": {
+        "what": "kind",
+        "name": "Royal guard",
+        "like": "heavy infantry",
+        "attack_percent": 130,
+        "stats": "soldiers 60, morale 95"
+      },
+      "expect": {"says": "Royal guard", "changes": true, "game_has": "royal guard"}
+    },
+    {
+      "tool": "make_soldiers",
+      "arguments": {"what": "formation", "name": "Phalanx", "like": "deep", "stats": "front 20, speed 0.6"},
+      "expect": {"says": "Phalanx", "changes": true, "game_has": "phalanx"}
+    },
+    {
+      "tool": "set_regiments",
+      "arguments": {"action": "add", "kind": "royal guard", "formation": "phalanx", "army": 1},
+      "expect": {"changes": true}
+    },
+    {"tool": "read_battle", "arguments": {"window": true}, "expect": {"changes": false}},
+    {
+      "tool": "make_soldiers",
+      "arguments": {"what": "kind", "name": "Royal guard", "remove": true},
+      "expect": {"stops": "still uses it", "changes": false}
+    },
+    {"tool": "set_regiments", "arguments": {"which": "royal guard", "action": "remove"}, "expect": {"changes": true}},
+    {
+      "tool": "make_soldiers",
+      "arguments": {"what": "kind", "name": "Royal guard", "remove": true},
+      "expect": {"changes": true}
+    },
+    {
+      "tool": "make_soldiers",
+      "arguments": {"what": "kind", "name": "Ogres", "like": "nobody"},
+      "expect": {"stops": "nobody", "changes": false}
+    }
+  ]
+}

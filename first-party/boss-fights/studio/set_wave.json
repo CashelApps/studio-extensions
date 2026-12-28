@@ -1,0 +1,46 @@
+{
+  "type": "object",
+  "properties": {
+    "fight": {
+      "type": "string",
+      "maxLength": 24,
+      "description": "The fight's id in the encounter book, such as the_gatekeeper. Absent or empty, the one picked in the window."
+    },
+    "wave": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 8,
+      "description": "Which wave, 1 first. Absent, a new one after the last."
+    },
+    "fighter": {
+      "type": "string",
+      "maxLength": 24,
+      "description": "The id of the fighter that comes. Absent or empty, the one picked in the window."
+    },
+    "count": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 12,
+      "description": "How many of them come. 0 takes them out of the wave."
+    },
+    "more": {
+      "type": "integer",
+      "minimum": -12,
+      "maximum": 12,
+      "description": "Adds this many to the count, or takes them off when it is below 0."
+    },
+    "join": {
+      "type": "boolean",
+      "description": "With no wave, joins the last wave rather than a new one."
+    },
+    "remove": {
+      "type": "boolean",
+      "description": "Takes the whole wave out."
+    },
+    "row": {
+      "type": "object",
+      "description": "The row of the window's table that was pressed: the fighter that comes."
+    }
+  },
+  "additionalProperties": false
+}

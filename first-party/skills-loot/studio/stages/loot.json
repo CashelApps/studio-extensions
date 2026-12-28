@@ -1,0 +1,14 @@
+{
+ "viewer": "scene",
+ "trial": {
+  "tool": "show",
+  "values_of": "book",
+  "args": {
+   "of": "loot"
+  }
+ },
+ "make": false,
+ "play": true,
+ "tick": 120,
+ "about": "A chest with the loot table on the form in it, opened again and again. Drag to look round it."
+}

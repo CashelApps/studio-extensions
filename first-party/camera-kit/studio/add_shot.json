@@ -1,0 +1,22 @@
+{
+  "type": "object",
+  "properties": {
+    "kind": {
+      "type": "string",
+      "enum": ["follow", "behind", "side_scroller", "top_down", "isometric", "group", "rail", "room", "cutscene"],
+      "description": "The preset: follow (behind and above), behind (over the shoulder, turning with it), side_scroller (from the side, waiting in a dead zone), top_down, isometric (narrow lens from a corner), group (backs off to fit every target), rail (rides a path), room (shows while a target is in a zone), cutscene (starts off, a script turns it on). Default follow."
+    },
+    "targets": { "type": "string", "description": "What it follows, by object id with spaces between. Left out: the chosen object, else the first player (group: every player)." },
+    "zone": { "type": "string", "description": "For room: the room's object id. Left out: the chosen object." },
+    "zone_size": { "type": "array", "items": { "type": "number" }, "minItems": 3, "maxItems": 3, "description": "For room: the zone's box in metres, across, up and in depth. Default [10, 6, 10]." },
+    "rail": { "type": "string", "description": "For rail, give at least two different existing object ids in order, separated by spaces. Omit this field to create two new rail posts beside the target." },
+    "custom": { "type": "boolean", "description": "The popup's 'Set it myself': false keeps the preset's own priority, blend, lag and ease. The assistant leaves it out." },
+    "priority": { "type": "number", "minimum": 0, "maximum": 1000, "description": "The highest live priority shows. Presets: 10, room 20, cutscene 100." },
+    "blend": { "type": "number", "minimum": 0, "maximum": 10, "description": "Seconds to blend in from the shot before; 0 cuts." },
+    "ease": { "type": "string", "enum": ["ease_in_out", "linear", "ease_in", "ease_out", "overshoot", "cut"] },
+    "lag": { "type": "number", "minimum": 0, "maximum": 10, "description": "Seconds to catch most of the way up; 0 sticks to the target." },
+    "player": { "type": "integer", "minimum": 0, "maximum": 8, "description": "0 shows it to every player; 1 to 8 only to that player (split screen and online games)." },
+    "id": { "type": "string", "description": "The new shot object's id. Left out: camera-shot-<kind>." },
+    "name": { "type": "string", "description": "The new shot object's name." }
+  }
+}

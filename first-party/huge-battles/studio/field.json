@@ -1,0 +1,16 @@
+{
+ "viewer": "scene",
+ "frame": "subject",
+ "trial": {"tool": "set_regiments", "values_of": "battles", "args": {"stage": "field"}},
+ "pointer": [
+  {
+   "brush": "order",
+   "on": "ground",
+   "radius": 1,
+   "colour": "#ffd166",
+   "label": "Give orders",
+   "about": "Click a regiment to pick it. Drag it to move it, or drag over open ground to draw its new line."
+  }
+ ],
+ "about": "The game's own armies. Click a regiment to pick it, drag it to move it, or drag over open ground to draw its new line."
+}

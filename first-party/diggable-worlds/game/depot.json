@@ -1,0 +1,186 @@
+{
+  "label": "Dig depot",
+  "version": 1,
+  "description": "Buys what the bags near it hold and sells better tools, bigger bags and charges: a shop, a furnace, a trader or a rocket's cargo door.",
+  "settings": {
+    "world": {
+      "label": "World",
+      "kind": {
+        "kind": "choice",
+        "options": [
+          "auto",
+          "two_d",
+          "three_d"
+        ]
+      },
+      "default": {
+        "text": "auto"
+      },
+      "description": "Whether its game is flat (two_d) or not (three_d). The tools set it from the game; auto takes something standing at depth 0 to be in a flat game."
+    },
+    "reach": {
+      "label": "Reach",
+      "kind": {
+        "kind": "number",
+        "min": 0.1,
+        "max": 10000
+      },
+      "default": {
+        "number": 4
+      },
+      "description": "How near a bag must come."
+    },
+    "sells_itself": {
+      "label": "Sells by itself",
+      "kind": {
+        "kind": "bool"
+      },
+      "default": {
+        "bool": false
+      },
+      "description": "Sells a bag's haul as soon as it is near, with no button."
+    },
+    "sell_action": {
+      "label": "Sell action",
+      "kind": {
+        "kind": "text",
+        "max_chars": 64
+      },
+      "default": {
+        "text": "sell"
+      },
+      "description": "The input action that sells the bag's haul."
+    },
+    "tool_action": {
+      "label": "Buy tool action",
+      "kind": {
+        "kind": "text",
+        "max_chars": 64
+      },
+      "default": {
+        "text": "buy_tool"
+      },
+      "description": "The input action that buys the next tool."
+    },
+    "bag_action": {
+      "label": "Buy bag action",
+      "kind": {
+        "kind": "text",
+        "max_chars": 64
+      },
+      "default": {
+        "text": "buy_bag"
+      },
+      "description": "The input action that buys the next bag."
+    },
+    "refill_action": {
+      "label": "Buy charge action",
+      "kind": {
+        "kind": "text",
+        "max_chars": 64
+      },
+      "default": {
+        "text": "buy_charge"
+      },
+      "description": "The input action that buys one charge."
+    },
+    "charge_price": {
+      "label": "Charge price",
+      "kind": {
+        "kind": "number",
+        "min": 0,
+        "max": 1000000000
+      },
+      "default": {
+        "number": 0
+      },
+      "description": "What one charge costs. 0 sells none."
+    },
+    "price_times": {
+      "label": "Pays",
+      "kind": {
+        "kind": "number",
+        "min": 0,
+        "max": 1000
+      },
+      "default": {
+        "number": 1
+      },
+      "description": "How many times an item's worth it pays."
+    },
+    "money": {
+      "label": "Money",
+      "kind": {
+        "kind": "text",
+        "max_chars": 64
+      },
+      "default": {
+        "text": ""
+      },
+      "description": "Where the customer's money is, such as wallet.coins, when the game keeps its own. Empty for the bag's money."
+    },
+    "sound_sold": {
+      "label": "Sold sound",
+      "kind": {
+        "kind": "asset"
+      },
+      "description": "The sound of a sale. None unless set."
+    },
+    "sound_bought": {
+      "label": "Bought sound",
+      "kind": {
+        "kind": "asset"
+      },
+      "description": "The sound of a tool or a bag bought. None unless set."
+    },
+    "sound_no": {
+      "label": "Too dear sound",
+      "kind": {
+        "kind": "asset"
+      },
+      "description": "The sound when the money doesn't reach. None unless set."
+    }
+  },
+  "state": {
+    "dig_depot": {
+      "label": "Dig depot",
+      "fields": {
+        "sold": {
+          "label": "Paid in all",
+          "kind": {
+            "kind": "number",
+            "min": 0,
+            "max": 1000000000000.0,
+            "step": 0.01
+          },
+          "default": {
+            "number": 0
+          }
+        },
+        "last": {
+          "label": "Last sale",
+          "kind": {
+            "kind": "number",
+            "min": 0,
+            "max": 1000000000000.0,
+            "step": 0.01
+          },
+          "default": {
+            "number": 0
+          }
+        },
+        "last_at": {
+          "label": "When that was",
+          "kind": {
+            "kind": "int",
+            "min": 0,
+            "max": 2147483647
+          },
+          "default": {
+            "int": 0
+          }
+        }
+      }
+    }
+  }
+}

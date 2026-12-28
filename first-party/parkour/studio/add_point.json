@@ -1,0 +1,16 @@
+{
+  "type": "object",
+  "properties": {
+    "at": {
+      "type": "array", "maxItems": 24,
+      "items": { "type": "array", "minItems": 3, "maxItems": 3, "items": { "type": "number" } },
+      "description": "Where to put grapple points, each x, y and z in metres: 4 to 8 m over the way a player should go."
+    },
+    "objects": { "type": "array", "maxItems": 24, "items": { "type": "string" }, "description": "The ids of objects to make grapple points of instead, such as a lamp or a crane's hook." },
+    "object": { "type": "string", "description": "The id of one object to make a grapple point of." },
+    "scene": { "type": "string", "description": "The scene to put them in. Absent, the character's." },
+    "pointer": { "type": "object", "description": "What the person clicked on the plugin's own stage. Leave it out." },
+    "who": { "type": "string", "description": "The character the plugin's own window shows. Leave it out and use object." }
+  },
+  "additionalProperties": false
+}

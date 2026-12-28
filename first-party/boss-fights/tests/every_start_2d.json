@@ -1,0 +1,158 @@
+{
+  "about": "Every ready-made fight is made in a 2D game that has a font and leaves nothing for the check to find",
+  "space": "2d",
+  "start": [
+    {
+      "edit": "create_scene",
+      "scene": "main",
+      "name": "Main"
+    },
+    {
+      "edit": "create_object",
+      "object": "hero",
+      "name": "Hero",
+      "parent": {
+        "scene": "main"
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "hero",
+        "key": "player"
+      },
+      "value": {
+        "int": 1
+      }
+    },
+    {
+      "edit": "set_asset",
+      "asset": "words",
+      "record": {
+        "kind": "font",
+        "name": "Words",
+        "provenance": {
+          "source": "own_file"
+        }
+      }
+    }
+  ],
+  "steps": [
+    {
+      "tool": "make_fight",
+      "arguments": {
+        "recipe": "guardian",
+        "x": 0,
+        "y": 0
+      },
+      "expect": {
+        "changes": true
+      }
+    },
+    {
+      "tool": "make_fight",
+      "arguments": {
+        "recipe": "beast",
+        "x": 60,
+        "y": 0
+      },
+      "expect": {
+        "changes": true
+      }
+    },
+    {
+      "tool": "make_fight",
+      "arguments": {
+        "recipe": "caster",
+        "x": 120,
+        "y": 0
+      },
+      "expect": {
+        "changes": true
+      }
+    },
+    {
+      "tool": "make_fight",
+      "arguments": {
+        "recipe": "engine",
+        "x": 180,
+        "y": 0
+      },
+      "expect": {
+        "changes": true
+      }
+    },
+    {
+      "tool": "make_fight",
+      "arguments": {
+        "recipe": "duelist",
+        "x": 240,
+        "y": 0
+      },
+      "expect": {
+        "changes": true
+      }
+    },
+    {
+      "tool": "make_fight",
+      "arguments": {
+        "recipe": "summoner",
+        "x": 300,
+        "y": 0
+      },
+      "expect": {
+        "changes": true
+      }
+    },
+    {
+      "tool": "make_fight",
+      "arguments": {
+        "recipe": "twins",
+        "x": 360,
+        "y": 0
+      },
+      "expect": {
+        "changes": true
+      }
+    },
+    {
+      "tool": "make_fight",
+      "arguments": {
+        "recipe": "patrol",
+        "x": 420,
+        "y": 0
+      },
+      "expect": {
+        "changes": true
+      }
+    },
+    {
+      "tool": "make_fight",
+      "arguments": {
+        "recipe": "swarm",
+        "x": 480,
+        "y": 0
+      },
+      "expect": {
+        "changes": true
+      }
+    },
+    {
+      "tool": "fix_fights",
+      "arguments": {},
+      "expect": {
+        "changes": false,
+        "says": "Nothing needs fixing."
+      }
+    },
+    {
+      "tool": "read_fights",
+      "arguments": {},
+      "expect": {
+        "changes": false,
+        "says": "The checks found nothing wrong."
+      }
+    }
+  ]
+}

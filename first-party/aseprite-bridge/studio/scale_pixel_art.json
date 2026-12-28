@@ -1,0 +1,17 @@
+{
+  "type": "object",
+  "properties": {
+    "asset": {
+      "type": "string",
+      "description": "The picture asset's id. Not needed when pressed on a picture in Assets."
+    },
+    "times": {
+      "type": "integer",
+      "minimum": 2,
+      "maximum": 8,
+      "default": 2,
+      "description": "Choose a whole number from 2 to 8. A factor of 2 doubles the width and height."
+    }
+  },
+  "additionalProperties": false
+}

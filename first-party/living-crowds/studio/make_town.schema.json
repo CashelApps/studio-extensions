@@ -1,0 +1,93 @@
+{
+  "type": "object",
+  "properties": {
+    "people": {
+      "type": "integer",
+      "description": "How many people live in the town. As many as it has if unset, 200 in a new one.",
+      "minimum": 1,
+      "maximum": 50000
+    },
+    "homes": {
+      "type": "string",
+      "description": "What the homes are called: words their names have, or object ids, with commas between, such as cottage, mill-house.",
+      "maxLength": 4000
+    },
+    "work": {
+      "type": "string",
+      "description": "What the workplaces are called, the same way, such as shop, forge.",
+      "maxLength": 4000
+    },
+    "out": {
+      "type": "string",
+      "description": "What the places to go in free time are called, such as square, pub.",
+      "maxLength": 4000
+    },
+    "food": {
+      "type": "string",
+      "description": "What the places to eat are called, such as stall, bakery. One with nothing to offer yet starts serving meals.",
+      "maxLength": 4000
+    },
+    "leave_out": {
+      "type": "string",
+      "description": "Object ids to leave out, whatever they are called.",
+      "maxLength": 4000
+    },
+    "rhythm": {
+      "type": "string",
+      "description": "How the town lives: working has two rush hours, market is up before dawn, village is quiet, late stays up at night and holiday is out all day.",
+      "enum": [
+        "working",
+        "market",
+        "village",
+        "late",
+        "holiday"
+      ]
+    },
+    "names": {
+      "type": "string",
+      "description": "The names its people have: everyday for today, medieval for an old town, fantasy, future, or none. The game's own story may ask for others: write them with the game's AI characters.",
+      "enum": [
+        "everyday",
+        "medieval",
+        "fantasy",
+        "future",
+        "none"
+      ]
+    },
+    "looks": {
+      "type": "array",
+      "description": "The templates its people are copies of. Those the town or the game's crowds have already, if unset.",
+      "items": {
+        "type": "string",
+        "description": "A template's object id."
+      },
+      "minItems": 0,
+      "maxItems": 64
+    },
+    "style": {
+      "type": "string",
+      "description": "The shapes of the people made when the game has nobody.",
+      "enum": [
+        "rounded",
+        "blocky"
+      ]
+    },
+    "palette": {
+      "type": "string",
+      "description": "The clothes of the people made when the game has nobody.",
+      "enum": [
+        "everyday",
+        "festival",
+        "medieval",
+        "future",
+        "plain"
+      ]
+    },
+    "day_minutes": {
+      "type": "number",
+      "description": "How many minutes of play a day takes. As it is if the clock runs already, 24 if it stands still.",
+      "minimum": 1,
+      "maximum": 1440
+    }
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "about": "Carving a river across flat ground, then checking it",
+  "space": "3d",
+  "start": [
+    { "edit": "create_scene", "scene": "main", "name": "Main" },
+    { "edit": "create_object", "object": "land", "name": "Land", "parent": { "scene": "main" } },
+    { "edit": "set_setting", "target": { "on": "object", "object": "land", "key": "shape" }, "value": { "text": "plane" } },
+    { "edit": "set_setting", "target": { "on": "object", "object": "land", "key": "scale" }, "value": { "vector3": [200.0, 1.0, 200.0] } }
+  ],
+  "steps": [
+    {
+      "tool": "carve_river",
+      "socket": "tab.objects.item",
+      "handed": { "object": "land" },
+      "arguments": { "path": [[-80, -20], [0, 10], [80, 30]], "width": 6 },
+      "expect": {
+        "says": "Its water foams where it is fast or shallow.",
+        "changes": true,
+        "game_has": "cashel-river_tools-foam"
+      }
+    },
+    {
+      "tool": "check_river",
+      "socket": "palette",
+      "expect": { "changes": false }
+    }
+  ]
+}

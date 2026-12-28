@@ -1,0 +1,29 @@
+{
+  "about": "A 2D game with no tile map says what to paint first",
+  "space": "2d",
+  "start": [
+    {"edit": "create_scene", "scene": "main", "name": "Main"},
+    {"edit": "create_object", "object": "hero", "name": "Hero", "parent": {"scene": "main"}}
+  ],
+  "steps": [
+    {
+      "tool": "carve_river",
+      "socket": "palette",
+      "arguments": {
+        "path": [[-4, 4], [4, -4]],
+        "water_tile": "7"
+      },
+      "expect": {
+        "stops": "no tile map"
+      }
+    },
+    {
+      "tool": "check_river",
+      "socket": "palette",
+      "expect": {
+        "says": "there is no river to check yet",
+        "changes": false
+      }
+    }
+  ]
+}

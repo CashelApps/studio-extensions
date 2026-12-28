@@ -1,0 +1,23 @@
+{
+  "type": "object",
+  "properties": {
+    "shows": {
+      "type": "string",
+      "enum": [
+        "attack",
+        "phase",
+        "fighter",
+        "fight"
+      ],
+      "description": "What to play: the open attack over and over, the fighter from the start of the open phase, how near the fighter keeps to a player, or everybody of the open fight taking turns."
+    },
+    "trial": {
+      "type": "boolean",
+      "description": "Set by the window's live views, which play it on a copy of the game. Nothing plays without it."
+    }
+  },
+  "required": [
+    "shows"
+  ],
+  "additionalProperties": false
+}

@@ -1,0 +1,12 @@
+{
+  "about": "A 2D game keeps its own look, and nothing is taken off a game that wears none",
+  "space": "2d",
+  "steps": [
+    { "tool": "apply_look", "arguments": { "preset": "cartoon" },
+      "expect": { "stops": "this one is 2D" } },
+    { "tool": "price_look", "arguments": { "preset": "cartoon" },
+      "expect": { "stops": "this one is 2D" } },
+    { "tool": "take_off_look",
+      "expect": { "says": "nothing to take off", "changes": false } }
+  ]
+}

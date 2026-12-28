@@ -1,0 +1,10 @@
+Parkour (cashel.parkour), made by Cashel.
+
+Its design, a walking character that vaults, slides, runs along walls and
+rides lines, tuned in shares of its own size and speed, with a map of where
+it can go, learns from the public documents of Unreal Engine's Character
+Movement component, Mover plugin and Navigation Links, of Unity's Character
+Controller package and Off-Mesh Links, and of Godot's CharacterBody3D and
+navigation links. No code, asset or name was copied from any of them or from
+any product sold for them: Parkour is written from scratch in Luau for
+Cashel, and its poses and pictures are drawn by its own code.

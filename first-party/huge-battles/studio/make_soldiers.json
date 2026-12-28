@@ -1,0 +1,92 @@
+{
+  "type": "object",
+  "properties": {
+    "what": {
+      "type": "string",
+      "description": "What to make; a kind of soldier if unset.",
+      "enum": [
+        "kind",
+        "formation"
+      ]
+    },
+    "name": {
+      "type": "string",
+      "description": "What it is called, such as royal guard. One the game made already is changed.",
+      "maxLength": 40
+    },
+    "like": {
+      "type": "string",
+      "description": "The kind or formation it starts from.",
+      "maxLength": 40
+    },
+    "stats": {
+      "type": "string",
+      "description": "What differs, such as \"attack 55, armour 70, morale 90, soldiers 60\". For a kind: soldiers, attack, defence, armour, damage, pierce, health, reach, walk, run, charge, brace, morale, stamina, range, accuracy, reload, ammo, blast, file, rank, fear. For a formation: wide, spread, speed, front, sides, press, hold, cover, turn, and shape block, hollow, wedge, ring or scatter. Anything left out is as the one it is like.",
+      "maxLength": 600
+    },
+    "remove": {
+      "type": "boolean",
+      "description": "Take it out of the army book instead."
+    },
+    "soldiers_percent": {
+      "type": "number",
+      "minimum": 1,
+      "maximum": 1000,
+      "description": "How many soldiers, per cent of the one it is like."
+    },
+    "attack_percent": {
+      "type": "number",
+      "minimum": 1,
+      "maximum": 1000,
+      "description": "Attack and damage, per cent of the one it is like."
+    },
+    "defence_percent": {
+      "type": "number",
+      "minimum": 1,
+      "maximum": 1000,
+      "description": "Defence and armour, per cent of the one it is like."
+    },
+    "health_percent": {
+      "type": "number",
+      "minimum": 1,
+      "maximum": 1000,
+      "description": "Health, per cent of the one it is like."
+    },
+    "speed_percent": {
+      "type": "number",
+      "minimum": 1,
+      "maximum": 1000,
+      "description": "Walking and running speed, per cent of the one it is like."
+    },
+    "charge_percent": {
+      "type": "number",
+      "minimum": 1,
+      "maximum": 1000,
+      "description": "The weight of its charge, per cent of the one it is like."
+    },
+    "morale_percent": {
+      "type": "number",
+      "minimum": 1,
+      "maximum": 1000,
+      "description": "Its nerve, per cent of the one it is like."
+    },
+    "range_percent": {
+      "type": "number",
+      "minimum": 1,
+      "maximum": 1000,
+      "description": "How far it shoots, per cent of the one it is like."
+    },
+    "fire_percent": {
+      "type": "number",
+      "minimum": 1,
+      "maximum": 1000,
+      "description": "How well and how often it shoots, per cent of the one it is like."
+    },
+    "level": {
+      "type": "string",
+      "maxLength": 120,
+      "description": "Which level, in a game of several: its scene's id, its name or its number. Left out, it is the one open in the planner."
+    }
+  },
+  "additionalProperties": false
+}

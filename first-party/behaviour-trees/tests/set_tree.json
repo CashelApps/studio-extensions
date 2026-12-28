@@ -1,0 +1,7 @@
+{
+  "about": "A tree that doesn't read is never given to an object",
+  "steps": [
+    { "tool": "set_tree", "arguments": { "object": "goblin", "tree": "first(sees player" }, "expect": { "stops": "nothing changed" } },
+    { "tool": "set_tree", "arguments": { "tree": "hold" }, "expect": { "stops": "Name the object" } }
+  ]
+}

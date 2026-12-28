@@ -1,0 +1,131 @@
+{
+  "label": "Flat mine",
+  "version": 1,
+  "description": "A mine for a flat game, side-on or from above: cells in layers with ore in them, shown as far as the player has dug. Stands at the middle of the mine's top edge.",
+  "settings": {
+    "cell": {
+      "label": "Cell",
+      "kind": {
+        "kind": "object"
+      },
+      "description": "The object each cell is a copy of. It carries the Deposit behaviour."
+    },
+    "ore_cell": {
+      "label": "Ore cell",
+      "kind": {
+        "kind": "object"
+      },
+      "description": "The object ore cells are copies of. The same as the rest unless set."
+    },
+    "cell_size": {
+      "label": "Cell size",
+      "kind": {
+        "kind": "number",
+        "min": 0.01,
+        "max": 10000
+      },
+      "default": {
+        "number": 1
+      },
+      "description": "How wide and tall one cell is, in the game's own units."
+    },
+    "cell_metres": {
+      "label": "Cell depth",
+      "kind": {
+        "kind": "number",
+        "min": 0.01,
+        "max": 1000
+      },
+      "default": {
+        "number": 1
+      },
+      "description": "How many metres deep one cell counts as, for the layers and the ore."
+    },
+    "wide": {
+      "label": "Cells across",
+      "kind": {
+        "kind": "int",
+        "min": 3,
+        "max": 400
+      },
+      "default": {
+        "int": 40
+      },
+      "description": "How many cells wide the mine is."
+    },
+    "deep": {
+      "label": "Cells down",
+      "kind": {
+        "kind": "int",
+        "min": 3,
+        "max": 5000
+      },
+      "default": {
+        "int": 100
+      },
+      "description": "How many cells deep it goes."
+    },
+    "layers": {
+      "label": "Layers",
+      "kind": {
+        "kind": "text",
+        "max_chars": 1000
+      },
+      "default": {
+        "text": "Grass 1, Ground 6, Sandstone 14, Rock"
+      },
+      "description": "The layers of ground from the top down, written as a terrain's dig layers are."
+    },
+    "veins": {
+      "label": "Ore",
+      "kind": {
+        "kind": "text",
+        "max_chars": 1000
+      },
+      "default": {
+        "text": "Basalt: share 0.05, size 2, from 2; Brick: share 0.03, size 2, from 10; CrackedLava: share 0.01/0.03, from 30, to 100; Glacier: share 0.015, from 60"
+      },
+      "description": "The ore in them, written as a terrain's ore veins are."
+    },
+    "caves": {
+      "label": "Open caves",
+      "kind": {
+        "kind": "number",
+        "min": 0,
+        "max": 0.3
+      },
+      "default": {
+        "number": 0.04
+      },
+      "description": "How much of it is open caves, from 0 to 0.3."
+    },
+    "seed": {
+      "label": "Seed",
+      "kind": {
+        "kind": "int",
+        "min": 0,
+        "max": 65535
+      },
+      "default": {
+        "int": 1
+      },
+      "description": "Which mine it is. Another number gives another mine."
+    }
+  },
+  "state": {
+    "flat_mine": {
+      "label": "Flat mine",
+      "fields": {
+        "laid": {
+          "label": "Laid",
+          "kind": {
+            "kind": "bool"
+          },
+          "default": {
+            "bool": false
+          }
+        }
+      }
+    }
+  }
+}

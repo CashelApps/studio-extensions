@@ -1,0 +1,12 @@
+{
+  "viewer": "scene",
+  "trial": {
+    "tool": "cut_open",
+    "values_of": "kit",
+    "args": {
+      "shows": "land"
+    }
+  },
+  "about": "The land cut open where the settings beside it say, with its layers, ore and caves. Nothing in the game changes.",
+  "make": false
+}

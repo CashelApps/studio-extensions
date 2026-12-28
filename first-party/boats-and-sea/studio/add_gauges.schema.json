@@ -1,0 +1,36 @@
+{
+  "type": "object",
+  "properties": {
+    "gauges_look": {
+      "type": "string",
+      "enum": [
+        "brass",
+        "glass",
+        "chart",
+        "pixel",
+        "cartoon"
+      ],
+      "description": "The look to start from. The variables at the top of its block restyle it after."
+    },
+    "gauges_helm": {
+      "type": "boolean",
+      "description": "Adds the helm's dial, readings and warnings."
+    },
+    "gauges_race": {
+      "type": "boolean",
+      "description": "Adds the race's place, lap, clock and an arrow to the next mark."
+    },
+    "gauges_side": {
+      "type": "string",
+      "enum": [
+        "left",
+        "right"
+      ],
+      "description": "Which corner the helm's gauges sit in."
+    },
+    "take_away": {
+      "type": "boolean",
+      "description": "Takes the gauges off the screen instead."
+    }
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "label": "Boats to come",
+  "version": 1,
+  "description": "Put it on one object, such as the sea, in a game whose scripts add boats as it plays. It names their designs, so each is drawn from the moment she appears. A boat whose copy already sails when the game starts needs no naming.",
+  "settings": {
+    "designs": {"label": "Designs", "description": "The designs of the boats to come, split by semicolons, each exactly as her boat has it, such as: sloop, length 8; raft.", "kind": {"kind": "text", "max_chars": 4000}, "default": {"text": ""}}
+  },
+  "state": {
+    "boats_to_come": {
+      "label": "Boats to come",
+      "fields": {
+        "ready": {"label": "Their looks were made as the game began", "kind": {"kind": "bool"}, "default": {"bool": false}}
+      }
+    }
+  }
+}

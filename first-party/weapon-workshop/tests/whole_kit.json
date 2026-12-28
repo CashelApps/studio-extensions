@@ -1,0 +1,203 @@
+{
+  "about": "A whole kit is written in one change, mistakes in it are named and change nothing",
+  "space": "3d",
+  "start": [
+    {
+      "edit": "create_scene",
+      "scene": "main",
+      "name": "Main"
+    },
+    {
+      "edit": "create_object",
+      "object": "hero",
+      "name": "Hero",
+      "parent": {
+        "scene": "main"
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "hero",
+        "key": "player"
+      },
+      "value": 1
+    },
+    {
+      "edit": "create_object",
+      "object": "popgun",
+      "name": "Popgun",
+      "parent": {
+        "scene": "main"
+      }
+    },
+    {
+      "edit": "attach_behaviour",
+      "object": "popgun",
+      "behaviour": "weapon",
+      "kind": "weapon"
+    },
+    {
+      "edit": "replace_module",
+      "module": "weapon-kit",
+      "source": "return {\n\tformat = 1,\n\tname = \"Toy shop\",\n\thealth = 100,\n\tslots = {\n\t\t{ id = \"sight\", name = \"Sight\" },\n\t\t{ id = \"magazine\", name = \"Magazine\" },\n\t},\n\tweapons = {\n\t\t{\n\t\t\tid = \"popgun\", number = 1, name = \"Popgun\", class = \"toy\", slots = { \"sight\", \"magazine\" },\n\t\t\tstats = { damage = 12, fire_rate = 300, magazine = 8, kick_up = 0.4 },\n\t\t\tlook = { object = \"popgun\" },\n\t\t},\n\t},\n\tparts = {\n\t\t{ id = \"bead\", number = 1, name = \"Bead sight\", slot = \"sight\", changes = { spread_aim = \"-20%\", aim_time = \"+0.05\" } },\n\t\t{ id = \"hopper\", number = 2, name = \"Dart hopper\", slot = \"magazine\", changes = { magazine = \"x2\", reload_time = \"+0.6\" } },\n\t},\n\tfinishes = {\n\t\t{ id = \"mint\", number = 1, name = \"Mint\", colours = { main = \"#8fe3c0\", second = \"#2f6f5e\" } },\n\t},\n\tbuilds = {\n\t\t{ id = \"big_fill\", name = \"Big fill\", weapon = \"popgun\", parts = { magazine = \"hopper\" } },\n\t},\n}\n"
+    }
+  ],
+  "steps": [
+    {
+      "tool": "change_kit",
+      "arguments": {
+        "parts": [
+          {
+            "id": "star",
+            "name": "Star sight",
+            "slot": "sigth",
+            "changes": {
+              "zoom": "+0.5"
+            }
+          }
+        ]
+      },
+      "expect": {
+        "stops": "sight"
+      }
+    },
+    {
+      "tool": "change_kit",
+      "arguments": {
+        "parts": [
+          {
+            "id": "star",
+            "name": "Star sight",
+            "slot": "sight",
+            "changes": {
+              "zoom": "more"
+            }
+          }
+        ]
+      },
+      "expect": {
+        "stops": "isn't a change"
+      }
+    },
+    {
+      "tool": "change_kit",
+      "arguments": {
+        "parts": [
+          {
+            "id": "star",
+            "name": "Star sight",
+            "slot": "sight",
+            "changes": {
+              "zoom": "+0.5"
+            },
+            "unlock": {
+              "level": 3
+            }
+          }
+        ],
+        "builds": [
+          {
+            "id": "stargazer",
+            "name": "Stargazer",
+            "weapon": "popgun",
+            "parts": {
+              "sight": "star"
+            }
+          }
+        ]
+      },
+      "expect": {
+        "changes": true,
+        "game_has": "Stargazer"
+      }
+    },
+    {
+      "tool": "open_item",
+      "arguments": {
+        "kind": "part",
+        "id": "star"
+      },
+      "expect": {
+        "changes": false
+      }
+    },
+    {
+      "tool": "rate_build",
+      "arguments": {
+        "b_weapon": "popgun",
+        "b_1": "sta"
+      },
+      "expect": {
+        "stops": "star"
+      }
+    },
+    {
+      "tool": "save_build",
+      "arguments": {
+        "as": "new",
+        "b_name": "Long look",
+        "b_weapon": "popgun",
+        "b_1": "star",
+        "b_2": "hopper"
+      },
+      "expect": {
+        "changes": true,
+        "says": "share code"
+      }
+    },
+    {
+      "tool": "save_finish",
+      "arguments": {
+        "f_name": "Cherry",
+        "f_main": "#c0304a",
+        "f_second": "#ffffff"
+      },
+      "expect": {
+        "changes": true,
+        "says": "Cherry"
+      }
+    },
+    {
+      "tool": "save_finish",
+      "arguments": {
+        "f_name": "Odd",
+        "f_main": "red"
+      },
+      "expect": {
+        "stops": "#RRGGBB"
+      }
+    },
+    {
+      "tool": "find_row",
+      "arguments": {
+        "list": "parts",
+        "search": "star"
+      },
+      "expect": {
+        "changes": false
+      }
+    },
+    {
+      "tool": "check_balance",
+      "arguments": {
+        "weapon": "popgun"
+      },
+      "expect": {
+        "changes": false
+      }
+    },
+    {
+      "tool": "remove_item",
+      "arguments": {
+        "kind": "part",
+        "id": "star"
+      },
+      "expect": {
+        "changes": true,
+        "says": "out of the kit"
+      }
+    }
+  ]
+}

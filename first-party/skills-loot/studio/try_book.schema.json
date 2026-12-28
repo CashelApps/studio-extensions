@@ -1,0 +1,64 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "class": {
+      "type": "string",
+      "description": "The class of the hero to work out."
+    },
+    "object": {
+      "type": "string",
+      "description": "A character of the game to work out as it is set, by its id."
+    },
+    "level": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "The hero's level, or that of whatever holds the loot. Left out, 1."
+    },
+    "skills": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "integer"
+      },
+      "description": "The skills it has learnt, with their ranks. Left out, it spends every point it would have by then."
+    },
+    "stats": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "integer"
+      },
+      "description": "Stat points put in stats."
+    },
+    "gear": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "The items it wears, by their ids."
+    },
+    "table": {
+      "type": "string",
+      "description": "A loot table to roll, in place of a hero."
+    },
+    "luck": {
+      "type": "number",
+      "minimum": 0,
+      "description": "How much luck the finder of the loot has, in percent."
+    },
+    "times": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 2000,
+      "description": "How many times to roll the table. Left out, 500."
+    },
+    "seed": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Another number rolls other dice."
+    },
+    "for_window": {
+      "type": "boolean",
+      "description": "Only for the plugin's own window."
+    }
+  }
+}

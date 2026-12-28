@@ -1,0 +1,106 @@
+{
+  "about": "A pair to practise with, and fight bars that go on the screen once and change look when asked again",
+  "space": "3d",
+  "start": [
+    {
+      "edit": "create_scene",
+      "scene": "main",
+      "name": "Main"
+    },
+    {
+      "edit": "create_object",
+      "object": "hero",
+      "name": "Hero",
+      "parent": {
+        "scene": "main"
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "hero",
+        "key": "position"
+      },
+      "value": {
+        "vector3": [
+          0,
+          0.9,
+          0
+        ]
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "hero",
+        "key": "player"
+      },
+      "value": {
+        "int": 1
+      }
+    }
+  ],
+  "steps": [
+    {
+      "tool": "make_fighter",
+      "expect": {
+        "says": "can fight now",
+        "changes": true
+      }
+    },
+    {
+      "tool": "practice",
+      "arguments": {
+        "style": "sword",
+        "drill": "blocks"
+      },
+      "expect": {
+        "says": "played against a partner that blocks",
+        "changes": true
+      }
+    },
+    {
+      "tool": "pick",
+      "arguments": {
+        "style": "greatsword"
+      },
+      "expect": {
+        "changes": false
+      }
+    },
+    {
+      "tool": "add_bars",
+      "arguments": {
+        "bars_look": "pixel"
+      },
+      "expect": {
+        "says": "fight bars",
+        "changes": true
+      }
+    },
+    {
+      "tool": "add_bars",
+      "arguments": {
+        "bars_look": "storybook",
+        "bars_place": "versus"
+      },
+      "expect": {
+        "says": "Changed the fight bars",
+        "changes": true
+      }
+    },
+    {
+      "tool": "add_bars",
+      "arguments": {
+        "bars_look": "storybook",
+        "bars_place": "versus"
+      },
+      "expect": {
+        "says": "already has these bars",
+        "changes": false
+      }
+    }
+  ]
+}

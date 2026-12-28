@@ -1,0 +1,209 @@
+{
+  "about": "What the assistant's guide shows works as it is written there",
+  "space": "3d",
+  "start": [
+    {
+      "edit": "create_scene",
+      "scene": "main",
+      "name": "Main"
+    },
+    {
+      "edit": "create_object",
+      "object": "hero",
+      "name": "Hero",
+      "parent": {
+        "scene": "main"
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "hero",
+        "key": "player"
+      },
+      "value": {
+        "int": 1
+      }
+    }
+  ],
+  "steps": [
+    {
+      "tool": "make_fight",
+      "arguments": {
+        "recipe": "beast",
+        "name": "Old Mossback",
+        "difficulty": "fair",
+        "look": "stripes"
+      },
+      "expect": {
+        "changes": true,
+        "says": "Old Mossback",
+        "game_has": "look = \"stripes\""
+      }
+    },
+    {
+      "tool": "write_fights",
+      "arguments": {
+        "fighters": [
+          {
+            "id": "tide_queen",
+            "name": "The Tide Queen",
+            "title": "She keeps the drowned bell",
+            "role": "boss",
+            "body": "robed",
+            "health": 420,
+            "keep": 7,
+            "speed": 3.2,
+            "stance": 60,
+            "stagger": 3,
+            "phases": [
+              {
+                "name": "Low water"
+              },
+              {
+                "name": "High water",
+                "at": 0.5,
+                "pace": 1.3,
+                "roar": 1.5,
+                "call": "drowned",
+                "count": 2
+              }
+            ],
+            "attacks": [
+              {
+                "id": "undertow",
+                "name": "Undertow",
+                "shape": "ring",
+                "at": "self",
+                "radius": 9,
+                "inner": 3,
+                "far": 9,
+                "warn": 1.3,
+                "damage": 22
+              },
+              {
+                "id": "spear",
+                "name": "Water spear",
+                "shape": "line",
+                "at": "ahead",
+                "length": 16,
+                "width": 1.4,
+                "near": 4,
+                "far": 16,
+                "warn": 0.9,
+                "lock": 0.4,
+                "damage": 16
+              },
+              {
+                "id": "geysers",
+                "name": "Geysers",
+                "shape": "circle",
+                "at": "around",
+                "radius": 1.8,
+                "count": 5,
+                "every": 0.25,
+                "spread": 6,
+                "far": 16,
+                "warn": 1.1,
+                "rest": 1,
+                "damage": 14,
+                "phases": [
+                  2
+                ]
+              }
+            ]
+          },
+          {
+            "id": "drowned",
+            "name": "Drowned",
+            "role": "helper",
+            "body": "soldier",
+            "health": 24,
+            "attacks": [
+              {
+                "id": "grab",
+                "name": "Grab",
+                "shape": "cone",
+                "at": "ahead",
+                "radius": 2,
+                "angle": 80,
+                "far": 1.8,
+                "warn": 0.7,
+                "damage": 8
+              }
+            ]
+          }
+        ],
+        "fights": [
+          {
+            "id": "bell_hall",
+            "name": "The bell hall",
+            "turns": 2,
+            "win": "boss",
+            "stands": [
+              "tide_queen"
+            ],
+            "wide": 28
+          }
+        ]
+      },
+      "expect": {
+        "changes": true,
+        "game_has": "tide_queen = {"
+      }
+    },
+    {
+      "tool": "read_fights",
+      "arguments": {
+        "fight": "bell_hall"
+      },
+      "expect": {
+        "changes": false,
+        "says": "The Tide Queen"
+      }
+    },
+    {
+      "tool": "set_attack",
+      "arguments": {
+        "fighter": "tide_queen",
+        "attack": "spear",
+        "warn": 1.1,
+        "lock": 0.5,
+        "width": 1.8
+      },
+      "expect": {
+        "changes": true,
+        "game_has": "warn = 1.1"
+      }
+    },
+    {
+      "tool": "practice_fight",
+      "arguments": {
+        "fight": "bell_hall"
+      },
+      "expect": {
+        "changes": false,
+        "says": "knows"
+      }
+    },
+    {
+      "tool": "balance_fight",
+      "arguments": {
+        "fight": "bell_hall",
+        "aim": "gentle"
+      },
+      "expect": {
+        "changes": true,
+        "says": "gentle"
+      }
+    },
+    {
+      "tool": "fix_fights",
+      "arguments": {},
+      "expect": {
+        "changes": false
+      }
+    }
+  ]
+}

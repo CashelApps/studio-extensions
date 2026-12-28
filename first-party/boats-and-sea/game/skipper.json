@@ -1,0 +1,33 @@
+{
+  "label": "Skipper",
+  "version": 1,
+  "description": "The game sails this boat itself, by sail or engine: round marks in a race or on a round, keeping station by another boat, running one down, keeping away from one or holding where it is. It tacks up to a mark into the wind and steers round land, shoals and other boats. A player who takes the helm sails it instead.",
+  "settings": {
+    "mode": {"label": "What it does", "description": "round: sails to its marks in turn. follow: keeps station behind the target. chase: goes for the target. flee: keeps away from it. hold: stays where it began.", "kind": {"kind": "choice", "options": ["round", "follow", "chase", "flee", "hold"]}, "default": {"text": "round"}},
+    "marks": {"label": "Marks", "description": "For round: the names of the objects it sails to in turn, split by commas, such as: buoy-1, buoy-2, buoy-3.", "kind": {"kind": "text", "max_chars": 384}, "default": {"text": ""}},
+    "laps": {"label": "Laps", "description": "For round: how many times it goes round, 0 for ever.", "kind": {"kind": "int", "min": 0, "max": 1000}, "default": {"int": 0}},
+    "reach": {"label": "How near counts as there, metres", "description": "For round: how near it must pass to a mark.", "kind": {"kind": "number", "min": 1, "max": 500, "step": 1}, "default": {"number": 14}},
+    "target": {"label": "Target", "description": "For follow, chase and flee: the other boat's name. Empty takes the nearest boat a player is aboard, found by the Crew behaviour.", "kind": {"kind": "text", "max_chars": 64}, "default": {"text": ""}},
+    "distance": {"label": "Distance, metres", "description": "How far behind the target it follows, how close a chase eases off, how far it flees, or how far it drifts before it sails back to hold.", "kind": {"kind": "number", "min": 1, "max": 2000, "step": 1}, "default": {"number": 25}},
+    "power": {"label": "Goes by", "description": "auto: by sail when there is wind for it, or else its engine. sails: by sail alone. engine: by engine alone. both: sails and engine together.", "kind": {"kind": "choice", "options": ["auto", "sails", "engine", "both"]}, "default": {"text": "auto"}},
+    "throttle": {"label": "Engine", "description": "How hard it runs its engine, 0 to 1.", "kind": {"kind": "number", "min": 0, "max": 1, "step": 0.05}, "default": {"number": 0.8}}
+  },
+  "state": {
+    "boats_skipper": {
+      "label": "Skipper",
+      "fields": {
+        "mark": {"label": "The mark it makes for, from 0", "kind": {"kind": "int", "min": 0, "max": 4096}, "default": {"int": 0}},
+        "lap": {"label": "Laps sailed", "kind": {"kind": "int", "min": 0, "max": 1000000}, "default": {"int": 0}},
+        "distance": {"label": "Metres to where it is going", "kind": {"kind": "number", "min": 0, "max": 1000000, "step": 0.1}, "default": {"number": 0}},
+        "steering": {"label": "The heading it steers, degrees", "kind": {"kind": "number", "min": 0, "max": 360, "step": 0.1}, "default": {"number": 0}},
+        "under_way": {"label": "Under way", "kind": {"kind": "bool"}, "default": {"bool": false}},
+        "tack": {"label": "Wind over: -1 port side, 1 starboard, 0 not yet", "kind": {"kind": "int", "min": -1, "max": 1}, "default": {"int": 0}},
+        "swerve": {"label": "Degrees it steers off to miss something", "kind": {"kind": "number", "min": -180, "max": 180, "step": 0.1}, "default": {"number": 0}},
+        "stuck": {"label": "Seconds it has lain stopped", "kind": {"kind": "number", "min": -10, "max": 60, "step": 0.01}, "default": {"number": 0}},
+        "begun": {"label": "Knows where it began", "kind": {"kind": "bool"}, "default": {"bool": false}},
+        "home": {"label": "Where it began, x and z", "kind": {"kind": "vector", "min": -1000000, "max": 1000000, "step": 0.01}, "default": {"vector": [0, 0]}},
+        "held": {"label": "Waiting for a race to start", "kind": {"kind": "bool"}, "default": {"bool": false}}
+      }
+    }
+  }
+}

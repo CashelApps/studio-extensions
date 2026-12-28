@@ -1,0 +1,22 @@
+{
+  "label": "Floats along",
+  "version": 1,
+  "description": "For a 2D or tile game: carries an object with the water it is on, round the river's bends, as a leaf, a log or an empty boat goes. It can turn the picture to point downstream, ride a side-on river's surface, and set off again from where it began when it runs out of water. Out of the water it stays where it is. In a 3D game, floating things are carried already: use Drifts there.",
+  "settings": {
+    "share": {"label": "How much of the current carries it", "description": "1 goes as fast as the water, 0.5 half as fast.", "kind": {"kind": "number", "min": 0, "max": 5}, "default": {"number": 1}},
+    "points": {"label": "Which way its picture points", "description": "keep: the picture is never turned, as a leaf or a side-on boat. right, up, left or down: the way the picture's front points as drawn, and it turns to point downstream.", "kind": {"kind": "text", "max_chars": 8}, "default": {"text": "keep"}},
+    "turn": {"label": "Seconds it takes to turn downstream", "kind": {"kind": "number", "min": 0, "max": 10}, "default": {"number": 0.5}},
+    "surface": {"label": "Rides the surface", "description": "For a game seen from the side: keeps its middle at the top of the water.", "kind": {"kind": "bool"}, "default": {"bool": false}},
+    "again": {"label": "Sets off again", "description": "When it runs out of moving water it goes back to where it began.", "kind": {"kind": "bool"}, "default": {"bool": false}}
+  },
+  "state": {
+    "floats_along": {
+      "label": "Floats along",
+      "fields": {
+        "began": {"label": "Where it began", "kind": {"kind": "vector", "min": -1000000, "max": 1000000, "step": 0.001}, "default": {"vector": [0, 0]}},
+        "afloat": {"label": "Whether it has been on the water", "kind": {"kind": "bool"}, "default": {"bool": false}},
+        "way": {"label": "The way it last turned to", "kind": {"kind": "vector", "min": -1, "max": 1, "step": 0.001}, "default": {"vector": [0, 0]}}
+      }
+    }
+  }
+}

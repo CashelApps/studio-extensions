@@ -1,0 +1,547 @@
+{
+  "id": "cashel.boss-fights",
+  "name": "Boss Fights",
+  "version": "1.0.0",
+  "maker": "Cashel",
+  "licence": "Proprietary",
+  "description": "Boss fights and smart enemies for any 2D or 3D game: phases, attacks warned on the ground, enemies that take turns, arenas with gates and waves, traps and a boss bar, each designed in a window with a live preview, a fairness check and practice fights.",
+  "needs": { "engines": {"cashel": "0.1.0"}, "studio_tools": 4, "sockets": 28, "script_api": 204 },
+  "docs": "docs",
+  "skill": "skills/boss-fights",
+  "reaches": {
+    "reads_game": "Reads the game's players, scenes, ground, HUD and fonts, and which objects fight, to set a fight up for this game and check it.",
+    "changes_game": "Writes the encounter book, puts fighters, arenas, traps and warnings in the scene, and draws the boss bar on the HUD."
+  },
+  "provides": {
+    "encounter": {
+      "version": 1,
+      "about": "A boss fight as it is played: what each fighter and arena does, and ways to start a fight, open a fighter up, warn of anything on the ground and bring somebody in.",
+      "module": "encounter",
+      "events": {
+        "wake": {
+          "about": "A fighter has seen somebody to fight.",
+          "data": [
+            { "name": "who", "kind": "object", "about": "The fighter." },
+            { "name": "target", "kind": "object", "about": "Whom it is after." }
+          ]
+        },
+        "warn": {
+          "about": "A fighter begins to warn of an attack.",
+          "data": [
+            { "name": "who", "kind": "object", "about": "The fighter." },
+            { "name": "target", "kind": "object", "about": "Whom it is after." },
+            { "name": "attack", "kind": "text", "about": "The attack's id." },
+            { "name": "seconds", "kind": "number", "about": "How long until it strikes." },
+            { "name": "damage", "kind": "int", "about": "What a hit takes." }
+          ]
+        },
+        "strike": {
+          "about": "The attack it warned of strikes.",
+          "data": [
+            { "name": "who", "kind": "object", "about": "The fighter." },
+            { "name": "target", "kind": "object", "about": "Whom it is after." },
+            { "name": "attack", "kind": "text", "about": "The attack's id." }
+          ]
+        },
+        "phase": {
+          "about": "A fighter goes into another phase.",
+          "data": [
+            { "name": "who", "kind": "object", "about": "The fighter." },
+            { "name": "phase", "kind": "int", "about": "Which phase, 1 first." },
+            { "name": "name", "kind": "text", "about": "The phase's name." }
+          ]
+        },
+        "stagger": {
+          "about": "A fighter is opened up and stands dizzy.",
+          "data": [
+            { "name": "who", "kind": "object", "about": "The fighter." },
+            { "name": "seconds", "kind": "number", "about": "How long it stays so." }
+          ]
+        },
+        "calm": {
+          "about": "A fighter has lost everybody it was after.",
+          "data": [{"name": "who", "kind": "object", "about": "The fighter."}]
+        },
+        "down": {
+          "about": "A fighter has fallen. Raised for the whole game, as its object is leaving.",
+          "data": [
+            { "name": "who", "kind": "object", "about": "The fighter." },
+            { "name": "fighter", "kind": "text", "about": "Its id in the encounter book." },
+            { "name": "role", "kind": "text", "about": "boss, elite, soldier, shooter or helper." }
+          ]
+        },
+        "start": {
+          "about": "An arena shuts and its fight begins.",
+          "data": [
+            { "name": "arena", "kind": "object", "about": "The arena." },
+            { "name": "fight", "kind": "text", "about": "The fight's id." },
+            { "name": "name", "kind": "text", "about": "The fight's name." }
+          ]
+        },
+        "wave": {
+          "about": "Another wave comes in.",
+          "data": [
+            { "name": "arena", "kind": "object", "about": "The arena." },
+            { "name": "wave", "kind": "int", "about": "Which wave, 1 first." },
+            { "name": "waves", "kind": "int", "about": "How many there are." }
+          ]
+        },
+        "end": {
+          "about": "The fight is over: won, or everybody in the arena fell and it is set up again.",
+          "data": [
+            { "name": "arena", "kind": "object", "about": "The arena." },
+            { "name": "fight", "kind": "text", "about": "The fight's id." },
+            { "name": "won", "kind": "bool", "about": "Whether the players won." },
+            { "name": "seconds", "kind": "number", "about": "How long it took." }
+          ]
+        }
+      },
+      "functions": {
+        "start": {
+          "about": "Starts an arena's fight, as if a player had walked in.",
+          "takes": [{"name": "arena", "kind": "object", "about": "The arena, or its object's id."}],
+          "gives": "bool"
+        },
+        "rematch": {
+          "about": "Sets an arena's fight up again, won or not, and starts it from the beginning.",
+          "takes": [{"name": "arena", "kind": "object", "about": "The arena."}],
+          "gives": "bool"
+        },
+        "stop": {
+          "about": "Calls a fight off and sets it up again.",
+          "takes": [{"name": "arena", "kind": "object", "about": "The arena."}],
+          "gives": "bool"
+        },
+        "state": {
+          "about": "How an arena's fight stands: on (waiting, fighting or won), wave, waves, left and boss.",
+          "takes": [{"name": "arena", "kind": "object", "about": "The arena."}],
+          "gives": "table"
+        },
+        "foes": {
+          "about": "Everybody who is after somebody now.",
+          "takes": [{"name": "target", "kind": "object", "about": "A player, or anybody else."}],
+          "gives": "list"
+        },
+        "doing": {
+          "about": "What a fighter is doing: sheet, name, doing, phase, attack, seconds until that changes, stance and target.",
+          "takes": [{"name": "fighter", "kind": "object", "about": "The fighter."}],
+          "gives": "table"
+        },
+        "hit": {
+          "about": "Takes health from somebody, and answers how much it took.",
+          "takes": [
+            { "name": "target", "kind": "object", "about": "Whom it hits." },
+            { "name": "amount", "kind": "number", "about": "Points of health." },
+            { "name": "by", "kind": "object", "about": "Who did it, if anybody." },
+            { "name": "push", "kind": "number", "about": "How hard it pushes, metres a second." }
+          ],
+          "gives": "number"
+        },
+        "stagger": {
+          "about": "Opens a fighter up: it drops its attack and stands dizzy. For a parry or a trap it was led into.",
+          "takes": [
+            { "name": "fighter", "kind": "object", "about": "The fighter." },
+            { "name": "seconds", "kind": "number", "about": "How long. Its own time if absent." }
+          ],
+          "gives": "bool"
+        },
+        "wake": {
+          "about": "Wakes a fighter that has seen nobody yet.",
+          "takes": [{"name": "fighter", "kind": "object", "about": "The fighter."}],
+          "gives": "bool"
+        },
+        "bring": {
+          "about": "Brings a fighter of the book into play and answers it.",
+          "takes": [
+            { "name": "sheet", "kind": "text", "about": "The fighter's id in the book." },
+            { "name": "x", "kind": "number", "about": "Where." },
+            { "name": "y", "kind": "number", "about": "Where." },
+            { "name": "z", "kind": "number", "about": "Where, in a 3D game." },
+            { "name": "fight", "kind": "text", "about": "The id of the fight it joins, if any." }
+          ],
+          "gives": "object"
+        },
+        "warn": {
+          "about": "Warns of anything on the ground, then lands it: a falling rock, a bomb, a dragon's breath.",
+          "takes": [
+            {
+              "name": "what",
+              "kind": "table",
+              "about": "x, y, z, shape, radius, inner, angle, length, width, turn, warn, strike, tall, damage, push, hurts, colour and by."
+            }
+          ],
+          "gives": "object"
+        },
+        "spring": {
+          "about": "Sets off a trap that waits to be asked.",
+          "takes": [{"name": "trap", "kind": "object", "about": "The trap."}],
+          "gives": "bool"
+        }
+      }
+    }
+  },
+  "game_parts": [
+    {
+      "kind": "behaviour",
+      "id": "fighter",
+      "engine": "cashel",
+      "declaration": "game/fighter.json",
+      "code": "game/fighter.luau",
+      "about": "A boss, soldier or helper: finds who to fight, takes its turn, warns, strikes and changes phase as its sheet says.",
+      "recipe": {
+        "about": "One boss, soldier or helper. Each step it tells the rules what it sees and does what they answer, keeps its record (mode, attack, phase, turn, stance) with the game's own saved and shared state, and raises wake, warn, strike, phase, stagger, calm and down. Its settings are the ones in its declaration.",
+        "test": "portable/scenes.json"
+      }
+    },
+    {
+      "kind": "behaviour",
+      "id": "mark",
+      "engine": "cashel",
+      "declaration": "game/mark.json",
+      "code": "game/mark.luau",
+      "about": "A warning on the ground that hurts whoever still stands in it as it strikes. On its own it is a trap that repeats.",
+      "recipe": {
+        "about": "A warning on the ground: it fills while it warns, follows its target until it locks, then strikes everybody inside once. A shot is the same thing flying. On its own in a scene it is a trap that warns, strikes and rests over and over.",
+        "test": "portable/scenes.json"
+      }
+    },
+    {
+      "kind": "behaviour",
+      "id": "arena",
+      "engine": "cashel",
+      "declaration": "game/arena.json",
+      "code": "game/arena.luau",
+      "about": "The space a fight is fought in: shuts its gates, brings the waves, starts over if the players fall and opens once it is won.",
+      "recipe": {
+        "about": "The space a fight happens in: waits for a player to walk in, shuts its gates, brings waves in through its ways in, opens for good once the fight is won, and sets everything up again if every player in it falls. Raises start, wave and end.",
+        "test": "portable/scenes.json"
+      }
+    },
+    {
+      "kind": "behaviour",
+      "id": "boss_bar",
+      "engine": "cashel",
+      "declaration": "game/boss_bar.json",
+      "code": "game/boss_bar.luau",
+      "about": "Keeps the health, stance, phase and wave of the fight each player is in, for the HUD to draw.",
+      "recipe": {
+        "about": "For each player, keeps what the boss bar shows: names, titles, health and the part just lost, stance, where phases begin, the wave and the word when it is won. The bar itself is drawn by the game's own screens.",
+        "test": "portable/scenes.json"
+      }
+    },
+    {
+      "kind": "module",
+      "id": "rules",
+      "engine": "cashel",
+      "code": "game/rules.luau",
+      "about": "The rules of a fight, with no engine in them: phases, turns, choosing attacks, shapes, fairness and practice fights.",
+      "recipe": {
+        "about": "Every decision of a fight, with no engine in it: read the encounter book, then `think` for each fighter answers what it does next (walk, turn, warn, strike, rest, change phase) from what it sees. Also the shapes that hit, taking turns, the fairness check and practice fights. Port it as it is, function by function: it uses only numbers, text and plain tables, and its own random numbers. Every case of the test must match.",
+        "test": "portable/answers.json"
+      }
+    },
+    {
+      "kind": "module",
+      "id": "stage",
+      "engine": "cashel",
+      "code": "game/stage.luau",
+      "about": "The thin layer between the rules and this engine: seeing, walking, turning, hitting and laying marks.",
+      "recipe": {
+        "about": "The only file that talks to the engine. It answers what the rules ask: who is where, who can be seen, what health is left; and does what they answer: walk, turn, hit, push, lay a warning, bring a copy of an object in, play a clip or sound. Write it anew for the engine, on its own movement, health and timing at a fixed step.",
+        "test": "portable/scenes.json"
+      }
+    },
+    {
+      "kind": "module",
+      "id": "encounter",
+      "engine": "cashel",
+      "code": "game/encounter.luau",
+      "about": "What other scripts and plugins ask of a fight: start it, stagger a fighter, warn of anything, bring somebody in.",
+      "recipe": {
+        "about": "What other scripts ask of a fight, and the contract other plugins use. Thin calls on the stage and the events of the fighters and arenas; keep the names and the answers the same.",
+        "test": "portable/scenes.json"
+      }
+    },
+    {
+      "kind": "shader",
+      "id": "warning",
+      "engine": "cashel",
+      "file": "game/warning.glsl",
+      "about": "The glowing shape a warning draws on the ground of a 3D game.",
+      "recipe": {
+        "about": "Draws a warning's shape on flat ground from the same numbers that decide who is hit: circle, ring, cone, line or cross, filling from the inside until it strikes, then a flash. Four looks: clean, runes, stripes and pixels. The edge drawn must be the edge that hits.",
+        "test": "portable/scenes.json"
+      }
+    },
+    {
+      "kind": "shader",
+      "id": "barrier",
+      "engine": "cashel",
+      "file": "game/barrier.glsl",
+      "about": "The wall of light that shuts a 3D arena while its fight is on.",
+      "recipe": {
+        "about": "A see-through wall of light that rises as the arena shuts and sinks as it opens, brightest at the ground and where somebody stands close.",
+        "test": "portable/scenes.json"
+      }
+    }
+  ],
+  "studio_parts": [
+    {
+      "kind": "tool",
+      "id": "make_fight",
+      "code": "studio/make_fight.luau",
+      "input": "studio/make_fight.json",
+      "description": "Makes a whole fight in one change from a ready-made one, set for this game's player: a boss or a group with attacks and phases, bodies in the scene, an arena that shuts round them and a boss bar on the HUD. Everything can be changed after.",
+      "faces": [
+        { "socket": "tab.objects", "label": "New boss fight" },
+        { "socket": "palette", "label": "Make a boss fight" },
+        { "socket": "assistant.commands", "label": "Boss fight" }
+      ]
+    },
+    {
+      "kind": "tool",
+      "id": "set_fight",
+      "code": "studio/set_fight.luau",
+      "input": "studio/set_fight.json",
+      "description": "Changes a fight in the encounter book: how many may attack at once, what wins it, how far they chase. `new` makes an empty one, `remove` takes one out with its arena and the fighters only it uses. Only the fields given change.",
+      "faces": []
+    },
+    {
+      "kind": "tool",
+      "id": "set_wave",
+      "code": "studio/set_wave.luau",
+      "input": "studio/set_wave.json",
+      "description": "Changes who comes in one wave of a fight. A fighter's count of 0 leaves the wave; a wave with nobody goes.",
+      "faces": []
+    },
+    {
+      "kind": "tool",
+      "id": "set_fighter",
+      "code": "studio/set_fighter.luau",
+      "input": "studio/set_fighter.json",
+      "description": "Changes a fighter in the encounter book: health, role, sight, how far it keeps, its speed and stance. `new` makes one from a ready-made sheet, `copy` copies one, `remove` takes it out. Only the fields given change.",
+      "faces": []
+    },
+    {
+      "kind": "tool",
+      "id": "set_attack",
+      "code": "studio/set_attack.luau",
+      "input": "studio/set_attack.json",
+      "description": "Changes one attack of a fighter: its shape, reach, warning, damage, combo and looks. `new` adds one from a ready-made attack, `copy` copies one, `remove` takes it out. Only the fields given change, and it says when the attack can't be dodged.",
+      "faces": []
+    },
+    {
+      "kind": "tool",
+      "id": "set_phase",
+      "code": "studio/set_phase.luau",
+      "input": "studio/set_phase.json",
+      "description": "Changes one phase of a fighter: from what health it starts, how much faster and stronger it makes it, and whom it calls. `new` adds one after the last, `remove` takes it out. Only the fields given change.",
+      "faces": []
+    },
+    {
+      "kind": "tool",
+      "id": "place_fighter",
+      "code": "studio/place_fighter.luau",
+      "input": "studio/place_fighter.json",
+      "description": "Puts a fighter of the encounter book into the scene with a plain body to swap for a model, or makes an object that is already there fight as it.",
+      "faces": [{"socket": "tab.objects.item", "label": "Make it a fighter"}]
+    },
+    {
+      "kind": "tool",
+      "id": "make_arena",
+      "code": "studio/make_arena.luau",
+      "input": "studio/make_arena.json",
+      "description": "Makes the arena a fight is fought in, or makes the one it has anew: a space that shuts as a player walks in, starts over if the players fall and opens once the fight is won.",
+      "faces": []
+    },
+    {
+      "kind": "tool",
+      "id": "practice_fight",
+      "code": "studio/practice_fight.luau",
+      "input": "studio/practice_fight.json",
+      "description": "Plays a fight on paper dozens of times against a player who is new to it, one who knows it and one who has mastered it. It says how often each wins, how long it takes, how both healths go and which attacks land. Changes nothing.",
+      "faces": []
+    },
+    {
+      "kind": "tool",
+      "id": "make_trap",
+      "code": "studio/make_trap.luau",
+      "input": "studio/make_trap.json",
+      "description": "Puts a trap in the scene that warns, strikes and rests over and over, or a row of them taking turns: spikes, flames, a beam, a pulse, a cross or a mine that waits for somebody. With a trap's object it changes that one, and `remove` takes it out.",
+      "faces": [{"socket": "tab.objects", "label": "New trap"}]
+    },
+    {
+      "kind": "tool",
+      "id": "fix_fights",
+      "code": "studio/fix_fights.luau",
+      "input": "studio/fix_fights.json",
+      "description": "Puts right what the Check page found: attacks with too short a warning or no way out, a fight with no arena, fighters with nobody to copy, a player without health. One finding by its id, one fighter's, or everything that has a fix.",
+      "faces": []
+    },
+    {
+      "kind": "tool",
+      "id": "balance_fight",
+      "code": "studio/balance_fight.luau",
+      "input": "studio/balance_fight.json",
+      "description": "Makes a fight gentle, fair or hard for this game's player: it plays the fight on paper with its strikes and healths turned up and down, and keeps the numbers that a player who knows the fight wins as often as they should with.",
+      "faces": []
+    },
+    {
+      "kind": "tool",
+      "id": "boss_bar",
+      "code": "studio/boss_bar.luau",
+      "input": "studio/boss_bar.json",
+      "description": "Puts the boss bar on the HUD, restyles it, moves it or takes it off. It shows by itself while a boss or an elite fights, with its name, health, phases and stagger. Every player of the game gets what it needs.",
+      "faces": [{"socket": "tab.screens", "label": "Add a boss bar"}]
+    },
+    {
+      "kind": "tool",
+      "id": "style_warnings",
+      "code": "studio/style_warnings.luau",
+      "input": "studio/style_warnings.json",
+      "description": "Gives every warning on the ground one look and colour: the ones fighters lay, their shots and the traps in the scenes. An attack with a colour of its own keeps it.",
+      "faces": []
+    },
+    {
+      "kind": "tool",
+      "id": "open_part",
+      "code": "studio/open_part.luau",
+      "input": "studio/open_part.json",
+      "description": "Shows another fight, fighter, attack or phase in the Boss Fights window. What was changed there and not saved is saved first.",
+      "faces": []
+    },
+    {
+      "kind": "tool",
+      "id": "get_ready",
+      "code": "studio/get_ready.luau",
+      "input": "studio/get_ready.json",
+      "description": "Brings the plugin's parts into the game, or up to date, and gives every player what a fight needs: health and the boss bar's values. The other tools do it by themselves; this is for trying fights in the window's preview first.",
+      "faces": []
+    },
+    {
+      "kind": "tool",
+      "id": "rehearse",
+      "code": "studio/rehearse.luau",
+      "input": "studio/rehearse.json",
+      "description": "Plays a fighter on a copy of the game for the window's live views: one attack over and over, a phase, how near it keeps, or a whole fight taking turns, against a copy of the game's own player. It never changes the game.",
+      "faces": []
+    },
+    {
+      "kind": "tool",
+      "id": "read_fights",
+      "code": "studio/read_fights.luau",
+      "input": "studio/read_fights.json",
+      "description": "Reads the whole encounter book, or one fight or fighter of it: every fighter with its attacks and phases, every fight with its waves, what each attack does in words, what stands in the scene, what the checks found and the player they are for. Read it before changing a fight; write_fights takes the same shape.",
+      "faces": []
+    },
+    {
+      "kind": "tool",
+      "id": "write_fights",
+      "code": "studio/write_fights.luau",
+      "input": "studio/write_fights.json",
+      "description": "Writes fighters and fights of your own in one change: any mix of attacks, phases, waves and calls. It puts right attacks nobody could dodge, and makes the scene ready: a plain body to copy for whoever comes in, an arena for each new fight, who stands in it, and the boss bar. What isn't given stays as it was; a list that is given replaces the whole list. Everything can be undone.",
+      "faces": []
+    },
+    {
+      "kind": "tool",
+      "id": "attack_view",
+      "code": "studio/attack_view.luau",
+      "description": "What the Attacks page says of the attack its fields hold now: how long it warns, strikes and rests, and whether a player can get out.",
+      "faces": []
+    },
+    {
+      "kind": "tool",
+      "id": "fight_board",
+      "code": "studio/fight_board.luau",
+      "description": "What the Boss Fights window shows of the encounter book: the fights, the fighters, the attacks and phases of the one picked, and what isn't saved yet.",
+      "faces": []
+    },
+    {
+      "kind": "tool",
+      "id": "new_fight",
+      "code": "studio/new_fight.luau",
+      "description": "What the New fight page shows: the ready-made fights, and what the picked one comes to for this game's player.",
+      "faces": []
+    },
+    {
+      "kind": "tool",
+      "id": "practice_view",
+      "code": "studio/practice_view.luau",
+      "description": "What the Practice page shows: how the last practice of the picked fight went, and whether the fight has changed since.",
+      "faces": []
+    },
+    {
+      "kind": "tool",
+      "id": "check_view",
+      "code": "studio/check_view.luau",
+      "description": "What the Check page shows: everything wrong with the game's fights, worst first, and the player they are checked for.",
+      "faces": []
+    },
+    {
+      "kind": "tool",
+      "id": "trap_view",
+      "code": "studio/trap_view.luau",
+      "description": "What the Traps page shows: the ready-made traps, the ones in the scenes and the one its fields hold.",
+      "faces": []
+    },
+    { "kind": "check", "id": "check_edit", "socket": "checks.edits", "code": "studio/check_edit.luau" },
+    { "kind": "check", "id": "check_publish", "socket": "checks.publish", "code": "studio/check_publish.luau" },
+    { "kind": "panel", "id": "fights", "socket": "popup", "label": "Boss Fights", "ui": "studio/fights.json" },
+    {
+      "kind": "panel",
+      "id": "fight_stage",
+      "socket": "popup",
+      "label": "The new fight",
+      "stage": "studio/fight_stage.json"
+    },
+    {
+      "kind": "panel",
+      "id": "arena_stage",
+      "socket": "popup",
+      "label": "The arena",
+      "stage": "studio/arena_stage.json"
+    },
+    {
+      "kind": "panel",
+      "id": "trap_stage",
+      "socket": "popup",
+      "label": "The trap",
+      "stage": "studio/trap_stage.json"
+    },
+    {
+      "kind": "panel",
+      "id": "attack_stage",
+      "socket": "popup",
+      "label": "The attack, live",
+      "stage": "studio/attack_stage.json"
+    },
+    {
+      "kind": "panel",
+      "id": "phase_stage",
+      "socket": "popup",
+      "label": "The phase, live",
+      "stage": "studio/phase_stage.json"
+    },
+    {
+      "kind": "panel",
+      "id": "fighter_stage",
+      "socket": "popup",
+      "label": "The fighter, live",
+      "stage": "studio/fighter_stage.json"
+    },
+    {
+      "kind": "panel",
+      "id": "turns_stage",
+      "socket": "popup",
+      "label": "The fight, live",
+      "stage": "studio/turns_stage.json"
+    }
+  ],
+  "tune": [
+    {
+      "key": "look",
+      "trades": "How warnings are drawn: runes and stripes draw more inside every shape than clean does, for a little GPU time while attacks are shown.",
+      "try": ["runes", "stripes", "pixels", "clean"]
+    }
+  ]
+}

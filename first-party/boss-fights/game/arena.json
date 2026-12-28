@@ -1,0 +1,75 @@
+{
+  "label": "Boss arena",
+  "version": 1,
+  "description": "Runs one fight of the encounter book in the space its object covers: shuts the gates as a player walks in, brings in the waves, puts everything back if the players fall, and opens up once it is won. For any 2D or 3D game.",
+  "settings": {
+    "fight": {
+      "label": "Fight",
+      "kind": { "kind": "text", "max_chars": 24 },
+      "default": { "text": "" },
+      "description": "Which fight of the book it runs, by its id. Fighters of the same fight standing inside belong to it."
+    },
+    "starts": {
+      "label": "Starts",
+      "kind": { "kind": "choice", "options": ["enter", "asked", "at_once"] },
+      "default": { "text": "enter" },
+      "description": "When the fight begins: as a player walks in, when a script raises boss_arena_go, or as soon as somebody plays."
+    },
+    "gates": {
+      "label": "Gates",
+      "kind": { "kind": "text", "max_chars": 2000 },
+      "default": { "text": "" },
+      "description": "The objects that shut the way out while it is fought, by their ids with a space between. Place each where it stands when shut; it waits out of the way until then."
+    },
+    "gate_way": {
+      "label": "Gates open by",
+      "kind": { "kind": "choice", "options": ["auto", "slide", "fade"] },
+      "default": { "text": "auto" },
+      "description": "How a gate gets out of the way: it slides into the ground, or fades out where it stands, as a wall of light does. auto slides, and fades in a game seen from above."
+    },
+    "spots": {
+      "label": "Ways in",
+      "kind": { "kind": "text", "max_chars": 2000 },
+      "default": { "text": "" },
+      "description": "The objects where its waves come in, by their ids with a space between. With none they come in round the edge, away from the players."
+    },
+    "round": {
+      "label": "Round",
+      "kind": { "kind": "bool" },
+      "default": { "bool": false },
+      "description": "Whether the space is round instead of square. Its size is the object's own."
+    },
+    "slow_finish": {
+      "label": "Slow finish",
+      "kind": { "kind": "bool" },
+      "default": { "bool": true },
+      "description": "Plays the last blow in slow motion, in a game played alone."
+    },
+    "again": {
+      "label": "Fought again",
+      "kind": { "kind": "bool" },
+      "default": { "bool": false },
+      "description": "Whether a won fight is set up again once every player has left."
+    }
+  },
+  "state": {
+    "bf_fight": {
+      "label": "Boss arena",
+      "fields": {
+        "on": { "label": "Waiting, fought or won", "kind": { "kind": "int", "min": 0, "max": 2 }, "default": { "int": 0 } },
+        "fight": { "label": "Fight in the book", "kind": { "kind": "int", "min": 0, "max": 2147483647 }, "default": { "int": 0 } },
+        "wave": { "label": "Wave", "kind": { "kind": "int", "min": 0, "max": 8 }, "default": { "int": 0 } },
+        "waves": { "label": "Waves", "kind": { "kind": "int", "min": 0, "max": 8 }, "default": { "int": 0 } },
+        "left": { "label": "Fighters left", "kind": { "kind": "int", "min": 0, "max": 1000 }, "default": { "int": 0 } },
+        "boss": { "label": "Leader", "kind": { "kind": "int", "min": 0, "max": 2147483647 }, "default": { "int": 0 } },
+        "since": { "label": "Changed on tick", "kind": { "kind": "int", "min": 0, "max": 1000000000000000 }, "default": { "int": 0 } },
+        "ask": { "label": "Asked to start, stop or start again", "kind": { "kind": "int", "min": 0, "max": 3 }, "default": { "int": 0 } },
+        "next": { "label": "Next wave on tick", "kind": { "kind": "int", "min": 0, "max": 1000000000000000 }, "default": { "int": 0 } },
+        "empty": { "label": "Empty since tick, or called off", "kind": { "kind": "int", "min": -1, "max": 1000000000000000 }, "default": { "int": 0 } },
+        "led": { "label": "Had a leader", "kind": { "kind": "bool" }, "default": { "bool": false } },
+        "born": { "label": "Set up", "kind": { "kind": "int", "min": 0, "max": 3 }, "default": { "int": 0 } }
+      }
+    }
+  },
+  "hears": ["boss_arena_go", "boss_arena_stop", "boss_arena_again"]
+}

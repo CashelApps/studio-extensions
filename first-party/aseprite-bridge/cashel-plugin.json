@@ -1,0 +1,47 @@
+{
+  "id": "cashel.aseprite-bridge",
+  "name": "Aseprite Bridge",
+  "version": "1.0.1",
+  "maker": "Cashel",
+  "licence": "Proprietary",
+  "description": "Edit a Studio picture in your own Aseprite or enlarge pixel art in the background. A linked save returns a flat PNG to the same asset. Layers and animation frames stay in your local working file.",
+  "needs": { "studio_tools": 4, "sockets": 7, "script_api": 1 },
+  "docs": "docs",
+  "skill": "skills/aseprite-bridge",
+  "reaches": {
+    "reads_game": "Sends the picture you pick to Aseprite as a PNG file.",
+    "changes_game": "Brings what Aseprite made back as a new copy of the same picture.",
+    "apps": "Opens Aseprite, the pixel art program on your computer, and runs this plugin's own scripts in it to read, change and write back your picture."
+  },
+  "studio_parts": [
+    {
+      "kind": "bridge",
+      "id": "aseprite",
+      "adapter": "aseprite/bridge.json"
+    },
+    {
+      "kind": "tool",
+      "id": "edit_in_aseprite",
+      "runs": "bridge",
+      "script": "aseprite/edit.lua",
+      "app": "open",
+      "description": "Open a picture, sheet or tile set in Aseprite. Saving the linked document sends a flat PNG of its first frame to Studio. Save As to another filename creates a separate copy.",
+      "input": "studio/edit_in_aseprite.json",
+      "faces": [
+        { "socket": "tab.assets.item", "label": "Edit in Aseprite" }
+      ]
+    },
+    {
+      "kind": "tool",
+      "id": "scale_pixel_art",
+      "runs": "bridge",
+      "script": "aseprite/scale.lua",
+      "description": "Enlarge a PNG by a whole factor of 2 to 8, default 2, using nearest neighbour in Aseprite. Report the dimensions and update the same Studio asset in one undoable change.",
+      "input": "studio/scale_pixel_art.json",
+      "faces": [
+        { "socket": "tab.assets.item", "label": "Make bigger in Aseprite" },
+        { "socket": "assistant.commands", "label": "pixel-scale" }
+      ]
+    }
+  ]
+}

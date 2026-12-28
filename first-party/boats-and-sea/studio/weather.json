@@ -1,0 +1,14 @@
+{
+  "viewer": "scene",
+  "trial": {
+    "tool": "set_weather",
+    "values_of": "dockyard",
+    "args": {
+      "trial": true
+    }
+  },
+  "frame": "changed",
+  "make": false,
+  "play": true,
+  "about": "The plan's weather on a copy of the game, at the moment you chose. Play goes on from there."
+}

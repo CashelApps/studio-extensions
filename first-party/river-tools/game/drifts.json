@@ -1,0 +1,9 @@
+{
+  "label": "Drifts",
+  "version": 1,
+  "description": "Turns a floating object to face downstream, as a log or a boat left alone on a river does. The engine's floating already lifts it and carries it with the current, on any water; this eases its heading round to the way the water runs. Still water leaves it be. It is game state, so it plays the same on every machine and in a replay.",
+  "settings": {
+    "turn": {"label": "How quickly it turns downstream, a share a second", "kind": {"kind": "number", "min": 0, "max": 10}, "default": {"number": 0.75}},
+    "every": {"label": "Ticks between looks at the water", "kind": {"kind": "int", "min": 1, "max": 30}, "default": {"int": 1}}
+  }
+}

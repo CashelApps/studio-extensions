@@ -1,0 +1,389 @@
+{
+  "type": "object",
+  "properties": {
+    "quest": {
+      "type": "object",
+      "description": "The whole quest.",
+      "properties": {
+        "title": {
+          "type": "string",
+          "maxLength": 80,
+          "description": "Its name, such as The Miller's Debt."
+        },
+        "id": {
+          "type": "string",
+          "maxLength": 28,
+          "description": "Its id, made from the title unless you say. Give the exact id of a quest there already to replace that quest."
+        },
+        "about": {
+          "type": "string",
+          "maxLength": 200,
+          "description": "What it is about, in a line."
+        },
+        "start": {
+          "type": "object",
+          "description": "How it starts.",
+          "properties": {
+            "by": {
+              "type": "string",
+              "enum": [
+                "talk",
+                "near",
+                "by_itself",
+                "asked"
+              ],
+              "description": "talk: who offers it in conversation. near: the player comes near who. by_itself: as soon as needs are met. asked: a script or another story starts it. talk when who is given, else by_itself."
+            },
+            "who": {
+              "type": "string",
+              "maxLength": 64,
+              "description": "Who gives it, or what the player comes near: an object id or name."
+            },
+            "reach": {
+              "type": "number",
+              "minimum": 0.5,
+              "maximum": 100,
+              "description": "near: how close, in metres. 3 unless you say."
+            },
+            "needs": {
+              "type": [
+                "array",
+                "string"
+              ],
+              "items": {
+                "type": "string"
+              },
+              "description": "Conditions before it can start, such as \"quest lamp done\" or \"standing.mara >= 10\"."
+            },
+            "offer": {
+              "type": [
+                "array",
+                "string"
+              ],
+              "items": {
+                "type": "string"
+              },
+              "description": "What they say to offer it."
+            },
+            "yes": {
+              "type": "string",
+              "maxLength": 200,
+              "description": "The player's words to take it."
+            },
+            "no": {
+              "type": "string",
+              "maxLength": 200,
+              "description": "The player's words to turn it down."
+            },
+            "accepted": {
+              "type": [
+                "array",
+                "string"
+              ],
+              "items": {
+                "type": "string"
+              },
+              "description": "What they say once it is taken."
+            },
+            "declined": {
+              "type": [
+                "array",
+                "string"
+              ],
+              "items": {
+                "type": "string"
+              },
+              "description": "What they say when it is turned down."
+            },
+            "waiting": {
+              "type": [
+                "array",
+                "string"
+              ],
+              "items": {
+                "type": "string"
+              },
+              "description": "What they say while it goes on."
+            },
+            "later": {
+              "type": [
+                "array",
+                "string"
+              ],
+              "items": {
+                "type": "string"
+              },
+              "description": "What they say after it is done."
+            }
+          }
+        },
+        "steps": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 30,
+          "description": "Its steps. It starts at the first, and a step without next goes on to the one below it.",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "maxLength": 24,
+                "description": "What other steps call it in next."
+              },
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "objective",
+                  "choice",
+                  "race",
+                  "check",
+                  "change",
+                  "ending"
+                ],
+                "description": "objective: tasks to do. choice: someone asks and the player answers. race: whichever task happens first decides. check: a condition decides. change: something changes and the story goes on. ending: the quest is over."
+              },
+              "title": {
+                "type": "string",
+                "maxLength": 80,
+                "description": "What the step is called. An ending's title is how the quest came out, such as The mill burned."
+              },
+              "note": {
+                "type": "string",
+                "maxLength": 400,
+                "description": "What the journal notes as the player comes to this step."
+              },
+              "tasks": {
+                "type": [
+                  "array",
+                  "string"
+                ],
+                "items": {
+                  "type": "string"
+                },
+                "description": "objective: up to 4 tasks, such as \"talk mara\", \"reach mill within 5\", \"collect oil_can 2\", \"deliver oil_can 2 to mara\", \"defeat collector\", \"defend gate 60\", \"survive 45\", \"stay dock 10\", \"leave town beyond 40\", \"ride cart\" or \"until coins.count >= 50\". Add \": words\" to say what the player is told."
+              },
+              "any": {
+                "type": "boolean",
+                "description": "objective: any one of the tasks is enough."
+              },
+              "lines": {
+                "type": [
+                  "array",
+                  "string"
+                ],
+                "items": {
+                  "type": "string"
+                },
+                "description": "objective and ending: what the people talked to say. A line each: \"Name: what they say\", or only what they say for whoever the step or the quest names."
+              },
+              "seconds": {
+                "type": "number",
+                "minimum": 1,
+                "maximum": 3600,
+                "description": "objective: how long the player has."
+              },
+              "late": {
+                "type": "string",
+                "maxLength": 40,
+                "description": "objective: the step that follows when time runs out. Without it the quest fails."
+              },
+              "who": {
+                "type": "string",
+                "maxLength": 64,
+                "description": "choice: who asks, by object id or name."
+              },
+              "asks": {
+                "type": [
+                  "array",
+                  "string"
+                ],
+                "items": {
+                  "type": "string"
+                },
+                "description": "choice: what they say before the answers."
+              },
+              "options": {
+                "type": "array",
+                "minItems": 2,
+                "maxItems": 4,
+                "description": "choice: the answers.",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "words": {
+                      "type": "string",
+                      "maxLength": 200,
+                      "description": "What the player says."
+                    },
+                    "reply": {
+                      "type": [
+                        "array",
+                        "string"
+                      ],
+                      "items": {
+                        "type": "string"
+                      },
+                      "description": "What is said back."
+                    },
+                    "needs": {
+                      "type": [
+                        "array",
+                        "string"
+                      ],
+                      "items": {
+                        "type": "string"
+                      },
+                      "description": "Conditions that must be so for the player to have this answer. Leave at least one answer without."
+                    },
+                    "changes": {
+                      "type": [
+                        "array",
+                        "string"
+                      ],
+                      "items": {
+                        "type": "string"
+                      },
+                      "description": "What saying it changes, such as \"standing.mara -10\"."
+                    },
+                    "next": {
+                      "type": "string",
+                      "maxLength": 40,
+                      "description": "The step it leads to."
+                    }
+                  },
+                  "required": [
+                    "words"
+                  ]
+                }
+              },
+              "routes": {
+                "type": "array",
+                "minItems": 2,
+                "maxItems": 4,
+                "description": "race: the tasks that race, any but talk.",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "task": {
+                      "type": "string",
+                      "maxLength": 300
+                    },
+                    "next": {
+                      "type": "string",
+                      "maxLength": 40,
+                      "description": "The step it leads to."
+                    }
+                  },
+                  "required": [
+                    "task"
+                  ]
+                }
+              },
+              "cases": {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 4,
+                "description": "check: the conditions, looked at in order.",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "test": {
+                      "type": "string",
+                      "maxLength": 200,
+                      "description": "Such as \"standing.mara >= 10\", \"facts.told\", \"not facts.told\", \"quest lamp done\" or \"quest lamp ended the_lamp_broke\"."
+                    },
+                    "next": {
+                      "type": "string",
+                      "maxLength": 40,
+                      "description": "The step it leads to."
+                    }
+                  },
+                  "required": [
+                    "test"
+                  ]
+                }
+              },
+              "otherwise": {
+                "type": "string",
+                "maxLength": 40,
+                "description": "check: the step that follows when none passes."
+              },
+              "changes": {
+                "type": [
+                  "array",
+                  "string"
+                ],
+                "items": {
+                  "type": "string"
+                },
+                "description": "change and ending: what changes, a line each: \"coins.count +10\", \"standing.mara -10\" (how someone feels, -100 to 100), \"facts.told\" (something the story remembers) or \"pack.oil_can +2\" (hands the player an item)."
+              },
+              "outcome": {
+                "type": "string",
+                "enum": [
+                  "passed",
+                  "failed"
+                ],
+                "description": "ending: whether the player did it. passed unless you say."
+              },
+              "says": {
+                "type": "string",
+                "maxLength": 200,
+                "description": "ending: what the screen says as it ends."
+              },
+              "next": {
+                "type": "string",
+                "maxLength": 40,
+                "description": "The step that follows this one."
+              }
+            }
+          }
+        },
+        "fails": {
+          "type": [
+            "array",
+            "string"
+          ],
+          "items": {
+            "type": "string"
+          },
+          "description": "What fails it at any time: \"lose <who or what>\", \"down\" (the player is out of health), \"leave <place> beyond <metres>\", or a condition."
+        },
+        "together": {
+          "type": "boolean",
+          "description": "With several players: one quest they all do together, not one each."
+        },
+        "again": {
+          "type": "string",
+          "enum": [
+            "never",
+            "after_fail",
+            "always"
+          ],
+          "description": "When it can be taken again. after_fail unless you say."
+        },
+        "hints": {
+          "type": "boolean",
+          "description": "The talk box says how people take an answer (\"Mara likes that.\"). Yes unless you say."
+        }
+      },
+      "required": [
+        "title",
+        "steps"
+      ]
+    },
+    "quest_text": {
+      "type": "string",
+      "maxLength": 200000,
+      "description": "In place of quest: what copy_quests gave, one quest or several."
+    },
+    "replace_quests": {
+      "type": "boolean",
+      "description": "With quest_text: replaces the quests this game has under the same ids. Otherwise one already there stops it."
+    },
+    "only_draw": {
+      "type": "boolean",
+      "description": "Only draws it in the quest editor, and leaves the game as it is."
+    }
+  }
+}

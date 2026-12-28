@@ -1,0 +1,16 @@
+{
+  "label": "Grapple point",
+  "version": 1,
+  "description": "Something a grapple takes hold of first: a ring, a hook, a crane's arm, a drone. A character's rope goes to the one nearest where its player aims, and stays with it as it moves.",
+  "settings": {
+    "lift": {"label": "Height above its middle", "description": "Where the rope is tied, in metres up the object.", "kind": {"kind": "number", "min": -100, "max": 100, "step": 0.01}, "default": {"number": 0}}
+  },
+  "state": {
+    "parkour_hook": {
+      "label": "Grapple point",
+      "fields": {
+        "on": {"label": "In use", "kind": {"kind": "bool"}, "default": {"bool": true}}
+      }
+    }
+  }
+}

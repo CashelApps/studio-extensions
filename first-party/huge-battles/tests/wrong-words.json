@@ -1,0 +1,32 @@
+{
+  "about": "Words the planner doesn't know stop before anything changes",
+  "space": "3d",
+  "start": [
+    {"edit": "create_scene", "scene": "main", "name": "Main"},
+    {"edit": "create_object", "object": "land", "name": "Land", "parent": {"scene": "main"}},
+    {"edit": "set_setting", "target": {"on": "object", "object": "land", "key": "shape"}, "value": {"text": "plane"}},
+    {
+      "edit": "set_setting",
+      "target": {"on": "object", "object": "land", "key": "scale"},
+      "value": {"vector3": [400.0, 1.0, 400.0]}
+    }
+  ],
+  "steps": [
+    {
+      "tool": "set_up_battle",
+      "arguments": {"army_1": "3 dragonflies", "army_2": "2 archers"},
+      "expect": {"stops": "dragonflies", "changes": false}
+    },
+    {"tool": "set_up_battle", "arguments": {"army_1": "3 spearmen"}, "expect": {"stops": "at least two armies", "changes": false}},
+    {
+      "tool": "set_up_battle",
+      "arguments": {"army_1": "0 spearmen", "army_2": "2 archers"},
+      "expect": {"stops": "is nobody", "changes": false}
+    },
+    {
+      "tool": "set_regiments",
+      "arguments": {"which": "red archers", "percent": 200},
+      "expect": {"stops": "", "changes": false}
+    }
+  ]
+}

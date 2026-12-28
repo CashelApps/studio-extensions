@@ -1,0 +1,23 @@
+{
+  "type": "object",
+  "properties": {
+    "plan": {
+      "type": "string",
+      "maxLength": 384,
+      "description": "The weather in words: each one's force or name, its seconds and, if it matters, where from and what it brings, split by commas, ending in `repeat` to go round again. Such as `breeze 120 from west, strong 60 with rain, storm 180 from north-west with lightning, repeat`."
+    },
+    "ready": {
+      "type": "string",
+      "enum": [
+        "calm",
+        "trade",
+        "changeable",
+        "squall",
+        "building",
+        "fog",
+        "hurricane"
+      ],
+      "description": "A ready-made weather: `calm` (glassy water and a light air, for a gentle game); `trade` (a steady warm breeze from the east that never drops); `changeable` (sun, showers and squalls that swing the wind about); `squall` (a fair day broken by a wall of wind and rain); `building` (every few minutes worse, until it breaks over you); `fog` (hardly a wind and hardly a view); `hurricane` (the worst sea there is, with the eye in the middle)."
+    }
+  }
+}

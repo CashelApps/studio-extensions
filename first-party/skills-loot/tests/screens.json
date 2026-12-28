@@ -1,0 +1,143 @@
+{
+  "about": "Every look writes the screens, and writing them again changes nothing",
+  "start": [
+    {
+      "edit": "create_scene",
+      "scene": "main",
+      "name": "Main"
+    },
+    {
+      "edit": "create_object",
+      "object": "hero",
+      "name": "Hero",
+      "parent": {
+        "scene": "main"
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "hero",
+        "key": "player"
+      },
+      "value": 1
+    }
+  ],
+  "steps": [
+    {
+      "tool": "add_screens",
+      "arguments": {
+        "look": "clean"
+      },
+      "expect": {
+        "stops": "no book"
+      }
+    },
+    {
+      "tool": "start",
+      "arguments": {
+        "screens": false
+      },
+      "expect": {
+        "changes": true
+      }
+    },
+    {
+      "tool": "add_screens",
+      "arguments": {
+        "look": "dark_fantasy"
+      },
+      "expect": {
+        "changes": true,
+        "game_has": "rpg_hero"
+      }
+    },
+    {
+      "tool": "add_screens",
+      "arguments": {
+        "look": "sci_fi"
+      },
+      "expect": {
+        "changes": true,
+        "game_has": "rpg_hero"
+      }
+    },
+    {
+      "tool": "add_screens",
+      "arguments": {
+        "look": "storybook"
+      },
+      "expect": {
+        "changes": true,
+        "game_has": "rpg_hero"
+      }
+    },
+    {
+      "tool": "add_screens",
+      "arguments": {
+        "look": "pixel"
+      },
+      "expect": {
+        "changes": true,
+        "game_has": "rpg_hero"
+      }
+    },
+    {
+      "tool": "add_screens",
+      "arguments": {
+        "look": "clean"
+      },
+      "expect": {
+        "changes": true,
+        "game_has": "rpg_hero"
+      }
+    },
+    {
+      "tool": "add_screens",
+      "arguments": {
+        "own": {
+          "accent": "#33cc99",
+          "round": "0"
+        },
+        "leave_out": [
+          "foes",
+          "numbers"
+        ]
+      },
+      "expect": {
+        "changes": true,
+        "game_has": "#33cc99"
+      }
+    },
+    {
+      "tool": "add_screens",
+      "arguments": {
+        "buttons_at": "top_right",
+        "lift": 5
+      },
+      "expect": {
+        "changes": true,
+        "game_has": "--rpg-lift: 5vh"
+      }
+    },
+    {
+      "tool": "add_screens",
+      "arguments": {
+        "look": "clean"
+      },
+      "expect": {
+        "changes": false,
+        "says": "up to date"
+      }
+    },
+    {
+      "tool": "add_screens",
+      "arguments": {},
+      "expect": {
+        "changes": false,
+        "says": "up to date"
+      }
+    }
+  ]
+}

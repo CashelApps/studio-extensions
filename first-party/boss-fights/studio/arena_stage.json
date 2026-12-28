@@ -1,0 +1,17 @@
+{
+  "viewer": "scene",
+  "trial": {
+    "tool": "make_arena",
+    "values_of": "fights",
+    "args": {
+      "trial": true
+    }
+  },
+  "frame": "changed",
+  "pointer": {
+    "pick": "ground",
+    "label": "Place it",
+    "about": "Click where the middle of the arena should be."
+  },
+  "about": "The arena as it would stand in your game. Click the ground to move it. Nothing changes until you press Make it."
+}

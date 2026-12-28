@@ -1,0 +1,246 @@
+{
+  "about": "A foe and a chest get what they need, and asking again changes only what was asked",
+  "start": [
+    {
+      "edit": "create_scene",
+      "scene": "main",
+      "name": "Main"
+    },
+    {
+      "edit": "create_object",
+      "object": "hero",
+      "name": "Hero",
+      "parent": {
+        "scene": "main"
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "hero",
+        "key": "player"
+      },
+      "value": 1
+    },
+    {
+      "edit": "create_object",
+      "object": "rat",
+      "name": "Rat",
+      "parent": {
+        "scene": "main"
+      }
+    },
+    {
+      "edit": "create_object",
+      "object": "crate",
+      "name": "Crate",
+      "parent": {
+        "scene": "main"
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "crate",
+        "key": "sprite_animations"
+      },
+      "value": "{\"anims\":[{\"key\":\"Open\",\"frames\":[0,1],\"frameRate\":8,\"repeat\":0}]}"
+    }
+  ],
+  "steps": [
+    {
+      "tool": "give_hero",
+      "arguments": {
+        "object": "rat",
+        "class": "mage"
+      },
+      "expect": {
+        "stops": "no book"
+      }
+    },
+    {
+      "tool": "start",
+      "arguments": {
+        "screens": false
+      },
+      "expect": {
+        "changes": true
+      }
+    },
+    {
+      "tool": "give_hero",
+      "arguments": {
+        "object": "rat",
+        "class": "mage",
+        "level": 3,
+        "varies": 2
+      },
+      "expect": {
+        "changes": true,
+        "says": "40% of the health and 35% of the damage"
+      }
+    },
+    {
+      "tool": "give_hero",
+      "arguments": {
+        "object": "rat",
+        "tough": 5000,
+        "fierce": 80
+      },
+      "expect": {
+        "changes": true,
+        "game_has": "tough = 5000"
+      }
+    },
+    {
+      "tool": "give_hero",
+      "arguments": {
+        "object": "rat",
+        "tough": 0
+      },
+      "expect": {
+        "stops": "tough"
+      }
+    },
+    {
+      "tool": "give_hero",
+      "arguments": {
+        "object": "rat",
+        "class": "baker"
+      },
+      "expect": {
+        "stops": "baker"
+      }
+    },
+    {
+      "tool": "give_hero",
+      "arguments": {
+        "object": "ghost"
+      },
+      "expect": {
+        "stops": "no object called \"ghost\""
+      }
+    },
+    {
+      "tool": "give_loot",
+      "arguments": {
+        "object": "rat",
+        "table": "small_foe"
+      },
+      "expect": {
+        "changes": true,
+        "says": "beaten"
+      }
+    },
+    {
+      "tool": "give_loot",
+      "arguments": {
+        "object": "crate",
+        "table": "chest"
+      },
+      "expect": {
+        "changes": true,
+        "says": "opened",
+        "game_has": "clip = \"Open\""
+      }
+    },
+    {
+      "tool": "give_loot",
+      "arguments": {
+        "object": "crate",
+        "table": "chest",
+        "clip": "wave"
+      },
+      "expect": {
+        "stops": "no animation called wave: it has Open"
+      }
+    },
+    {
+      "tool": "give_loot",
+      "arguments": {
+        "object": "crate",
+        "table": "chest",
+        "into": "own_pack",
+        "level": 7
+      },
+      "expect": {
+        "changes": true
+      }
+    },
+    {
+      "tool": "give_loot",
+      "arguments": {
+        "object": "crate",
+        "table": "nowhere"
+      },
+      "expect": {
+        "stops": "nowhere"
+      }
+    },
+    {
+      "tool": "give_loot",
+      "arguments": {
+        "object": "crate",
+        "table": "chest",
+        "key": "skeleton-key"
+      },
+      "expect": {
+        "stops": "can't be the key"
+      }
+    },
+    {
+      "tool": "write_book",
+      "arguments": {
+        "items": [
+          {
+            "id": "skeleton-key",
+            "name": "Skeleton key",
+            "kind": "key"
+          }
+        ]
+      },
+      "expect": {
+        "changes": true
+      }
+    },
+    {
+      "tool": "give_loot",
+      "arguments": {
+        "object": "crate",
+        "table": "chest",
+        "key": "skeleton-key"
+      },
+      "expect": {
+        "changes": true,
+        "says": "with one Skeleton key",
+        "game_has": "skeleton-key"
+      }
+    },
+    {
+      "tool": "read_book",
+      "arguments": {
+        "heroes": true
+      },
+      "expect": {
+        "changes": false,
+        "says": "Crate"
+      }
+    },
+    {
+      "tool": "give_hero",
+      "arguments": {
+        "class": "ranger"
+      },
+      "socket": "tab.objects.item",
+      "handed": {
+        "object": "crate"
+      },
+      "expect": {
+        "changes": true,
+        "says": "Crate is a level 1 Ranger"
+      }
+    }
+  ]
+}

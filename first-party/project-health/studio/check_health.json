@@ -1,0 +1,25 @@
+{
+  "type": "object",
+  "properties": {
+    "depth": {
+      "type": "string",
+      "enum": ["quick", "full"],
+      "default": "quick",
+      "description": "`quick` reads the game in a second or two; `full` also plays it for a few seconds, runs its saved tests, measures its frame rate and watches its picture, up to half a minute."
+    },
+    "areas": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": ["game", "content", "screens", "world", "tests", "play", "speed", "looks"]
+      },
+      "description": "Only these areas; every area the depth runs if absent."
+    },
+    "include_world": { "type": "boolean", "default": true, "description": "Check the game's roads and sculpted ground." },
+    "include_tests": { "type": "boolean", "default": true, "description": "List the saved tests, and in a full check run them." },
+    "include_play": { "type": "boolean", "default": true, "description": "In a full check, play the game for a few seconds." },
+    "include_speed": { "type": "boolean", "default": true, "description": "In a full check, measure the frame rate." },
+    "include_looks": { "type": "boolean", "default": true, "description": "In a full check, watch the picture for glitches." }
+  },
+  "additionalProperties": false
+}

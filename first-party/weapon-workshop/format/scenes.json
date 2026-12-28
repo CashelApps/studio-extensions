@@ -1,0 +1,159 @@
+{
+  "about": "Short plays for the parts that touch an engine: play each with vectors.json's kit and look at what it wants at each time. docs/format.md says how to read it.",
+  "format": 1,
+  "scenes": [
+    {
+      "id": "as_it_came",
+      "about": "A weapon starts with the parts and finish the kit gives it, and a full magazine.",
+      "weapon": "carbine",
+      "steps": [],
+      "wants": [
+        {"at": 0.4, "open": false, "build": {"parts": {"sight": "irons"}, "finish": "factory"}, "holds": 30, "loaded": 30, "code": "0101-015C"}
+      ]
+    },
+    {
+      "id": "no_rounds_from_nothing",
+      "about": "A bigger magazine holds more and brings no rounds with it. The build stays when the bench shuts.",
+      "weapon": "carbine",
+      "steps": [
+        {"at": 0.5, "press": ["open"]},
+        {"at": 1, "press": ["fit", "drum"]},
+        {"at": 2, "press": ["close"]}
+      ],
+      "wants": [
+        {"at": 0.9, "open": true},
+        {"at": 1.5, "open": true, "build": {"parts": {"sight": "irons", "magazine": "drum"}, "finish": "factory"}, "holds": 90, "loaded": 30, "code": "0101-0100-0008-E4"},
+        {"at": 2.4, "open": false, "build": {"parts": {"sight": "irons", "magazine": "drum"}, "finish": "factory"}, "holds": 90, "loaded": 30, "code": "0101-0100-0008-E4"}
+      ]
+    },
+    {
+      "id": "what_no_longer_fits_goes_back",
+      "about": "A part put on again comes off. Here the drum does, and no round is lost.",
+      "weapon": "carbine",
+      "steps": [
+        {"at": 0.5, "press": ["open"]},
+        {"at": 1, "press": ["fit", "drum"]},
+        {"at": 1.5, "press": ["fit", "drum"]}
+      ],
+      "wants": [
+        {"at": 2, "build": {"parts": {"sight": "irons"}, "finish": "factory"}, "holds": 30, "loaded": 30, "code": "0101-015C"}
+      ]
+    },
+    {
+      "id": "trying_is_free",
+      "about": "Looking at a part shows what it would do and changes nothing.",
+      "weapon": "carbine",
+      "steps": [
+        {"at": 0.5, "press": ["open"]},
+        {"at": 1, "press": ["look", "drum"]}
+      ],
+      "wants": [
+        {"at": 1.5, "open": true, "build": {"parts": {"sight": "irons"}, "finish": "factory"}, "holds": 30, "code": "0101-015C"}
+      ]
+    },
+    {
+      "id": "not_without_what_it_needs",
+      "about": "The laser needs glass to go with it, so it stays off beside the irons.",
+      "weapon": "carbine",
+      "steps": [
+        {"at": 0.5, "press": ["open"]},
+        {"at": 0.9, "press": ["fit", "rail_grip"]},
+        {"at": 1.3, "press": ["fit", "laser"]}
+      ],
+      "wants": [
+        {"at": 1.8, "build": {"parts": {"sight": "irons", "under": "rail_grip"}, "finish": "factory"}, "code": "0101-0100-05FN"}
+      ]
+    },
+    {
+      "id": "one_makes_way_for_another",
+      "about": "The rail grip adds a slot for the laser. A quiet barrel can't be with the laser, so the laser comes off for it.",
+      "weapon": "carbine",
+      "steps": [
+        {"at": 0.5, "press": ["open"]},
+        {"at": 0.9, "press": ["fit", "rail_grip"]},
+        {"at": 1.3, "press": ["fit", "scope"]},
+        {"at": 1.7, "press": ["fit", "laser"]},
+        {"at": 2.2, "press": ["fit", "quiet"]}
+      ],
+      "wants": [
+        {"at": 2.1, "build": {"parts": {"sight": "scope", "under": "rail_grip", "side": "laser"}, "finish": "factory"}, "code": "0101-0200-0500-079A"},
+        {"at": 2.7, "build": {"parts": {"sight": "scope", "under": "rail_grip", "barrel": "quiet"}, "finish": "factory"}, "code": "0101-0204-0594"}
+      ]
+    },
+    {
+      "id": "back_one_step",
+      "about": "Undo takes back the last change and nothing before it.",
+      "weapon": "carbine",
+      "steps": [
+        {"at": 0.5, "press": ["open"]},
+        {"at": 0.9, "press": ["fit", "scope"]},
+        {"at": 1.3, "press": ["fit", "drum"]},
+        {"at": 1.7, "press": ["undo"]}
+      ],
+      "wants": [
+        {"at": 2.2, "build": {"parts": {"sight": "scope"}, "finish": "factory"}, "holds": 30, "code": "0101-025D"}
+      ]
+    },
+    {
+      "id": "a_friends_code",
+      "about": "A share code puts a whole build on at once, all but what its player doesn't own. The sunset finish has a price, so it stays off.",
+      "weapon": "carbine",
+      "steps": [
+        {"at": 0.5, "press": ["open"]},
+        {"at": 1, "press": ["code", "0111-0203-0508-07CJ"]}
+      ],
+      "wants": [
+        {"at": 1.6, "build": {"parts": {"sight": "scope", "barrel": "long_barrel", "under": "rail_grip", "magazine": "drum", "side": "laser"}, "finish": "factory"}, "holds": 90, "code": "0101-0203-0508-07PY"}
+      ]
+    },
+    {
+      "id": "not_before_it_is_found",
+      "about": "A part players find stays off until they have.",
+      "weapon": "puffer",
+      "steps": [
+        {"at": 0.5, "press": ["open"]},
+        {"at": 1, "press": ["fit", "duck"]}
+      ],
+      "wants": [
+        {"at": 1.5, "open": true, "build": {"parts": {}}, "code": "0400-P9"}
+      ]
+    },
+    {
+      "id": "found",
+      "about": "A player who touches it owns it from then on.",
+      "weapon": "puffer",
+      "finds": "duck",
+      "steps": [
+        {"at": 0.5, "press": ["open"]},
+        {"at": 1, "press": ["fit", "duck"]}
+      ],
+      "wants": [
+        {"at": 1.5, "build": {"parts": {"charm": "duck"}}, "code": "0400-0000-ZZTH"}
+      ]
+    },
+    {
+      "id": "at_the_bench",
+      "about": "A bench in reach opens.",
+      "weapon": "carbine",
+      "bench": 1.5,
+      "steps": [
+        {"at": 0.5, "press": ["open"]}
+      ],
+      "wants": [
+        {"at": 1, "open": true}
+      ]
+    },
+    {
+      "id": "too_far_away",
+      "about": "A bench out of reach stays shut.",
+      "weapon": "carbine",
+      "bench": 10,
+      "steps": [
+        {"at": 0.5, "press": ["open"]}
+      ],
+      "wants": [
+        {"at": 1, "open": false}
+      ]
+    }
+  ]
+}

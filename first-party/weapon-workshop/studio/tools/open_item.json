@@ -1,0 +1,11 @@
+{
+  "type": "object",
+  "properties": {
+    "kind": {"type": "string", "enum": ["weapon", "part", "finish", "build"], "description": "What to open."},
+    "id": {"type": "string", "description": "Its id."},
+    "weapon": {"type": "string", "description": "For a build: the weapon to put up as it starts, when there is no id."},
+    "code": {"type": "string", "description": "For a build: a player's share code to put up."}
+  },
+  "required": ["kind"],
+  "additionalProperties": false
+}

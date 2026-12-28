@@ -1,0 +1,42 @@
+{
+  "type": "object",
+  "properties": {
+    "hud_look": {
+      "type": "string",
+      "enum": [
+        "plain",
+        "pixel",
+        "storybook",
+        "sci_fi",
+        "cartoon",
+        "industrial"
+      ],
+      "description": "How the panels look."
+    },
+    "card": {
+      "type": "string",
+      "maxLength": 40,
+      "description": "The look's id, which the On screen page's button sends. Use hud_look instead."
+    },
+    "hud_parts": {
+      "type": [
+        "string",
+        "array"
+      ],
+      "maxLength": 120,
+      "maxItems": 7,
+      "items": {
+        "type": "string",
+        "maxLength": 12
+      },
+      "description": "Which parts show, such as \"money, bag, depth\": money, bag, tools, depth, aim, detector and shop. Parts not named are left off. Left out, the screen keeps the ones it has, and a new one shows them all."
+    },
+    "autosave": {
+      "type": "integer",
+      "minimum": 10,
+      "maximum": 3600,
+      "description": "Also save each player's game every so many seconds, holes and all."
+    }
+  },
+  "additionalProperties": false
+}

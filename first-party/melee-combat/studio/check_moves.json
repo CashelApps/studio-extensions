@@ -1,0 +1,16 @@
+{
+  "type": "object",
+  "properties": {
+    "moves": {
+      "type": "string",
+      "maxLength": 8000,
+      "description": "A move set in words, such as \"start: light jab, heavy hook; jab: jab > light cross; cross: cross damage 10; hook: hook\". list_blows has every word. Left out, it reads what the combo editor holds."
+    },
+    "graph": {
+      "type": "string",
+      "maxLength": 64,
+      "description": "Which of the combo editor's drawings. The first when left out."
+    }
+  },
+  "additionalProperties": false
+}

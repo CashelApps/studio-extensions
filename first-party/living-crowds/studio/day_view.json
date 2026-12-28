@@ -1,0 +1,7 @@
+{
+  "viewer": "scene",
+  "trial": { "tool": "show_crowds", "values_of": "crowds", "args": { "shows": "day" } },
+  "make": false,
+  "play": true,
+  "about": "The crowd at the hour you slide to, on its own day or the one you are planning."
+}

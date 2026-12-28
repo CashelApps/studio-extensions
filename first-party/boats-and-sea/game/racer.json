@@ -1,0 +1,25 @@
+{
+  "label": "Racer",
+  "version": 1,
+  "description": "Put it on each player's character beside its Crew: it carries how the boat it is aboard is doing in the race (place, lap, clock, and where the next mark is) for the game's screens to show.",
+  "state": {
+    "boats_race": {
+      "label": "Its race",
+      "fields": {
+        "waits": {"label": "The race waits for a player to take a helm", "kind": {"kind": "bool"}, "default": {"bool": false}},
+        "racing": {"label": "Its boat is in a race", "kind": {"kind": "bool"}, "default": {"bool": false}},
+        "place": {"label": "Place, 1 for the lead", "kind": {"kind": "int", "min": 0, "max": 4096}, "default": {"int": 0}},
+        "boats": {"label": "Boats racing", "kind": {"kind": "int", "min": 0, "max": 4096}, "default": {"int": 0}},
+        "lap": {"label": "Lap it is on", "kind": {"kind": "int", "min": 0, "max": 1000000}, "default": {"int": 0}},
+        "laps": {"label": "Laps in the race, 0 for ever", "kind": {"kind": "int", "min": 0, "max": 1000}, "default": {"int": 0}},
+        "mark": {"label": "The mark it makes for, from 1", "kind": {"kind": "int", "min": 0, "max": 4096}, "default": {"int": 0}},
+        "metres": {"label": "Metres to that mark", "kind": {"kind": "number", "min": 0, "max": 1000000, "step": 0.1}, "default": {"number": 0}},
+        "bearing": {"label": "Where that mark is off the bow, degrees", "kind": {"kind": "number", "min": -180, "max": 180, "step": 0.1}, "default": {"number": 0}},
+        "clock": {"label": "Seconds since the start", "kind": {"kind": "number", "min": 0, "max": 1000000, "step": 0.01}, "default": {"number": 0}},
+        "best": {"label": "Best lap, seconds, 0 for none yet", "kind": {"kind": "number", "min": 0, "max": 1000000, "step": 0.01}, "default": {"number": 0}},
+        "starts_in": {"label": "Seconds until the start", "kind": {"kind": "number", "min": 0, "max": 600, "step": 0.01}, "default": {"number": 0}},
+        "finished": {"label": "It is home", "kind": {"kind": "bool"}, "default": {"bool": false}}
+      }
+    }
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "type": "object",
+  "properties": {
+    "fight": {
+      "type": "string",
+      "maxLength": 24,
+      "description": "Only this fight and who is in it. Absent or empty, every fight."
+    },
+    "fighter": {
+      "type": "string",
+      "maxLength": 24,
+      "description": "Only this fighter. Absent or empty, everybody."
+    }
+  },
+  "additionalProperties": false
+}

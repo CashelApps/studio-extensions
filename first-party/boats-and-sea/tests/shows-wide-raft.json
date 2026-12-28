@@ -1,0 +1,38 @@
+{
+  "about": "The Stability page's live view of a raft with as many logs as one can have",
+  "space": "3d",
+  "start": [
+    {"edit": "create_scene", "scene": "sea", "name": "Sea"},
+    {"edit": "create_object", "object": "world", "name": "World", "parent": {"scene": "sea"}},
+    {"edit": "set_setting", "target": {"on": "object", "object": "world", "key": "world"}, "value": {"bool": true}},
+    {"edit": "set_setting", "target": {"on": "object", "object": "world", "key": "global_wind"}, "value": {"vector3": [6.0, 0.0, 0.0]}},
+    {"edit": "create_object", "object": "ocean", "name": "Ocean", "parent": {"scene": "sea"}},
+    {"edit": "set_setting", "target": {"on": "object", "object": "ocean", "key": "water"}, "value": {"text": "ocean"}},
+    {"edit": "set_setting", "target": {"on": "object", "object": "ocean", "key": "shape"}, "value": {"text": "plane"}},
+    {"edit": "set_setting", "target": {"on": "object", "object": "ocean", "key": "scale"}, "value": {"vector3": [2000.0, 1.0, 2000.0]}},
+    {"edit": "create_object", "object": "pier", "name": "Pier", "parent": {"scene": "sea"}},
+    {"edit": "set_setting", "target": {"on": "object", "object": "pier", "key": "shape"}, "value": {"text": "box"}},
+    {"edit": "set_setting", "target": {"on": "object", "object": "pier", "key": "collider"}, "value": {"text": "box"}},
+    {"edit": "set_setting", "target": {"on": "object", "object": "pier", "key": "body"}, "value": {"text": "static"}},
+    {"edit": "set_setting", "target": {"on": "object", "object": "pier", "key": "scale"}, "value": {"vector3": [6.0, 3.0, 6.0]}},
+    {"edit": "set_setting", "target": {"on": "object", "object": "pier", "key": "position"}, "value": {"vector3": [0.0, 0.4, 0.0]}},
+    {"edit": "create_object", "object": "hero", "name": "Hero", "parent": {"scene": "sea"}},
+    {"edit": "set_setting", "target": {"on": "object", "object": "hero", "key": "player"}, "value": {"int": 1}},
+    {"edit": "set_setting", "target": {"on": "object", "object": "hero", "key": "shape"}, "value": {"text": "capsule"}},
+    {"edit": "set_setting", "target": {"on": "object", "object": "hero", "key": "body"}, "value": {"text": "kinematic"}},
+    {"edit": "set_setting", "target": {"on": "object", "object": "hero", "key": "collider"}, "value": {"text": "capsule"}},
+    {"edit": "set_setting", "target": {"on": "object", "object": "hero", "key": "position"}, "value": {"vector3": [0.0, 3.0, 0.0]}}
+  ],
+  "steps": [
+    {
+      "tool": "fix_boats",
+      "arguments": {"fix": "parts"},
+      "expect": {"changes": true}
+    },
+    {
+      "tool": "show_boat",
+      "arguments": {"design": "raft", "beam_share": 300, "depth_share": 50, "show": "leaning", "heel": 0, "trial": true},
+      "expect": {"says": "leaned 0°", "changes": true}
+    }
+  ]
+}

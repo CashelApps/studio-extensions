@@ -1,0 +1,14 @@
+{
+ "viewer": "scene",
+ "trial": {
+  "tool": "show",
+  "values_of": "book",
+  "args": {
+   "of": "class"
+  }
+ },
+ "make": false,
+ "play": true,
+ "tick": 66,
+ "about": "A hero of the class on the form, using what it knows by level 10. Drag to look round it."
+}

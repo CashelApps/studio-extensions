@@ -1,0 +1,36 @@
+{
+  "id": "cashel.project-health",
+  "name": "Project Health",
+  "version": "1.1.1",
+  "maker": "Cashel",
+  "licence": "Proprietary",
+  "description": "Checks any game for what to fix first: its file, content, screens, roads and ground, tests and, in a full check, how it plays, how fast it runs and how its picture looks. It scores each area and lists the fixes, worst first, in its popup.",
+  "needs": { "studio_tools": 2, "sockets": 7, "script_api": 1 },
+  "docs": "docs",
+  "skill": "skills/project-health",
+  "reaches": {
+    "reads_game": "Reads the game, its tests, roads and ground to find what is wrong.",
+    "plays_tests": "In a full check, plays a copy of the game for a few seconds, runs its saved tests, measures its frame rate and watches its picture. Your game is never changed."
+  },
+  "studio_parts": [
+    {
+      "kind": "tool",
+      "id": "check_health",
+      "code": "studio/check_health.luau",
+      "description": "Checks the game's health: scores each area out of 100 and lists what to fix, worst first, each with how to fix it. `quick` reads the game; `full` also plays, tests, measures and watches it. Changes nothing.",
+      "input": "studio/check_health.json",
+      "faces": [
+        { "socket": "palette", "label": "Check project health" },
+        { "socket": "assistant.commands", "label": "health" },
+        { "socket": "tab.performance", "label": "Check project health" }
+      ]
+    },
+    {
+      "kind": "panel",
+      "id": "health",
+      "socket": "popup",
+      "label": "Project health",
+      "ui": "studio/health.json"
+    }
+  ]
+}

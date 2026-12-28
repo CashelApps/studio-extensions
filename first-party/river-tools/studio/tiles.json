@@ -1,0 +1,297 @@
+{
+  "theme": "studio",
+  "mode": "studio",
+  "ui": [
+    {
+      "astryx": "VStack",
+      "props": {
+        "gap": 3
+      },
+      "children": [
+        {
+          "astryx": "Section",
+          "props": {
+            "title": "Your tiles",
+            "kind": "Controls",
+            "note": "From the game's tile set",
+            "padding": 4
+          },
+          "children": [
+            {
+              "astryx": "VStack",
+              "props": {
+                "gap": 2
+              },
+              "children": [
+                {
+                  "astryx": "TextInput",
+                  "key": "water_tile",
+                  "default": "",
+                  "props": {
+                    "label": "Water tile",
+                    "description": "Its number in the tile set, from 0, or the character the map paints it with. Empty uses the tiles the map already has for water.",
+                    "placeholder": "Such as 12",
+                    "hasClear": true
+                  }
+                },
+                {
+                  "astryx": "Selector",
+                  "key": "water_fit",
+                  "default": "one",
+                  "props": {
+                    "label": "Water",
+                    "options": [
+                      {
+                        "value": "one",
+                        "label": "The same tile everywhere"
+                      },
+                      {
+                        "value": "sides",
+                        "label": "Joins up, 16 tiles"
+                      },
+                      {
+                        "value": "blob",
+                        "label": "Joins up, 47 tiles"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "astryx": "TextInput",
+                  "key": "shore_tile",
+                  "default": "",
+                  "props": {
+                    "label": "Shore tile",
+                    "description": "Laid beside the water. Empty lays no shore.",
+                    "placeholder": "Such as 28",
+                    "hasClear": true
+                  }
+                },
+                {
+                  "astryx": "Selector",
+                  "key": "shore_fit",
+                  "default": "one",
+                  "props": {
+                    "label": "Shore",
+                    "options": [
+                      {
+                        "value": "one",
+                        "label": "The same tile everywhere"
+                      },
+                      {
+                        "value": "sides",
+                        "label": "Joins up, 16 tiles"
+                      },
+                      {
+                        "value": "blob",
+                        "label": "Joins up, 47 tiles"
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "astryx": "Section",
+          "props": {
+            "title": "Shape",
+            "kind": "Controls",
+            "note": "In the map's tiles",
+            "padding": 4
+          },
+          "children": [
+            {
+              "astryx": "VStack",
+              "props": {
+                "gap": 2
+              },
+              "children": [
+                {
+                  "astryx": "Selector",
+                  "key": "seen_from",
+                  "default": "auto",
+                  "props": {
+                    "label": "The game is seen from",
+                    "options": [
+                      {
+                        "value": "auto",
+                        "label": "Work it out"
+                      },
+                      {
+                        "value": "above",
+                        "label": "Above"
+                      },
+                      {
+                        "value": "side",
+                        "label": "The side"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "astryx": "Slider",
+                  "key": "width",
+                  "default": 3,
+                  "props": {
+                    "label": "Width at the spring",
+                    "description": "Tiles",
+                    "min": 1,
+                    "max": 60,
+                    "step": 1,
+                    "valueDisplay": "text"
+                  },
+                  "when": {
+                    "key": "seen_from",
+                    "not": "side"
+                  }
+                },
+                {
+                  "astryx": "Slider",
+                  "key": "mouth_width",
+                  "default": 3,
+                  "props": {
+                    "label": "Width at the mouth",
+                    "description": "Tiles",
+                    "min": 1,
+                    "max": 120,
+                    "step": 1,
+                    "valueDisplay": "text"
+                  },
+                  "when": {
+                    "key": "seen_from",
+                    "not": "side"
+                  }
+                },
+                {
+                  "astryx": "Slider",
+                  "key": "depth",
+                  "default": 3,
+                  "props": {
+                    "label": "Depth",
+                    "description": "Tiles deep, for a game seen from the side",
+                    "min": 1,
+                    "max": 12,
+                    "step": 1,
+                    "valueDisplay": "text"
+                  },
+                  "when": {
+                    "key": "seen_from",
+                    "not": "above"
+                  }
+                },
+                {
+                  "astryx": "Slider",
+                  "key": "shore_width",
+                  "default": 1,
+                  "props": {
+                    "label": "Shore width",
+                    "description": "Tiles beside the water",
+                    "min": 0,
+                    "max": 30,
+                    "step": 1,
+                    "valueDisplay": "text"
+                  }
+                },
+                {
+                  "astryx": "Slider",
+                  "key": "flow_speed",
+                  "default": 1.2,
+                  "props": {
+                    "label": "Flow speed",
+                    "description": "Tiles a second: what swims or floats is carried this fast. 0 is still water",
+                    "min": 0,
+                    "max": 6,
+                    "step": 0.1,
+                    "valueDisplay": "text"
+                  }
+                },
+                {
+                  "astryx": "Switch",
+                  "key": "clear",
+                  "default": false,
+                  "props": {
+                    "label": "Clear what lies over it",
+                    "description": "Rubs out trees, walls and other tile maps' tiles along the river"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "astryx": "Button",
+          "run": "check_river",
+          "props": {
+            "label": "Check nothing is in its way",
+            "variant": "secondary",
+            "icon": "check"
+          }
+        },
+        {
+          "astryx": "VStack",
+          "props": {
+            "gap": 2
+          },
+          "children": [
+            {
+              "astryx": "Banner",
+              "bind": {
+                "status": "check_status",
+                "title": "check_title",
+                "description": "check_more"
+              }
+            },
+            {
+              "astryx": "Table",
+              "when": {
+                "key": "check_rows",
+                "not": []
+              },
+              "bind": {
+                "data": "check_rows"
+              },
+              "props": {
+                "columns": [
+                  {
+                    "key": "what",
+                    "header": "What",
+                    "kind": "badge",
+                    "tones": {
+                      "Runs uphill": "error",
+                      "Blocked": "error",
+                      "Dry": "error",
+                      "Spills": "error",
+                      "Off the map": "info",
+                      "Hidden": "info"
+                    },
+                    "width": 120
+                  },
+                  {
+                    "key": "at",
+                    "header": "Where",
+                    "kind": "mono",
+                    "width": 100
+                  },
+                  {
+                    "key": "message",
+                    "header": "What is there"
+                  }
+                ],
+                "density": "compact",
+                "dividers": "rows",
+                "textOverflow": "wrap",
+                "verticalAlign": "top"
+              }
+            }
+          ],
+          "when": {
+            "key": "check_title",
+            "not": ""
+          }
+        }
+      ]
+    }
+  ]
+}

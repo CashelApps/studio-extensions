@@ -1,0 +1,94 @@
+{
+  "about": "A quest the kit's first version made can go, and its giver keeps the ones made since",
+  "start": [
+    {"edit": "create_scene", "scene": "main", "name": "Main"},
+    {"edit": "create_object", "object": "hero", "name": "Hero", "parent": {"scene": "main"}},
+    {"edit": "set_setting", "target": {"on": "object", "object": "hero", "key": "player"}, "value": 1},
+    {"edit": "create_object", "object": "mara", "name": "Mara", "parent": {"scene": "main"}},
+    {"edit": "create_object", "object": "dock", "name": "Dock", "parent": {"scene": "main"}},
+    {
+      "edit": "declare_state",
+      "component": "quest_lamp",
+      "declaration": {
+        "label": "Quest: Lamp",
+        "fields": {
+          "status": {"label": "Status", "kind": {"kind": "int", "min": 0, "max": 3}, "default": {"int": 0}},
+          "step": {"label": "Step", "kind": {"kind": "int", "min": 0, "max": 8}, "default": {"int": 0}}
+        }
+      }
+    },
+    {"edit": "attach_state", "object": "hero", "component": "quest_lamp"},
+    {
+      "edit": "set_mission",
+      "mission": "lamp",
+      "definition": {
+        "title": "Lamp",
+        "steps": [{"id": "go", "says": "Go to the dock", "goals": [{"goal": "reach", "object": "dock", "within": 3}]}]
+      }
+    },
+    {
+      "edit": "set_dialogue",
+      "dialogue": "quest_lamp",
+      "text": "title: lamp_offer\n---\nMara: The harbour lamp is out. Will you help?\n-> I'll do it.\n    <<quest_start>>\n    Mara: Thank you!\n-> Not now.\n===\n"
+    },
+    {"edit": "attach_behaviour", "object": "mara", "behaviour": "quest", "kind": "mission"},
+    {
+      "edit": "configure_behaviour",
+      "object": "mara",
+      "behaviour": "quest",
+      "settings": {"mission": "lamp", "starts": "on_press"}
+    },
+    {"edit": "attach_behaviour", "object": "mara", "behaviour": "talk", "kind": "dialogue"},
+    {
+      "edit": "configure_behaviour",
+      "object": "mara",
+      "behaviour": "talk",
+      "settings": {"story": "lamp_offer", "commands": "quest_start"}
+    }
+  ],
+  "steps": [
+    {"tool": "list_quests", "expect": {"says": "Lamp (lamp): from version 1", "changes": false}},
+    {
+      "tool": "write_quest",
+      "arguments": {
+        "quest": {
+          "id": "lamp",
+          "title": "Lamp",
+          "start": {"who": "mara"},
+          "steps": [{"id": "go", "tasks": ["reach dock"]}, {"id": "done", "kind": "ending", "title": "Done"}]
+        }
+      },
+      "expect": {"says": "a quest the kit's first version made", "changes": false}
+    },
+    {
+      "tool": "write_quest",
+      "arguments": {
+        "quest": {
+          "title": "New Boat",
+          "start": {"who": "mara"},
+          "steps": [{"id": "go", "tasks": ["reach dock"]}, {"id": "done", "kind": "ending", "title": "Done"}]
+        }
+      },
+      "expect": {"says": "New Boat (new_boat) is in the game", "changes": true}
+    },
+    {"tool": "story_map", "expect": {"says": "Nothing stops them working", "changes": false}},
+    {
+      "tool": "remove_quest",
+      "arguments": {"quest": "lamp"},
+      "expect": {"says": "Lamp is out of the game", "changes": true}
+    },
+    {"tool": "story_map", "expect": {"says": "Nothing stops them working", "changes": false}},
+    {"tool": "list_quests", "expect": {"says": "Lamp (lamp): only drawn", "changes": false}},
+    {
+      "tool": "write_quest",
+      "arguments": {
+        "quest": {
+          "title": "Lamp",
+          "start": {"who": "mara"},
+          "steps": [{"id": "go", "tasks": ["reach dock"]}, {"id": "done", "kind": "ending", "title": "Done"}]
+        }
+      },
+      "expect": {"says": "Lamp (lamp) is in the game", "changes": true}
+    }
+  ]
+}

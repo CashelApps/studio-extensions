@@ -1,0 +1,42 @@
+{
+  "type": "object",
+  "properties": {
+    "cars": {
+      "type": "array",
+      "description": "The cars to use. Every car template in the game if unset.",
+      "items": {
+        "type": "string",
+        "description": "A car template's object id."
+      },
+      "minItems": 0,
+      "maxItems": 24
+    },
+    "shares": {
+      "type": "object",
+      "description": "How common each car is beside the others, by its id, such as { \"taxi\": 1, \"hatchback\": 5 }. 1 each if unset.",
+      "additionalProperties": {
+        "type": "number",
+        "minimum": 0.1,
+        "maximum": 100
+      }
+    },
+    "most_cars": {
+      "type": "integer",
+      "description": "The most cars at once; 24 if unset.",
+      "minimum": 1,
+      "maximum": 200
+    },
+    "appear_near": {
+      "type": "number",
+      "description": "Cars never appear nearer a player than this, in metres; 90 if unset.",
+      "minimum": 20,
+      "maximum": 1000
+    },
+    "appear_far": {
+      "type": "number",
+      "description": "Cars appear no further than this, in metres; 130 more than appear_near if unset.",
+      "minimum": 40,
+      "maximum": 2000
+    }
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "type": "object",
+  "properties": {
+    "bring_text": {"type": "string", "description": "The kit, as JSON or as its own module's text."},
+    "bring_over": {"type": "boolean", "description": "Whether what comes in takes the place of what has the same id. No unless you say."}
+  },
+  "additionalProperties": false
+}

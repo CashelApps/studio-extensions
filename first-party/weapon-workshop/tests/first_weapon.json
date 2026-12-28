@@ -1,0 +1,274 @@
+{
+  "about": "A game with only a player gets a first weapon, its parts, a bench and the screen, and every step after it works",
+  "space": "3d",
+  "start": [
+    {
+      "edit": "create_scene",
+      "scene": "main",
+      "name": "Main"
+    },
+    {
+      "edit": "create_object",
+      "object": "hero",
+      "name": "Hero",
+      "parent": {
+        "scene": "main"
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "hero",
+        "key": "player"
+      },
+      "value": 1
+    },
+    {
+      "edit": "create_object",
+      "object": "eyes",
+      "name": "Eyes",
+      "parent": {
+        "scene": "main"
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "eyes",
+        "key": "camera"
+      },
+      "value": true
+    },
+    {
+      "edit": "attach_behaviour",
+      "object": "eyes",
+      "behaviour": "view",
+      "kind": "camera.first_person"
+    }
+  ],
+  "steps": [
+    {
+      "tool": "read_kit",
+      "arguments": {},
+      "expect": {
+        "changes": false
+      }
+    },
+    {
+      "tool": "set_up",
+      "arguments": {
+        "shape": "rifle",
+        "style": "toy",
+        "weapon_name": "Popper"
+      },
+      "expect": {
+        "changes": true,
+        "says": "Popper is shaped",
+        "game_has": "weapon-kit"
+      }
+    },
+    {
+      "tool": "set_up",
+      "arguments": {},
+      "expect": {
+        "changes": false,
+        "says": "set up already",
+        "game_has": "shot_flash_toy"
+      }
+    },
+    {
+      "tool": "read_kit",
+      "arguments": {},
+      "expect": {
+        "changes": false,
+        "says": "Popper",
+        "game_has": "near = 0.02"
+      }
+    },
+    {
+      "tool": "add_screen",
+      "arguments": {},
+      "expect": {
+        "changes": false,
+        "game_has": "camera-target"
+      }
+    },
+    {
+      "tool": "shape_part",
+      "arguments": {
+        "kinds": [
+          "scope",
+          "light"
+        ]
+      },
+      "expect": {
+        "changes": true,
+        "says": "in the kit"
+      }
+    },
+    {
+      "tool": "shape_part",
+      "arguments": {
+        "kinds": [
+          "scope"
+        ]
+      },
+      "expect": {
+        "changes": true,
+        "says": "Scope 2",
+        "game_has": "ww-part-scope_2"
+      }
+    },
+    {
+      "tool": "change_kit",
+      "arguments": {
+        "parts": [
+          {
+            "id": "hoop",
+            "name": "Hoop sight",
+            "slot": "sight",
+            "look": {
+              "shape": {
+                "kind": "ring",
+                "style": "toy",
+                "seed": 3
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "changes": true
+      }
+    },
+    {
+      "tool": "shape_part",
+      "arguments": {
+        "kinds": [
+          "ring"
+        ]
+      },
+      "expect": {
+        "changes": true,
+        "says": "Hoop sight is in the kit."
+      }
+    },
+    {
+      "tool": "shape_weapon",
+      "arguments": {
+        "kind": "pistol",
+        "name": "Pip",
+        "parts": [
+          "dot"
+        ]
+      },
+      "expect": {
+        "changes": true,
+        "says": "Pip is ready"
+      }
+    },
+    {
+      "tool": "shape_weapon",
+      "arguments": {
+        "id": "popper",
+        "length": 1.2
+      },
+      "expect": {
+        "changes": true,
+        "says": "drawn again"
+      }
+    },
+    {
+      "tool": "suggest_finishes",
+      "arguments": {
+        "count": 2,
+        "lights": true,
+        "seed": 8
+      },
+      "expect": {
+        "changes": true,
+        "says": "Added"
+      }
+    },
+    {
+      "tool": "place",
+      "arguments": {
+        "what": "part",
+        "gives": "light"
+      },
+      "expect": {
+        "changes": true,
+        "says": "near where the player starts"
+      }
+    },
+    {
+      "tool": "stand",
+      "arguments": {
+        "shows": "weapon",
+        "w_id": "popper"
+      },
+      "expect": {
+        "changes": true
+      }
+    },
+    {
+      "tool": "test_fire",
+      "arguments": {
+        "shows": "weapon",
+        "w_id": "popper",
+        "w_far": "25",
+        "w_kick_up": 0.9
+      },
+      "expect": {
+        "changes": true,
+        "game_has": "weapon_stand_target_board",
+        "says": "at 25 m land in a patch"
+      }
+    },
+    {
+      "tool": "stand",
+      "arguments": {
+        "shows": "finish",
+        "f_id": "ember",
+        "f_on": "popper"
+      },
+      "expect": {
+        "changes": true
+      }
+    },
+    {
+      "tool": "clear_stand",
+      "arguments": {},
+      "expect": {
+        "changes": true
+      }
+    },
+    {
+      "tool": "check_balance",
+      "arguments": {},
+      "expect": {
+        "changes": false
+      }
+    },
+    {
+      "tool": "remove_item",
+      "arguments": {
+        "kind": "weapon",
+        "id": "pip"
+      },
+      "expect": {
+        "changes": true,
+        "says": "out of the kit"
+      }
+    },
+    {
+      "tool": "remove_screen",
+      "arguments": {},
+      "expect": {
+        "changes": true
+      }
+    }
+  ]
+}

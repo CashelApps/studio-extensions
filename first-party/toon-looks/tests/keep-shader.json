@@ -1,0 +1,11 @@
+{
+  "about": "A user's custom shader with a reserved name survives both operations",
+  "space": "3d",
+  "start": [
+    { "edit": "replace_shader", "shader": "cashel-toon_looks-ink", "language": "wgsl", "source": "fn usr_main() { usr_cashel_FragColor = vec4<f32>(0.9, 0.1, 0.0, 1.0); }\n" }
+  ],
+  "steps": [
+    { "tool": "apply_look", "arguments": { "preset": "cartoon" }, "expect": { "stops": "Save the custom shader" } },
+    { "tool": "take_off_look", "expect": { "stops": "Save the custom shader" } }
+  ]
+}

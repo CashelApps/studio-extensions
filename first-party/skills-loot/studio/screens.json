@@ -1,0 +1,406 @@
+{
+ "theme": "studio",
+ "mode": "studio",
+ "reads": [
+  "window"
+ ],
+ "ui": [
+  {
+   "astryx": "EmptyState",
+   "when": {
+    "key": "read.window.empty"
+   },
+   "props": {
+    "title": "Set the game up first",
+    "description": "The Overview page gives this game its book of stats, skills and loot.",
+    "icon": "book"
+   },
+   "slots": {
+    "actions": [
+     {
+      "astryx": "Button",
+      "run": "window",
+      "args": {
+       "do": "open",
+       "page": "overview"
+      },
+      "props": {
+       "label": "Go to the Overview",
+       "variant": "secondary",
+       "size": "sm"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "astryx": "VStack",
+   "when": {
+    "key": "read.window.ready"
+   },
+   "props": {
+    "gap": 4
+   },
+   "children": [
+    {
+     "astryx": "Banner",
+     "when": {
+      "key": "read.window.screens.written"
+     },
+     "bind": {
+      "title": "read.window.screens.words"
+     },
+     "props": {
+      "status": "info",
+      "icon": "screens",
+      "container": "card"
+     }
+    },
+    {
+     "astryx": "Text",
+     "props": {
+      "color": "secondary"
+     },
+     "children": "This is your own game with its hero a few levels on. Pick a look, open its screens, then put them in the game. They are the game's own afterwards: change them by hand or with the assistant."
+    },
+    {
+     "astryx": "VStack",
+     "props": {
+      "gap": 3
+     },
+     "children": [
+      {
+       "astryx": "SegmentedControl",
+       "key": "look",
+       "default": "suits",
+       "props": {
+        "label": "Look",
+        "size": "md",
+        "layout": "fill"
+       },
+       "children": [
+        {
+         "astryx": "SegmentedControlItem",
+         "props": {
+          "value": "suits",
+          "label": "As they are"
+         }
+        },
+        {
+         "astryx": "SegmentedControlItem",
+         "props": {
+          "value": "dark_fantasy",
+          "label": "Dark fantasy"
+         }
+        },
+        {
+         "astryx": "SegmentedControlItem",
+         "props": {
+          "value": "sci_fi",
+          "label": "Sci-fi"
+         }
+        },
+        {
+         "astryx": "SegmentedControlItem",
+         "props": {
+          "value": "storybook",
+          "label": "Storybook"
+         }
+        },
+        {
+         "astryx": "SegmentedControlItem",
+         "props": {
+          "value": "pixel",
+          "label": "Pixel"
+         }
+        },
+        {
+         "astryx": "SegmentedControlItem",
+         "props": {
+          "value": "clean",
+          "label": "Clean"
+         }
+        }
+       ]
+      },
+      {
+       "astryx": "Text",
+       "props": {
+        "color": "secondary"
+       },
+       "children": "Black iron and old gold, serif titles, and two glass orbs for health and mana.",
+       "when": {
+        "key": "look",
+        "is": "dark_fantasy"
+       }
+      },
+      {
+       "astryx": "Text",
+       "props": {
+        "color": "secondary"
+       },
+       "children": "Dark glass with cyan light, bracketed corners, scan lines and segmented bars.",
+       "when": {
+        "key": "look",
+        "is": "sci_fi"
+       }
+      },
+      {
+       "astryx": "Text",
+       "props": {
+        "color": "secondary"
+       },
+       "children": "Cream paper, thick ink outlines, round corners and big friendly buttons.",
+       "when": {
+        "key": "look",
+        "is": "storybook"
+       }
+      },
+      {
+       "astryx": "Text",
+       "props": {
+        "color": "secondary"
+       },
+       "children": "Square corners, hard steps, flat colours and blocky drawings, for retro games.",
+       "when": {
+        "key": "look",
+        "is": "pixel"
+       }
+      },
+      {
+       "astryx": "Text",
+       "props": {
+        "color": "secondary"
+       },
+       "children": "Flat dark glass with one bright colour and nothing extra, for modern games.",
+       "when": {
+        "key": "look",
+        "is": "clean"
+       }
+      },
+      {
+       "stage": "screens_stage",
+       "height": 460
+      },
+      {
+       "astryx": "HStack",
+       "props": {
+        "gap": 2,
+        "vAlign": "center"
+       },
+       "children": [
+        {
+         "astryx": "StackItem",
+         "props": {
+          "size": "fill"
+         },
+         "children": [
+          {
+           "astryx": "SegmentedControl",
+           "key": "screen",
+           "default": "hero",
+           "props": {
+            "label": "Open",
+            "size": "sm"
+           },
+           "children": [
+            {
+             "astryx": "SegmentedControlItem",
+             "props": {
+              "value": "hero",
+              "label": "Hero and bag"
+             }
+            },
+            {
+             "astryx": "SegmentedControlItem",
+             "props": {
+              "value": "skills",
+              "label": "Skills"
+             }
+            },
+            {
+             "astryx": "SegmentedControlItem",
+             "props": {
+              "value": "hud",
+              "label": "Only the HUD"
+             }
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "astryx": "Button",
+         "run": "add_screens",
+         "props": {
+          "label": "Put these in the game",
+          "variant": "primary",
+          "size": "md",
+          "icon": "screens"
+         }
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "astryx": "Section",
+     "props": {
+      "title": "The HUD",
+      "padding": 4
+     },
+     "children": [
+      {
+       "astryx": "VStack",
+       "props": {
+        "gap": 3
+       },
+       "children": [
+        {
+         "astryx": "Grid",
+         "props": {
+          "columns": {
+           "minWidth": 180,
+           "max": 2
+          },
+          "gap": 3
+         },
+         "children": [
+          {
+           "astryx": "Selector",
+           "key": "buttons_at",
+           "props": {
+            "label": "Its buttons sit",
+            "size": "sm",
+            "placeholder": "Where they are now",
+            "options": [
+             {
+              "value": "bottom_right",
+              "label": "Bottom right"
+             },
+             {
+              "value": "bottom_left",
+              "label": "Bottom left"
+             },
+             {
+              "value": "top_right",
+              "label": "Top right"
+             },
+             {
+              "value": "top_left",
+              "label": "Top left"
+             }
+            ]
+           }
+          },
+          {
+           "astryx": "NumberInput",
+           "key": "lift",
+           "props": {
+            "label": "Raise the gauges and slots",
+            "description": "Clear of a map or words the game has along the bottom.",
+            "size": "sm",
+            "min": 0,
+            "max": 40,
+            "units": "% of the screen"
+           }
+          }
+         ]
+        },
+        {
+         "astryx": "CheckboxList",
+         "key": "leave_out",
+         "props": {
+          "label": "Leave out",
+          "density": "compact"
+         },
+         "children": [
+          {
+           "astryx": "CheckboxListItem",
+           "props": {
+            "value": "gauges",
+            "label": "Health and bars"
+           }
+          },
+          {
+           "astryx": "CheckboxListItem",
+           "props": {
+            "value": "hotbar",
+            "label": "Ability slots"
+           }
+          },
+          {
+           "astryx": "CheckboxListItem",
+           "props": {
+            "value": "level",
+            "label": "Level and experience"
+           }
+          },
+          {
+           "astryx": "CheckboxListItem",
+           "props": {
+            "value": "effects",
+            "label": "Lasting effects"
+           }
+          },
+          {
+           "astryx": "CheckboxListItem",
+           "props": {
+            "value": "buttons",
+            "label": "Buttons for the screens"
+           }
+          },
+          {
+           "astryx": "CheckboxListItem",
+           "props": {
+            "value": "numbers",
+            "label": "Damage numbers"
+           }
+          },
+          {
+           "astryx": "CheckboxListItem",
+           "props": {
+            "value": "foes",
+            "label": "Foes' health bars"
+           }
+          },
+          {
+           "astryx": "CheckboxListItem",
+           "props": {
+            "value": "drops",
+            "label": "Names over drops"
+           }
+          },
+          {
+           "astryx": "CheckboxListItem",
+           "props": {
+            "value": "opens",
+            "label": "The Open sign over chests"
+           }
+          },
+          {
+           "astryx": "CheckboxListItem",
+           "props": {
+            "value": "news",
+            "label": "News of levels and finds"
+           }
+          }
+         ]
+        },
+        {
+         "astryx": "Switch",
+         "key": "redo",
+         "default": false,
+         "props": {
+          "label": "Write screens I changed by hand anew too",
+          "size": "sm"
+         }
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

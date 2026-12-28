@@ -1,0 +1,84 @@
+{
+  "type": "object",
+  "properties": {
+    "fight": {
+      "type": "string",
+      "maxLength": 24,
+      "description": "The fight's id in the encounter book, such as the_gatekeeper. Absent or empty, the one picked in the window."
+    },
+    "wide": {
+      "type": "number",
+      "minimum": 4,
+      "maximum": 200,
+      "description": "How far across, in metres."
+    },
+    "deep": {
+      "type": "number",
+      "minimum": 3,
+      "maximum": 200,
+      "description": "How deep, in metres; how high in a side-on game. As wide if absent."
+    },
+    "round": {
+      "type": "boolean",
+      "description": "A round arena, or a square one."
+    },
+    "walls": {
+      "type": "boolean",
+      "description": "Whether walls shut it while the fight is on. True if absent."
+    },
+    "colour": {
+      "type": "string",
+      "maxLength": 9,
+      "description": "The colour of its walls and lamps, as #rrggbb."
+    },
+    "starts": {
+      "type": "string",
+      "enum": [
+        "enter",
+        "at_once",
+        "asked"
+      ],
+      "description": "When the fight starts: enter (a player walks in), at_once (as the game begins) or asked (a script or another plugin starts it)."
+    },
+    "again": {
+      "type": "boolean",
+      "description": "Whether it can be fought again once it is won."
+    },
+    "drafted": {
+      "type": "boolean",
+      "description": "True from the window's Arena page: whatever isn't given is as its fields say."
+    },
+    "object": {
+      "type": "string",
+      "maxLength": 64,
+      "description": "The id of an object to put it on. Absent or empty, the object chosen in the Studio, or a place before the first player."
+    },
+    "x": {
+      "type": "number",
+      "minimum": -100000,
+      "maximum": 100000,
+      "description": "Where, in the game's own metres. Give x and z in a 3D game, x and y in a 2D one."
+    },
+    "y": {
+      "type": "number",
+      "minimum": -100000,
+      "maximum": 100000,
+      "description": "See x. In a 3D game it finds the ground by itself."
+    },
+    "z": {
+      "type": "number",
+      "minimum": -100000,
+      "maximum": 100000,
+      "description": "See x."
+    },
+    "pointer": {
+      "type": "object",
+      "description": "Where the person clicked in the window's preview. The Studio fills it in."
+    },
+    "trial": {
+      "type": "boolean",
+      "description": "True while the window tries it on a copy. The Studio fills it in."
+    }
+  },
+  "additionalProperties": false
+}

@@ -1,0 +1,28 @@
+{
+  "label": "Parkour practice",
+  "version": 1,
+  "description": "A character nobody plays runs ahead, does one move, comes back to where it began and does it again: a ghost that shows a player the way, a trainer in a yard, or a look at a move while you tune it. The character needs Parkour too, and does nothing here while someone plays it.",
+  "settings": {
+    "move": {"label": "Move", "description": "The move it practises. The wall, line, block or point it is done on stands ahead of it.", "kind": {"kind": "choice", "options": ["slide", "vault", "wall_run", "wall_climb", "zipline", "grapple", "rail", "roll", "dash"]}, "default": {"text": "wall_run"}},
+    "at": {"label": "Asks for it at", "description": "How far ahead of its start it asks for the move, in metres: it slides or dashes there, or jumps for a wall, a line or a rope. 0 when running on is enough, as for a vault, a roll or a rail it drops onto.", "kind": {"kind": "number", "min": 0, "max": 1000, "step": 0.01}, "default": {"number": 4}},
+    "off": {"label": "Jumps off at", "description": "How far ahead of its start it presses jump again, to leave a wall, a line, a rail or a rope. 0 never.", "kind": {"kind": "number", "min": 0, "max": 1000, "step": 0.01}, "default": {"number": 0}},
+    "far": {"label": "Goes as far as", "description": "How far ahead of its start a go ends, in metres.", "kind": {"kind": "number", "min": 0.5, "max": 1000, "step": 0.01}, "default": {"number": 16}},
+    "rest": {"label": "Rest between goes", "description": "How long it stands at the end before it goes back and starts again, in seconds.", "kind": {"kind": "number", "min": 0, "max": 60, "step": 0.05}, "default": {"number": 0.8}},
+    "pace": {"label": "Speed", "description": "How fast it runs, in metres a second. 0 is its own running speed.", "kind": {"kind": "number", "min": 0, "max": 100, "step": 0.1}, "default": {"number": 0}}
+  },
+  "state": {
+    "parkour_practice": {
+      "label": "Parkour practice",
+      "fields": {
+        "phase": {"label": "0 not begun, 1 ready, 2 going, 3 at the end, 4 can't be walked", "kind": {"kind": "int", "min": 0, "max": 4}, "default": {"int": 0}},
+        "did": {"label": "Asked for it, 1, held on, 2, jumped off, 4", "kind": {"kind": "int", "min": 0, "max": 7}, "default": {"int": 0}},
+        "goes": {"label": "Goes it has done", "kind": {"kind": "int", "min": 0, "max": 1000000}, "default": {"int": 0}},
+        "times": {"label": "This began at, asked at", "kind": {"kind": "vector", "min": -10, "max": 10000000, "step": 0.001}, "default": {"vector": [0, 0]}},
+        "best": {"label": "Farthest it got, and when", "kind": {"kind": "vector", "min": -1000000, "max": 10000000, "step": 0.001}, "default": {"vector": [0, 0]}},
+        "start": {"label": "Start, across and along", "kind": {"kind": "vector", "min": -1000000, "max": 1000000, "step": 0.001}, "default": {"vector": [0, 0]}},
+        "high": {"label": "Start, up", "kind": {"kind": "number", "min": -1000000, "max": 1000000, "step": 0.001}, "default": {"number": 0}},
+        "way": {"label": "The way it goes", "kind": {"kind": "vector", "min": -1, "max": 1, "step": 0.0001}, "default": {"vector": [0, -1]}}
+      }
+    }
+  }
+}

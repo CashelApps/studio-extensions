@@ -1,0 +1,194 @@
+{
+  "about": "A world of short steps has each script call given more of one, so no move is cut off online",
+  "space": "3d",
+  "start": [
+    {
+      "edit": "create_scene",
+      "scene": "level",
+      "name": "Level"
+    },
+    {
+      "edit": "create_object",
+      "object": "ground",
+      "name": "Ground",
+      "parent": {
+        "scene": "level"
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "ground",
+        "key": "shape"
+      },
+      "value": {
+        "text": "box"
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "ground",
+        "key": "body"
+      },
+      "value": {
+        "text": "static"
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "ground",
+        "key": "position"
+      },
+      "value": {
+        "vector3": [
+          0,
+          -0.5,
+          0
+        ]
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "ground",
+        "key": "scale"
+      },
+      "value": {
+        "vector3": [
+          80,
+          1,
+          80
+        ]
+      }
+    },
+    {
+      "edit": "create_object",
+      "object": "hero",
+      "name": "Hero",
+      "parent": {
+        "scene": "level"
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "hero",
+        "key": "body"
+      },
+      "value": {
+        "text": "kinematic"
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "hero",
+        "key": "collider"
+      },
+      "value": {
+        "text": "capsule"
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "hero",
+        "key": "position"
+      },
+      "value": {
+        "vector3": [
+          0,
+          1.05,
+          20
+        ]
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "hero",
+        "key": "player"
+      },
+      "value": {
+        "int": 1
+      }
+    },
+    {
+      "edit": "attach_behaviour",
+      "object": "hero",
+      "behaviour": "move",
+      "kind": "character.move"
+    },
+    {
+      "edit": "create_object",
+      "object": "world",
+      "name": "World",
+      "parent": {
+        "scene": "level"
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "world",
+        "key": "world"
+      },
+      "value": {
+        "bool": true
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "world",
+        "key": "tick_rate"
+      },
+      "value": {
+        "int": 144
+      }
+    }
+  ],
+  "steps": [
+    {
+      "tool": "give_parkour",
+      "arguments": {},
+      "socket": "palette",
+      "expect": {
+        "says": "one script call may use 31% of a step's script work",
+        "changes": true,
+        "game_has": "call_share"
+      }
+    },
+    {
+      "tool": "give_parkour",
+      "arguments": {
+        "style": "cartoon"
+      },
+      "socket": "palette",
+      "expect": {
+        "says": "moves in the cartoon style",
+        "changes": true
+      }
+    },
+    {
+      "tool": "list_parkour",
+      "arguments": {},
+      "expect": {
+        "says": "does parkour in the cartoon style",
+        "changes": false
+      }
+    }
+  ]
+}

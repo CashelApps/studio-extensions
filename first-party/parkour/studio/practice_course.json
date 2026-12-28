@@ -1,0 +1,13 @@
+{
+  "type": "object",
+  "properties": {
+    "object": { "type": "string", "description": "The id of the character it is sized for. Absent or empty, the one that has parkour." },
+    "at": {
+      "type": "array", "minItems": 3, "maxItems": 3, "items": { "type": "number" },
+      "description": "Where it starts, on the ground: x, y and z in metres. Absent, just in front of the character."
+    },
+    "facing": { "type": "number", "minimum": -360, "maximum": 360, "description": "Which way it runs, in degrees as an object's y rotation: 0 towards -z, 90 towards -x. Absent, the way the character faces." },
+    "who": { "type": "string", "description": "The character the plugin's own window shows. Leave it out and use object." }
+  },
+  "additionalProperties": false
+}

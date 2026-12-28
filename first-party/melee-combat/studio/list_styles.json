@@ -1,0 +1,16 @@
+{
+  "type": "object",
+  "properties": {
+    "style": {
+      "type": "string",
+      "enum": ["", "fists", "kickboxer", "sword", "greatsword", "daggers", "spear", "sword_and_shield", "hammer", "axe", "claws", "staff"],
+      "description": "The style to look at up close. fists when left out."
+    },
+    "feel": {
+      "type": "string",
+      "enum": ["", "balanced", "arcade", "weighty", "duel", "brawl"],
+      "description": "How the fight feels, which changes speed and stamina. balanced when left out."
+    }
+  },
+  "additionalProperties": false
+}

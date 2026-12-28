@@ -1,0 +1,62 @@
+{
+  "label": "Parkour",
+  "version": 1,
+  "description": "Lets a character with Character movement slide, vault, run along and up walls, ride ziplines, pull or swing on a rope, grind rails, roll out of falls and dash, keeping its speed from one move into the next. Pick a style, then change any move. Lengths fit a person 1.8 m tall and scale with the character; speeds are shares of its own running speed.",
+  "settings": {
+    "style": {"label": "Style", "description": "How it feels: arcade is quick and generous, realistic is heavier with no rope or rails, cartoon is fast, bouncy and dashes. Every setting left unset follows it.", "kind": {"kind": "choice", "options": ["arcade", "realistic", "cartoon"]}, "default": {"text": "arcade"}},
+    "slide": {"label": "Slide", "description": "Crouch while running to slide, faster down a slope. Left as it is, the style decides.", "kind": {"kind": "choice", "options": ["style", "on", "off"]}, "default": {"text": "style"}},
+    "vault": {"label": "Vault", "description": "Goes over and up onto what stands in its way. Left as it is, the style decides.", "kind": {"kind": "choice", "options": ["style", "on", "off"]}, "default": {"text": "style"}},
+    "wall_run": {"label": "Wall run and climb", "description": "Runs along a wall it jumps at, and up one it jumps straight into, and jumps off either. Left as it is, the style decides.", "kind": {"kind": "choice", "options": ["style", "on", "off"]}, "default": {"text": "style"}},
+    "zipline": {"label": "Ziplines", "description": "Takes hold of objects with the Zipline or rail behaviour. Left as it is, the style decides.", "kind": {"kind": "choice", "options": ["style", "on", "off"]}, "default": {"text": "style"}},
+    "grapple": {"label": "Grapple", "description": "Throws a rope with the grapple control. Left as it is, the style decides.", "kind": {"kind": "choice", "options": ["style", "on", "off"]}, "default": {"text": "style"}},
+    "rail": {"label": "Rail grind", "description": "Rides objects set as rails when it lands on them. Left as it is, the style decides.", "kind": {"kind": "choice", "options": ["style", "on", "off"]}, "default": {"text": "style"}},
+    "roll": {"label": "Landing roll", "description": "Rolls out of a long fall and keeps its speed. Left as it is, the style decides.", "kind": {"kind": "choice", "options": ["style", "on", "off"]}, "default": {"text": "style"}},
+    "dash": {"label": "Dash", "description": "A short burst with the dash control. Left as it is, the style decides.", "kind": {"kind": "choice", "options": ["style", "on", "off"]}, "default": {"text": "style"}},
+    "slide_boost": {"label": "Slide: push", "description": "How much faster than its run a slide starts, 1 for no faster. Arcade 1.3, realistic 1.08, cartoon 1.5.", "kind": {"kind": "number", "min": 1, "max": 3, "step": 0.01}},
+    "slide_grip": {"label": "Slide: grip", "description": "How fast a slide slows on level ground, in running speeds a second. Lower slides further. Arcade 0.45, realistic 0.8, cartoon 0.25.", "kind": {"kind": "number", "min": 0, "max": 3, "step": 0.01}},
+    "slide_steer": {"label": "Slide: steering", "description": "How far it can turn in a slide, in degrees a second. Arcade 90, realistic 45, cartoon 140.", "kind": {"kind": "number", "min": 0, "max": 360, "step": 1}},
+    "vault_when": {"label": "Vault: when", "description": "running vaults what it runs into by itself, jump only when it jumps at it.", "kind": {"kind": "choice", "options": ["style", "running", "jump"]}, "default": {"text": "style"}},
+    "vault_height": {"label": "Vault: highest", "description": "The highest thing it goes over or up onto, in metres for a person. Arcade 1.35, realistic 1.2, cartoon 1.7.", "kind": {"kind": "number", "min": 0.3, "max": 4, "step": 0.01}},
+    "vault_depth": {"label": "Vault: deepest", "description": "How deep a thing it clears in one go, in metres; it climbs onto anything deeper. Arcade and realistic 1.6, cartoon 2.4.", "kind": {"kind": "number", "min": 0.2, "max": 6, "step": 0.01}},
+    "wall_time": {"label": "Wall run: longest", "description": "Seconds along one wall. Arcade 1.5, realistic 0.7, cartoon 2.6.", "kind": {"kind": "number", "min": 0.1, "max": 10, "step": 0.05}},
+    "wall_speed": {"label": "Wall run: speed", "description": "Its speed along a wall, in running speeds. Arcade 1.15, realistic 0.95, cartoon 1.4.", "kind": {"kind": "number", "min": 0.3, "max": 4, "step": 0.01}},
+    "wall_jump": {"label": "Wall jump: height", "description": "How high it jumps off a wall, in its own jump heights. Arcade 1.1, realistic 0.85, cartoon 1.5.", "kind": {"kind": "number", "min": 0, "max": 5, "step": 0.01}},
+    "wall_climb": {"label": "Wall climb: height", "description": "How far it runs up a wall past its jump, in metres; 0 for none. Arcade 1.4, realistic 0.8, cartoon 2.6.", "kind": {"kind": "number", "min": 0, "max": 8, "step": 0.05}},
+    "zipline_speed": {"label": "Zipline: speed", "description": "Its speed on a line that names none, in running speeds. Arcade 2, realistic 1.5, cartoon 2.8.", "kind": {"kind": "number", "min": 0.2, "max": 8, "step": 0.05}},
+    "zipline_grab": {"label": "Zipline: taking hold", "description": "touch takes any line it jumps near, jump only when it presses jump by one.", "kind": {"kind": "choice", "options": ["style", "touch", "jump"]}, "default": {"text": "style"}},
+    "grapple_way": {"label": "Grapple: rope", "description": "pull draws it in, swing hangs it and lets it swing.", "kind": {"kind": "choice", "options": ["style", "pull", "swing"]}, "default": {"text": "style"}},
+    "grapple_to": {"label": "Grapple: takes hold of", "description": "anything it aims at, or only objects with the Grapple point behaviour.", "kind": {"kind": "choice", "options": ["anything", "points"]}, "default": {"text": "anything"}},
+    "grapple_reach": {"label": "Grapple: reach", "description": "The rope's length in metres. Arcade 28, realistic 15, cartoon 40.", "kind": {"kind": "number", "min": 2, "max": 200, "step": 0.5}},
+    "grapple_speed": {"label": "Grapple: speed", "description": "How fast the rope draws it in, in running speeds. Arcade 2.8, realistic 1.6, cartoon 3.8.", "kind": {"kind": "number", "min": 0.3, "max": 10, "step": 0.05}},
+    "rail_top": {"label": "Rail: top speed", "description": "The fastest it goes on a rail, in running speeds. Arcade 3.2, realistic 1.8, cartoon 4.5.", "kind": {"kind": "number", "min": 0.3, "max": 10, "step": 0.05}},
+    "roll_drop": {"label": "Roll: from a fall of", "description": "It rolls out of a fall at least this long, in metres. Arcade 3, realistic 2.5, cartoon 5.", "kind": {"kind": "number", "min": 0.2, "max": 50, "step": 0.1}},
+    "dash_speed": {"label": "Dash: speed", "description": "In running speeds. Arcade and realistic 2.6, cartoon 3.2.", "kind": {"kind": "number", "min": 1, "max": 12, "step": 0.05}},
+    "dash_rest": {"label": "Dash: rest", "description": "Seconds between dashes. Arcade and realistic 1, cartoon 0.6.", "kind": {"kind": "number", "min": 0, "max": 20, "step": 0.05}},
+    "carry_loss": {"label": "Speed lost between moves", "description": "How fast the speed a move won wears off, in running speeds a second. Arcade 0.5, realistic 1.4, cartoon 0.25.", "kind": {"kind": "number", "min": 0, "max": 10, "step": 0.01}},
+    "flow_speed": {"label": "Flow: extra speed", "description": "How much faster it goes once it has strung different moves together, 1 for none. Arcade 1.25, realistic none, cartoon 1.45.", "kind": {"kind": "number", "min": 1, "max": 3, "step": 0.01}},
+    "fine": {"label": "Fine tuning", "description": "Any other number of the rules as name=value, such as `slide_top=2.6, vault_keep=0.9, slide_key=roll`. docs/tuning.md lists them all.", "kind": {"kind": "text", "max_chars": 400}, "default": {"text": ""}}
+  },
+  "state": {
+    "parkour": {
+      "label": "Parkour",
+      "fields": {
+        "doing": {"label": "Doing now, as docs/for-scripts.md numbers them", "kind": {"kind": "int", "min": 0, "max": 10}, "default": {"int": 0}},
+        "speed": {"label": "Speed of the move", "kind": {"kind": "number", "min": -1000, "max": 1000, "step": 0.001}, "default": {"number": 0}},
+        "flow": {"label": "Flow, 0 to 1", "kind": {"kind": "number", "min": 0, "max": 1, "step": 0.001}, "default": {"number": 0}},
+        "chain": {"label": "Moves in a row", "kind": {"kind": "int", "min": 0, "max": 1000000}, "default": {"int": 0}},
+        "ask": {"label": "Asked by a script, waiting for its next turn", "kind": {"kind": "int", "min": 0, "max": 111}, "default": {"int": 0}},
+        "mind": {"label": "Last moves", "kind": {"kind": "int", "min": 0, "max": 2147483647}, "default": {"int": 0}},
+        "early": {"label": "Last asked to jump, last looked ahead", "kind": {"kind": "vector", "min": -10, "max": 10000000, "step": 0.001}, "default": {"vector": [-10, -10]}},
+        "times": {"label": "Began at, last moved at", "kind": {"kind": "vector", "min": -10, "max": 10000000, "step": 0.001}, "default": {"vector": [0, -10]}},
+        "rests": {"label": "Rope rested at, last dashed at", "kind": {"kind": "vector", "min": -10, "max": 10000000, "step": 0.001}, "default": {"vector": [-10, -10]}},
+        "rest": {"label": "Slide rested at, left a move at", "kind": {"kind": "vector", "min": -10, "max": 10000000, "step": 0.001}, "default": {"vector": [-10, -10]}},
+        "way": {"label": "Its way", "kind": {"kind": "vector", "min": -1, "max": 1, "step": 0.0001}, "default": {"vector": [0, 0]}},
+        "from": {"label": "From, or the face it sees ahead", "kind": {"kind": "vector", "min": -1000000, "max": 1000000, "step": 0.001}, "default": {"vector": [0, 0]}},
+        "to": {"label": "To, or the way that face looks", "kind": {"kind": "vector", "min": -1000000, "max": 1000000, "step": 0.001}, "default": {"vector": [0, 0]}},
+        "high": {"label": "How high, or that face's top and depth", "kind": {"kind": "vector", "min": -1000000, "max": 1000000, "step": 0.001}, "default": {"vector": [0, 0]}},
+        "line": {"label": "Holds (handle)", "kind": {"kind": "int", "min": 0, "max": 2147483647}, "default": {"int": 0}},
+        "air": {"label": "In the air for, fell from", "kind": {"kind": "vector", "min": -1000000, "max": 1000000, "step": 0.001}, "default": {"vector": [0, 0]}}
+      }
+    }
+  }
+}

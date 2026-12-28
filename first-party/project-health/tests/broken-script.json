@@ -1,0 +1,24 @@
+{
+  "about": "A full check plays a game whose script breaks and puts it first",
+  "space": "3d",
+  "start": [
+    { "edit": "create_scene", "scene": "yard", "name": "Yard" },
+    { "edit": "create_object", "object": "crate", "name": "Crate", "parent": { "scene": "yard" } },
+    { "edit": "replace_script", "script": "spin", "source": "function on_tick(self, dt)\n  local held = nil\n  held.turn = dt\nend\n" },
+    { "edit": "use_script", "object": "crate", "script": "spin" }
+  ],
+  "steps": [
+    {
+      "tool": "check_health",
+      "arguments": { "depth": "full" },
+      "socket": "popup",
+      "expect": { "says": "to fix", "changes": false }
+    },
+    {
+      "tool": "check_health",
+      "arguments": { "depth": "full", "include_play": false },
+      "socket": "popup",
+      "expect": { "says": "out of 100", "changes": false }
+    }
+  ]
+}

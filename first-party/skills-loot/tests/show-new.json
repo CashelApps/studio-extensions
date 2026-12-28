@@ -1,0 +1,26 @@
+{
+  "about": "A game with no book and no player shows what a starting book would give it",
+  "start": [
+    {
+      "edit": "create_scene",
+      "scene": "main",
+      "name": "Main"
+    }
+  ],
+  "steps": [
+    {
+      "tool": "show",
+      "arguments": {
+        "of": "class",
+        "book": "cosy"
+      },
+      "handed": {
+        "trying": true
+      },
+      "expect": {
+        "says": "A level 10",
+        "game_has": "practice-hero"
+      }
+    }
+  ]
+}

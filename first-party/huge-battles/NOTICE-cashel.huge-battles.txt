@@ -1,0 +1,7 @@
+Huge battles (cashel.huge-battles), made by Cashel.
+
+It is written from scratch in Luau for Cashel. No code, art, names or data
+were copied from any other battle, crowd or army plugin, game or engine.
+
+Like Cashel Studio and its engine, the plugin may not be copied, passed on,
+taken apart, or used to build or train another engine, tool or AI model.

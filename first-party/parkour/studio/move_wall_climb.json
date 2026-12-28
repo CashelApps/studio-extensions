@@ -1,0 +1,9 @@
+{
+ "viewer": "scene",
+ "trial": {"tool": "show_move", "values_of": "parkour", "args": {"move": "wall_climb"}},
+ "play": true,
+ "make": false,
+ "tick": 120,
+ "frame": "changed",
+ "about": "Your character running up the highest wall it can get over, over and over."
+}

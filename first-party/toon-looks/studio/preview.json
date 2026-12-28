@@ -1,0 +1,12 @@
+{
+  "viewer": "scene",
+  "trial": {
+    "tool": "apply_look",
+    "values_of": "looks",
+    "args": {
+      "preset": "custom"
+    }
+  },
+  "compare": true,
+  "about": "Your settings tried on a copy of the game's first scene, beside the game as it is. Nothing changes until you press Apply my settings."
+}

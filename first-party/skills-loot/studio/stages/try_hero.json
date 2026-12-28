@@ -1,0 +1,15 @@
+{
+ "viewer": "scene",
+ "trial": {
+  "tool": "show",
+  "values_of": "try",
+  "args": {
+   "of": "class",
+   "tried": true
+  }
+ },
+ "make": false,
+ "play": true,
+ "tick": 66,
+ "about": "The hero above, using all it knows on straw dummies. Drag to look round it."
+}

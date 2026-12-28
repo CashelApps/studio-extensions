@@ -1,0 +1,7 @@
+Aseprite Bridge (cashel.aseprite-bridge), made by Cashel.
+
+Aseprite is a separate program, made by Igara Studio S.A. This plugin does
+not include Aseprite or any of its code: it starts the copy of Aseprite the
+person got themselves, as its own program, and hands it this plugin's own
+Lua scripts, written from scratch by Cashel against Aseprite's public
+scripting documents.

@@ -1,0 +1,452 @@
+{
+  "label": "Tree brain",
+  "version": 1,
+  "description": "Thinks with a behaviour tree: sees, hears, remembers, chases, patrols, flees, hits and shoots, in any 2D or 3D game. Pick a recipe or write its own tree in one line.",
+  "settings": {
+    "recipe": {
+      "label": "Recipe",
+      "kind": {
+        "kind": "choice",
+        "options": [
+          "guard",
+          "patroller",
+          "hunter",
+          "ranged",
+          "coward",
+          "critter",
+          "turret",
+          "swarm",
+          "boss",
+          "custom"
+        ]
+      },
+      "default": {
+        "text": "guard"
+      },
+      "description": "The ready-made tree it thinks with: guard, patroller, hunter, ranged, coward, critter, turret, swarm or boss. custom runs the tree written in Tree instead."
+    },
+    "tree": {
+      "label": "Tree",
+      "kind": {
+        "kind": "text",
+        "max_chars": 1200
+      },
+      "default": {
+        "text": ""
+      },
+      "description": "Its own tree, in one line, such as first(all(sees player, attack), patrol 6). Used whenever it reads cleanly, whatever the recipe; the Behaviour trees popup checks and draws it."
+    },
+    "moves": {
+      "label": "Moves",
+      "kind": {
+        "kind": "choice",
+        "options": [
+          "auto",
+          "side_on",
+          "ground",
+          "top_down",
+          "flying",
+          "orders"
+        ]
+      },
+      "default": {
+        "text": "auto"
+      },
+      "description": "How it moves: auto reads the world (gravity walks, none flies, a flat game keeps to its plane); orders hands its moves to an AI character's own route finding."
+    },
+    "world": {
+      "label": "World",
+      "kind": {
+        "kind": "choice",
+        "options": [
+          "auto",
+          "two_d",
+          "three_d"
+        ]
+      },
+      "default": {
+        "text": "auto"
+      },
+      "description": "Whether its game is flat (two_d) or not (three_d). The tools set it from the game; auto guesses, taking things that all stand at depth 0 to be in a flat game."
+    },
+    "faces_way": {
+      "label": "Faces its way",
+      "kind": {
+        "kind": "bool"
+      },
+      "default": {
+        "bool": true
+      },
+      "description": "Turns to face the way it goes in a 3D game."
+    },
+    "think_hz": {
+      "label": "Thinks a second",
+      "kind": {
+        "kind": "number",
+        "min": 0.5,
+        "max": 60
+      },
+      "default": {
+        "number": 5
+      },
+      "description": "How many times a second it runs its tree. Each enemy thinks on its own ticks, so a crowd's thinking is spread out."
+    },
+    "speed": {
+      "label": "Speed",
+      "kind": {
+        "kind": "number",
+        "min": 0,
+        "max": 100
+      },
+      "default": {
+        "number": 3
+      },
+      "description": "How fast it walks while patrolling, wandering or going somewhere."
+    },
+    "run_speed": {
+      "label": "Run speed",
+      "kind": {
+        "kind": "number",
+        "min": 0,
+        "max": 100
+      },
+      "default": {
+        "number": 5
+      },
+      "description": "How fast it runs when chasing or fleeing."
+    },
+    "sight": {
+      "label": "Sight",
+      "kind": {
+        "kind": "number",
+        "min": 0,
+        "max": 1000
+      },
+      "default": {
+        "number": 10
+      },
+      "description": "How far it sees, when a word gives no range."
+    },
+    "hearing": {
+      "label": "Hearing",
+      "kind": {
+        "kind": "number",
+        "min": 0,
+        "max": 1000
+      },
+      "default": {
+        "number": 15
+      },
+      "description": "How far away a noise can be for it to hear it."
+    },
+    "reach": {
+      "label": "Reach",
+      "kind": {
+        "kind": "number",
+        "min": 0,
+        "max": 100
+      },
+      "default": {
+        "number": 1.5
+      },
+      "description": "How close it must be to hit."
+    },
+    "damage": {
+      "label": "Damage",
+      "kind": {
+        "kind": "number",
+        "min": 0,
+        "max": 1000
+      },
+      "default": {
+        "number": 1
+      },
+      "description": "How much health one hit or shot takes."
+    },
+    "attack_every": {
+      "label": "Attack every",
+      "kind": {
+        "kind": "number",
+        "min": 0.05,
+        "max": 60
+      },
+      "default": {
+        "number": 1
+      },
+      "description": "Seconds between its hits."
+    },
+    "memory": {
+      "label": "Memory",
+      "kind": {
+        "kind": "number",
+        "min": 0,
+        "max": 600
+      },
+      "default": {
+        "number": 5
+      },
+      "description": "Seconds it remembers where it last saw or heard something, when a word gives none."
+    },
+    "shot": {
+      "label": "Shot",
+      "kind": {
+        "kind": "text",
+        "max_chars": 64
+      },
+      "default": {
+        "text": ""
+      },
+      "description": "The kind of object it fires with shoot, such as an object marked as a template. Give it the tree brain's Shot behaviour to fly and hit."
+    },
+    "shot_speed": {
+      "label": "Shot speed",
+      "kind": {
+        "kind": "number",
+        "min": 0,
+        "max": 500
+      },
+      "default": {
+        "number": 12
+      },
+      "description": "How fast its shots fly."
+    }
+  },
+  "state": {
+    "bt": {
+      "label": "Tree brain",
+      "fields": {
+        "target": {
+          "label": "Target",
+          "kind": {
+            "kind": "int",
+            "min": 0,
+            "max": 2147483647
+          },
+          "default": {
+            "int": 0
+          }
+        },
+        "how": {
+          "label": "Move, way and doing",
+          "kind": {
+            "kind": "int",
+            "min": 0,
+            "max": 2147483647
+          },
+          "default": {
+            "int": 0
+          }
+        },
+        "leg": {
+          "label": "Patrol leg",
+          "kind": {
+            "kind": "int",
+            "min": -1000000,
+            "max": 1000000
+          },
+          "default": {
+            "int": 0
+          }
+        },
+        "seen": {
+          "label": "Last seen at",
+          "kind": {
+            "kind": "vector",
+            "min": -1000000,
+            "max": 1000000,
+            "step": 0.001
+          },
+          "default": {
+            "vector": [
+              0,
+              0
+            ]
+          }
+        },
+        "heard": {
+          "label": "Last heard at",
+          "kind": {
+            "kind": "vector",
+            "min": -1000000,
+            "max": 1000000,
+            "step": 0.001
+          },
+          "default": {
+            "vector": [
+              0,
+              0
+            ]
+          }
+        },
+        "home": {
+          "label": "Home",
+          "kind": {
+            "kind": "vector",
+            "min": -1000000,
+            "max": 1000000,
+            "step": 0.001
+          },
+          "default": {
+            "vector": [
+              0,
+              0
+            ]
+          }
+        },
+        "goal": {
+          "label": "Goal",
+          "kind": {
+            "kind": "vector",
+            "min": -1000000,
+            "max": 1000000,
+            "step": 0.001
+          },
+          "default": {
+            "vector": [
+              0,
+              0
+            ]
+          }
+        },
+        "depth_seen_heard": {
+          "label": "Depth seen and heard",
+          "kind": {
+            "kind": "vector",
+            "min": -1000000,
+            "max": 1000000,
+            "step": 0.001
+          },
+          "default": {
+            "vector": [
+              0,
+              0
+            ]
+          }
+        },
+        "depth_home_goal": {
+          "label": "Depth of home and goal",
+          "kind": {
+            "kind": "vector",
+            "min": -1000000,
+            "max": 1000000,
+            "step": 0.001
+          },
+          "default": {
+            "vector": [
+              0,
+              0
+            ]
+          }
+        },
+        "when": {
+          "label": "Seen and heard on tick",
+          "kind": {
+            "kind": "vector",
+            "min": 0,
+            "max": 1000000000000000.0,
+            "step": 1
+          },
+          "default": {
+            "vector": [
+              0,
+              0
+            ]
+          }
+        },
+        "pace": {
+          "label": "Pace and stop",
+          "kind": {
+            "kind": "vector",
+            "min": 0,
+            "max": 1000,
+            "step": 0.001
+          },
+          "default": {
+            "vector": [
+              0,
+              0
+            ]
+          }
+        },
+        "ready": {
+          "label": "Next hit and shot on tick",
+          "kind": {
+            "kind": "vector",
+            "min": 0,
+            "max": 1000000000000000.0,
+            "step": 1
+          },
+          "default": {
+            "vector": [
+              0,
+              0
+            ]
+          }
+        },
+        "m1": {
+          "label": "Memory 1",
+          "kind": {
+            "kind": "vector",
+            "min": 0,
+            "max": 1000000000000000.0,
+            "step": 1
+          },
+          "default": {
+            "vector": [
+              0,
+              0
+            ]
+          }
+        },
+        "m2": {
+          "label": "Memory 2",
+          "kind": {
+            "kind": "vector",
+            "min": 0,
+            "max": 1000000000000000.0,
+            "step": 1
+          },
+          "default": {
+            "vector": [
+              0,
+              0
+            ]
+          }
+        },
+        "m3": {
+          "label": "Memory 3",
+          "kind": {
+            "kind": "vector",
+            "min": 0,
+            "max": 1000000000000000.0,
+            "step": 1
+          },
+          "default": {
+            "vector": [
+              0,
+              0
+            ]
+          }
+        },
+        "m4": {
+          "label": "Memory 4",
+          "kind": {
+            "kind": "vector",
+            "min": 0,
+            "max": 1000000000000000.0,
+            "step": 1
+          },
+          "default": {
+            "vector": [
+              0,
+              0
+            ]
+          }
+        }
+      }
+    }
+  },
+  "hears": [
+    "noise"
+  ]
+}

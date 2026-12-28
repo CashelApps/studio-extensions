@@ -1,0 +1,161 @@
+{
+  "type": "object",
+  "properties": {
+    "crowd": {
+      "type": "string",
+      "description": "The crowd's object id, or all for every crowd in the game. The game's only crowd, or the chosen object, when left out."
+    },
+    "people": {
+      "type": "integer",
+      "description": "How many people it has.",
+      "minimum": 0,
+      "maximum": 20000
+    },
+    "how_full": {
+      "type": "string",
+      "description": "How full it is, for the place it has, in place of people.",
+      "enum": [
+        "quiet",
+        "usual",
+        "busy",
+        "packed"
+      ]
+    },
+    "keeps": {
+      "type": "string",
+      "description": "When its people are about. event needs opens and closes.",
+      "enum": [
+        "always",
+        "town",
+        "shops",
+        "market",
+        "commute",
+        "daylight",
+        "evening",
+        "night",
+        "event"
+      ]
+    },
+    "opens": {
+      "type": "number",
+      "description": "The hour an event starts, 0 to 24.",
+      "minimum": 0,
+      "maximum": 24
+    },
+    "closes": {
+      "type": "number",
+      "description": "The hour an event ends, 0 to 24.",
+      "minimum": 0,
+      "maximum": 24
+    },
+    "hours": {
+      "type": "string",
+      "description": "Hours of its own: each hour with the share of its people who are about then, such as 6 0, 9 0.8, 23 0.1. Empty is everyone, always.",
+      "maxLength": 600
+    },
+    "curve": {
+      "type": "object",
+      "description": "Hours of its own as a drawn curve: the hour from 0 to 24 across, and how full it is then from 0 to 100 up.",
+      "properties": {
+        "points": {
+          "type": "array",
+          "description": "The curve's points, left to right.",
+          "items": {
+            "type": "object",
+            "properties": {
+              "x": {
+                "type": "number",
+                "description": "The hour, 0 to 24."
+              },
+              "y": {
+                "type": "number",
+                "description": "How full it is then, 0 to 100."
+              }
+            },
+            "required": [
+              "x",
+              "y"
+            ]
+          },
+          "minItems": 2,
+          "maxItems": 64
+        }
+      }
+    },
+    "add_look": {
+      "type": "string",
+      "description": "A template's object id to add to its people; one it has already gets commoner."
+    },
+    "drop_look": {
+      "type": "string",
+      "description": "A template's object id to take out of its people."
+    },
+    "use_looks": {
+      "type": "array",
+      "description": "The only templates its people are copies of, from now on.",
+      "items": {
+        "type": "string",
+        "description": "A template's object id."
+      },
+      "minItems": 1,
+      "maxItems": 32
+    },
+    "tints": {
+      "type": "array",
+      "description": "Colours to tint its people, one each, such as a team's. An empty list is their own colours.",
+      "items": {
+        "type": "string",
+        "description": "A colour, #rrggbb.",
+        "pattern": "^#[0-9a-fA-F]{6}$"
+      },
+      "minItems": 0,
+      "maxItems": 32
+    },
+    "pace": {
+      "type": "number",
+      "description": "How fast they walk, metres a second.",
+      "minimum": 0.1,
+      "maximum": 12
+    },
+    "together": {
+      "type": "number",
+      "description": "The share who go about in twos and threes, 0 to 1.",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "standing": {
+      "type": "number",
+      "description": "The share of an open place's people who stand about, 0 to 1.",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "act": {
+      "type": "string",
+      "description": "What the ones who stay do: sit, stand, talk, cheer, dance, wait, look, or a clip of their model's by name.",
+      "maxLength": 32
+    },
+    "on_noise": {
+      "type": "string",
+      "description": "What they do about a loud noise.",
+      "enum": [
+        "none",
+        "look",
+        "gather",
+        "flee"
+      ]
+    },
+    "watches": {
+      "type": "string",
+      "description": "The object id a stand or an audience looks at."
+    },
+    "gives_way": {
+      "type": "boolean",
+      "description": "Whether they step round the players and the cars."
+    },
+    "rename": {
+      "type": "string",
+      "description": "A new name for it.",
+      "maxLength": 60
+    }
+  }
+}

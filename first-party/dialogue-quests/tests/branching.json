@@ -1,0 +1,500 @@
+{
+  "about": "A quest with choices, consequences and three endings, written, tried, checked, changed and taken out",
+  "start": [
+    {"edit": "create_scene", "scene": "main", "name": "Main"},
+    {"edit": "create_object", "object": "hero", "name": "Hero", "parent": {"scene": "main"}},
+    {"edit": "set_setting", "target": {"on": "object", "object": "hero", "key": "player"}, "value": 1},
+    {"edit": "create_object", "object": "mara", "name": "Mara", "parent": {"scene": "main"}},
+    {"edit": "create_object", "object": "miller", "name": "Old Miller", "parent": {"scene": "main"}},
+    {"edit": "create_object", "object": "collector", "name": "The Collector", "parent": {"scene": "main"}},
+    {"edit": "create_object", "object": "mill", "name": "Mill", "parent": {"scene": "main"}},
+    {
+      "edit": "declare_state",
+      "component": "coins",
+      "declaration": {
+        "label": "Coins",
+        "fields": {"count": {"label": "Count", "kind": {"kind": "int", "min": 0, "max": 9999}, "default": {"int": 0}}}
+      }
+    },
+    {"edit": "attach_state", "object": "hero", "component": "coins"}
+  ],
+  "steps": [
+    {"tool": "list_quests", "expect": {"says": "no quests yet", "changes": false}},
+    {
+      "tool": "write_quest",
+      "arguments": {
+        "quest": {
+          "title": "The Miller's Debt",
+          "about": "The miller swears he paid. The collector swears he didn't.",
+          "start": {
+            "who": "Mara",
+            "offer": ["The collector is at the mill again.", "Will you find out who is lying?"],
+            "yes": "I'll go and ask him.",
+            "no": "Not my business.",
+            "accepted": "Bless you.",
+            "waiting": "Have you seen the miller yet?"
+          },
+          "steps": [
+            {
+              "id": "ask",
+              "title": "Find the truth",
+              "tasks": ["reach mill within 4: Go to the mill", "talk miller: Hear the miller out"],
+              "lines": ["Old Miller: I did pay. Then I took it back out of his bag."],
+              "note": "The miller stole his own payment back."
+            },
+            {
+              "id": "decide",
+              "kind": "choice",
+              "who": "miller",
+              "asks": "You won't tell Mara, will you?",
+              "title": "Decide what to do",
+              "options": [
+                {
+                  "words": "Your secret is safe.",
+                  "reply": "You're a good soul.",
+                  "changes": ["standing.miller +20", "standing.mara -5"],
+                  "next": "collector"
+                },
+                {
+                  "words": "She deserves the truth.",
+                  "reply": "Then I'm finished.",
+                  "changes": ["standing.miller -20", "facts.told_mara"],
+                  "next": "tell"
+                },
+                {
+                  "words": "Here, pay him with this.",
+                  "needs": ["coins.count >= 10"],
+                  "reply": "I won't forget it.",
+                  "changes": ["coins.count -10", "standing.miller +40"],
+                  "next": "paid"
+                }
+              ]
+            },
+            {
+              "id": "collector",
+              "kind": "race",
+              "title": "Deal with the collector",
+              "routes": [
+                {"task": "defeat collector: Drive the collector off", "next": "nowhere"},
+                {"task": "leave mill beyond 40: Walk away", "next": "burned"}
+              ]
+            },
+            {
+              "id": "tell",
+              "title": "Tell Mara",
+              "tasks": ["talk mara: Tell Mara"],
+              "lines": ["Mara: So he lied to me."],
+              "seconds": 120,
+              "late": "burned",
+              "next": "judge"
+            },
+            {
+              "id": "judge",
+              "kind": "check",
+              "cases": [{"test": "standing.mara >= 10", "next": "paid"}],
+              "otherwise": "burned"
+            },
+            {
+              "id": "driven_off",
+              "kind": "ending",
+              "title": "The collector ran",
+              "lines": ["Mara: Nobody has seen the collector since."],
+              "changes": ["coins.count +25"]
+            },
+            {
+              "id": "paid",
+              "kind": "ending",
+              "title": "The debt is settled",
+              "lines": ["Mara: You settled it. I knew I'd asked the right person."],
+              "changes": ["coins.count +5", "standing.mara +10"]
+            },
+            {
+              "id": "burned",
+              "kind": "ending",
+              "outcome": "failed",
+              "title": "The mill burned",
+              "lines": ["Mara: The mill is gone."]
+            }
+          ]
+        }
+      },
+      "expect": {"says": "nowhere", "changes": false}
+    },
+    {
+      "tool": "write_quest",
+      "arguments": {
+        "quest": {
+          "title": "The Miller's Debt",
+          "about": "The miller swears he paid. The collector swears he didn't.",
+          "start": {
+            "who": "Mara",
+            "offer": ["The collector is at the mill again.", "Will you find out who is lying?"],
+            "yes": "I'll go and ask him.",
+            "no": "Not my business.",
+            "accepted": "Bless you.",
+            "waiting": "Have you seen the miller yet?"
+          },
+          "steps": [
+            {
+              "id": "ask",
+              "title": "Find the truth",
+              "tasks": ["reach mill within 4: Go to the mill", "talk miller: Hear the miller out"],
+              "lines": ["Old Miller: I did pay. Then I took it back out of his bag."],
+              "note": "The miller stole his own payment back."
+            },
+            {
+              "id": "decide",
+              "kind": "choice",
+              "who": "the baker",
+              "asks": "You won't tell Mara, will you?",
+              "title": "Decide what to do",
+              "options": [
+                {
+                  "words": "Your secret is safe.",
+                  "reply": "You're a good soul.",
+                  "changes": ["standing.miller +20", "standing.mara -5"],
+                  "next": "collector"
+                },
+                {
+                  "words": "She deserves the truth.",
+                  "reply": "Then I'm finished.",
+                  "changes": ["standing.miller -20", "facts.told_mara"],
+                  "next": "tell"
+                },
+                {
+                  "words": "Here, pay him with this.",
+                  "needs": ["coins.count >= 10"],
+                  "reply": "I won't forget it.",
+                  "changes": ["coins.count -10", "standing.miller +40"],
+                  "next": "paid"
+                }
+              ]
+            },
+            {
+              "id": "collector",
+              "kind": "race",
+              "title": "Deal with the collector",
+              "routes": [
+                {"task": "defeat collector: Drive the collector off", "next": "driven_off"},
+                {"task": "leave mill beyond 40: Walk away", "next": "burned"}
+              ]
+            },
+            {
+              "id": "tell",
+              "title": "Tell Mara",
+              "tasks": ["talk mara: Tell Mara"],
+              "lines": ["Mara: So he lied to me."],
+              "seconds": 120,
+              "late": "burned",
+              "next": "judge"
+            },
+            {
+              "id": "judge",
+              "kind": "check",
+              "cases": [{"test": "standing.mara >= 10", "next": "paid"}],
+              "otherwise": "burned"
+            },
+            {
+              "id": "driven_off",
+              "kind": "ending",
+              "title": "The collector ran",
+              "lines": ["Mara: Nobody has seen the collector since."],
+              "changes": ["coins.count +25"]
+            },
+            {
+              "id": "paid",
+              "kind": "ending",
+              "title": "The debt is settled",
+              "lines": ["Mara: You settled it. I knew I'd asked the right person."],
+              "changes": ["coins.count +5", "standing.mara +10"]
+            },
+            {
+              "id": "burned",
+              "kind": "ending",
+              "outcome": "failed",
+              "title": "The mill burned",
+              "lines": ["Mara: The mill is gone."]
+            }
+          ]
+        }
+      },
+      "expect": {"says": "the baker", "changes": false}
+    },
+    {
+      "tool": "write_quest",
+      "arguments": {
+        "quest": {
+          "title": "The Miller's Debt",
+          "about": "The miller swears he paid. The collector swears he didn't.",
+          "start": {
+            "who": "Mara",
+            "offer": ["The collector is at the mill again.", "Will you find out who is lying?"],
+            "yes": "I'll go and ask him.",
+            "no": "Not my business.",
+            "accepted": "Bless you.",
+            "waiting": "Have you seen the miller yet?"
+          },
+          "steps": [
+            {
+              "id": "ask",
+              "title": "Find the truth",
+              "tasks": ["reach mill within 4: Go to the mill", "talk miller: Hear the miller out"],
+              "lines": ["Old Miller: I did pay. Then I took it back out of his bag."],
+              "note": "The miller stole his own payment back."
+            },
+            {
+              "id": "decide",
+              "kind": "choice",
+              "who": "miller",
+              "asks": "You won't tell Mara, will you?",
+              "title": "Decide what to do",
+              "options": [
+                {
+                  "words": "Your secret is safe.",
+                  "reply": "You're a good soul.",
+                  "changes": ["standing.miller +20", "standing.mara -5"],
+                  "next": "collector"
+                },
+                {
+                  "words": "She deserves the truth.",
+                  "reply": "Then I'm finished.",
+                  "changes": ["standing.miller -20", "facts.told_mara"],
+                  "next": "tell"
+                },
+                {
+                  "words": "Here, pay him with this.",
+                  "needs": ["coins.count >= 10"],
+                  "reply": "I won't forget it.",
+                  "changes": ["coins.count -10", "standing.miller +40"],
+                  "next": "paid"
+                }
+              ]
+            },
+            {
+              "id": "collector",
+              "kind": "race",
+              "title": "Deal with the collector",
+              "routes": [
+                {"task": "defeat collector: Drive the collector off", "next": "driven_off"},
+                {"task": "leave mill beyond 40: Walk away", "next": "burned"}
+              ]
+            },
+            {
+              "id": "tell",
+              "title": "Tell Mara",
+              "tasks": ["talk mara: Tell Mara"],
+              "lines": ["Mara: So he lied to me."],
+              "seconds": 120,
+              "late": "burned",
+              "next": "judge"
+            },
+            {
+              "id": "judge",
+              "kind": "check",
+              "cases": [{"test": "standing.mara >= 10", "next": "paid"}],
+              "otherwise": "burned"
+            },
+            {
+              "id": "driven_off",
+              "kind": "ending",
+              "title": "The collector ran",
+              "lines": ["Mara: Nobody has seen the collector since."],
+              "changes": ["coins.count +25"]
+            },
+            {
+              "id": "paid",
+              "kind": "ending",
+              "title": "The debt is settled",
+              "lines": ["Mara: You settled it. I knew I'd asked the right person."],
+              "changes": ["coins.count +5", "standing.mara +10"]
+            },
+            {
+              "id": "burned",
+              "kind": "ending",
+              "outcome": "failed",
+              "title": "The mill burned",
+              "lines": ["Mara: The mill is gone."]
+            }
+          ]
+        },
+        "only_draw": true
+      },
+      "expect": {"says": "It isn't in the game yet", "changes": false}
+    },
+    {
+      "tool": "write_quest",
+      "arguments": {
+        "quest": {
+          "id": "the_millers_debt",
+          "title": "The Miller's Debt",
+          "about": "The miller swears he paid. The collector swears he didn't.",
+          "start": {
+            "who": "Mara",
+            "offer": ["The collector is at the mill again.", "Will you find out who is lying?"],
+            "yes": "I'll go and ask him.",
+            "no": "Not my business.",
+            "accepted": "Bless you.",
+            "waiting": "Have you seen the miller yet?"
+          },
+          "steps": [
+            {
+              "id": "ask",
+              "title": "Find the truth",
+              "tasks": ["reach mill within 4: Go to the mill", "talk miller: Hear the miller out"],
+              "lines": ["Old Miller: I did pay. Then I took it back out of his bag."],
+              "note": "The miller stole his own payment back."
+            },
+            {
+              "id": "decide",
+              "kind": "choice",
+              "who": "miller",
+              "asks": "You won't tell Mara, will you?",
+              "title": "Decide what to do",
+              "options": [
+                {
+                  "words": "Your secret is safe.",
+                  "reply": "You're a good soul.",
+                  "changes": ["standing.miller +20", "standing.mara -5"],
+                  "next": "collector"
+                },
+                {
+                  "words": "She deserves the truth.",
+                  "reply": "Then I'm finished.",
+                  "changes": ["standing.miller -20", "facts.told_mara"],
+                  "next": "tell"
+                },
+                {
+                  "words": "Here, pay him with this.",
+                  "needs": ["coins.count >= 10"],
+                  "reply": "I won't forget it.",
+                  "changes": ["coins.count -10", "standing.miller +40"],
+                  "next": "paid"
+                }
+              ]
+            },
+            {
+              "id": "collector",
+              "kind": "race",
+              "title": "Deal with the collector",
+              "routes": [
+                {"task": "defeat collector: Drive the collector off", "next": "driven_off"},
+                {"task": "leave mill beyond 40: Walk away", "next": "burned"}
+              ]
+            },
+            {
+              "id": "tell",
+              "title": "Tell Mara",
+              "tasks": ["talk mara: Tell Mara"],
+              "lines": ["Mara: So he lied to me."],
+              "seconds": 120,
+              "late": "burned",
+              "next": "judge"
+            },
+            {
+              "id": "judge",
+              "kind": "check",
+              "cases": [{"test": "standing.mara >= 10", "next": "paid"}],
+              "otherwise": "burned"
+            },
+            {
+              "id": "driven_off",
+              "kind": "ending",
+              "title": "The collector ran",
+              "lines": ["Mara: Nobody has seen the collector since."],
+              "changes": ["coins.count +25"]
+            },
+            {
+              "id": "paid",
+              "kind": "ending",
+              "title": "The debt is settled",
+              "lines": ["Mara: You settled it. I knew I'd asked the right person."],
+              "changes": ["coins.count +5", "standing.mara +10"]
+            },
+            {
+              "id": "burned",
+              "kind": "ending",
+              "outcome": "failed",
+              "title": "The mill burned",
+              "lines": ["Mara: The mill is gone."]
+            }
+          ]
+        }
+      },
+      "expect": {
+        "says": "The Miller's Debt (the_millers_debt) is in the game: 5 steps and 3 endings",
+        "changes": true,
+        "game_has": "cashel.dialogue_quests.quest"
+      }
+    },
+    {"tool": "list_quests", "expect": {"says": "5 steps, 2 choices, 3 endings", "changes": false}},
+    {
+      "tool": "check_quest",
+      "arguments": {"graph": "The Miller's Debt"},
+      "expect": {"says": "Nothing stops The Miller's Debt", "changes": false}
+    },
+    {
+      "tool": "try_quest",
+      "arguments": {"graph": "the_millers_debt", "acts": ["start", "task.1", "task.2", "answer.1", "route.1"]},
+      "expect": {"says": "is done: The collector ran", "changes": false}
+    },
+    {
+      "tool": "try_quest",
+      "arguments": {"graph": "the_millers_debt", "acts": ["start", "task.1", "task.2", "answer.2", "task.1"]},
+      "expect": {"says": "failed: The mill burned", "changes": false}
+    },
+    {
+      "tool": "try_quest",
+      "arguments": {
+        "graph": "the_millers_debt",
+        "having": "standing.mara = 20",
+        "acts": ["start", "task.1", "task.2", "answer.2", "task.1"]
+      },
+      "expect": {"says": "is done: The debt is settled", "changes": false}
+    },
+    {
+      "tool": "try_quest",
+      "arguments": {"graph": "the_millers_debt", "acts": ["start", "task.1", "task.2", "answer.3"]},
+      "expect": {"says": "its condition isn't met", "changes": false}
+    },
+    {
+      "tool": "try_quest",
+      "arguments": {
+        "graph": "the_millers_debt",
+        "having": "coins.count = 12",
+        "acts": ["start", "task.1", "task.2", "answer.3"]
+      },
+      "expect": {"says": "is done: The debt is settled", "changes": false}
+    },
+    {
+      "tool": "draw_quest",
+      "arguments": {"quest": "The Miller's Debt"},
+      "expect": {"says": "open in the quest editor", "changes": false}
+    },
+    {
+      "tool": "build_quest",
+      "arguments": {"graph": "the_millers_debt"},
+      "expect": {"says": "it was already as it is drawn, so nothing changed", "changes": false}
+    },
+    {
+      "tool": "copy_quests",
+      "arguments": {},
+      "expect": {"says": "The Miller's Debt as data", "changes": false}
+    },
+    {
+      "tool": "remove_quest",
+      "arguments": {"quest": "The Miller's Debt"},
+      "expect": {"says": "its drawing is still in the quest editor", "changes": true}
+    },
+    {
+      "tool": "build_quest",
+      "arguments": {"graph": "the_millers_debt"},
+      "expect": {"says": "is in the game", "changes": true, "game_has": "the_millers_debt"}
+    },
+    {
+      "tool": "remove_quest",
+      "arguments": {"quest": "the_millers_debt", "drawing": true},
+      "expect": {"says": "its drawing is gone", "changes": true}
+    },
+    {"tool": "list_quests", "expect": {"says": "no quests yet", "changes": false}}
+  ]
+}

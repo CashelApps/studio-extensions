@@ -1,0 +1,18 @@
+{
+  "label": "Camera director",
+  "version": 1,
+  "description": "Goes on the game's camera and shows the camera shots: each tick it picks the live shot with the highest priority for each player, blends over to it with that shot's ease, and hands the camera back to the game's own when no shot is live. In 3D it moves the players' camera; in 2D it moves its own object, so leave the built-in 2D camera off that object. Only the first director in play acts.",
+  "settings": {
+    "back_blend": {"label": "Blend back, seconds", "description": "How long the camera takes to go back to the game's own camera when no shot is live; 0 cuts.", "kind": {"kind": "number", "min": 0, "max": 10, "step": 0.05}, "default": {"number": 0.6}},
+    "back_ease": {"label": "Blend back ease", "description": "How it moves back: cut, linear, ease_in, ease_out, ease_in_out or overshoot.", "kind": {"kind": "choice", "options": ["ease_in_out", "linear", "ease_in", "ease_out", "overshoot", "cut"]}, "default": {"text": "ease_in_out"}}
+  },
+  "state": {
+    "camera_director": {
+      "label": "Camera director",
+      "fields": {
+        "shot": {"label": "Live shot (handle, 0 for the game's own)", "kind": {"kind": "int", "min": 0, "max": 2147483647}, "default": {"int": 0}},
+        "blend": {"label": "Blend done", "kind": {"kind": "number", "min": 0, "max": 1, "step": 0.001}, "default": {"number": 1}}
+      }
+    }
+  }
+}

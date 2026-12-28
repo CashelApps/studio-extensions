@@ -1,0 +1,19 @@
+{
+  "label": "Buoy",
+  "version": 1,
+  "description": "Rides the waves where it was put, as if moored there: race marks, channel markers, pontoons and lobster pots. Give the object no body, or a kinematic one.",
+  "settings": {
+    "tips": {"label": "Tips with the waves", "description": "How far it leans with the slope of the water: 0 stays upright, 1 lies along the wave.", "kind": {"kind": "number", "min": 0, "max": 2, "step": 0.05}, "default": {"number": 0.8}},
+    "across": {"label": "How wide it is, metres", "description": "A wide thing feels a long wave and not a ripple.", "kind": {"kind": "number", "min": 0.2, "max": 200, "step": 0.1}, "default": {"number": 2}}
+  },
+  "state": {
+    "boats_buoy": {
+      "label": "Buoy",
+      "fields": {
+        "began": {"label": "Has found its place on the water", "kind": {"kind": "bool"}, "default": {"bool": false}},
+        "lift": {"label": "How high its middle rides, metres", "kind": {"kind": "number", "min": -100, "max": 100, "step": 0.001}, "default": {"number": 0}},
+        "yaw": {"label": "The way it was turned", "kind": {"kind": "number", "min": -4, "max": 4, "step": 0.0001}, "default": {"number": 0}}
+      }
+    }
+  }
+}

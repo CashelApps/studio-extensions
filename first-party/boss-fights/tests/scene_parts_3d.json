@@ -1,0 +1,179 @@
+{
+  "about": "Arenas, traps, fighters and the bar go into a 3D game, change and come out again",
+  "space": "3d",
+  "start": [
+    {
+      "edit": "create_scene",
+      "scene": "main",
+      "name": "Main"
+    },
+    {
+      "edit": "create_object",
+      "object": "hero",
+      "name": "Hero",
+      "parent": {
+        "scene": "main"
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "hero",
+        "key": "player"
+      },
+      "value": {
+        "int": 1
+      }
+    }
+  ],
+  "steps": [
+    {
+      "tool": "make_fight",
+      "arguments": {
+        "recipe": "twins",
+        "difficulty": "hard",
+        "arena": false,
+        "bar": false,
+        "name": "The Brothers Grim"
+      },
+      "expect": {
+        "changes": true,
+        "says": "Grim"
+      }
+    },
+    {
+      "tool": "make_arena",
+      "arguments": {
+        "fight": "the_brothers_grim",
+        "wide": 30,
+        "round": false,
+        "walls": true,
+        "colour": "#7fb8ff"
+      },
+      "expect": {
+        "changes": true,
+        "says": "30"
+      }
+    },
+    {
+      "tool": "make_arena",
+      "arguments": {
+        "fight": "the_brothers_grim",
+        "starts": "asked"
+      },
+      "expect": {
+        "changes": true,
+        "says": "when a script starts it"
+      }
+    },
+    {
+      "tool": "boss_bar",
+      "arguments": {
+        "look": "pixel",
+        "place": "bottom"
+      },
+      "expect": {
+        "changes": true,
+        "game_has": "boss"
+      }
+    },
+    {
+      "tool": "boss_bar",
+      "arguments": {
+        "look": "carved"
+      },
+      "expect": {
+        "changes": true,
+        "says": ""
+      }
+    },
+    {
+      "tool": "style_warnings",
+      "arguments": {
+        "look": "pixels",
+        "colour": "#ff7a1a"
+      },
+      "expect": {
+        "changes": true,
+        "says": ""
+      }
+    },
+    {
+      "tool": "make_trap",
+      "arguments": {
+        "from": "flames",
+        "count": 3,
+        "apart": 4,
+        "x": 40
+      },
+      "expect": {
+        "changes": true,
+        "says": "3 of"
+      }
+    },
+    {
+      "tool": "make_trap",
+      "arguments": {
+        "from": "mine",
+        "x": -40,
+        "damage": 25
+      },
+      "expect": {
+        "changes": true,
+        "says": "25 damage"
+      }
+    },
+    {
+      "tool": "set_fighter",
+      "arguments": {
+        "new": true,
+        "from": "archer",
+        "name": "Lookout"
+      },
+      "expect": {
+        "changes": true,
+        "says": "Lookout"
+      }
+    },
+    {
+      "tool": "place_fighter",
+      "arguments": {
+        "fighter": "lookout",
+        "x": 20
+      },
+      "expect": {
+        "changes": true,
+        "says": "Lookout"
+      }
+    },
+    {
+      "tool": "fix_fights",
+      "arguments": {},
+      "expect": {
+        "changes": false
+      }
+    },
+    {
+      "tool": "boss_bar",
+      "arguments": {
+        "remove": true
+      },
+      "expect": {
+        "changes": true,
+        "says": ""
+      }
+    },
+    {
+      "tool": "set_fight",
+      "arguments": {
+        "fight": "the_brothers_grim",
+        "remove": true
+      },
+      "expect": {
+        "changes": true,
+        "says": "Removed"
+      }
+    }
+  ]
+}

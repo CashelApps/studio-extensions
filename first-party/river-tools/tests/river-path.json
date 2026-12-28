@@ -1,0 +1,45 @@
+{
+  "about": "Refuse a stationary line and use the terrain under the latest river stroke",
+  "space": "3d",
+  "start": [
+    { "edit": "create_scene", "scene": "main", "name": "Main" },
+    { "edit": "create_object", "object": "west", "name": "West", "parent": { "scene": "main" } },
+    { "edit": "set_setting", "target": { "on": "object", "object": "west", "key": "shape" }, "value": { "text": "plane" } },
+    { "edit": "set_setting", "target": { "on": "object", "object": "west", "key": "scale" }, "value": { "vector3": [200.0, 1.0, 200.0] } },
+    { "edit": "create_object", "object": "east", "name": "East", "parent": { "scene": "main" } },
+    { "edit": "set_setting", "target": { "on": "object", "object": "east", "key": "shape" }, "value": { "text": "plane" } },
+    { "edit": "set_setting", "target": { "on": "object", "object": "east", "key": "scale" }, "value": { "vector3": [200.0, 1.0, 200.0] } },
+    { "edit": "set_setting", "target": { "on": "object", "object": "east", "key": "position" }, "value": { "vector3": [300.0, 0.0, 0.0] } }
+  ],
+  "steps": [
+    {
+      "tool": "check_river",
+      "socket": "palette",
+      "arguments": { "terrain": "west", "path": [[1, 1], [1, 1]] },
+      "expect": { "stops": "all in one place", "changes": false }
+    },
+    {
+      "tool": "carve_river",
+      "socket": "palette",
+      "arguments": { "terrain": "west", "path": [[1, 1], [1, 1]] },
+      "expect": { "stops": "all in one place", "changes": false }
+    },
+    {
+      "tool": "check_river",
+      "socket": "palette",
+      "arguments": {
+        "pointer": { "strokes": [
+          { "tool": "river", "object": "west", "points": [[-5, 0, 0], [5, 0, 0]] },
+          { "tool": "river", "object": "east", "points": [[295, 0, 0], [305, 0, 0]] }
+        ] }
+      },
+      "expect": { "says": "Checked the line drawn", "changes": false }
+    },
+    {
+      "tool": "check_river",
+      "socket": "palette",
+      "arguments": { "terrain": "east", "path": [[0, 0], [180, 0]] },
+      "expect": { "says": "Couldn't check the whole river", "changes": false }
+    }
+  ]
+}

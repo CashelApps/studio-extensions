@@ -1,0 +1,30 @@
+{
+  "type": "object",
+  "properties": {
+    "object": {
+      "type": "string",
+      "description": "The object id. The one it was pressed on if unset."
+    },
+    "as": {
+      "type": "string",
+      "description": "What it is to the town: home, work, out for somewhere to go, eat for somewhere to eat, or none to leave it out. Asked if unset.",
+      "enum": [
+        "home",
+        "work",
+        "out",
+        "eat",
+        "none"
+      ]
+    },
+    "row": {
+      "type": "object",
+      "description": "The row of the page's table it was pressed on.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "The object id."
+        }
+      }
+    }
+  }
+}

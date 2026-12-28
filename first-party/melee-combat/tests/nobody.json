@@ -1,0 +1,88 @@
+{
+  "about": "A game with nobody in it is told so, and an object is turned into a fighter by its name",
+  "space": "3d",
+  "start": [
+    {
+      "edit": "create_scene",
+      "scene": "main",
+      "name": "Main"
+    },
+    {
+      "edit": "create_object",
+      "object": "crate",
+      "name": "Crate",
+      "parent": {
+        "scene": "main"
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "crate",
+        "key": "position"
+      },
+      "value": {
+        "vector3": [
+          2,
+          0.5,
+          0
+        ]
+      }
+    }
+  ],
+  "steps": [
+    {
+      "tool": "make_fighter",
+      "expect": {
+        "stops": "no player yet"
+      }
+    },
+    {
+      "tool": "make_fighter",
+      "arguments": {
+        "who": "rival"
+      },
+      "expect": {
+        "stops": "no player to fight"
+      }
+    },
+    {
+      "tool": "make_fighter",
+      "arguments": {
+        "object": "nobody"
+      },
+      "expect": {
+        "stops": "nobody"
+      }
+    },
+    {
+      "tool": "make_fighter",
+      "arguments": {
+        "object": "crate",
+        "style": "nonsense"
+      },
+      "expect": {
+        "stops": "should be one of"
+      }
+    },
+    {
+      "tool": "list_fighters",
+      "expect": {
+        "says": "no melee fighter yet",
+        "changes": false
+      }
+    },
+    {
+      "tool": "make_fighter",
+      "arguments": {
+        "object": "crate",
+        "drill": "fights"
+      },
+      "expect": {
+        "says": "Crate can fight now",
+        "changes": true
+      }
+    }
+  ]
+}

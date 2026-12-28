@@ -1,0 +1,8 @@
+{
+  "viewer": "scene",
+  "trial": {"tool": "practice", "values_of": "fight", "args": {"show": "moves", "from": "style", "moves": "", "string": ""}},
+  "make": false,
+  "play": true,
+  "frame": "changed",
+  "about": "The style and feel you picked, thrown at a partner by your own character on a copy of the game. Nothing changes until you press Make the fighter."
+}

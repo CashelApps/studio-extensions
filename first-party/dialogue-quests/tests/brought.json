@@ -1,0 +1,123 @@
+{
+  "about": "A quest that came with its game and has no drawing, as in a shared game, can be tried and shown",
+  "start": [
+    {
+      "edit": "create_scene",
+      "scene": "main",
+      "name": "Main"
+    },
+    {
+      "edit": "create_object",
+      "object": "hero",
+      "name": "Hero",
+      "parent": {
+        "scene": "main"
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "hero",
+        "key": "player"
+      },
+      "value": 1
+    },
+    {
+      "edit": "create_object",
+      "object": "mara",
+      "name": "Mara",
+      "parent": {
+        "scene": "main"
+      }
+    },
+    {
+      "edit": "create_object",
+      "object": "dock",
+      "name": "Dock",
+      "parent": {
+        "scene": "main"
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "mara",
+        "key": "position"
+      },
+      "value": [
+        6,
+        0
+      ]
+    },
+    {
+      "edit": "set_dialogue",
+      "dialogue": "quest_lamp",
+      "text": "//! {\"kit\":2,\"number\":1,\"graph\":\"lamp\",\"quest\":{\"about\":\"\",\"again\":\"never\",\"fails\":[],\"format\":1,\"hints\":true,\"id\":\"lamp\",\"start\":{\"accepted\":[],\"by\":\"talk\",\"declined\":[],\"later\":[],\"needs\":[],\"no\":\"Not now.\",\"offer\":[{\"says\":\"The lamp is out. Will you see to it?\",\"who\":\"mara\"}],\"waiting\":[],\"who\":\"mara\",\"yes\":\"I will.\"},\"steps\":[{\"any\":false,\"id\":\"go\",\"kind\":\"objective\",\"lines\":[],\"next\":\"done\",\"tasks\":[{\"do\":\"reach\",\"object\":\"dock\",\"within\":3,\"says\":\"Go to the dock\"}],\"title\":\"See to the lamp\"},{\"id\":\"done\",\"kind\":\"ending\",\"lines\":[],\"outcome\":\"done\",\"title\":\"Lit\"}],\"title\":\"Lamp\"}}\ntitle: lamp_start\n---\nMara: The lamp is out.\n===\n"
+    }
+  ],
+  "steps": [
+    {
+      "tool": "try_quest",
+      "arguments": {
+        "graph": "lamp",
+        "act": "restart"
+      },
+      "expect": {
+        "says": "Lamp isn't taken yet",
+        "changes": false
+      }
+    },
+    {
+      "tool": "try_quest",
+      "arguments": {
+        "act": "look"
+      },
+      "expect": {
+        "says": "Lamp isn't taken yet",
+        "changes": false
+      }
+    },
+    {
+      "tool": "show_play",
+      "arguments": {
+        "what": "quest",
+        "trial": true
+      },
+      "expect": {
+        "says": "Lamp before it is taken, with Mara",
+        "changes": true
+      }
+    },
+    {
+      "tool": "try_quest",
+      "arguments": {
+        "act": "start"
+      },
+      "expect": {
+        "says": "Lamp is under way",
+        "changes": false
+      }
+    },
+    {
+      "tool": "show_play",
+      "arguments": {
+        "what": "quest",
+        "trial": true
+      },
+      "expect": {
+        "says": "Lamp: See to the lamp",
+        "changes": true,
+        "game_has": "Go to the dock"
+      }
+    },
+    {
+      "tool": "list_quests",
+      "expect": {
+        "says": "Lamp (lamp)",
+        "changes": false
+      }
+    }
+  ]
+}

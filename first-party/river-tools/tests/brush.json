@@ -1,0 +1,28 @@
+{
+  "about": "Drawing a river with the River brush in the game window",
+  "space": "3d",
+  "start": [
+    { "edit": "create_scene", "scene": "main", "name": "Main" },
+    { "edit": "create_object", "object": "land", "name": "Land", "parent": { "scene": "main" } },
+    { "edit": "set_setting", "target": { "on": "object", "object": "land", "key": "shape" }, "value": { "text": "plane" } },
+    { "edit": "set_setting", "target": { "on": "object", "object": "land", "key": "scale" }, "value": { "vector3": [200.0, 1.0, 200.0] } }
+  ],
+  "steps": [
+    {
+      "tool": "carve_river",
+      "socket": "game.tools",
+      "arguments": {
+        "pointer": {
+          "strokes": [
+            { "object": "land", "points": [[-80, 0, -20], [-40, 0, -5], [0, 0, 10], [40, 0, 20], [80, 0, 30]] }
+          ]
+        },
+        "width": 6
+      },
+      "expect": {
+        "says": "Carved a river along the line drawn",
+        "changes": true
+      }
+    }
+  ]
+}

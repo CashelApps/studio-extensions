@@ -1,0 +1,3287 @@
+{
+ "theme": "studio",
+ "mode": "studio",
+ "nav": "sidebar",
+ "reads": [{"tool": "list_parkour"}],
+ "pages": [
+  {
+   "id": "character",
+   "title": "Character",
+   "icon": "person",
+   "group": "Parkour",
+   "ui": [
+    {
+     "astryx": "EmptyState",
+     "when": {"key": "read.list_parkour.flat"},
+     "props": {"title": "Parkour is for 3D games", "description": "This game is flat. Its moves need walls, ledges and drops with depth to them.", "icon": "cube"}
+    },
+    {
+     "astryx": "VStack",
+     "when": {"key": "read.list_parkour.flat", "not": true},
+     "props": {"gap": 4},
+     "children": [
+      {
+       "astryx": "VStack",
+       "when": {"key": "read.list_parkour.ready", "not": true},
+       "props": {"gap": 4},
+       "children": [
+        {"astryx": "Heading", "props": {"level": 2}, "children": "Give a character parkour"},
+        {
+         "astryx": "Text",
+         "props": {"type": "supporting"},
+         "children": "Pick a feel. The character gets its moves with their poses, keys for the ones that need them, dust, sparks and a rope, and a camera that widens with its speed. Every move can be tuned or turned off afterwards."
+        },
+        {
+         "astryx": "Grid",
+         "props": {"columns": {"minWidth": 220, "max": 3}, "gap": 3},
+         "children": [
+          {
+           "astryx": "Card",
+           "props": {"padding": 3},
+           "children": [
+            {
+             "astryx": "VStack",
+             "props": {"gap": 2},
+             "children": [
+              {
+               "astryx": "Picture",
+               "props": {"picture": "pictures/style-arcade.webp", "alt": "The Arcade style: a character high over a gap", "height": 150, "fit": "cover"}
+              },
+              {"astryx": "Text", "props": {"type": "label"}, "children": "Arcade"},
+              {"astryx": "Text", "props": {"type": "supporting"}, "children": "Quick and generous. Every move, with a rope that pulls."},
+              {
+               "astryx": "Button",
+               "props": {"label": "Use Arcade", "variant": "primary", "size": "sm"},
+               "run": "give_parkour",
+               "args": {"style": "arcade", "object": {"bind": "who"}}
+              }
+             ]
+            }
+           ]
+          },
+          {
+           "astryx": "Card",
+           "props": {"padding": 3},
+           "children": [
+            {
+             "astryx": "VStack",
+             "props": {"gap": 2},
+             "children": [
+              {
+               "astryx": "Picture",
+               "props": {"picture": "pictures/style-realistic.webp", "alt": "The Realistic style: a character low over a block", "height": 150, "fit": "cover"}
+              },
+              {"astryx": "Text", "props": {"type": "label"}, "children": "Realistic"},
+              {"astryx": "Text", "props": {"type": "supporting"}, "children": "Heavier and lower. Every move but the rope, the rails and the dash."},
+              {
+               "astryx": "Button",
+               "props": {"label": "Use Realistic", "variant": "secondary", "size": "sm"},
+               "run": "give_parkour",
+               "args": {"style": "realistic", "object": {"bind": "who"}}
+              }
+             ]
+            }
+           ]
+          },
+          {
+           "astryx": "Card",
+           "props": {"padding": 3},
+           "children": [
+            {
+             "astryx": "VStack",
+             "props": {"gap": 2},
+             "children": [
+              {
+               "astryx": "Picture",
+               "props": {"picture": "pictures/style-cartoon.webp", "alt": "The Cartoon style: a character far along a wall", "height": 150, "fit": "cover"}
+              },
+              {"astryx": "Text", "props": {"type": "label"}, "children": "Cartoon"},
+              {"astryx": "Text", "props": {"type": "supporting"}, "children": "Fast and bouncy. Long wall runs and a rope that swings."},
+              {
+               "astryx": "Button",
+               "props": {"label": "Use Cartoon", "variant": "secondary", "size": "sm"},
+               "run": "give_parkour",
+               "args": {"style": "cartoon", "object": {"bind": "who"}}
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "astryx": "VStack",
+       "when": {"key": "read.list_parkour.ready"},
+       "props": {"gap": 4},
+       "children": [
+        {
+         "astryx": "HStack",
+         "props": {"gap": 3, "vAlign": "center"},
+         "children": [
+          {
+           "astryx": "StackItem",
+           "props": {"size": "fill"},
+           "children": [
+            {
+             "astryx": "VStack",
+             "props": {"gap": 1},
+             "children": [
+              {
+               "astryx": "HStack",
+               "props": {"gap": 2, "vAlign": "center"},
+               "children": [
+                {"astryx": "Heading", "props": {"level": 2}, "bind": {"children": "read.list_parkour.who_name"}},
+                {"astryx": "Badge", "props": {"variant": "info"}, "bind": {"label": "read.list_parkour.style_name"}}
+               ]
+              },
+              {
+               "astryx": "HStack",
+               "props": {"gap": 1, "vAlign": "center"},
+               "children": [
+                {"astryx": "Text", "props": {"type": "supporting"}, "bind": {"children": "read.list_parkour.tall"}}, {"astryx": "Text", "props": {"type": "supporting"}, "children": "tall, runs at"},
+                {"astryx": "Text", "props": {"type": "supporting"}, "bind": {"children": "read.list_parkour.run"}}
+               ]
+              }
+             ]
+            }
+           ]
+          },
+          {
+           "astryx": "StackItem",
+           "props": {"size": "hug"},
+           "children": [
+            {
+             "astryx": "HStack",
+             "props": {"gap": 2, "vAlign": "center"},
+             "children": [
+              {"astryx": "Button", "props": {"label": "See where it can go", "variant": "secondary", "icon": "map"}, "open": {"page": "map"}},
+              {"astryx": "Button", "props": {"label": "Build a practice course", "variant": "primary", "icon": "route"}, "run": "practice_course"}
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "astryx": "Banner",
+         "when": {"key": "answer.give_parkour.says"},
+         "props": {"status": "success", "title": "It has parkour"},
+         "bind": {"description": "answer.give_parkour.says"}
+        },
+        {
+         "astryx": "Banner",
+         "when": {"key": "answer.tune_moves.says"},
+         "props": {"status": "success", "title": "Tuned"},
+         "bind": {"description": "answer.tune_moves.says"}
+        },
+        {
+         "astryx": "Banner",
+         "when": {"key": "answer.practice_course.says"},
+         "props": {"status": "success", "title": "The course is in the scene"},
+         "bind": {"description": "answer.practice_course.says"}
+        },
+        {
+         "astryx": "Banner",
+         "when": {"key": "read.list_parkour.walks", "not": true},
+         "props": {"status": "warning", "title": "It can't walk yet", "description": "Parkour works over the Character movement behaviour, and this one has none."},
+         "slots": {
+          "endContent": [
+           {
+            "astryx": "Button",
+            "props": {"label": "Add it", "variant": "secondary", "size": "sm"},
+            "run": "give_parkour",
+            "args": {"object": {"bind": "read.list_parkour.who"}}
+           }
+          ]
+         }
+        },
+        {
+         "astryx": "Banner",
+         "when": {"key": "read.list_parkour.keyless"},
+         "props": {"status": "warning", "title": "A move has no key", "description": "The rope or the dash is on, but no control of the game starts it."},
+         "slots": {
+          "endContent": [
+           {
+            "astryx": "Button",
+            "props": {"label": "Add the keys", "variant": "secondary", "size": "sm"},
+            "run": "give_parkour",
+            "args": {"object": {"bind": "read.list_parkour.who"}}
+           }
+          ]
+         }
+        },
+        {
+         "astryx": "Banner",
+         "when": {"key": "read.list_parkour.short"},
+         "props": {
+          "status": "warning",
+          "title": "Its moves could be cut off online",
+          "description": "This world takes many short steps a second, so each script call gets little of one. A bigger share of it keeps every move whole in an online game."
+         },
+         "slots": {
+          "endContent": [
+           {
+            "astryx": "Button",
+            "props": {"label": "Make room", "variant": "secondary", "size": "sm"},
+            "run": "give_parkour",
+            "args": {"object": {"bind": "read.list_parkour.who"}}
+           }
+          ]
+         }
+        },
+        {
+         "astryx": "Banner",
+         "when": {"key": "read.list_parkour.round"},
+         "props": {
+          "status": "warning",
+          "title": "It only walks on this planet",
+          "description": "Everything here falls towards one point, so up is another way at every place. Parkour is for level ground."
+         }
+        },
+        {
+         "astryx": "VStack",
+         "props": {"gap": 2},
+         "children": [
+          {
+           "astryx": "HStack",
+           "props": {"gap": 2, "vAlign": "center"},
+           "children": [
+            {"astryx": "StackItem", "props": {"size": "fill"}, "children": [{"astryx": "Heading", "props": {"level": 4}, "children": "Moves"}]},
+            {
+             "astryx": "StackItem",
+             "props": {"size": "hug"},
+             "children": [{"astryx": "Text", "props": {"type": "supporting"}, "children": "Each has a page that shows it live, with its numbers"}]
+            }
+           ]
+          },
+          {
+           "astryx": "Grid",
+           "props": {"columns": {"minWidth": 210, "max": 4}, "gap": 3},
+           "children": [
+            {
+             "astryx": "Card",
+             "props": {"padding": 3},
+             "children": [
+              {
+               "astryx": "VStack",
+               "props": {"gap": 2},
+               "children": [
+                {"astryx": "Picture", "props": {"picture": "pictures/slide.webp", "alt": "A character sliding under a low beam", "height": 120, "fit": "cover"}},
+                {
+                 "astryx": "HStack",
+                 "props": {"gap": 2, "vAlign": "center"},
+                 "children": [
+                  {"astryx": "StackItem", "props": {"size": "fill"}, "children": [{"astryx": "Text", "props": {"type": "label", "maxLines": 1}, "children": "Slide"}]},
+                  {
+                   "astryx": "StackItem",
+                   "props": {"size": "hug"},
+                   "children": [
+                    {"astryx": "Badge", "when": {"key": "read.list_parkour.on.slide"}, "props": {"label": "On", "variant": "success"}},
+                    {"astryx": "Badge", "when": {"key": "read.list_parkour.on.slide", "not": true}, "props": {"label": "Off", "variant": "neutral"}}
+                   ]
+                  }
+                 ]
+                },
+                {"astryx": "Text", "props": {"type": "supporting", "maxLines": 2}, "children": "Under what is low, or down a slope"},
+                {
+                 "astryx": "HStack",
+                 "props": {"gap": 2, "vAlign": "center"},
+                 "children": [
+                  {"astryx": "Button", "props": {"label": "Tune", "variant": "secondary", "icon": "tune", "size": "sm"}, "open": {"page": "slide"}},
+                  {
+                   "astryx": "Button",
+                   "when": {"key": "read.list_parkour.on.slide"},
+                   "props": {"label": "Turn off", "variant": "ghost", "size": "sm"},
+                   "run": "tune_moves",
+                   "args": {"off": ["slide"]}
+                  },
+                  {
+                   "astryx": "Button",
+                   "when": {"key": "read.list_parkour.on.slide", "not": true},
+                   "props": {"label": "Turn on", "variant": "secondary", "size": "sm"},
+                   "run": "tune_moves",
+                   "args": {"on": ["slide"]}
+                  }
+                 ]
+                }
+               ]
+              }
+             ]
+            },
+            {
+             "astryx": "Card",
+             "props": {"padding": 3},
+             "children": [
+              {
+               "astryx": "VStack",
+               "props": {"gap": 2},
+               "children": [
+                {
+                 "astryx": "Picture",
+                 "props": {"picture": "pictures/vault.webp", "alt": "A character going over a block with one hand on it", "height": 120, "fit": "cover"}
+                },
+                {
+                 "astryx": "HStack",
+                 "props": {"gap": 2, "vAlign": "center"},
+                 "children": [
+                  {"astryx": "StackItem", "props": {"size": "fill"}, "children": [{"astryx": "Text", "props": {"type": "label", "maxLines": 1}, "children": "Vault"}]},
+                  {
+                   "astryx": "StackItem",
+                   "props": {"size": "hug"},
+                   "children": [
+                    {"astryx": "Badge", "when": {"key": "read.list_parkour.on.vault"}, "props": {"label": "On", "variant": "success"}},
+                    {"astryx": "Badge", "when": {"key": "read.list_parkour.on.vault", "not": true}, "props": {"label": "Off", "variant": "neutral"}}
+                   ]
+                  }
+                 ]
+                },
+                {"astryx": "Text", "props": {"type": "supporting", "maxLines": 2}, "children": "Over what is in the way, or up onto it"},
+                {
+                 "astryx": "HStack",
+                 "props": {"gap": 2, "vAlign": "center"},
+                 "children": [
+                  {"astryx": "Button", "props": {"label": "Tune", "variant": "secondary", "icon": "tune", "size": "sm"}, "open": {"page": "vault"}},
+                  {
+                   "astryx": "Button",
+                   "when": {"key": "read.list_parkour.on.vault"},
+                   "props": {"label": "Turn off", "variant": "ghost", "size": "sm"},
+                   "run": "tune_moves",
+                   "args": {"off": ["vault"]}
+                  },
+                  {
+                   "astryx": "Button",
+                   "when": {"key": "read.list_parkour.on.vault", "not": true},
+                   "props": {"label": "Turn on", "variant": "secondary", "size": "sm"},
+                   "run": "tune_moves",
+                   "args": {"on": ["vault"]}
+                  }
+                 ]
+                }
+               ]
+              }
+             ]
+            },
+            {
+             "astryx": "Card",
+             "props": {"padding": 3},
+             "children": [
+              {
+               "astryx": "VStack",
+               "props": {"gap": 2},
+               "children": [
+                {"astryx": "Picture", "props": {"picture": "pictures/wall_run.webp", "alt": "A character running along a wall", "height": 120, "fit": "cover"}},
+                {
+                 "astryx": "HStack",
+                 "props": {"gap": 2, "vAlign": "center"},
+                 "children": [
+                  {
+                   "astryx": "StackItem",
+                   "props": {"size": "fill"},
+                   "children": [{"astryx": "Text", "props": {"type": "label", "maxLines": 1}, "children": "Wall run and climb"}]
+                  },
+                  {
+                   "astryx": "StackItem",
+                   "props": {"size": "hug"},
+                   "children": [
+                    {"astryx": "Badge", "when": {"key": "read.list_parkour.on.wall_run"}, "props": {"label": "On", "variant": "success"}},
+                    {"astryx": "Badge", "when": {"key": "read.list_parkour.on.wall_run", "not": true}, "props": {"label": "Off", "variant": "neutral"}}
+                   ]
+                  }
+                 ]
+                },
+                {"astryx": "Text", "props": {"type": "supporting", "maxLines": 2}, "children": "Along a wall or up it, then off again"},
+                {
+                 "astryx": "HStack",
+                 "props": {"gap": 2, "vAlign": "center"},
+                 "children": [
+                  {"astryx": "Button", "props": {"label": "Tune", "variant": "secondary", "icon": "tune", "size": "sm"}, "open": {"page": "wall"}},
+                  {
+                   "astryx": "Button",
+                   "when": {"key": "read.list_parkour.on.wall_run"},
+                   "props": {"label": "Turn off", "variant": "ghost", "size": "sm"},
+                   "run": "tune_moves",
+                   "args": {"off": ["wall_run"]}
+                  },
+                  {
+                   "astryx": "Button",
+                   "when": {"key": "read.list_parkour.on.wall_run", "not": true},
+                   "props": {"label": "Turn on", "variant": "secondary", "size": "sm"},
+                   "run": "tune_moves",
+                   "args": {"on": ["wall_run"]}
+                  }
+                 ]
+                }
+               ]
+              }
+             ]
+            },
+            {
+             "astryx": "Card",
+             "props": {"padding": 3},
+             "children": [
+              {
+               "astryx": "VStack",
+               "props": {"gap": 2},
+               "children": [
+                {"astryx": "Picture", "props": {"picture": "pictures/zipline.webp", "alt": "A character hanging from a zipline", "height": 120, "fit": "cover"}},
+                {
+                 "astryx": "HStack",
+                 "props": {"gap": 2, "vAlign": "center"},
+                 "children": [
+                  {"astryx": "StackItem", "props": {"size": "fill"}, "children": [{"astryx": "Text", "props": {"type": "label", "maxLines": 1}, "children": "Zipline"}]},
+                  {
+                   "astryx": "StackItem",
+                   "props": {"size": "hug"},
+                   "children": [
+                    {"astryx": "Badge", "when": {"key": "read.list_parkour.on.zipline"}, "props": {"label": "On", "variant": "success"}},
+                    {"astryx": "Badge", "when": {"key": "read.list_parkour.on.zipline", "not": true}, "props": {"label": "Off", "variant": "neutral"}}
+                   ]
+                  }
+                 ]
+                },
+                {"astryx": "Text", "props": {"type": "supporting", "maxLines": 2}, "children": "Hang from a line and ride it down"},
+                {
+                 "astryx": "HStack",
+                 "props": {"gap": 2, "vAlign": "center"},
+                 "children": [
+                  {"astryx": "Button", "props": {"label": "Tune", "variant": "secondary", "icon": "tune", "size": "sm"}, "open": {"page": "zipline"}},
+                  {
+                   "astryx": "Button",
+                   "when": {"key": "read.list_parkour.on.zipline"},
+                   "props": {"label": "Turn off", "variant": "ghost", "size": "sm"},
+                   "run": "tune_moves",
+                   "args": {"off": ["zipline"]}
+                  },
+                  {
+                   "astryx": "Button",
+                   "when": {"key": "read.list_parkour.on.zipline", "not": true},
+                   "props": {"label": "Turn on", "variant": "secondary", "size": "sm"},
+                   "run": "tune_moves",
+                   "args": {"on": ["zipline"]}
+                  }
+                 ]
+                }
+               ]
+              }
+             ]
+            },
+            {
+             "astryx": "Card",
+             "props": {"padding": 3},
+             "children": [
+              {
+               "astryx": "VStack",
+               "props": {"gap": 2},
+               "children": [
+                {"astryx": "Picture", "props": {"picture": "pictures/grapple.webp", "alt": "A character pulled along by a rope", "height": 120, "fit": "cover"}},
+                {
+                 "astryx": "HStack",
+                 "props": {"gap": 2, "vAlign": "center"},
+                 "children": [
+                  {"astryx": "StackItem", "props": {"size": "fill"}, "children": [{"astryx": "Text", "props": {"type": "label", "maxLines": 1}, "children": "Grapple"}]},
+                  {
+                   "astryx": "StackItem",
+                   "props": {"size": "hug"},
+                   "children": [
+                    {"astryx": "Badge", "when": {"key": "read.list_parkour.on.grapple"}, "props": {"label": "On", "variant": "success"}},
+                    {"astryx": "Badge", "when": {"key": "read.list_parkour.on.grapple", "not": true}, "props": {"label": "Off", "variant": "neutral"}}
+                   ]
+                  }
+                 ]
+                },
+                {"astryx": "Text", "props": {"type": "supporting", "maxLines": 2}, "children": "A rope that pulls or swings"},
+                {
+                 "astryx": "HStack",
+                 "props": {"gap": 2, "vAlign": "center"},
+                 "children": [
+                  {"astryx": "Button", "props": {"label": "Tune", "variant": "secondary", "icon": "tune", "size": "sm"}, "open": {"page": "grapple"}},
+                  {
+                   "astryx": "Button",
+                   "when": {"key": "read.list_parkour.on.grapple"},
+                   "props": {"label": "Turn off", "variant": "ghost", "size": "sm"},
+                   "run": "tune_moves",
+                   "args": {"off": ["grapple"]}
+                  },
+                  {
+                   "astryx": "Button",
+                   "when": {"key": "read.list_parkour.on.grapple", "not": true},
+                   "props": {"label": "Turn on", "variant": "secondary", "size": "sm"},
+                   "run": "tune_moves",
+                   "args": {"on": ["grapple"]}
+                  }
+                 ]
+                }
+               ]
+              }
+             ]
+            },
+            {
+             "astryx": "Card",
+             "props": {"padding": 3},
+             "children": [
+              {
+               "astryx": "VStack",
+               "props": {"gap": 2},
+               "children": [
+                {
+                 "astryx": "Picture",
+                 "props": {"picture": "pictures/rail.webp", "alt": "A character standing on a rail, with sparks behind it", "height": 120, "fit": "cover"}
+                },
+                {
+                 "astryx": "HStack",
+                 "props": {"gap": 2, "vAlign": "center"},
+                 "children": [
+                  {
+                   "astryx": "StackItem",
+                   "props": {"size": "fill"},
+                   "children": [{"astryx": "Text", "props": {"type": "label", "maxLines": 1}, "children": "Rail grind"}]
+                  },
+                  {
+                   "astryx": "StackItem",
+                   "props": {"size": "hug"},
+                   "children": [
+                    {"astryx": "Badge", "when": {"key": "read.list_parkour.on.rail"}, "props": {"label": "On", "variant": "success"}},
+                    {"astryx": "Badge", "when": {"key": "read.list_parkour.on.rail", "not": true}, "props": {"label": "Off", "variant": "neutral"}}
+                   ]
+                  }
+                 ]
+                },
+                {"astryx": "Text", "props": {"type": "supporting", "maxLines": 2}, "children": "Land on a rail and ride it"},
+                {
+                 "astryx": "HStack",
+                 "props": {"gap": 2, "vAlign": "center"},
+                 "children": [
+                  {"astryx": "Button", "props": {"label": "Tune", "variant": "secondary", "icon": "tune", "size": "sm"}, "open": {"page": "rail"}},
+                  {
+                   "astryx": "Button",
+                   "when": {"key": "read.list_parkour.on.rail"},
+                   "props": {"label": "Turn off", "variant": "ghost", "size": "sm"},
+                   "run": "tune_moves",
+                   "args": {"off": ["rail"]}
+                  },
+                  {
+                   "astryx": "Button",
+                   "when": {"key": "read.list_parkour.on.rail", "not": true},
+                   "props": {"label": "Turn on", "variant": "secondary", "size": "sm"},
+                   "run": "tune_moves",
+                   "args": {"on": ["rail"]}
+                  }
+                 ]
+                }
+               ]
+              }
+             ]
+            },
+            {
+             "astryx": "Card",
+             "props": {"padding": 3},
+             "children": [
+              {
+               "astryx": "VStack",
+               "props": {"gap": 2},
+               "children": [
+                {"astryx": "Picture", "props": {"picture": "pictures/roll.webp", "alt": "A character rolling out of a landing", "height": 120, "fit": "cover"}},
+                {
+                 "astryx": "HStack",
+                 "props": {"gap": 2, "vAlign": "center"},
+                 "children": [
+                  {
+                   "astryx": "StackItem",
+                   "props": {"size": "fill"},
+                   "children": [{"astryx": "Text", "props": {"type": "label", "maxLines": 1}, "children": "Landing roll"}]
+                  },
+                  {
+                   "astryx": "StackItem",
+                   "props": {"size": "hug"},
+                   "children": [
+                    {"astryx": "Badge", "when": {"key": "read.list_parkour.on.roll"}, "props": {"label": "On", "variant": "success"}},
+                    {"astryx": "Badge", "when": {"key": "read.list_parkour.on.roll", "not": true}, "props": {"label": "Off", "variant": "neutral"}}
+                   ]
+                  }
+                 ]
+                },
+                {"astryx": "Text", "props": {"type": "supporting", "maxLines": 2}, "children": "Out of a long fall with its speed"},
+                {
+                 "astryx": "HStack",
+                 "props": {"gap": 2, "vAlign": "center"},
+                 "children": [
+                  {"astryx": "Button", "props": {"label": "Tune", "variant": "secondary", "icon": "tune", "size": "sm"}, "open": {"page": "land"}},
+                  {
+                   "astryx": "Button",
+                   "when": {"key": "read.list_parkour.on.roll"},
+                   "props": {"label": "Turn off", "variant": "ghost", "size": "sm"},
+                   "run": "tune_moves",
+                   "args": {"off": ["roll"]}
+                  },
+                  {
+                   "astryx": "Button",
+                   "when": {"key": "read.list_parkour.on.roll", "not": true},
+                   "props": {"label": "Turn on", "variant": "secondary", "size": "sm"},
+                   "run": "tune_moves",
+                   "args": {"on": ["roll"]}
+                  }
+                 ]
+                }
+               ]
+              }
+             ]
+            },
+            {
+             "astryx": "Card",
+             "props": {"padding": 3},
+             "children": [
+              {
+               "astryx": "VStack",
+               "props": {"gap": 2},
+               "children": [
+                {"astryx": "Picture", "props": {"picture": "pictures/dash.webp", "alt": "A character leaning into a dash", "height": 120, "fit": "cover"}},
+                {
+                 "astryx": "HStack",
+                 "props": {"gap": 2, "vAlign": "center"},
+                 "children": [
+                  {"astryx": "StackItem", "props": {"size": "fill"}, "children": [{"astryx": "Text", "props": {"type": "label", "maxLines": 1}, "children": "Dash"}]},
+                  {
+                   "astryx": "StackItem",
+                   "props": {"size": "hug"},
+                   "children": [
+                    {"astryx": "Badge", "when": {"key": "read.list_parkour.on.dash"}, "props": {"label": "On", "variant": "success"}},
+                    {"astryx": "Badge", "when": {"key": "read.list_parkour.on.dash", "not": true}, "props": {"label": "Off", "variant": "neutral"}}
+                   ]
+                  }
+                 ]
+                },
+                {"astryx": "Text", "props": {"type": "supporting", "maxLines": 2}, "children": "A short burst, in the air too"},
+                {
+                 "astryx": "HStack",
+                 "props": {"gap": 2, "vAlign": "center"},
+                 "children": [
+                  {"astryx": "Button", "props": {"label": "Tune", "variant": "secondary", "icon": "tune", "size": "sm"}, "open": {"page": "land"}},
+                  {
+                   "astryx": "Button",
+                   "when": {"key": "read.list_parkour.on.dash"},
+                   "props": {"label": "Turn off", "variant": "ghost", "size": "sm"},
+                   "run": "tune_moves",
+                   "args": {"off": ["dash"]}
+                  },
+                  {
+                   "astryx": "Button",
+                   "when": {"key": "read.list_parkour.on.dash", "not": true},
+                   "props": {"label": "Turn on", "variant": "secondary", "size": "sm"},
+                   "run": "tune_moves",
+                   "args": {"on": ["dash"]}
+                  }
+                 ]
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "astryx": "VStack",
+         "props": {"gap": 2},
+         "children": [
+          {
+           "astryx": "HStack",
+           "props": {"gap": 2, "vAlign": "center"},
+           "children": [
+            {"astryx": "StackItem", "props": {"size": "fill"}, "children": [{"astryx": "Heading", "props": {"level": 4}, "children": "Style"}]},
+            {
+             "astryx": "StackItem",
+             "props": {"size": "hug"},
+             "children": [{"astryx": "Text", "props": {"type": "supporting"}, "children": "Sets every number you have not set yourself"}]
+            }
+           ]
+          },
+          {
+           "astryx": "Grid",
+           "props": {"columns": {"minWidth": 220, "max": 3}, "gap": 3},
+           "children": [
+            {
+             "astryx": "Card",
+             "props": {"padding": 3},
+             "children": [
+              {
+               "astryx": "VStack",
+               "props": {"gap": 2},
+               "children": [
+                {
+                 "astryx": "Picture",
+                 "props": {"picture": "pictures/style-arcade.webp", "alt": "The Arcade style: a character high over a gap", "height": 150, "fit": "cover"}
+                },
+                {"astryx": "Text", "props": {"type": "label"}, "children": "Arcade"},
+                {"astryx": "Text", "props": {"type": "supporting"}, "children": "Quick and generous. Every move, with a rope that pulls."},
+                {"astryx": "Badge", "when": {"key": "read.list_parkour.style", "is": "arcade"}, "props": {"label": "In use", "variant": "info", "icon": "check"}},
+                {
+                 "astryx": "Button",
+                 "props": {"label": "Use Arcade", "variant": "secondary", "size": "sm"},
+                 "run": "tune_moves",
+                 "args": {"style": "arcade"},
+                 "when": {"key": "read.list_parkour.style", "not": "arcade"}
+                }
+               ]
+              }
+             ]
+            },
+            {
+             "astryx": "Card",
+             "props": {"padding": 3},
+             "children": [
+              {
+               "astryx": "VStack",
+               "props": {"gap": 2},
+               "children": [
+                {
+                 "astryx": "Picture",
+                 "props": {"picture": "pictures/style-realistic.webp", "alt": "The Realistic style: a character low over a block", "height": 150, "fit": "cover"}
+                },
+                {"astryx": "Text", "props": {"type": "label"}, "children": "Realistic"},
+                {"astryx": "Text", "props": {"type": "supporting"}, "children": "Heavier and lower. Every move but the rope, the rails and the dash."},
+                {"astryx": "Badge", "when": {"key": "read.list_parkour.style", "is": "realistic"}, "props": {"label": "In use", "variant": "info", "icon": "check"}},
+                {
+                 "astryx": "Button",
+                 "props": {"label": "Use Realistic", "variant": "secondary", "size": "sm"},
+                 "run": "tune_moves",
+                 "args": {"style": "realistic"},
+                 "when": {"key": "read.list_parkour.style", "not": "realistic"}
+                }
+               ]
+              }
+             ]
+            },
+            {
+             "astryx": "Card",
+             "props": {"padding": 3},
+             "children": [
+              {
+               "astryx": "VStack",
+               "props": {"gap": 2},
+               "children": [
+                {
+                 "astryx": "Picture",
+                 "props": {"picture": "pictures/style-cartoon.webp", "alt": "The Cartoon style: a character far along a wall", "height": 150, "fit": "cover"}
+                },
+                {"astryx": "Text", "props": {"type": "label"}, "children": "Cartoon"},
+                {"astryx": "Text", "props": {"type": "supporting"}, "children": "Fast and bouncy. Long wall runs and a rope that swings."},
+                {"astryx": "Badge", "when": {"key": "read.list_parkour.style", "is": "cartoon"}, "props": {"label": "In use", "variant": "info", "icon": "check"}},
+                {
+                 "astryx": "Button",
+                 "props": {"label": "Use Cartoon", "variant": "secondary", "size": "sm"},
+                 "run": "tune_moves",
+                 "args": {"style": "cartoon"},
+                 "when": {"key": "read.list_parkour.style", "not": "cartoon"}
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "astryx": "VStack",
+         "props": {"gap": 2},
+         "children": [
+          {
+           "astryx": "HStack",
+           "props": {"gap": 2, "vAlign": "center"},
+           "children": [
+            {"astryx": "StackItem", "props": {"size": "fill"}, "children": [{"astryx": "Heading", "props": {"level": 4}, "children": "What it can do now"}]},
+            {
+             "astryx": "StackItem",
+             "props": {"size": "hug"},
+             "children": [{"astryx": "Text", "props": {"type": "supporting"}, "children": "Plan gaps and heights by these"}]
+            }
+           ]
+          },
+          {
+           "astryx": "Table",
+           "props": {
+            "columns": [{"key": "name", "header": "Move", "width": 170}, {"key": "words", "header": "With its own size, speed and numbers"}],
+            "density": "compact",
+            "dividers": "rows",
+            "textOverflow": "wrap"
+           },
+           "bind": {"data": "read.list_parkour.reaches"}
+          }
+         ]
+        },
+        {
+         "astryx": "VStack",
+         "when": {"key": "read.list_parkour.several"},
+         "props": {"gap": 2},
+         "children": [
+          {
+           "astryx": "HStack",
+           "props": {"gap": 2, "vAlign": "center"},
+           "children": [
+            {"astryx": "StackItem", "props": {"size": "fill"}, "children": [{"astryx": "Heading", "props": {"level": 4}, "children": "Characters with parkour"}]},
+            {
+             "astryx": "StackItem",
+             "props": {"size": "hug"},
+             "children": [{"astryx": "Text", "props": {"type": "supporting"}, "children": "Every page follows the one shown"}]
+            }
+           ]
+          },
+          {
+           "astryx": "List",
+           "props": {"density": "compact", "hasDividers": true},
+           "children": [
+            {
+             "astryx": "ListItem",
+             "each": "read.list_parkour.people",
+             "bind": {"label": "item.name", "description": "item.says"},
+             "slots": {
+              "endContent": [
+               {
+                "astryx": "Button",
+                "props": {"label": "Show it here", "variant": "secondary", "size": "sm"},
+                "run": "list_parkour",
+                "args": {"pick": {"bind": "item.id"}}
+               }
+              ]
+             }
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "astryx": "VStack",
+       "props": {"gap": 3},
+       "children": [
+        {
+         "astryx": "VStack",
+         "props": {"gap": 3},
+         "children": [
+          {
+           "field": {
+            "kind": "object",
+            "key": "who",
+            "label": "Which character",
+            "about": "Every page follows the one picked here. Empty is the one that has parkour, or the player."
+           }
+          },
+          {
+           "astryx": "HStack",
+           "when": {"key": "read.list_parkour.ready"},
+           "props": {"gap": 2, "vAlign": "center"},
+           "children": [
+            {
+             "astryx": "Button",
+             "props": {"label": "Give this one parkour too", "variant": "secondary", "icon": "plus", "size": "sm"},
+             "run": "give_parkour",
+             "args": {"object": {"bind": "who"}}
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "looks",
+   "title": "Looks and sounds",
+   "icon": "palette",
+   "group": "Parkour",
+   "ui": [
+    {
+     "astryx": "EmptyState",
+     "when": {"key": "read.list_parkour.flat"},
+     "props": {"title": "Parkour is for 3D games", "description": "This game is flat. Its moves need walls, ledges and drops with depth to them.", "icon": "cube"}
+    },
+    {
+     "astryx": "VStack",
+     "when": {"key": "read.list_parkour.flat", "not": true},
+     "props": {"gap": 4},
+     "children": [
+      {
+       "astryx": "VStack",
+       "when": {"key": "read.list_parkour.ready", "not": true},
+       "props": {"gap": 3},
+       "children": [
+        {
+         "astryx": "EmptyState",
+         "props": {
+          "title": "No character does parkour yet",
+          "description": "Pick a style on the Character page and every move comes with it. Then tune each one here.",
+          "icon": "footsteps"
+         },
+         "slots": {"actions": [{"astryx": "Button", "props": {"label": "Choose a character", "variant": "primary", "icon": "person"}, "open": {"page": "character"}}]}
+        }
+       ]
+      },
+      {
+       "astryx": "VStack",
+       "when": {"key": "read.list_parkour.ready"},
+       "props": {"gap": 4},
+       "children": [
+        {
+         "astryx": "Text",
+         "props": {"type": "body"},
+         "children": "Each move bends the body it has, whatever the model. A clip of its own named as the move, such as Slide or Vault, plays instead."
+        },
+        {
+         "astryx": "EmptyState",
+         "when": {"key": "read.list_parkour.match", "not": true},
+         "props": {"title": "Bring its looks here", "description": "Poses, rope, dust, sparks and sounds open here.", "icon": "palette"},
+         "slots": {
+          "actions": [
+           {
+            "astryx": "Button",
+            "props": {"label": "Show it here", "variant": "primary", "icon": "focus"},
+            "run": "list_parkour",
+            "args": {"pick": {"bind": "read.list_parkour.who"}}
+           }
+          ]
+         }
+        },
+        {
+         "split": "looks_split",
+         "direction": "across",
+         "panels": [
+          {
+           "label": "Looks",
+           "min": 280,
+           "start": 480,
+           "ui": [
+            {
+             "astryx": "VStack",
+             "props": {"gap": 3, "padding": 2},
+             "children": [
+              {
+               "astryx": "VStack",
+               "when": {"key": "read.list_parkour.match"},
+               "props": {"gap": 2},
+               "children": [
+                {
+                 "astryx": "HStack",
+                 "props": {"gap": 2, "vAlign": "center"},
+                 "children": [
+                  {"astryx": "StackItem", "props": {"size": "fill"}, "children": [{"astryx": "Heading", "props": {"level": 4}, "children": "Poses and effects"}]},
+                  {"astryx": "StackItem", "props": {"size": "hug"}, "children": [{"astryx": "Text", "props": {"type": "supporting"}, "children": "On its body"}]}
+                 ]
+                },
+                {
+                 "settings": {"key": "who"},
+                 "only": ["poses", "strength", "arms", "clips", "rope", "rope_width", "handle", "marks", "mark", "dust", "sparks", "streaks", "streak", "shake"]
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          },
+          {
+           "label": "Sounds",
+           "min": 280,
+           "start": 480,
+           "ui": [
+            {
+             "astryx": "VStack",
+             "props": {"gap": 3, "padding": 2},
+             "children": [
+              {
+               "astryx": "VStack",
+               "when": {"key": "read.list_parkour.match"},
+               "props": {"gap": 2},
+               "children": [
+                {
+                 "astryx": "HStack",
+                 "props": {"gap": 2, "vAlign": "center"},
+                 "children": [
+                  {"astryx": "StackItem", "props": {"size": "fill"}, "children": [{"astryx": "Heading", "props": {"level": 4}, "children": "Sounds"}]},
+                  {
+                   "astryx": "StackItem",
+                   "props": {"size": "hug"},
+                   "children": [{"astryx": "Text", "props": {"type": "supporting"}, "children": "Pick any sound the game has"}]
+                  }
+                 ]
+                },
+                {
+                 "settings": {"key": "who"},
+                 "only": ["volume", "slide_sound", "vault_sound", "wall_sound", "jump_sound", "zipline_sound", "grapple_sound", "rail_sound", "roll_sound", "dash_sound"]
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "slide",
+   "title": "Slide",
+   "icon": "arrowDown",
+   "group": "Moves",
+   "ui": [
+    {
+     "astryx": "EmptyState",
+     "when": {"key": "read.list_parkour.flat"},
+     "props": {"title": "Parkour is for 3D games", "description": "This game is flat. Its moves need walls, ledges and drops with depth to them.", "icon": "cube"}
+    },
+    {
+     "astryx": "VStack",
+     "when": {"key": "read.list_parkour.flat", "not": true},
+     "props": {"gap": 4},
+     "children": [
+      {
+       "astryx": "VStack",
+       "when": {"key": "read.list_parkour.ready", "not": true},
+       "props": {"gap": 3},
+       "children": [
+        {
+         "astryx": "EmptyState",
+         "props": {
+          "title": "No character does parkour yet",
+          "description": "Pick a style on the Character page and every move comes with it. Then tune each one here.",
+          "icon": "footsteps"
+         },
+         "slots": {"actions": [{"astryx": "Button", "props": {"label": "Choose a character", "variant": "primary", "icon": "person"}, "open": {"page": "character"}}]}
+        }
+       ]
+      },
+      {
+       "astryx": "VStack",
+       "when": {"key": "read.list_parkour.ready"},
+       "props": {"gap": 4},
+       "children": [
+        {
+         "astryx": "HStack",
+         "props": {"gap": 3, "vAlign": "center"},
+         "children": [
+          {
+           "astryx": "StackItem",
+           "props": {"size": "fill"},
+           "children": [{"astryx": "Text", "props": {"type": "body"}, "children": "Crouching while it runs drops it into a slide, low enough for a gap a crouch fits."}]
+          },
+          {
+           "astryx": "StackItem",
+           "props": {"size": "hug"},
+           "children": [
+            {
+             "astryx": "HStack",
+             "props": {"gap": 1, "vAlign": "center"},
+             "children": [
+              {"astryx": "Text", "props": {"type": "supporting"}, "children": "Shown for"},
+              {"astryx": "Text", "props": {"type": "label"}, "bind": {"children": "read.list_parkour.who_name"}}
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "split": "slide_split",
+         "direction": "across",
+         "panels": [
+          {
+           "label": "The move",
+           "min": 320,
+           "start": 640,
+           "ui": [
+            {
+             "astryx": "VStack",
+             "props": {"gap": 3},
+             "children": [
+              {
+               "astryx": "Card",
+               "props": {"padding": 4},
+               "children": [
+                {
+                 "astryx": "VStack",
+                 "props": {"gap": 3},
+                 "children": [
+                  {
+                   "astryx": "HStack",
+                   "props": {"gap": 3, "vAlign": "center"},
+                   "children": [
+                    {
+                     "astryx": "StackItem",
+                     "props": {"size": "fill"},
+                     "children": [
+                      {
+                       "astryx": "HStack",
+                       "props": {"gap": 2, "vAlign": "center"},
+                       "children": [
+                        {"astryx": "Heading", "props": {"level": 3}, "children": "Slide"},
+                        {"astryx": "Badge", "when": {"key": "read.list_parkour.on.slide"}, "props": {"label": "On", "variant": "success"}},
+                        {"astryx": "Badge", "when": {"key": "read.list_parkour.on.slide", "not": true}, "props": {"label": "Off", "variant": "neutral"}},
+                        {"astryx": "Kbd", "when": {"key": "read.list_parkour.keys.slide"}, "bind": {"keys": "read.list_parkour.keys.slide"}}
+                       ]
+                      }
+                     ]
+                    },
+                    {
+                     "astryx": "StackItem",
+                     "props": {"size": "hug"},
+                     "children": [
+                      {
+                       "astryx": "HStack",
+                       "props": {"gap": 2, "vAlign": "center"},
+                       "children": [
+                        {
+                         "astryx": "Button",
+                         "when": {"key": "read.list_parkour.on.slide"},
+                         "props": {"label": "Turn off", "variant": "ghost", "size": "sm"},
+                         "run": "tune_moves",
+                         "args": {"off": ["slide"]}
+                        },
+                        {
+                         "astryx": "Button",
+                         "when": {"key": "read.list_parkour.on.slide", "not": true},
+                         "props": {"label": "Turn on", "variant": "secondary", "size": "sm"},
+                         "run": "tune_moves",
+                         "args": {"on": ["slide"]}
+                        }
+                       ]
+                      }
+                     ]
+                    }
+                   ]
+                  },
+                  {"stage": "move_slide", "height": 340},
+                  {
+                   "astryx": "Text",
+                   "props": {"type": "supporting"},
+                   "children": "A slide down a slope speeds up instead, and a jump out of one goes further than a run."
+                  }
+                 ]
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          },
+          {
+           "label": "Numbers",
+           "min": 260,
+           "start": 340,
+           "ui": [
+            {
+             "astryx": "VStack",
+             "props": {"gap": 3, "padding": 2},
+             "children": [
+              {
+               "astryx": "VStack",
+               "props": {"gap": 3},
+               "children": [
+                {
+                 "astryx": "VStack",
+                 "when": {"key": "read.list_parkour.match"},
+                 "props": {"gap": 2},
+                 "children": [
+                  {
+                   "astryx": "HStack",
+                   "props": {"gap": 2, "vAlign": "center"},
+                   "children": [
+                    {"astryx": "StackItem", "props": {"size": "fill"}, "children": [{"astryx": "Heading", "props": {"level": 4}, "children": "Numbers"}]},
+                    {
+                     "astryx": "StackItem",
+                     "props": {"size": "hug"},
+                     "children": [{"astryx": "Text", "props": {"type": "supporting"}, "children": "Changes when you let go"}]
+                    }
+                   ]
+                  },
+                  {"settings": {"key": "who"}, "only": ["slide", "slide_boost", "slide_grip", "slide_steer"]}
+                 ]
+                },
+                {
+                 "astryx": "EmptyState",
+                 "when": {"key": "read.list_parkour.match", "not": true},
+                 "props": {"title": "Bring its numbers here", "description": "They open beside the move, which follows each one as you change it.", "icon": "tune"},
+                 "slots": {
+                  "actions": [
+                   {
+                    "astryx": "Button",
+                    "props": {"label": "Show it here", "variant": "primary", "icon": "focus"},
+                    "run": "list_parkour",
+                    "args": {"pick": {"bind": "read.list_parkour.who"}}
+                   }
+                  ]
+                 }
+                }
+               ]
+              },
+              {"astryx": "Text", "props": {"type": "supporting"}, "children": "Give a floor the Parkour surface behaviour to make it slip like ice or drag like sand."},
+              {
+               "astryx": "HStack",
+               "props": {"gap": 2, "vAlign": "center"},
+               "children": [
+                {
+                 "astryx": "Button",
+                 "props": {"label": "Back to the style's numbers", "variant": "ghost", "icon": "restart", "size": "sm"},
+                 "run": "tune_moves",
+                 "args": {"reset": ["slide"]}
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "vault",
+   "title": "Vault",
+   "icon": "arrowUp",
+   "group": "Moves",
+   "ui": [
+    {
+     "astryx": "EmptyState",
+     "when": {"key": "read.list_parkour.flat"},
+     "props": {"title": "Parkour is for 3D games", "description": "This game is flat. Its moves need walls, ledges and drops with depth to them.", "icon": "cube"}
+    },
+    {
+     "astryx": "VStack",
+     "when": {"key": "read.list_parkour.flat", "not": true},
+     "props": {"gap": 4},
+     "children": [
+      {
+       "astryx": "VStack",
+       "when": {"key": "read.list_parkour.ready", "not": true},
+       "props": {"gap": 3},
+       "children": [
+        {
+         "astryx": "EmptyState",
+         "props": {
+          "title": "No character does parkour yet",
+          "description": "Pick a style on the Character page and every move comes with it. Then tune each one here.",
+          "icon": "footsteps"
+         },
+         "slots": {"actions": [{"astryx": "Button", "props": {"label": "Choose a character", "variant": "primary", "icon": "person"}, "open": {"page": "character"}}]}
+        }
+       ]
+      },
+      {
+       "astryx": "VStack",
+       "when": {"key": "read.list_parkour.ready"},
+       "props": {"gap": 4},
+       "children": [
+        {
+         "astryx": "HStack",
+         "props": {"gap": 3, "vAlign": "center"},
+         "children": [
+          {
+           "astryx": "StackItem",
+           "props": {"size": "fill"},
+           "children": [{"astryx": "Text", "props": {"type": "body"}, "children": "It goes over what it can clear without losing its run, and climbs onto what is too deep."}]
+          },
+          {
+           "astryx": "StackItem",
+           "props": {"size": "hug"},
+           "children": [
+            {
+             "astryx": "HStack",
+             "props": {"gap": 1, "vAlign": "center"},
+             "children": [
+              {"astryx": "Text", "props": {"type": "supporting"}, "children": "Shown for"},
+              {"astryx": "Text", "props": {"type": "label"}, "bind": {"children": "read.list_parkour.who_name"}}
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "split": "vault_split",
+         "direction": "across",
+         "panels": [
+          {
+           "label": "The move",
+           "min": 320,
+           "start": 640,
+           "ui": [
+            {
+             "astryx": "VStack",
+             "props": {"gap": 3},
+             "children": [
+              {
+               "astryx": "Card",
+               "props": {"padding": 4},
+               "children": [
+                {
+                 "astryx": "VStack",
+                 "props": {"gap": 3},
+                 "children": [
+                  {
+                   "astryx": "HStack",
+                   "props": {"gap": 3, "vAlign": "center"},
+                   "children": [
+                    {
+                     "astryx": "StackItem",
+                     "props": {"size": "fill"},
+                     "children": [
+                      {
+                       "astryx": "HStack",
+                       "props": {"gap": 2, "vAlign": "center"},
+                       "children": [
+                        {"astryx": "Heading", "props": {"level": 3}, "children": "Vault"},
+                        {"astryx": "Badge", "when": {"key": "read.list_parkour.on.vault"}, "props": {"label": "On", "variant": "success"}},
+                        {"astryx": "Badge", "when": {"key": "read.list_parkour.on.vault", "not": true}, "props": {"label": "Off", "variant": "neutral"}},
+                        {"astryx": "Kbd", "when": {"key": "read.list_parkour.keys.vault"}, "bind": {"keys": "read.list_parkour.keys.vault"}}
+                       ]
+                      }
+                     ]
+                    },
+                    {
+                     "astryx": "StackItem",
+                     "props": {"size": "hug"},
+                     "children": [
+                      {
+                       "astryx": "HStack",
+                       "props": {"gap": 2, "vAlign": "center"},
+                       "children": [
+                        {
+                         "astryx": "Button",
+                         "when": {"key": "read.list_parkour.on.vault"},
+                         "props": {"label": "Turn off", "variant": "ghost", "size": "sm"},
+                         "run": "tune_moves",
+                         "args": {"off": ["vault"]}
+                        },
+                        {
+                         "astryx": "Button",
+                         "when": {"key": "read.list_parkour.on.vault", "not": true},
+                         "props": {"label": "Turn on", "variant": "secondary", "size": "sm"},
+                         "run": "tune_moves",
+                         "args": {"on": ["vault"]}
+                        }
+                       ]
+                      }
+                     ]
+                    }
+                   ]
+                  },
+                  {"stage": "move_vault", "height": 340},
+                  {
+                   "astryx": "Text",
+                   "props": {"type": "supporting"},
+                   "children": "The outline is the highest and the deepest it goes over. Pressing jump just as it begins gives a little extra speed."
+                  }
+                 ]
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          },
+          {
+           "label": "Numbers",
+           "min": 260,
+           "start": 340,
+           "ui": [
+            {
+             "astryx": "VStack",
+             "props": {"gap": 3, "padding": 2},
+             "children": [
+              {
+               "astryx": "VStack",
+               "props": {"gap": 3},
+               "children": [
+                {
+                 "astryx": "VStack",
+                 "when": {"key": "read.list_parkour.match"},
+                 "props": {"gap": 2},
+                 "children": [
+                  {
+                   "astryx": "HStack",
+                   "props": {"gap": 2, "vAlign": "center"},
+                   "children": [
+                    {"astryx": "StackItem", "props": {"size": "fill"}, "children": [{"astryx": "Heading", "props": {"level": 4}, "children": "Numbers"}]},
+                    {
+                     "astryx": "StackItem",
+                     "props": {"size": "hug"},
+                     "children": [{"astryx": "Text", "props": {"type": "supporting"}, "children": "Changes when you let go"}]
+                    }
+                   ]
+                  },
+                  {"settings": {"key": "who"}, "only": ["vault", "vault_when", "vault_height", "vault_depth"]}
+                 ]
+                },
+                {
+                 "astryx": "EmptyState",
+                 "when": {"key": "read.list_parkour.match", "not": true},
+                 "props": {"title": "Bring its numbers here", "description": "They open beside the move, which follows each one as you change it.", "icon": "tune"},
+                 "slots": {
+                  "actions": [
+                   {
+                    "astryx": "Button",
+                    "props": {"label": "Show it here", "variant": "primary", "icon": "focus"},
+                    "run": "list_parkour",
+                    "args": {"pick": {"bind": "read.list_parkour.who"}}
+                   }
+                  ]
+                 }
+                }
+               ]
+              },
+              {"astryx": "Text", "props": {"type": "supporting"}, "children": "Lengths are for a person 1.8 m tall and grow or shrink with the character."},
+              {
+               "astryx": "HStack",
+               "props": {"gap": 2, "vAlign": "center"},
+               "children": [
+                {
+                 "astryx": "Button",
+                 "props": {"label": "Back to the style's numbers", "variant": "ghost", "icon": "restart", "size": "sm"},
+                 "run": "tune_moves",
+                 "args": {"reset": ["vault"]}
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "wall",
+   "title": "Wall run and climb",
+   "icon": "layers",
+   "group": "Moves",
+   "ui": [
+    {
+     "astryx": "EmptyState",
+     "when": {"key": "read.list_parkour.flat"},
+     "props": {"title": "Parkour is for 3D games", "description": "This game is flat. Its moves need walls, ledges and drops with depth to them.", "icon": "cube"}
+    },
+    {
+     "astryx": "VStack",
+     "when": {"key": "read.list_parkour.flat", "not": true},
+     "props": {"gap": 4},
+     "children": [
+      {
+       "astryx": "VStack",
+       "when": {"key": "read.list_parkour.ready", "not": true},
+       "props": {"gap": 3},
+       "children": [
+        {
+         "astryx": "EmptyState",
+         "props": {
+          "title": "No character does parkour yet",
+          "description": "Pick a style on the Character page and every move comes with it. Then tune each one here.",
+          "icon": "footsteps"
+         },
+         "slots": {"actions": [{"astryx": "Button", "props": {"label": "Choose a character", "variant": "primary", "icon": "person"}, "open": {"page": "character"}}]}
+        }
+       ]
+      },
+      {
+       "astryx": "VStack",
+       "when": {"key": "read.list_parkour.ready"},
+       "props": {"gap": 4},
+       "children": [
+        {
+         "astryx": "HStack",
+         "props": {"gap": 3, "vAlign": "center"},
+         "children": [
+          {
+           "astryx": "StackItem",
+           "props": {"size": "fill"},
+           "children": [{"astryx": "Text", "props": {"type": "body"}, "children": "A jump at the side of a wall runs along it. A jump straight at one runs up it."}]
+          },
+          {
+           "astryx": "StackItem",
+           "props": {"size": "hug"},
+           "children": [
+            {
+             "astryx": "HStack",
+             "props": {"gap": 1, "vAlign": "center"},
+             "children": [
+              {"astryx": "Text", "props": {"type": "supporting"}, "children": "Shown for"},
+              {"astryx": "Text", "props": {"type": "label"}, "bind": {"children": "read.list_parkour.who_name"}}
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "split": "wall_split",
+         "direction": "across",
+         "panels": [
+          {
+           "label": "The move",
+           "min": 320,
+           "start": 640,
+           "ui": [
+            {
+             "astryx": "VStack",
+             "props": {"gap": 3},
+             "children": [
+              {
+               "astryx": "Card",
+               "props": {"padding": 4},
+               "children": [
+                {
+                 "astryx": "VStack",
+                 "props": {"gap": 3},
+                 "children": [
+                  {
+                   "astryx": "HStack",
+                   "props": {"gap": 3, "vAlign": "center"},
+                   "children": [
+                    {
+                     "astryx": "StackItem",
+                     "props": {"size": "fill"},
+                     "children": [
+                      {
+                       "astryx": "HStack",
+                       "props": {"gap": 2, "vAlign": "center"},
+                       "children": [
+                        {"astryx": "Heading", "props": {"level": 3}, "children": "Wall run and climb"},
+                        {"astryx": "Badge", "when": {"key": "read.list_parkour.on.wall_run"}, "props": {"label": "On", "variant": "success"}},
+                        {"astryx": "Badge", "when": {"key": "read.list_parkour.on.wall_run", "not": true}, "props": {"label": "Off", "variant": "neutral"}},
+                        {"astryx": "Kbd", "when": {"key": "read.list_parkour.keys.wall_run"}, "bind": {"keys": "read.list_parkour.keys.wall_run"}}
+                       ]
+                      }
+                     ]
+                    },
+                    {
+                     "astryx": "StackItem",
+                     "props": {"size": "hug"},
+                     "children": [
+                      {
+                       "astryx": "HStack",
+                       "props": {"gap": 2, "vAlign": "center"},
+                       "children": [
+                        {
+                         "astryx": "Button",
+                         "when": {"key": "read.list_parkour.on.wall_run"},
+                         "props": {"label": "Turn off", "variant": "ghost", "size": "sm"},
+                         "run": "tune_moves",
+                         "args": {"off": ["wall_run"]}
+                        },
+                        {
+                         "astryx": "Button",
+                         "when": {"key": "read.list_parkour.on.wall_run", "not": true},
+                         "props": {"label": "Turn on", "variant": "secondary", "size": "sm"},
+                         "run": "tune_moves",
+                         "args": {"on": ["wall_run"]}
+                        }
+                       ]
+                      }
+                     ]
+                    }
+                   ]
+                  },
+                  {
+                   "astryx": "SegmentedControl",
+                   "key": "wall_way",
+                   "default": "wall_run",
+                   "props": {"label": "Which to see"},
+                   "children": [
+                    {"astryx": "SegmentedControlItem", "props": {"value": "wall_run", "label": "Along a wall", "icon": "route"}},
+                    {"astryx": "SegmentedControlItem", "props": {"value": "wall_climb", "label": "Up a wall", "icon": "arrowUp"}}
+                   ]
+                  },
+                  {"astryx": "VStack", "when": {"key": "wall_way", "is": "wall_run"}, "props": {"gap": 3}, "children": [{"stage": "move_wall_run", "height": 340}]},
+                  {"astryx": "VStack", "when": {"key": "wall_way", "is": "wall_climb"}, "props": {"gap": 3}, "children": [{"stage": "move_wall_climb", "height": 340}]},
+                  {
+                   "astryx": "Text",
+                   "props": {"type": "supporting"},
+                   "children": "Each jump off one wall can land on another, so two that face each other can be climbed all the way."
+                  }
+                 ]
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          },
+          {
+           "label": "Numbers",
+           "min": 260,
+           "start": 340,
+           "ui": [
+            {
+             "astryx": "VStack",
+             "props": {"gap": 3, "padding": 2},
+             "children": [
+              {
+               "astryx": "VStack",
+               "props": {"gap": 3},
+               "children": [
+                {
+                 "astryx": "VStack",
+                 "when": {"key": "read.list_parkour.match"},
+                 "props": {"gap": 2},
+                 "children": [
+                  {
+                   "astryx": "HStack",
+                   "props": {"gap": 2, "vAlign": "center"},
+                   "children": [
+                    {"astryx": "StackItem", "props": {"size": "fill"}, "children": [{"astryx": "Heading", "props": {"level": 4}, "children": "Numbers"}]},
+                    {
+                     "astryx": "StackItem",
+                     "props": {"size": "hug"},
+                     "children": [{"astryx": "Text", "props": {"type": "supporting"}, "children": "Changes when you let go"}]
+                    }
+                   ]
+                  },
+                  {"settings": {"key": "who"}, "only": ["wall_run", "wall_time", "wall_speed", "wall_jump", "wall_climb"]}
+                 ]
+                },
+                {
+                 "astryx": "EmptyState",
+                 "when": {"key": "read.list_parkour.match", "not": true},
+                 "props": {"title": "Bring its numbers here", "description": "They open beside the move, which follows each one as you change it.", "icon": "tune"},
+                 "slots": {
+                  "actions": [
+                   {
+                    "astryx": "Button",
+                    "props": {"label": "Show it here", "variant": "primary", "icon": "focus"},
+                    "run": "list_parkour",
+                    "args": {"pick": {"bind": "read.list_parkour.who"}}
+                   }
+                  ]
+                 }
+                }
+               ]
+              },
+              {
+               "astryx": "Text",
+               "props": {"type": "supporting"},
+               "children": "Turn a wall off for this with the Parkour surface behaviour, so players only run where you mean them to."
+              },
+              {
+               "astryx": "HStack",
+               "props": {"gap": 2, "vAlign": "center"},
+               "children": [
+                {
+                 "astryx": "Button",
+                 "props": {"label": "Back to the style's numbers", "variant": "ghost", "icon": "restart", "size": "sm"},
+                 "run": "tune_moves",
+                 "args": {"reset": ["wall_run"]}
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "zipline",
+   "title": "Zipline",
+   "icon": "route",
+   "group": "Moves",
+   "ui": [
+    {
+     "astryx": "EmptyState",
+     "when": {"key": "read.list_parkour.flat"},
+     "props": {"title": "Parkour is for 3D games", "description": "This game is flat. Its moves need walls, ledges and drops with depth to them.", "icon": "cube"}
+    },
+    {
+     "astryx": "VStack",
+     "when": {"key": "read.list_parkour.flat", "not": true},
+     "props": {"gap": 4},
+     "children": [
+      {
+       "astryx": "VStack",
+       "when": {"key": "read.list_parkour.ready", "not": true},
+       "props": {"gap": 3},
+       "children": [
+        {
+         "astryx": "EmptyState",
+         "props": {
+          "title": "No character does parkour yet",
+          "description": "Pick a style on the Character page and every move comes with it. Then tune each one here.",
+          "icon": "footsteps"
+         },
+         "slots": {"actions": [{"astryx": "Button", "props": {"label": "Choose a character", "variant": "primary", "icon": "person"}, "open": {"page": "character"}}]}
+        }
+       ]
+      },
+      {
+       "astryx": "VStack",
+       "when": {"key": "read.list_parkour.ready"},
+       "props": {"gap": 4},
+       "children": [
+        {
+         "astryx": "HStack",
+         "props": {"gap": 3, "vAlign": "center"},
+         "children": [
+          {
+           "astryx": "StackItem",
+           "props": {"size": "fill"},
+           "children": [{"astryx": "Text", "props": {"type": "body"}, "children": "It takes hold of a line above it, rides it down and jumps off with its speed."}]
+          },
+          {
+           "astryx": "StackItem",
+           "props": {"size": "hug"},
+           "children": [
+            {
+             "astryx": "HStack",
+             "props": {"gap": 1, "vAlign": "center"},
+             "children": [
+              {"astryx": "Text", "props": {"type": "supporting"}, "children": "Shown for"},
+              {"astryx": "Text", "props": {"type": "label"}, "bind": {"children": "read.list_parkour.who_name"}}
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "split": "zipline_split",
+         "direction": "across",
+         "panels": [
+          {
+           "label": "The move",
+           "min": 320,
+           "start": 640,
+           "ui": [
+            {
+             "astryx": "VStack",
+             "props": {"gap": 3},
+             "children": [
+              {
+               "astryx": "Card",
+               "props": {"padding": 4},
+               "children": [
+                {
+                 "astryx": "VStack",
+                 "props": {"gap": 3},
+                 "children": [
+                  {
+                   "astryx": "HStack",
+                   "props": {"gap": 3, "vAlign": "center"},
+                   "children": [
+                    {
+                     "astryx": "StackItem",
+                     "props": {"size": "fill"},
+                     "children": [
+                      {
+                       "astryx": "HStack",
+                       "props": {"gap": 2, "vAlign": "center"},
+                       "children": [
+                        {"astryx": "Heading", "props": {"level": 3}, "children": "Zipline"},
+                        {"astryx": "Badge", "when": {"key": "read.list_parkour.on.zipline"}, "props": {"label": "On", "variant": "success"}},
+                        {"astryx": "Badge", "when": {"key": "read.list_parkour.on.zipline", "not": true}, "props": {"label": "Off", "variant": "neutral"}},
+                        {"astryx": "Kbd", "when": {"key": "read.list_parkour.keys.zipline"}, "bind": {"keys": "read.list_parkour.keys.zipline"}}
+                       ]
+                      }
+                     ]
+                    },
+                    {
+                     "astryx": "StackItem",
+                     "props": {"size": "hug"},
+                     "children": [
+                      {
+                       "astryx": "HStack",
+                       "props": {"gap": 2, "vAlign": "center"},
+                       "children": [
+                        {
+                         "astryx": "Button",
+                         "when": {"key": "read.list_parkour.on.zipline"},
+                         "props": {"label": "Turn off", "variant": "ghost", "size": "sm"},
+                         "run": "tune_moves",
+                         "args": {"off": ["zipline"]}
+                        },
+                        {
+                         "astryx": "Button",
+                         "when": {"key": "read.list_parkour.on.zipline", "not": true},
+                         "props": {"label": "Turn on", "variant": "secondary", "size": "sm"},
+                         "run": "tune_moves",
+                         "args": {"on": ["zipline"]}
+                        }
+                       ]
+                      }
+                     ]
+                    }
+                   ]
+                  },
+                  {"stage": "move_zipline", "height": 340},
+                  {"astryx": "Text", "props": {"type": "supporting"}, "children": "Any cable, pole or pipe can be a line. Add them on the Lines and points page."}
+                 ]
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          },
+          {
+           "label": "Numbers",
+           "min": 260,
+           "start": 340,
+           "ui": [
+            {
+             "astryx": "VStack",
+             "props": {"gap": 3, "padding": 2},
+             "children": [
+              {
+               "astryx": "VStack",
+               "props": {"gap": 3},
+               "children": [
+                {
+                 "astryx": "VStack",
+                 "when": {"key": "read.list_parkour.match"},
+                 "props": {"gap": 2},
+                 "children": [
+                  {
+                   "astryx": "HStack",
+                   "props": {"gap": 2, "vAlign": "center"},
+                   "children": [
+                    {"astryx": "StackItem", "props": {"size": "fill"}, "children": [{"astryx": "Heading", "props": {"level": 4}, "children": "Numbers"}]},
+                    {
+                     "astryx": "StackItem",
+                     "props": {"size": "hug"},
+                     "children": [{"astryx": "Text", "props": {"type": "supporting"}, "children": "Changes when you let go"}]
+                    }
+                   ]
+                  },
+                  {"settings": {"key": "who"}, "only": ["zipline", "zipline_speed", "zipline_grab"]}
+                 ]
+                },
+                {
+                 "astryx": "EmptyState",
+                 "when": {"key": "read.list_parkour.match", "not": true},
+                 "props": {"title": "Bring its numbers here", "description": "They open beside the move, which follows each one as you change it.", "icon": "tune"},
+                 "slots": {
+                  "actions": [
+                   {
+                    "astryx": "Button",
+                    "props": {"label": "Show it here", "variant": "primary", "icon": "focus"},
+                    "run": "list_parkour",
+                    "args": {"pick": {"bind": "read.list_parkour.who"}}
+                   }
+                  ]
+                 }
+                }
+               ]
+              },
+              {"astryx": "Text", "props": {"type": "supporting"}, "children": "A line can name its own speed and be one way."},
+              {
+               "astryx": "HStack",
+               "props": {"gap": 2, "vAlign": "center"},
+               "children": [
+                {
+                 "astryx": "Button",
+                 "props": {"label": "Back to the style's numbers", "variant": "ghost", "icon": "restart", "size": "sm"},
+                 "run": "tune_moves",
+                 "args": {"reset": ["zipline"]}
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "grapple",
+   "title": "Grapple",
+   "icon": "pin",
+   "group": "Moves",
+   "ui": [
+    {
+     "astryx": "EmptyState",
+     "when": {"key": "read.list_parkour.flat"},
+     "props": {"title": "Parkour is for 3D games", "description": "This game is flat. Its moves need walls, ledges and drops with depth to them.", "icon": "cube"}
+    },
+    {
+     "astryx": "VStack",
+     "when": {"key": "read.list_parkour.flat", "not": true},
+     "props": {"gap": 4},
+     "children": [
+      {
+       "astryx": "VStack",
+       "when": {"key": "read.list_parkour.ready", "not": true},
+       "props": {"gap": 3},
+       "children": [
+        {
+         "astryx": "EmptyState",
+         "props": {
+          "title": "No character does parkour yet",
+          "description": "Pick a style on the Character page and every move comes with it. Then tune each one here.",
+          "icon": "footsteps"
+         },
+         "slots": {"actions": [{"astryx": "Button", "props": {"label": "Choose a character", "variant": "primary", "icon": "person"}, "open": {"page": "character"}}]}
+        }
+       ]
+      },
+      {
+       "astryx": "VStack",
+       "when": {"key": "read.list_parkour.ready"},
+       "props": {"gap": 4},
+       "children": [
+        {
+         "astryx": "HStack",
+         "props": {"gap": 3, "vAlign": "center"},
+         "children": [
+          {
+           "astryx": "StackItem",
+           "props": {"size": "fill"},
+           "children": [{"astryx": "Text", "props": {"type": "body"}, "children": "A rope to where the player aims, that draws the character in or lets it swing."}]
+          },
+          {
+           "astryx": "StackItem",
+           "props": {"size": "hug"},
+           "children": [
+            {
+             "astryx": "HStack",
+             "props": {"gap": 1, "vAlign": "center"},
+             "children": [
+              {"astryx": "Text", "props": {"type": "supporting"}, "children": "Shown for"},
+              {"astryx": "Text", "props": {"type": "label"}, "bind": {"children": "read.list_parkour.who_name"}}
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "split": "grapple_split",
+         "direction": "across",
+         "panels": [
+          {
+           "label": "The move",
+           "min": 320,
+           "start": 640,
+           "ui": [
+            {
+             "astryx": "VStack",
+             "props": {"gap": 3},
+             "children": [
+              {
+               "astryx": "Card",
+               "props": {"padding": 4},
+               "children": [
+                {
+                 "astryx": "VStack",
+                 "props": {"gap": 3},
+                 "children": [
+                  {
+                   "astryx": "HStack",
+                   "props": {"gap": 3, "vAlign": "center"},
+                   "children": [
+                    {
+                     "astryx": "StackItem",
+                     "props": {"size": "fill"},
+                     "children": [
+                      {
+                       "astryx": "HStack",
+                       "props": {"gap": 2, "vAlign": "center"},
+                       "children": [
+                        {"astryx": "Heading", "props": {"level": 3}, "children": "Grapple"},
+                        {"astryx": "Badge", "when": {"key": "read.list_parkour.on.grapple"}, "props": {"label": "On", "variant": "success"}},
+                        {"astryx": "Badge", "when": {"key": "read.list_parkour.on.grapple", "not": true}, "props": {"label": "Off", "variant": "neutral"}},
+                        {"astryx": "Kbd", "when": {"key": "read.list_parkour.keys.grapple"}, "bind": {"keys": "read.list_parkour.keys.grapple"}}
+                       ]
+                      }
+                     ]
+                    },
+                    {
+                     "astryx": "StackItem",
+                     "props": {"size": "hug"},
+                     "children": [
+                      {
+                       "astryx": "HStack",
+                       "props": {"gap": 2, "vAlign": "center"},
+                       "children": [
+                        {
+                         "astryx": "Button",
+                         "when": {"key": "read.list_parkour.on.grapple"},
+                         "props": {"label": "Turn off", "variant": "ghost", "size": "sm"},
+                         "run": "tune_moves",
+                         "args": {"off": ["grapple"]}
+                        },
+                        {
+                         "astryx": "Button",
+                         "when": {"key": "read.list_parkour.on.grapple", "not": true},
+                         "props": {"label": "Turn on", "variant": "secondary", "size": "sm"},
+                         "run": "tune_moves",
+                         "args": {"on": ["grapple"]}
+                        }
+                       ]
+                      }
+                     ]
+                    }
+                   ]
+                  },
+                  {"stage": "move_grapple", "height": 340},
+                  {"astryx": "Text", "props": {"type": "supporting"}, "children": "Grapple points come first when one is near where it aims."}
+                 ]
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          },
+          {
+           "label": "Numbers",
+           "min": 260,
+           "start": 340,
+           "ui": [
+            {
+             "astryx": "VStack",
+             "props": {"gap": 3, "padding": 2},
+             "children": [
+              {
+               "astryx": "VStack",
+               "props": {"gap": 3},
+               "children": [
+                {
+                 "astryx": "VStack",
+                 "when": {"key": "read.list_parkour.match"},
+                 "props": {"gap": 2},
+                 "children": [
+                  {
+                   "astryx": "HStack",
+                   "props": {"gap": 2, "vAlign": "center"},
+                   "children": [
+                    {"astryx": "StackItem", "props": {"size": "fill"}, "children": [{"astryx": "Heading", "props": {"level": 4}, "children": "Numbers"}]},
+                    {
+                     "astryx": "StackItem",
+                     "props": {"size": "hug"},
+                     "children": [{"astryx": "Text", "props": {"type": "supporting"}, "children": "Changes when you let go"}]
+                    }
+                   ]
+                  },
+                  {"settings": {"key": "who"}, "only": ["grapple", "grapple_way", "grapple_to", "grapple_reach", "grapple_speed"]}
+                 ]
+                },
+                {
+                 "astryx": "EmptyState",
+                 "when": {"key": "read.list_parkour.match", "not": true},
+                 "props": {"title": "Bring its numbers here", "description": "They open beside the move, which follows each one as you change it.", "icon": "tune"},
+                 "slots": {
+                  "actions": [
+                   {
+                    "astryx": "Button",
+                    "props": {"label": "Show it here", "variant": "primary", "icon": "focus"},
+                    "run": "list_parkour",
+                    "args": {"pick": {"bind": "read.list_parkour.who"}}
+                   }
+                  ]
+                 }
+                }
+               ]
+              },
+              {"astryx": "Text", "props": {"type": "supporting"}, "children": "Set it to take hold of points only, and the rope goes only where you put them."},
+              {
+               "astryx": "HStack",
+               "props": {"gap": 2, "vAlign": "center"},
+               "children": [
+                {
+                 "astryx": "Button",
+                 "props": {"label": "Back to the style's numbers", "variant": "ghost", "icon": "restart", "size": "sm"},
+                 "run": "tune_moves",
+                 "args": {"reset": ["grapple"]}
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "rail",
+   "title": "Rail grind",
+   "icon": "waves",
+   "group": "Moves",
+   "ui": [
+    {
+     "astryx": "EmptyState",
+     "when": {"key": "read.list_parkour.flat"},
+     "props": {"title": "Parkour is for 3D games", "description": "This game is flat. Its moves need walls, ledges and drops with depth to them.", "icon": "cube"}
+    },
+    {
+     "astryx": "VStack",
+     "when": {"key": "read.list_parkour.flat", "not": true},
+     "props": {"gap": 4},
+     "children": [
+      {
+       "astryx": "VStack",
+       "when": {"key": "read.list_parkour.ready", "not": true},
+       "props": {"gap": 3},
+       "children": [
+        {
+         "astryx": "EmptyState",
+         "props": {
+          "title": "No character does parkour yet",
+          "description": "Pick a style on the Character page and every move comes with it. Then tune each one here.",
+          "icon": "footsteps"
+         },
+         "slots": {"actions": [{"astryx": "Button", "props": {"label": "Choose a character", "variant": "primary", "icon": "person"}, "open": {"page": "character"}}]}
+        }
+       ]
+      },
+      {
+       "astryx": "VStack",
+       "when": {"key": "read.list_parkour.ready"},
+       "props": {"gap": 4},
+       "children": [
+        {
+         "astryx": "HStack",
+         "props": {"gap": 3, "vAlign": "center"},
+         "children": [
+          {
+           "astryx": "StackItem",
+           "props": {"size": "fill"},
+           "children": [{"astryx": "Text", "props": {"type": "body"}, "children": "Landing on a rail rides it. It speeds up going down and slows going up."}]
+          },
+          {
+           "astryx": "StackItem",
+           "props": {"size": "hug"},
+           "children": [
+            {
+             "astryx": "HStack",
+             "props": {"gap": 1, "vAlign": "center"},
+             "children": [
+              {"astryx": "Text", "props": {"type": "supporting"}, "children": "Shown for"},
+              {"astryx": "Text", "props": {"type": "label"}, "bind": {"children": "read.list_parkour.who_name"}}
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "split": "rail_split",
+         "direction": "across",
+         "panels": [
+          {
+           "label": "The move",
+           "min": 320,
+           "start": 640,
+           "ui": [
+            {
+             "astryx": "VStack",
+             "props": {"gap": 3},
+             "children": [
+              {
+               "astryx": "Card",
+               "props": {"padding": 4},
+               "children": [
+                {
+                 "astryx": "VStack",
+                 "props": {"gap": 3},
+                 "children": [
+                  {
+                   "astryx": "HStack",
+                   "props": {"gap": 3, "vAlign": "center"},
+                   "children": [
+                    {
+                     "astryx": "StackItem",
+                     "props": {"size": "fill"},
+                     "children": [
+                      {
+                       "astryx": "HStack",
+                       "props": {"gap": 2, "vAlign": "center"},
+                       "children": [
+                        {"astryx": "Heading", "props": {"level": 3}, "children": "Rail grind"},
+                        {"astryx": "Badge", "when": {"key": "read.list_parkour.on.rail"}, "props": {"label": "On", "variant": "success"}},
+                        {"astryx": "Badge", "when": {"key": "read.list_parkour.on.rail", "not": true}, "props": {"label": "Off", "variant": "neutral"}},
+                        {"astryx": "Kbd", "when": {"key": "read.list_parkour.keys.rail"}, "bind": {"keys": "read.list_parkour.keys.rail"}}
+                       ]
+                      }
+                     ]
+                    },
+                    {
+                     "astryx": "StackItem",
+                     "props": {"size": "hug"},
+                     "children": [
+                      {
+                       "astryx": "HStack",
+                       "props": {"gap": 2, "vAlign": "center"},
+                       "children": [
+                        {
+                         "astryx": "Button",
+                         "when": {"key": "read.list_parkour.on.rail"},
+                         "props": {"label": "Turn off", "variant": "ghost", "size": "sm"},
+                         "run": "tune_moves",
+                         "args": {"off": ["rail"]}
+                        },
+                        {
+                         "astryx": "Button",
+                         "when": {"key": "read.list_parkour.on.rail", "not": true},
+                         "props": {"label": "Turn on", "variant": "secondary", "size": "sm"},
+                         "run": "tune_moves",
+                         "args": {"on": ["rail"]}
+                        }
+                       ]
+                      }
+                     ]
+                    }
+                   ]
+                  },
+                  {"stage": "move_rail", "height": 340},
+                  {"astryx": "Text", "props": {"type": "supporting"}, "children": "A longer rail carries on speeding it up to its top speed."}
+                 ]
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          },
+          {
+           "label": "Numbers",
+           "min": 260,
+           "start": 340,
+           "ui": [
+            {
+             "astryx": "VStack",
+             "props": {"gap": 3, "padding": 2},
+             "children": [
+              {
+               "astryx": "VStack",
+               "props": {"gap": 3},
+               "children": [
+                {
+                 "astryx": "VStack",
+                 "when": {"key": "read.list_parkour.match"},
+                 "props": {"gap": 2},
+                 "children": [
+                  {
+                   "astryx": "HStack",
+                   "props": {"gap": 2, "vAlign": "center"},
+                   "children": [
+                    {"astryx": "StackItem", "props": {"size": "fill"}, "children": [{"astryx": "Heading", "props": {"level": 4}, "children": "Numbers"}]},
+                    {
+                     "astryx": "StackItem",
+                     "props": {"size": "hug"},
+                     "children": [{"astryx": "Text", "props": {"type": "supporting"}, "children": "Changes when you let go"}]
+                    }
+                   ]
+                  },
+                  {"settings": {"key": "who"}, "only": ["rail", "rail_top"]}
+                 ]
+                },
+                {
+                 "astryx": "EmptyState",
+                 "when": {"key": "read.list_parkour.match", "not": true},
+                 "props": {"title": "Bring its numbers here", "description": "They open beside the move, which follows each one as you change it.", "icon": "tune"},
+                 "slots": {
+                  "actions": [
+                   {
+                    "astryx": "Button",
+                    "props": {"label": "Show it here", "variant": "primary", "icon": "focus"},
+                    "run": "list_parkour",
+                    "args": {"pick": {"bind": "read.list_parkour.who"}}
+                   }
+                  ]
+                 }
+                }
+               ]
+              },
+              {"astryx": "Text", "props": {"type": "supporting"}, "children": "Kerbs, pipes and handrails become rails on the Lines and points page."},
+              {
+               "astryx": "HStack",
+               "props": {"gap": 2, "vAlign": "center"},
+               "children": [
+                {
+                 "astryx": "Button",
+                 "props": {"label": "Back to the style's numbers", "variant": "ghost", "icon": "restart", "size": "sm"},
+                 "run": "tune_moves",
+                 "args": {"reset": ["rail"]}
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "land",
+   "title": "Roll, dash and flow",
+   "icon": "bolt",
+   "group": "Moves",
+   "ui": [
+    {
+     "astryx": "EmptyState",
+     "when": {"key": "read.list_parkour.flat"},
+     "props": {"title": "Parkour is for 3D games", "description": "This game is flat. Its moves need walls, ledges and drops with depth to them.", "icon": "cube"}
+    },
+    {
+     "astryx": "VStack",
+     "when": {"key": "read.list_parkour.flat", "not": true},
+     "props": {"gap": 4},
+     "children": [
+      {
+       "astryx": "VStack",
+       "when": {"key": "read.list_parkour.ready", "not": true},
+       "props": {"gap": 3},
+       "children": [
+        {
+         "astryx": "EmptyState",
+         "props": {
+          "title": "No character does parkour yet",
+          "description": "Pick a style on the Character page and every move comes with it. Then tune each one here.",
+          "icon": "footsteps"
+         },
+         "slots": {"actions": [{"astryx": "Button", "props": {"label": "Choose a character", "variant": "primary", "icon": "person"}, "open": {"page": "character"}}]}
+        }
+       ]
+      },
+      {
+       "astryx": "VStack",
+       "when": {"key": "read.list_parkour.ready"},
+       "props": {"gap": 4},
+       "children": [
+        {
+         "astryx": "HStack",
+         "props": {"gap": 3, "vAlign": "center"},
+         "children": [
+          {
+           "astryx": "StackItem",
+           "props": {"size": "fill"},
+           "children": [
+            {
+             "astryx": "Text",
+             "props": {"type": "body"},
+             "children": "What keeps a run going: a roll out of a fall, a burst of speed, and flow for stringing moves together."
+            }
+           ]
+          },
+          {
+           "astryx": "StackItem",
+           "props": {"size": "hug"},
+           "children": [
+            {
+             "astryx": "HStack",
+             "props": {"gap": 1, "vAlign": "center"},
+             "children": [
+              {"astryx": "Text", "props": {"type": "supporting"}, "children": "Shown for"},
+              {"astryx": "Text", "props": {"type": "label"}, "bind": {"children": "read.list_parkour.who_name"}}
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "split": "land_split",
+         "direction": "across",
+         "panels": [
+          {
+           "label": "The move",
+           "min": 320,
+           "start": 640,
+           "ui": [
+            {
+             "astryx": "VStack",
+             "props": {"gap": 3},
+             "children": [
+              {
+               "astryx": "SegmentedControl",
+               "key": "land_move",
+               "default": "roll",
+               "props": {"label": "Which to see"},
+               "children": [
+                {"astryx": "SegmentedControlItem", "props": {"value": "roll", "label": "Landing roll", "icon": "arrowDown"}},
+                {"astryx": "SegmentedControlItem", "props": {"value": "dash", "label": "Dash", "icon": "bolt"}}
+               ]
+              },
+              {
+               "astryx": "Card",
+               "props": {"padding": 4},
+               "children": [
+                {
+                 "astryx": "VStack",
+                 "props": {"gap": 3},
+                 "children": [
+                  {
+                   "astryx": "HStack",
+                   "props": {"gap": 3, "vAlign": "center"},
+                   "children": [
+                    {
+                     "astryx": "StackItem",
+                     "props": {"size": "fill"},
+                     "children": [
+                      {
+                       "astryx": "HStack",
+                       "props": {"gap": 2, "vAlign": "center"},
+                       "children": [
+                        {"astryx": "Heading", "props": {"level": 3}, "children": "Landing roll"},
+                        {"astryx": "Badge", "when": {"key": "read.list_parkour.on.roll"}, "props": {"label": "On", "variant": "success"}},
+                        {"astryx": "Badge", "when": {"key": "read.list_parkour.on.roll", "not": true}, "props": {"label": "Off", "variant": "neutral"}}
+                       ]
+                      }
+                     ]
+                    },
+                    {
+                     "astryx": "StackItem",
+                     "props": {"size": "hug"},
+                     "children": [
+                      {
+                       "astryx": "HStack",
+                       "props": {"gap": 2, "vAlign": "center"},
+                       "children": [
+                        {
+                         "astryx": "Button",
+                         "when": {"key": "read.list_parkour.on.roll"},
+                         "props": {"label": "Turn off", "variant": "ghost", "size": "sm"},
+                         "run": "tune_moves",
+                         "args": {"off": ["roll"]}
+                        },
+                        {
+                         "astryx": "Button",
+                         "when": {"key": "read.list_parkour.on.roll", "not": true},
+                         "props": {"label": "Turn on", "variant": "secondary", "size": "sm"},
+                         "run": "tune_moves",
+                         "args": {"on": ["roll"]}
+                        }
+                       ]
+                      }
+                     ]
+                    }
+                   ]
+                  },
+                  {"stage": "move_roll", "height": 340},
+                  {"astryx": "Text", "props": {"type": "supporting"}, "children": "Without a roll a long fall costs it its speed."}
+                 ]
+                }
+               ],
+               "when": {"key": "land_move", "is": "roll"}
+              },
+              {
+               "astryx": "Card",
+               "props": {"padding": 4},
+               "children": [
+                {
+                 "astryx": "VStack",
+                 "props": {"gap": 3},
+                 "children": [
+                  {
+                   "astryx": "HStack",
+                   "props": {"gap": 3, "vAlign": "center"},
+                   "children": [
+                    {
+                     "astryx": "StackItem",
+                     "props": {"size": "fill"},
+                     "children": [
+                      {
+                       "astryx": "HStack",
+                       "props": {"gap": 2, "vAlign": "center"},
+                       "children": [
+                        {"astryx": "Heading", "props": {"level": 3}, "children": "Dash"},
+                        {"astryx": "Badge", "when": {"key": "read.list_parkour.on.dash"}, "props": {"label": "On", "variant": "success"}},
+                        {"astryx": "Badge", "when": {"key": "read.list_parkour.on.dash", "not": true}, "props": {"label": "Off", "variant": "neutral"}},
+                        {"astryx": "Kbd", "when": {"key": "read.list_parkour.keys.dash"}, "bind": {"keys": "read.list_parkour.keys.dash"}}
+                       ]
+                      }
+                     ]
+                    },
+                    {
+                     "astryx": "StackItem",
+                     "props": {"size": "hug"},
+                     "children": [
+                      {
+                       "astryx": "HStack",
+                       "props": {"gap": 2, "vAlign": "center"},
+                       "children": [
+                        {
+                         "astryx": "Button",
+                         "when": {"key": "read.list_parkour.on.dash"},
+                         "props": {"label": "Turn off", "variant": "ghost", "size": "sm"},
+                         "run": "tune_moves",
+                         "args": {"off": ["dash"]}
+                        },
+                        {
+                         "astryx": "Button",
+                         "when": {"key": "read.list_parkour.on.dash", "not": true},
+                         "props": {"label": "Turn on", "variant": "secondary", "size": "sm"},
+                         "run": "tune_moves",
+                         "args": {"on": ["dash"]}
+                        }
+                       ]
+                      }
+                     ]
+                    }
+                   ]
+                  },
+                  {"stage": "move_dash", "height": 340},
+                  {"astryx": "Text", "props": {"type": "supporting"}, "children": "It works in the air too, once until it lands."}
+                 ]
+                }
+               ],
+               "when": {"key": "land_move", "is": "dash"}
+              }
+             ]
+            }
+           ]
+          },
+          {
+           "label": "Numbers",
+           "min": 260,
+           "start": 340,
+           "ui": [
+            {
+             "astryx": "VStack",
+             "props": {"gap": 3, "padding": 2},
+             "children": [
+              {
+               "astryx": "VStack",
+               "props": {"gap": 3},
+               "children": [
+                {
+                 "astryx": "VStack",
+                 "when": {"key": "read.list_parkour.match"},
+                 "props": {"gap": 2},
+                 "children": [
+                  {
+                   "astryx": "HStack",
+                   "props": {"gap": 2, "vAlign": "center"},
+                   "children": [
+                    {"astryx": "StackItem", "props": {"size": "fill"}, "children": [{"astryx": "Heading", "props": {"level": 4}, "children": "Numbers"}]},
+                    {
+                     "astryx": "StackItem",
+                     "props": {"size": "hug"},
+                     "children": [{"astryx": "Text", "props": {"type": "supporting"}, "children": "Changes when you let go"}]
+                    }
+                   ]
+                  },
+                  {"settings": {"key": "who"}, "only": ["roll", "roll_drop", "dash", "dash_speed", "dash_rest", "carry_loss", "flow_speed"]}
+                 ]
+                },
+                {
+                 "astryx": "EmptyState",
+                 "when": {"key": "read.list_parkour.match", "not": true},
+                 "props": {"title": "Bring its numbers here", "description": "They open beside the move, which follows each one as you change it.", "icon": "tune"},
+                 "slots": {
+                  "actions": [
+                   {
+                    "astryx": "Button",
+                    "props": {"label": "Show it here", "variant": "primary", "icon": "focus"},
+                    "run": "list_parkour",
+                    "args": {"pick": {"bind": "read.list_parkour.who"}}
+                   }
+                  ]
+                 }
+                }
+               ]
+              },
+              {
+               "astryx": "Text",
+               "props": {"type": "supporting"},
+               "children": "Different moves one after another build flow, which makes the whole run faster until it stops."
+              },
+              {
+               "astryx": "HStack",
+               "props": {"gap": 2, "vAlign": "center"},
+               "children": [
+                {
+                 "astryx": "Button",
+                 "props": {"label": "Back to the style's numbers", "variant": "ghost", "icon": "restart", "size": "sm"},
+                 "run": "tune_moves",
+                 "args": {"reset": ["roll", "dash"]}
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "map",
+   "title": "Where it can go",
+   "icon": "map",
+   "group": "World",
+   "ui": [
+    {
+     "astryx": "EmptyState",
+     "when": {"key": "read.list_parkour.flat"},
+     "props": {"title": "Parkour is for 3D games", "description": "This game is flat. Its moves need walls, ledges and drops with depth to them.", "icon": "cube"}
+    },
+    {
+     "astryx": "VStack",
+     "when": {"key": "read.list_parkour.flat", "not": true},
+     "props": {"gap": 4},
+     "children": [
+      {
+       "astryx": "VStack",
+       "when": {"key": "read.list_parkour.ready", "not": true},
+       "props": {"gap": 3},
+       "children": [
+        {
+         "astryx": "EmptyState",
+         "props": {
+          "title": "No character does parkour yet",
+          "description": "Pick a style on the Character page and every move comes with it. Then tune each one here.",
+          "icon": "footsteps"
+         },
+         "slots": {"actions": [{"astryx": "Button", "props": {"label": "Choose a character", "variant": "primary", "icon": "person"}, "open": {"page": "character"}}]}
+        }
+       ]
+      },
+      {
+       "astryx": "VStack",
+       "when": {"key": "read.list_parkour.ready"},
+       "props": {"gap": 4},
+       "children": [
+        {
+         "astryx": "EmptyState",
+         "when": {"key": "map_says", "is": ""},
+         "props": {
+          "title": "See where it can go",
+          "description": "Finds every place it can stand near where it starts, and how it gets there with its own moves. It lists what is just out of reach, and changes nothing.",
+          "icon": "map"
+         },
+         "slots": {"actions": [{"astryx": "Button", "props": {"label": "Map its moves", "variant": "primary", "icon": "map"}, "run": "map_moves"}]}
+        },
+        {
+         "astryx": "VStack",
+         "when": {"key": "map_says"},
+         "props": {"gap": 3},
+         "children": [
+          {
+           "astryx": "HStack",
+           "props": {"gap": 3, "vAlign": "center"},
+           "children": [
+            {"astryx": "StackItem", "props": {"size": "fill"}, "children": [{"astryx": "Text", "props": {"type": "body"}, "bind": {"children": "map_says"}}]},
+            {
+             "astryx": "StackItem",
+             "props": {"size": "hug"},
+             "children": [
+              {
+               "astryx": "HStack",
+               "props": {"gap": 2, "vAlign": "center"},
+               "children": [
+                {
+                 "astryx": "Button",
+                 "when": {"key": "chosen.id"},
+                 "props": {"label": "From the chosen object", "variant": "ghost", "icon": "pin", "size": "sm"},
+                 "run": "map_moves",
+                 "args": {"start": {"bind": "chosen.id"}}
+                },
+                {"astryx": "Button", "props": {"label": "Map it again", "variant": "secondary", "icon": "restart", "size": "sm"}, "run": "map_moves"}
+               ]
+              }
+             ]
+            }
+           ]
+          },
+          {
+           "astryx": "Banner",
+           "when": {"key": "map_old"},
+           "props": {"status": "info", "title": "Map it again to see what it can reach now"},
+           "bind": {"description": "map_old"},
+           "slots": {"endContent": [{"astryx": "Button", "props": {"label": "Map it again", "variant": "secondary", "size": "sm"}, "run": "map_moves"}]}
+          },
+          {
+           "astryx": "Banner",
+           "when": {"key": "answer.make_way.says"},
+           "props": {"status": "success", "title": "There is a way now"},
+           "bind": {"description": "answer.make_way.says"}
+          },
+          {
+           "split": "map_split",
+           "direction": "across",
+           "panels": [
+            {
+             "label": "The level",
+             "min": 340,
+             "start": 640,
+             "ui": [
+              {
+               "astryx": "VStack",
+               "props": {"gap": 3},
+               "children": [
+                {"stage": "reach", "height": 400},
+                {
+                 "astryx": "Text",
+                 "props": {"type": "supporting"},
+                 "children": "Turn it and move closer to look round. Make it keeps the colours in the scene while you build: delete Where it can go when you are done."
+                }
+               ]
+              }
+             ]
+            },
+            {
+             "label": "How it gets there",
+             "min": 260,
+             "start": 340,
+             "ui": [
+              {
+               "astryx": "VStack",
+               "props": {"gap": 4, "padding": 2},
+               "children": [
+                {
+                 "astryx": "VStack",
+                 "props": {"gap": 2},
+                 "children": [
+                  {
+                   "astryx": "HStack",
+                   "props": {"gap": 2, "vAlign": "center"},
+                   "children": [
+                    {"astryx": "StackItem", "props": {"size": "fill"}, "children": [{"astryx": "Heading", "props": {"level": 4}, "children": "How it gets there"}]},
+                    {
+                     "astryx": "StackItem",
+                     "props": {"size": "hug"},
+                     "children": [{"astryx": "Text", "props": {"type": "supporting"}, "children": "Coloured the same in the level"}]
+                    }
+                   ]
+                  },
+                  {
+                   "astryx": "List",
+                   "props": {"density": "compact", "hasDividers": true},
+                   "children": [
+                    {
+                     "astryx": "ListItem",
+                     "each": "map_key",
+                     "bind": {"label": "item.name"},
+                     "slots": {"startContent": [{"astryx": "Badge", "bind": {"label": "item.share", "variant": "item.tone"}}]}
+                    }
+                   ]
+                  }
+                 ]
+                },
+                {
+                 "astryx": "Banner",
+                 "when": {"key": "map_missed", "is": 0},
+                 "props": {"status": "success", "title": "It can get everywhere", "description": "Nothing it could stand on here is out of its reach."}
+                },
+                {
+                 "astryx": "VStack",
+                 "when": {"key": "map_missed", "not": 0},
+                 "props": {"gap": 2},
+                 "children": [
+                  {
+                   "astryx": "HStack",
+                   "props": {"gap": 2, "vAlign": "center"},
+                   "children": [
+                    {"astryx": "Heading", "props": {"level": 4}, "children": "Just out of reach"}, {"astryx": "Badge", "props": {"variant": "red"}, "bind": {"label": "map_missed"}}
+                   ]
+                  },
+                  {"astryx": "Text", "props": {"type": "supporting"}, "children": "The numbers are over the level. Make a way puts one in, sized for this character."},
+                  {
+                   "astryx": "VStack",
+                   "props": {"gap": 2},
+                   "children": [
+                    {
+                     "astryx": "Card",
+                     "each": "map_misses",
+                     "props": {"padding": 3},
+                     "children": [
+                      {
+                       "astryx": "VStack",
+                       "props": {"gap": 2},
+                       "children": [
+                        {
+                         "astryx": "HStack",
+                         "props": {"gap": 2, "vAlign": "center"},
+                         "children": [
+                          {
+                           "astryx": "StackItem",
+                           "props": {"size": "fill"},
+                           "children": [
+                            {
+                             "astryx": "HStack",
+                             "props": {"gap": 2, "vAlign": "center"},
+                             "children": [
+                              {"astryx": "Badge", "props": {"variant": "red"}, "bind": {"label": "item.number"}},
+                              {"astryx": "Text", "props": {"type": "label", "maxLines": 1}, "bind": {"children": "item.title"}}
+                             ]
+                            }
+                           ]
+                          }
+                         ]
+                        },
+                        {"astryx": "Text", "props": {"type": "supporting"}, "bind": {"children": "item.why"}},
+                        {
+                         "astryx": "HStack",
+                         "props": {"gap": 2, "vAlign": "center"},
+                         "children": [
+                          {
+                           "astryx": "Button",
+                           "when": {"key": "item.fixable"},
+                           "props": {"label": "Make a way", "variant": "primary", "icon": "wand", "size": "sm"},
+                           "run": "make_way",
+                           "args": {"miss": {"bind": "item.id"}}
+                          },
+                          {
+                           "astryx": "MoreMenu",
+                           "when": {"key": "item.fixable"},
+                           "props": {
+                            "label": "Choose what to put there",
+                            "size": "sm",
+                            "items": [
+                             {"label": "Steps or a ledge", "icon": "cube", "run": "make_way", "args": {"miss": {"bind": "item.id"}, "with": "blocks"}},
+                             {"label": "A zipline", "icon": "route", "run": "make_way", "args": {"miss": {"bind": "item.id"}, "with": "zipline"}},
+                             {"label": "A rail", "icon": "waves", "run": "make_way", "args": {"miss": {"bind": "item.id"}, "with": "rail"}},
+                             {"label": "A grapple point", "icon": "pin", "run": "make_way", "args": {"miss": {"bind": "item.id"}, "with": "grapple"}}
+                            ]
+                           }
+                          },
+                          {
+                           "astryx": "Button",
+                           "when": {"key": "item.object"},
+                           "props": {"label": "Show it", "variant": "ghost", "size": "sm"},
+                           "open": {"object": {"key": "item.object"}}
+                          }
+                         ]
+                        }
+                       ]
+                      }
+                     ]
+                    }
+                   ]
+                  }
+                 ]
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "lines",
+   "title": "Lines and points",
+   "icon": "axes",
+   "group": "World",
+   "ui": [
+    {
+     "astryx": "EmptyState",
+     "when": {"key": "read.list_parkour.flat"},
+     "props": {"title": "Parkour is for 3D games", "description": "This game is flat. Its moves need walls, ledges and drops with depth to them.", "icon": "cube"}
+    },
+    {
+     "astryx": "VStack",
+     "when": {"key": "read.list_parkour.flat", "not": true},
+     "props": {"gap": 4},
+     "children": [
+      {
+       "split": "lines_split",
+       "direction": "across",
+       "panels": [
+        {
+         "label": "Add",
+         "min": 340,
+         "start": 600,
+         "ui": [
+          {
+           "astryx": "VStack",
+           "props": {"gap": 3},
+           "children": [
+            {
+             "astryx": "SegmentedControl",
+             "key": "kind",
+             "default": "zipline",
+             "props": {"label": "Add"},
+             "children": [
+              {"astryx": "SegmentedControlItem", "props": {"value": "zipline", "label": "Zipline", "icon": "route"}},
+              {"astryx": "SegmentedControlItem", "props": {"value": "rail", "label": "Rail", "icon": "waves"}},
+              {"astryx": "SegmentedControlItem", "props": {"value": "point", "label": "Grapple point", "icon": "pin"}}
+             ]
+            },
+            {
+             "astryx": "VStack",
+             "when": {"key": "kind", "not": "point"},
+             "props": {"gap": 3},
+             "children": [
+              {"astryx": "Text", "props": {"type": "supporting"}, "children": "Click where it starts, then where it ends. Click more places for one that bends."}, {"stage": "line", "height": 360},
+              {
+               "astryx": "HStack",
+               "props": {"gap": 4, "vAlign": "center"},
+               "children": [
+                {"astryx": "Switch", "key": "posts", "default": true, "props": {"label": "On posts", "description": "Down to the ground"}},
+                {"astryx": "Switch", "key": "one_way", "default": false, "props": {"label": "One way", "description": "From start to end"}}
+               ]
+              }
+             ]
+            },
+            {
+             "astryx": "VStack",
+             "when": {"key": "kind", "is": "point"},
+             "props": {"gap": 3},
+             "children": [
+              {"astryx": "Text", "props": {"type": "supporting"}, "children": "Click under a roof, on a wall or on a lamp. Each click hangs one there."}, {"stage": "point", "height": 360}
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "label": "In the game",
+         "min": 260,
+         "start": 360,
+         "ui": [
+          {
+           "astryx": "VStack",
+           "props": {"gap": 4, "padding": 2},
+           "children": [
+            {
+             "astryx": "Banner",
+             "when": {"key": "answer.add_line.says"},
+             "props": {"status": "success", "title": "Done"},
+             "bind": {"description": "answer.add_line.says"}
+            },
+            {
+             "astryx": "Banner",
+             "when": {"key": "answer.add_point.says"},
+             "props": {"status": "success", "title": "Done"},
+             "bind": {"description": "answer.add_point.says"}
+            },
+            {
+             "astryx": "VStack",
+             "props": {"gap": 2},
+             "children": [
+              {"astryx": "Heading", "props": {"level": 4}, "children": "Use what is there"},
+              {
+               "astryx": "VStack",
+               "props": {"gap": 3},
+               "children": [
+                {
+                 "astryx": "EmptyState",
+                 "when": {"key": "chosen.id", "not": true},
+                 "props": {
+                  "title": "Choose one in the scene",
+                  "description": "A cable, a pipe, a kerb or a lamp. It can become a line, a rail or a grapple point here.",
+                  "icon": "pointer",
+                  "isCompact": true
+                 }
+                },
+                {
+                 "astryx": "VStack",
+                 "when": {"key": "chosen.id"},
+                 "props": {"gap": 2},
+                 "children": [
+                  {"astryx": "Text", "props": {"type": "label"}, "bind": {"children": "chosen.name"}},
+                  {
+                   "astryx": "HStack",
+                   "props": {"gap": 2, "wrap": "wrap"},
+                   "children": [
+                    {
+                     "astryx": "Button",
+                     "props": {"label": "Zipline", "variant": "secondary", "icon": "route", "size": "sm"},
+                     "run": "add_line",
+                     "args": {"object": {"bind": "chosen.id"}, "kind": "zipline"}
+                    },
+                    {
+                     "astryx": "Button",
+                     "props": {"label": "Rail", "variant": "secondary", "icon": "waves", "size": "sm"},
+                     "run": "add_line",
+                     "args": {"object": {"bind": "chosen.id"}, "kind": "rail"}
+                    },
+                    {
+                     "astryx": "Button",
+                     "props": {"label": "Grapple point", "variant": "secondary", "icon": "pin", "size": "sm"},
+                     "run": "add_point",
+                     "args": {"object": {"bind": "chosen.id"}}
+                    }
+                   ]
+                  },
+                  {"settings": "chosen", "only": ["Zipline or rail", "Grapple point", "Parkour surface"]}
+                 ]
+                }
+               ]
+              }
+             ]
+            },
+            {
+             "astryx": "VStack",
+             "props": {"gap": 2},
+             "children": [
+              {"astryx": "Heading", "props": {"level": 4}, "children": "Ziplines and rails"},
+              {
+               "astryx": "List",
+               "when": {"key": "read.list_parkour.has_lines"},
+               "props": {"density": "compact", "hasDividers": true},
+               "children": [
+                {
+                 "astryx": "ListItem",
+                 "each": "read.list_parkour.lines",
+                 "bind": {"label": "item.name", "description": "item.says"},
+                 "slots": {
+                  "endContent": [
+                   {"astryx": "Badge", "props": {"variant": "blue"}, "bind": {"label": "item.kind"}},
+                   {"astryx": "Button", "props": {"label": "Show it", "variant": "ghost", "size": "sm"}, "open": {"object": {"key": "item.id"}}}
+                  ]
+                 }
+                }
+               ]
+              },
+              {
+               "astryx": "EmptyState",
+               "when": {"key": "read.list_parkour.has_lines", "not": true},
+               "props": {"title": "No lines yet", "description": "Click two places in the picture to add one.", "icon": "route", "isCompact": true}
+              }
+             ]
+            },
+            {
+             "astryx": "VStack",
+             "props": {"gap": 2},
+             "children": [
+              {"astryx": "Heading", "props": {"level": 4}, "children": "Grapple points"},
+              {
+               "astryx": "List",
+               "when": {"key": "read.list_parkour.has_points"},
+               "props": {"density": "compact", "hasDividers": true},
+               "children": [
+                {
+                 "astryx": "ListItem",
+                 "each": "read.list_parkour.points",
+                 "bind": {"label": "item.name"},
+                 "slots": {"endContent": [{"astryx": "Button", "props": {"label": "Show it", "variant": "ghost", "size": "sm"}, "open": {"object": {"key": "item.id"}}}]}
+                }
+               ]
+              },
+              {
+               "astryx": "EmptyState",
+               "when": {"key": "read.list_parkour.has_points", "not": true},
+               "props": {
+                "title": "No grapple points yet",
+                "description": "A rope can still take hold of anything, unless Grapple is set to points only.",
+                "icon": "pin",
+                "isCompact": true
+               }
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "how",
+   "title": "How it works",
+   "icon": "book",
+   "group": "World",
+   "ui": [
+    {
+     "astryx": "EmptyState",
+     "when": {"key": "read.list_parkour.flat"},
+     "props": {"title": "Parkour is for 3D games", "description": "This game is flat. Its moves need walls, ledges and drops with depth to them.", "icon": "cube"}
+    },
+    {
+     "astryx": "VStack",
+     "when": {"key": "read.list_parkour.flat", "not": true},
+     "props": {"gap": 4},
+     "children": [
+      {
+       "astryx": "VStack",
+       "when": {"key": "read.list_parkour.ready", "not": true},
+       "props": {"gap": 3},
+       "children": [
+        {
+         "astryx": "EmptyState",
+         "props": {
+          "title": "No character does parkour yet",
+          "description": "Pick a style on the Character page and every move comes with it. Then tune each one here.",
+          "icon": "footsteps"
+         },
+         "slots": {"actions": [{"astryx": "Button", "props": {"label": "Choose a character", "variant": "primary", "icon": "person"}, "open": {"page": "character"}}]}
+        }
+       ]
+      },
+      {
+       "astryx": "VStack",
+       "when": {"key": "read.list_parkour.ready"},
+       "props": {"gap": 4},
+       "children": [
+        {
+         "split": "how_split",
+         "direction": "across",
+         "panels": [
+          {
+           "label": "Guide",
+           "min": 320,
+           "start": 600,
+           "ui": [
+            {
+             "astryx": "Card",
+             "props": {"padding": 4},
+             "children": [
+              {
+               "astryx": "Markdown",
+               "children": "### In play\nA player keeps the controls they have. The moves come from what the character meets while it runs.\n\n- **Run into** a low wall, a crate or a railing: it vaults over, or climbs on if it is too deep.\n- **Jump at a wall** from the side to run along it, or straight at it to run up it. Jump again to leave.\n- **Crouch while running** to slide. Jump out of the slide to go further.\n- **Jump by a line** to ride it, and **land on a rail** to grind it.\n- **String moves together** and the run gets faster.\n\n### Building a level\n1. Look at **What it can do now** on the Character page and size gaps by it.\n2. Build a stretch, then open **Where it can go**. The red places are out of reach, and each says by how much.\n3. Press **Make a way** on one, or move things yourself and map it again.\n4. Give a wall or a floor the **Parkour surface** behaviour to rule a move out there.\n\n### Other plugins and scripts\nQuests, sounds and scores can listen for every move, such as `parkour_wall_run` and `parkour_chain`. The plugin's docs list them."
+              }
+             ]
+            }
+           ]
+          },
+          {
+           "label": "Controls",
+           "min": 240,
+           "start": 340,
+           "ui": [
+            {
+             "astryx": "VStack",
+             "props": {"gap": 4, "padding": 2},
+             "children": [
+              {
+               "astryx": "VStack",
+               "props": {"gap": 2},
+               "children": [
+                {"astryx": "Heading", "props": {"level": 4}, "children": "Its keys now"},
+                {
+                 "astryx": "VStack",
+                 "props": {"gap": 2},
+                 "children": [
+                  {"astryx": "Text", "props": {"type": "supporting"}, "children": "Change them in the game's controls."},
+                  {
+                   "astryx": "HStack",
+                   "when": {"key": "read.list_parkour.keys.slide"},
+                   "props": {"gap": 2, "vAlign": "center"},
+                   "children": [
+                    {"astryx": "StackItem", "props": {"size": "fill"}, "children": [{"astryx": "Text", "props": {"type": "body"}, "children": "Slide"}]},
+                    {"astryx": "StackItem", "props": {"size": "hug"}, "children": [{"astryx": "Kbd", "bind": {"keys": "read.list_parkour.keys.slide"}}]}
+                   ]
+                  },
+                  {
+                   "astryx": "HStack",
+                   "when": {"key": "read.list_parkour.keys.vault"},
+                   "props": {"gap": 2, "vAlign": "center"},
+                   "children": [
+                    {"astryx": "StackItem", "props": {"size": "fill"}, "children": [{"astryx": "Text", "props": {"type": "body"}, "children": "Vault"}]},
+                    {"astryx": "StackItem", "props": {"size": "hug"}, "children": [{"astryx": "Kbd", "bind": {"keys": "read.list_parkour.keys.vault"}}]}
+                   ]
+                  },
+                  {
+                   "astryx": "HStack",
+                   "when": {"key": "read.list_parkour.keys.zipline"},
+                   "props": {"gap": 2, "vAlign": "center"},
+                   "children": [
+                    {"astryx": "StackItem", "props": {"size": "fill"}, "children": [{"astryx": "Text", "props": {"type": "body"}, "children": "Take a zipline"}]},
+                    {"astryx": "StackItem", "props": {"size": "hug"}, "children": [{"astryx": "Kbd", "bind": {"keys": "read.list_parkour.keys.zipline"}}]}
+                   ]
+                  },
+                  {
+                   "astryx": "HStack",
+                   "when": {"key": "read.list_parkour.keys.grapple"},
+                   "props": {"gap": 2, "vAlign": "center"},
+                   "children": [
+                    {"astryx": "StackItem", "props": {"size": "fill"}, "children": [{"astryx": "Text", "props": {"type": "body"}, "children": "Grapple"}]},
+                    {"astryx": "StackItem", "props": {"size": "hug"}, "children": [{"astryx": "Kbd", "bind": {"keys": "read.list_parkour.keys.grapple"}}]}
+                   ]
+                  },
+                  {
+                   "astryx": "HStack",
+                   "when": {"key": "read.list_parkour.keys.dash"},
+                   "props": {"gap": 2, "vAlign": "center"},
+                   "children": [
+                    {"astryx": "StackItem", "props": {"size": "fill"}, "children": [{"astryx": "Text", "props": {"type": "body"}, "children": "Dash"}]},
+                    {"astryx": "StackItem", "props": {"size": "hug"}, "children": [{"astryx": "Kbd", "bind": {"keys": "read.list_parkour.keys.dash"}}]}
+                   ]
+                  }
+                 ]
+                }
+               ]
+              },
+              {
+               "astryx": "VStack",
+               "props": {"gap": 2},
+               "children": [
+                {"astryx": "Heading", "props": {"level": 4}, "children": "Try it"},
+                {
+                 "astryx": "VStack",
+                 "props": {"gap": 3},
+                 "children": [
+                  {"astryx": "Text", "props": {"type": "supporting"}, "children": "A course with one place for each move it has, sized by its own numbers."},
+                  {
+                   "astryx": "HStack",
+                   "props": {"gap": 2, "vAlign": "center"},
+                   "children": [{"astryx": "Button", "props": {"label": "Build a practice course", "variant": "primary", "icon": "route"}, "run": "practice_course"}]
+                  }
+                 ]
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

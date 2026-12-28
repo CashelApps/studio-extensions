@@ -1,0 +1,35 @@
+{
+  "type": "object",
+  "properties": {
+    "asset": {
+      "type": "string",
+      "description": "The model asset's id. Not needed when pressed on a model in Assets or Objects."
+    },
+    "assets": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "minItems": 1,
+      "maxItems": 16,
+      "description": "Up to 16 model asset IDs, for example the models imported from one folder."
+    },
+    "operator": {
+      "type": "string",
+      "maxLength": 128,
+      "description": "Exact registered operator ID from the add-on listing. Omit both operator and settings to use your locally configured button."
+    },
+    "settings": {
+      "type": "object",
+      "additionalProperties": {
+        "type": [
+          "number",
+          "boolean",
+          "string"
+        ]
+      },
+      "description": "Named numbers, checkboxes and exact enum choices from the operator listing."
+    }
+  },
+  "additionalProperties": false
+}

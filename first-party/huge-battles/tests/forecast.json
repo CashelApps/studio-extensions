@@ -1,0 +1,24 @@
+{
+  "about": "A battle played many times before Play, and made a fair fight",
+  "space": "3d",
+  "start": [
+    {"edit": "create_scene", "scene": "main", "name": "Main"},
+    {"edit": "create_object", "object": "land", "name": "Land", "parent": {"scene": "main"}},
+    {"edit": "set_setting", "target": {"on": "object", "object": "land", "key": "shape"}, "value": {"text": "plane"}},
+    {
+      "edit": "set_setting",
+      "target": {"on": "object", "object": "land", "key": "scale"},
+      "value": {"vector3": [400.0, 1.0, 400.0]}
+    }
+  ],
+  "steps": [
+    {"tool": "forecast_battle", "expect": {"stops": "battle", "changes": false}},
+    {
+      "tool": "set_up_battle",
+      "arguments": {"army_1": "4 spearmen, 2 archers, heavy cavalry general", "army_2": "6 militia, 2 archers"},
+      "expect": {"changes": true}
+    },
+    {"tool": "forecast_battle", "expect": {"changes": false}},
+    {"tool": "forecast_battle", "arguments": {"fair": "even"}, "expect": {"changes": true}}
+  ]
+}

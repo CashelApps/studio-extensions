@@ -1,0 +1,29 @@
+{
+  "type": "object",
+  "properties": {
+    "look": {
+      "type": "string",
+      "enum": [
+        "plain",
+        "carved",
+        "pixel",
+        "sci_fi",
+        "cartoon"
+      ],
+      "description": "Its look. Absent, as it is, or plain."
+    },
+    "place": {
+      "type": "string",
+      "enum": [
+        "top",
+        "bottom"
+      ],
+      "description": "Where on the screen. Absent, where it is, or the top."
+    },
+    "remove": {
+      "type": "boolean",
+      "description": "Takes it off the HUD."
+    }
+  },
+  "additionalProperties": false
+}

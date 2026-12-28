@@ -1,0 +1,47 @@
+{
+  "type": "object",
+  "properties": {
+    "object": {
+      "type": "string",
+      "maxLength": 64,
+      "description": "The object's id; the Objects tab's row hands it."
+    },
+    "shop": {
+      "type": "string",
+      "maxLength": 64,
+      "description": "The object that becomes the shop, by name or id. A new stall when left out."
+    },
+    "shop_reach": {
+      "type": "number",
+      "minimum": 0.5,
+      "maximum": 100,
+      "description": "How near players must come, in metres."
+    },
+    "sells_itself": {
+      "type": [
+        "boolean",
+        "string"
+      ],
+      "description": "Buys a bag's haul as soon as it is near, with no button.",
+      "maxLength": 5
+    },
+    "price_times": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1000,
+      "description": "How many times an item's worth it pays, for a shop that pays more or less than others."
+    },
+    "charge_price": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1000000000,
+      "description": "What one blasting charge costs, for players who throw them. 0 sells none."
+    },
+    "money": {
+      "type": "string",
+      "maxLength": 64,
+      "description": "Where the game keeps players' money already, such as wallet.coins. Left out, digging keeps its own."
+    }
+  },
+  "additionalProperties": false
+}

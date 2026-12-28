@@ -1,0 +1,227 @@
+{
+  "label": "Dig bag",
+  "version": 1,
+  "description": "Carries what is dug, up to its room, and the money it sells for. Give one to a player, a cart or a truck.",
+  "settings": {
+    "room": {
+      "label": "Room",
+      "kind": {
+        "kind": "number",
+        "min": 0,
+        "max": 1000000
+      },
+      "default": {
+        "number": 0
+      },
+      "description": "How much it holds. 0 takes the room from the game's list of bags, which depots sell."
+    },
+    "to_pack": {
+      "label": "Whole ones go to the pack",
+      "kind": {
+        "kind": "bool"
+      },
+      "default": {
+        "bool": false
+      },
+      "description": "Moves each whole piece into the game's own inventory when it has an item of the same name, such as iron for Iron, for crafting and trading."
+    }
+  },
+  "state": {
+    "dig_bag": {
+      "label": "Dig bag",
+      "fields": {
+        "c1": {
+          "label": "Item 1",
+          "kind": {
+            "kind": "number",
+            "min": 0,
+            "max": 1000000.0,
+            "step": 0.01
+          },
+          "default": {
+            "number": 0
+          }
+        },
+        "c2": {
+          "label": "Item 2",
+          "kind": {
+            "kind": "number",
+            "min": 0,
+            "max": 1000000.0,
+            "step": 0.01
+          },
+          "default": {
+            "number": 0
+          }
+        },
+        "c3": {
+          "label": "Item 3",
+          "kind": {
+            "kind": "number",
+            "min": 0,
+            "max": 1000000.0,
+            "step": 0.01
+          },
+          "default": {
+            "number": 0
+          }
+        },
+        "c4": {
+          "label": "Item 4",
+          "kind": {
+            "kind": "number",
+            "min": 0,
+            "max": 1000000.0,
+            "step": 0.01
+          },
+          "default": {
+            "number": 0
+          }
+        },
+        "c5": {
+          "label": "Item 5",
+          "kind": {
+            "kind": "number",
+            "min": 0,
+            "max": 1000000.0,
+            "step": 0.01
+          },
+          "default": {
+            "number": 0
+          }
+        },
+        "c6": {
+          "label": "Item 6",
+          "kind": {
+            "kind": "number",
+            "min": 0,
+            "max": 1000000.0,
+            "step": 0.01
+          },
+          "default": {
+            "number": 0
+          }
+        },
+        "c7": {
+          "label": "Item 7",
+          "kind": {
+            "kind": "number",
+            "min": 0,
+            "max": 1000000.0,
+            "step": 0.01
+          },
+          "default": {
+            "number": 0
+          }
+        },
+        "c8": {
+          "label": "Item 8",
+          "kind": {
+            "kind": "number",
+            "min": 0,
+            "max": 1000000.0,
+            "step": 0.01
+          },
+          "default": {
+            "number": 0
+          }
+        },
+        "c9": {
+          "label": "Item 9",
+          "kind": {
+            "kind": "number",
+            "min": 0,
+            "max": 1000000.0,
+            "step": 0.01
+          },
+          "default": {
+            "number": 0
+          }
+        },
+        "c10": {
+          "label": "Item 10",
+          "kind": {
+            "kind": "number",
+            "min": 0,
+            "max": 1000000.0,
+            "step": 0.01
+          },
+          "default": {
+            "number": 0
+          }
+        },
+        "c11": {
+          "label": "Item 11",
+          "kind": {
+            "kind": "number",
+            "min": 0,
+            "max": 1000000.0,
+            "step": 0.01
+          },
+          "default": {
+            "number": 0
+          }
+        },
+        "c12": {
+          "label": "Item 12",
+          "kind": {
+            "kind": "number",
+            "min": 0,
+            "max": 1000000.0,
+            "step": 0.01
+          },
+          "default": {
+            "number": 0
+          }
+        },
+        "room": {
+          "label": "Room",
+          "kind": {
+            "kind": "number",
+            "min": 0,
+            "max": 1000000.0,
+            "step": 0.01
+          },
+          "default": {
+            "number": 0
+          }
+        },
+        "used": {
+          "label": "Used",
+          "kind": {
+            "kind": "number",
+            "min": 0,
+            "max": 10000000.0,
+            "step": 0.01
+          },
+          "default": {
+            "number": 0
+          }
+        },
+        "money": {
+          "label": "Money",
+          "kind": {
+            "kind": "number",
+            "min": 0,
+            "max": 1000000000000.0,
+            "step": 0.01
+          },
+          "default": {
+            "number": 0
+          }
+        },
+        "level": {
+          "label": "Bag",
+          "kind": {
+            "kind": "int",
+            "min": 1,
+            "max": 8
+          },
+          "default": {
+            "int": 1
+          }
+        }
+      }
+    }
+  }
+}

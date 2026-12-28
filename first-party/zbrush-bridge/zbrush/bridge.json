@@ -1,0 +1,17 @@
+{
+  "app": "ZBrush",
+  "find": {
+    "macos": [
+      "/Applications/Maxon ZBrush */ZBrush.app/Contents/MacOS/ZBrush",
+      "/Applications/Maxon ZBrush */ZBrushMac.app/Contents/MacOS/ZBrush",
+      "/Applications/ZBrush.app/Contents/MacOS/ZBrush"
+    ],
+    "windows": ["C:/Program Files/Maxon ZBrush */ZBrush.exe"]
+  },
+  "open": ["-script", "${script}"],
+  "job": ["-batch", "-script", "${script}"],
+  "script": "py",
+  "sends": ["glb"],
+  "brings": ["glb"],
+  "get": "https://www.maxon.net/en/zbrush"
+}

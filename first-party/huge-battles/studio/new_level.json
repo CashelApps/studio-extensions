@@ -1,0 +1,9 @@
+{
+ "viewer": "scene",
+ "frame": "changed",
+ "trial": {"tool": "add_level", "values_of": "battles", "args": {"stage": "level"}},
+ "pointer": [
+  {"pick": "ground", "label": "Fight it here", "about": "Click the ground to choose where the new level's battle is fought."}
+ ],
+ "about": "The new level, before it is in your game. Make it adds it as a scene of its own."
+}

@@ -1,0 +1,45 @@
+{
+  "label": "Crowd cue",
+  "version": 1,
+  "description": "Makes a living crowd react when something happens: cheer a goal, run from a blast, gather round a stall or a street act, or start a wave round a stadium. It answers an event, a player coming near, a time of day or a steady beat. Put it on the crowd, or on the thing the crowd reacts to.",
+  "hears": ["crowd_cheer", "crowd_panic", "crowd_gather", "crowd_calm", "goal", "scored", "won", "lost", "lap", "race_over", "wave_started", "wave_over", "explosion", "alarm"],
+  "settings": {
+    "when": {
+      "label": "When",
+      "kind": { "kind": "choice", "options": ["event", "near", "every", "hour"] },
+      "default": { "text": "event" },
+      "description": "event when the event named below is raised; near when a player, or the thing named below, comes close; every on a steady beat; hour once a day at an hour."
+    },
+    "event": {
+      "label": "Event",
+      "kind": { "kind": "text", "max_chars": 64 },
+      "default": { "text": "goal" },
+      "description": "Any event aimed at this object, or one of these raised for the whole game: crowd_cheer, crowd_panic, crowd_gather, crowd_calm, goal, scored, won, lost, lap, race_over, wave_started, wave_over, explosion, alarm."
+    },
+    "who": {
+      "label": "Who comes near",
+      "kind": { "kind": "text", "max_chars": 128 },
+      "default": { "text": "" },
+      "description": "The object id of what has to come near, such as the ball. Empty is any player."
+    },
+    "near": { "label": "How near they come, metres", "kind": { "kind": "number", "min": 0.5, "max": 200 }, "default": { "number": 8 } },
+    "every": { "label": "Seconds between beats", "kind": { "kind": "number", "min": 1, "max": 3600 }, "default": { "number": 30 } },
+    "hour": { "label": "Hour of the day", "kind": { "kind": "number", "min": 0, "max": 24 }, "default": { "number": 12 } },
+    "does": {
+      "label": "What they do",
+      "kind": { "kind": "text", "max_chars": 32 },
+      "default": { "text": "cheer" },
+      "description": "flee, gather, calm, or a move of the crowd's own such as cheer, wave, clap or duck."
+    },
+    "crowd": {
+      "label": "Crowd",
+      "kind": { "kind": "text", "max_chars": 128 },
+      "default": { "text": "" },
+      "description": "The crowd's object id. Empty is every crowd in the game."
+    },
+    "reach": { "label": "How far it reaches, metres", "kind": { "kind": "number", "min": 0, "max": 2000 }, "default": { "number": 0 }, "description": "Only people this near answer. 0 is all of them." },
+    "seconds": { "label": "How long it lasts, seconds", "kind": { "kind": "number", "min": 0.5, "max": 600 }, "default": { "number": 6 } },
+    "spreads": { "label": "How fast it travels, metres a second", "kind": { "kind": "number", "min": 0, "max": 340 }, "default": { "number": 0 }, "description": "0 is everybody at once; 12 rolls a wave round a stadium." },
+    "rest": { "label": "Seconds before it can happen again", "kind": { "kind": "number", "min": 0, "max": 3600 }, "default": { "number": 4 } }
+  }
+}

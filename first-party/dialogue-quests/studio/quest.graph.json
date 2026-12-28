@@ -1,0 +1,126 @@
+{
+  "noun": "quest",
+  "most_nodes": 60,
+  "types": [ { "id": "flow", "label": "What happens next", "tone": "blue" } ],
+  "kinds": [
+    {
+      "id": "start", "label": "Start", "tone": "green", "most": 1, "width": 260,
+      "about": "How a player gets the quest. Each quest has one, and its quest is called what the graph is called.",
+      "title": "by", "body": "offer",
+      "outs": [ { "id": "next", "label": "First step", "type": "flow", "many": false, "needed": true } ],
+      "settings": [
+        { "kind": "choice", "key": "by", "label": "The player gets it", "default": "By talking to them",
+          "options": [ "By talking to them", "By coming near them", "By itself, once its conditions are met", "When something asks for it" ],
+          "about": "Something can ask for it from a story with <<quest_start the_quest>>, or from a script." },
+        { "kind": "object", "key": "who", "label": "Who gives it", "about": "The character they talk to, or the thing or place they come near." },
+        { "kind": "number", "key": "reach", "label": "How near, when they come near", "min": 0.5, "max": 100, "step": 0.5, "default": 3, "unit": "m" },
+        { "kind": "text", "key": "about", "label": "What it is about", "lines": 3, "about": "A sentence for the journal." },
+        { "kind": "text", "key": "offer", "label": "What they say to offer it", "lines": 5, "about": "A line each. Start a line with a name and a colon when someone else says it." },
+        { "kind": "text", "key": "yes", "label": "Answer that takes it", "default": "I'll do it." },
+        { "kind": "text", "key": "no", "label": "Answer that leaves it", "default": "Not now." },
+        { "kind": "text", "key": "accepted", "label": "What they say when it is taken", "lines": 3 },
+        { "kind": "text", "key": "declined", "label": "What they say when it is turned down", "lines": 2 },
+        { "kind": "text", "key": "waiting", "label": "What they say while it is under way", "lines": 3 },
+        { "kind": "text", "key": "later", "label": "What they say afterwards", "lines": 3, "about": "Once it is done and any words of its ending are said." },
+        { "kind": "text", "key": "needs", "label": "Conditions", "lines": 3, "about": "A line each, all of them needed: quest lamp done, standing.mara >= 10, coins.count >= 5, not facts.told_truth." },
+        { "kind": "switch", "key": "together", "label": "Everyone plays it together", "about": "One run for all the players, in place of one for each." },
+        { "kind": "switch", "key": "hints", "label": "Show how people take an answer", "default": true, "about": "After an answer that changes how someone feels about the player: Mara likes that." },
+        { "kind": "choice", "key": "again", "label": "It can be taken again", "options": [ "If it failed", "Always", "Never" ], "default": "If it failed" },
+        { "kind": "text", "key": "fails", "label": "It fails if", "lines": 3, "about": "A line each: lose wagon, down, leave harbour beyond 60, or a test such as standing.mara <= -50." }
+      ]
+    },
+    {
+      "id": "objective", "label": "Objective", "tone": "blue", "width": 260,
+      "about": "Something for the player to do: up to four tasks, all of them or any one.",
+      "title": "title", "body": "tasks",
+      "ins": [ { "id": "in", "type": "flow" } ],
+      "outs": [
+        { "id": "next", "label": "Done", "type": "flow", "many": false, "needed": true },
+        { "id": "late", "label": "Too late", "type": "flow", "many": false }
+      ],
+      "settings": [
+        { "kind": "text", "key": "title", "label": "Name", "about": "The heading over its tasks in the tracker and the journal." },
+        { "kind": "text", "key": "tasks", "label": "Tasks", "lines": 5,
+          "about": "A line each, with what the player is told after a colon: talk mara, reach dock within 4, stay dock 10, collect lamp 3: Find three lamps, deliver lamp 3 to mara, defeat wolf, defend gate 90, survive 60, ride boat, leave harbour beyond 30, until coins.count >= 5." },
+        { "kind": "switch", "key": "any", "label": "Any one of them is enough" },
+        { "kind": "text", "key": "lines", "label": "What people say", "lines": 4, "about": "What the people it talks to say, a line each: Mara: You came back!" },
+        { "kind": "number", "key": "seconds", "label": "Time limit", "min": 0, "max": 3600, "step": 5, "default": 0, "unit": "s", "about": "0 for none. When time runs out the quest goes on from Too late, or fails if nothing is joined there." },
+        { "kind": "text", "key": "note", "label": "Journal note", "lines": 3, "about": "What the journal says once the player gets here." }
+      ]
+    },
+    {
+      "id": "choice", "label": "Choice", "tone": "purple", "width": 280,
+      "about": "Someone asks the player something, and each answer leads its own way.",
+      "title": "who", "body": "asks",
+      "ins": [ { "id": "in", "type": "flow" } ],
+      "rows": { "list": "options", "label": "words", "type": "flow", "many": false, "needed": true },
+      "settings": [
+        { "kind": "object", "key": "who", "label": "Who asks" },
+        { "kind": "text", "key": "asks", "label": "What they say", "lines": 4, "about": "A line each." },
+        { "kind": "list", "key": "options", "label": "Answers", "about": "Two to four.", "item": [
+          { "kind": "text", "key": "words", "label": "Answer" },
+          { "kind": "text", "key": "reply", "label": "What they say back", "lines": 2 },
+          { "kind": "text", "key": "changes", "label": "What it changes", "lines": 3, "about": "A line each: standing.mara +10, facts.told_truth = yes, coins.count -5." },
+          { "kind": "text", "key": "needs", "label": "Only offered when", "lines": 2, "about": "Conditions, a line each, such as coins.count >= 5." }
+        ] },
+        { "kind": "text", "key": "title", "label": "Name", "about": "What the tracker says, such as Decide who to believe." },
+        { "kind": "text", "key": "note", "label": "Journal note", "lines": 3 }
+      ]
+    },
+    {
+      "id": "race", "label": "Whichever first", "tone": "yellow", "width": 280,
+      "about": "Several things the player could do. The first they do decides where the quest goes.",
+      "title": "title",
+      "ins": [ { "id": "in", "type": "flow" } ],
+      "rows": { "list": "routes", "label": "task", "type": "flow", "many": false, "needed": true },
+      "settings": [
+        { "kind": "text", "key": "title", "label": "Name" },
+        { "kind": "list", "key": "routes", "label": "Things that could happen", "about": "Two to four.", "item": [
+          { "kind": "text", "key": "task", "label": "Task", "about": "Such as defeat wolf: Fight the wolf, or leave forest beyond 60: Slip away." }
+        ] },
+        { "kind": "text", "key": "note", "label": "Journal note", "lines": 3 }
+      ]
+    },
+    {
+      "id": "check", "label": "Check", "tone": "grey", "width": 260,
+      "about": "Looks at what the player did before, and goes the first way that is true. The player doesn't see it.",
+      "ins": [ { "id": "in", "type": "flow" } ],
+      "outs": [ { "id": "otherwise", "label": "Otherwise", "type": "flow", "many": false, "needed": true } ],
+      "rows": { "list": "cases", "label": "test", "type": "flow", "many": false, "needed": true },
+      "settings": [
+        { "kind": "list", "key": "cases", "label": "Is it true that", "about": "One to four, the first true one winning.", "item": [
+          { "kind": "text", "key": "test", "label": "Condition", "about": "standing.mara >= 10, facts.told_truth, coins.count >= 5, quest lamp done, quest lamp ended burned_mill." }
+        ] }
+      ]
+    },
+    {
+      "id": "change", "label": "Consequence", "tone": "grey", "width": 260,
+      "about": "Changes something in the game, or writes a journal note, and goes straight on.",
+      "body": "changes",
+      "ins": [ { "id": "in", "type": "flow" } ],
+      "outs": [ { "id": "next", "type": "flow", "many": false, "needed": true } ],
+      "settings": [
+        { "kind": "text", "key": "changes", "label": "What changes", "lines": 5, "about": "A line each: coins.count +10, standing.mara -20, facts.mill_burned = yes, or an object's own state, such as gate.door.open = yes." },
+        { "kind": "text", "key": "note", "label": "Journal note", "lines": 3 }
+      ]
+    },
+    {
+      "id": "ending", "label": "Ending", "tone": "red", "width": 260,
+      "about": "One way the quest ends. A quest may have several, and other quests can ask which one a player got.",
+      "title": "title", "body": "says",
+      "ins": [ { "id": "in", "type": "flow" } ],
+      "settings": [
+        { "kind": "text", "key": "title", "label": "Name", "about": "Such as The Mill Burns." },
+        { "kind": "choice", "key": "outcome", "label": "The quest is", "options": [ "Done", "Failed" ], "default": "Done" },
+        { "kind": "text", "key": "says", "label": "What the journal says", "lines": 4 },
+        { "kind": "text", "key": "lines", "label": "What the giver says after it", "lines": 3 },
+        { "kind": "text", "key": "changes", "label": "Rewards and changes", "lines": 4, "about": "A line each: coins.count +50, standing.mara +10." }
+      ]
+    }
+  ],
+  "buttons": [
+    { "kind": "button", "label": "Put it in the game", "tool": "build_quest", "about": "Checks this quest, then writes everything it needs into the game." },
+    { "kind": "button", "label": "Check it", "tool": "check_quest", "about": "Marks anything that would leave a player stuck, and lists its endings." },
+    { "kind": "button", "label": "Try it", "tool": "try_quest", "args": { "act": "restart" }, "about": "Plays it here, a step at a time, without the game." }
+  ]
+}

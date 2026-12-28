@@ -1,0 +1,75 @@
+{
+  "type": "object",
+  "properties": {
+    "skipper_boat": {
+      "type": "string",
+      "description": "The boat, by its id or name."
+    },
+    "skipper_mode": {
+      "type": "string",
+      "enum": [
+        "round",
+        "follow",
+        "chase",
+        "flee",
+        "hold",
+        "none"
+      ],
+      "description": "What the skipper does: round, follow, chase, flee, hold, or none to give the helm back to the players."
+    },
+    "skipper_marks": {
+      "type": "string",
+      "maxLength": 400,
+      "description": "The objects she sails round, in order, split by commas."
+    },
+    "skipper_target": {
+      "type": "string",
+      "description": "The boat or object she follows, chases or runs from. The nearest boat with a player aboard when empty."
+    },
+    "skipper_distance": {
+      "type": "number",
+      "minimum": 5,
+      "maximum": 300,
+      "description": "How many metres she keeps from it, or how near it may come before she runs."
+    },
+    "skipper_throttle": {
+      "type": "number",
+      "minimum": 0.1,
+      "maximum": 1,
+      "description": "How much of her motor she uses, from 0 to 1."
+    },
+    "row": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "words": {
+          "type": "string"
+        },
+        "fix": {
+          "type": "string"
+        },
+        "object": {
+          "type": "string"
+        }
+      },
+      "description": "A row of the page's table, given by its buttons."
+    },
+    "laps": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 1000,
+      "description": "How many times round before she stops; 0 for ever."
+    },
+    "power": {
+      "type": "number",
+      "minimum": 0.2,
+      "maximum": 3,
+      "description": "How strong her motor is against her design's: 1 is the same. For an easier or harder rival."
+    }
+  }
+}

@@ -1,0 +1,6 @@
+{
+ "viewer": "scene",
+ "eyes": "player",
+ "trial": {"tool": "add_battle_screens", "values_of": "battles", "args": {"stage": "screens"}},
+ "about": "Your game as the player sees it, with these screens on. Click in to play it."
+}

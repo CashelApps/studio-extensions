@@ -1,0 +1,125 @@
+{
+  "type": "object",
+  "properties": {
+    "fighter": {
+      "type": "string",
+      "maxLength": 24,
+      "description": "The fighter's id in the encounter book. Absent or empty, the one picked in the window."
+    },
+    "new": {
+      "type": "boolean",
+      "description": "Makes a new fighter."
+    },
+    "from": {
+      "type": "string",
+      "enum": [
+        "soldier",
+        "archer",
+        "critter",
+        "guardian",
+        "beast",
+        "caster",
+        "engine",
+        "duelist",
+        "summoner",
+        "twins",
+        "patrol",
+        "swarm"
+      ],
+      "description": "With new, the ready-made sheet it starts from. Soldier if absent."
+    },
+    "copy": {
+      "type": "boolean",
+      "description": "Makes a copy of the fighter."
+    },
+    "remove": {
+      "type": "boolean",
+      "description": "Takes the fighter out."
+    },
+    "scene": {
+      "type": "boolean",
+      "description": "With remove, whether the objects that fight as it leave the scene too. True if absent."
+    },
+    "name": {
+      "type": "string",
+      "maxLength": 40,
+      "description": "What it is called."
+    },
+    "title": {
+      "type": "string",
+      "maxLength": 60,
+      "description": "The line under a boss's name on its bar."
+    },
+    "role": {
+      "type": "string",
+      "enum": [
+        "boss",
+        "elite",
+        "soldier",
+        "shooter",
+        "helper"
+      ],
+      "description": "boss, elite, soldier, shooter or helper. A boss has the big bar and never waits for its turn."
+    },
+    "object": {
+      "type": "string",
+      "maxLength": 64,
+      "description": "The id of the template object that waves and helpers copy."
+    },
+    "health": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 999,
+      "description": "How much health it has."
+    },
+    "sight": {
+      "type": "number",
+      "minimum": 1,
+      "maximum": 500,
+      "description": "How far off it notices a player. In metres."
+    },
+    "keep": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 200,
+      "description": "How far from the player it fights. In metres."
+    },
+    "wait": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 200,
+      "description": "How far off it circles while others have their turn. In metres."
+    },
+    "speed": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 60,
+      "description": "How fast it walks. In metres a second."
+    },
+    "turn": {
+      "type": "number",
+      "minimum": 10,
+      "maximum": 3600,
+      "description": "How fast it turns. Slower is easier to get behind. In degrees a second."
+    },
+    "stance": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 9999,
+      "description": "How many points of hits stagger it. 0 means never."
+    },
+    "stance_back": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 9999,
+      "description": "How fast its stance fills again. In points a second."
+    },
+    "stagger": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 20,
+      "description": "How long it stands helpless once its stance breaks. In seconds."
+    }
+  },
+  "additionalProperties": false
+}

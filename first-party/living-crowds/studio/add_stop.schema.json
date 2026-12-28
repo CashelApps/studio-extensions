@@ -1,0 +1,39 @@
+{
+  "type": "object",
+  "properties": {
+    "object": {
+      "type": "string",
+      "description": "One object's id: a stall, a busker, a shop window or a bench."
+    },
+    "objects": {
+      "type": "array",
+      "description": "What they stop at. The chosen object if unset.",
+      "items": {
+        "type": "string",
+        "description": "An object's id."
+      },
+      "minItems": 1,
+      "maxItems": 32
+    },
+    "share": {
+      "type": "number",
+      "description": "The share of people passing who stop, 0 to 1; 0.3 if unset.",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "does": {
+      "type": "string",
+      "description": "What they do there: look, talk, sit, cheer, dance or a clip of their model's by name; look if unset.",
+      "maxLength": 32
+    },
+    "stays": {
+      "type": "array",
+      "items": {
+        "type": "number"
+      },
+      "minItems": 2,
+      "maxItems": 2,
+      "description": "The shortest and longest they stay, in seconds; 4 to 12 if unset."
+    }
+  }
+}

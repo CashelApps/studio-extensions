@@ -1,0 +1,6 @@
+{
+ "viewer": "scene",
+ "frame": "changed",
+ "trial": {"tool": "set_up_battle", "values_of": "battles", "args": {"stage": "new"}},
+ "about": "The battle picked, on the game's own ground. Make it keeps it. Play shows how it goes."
+}

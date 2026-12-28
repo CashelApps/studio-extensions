@@ -1,0 +1,14 @@
+{
+ "viewer": "scene",
+ "trial": {
+  "tool": "show",
+  "values_of": "book",
+  "args": {
+   "of": "rarities"
+  }
+ },
+ "make": false,
+ "play": true,
+ "tick": 30,
+ "about": "A piece of gear of each rarity as it drops, with its glow and beam. Drag to look round them."
+}

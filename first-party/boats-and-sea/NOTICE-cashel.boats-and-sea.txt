@@ -1,0 +1,13 @@
+Boats and Sea (cashel.boats-and-sea), made by Cashel.
+
+Everything in it is written and drawn from scratch: the rules, the hulls
+and sails, the gauges and the Dockyard. It holds no code, models, pictures
+or sounds from any other plugin, game or engine.
+
+Wind forces and wave heights follow the Beaufort and Douglas sea scales,
+which weather services publish. Hull speed, lift and flooding follow the
+standard formulas of naval architecture.
+
+Like Cashel Studio and its engine, the plugin may not be copied, passed
+on, taken apart, or used to build or train another engine, tool or AI
+model.

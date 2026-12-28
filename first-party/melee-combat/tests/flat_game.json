@@ -1,0 +1,133 @@
+{
+  "about": "A 2D game's player and a crab become fighters, with blows sized to a few hearts",
+  "space": "2d",
+  "start": [
+    {
+      "edit": "create_scene",
+      "scene": "main",
+      "name": "Main"
+    },
+    {
+      "edit": "create_object",
+      "object": "hero",
+      "name": "Hero",
+      "parent": {
+        "scene": "main"
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "hero",
+        "key": "position"
+      },
+      "value": {
+        "vector": [
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "hero",
+        "key": "player"
+      },
+      "value": {
+        "int": 1
+      }
+    },
+    {
+      "edit": "attach_behaviour",
+      "object": "hero",
+      "behaviour": "health",
+      "kind": "health"
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "behaviour",
+        "object": "hero",
+        "behaviour": "health",
+        "key": "most"
+      },
+      "value": {
+        "int": 5
+      }
+    },
+    {
+      "edit": "create_object",
+      "object": "crab",
+      "name": "Crab",
+      "parent": {
+        "scene": "main"
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "crab",
+        "key": "position"
+      },
+      "value": {
+        "vector": [
+          3,
+          0
+        ]
+      }
+    },
+    {
+      "edit": "attach_behaviour",
+      "object": "crab",
+      "behaviour": "health",
+      "kind": "health"
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "behaviour",
+        "object": "crab",
+        "behaviour": "health",
+        "key": "most"
+      },
+      "value": {
+        "int": 3
+      }
+    }
+  ],
+  "steps": [
+    {
+      "tool": "make_fighter",
+      "arguments": {
+        "style": "claws",
+        "object": "crab"
+      },
+      "expect": {
+        "says": "Crab can fight now, with the claws style",
+        "changes": true
+      }
+    },
+    {
+      "tool": "make_fighter",
+      "arguments": {
+        "style": "fists"
+      },
+      "expect": {
+        "says": "Hero can fight now",
+        "changes": true,
+        "game_has": "cashel.melee_combat.looks"
+      }
+    },
+    {
+      "tool": "list_fighters",
+      "expect": {
+        "says": "2 fighters",
+        "changes": false
+      }
+    }
+  ]
+}

@@ -1,0 +1,162 @@
+{
+  "label": "Battle hero",
+  "version": 1,
+  "description": "A character who fights in a huge battle: its blows fell soldiers in the regiments it reaches, the regiments round it hurt it back, and its own army takes heart near it. Put it on a player's character or an AI one with health.",
+  "settings": {
+    "army": {
+      "label": "Fights for army",
+      "description": "Whose side it is on, 1 to 4.",
+      "kind": {
+        "kind": "int",
+        "min": 1,
+        "max": 4
+      },
+      "default": {
+        "int": 1
+      }
+    },
+    "action": {
+      "label": "Attack control",
+      "description": "The control that swings, such as attack. Empty swings by itself at enemies in reach.",
+      "kind": {
+        "kind": "text",
+        "max_chars": 32
+      },
+      "default": {
+        "text": "attack"
+      }
+    },
+    "every": {
+      "label": "Seconds between blows",
+      "description": "The shortest time from one blow to the next.",
+      "kind": {
+        "kind": "number",
+        "min": 0.05,
+        "max": 60,
+        "step": 0.01
+      },
+      "default": {
+        "number": 0.6
+      }
+    },
+    "reach": {
+      "label": "Reach",
+      "description": "How far from it a blow lands, metres.",
+      "kind": {
+        "kind": "number",
+        "min": 0.5,
+        "max": 100,
+        "step": 0.1
+      },
+      "default": {
+        "number": 3
+      }
+    },
+    "fells": {
+      "label": "Soldiers a blow",
+      "description": "How many ordinary soldiers a blow fells.",
+      "kind": {
+        "kind": "number",
+        "min": 0,
+        "max": 1000,
+        "step": 0.1
+      },
+      "default": {
+        "number": 4
+      }
+    },
+    "frightens": {
+      "label": "Fright",
+      "description": "How much heart a blow takes from the regiment it lands on.",
+      "kind": {
+        "kind": "number",
+        "min": 0,
+        "max": 100,
+        "step": 0.1
+      },
+      "default": {
+        "number": 3
+      }
+    },
+    "hurt": {
+      "label": "Hurt by a crowd",
+      "description": "Health it loses a second when enemies are all round it. 0 leaves its harm to the game.",
+      "kind": {
+        "kind": "number",
+        "min": 0,
+        "max": 10000,
+        "step": 0.1
+      },
+      "default": {
+        "number": 6
+      }
+    },
+    "inspires": {
+      "label": "Heart it gives",
+      "description": "Morale a second its own regiments near it get back.",
+      "kind": {
+        "kind": "number",
+        "min": 0,
+        "max": 100,
+        "step": 0.1
+      },
+      "default": {
+        "number": 1.5
+      }
+    },
+    "inspire_reach": {
+      "label": "How far its heart reaches",
+      "description": "Metres.",
+      "kind": {
+        "kind": "number",
+        "min": 0,
+        "max": 1000,
+        "step": 0.1
+      },
+      "default": {
+        "number": 30
+      }
+    }
+  },
+  "state": {
+    "battle_hero": {
+      "label": "Battle hero",
+      "fields": {
+        "wait": {
+          "label": "Seconds to its next blow",
+          "kind": {
+            "kind": "number",
+            "min": 0,
+            "max": 1000,
+            "step": 0.0001
+          },
+          "default": {
+            "number": 0
+          }
+        },
+        "fells": {
+          "label": "Soldiers it has felled",
+          "kind": {
+            "kind": "int",
+            "min": 0,
+            "max": 1000000000
+          },
+          "default": {
+            "int": 0
+          }
+        },
+        "pressed_by": {
+          "label": "Enemy regiments on it",
+          "kind": {
+            "kind": "int",
+            "min": 0,
+            "max": 1000
+          },
+          "default": {
+            "int": 0
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,254 @@
+{
+  "about": "Everything a page can watch plays on a copy of the game, and a press shows what it names and nothing else",
+  "space": "3d",
+  "start": [
+    {
+      "edit": "create_scene",
+      "scene": "main",
+      "name": "Main"
+    },
+    {
+      "edit": "create_object",
+      "object": "hero",
+      "name": "Hero",
+      "parent": {
+        "scene": "main"
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "hero",
+        "key": "position"
+      },
+      "value": {
+        "vector3": [
+          0,
+          0.9,
+          0
+        ]
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "hero",
+        "key": "player"
+      },
+      "value": {
+        "int": 1
+      }
+    }
+  ],
+  "steps": [
+    {
+      "tool": "practice",
+      "arguments": {
+        "show": "blow",
+        "blow": "uppercut"
+      },
+      "expect": {
+        "stops": "Press Make the fighter first"
+      }
+    },
+    {
+      "tool": "make_fighter",
+      "arguments": {
+        "style": "sword"
+      },
+      "expect": {
+        "says": "can fight now",
+        "changes": true
+      }
+    },
+    {
+      "tool": "practice",
+      "arguments": {
+        "show": "moves",
+        "style": "sword",
+        "string": "cut, rise, cleave"
+      },
+      "expect": {
+        "says": "only cut, rise, cleave",
+        "changes": true,
+        "game_has": "object(hero-3)"
+      }
+    },
+    {
+      "tool": "practice",
+      "arguments": {
+        "show": "moves",
+        "from": "style",
+        "style": "sword",
+        "drill": "",
+        "against": "parries"
+      },
+      "expect": {
+        "says": "partner that parries",
+        "changes": true
+      }
+    },
+    {
+      "tool": "practice",
+      "arguments": {
+        "show": "moves",
+        "style": "sword",
+        "string": "cut, nothing_called_this"
+      },
+      "expect": {
+        "says": "played against a partner",
+        "changes": true
+      }
+    },
+    {
+      "tool": "practice",
+      "arguments": {
+        "show": "moves",
+        "from": "fighter",
+        "fighter": "hero",
+        "style": "fists"
+      },
+      "expect": {
+        "says": "Hero, played against a partner",
+        "changes": true
+      }
+    },
+    {
+      "tool": "practice",
+      "arguments": {
+        "show": "blow",
+        "blow": "uppercut"
+      },
+      "expect": {
+        "says": "One uppercut over and over",
+        "changes": true
+      }
+    },
+    {
+      "tool": "practice",
+      "arguments": {
+        "show": "blow",
+        "blow": "kik"
+      },
+      "expect": {
+        "stops": "`blow` should be one of"
+      }
+    },
+    {
+      "tool": "practice",
+      "arguments": {
+        "show": "bout",
+        "one": "spear",
+        "two": "claws",
+        "bout_nth": 4
+      },
+      "expect": {
+        "says": "Spear in blue against Claws in orange",
+        "changes": true
+      }
+    },
+    {
+      "tool": "practice",
+      "arguments": {
+        "show": "bars"
+      },
+      "expect": {
+        "stops": "play on a copy of the game"
+      }
+    },
+    {
+      "tool": "pick",
+      "arguments": {
+        "show": "fighter",
+        "fighter": "hero",
+        "style": "fists",
+        "page": "frames"
+      },
+      "expect": {
+        "changes": false
+      }
+    },
+    {
+      "tool": "pick",
+      "arguments": {
+        "show": "page",
+        "page": "make",
+        "style": "fists"
+      },
+      "expect": {
+        "changes": false
+      }
+    },
+    {
+      "tool": "pick",
+      "arguments": {
+        "show": "string",
+        "row": {
+          "move": "cut"
+        },
+        "string": "rise",
+        "style": "fists"
+      },
+      "expect": {
+        "changes": false
+      }
+    },
+    {
+      "tool": "pick",
+      "arguments": {
+        "show": "string",
+        "string": "",
+        "style": "fists"
+      },
+      "expect": {
+        "changes": false
+      }
+    },
+    {
+      "tool": "pick",
+      "arguments": {
+        "show": "blow",
+        "row": {
+          "blow": "bite"
+        },
+        "blow": "jab"
+      },
+      "expect": {
+        "changes": false
+      }
+    },
+    {
+      "tool": "pick",
+      "arguments": {
+        "show": "blow",
+        "blow": "bitte"
+      },
+      "expect": {
+        "stops": "`blow` should be one of"
+      }
+    },
+    {
+      "tool": "frame_data",
+      "arguments": {
+        "style": "sword",
+        "string": "cut"
+      },
+      "expect": {
+        "says": "Sword: 13 moves",
+        "changes": false
+      }
+    },
+    {
+      "tool": "list_blows",
+      "arguments": {
+        "blow": "bite"
+      },
+      "expect": {
+        "says": "24 kinds of blow",
+        "changes": false
+      }
+    }
+  ]
+}

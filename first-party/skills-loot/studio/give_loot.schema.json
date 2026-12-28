@@ -1,0 +1,60 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "object": {
+      "type": "string",
+      "description": "What gives the loot, by its id: a foe, a chest, a barrel, a shrine."
+    },
+    "table": {
+      "type": "string",
+      "description": "The loot table of the book it gives from."
+    },
+    "when": {
+      "type": "string",
+      "enum": [
+        "beaten",
+        "opened",
+        "touched",
+        "asked"
+      ],
+      "description": "What makes it give. Left out, beaten for what has health and opened for what hasn't."
+    },
+    "into": {
+      "type": "string",
+      "enum": [
+        "world",
+        "own_pack",
+        "finder"
+      ],
+      "description": "Where the loot goes: on the ground, into its own pack for the chest screen, or straight to whoever earned it."
+    },
+    "level": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 100000,
+      "description": "The level of what it gives. Left out, its own, or that of whoever opens it."
+    },
+    "scatter": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 50,
+      "description": "How wide the loot falls, in tiles (metres in 3D)."
+    },
+    "shares": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1000,
+      "description": "How near other players must be to have the experience too."
+    },
+    "key": {
+      "type": "string",
+      "description": "The item that unlocks it, by its id: opening it takes one from the hero's bag. Empty for one that isn't locked."
+    },
+    "clip": {
+      "type": "string",
+      "maxLength": 32,
+      "description": "The animation of its own model or sprite it plays as it opens. Left out, one called open, when it has one."
+    }
+  }
+}

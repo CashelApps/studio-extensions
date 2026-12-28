@@ -1,0 +1,14 @@
+{
+ "viewer": "scene",
+ "trial": {
+  "tool": "show",
+  "values_of": "abilities",
+  "args": {
+   "of": "ability"
+  }
+ },
+ "make": false,
+ "play": true,
+ "tick": 66,
+ "about": "The ability on the form, used again and again on a practice ground. Drag to look round it."
+}

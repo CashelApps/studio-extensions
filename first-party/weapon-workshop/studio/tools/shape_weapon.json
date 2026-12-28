@@ -1,0 +1,53 @@
+{
+  "type": "object",
+  "properties": {
+    "kind": {
+      "type": "string",
+      "enum": ["pistol", "compact", "rifle", "marksman", "shotgun", "launcher", "ray", "foam", "crossbow"],
+      "description": "The kind of weapon."
+    },
+    "name": {"type": "string", "description": "What to call it."},
+    "style": {
+      "type": "string",
+      "enum": ["field", "sci_fi", "toy", "low_poly", "pixel", "storybook"],
+      "description": "The style it is drawn in; the kit's own when left out."
+    },
+    "seed": {"type": "integer", "minimum": 0, "maximum": 999999, "description": "Another number draws another."},
+    "length": {"type": "number", "minimum": 0.6, "maximum": 1.6, "description": "How long it is, beside the usual 1."},
+    "bulk": {"type": "number", "minimum": 0.75, "maximum": 1.4, "description": "How thick it is, beside the usual 1."},
+    "barrel": {"type": "number", "minimum": 0.7, "maximum": 1.8, "description": "How long its barrel is, beside the usual 1."},
+    "rake": {"type": "number", "minimum": 4, "maximum": 32, "description": "How far its grip leans back, degrees."},
+    "wear": {"type": "number", "minimum": 0, "maximum": 1, "description": "How worn it looks, 0 to 1."},
+    "wood": {"type": "boolean", "description": "Whether its furniture is wood."},
+    "parts": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "dot",
+          "ring",
+          "scope",
+          "quiet",
+          "brake",
+          "flare",
+          "long_barrel",
+          "foregrip",
+          "angled",
+          "legs",
+          "light",
+          "box_mag",
+          "drum",
+          "cell",
+          "stock",
+          "frame_stock",
+          "charm"
+        ]
+      },
+      "maxItems": 6,
+      "description": "Kinds of part to shape with it, up to 6."
+    },
+    "give": {"type": "boolean", "description": "Whether the player carries it. Yes unless you say."},
+    "id": {"type": "string", "description": "Draws this weapon of the kit again with these sliders, rather than a new one."}
+  },
+  "additionalProperties": false
+}

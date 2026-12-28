@@ -1,0 +1,9 @@
+{
+  "type": "object",
+  "properties": {
+    "object": { "type": "string", "description": "The id of the object whose tree brain thinks with the tree." },
+    "tree": { "type": "string", "description": "The tree as one line or an indented outline, such as first(all(sees player, flee), patrol 6). Press Words to see the available nodes." }
+  },
+  "required": ["tree"],
+  "additionalProperties": false
+}

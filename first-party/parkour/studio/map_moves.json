@@ -1,0 +1,11 @@
+{
+  "type": "object",
+  "properties": {
+    "object": { "type": "string", "description": "The character. Absent, the one that has parkour." },
+    "at": { "type": "array", "minItems": 3, "maxItems": 3, "items": { "type": "number" }, "description": "The middle of the part of the scene to map, x, y and z. Absent, round the character." },
+    "wide": { "type": "number", "minimum": 4, "maximum": 400, "description": "How wide a square to map, in metres. Absent, all that stands near the character, up to 110. A smaller one shows more detail." },
+    "start": { "type": "string", "description": "The id of an object to set out from, such as a checkpoint or a platform. Absent, where the character starts." },
+    "who": { "type": "string", "description": "The character the plugin's own window shows. Leave it out and use object." }
+  },
+  "additionalProperties": false
+}

@@ -1,0 +1,10 @@
+{
+  "type": "object",
+  "properties": {
+    "quest": {
+      "type": "string",
+      "maxLength": 80,
+      "description": "Only this quest, by its title or id. Every quest of the game unless you say."
+    }
+  }
+}

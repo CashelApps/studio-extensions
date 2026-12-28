@@ -1,0 +1,439 @@
+{
+  "theme": "studio",
+  "mode": "studio",
+  "nav": "sidebar",
+  "pages": [
+    {
+      "id": "add",
+      "title": "Add a shot",
+      "icon": "plus",
+      "group": "Camera",
+      "ui": [
+        {
+          "split": "kind_and_settings",
+          "panels": [
+            {
+              "label": "Kind",
+              "min": 240,
+              "start": 360,
+              "ui": [
+                {
+                  "astryx": "Section",
+                  "props": {"title": "Kind of shot", "kind": "Controls", "note": "Pick one", "padding": 4},
+                  "children": [
+                    {
+                      "astryx": "RadioList",
+                      "key": "kind",
+                      "default": "follow",
+                      "props": {"label": "Kind of shot", "isLabelHidden": true},
+                      "children": [
+                        {
+                          "astryx": "RadioListItem",
+                          "props": {
+                            "value": "follow",
+                            "label": "Follow",
+                            "description": "Behind and above what it follows, catching up smoothly."
+                          }
+                        },
+                        {
+                          "astryx": "RadioListItem",
+                          "props": {
+                            "value": "behind",
+                            "label": "Behind",
+                            "description": "Over the shoulder, turning as it turns."
+                          }
+                        },
+                        {
+                          "astryx": "RadioListItem",
+                          "props": {
+                            "value": "side_scroller",
+                            "label": "Side-scroller",
+                            "description": "From the side, waiting until it leaves a dead zone and looking ahead."
+                          }
+                        },
+                        {
+                          "astryx": "RadioListItem",
+                          "props": {
+                            "value": "top_down",
+                            "label": "Top-down",
+                            "description": "High above, looking down at it."
+                          }
+                        },
+                        {
+                          "astryx": "RadioListItem",
+                          "props": {
+                            "value": "isometric",
+                            "label": "Isometric",
+                            "description": "A narrow lens from a corner, like a tactics or city game."
+                          }
+                        },
+                        {
+                          "astryx": "RadioListItem",
+                          "props": {
+                            "value": "group",
+                            "label": "Group",
+                            "description": "Backs off to keep every player in view."
+                          }
+                        },
+                        {
+                          "astryx": "RadioListItem",
+                          "props": {
+                            "value": "rail",
+                            "label": "Rail",
+                            "description": "Rides a path of posts beside it, like a dolly."
+                          }
+                        },
+                        {
+                          "astryx": "RadioListItem",
+                          "props": {
+                            "value": "room",
+                            "label": "Room",
+                            "description": "A fixed view that shows while it is inside the chosen room."
+                          }
+                        },
+                        {
+                          "astryx": "RadioListItem",
+                          "props": {
+                            "value": "cutscene",
+                            "label": "Cutscene",
+                            "description": "Starts off; a script turns it on for a moment, then off."
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "label": "Settings",
+              "min": 300,
+              "start": 560,
+              "ui": [
+                {
+                  "astryx": "VStack",
+                  "props": {"gap": 4},
+                  "children": [
+                    {
+                      "astryx": "Text",
+                      "props": {"type": "supporting"},
+                      "children": "Choose an object in the game first to follow it, or a room's object for a room shot. With nothing chosen it follows the player."
+                    },
+                    {
+                      "astryx": "Section",
+                      "props": {
+                        "title": "How it moves",
+                        "kind": "Controls",
+                        "note": "Kept for this game",
+                        "padding": 4
+                      },
+                      "children": [
+                        {
+                          "astryx": "VStack",
+                          "props": {"gap": 3},
+                          "children": [
+                            {
+                              "astryx": "Switch",
+                              "key": "custom",
+                              "default": false,
+                              "props": {
+                                "label": "Set it myself",
+                                "description": "Off, the shot keeps its kind's own priority, blend and smoothing."
+                              }
+                            },
+                            {
+                              "astryx": "VStack",
+                              "when": {"key": "custom", "is": true},
+                              "props": {"gap": 3},
+                              "children": [
+                                {
+                                  "astryx": "Slider",
+                                  "key": "priority",
+                                  "default": 10,
+                                  "props": {
+                                    "label": "Priority",
+                                    "description": "The live shot with the highest priority shows.",
+                                    "min": 0,
+                                    "max": 200,
+                                    "step": 1,
+                                    "valueDisplay": "text"
+                                  }
+                                },
+                                {
+                                  "astryx": "Slider",
+                                  "key": "blend",
+                                  "default": 1,
+                                  "props": {
+                                    "label": "Blend in, seconds",
+                                    "description": "0 cuts straight to it.",
+                                    "min": 0,
+                                    "max": 4,
+                                    "step": 0.05,
+                                    "valueDisplay": "text"
+                                  }
+                                },
+                                {
+                                  "astryx": "Selector",
+                                  "key": "ease",
+                                  "default": "ease_in_out",
+                                  "props": {
+                                    "label": "Blend ease",
+                                    "options": [
+                                      {"value": "ease_in_out", "label": "Ease in and out"},
+                                      {"value": "linear", "label": "Linear"},
+                                      {"value": "ease_in", "label": "Ease in"},
+                                      {"value": "ease_out", "label": "Ease out"},
+                                      {"value": "overshoot", "label": "Overshoot"},
+                                      {"value": "cut", "label": "Cut"}
+                                    ]
+                                  }
+                                },
+                                {
+                                  "astryx": "Slider",
+                                  "key": "lag",
+                                  "default": 0.25,
+                                  "props": {
+                                    "label": "Follow lag, seconds",
+                                    "description": "How long it takes to catch up; 0 sticks to it.",
+                                    "min": 0,
+                                    "max": 1.5,
+                                    "step": 0.01,
+                                    "valueDisplay": "text"
+                                  }
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "astryx": "HStack",
+                      "props": {"gap": 2},
+                      "children": [
+                        {
+                          "astryx": "Button",
+                          "run": "add_camera_shot",
+                          "props": {"label": "Add shot", "variant": "primary", "icon": "camera"}
+                        },
+                        {
+                          "astryx": "Button",
+                          "run": "check_cameras",
+                          "props": {"label": "Check cameras", "variant": "secondary", "icon": "shieldCheck"}
+                        }
+                      ]
+                    },
+                    {
+                      "astryx": "Card",
+                      "when": {"key": "said", "not": ""},
+                      "props": {"variant": "muted", "padding": 3, "elevation": "none"},
+                      "children": [
+                        {
+                          "astryx": "HStack",
+                          "props": {"gap": 2, "vAlign": "start"},
+                          "children": [
+                            {"astryx": "Icon", "props": {"icon": "camera", "color": "accent"}},
+                            {"astryx": "Text", "bind": {"children": "said"}}
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "shots",
+      "title": "Shots",
+      "icon": "camera",
+      "group": "Camera",
+      "count": {"bind": "shot_count"},
+      "ui": [
+        {
+          "astryx": "EmptyState",
+          "when": {"key": "shots", "is": []},
+          "props": {
+            "title": "No camera shots yet",
+            "icon": "camera",
+            "description": "Each shot is one way of seeing the game. Add one, or refresh if the assistant just added some."
+          },
+          "slots": {
+            "actions": [
+              {
+                "astryx": "ButtonGroup",
+                "props": {"label": "Shots"},
+                "children": [
+                  {
+                    "astryx": "Button",
+                    "open": {"page": "add", "chosen": "kind"},
+                    "props": {"label": "Add a shot", "icon": "plus", "variant": "primary"}
+                  },
+                  {
+                    "astryx": "Button",
+                    "run": "list_camera_shots",
+                    "props": {"label": "Refresh", "variant": "secondary", "icon": "restart"}
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "astryx": "VStack",
+          "when": {"key": "shots", "not": []},
+          "props": {"gap": 3},
+          "children": [
+            {
+              "astryx": "HStack",
+              "props": {"gap": 2, "hAlign": "between", "vAlign": "center"},
+              "children": [
+                {
+                  "astryx": "StackItem",
+                  "props": {"size": "fill"},
+                  "children": [
+                    {
+                      "astryx": "Text",
+                      "props": {"type": "supporting"},
+                      "children": "The live shot with the highest priority shows, and the camera blends between them. Choose a shot's object in the game to change it in the inspector."
+                    }
+                  ]
+                },
+                {
+                  "astryx": "StackItem",
+                  "props": {"size": "hug"},
+                  "children": [
+                    {
+                      "astryx": "Button",
+                      "run": "list_camera_shots",
+                      "props": {"label": "Refresh", "variant": "secondary", "icon": "restart"}
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "astryx": "Section",
+              "props": {
+                "title": "Highest priority first",
+                "kind": "Table",
+                "note": "Highest first",
+                "padding": 4
+              },
+              "children": [
+                {
+                  "astryx": "Table",
+                  "bind": {"data": "shots"},
+                  "props": {
+                    "columns": [
+                      {"key": "id", "header": "Shot", "kind": "mono"},
+                      {
+                        "key": "follow",
+                        "header": "Sits",
+                        "kind": "badge",
+                        "tones": {
+                          "follow": "blue",
+                          "framed": "cyan",
+                          "group": "green",
+                          "rail": "orange",
+                          "stay": "purple"
+                        },
+                        "width": 110
+                      },
+                      {"key": "targets", "header": "Follows"},
+                      {"key": "priority", "header": "Priority", "align": "end", "width": 90},
+                      {"key": "zone", "header": "Zone"},
+                      {
+                        "key": "starts",
+                        "header": "Starts",
+                        "kind": "badge",
+                        "tones": {"On": "success", "Off": "neutral"},
+                        "width": 90
+                      }
+                    ],
+                    "density": "compact",
+                    "dividers": "rows",
+                    "hasHover": true,
+                    "textOverflow": "truncate"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "check",
+      "title": "Check",
+      "icon": "shieldCheck",
+      "group": "Camera",
+      "count": {"bind": "problem_count"},
+      "ui": [
+        {
+          "astryx": "EmptyState",
+          "when": {"key": "check_title", "is": ""},
+          "props": {
+            "title": "Not checked yet",
+            "icon": "shieldCheck",
+            "description": "Finds shots that would never show, a missing director, ties and broken rails or zones. It changes nothing."
+          },
+          "slots": {
+            "actions": [
+              {
+                "astryx": "Button",
+                "run": "check_cameras",
+                "props": {"label": "Check cameras", "variant": "secondary", "icon": "shieldCheck"}
+              }
+            ]
+          }
+        },
+        {
+          "astryx": "VStack",
+          "when": {"key": "check_title", "not": ""},
+          "props": {"gap": 3},
+          "children": [
+            {
+              "astryx": "Banner",
+              "bind": {"status": "check_status", "title": "check_title", "description": "check_more"},
+              "slots": {
+                "endContent": [
+                  {
+                    "astryx": "Button",
+                    "run": "check_cameras",
+                    "props": {"label": "Check again", "variant": "secondary", "icon": "restart", "size": "sm"}
+                  }
+                ]
+              }
+            },
+            {
+              "astryx": "Section",
+              "when": {"key": "problems", "not": []},
+              "props": {"title": "What to fix", "kind": "Table", "note": "Top to bottom", "padding": 4},
+              "children": [
+                {
+                  "astryx": "Table",
+                  "bind": {"data": "problems"},
+                  "props": {
+                    "columns": [
+                      {"key": "shot", "header": "Shot", "kind": "mono", "width": 170},
+                      {"key": "cause", "header": "What keeps it from showing"},
+                      {"key": "fix", "header": "How to fix it"}
+                    ],
+                    "density": "compact",
+                    "dividers": "rows",
+                    "textOverflow": "wrap",
+                    "verticalAlign": "top"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

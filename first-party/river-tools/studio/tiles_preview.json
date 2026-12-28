@@ -1,0 +1,13 @@
+{
+  "viewer": "object",
+  "handed": "object",
+  "choose": "object",
+  "trial": { "tool": "carve_river", "values_of": "tiles", "args": { "arrows": true } },
+  "compare": true,
+  "frame": "subject",
+  "pointer": [
+    { "brush": "river", "on": "ground", "radius": 1, "label": "Draw the river",
+      "about": "Drag from the spring to the mouth; each stroke draws the river again." }
+  ],
+  "about": "The river River Tools would lay in a tile map, beside the map as it is. Pick the tile map, then draw the river over it; arrows show the way it runs."
+}

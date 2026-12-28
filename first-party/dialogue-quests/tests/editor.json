@@ -1,0 +1,57 @@
+{
+  "about": "Drawing a quest from nothing, and what the editor says of one that isn't finished",
+  "start": [
+    {"edit": "create_scene", "scene": "main", "name": "Main"},
+    {"edit": "create_object", "object": "hero", "name": "Hero", "parent": {"scene": "main"}},
+    {"edit": "set_setting", "target": {"on": "object", "object": "hero", "key": "player"}, "value": 1},
+    {"edit": "create_object", "object": "mara", "name": "Mara", "parent": {"scene": "main"}},
+    {"edit": "create_object", "object": "miller", "name": "Old Miller", "parent": {"scene": "main"}},
+    {"edit": "create_object", "object": "collector", "name": "The Collector", "parent": {"scene": "main"}},
+    {"edit": "create_object", "object": "mill", "name": "Mill", "parent": {"scene": "main"}},
+    {
+      "edit": "declare_state",
+      "component": "coins",
+      "declaration": {
+        "label": "Coins",
+        "fields": {"count": {"label": "Count", "kind": {"kind": "int", "min": 0, "max": 9999}, "default": {"int": 0}}}
+      }
+    },
+    {"edit": "attach_state", "object": "hero", "component": "coins"}
+  ],
+  "steps": [
+    {"tool": "draw_quest", "arguments": {}, "expect": {"stops": "Give the new quest a title"}},
+    {
+      "tool": "draw_quest",
+      "arguments": {"new_title": "Lost", "new_who": "nobody"},
+      "expect": {"stops": "no object called nobody"}
+    },
+    {
+      "tool": "draw_quest",
+      "arguments": {"new_title": "Wolf at the Door", "new_who": "Mara", "new_shape": "chase"},
+      "expect": {"says": "Started Wolf at the Door", "changes": false}
+    },
+    {"tool": "draw_quest", "arguments": {"new_title": "Wolf at the Door"}, "expect": {"stops": "already"}},
+    {
+      "tool": "check_quest",
+      "arguments": {},
+      "expect": {"says": "What stops Wolf at the Door", "changes": false}
+    },
+    {"tool": "build_quest", "arguments": {}, "expect": {"says": "Not in the game yet", "changes": false}},
+    {
+      "tool": "list_quests",
+      "expect": {"says": "Wolf at the Door (wolf_at_the_door): only drawn", "changes": false}
+    },
+    {
+      "tool": "remove_quest",
+      "arguments": {"quest": "Wolf at the Door"},
+      "expect": {"stops": "its drawing is all there is of it"}
+    },
+    {
+      "tool": "remove_quest",
+      "arguments": {"quest": "Wolf at the Door", "drawing": true},
+      "expect": {"says": "its drawing is gone", "changes": false}
+    },
+    {"tool": "check_quest", "arguments": {}, "expect": {"stops": "There are no quests yet"}},
+    {"tool": "write_quest", "arguments": {"quest_text": "not json"}, "expect": {"stops": "isn't JSON"}}
+  ]
+}

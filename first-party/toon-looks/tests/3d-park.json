@@ -1,0 +1,463 @@
+{
+  "about": "Each look goes on a small 3D park, changes in place, and comes off",
+  "space": "3d",
+  "start": [
+    {
+      "edit": "create_scene",
+      "scene": "park",
+      "name": "Park"
+    },
+    {
+      "edit": "create_object",
+      "object": "world",
+      "name": "World",
+      "parent": {
+        "scene": "park"
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "world",
+        "key": "world"
+      },
+      "value": {
+        "bool": true
+      }
+    },
+    {
+      "edit": "set_material",
+      "material": "grass",
+      "definition": {
+        "name": "Grass",
+        "colour": "#4c8c3cff",
+        "metalness": 0.0,
+        "roughness": 0.9
+      }
+    },
+    {
+      "edit": "create_object",
+      "object": "ground",
+      "name": "Ground",
+      "parent": {
+        "scene": "park"
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "ground",
+        "key": "shape"
+      },
+      "value": {
+        "text": "box"
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "ground",
+        "key": "scale"
+      },
+      "value": {
+        "vector3": [
+          40.0,
+          1.0,
+          40.0
+        ]
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "ground",
+        "key": "position"
+      },
+      "value": {
+        "vector3": [
+          0.0,
+          -0.5,
+          0.0
+        ]
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "ground",
+        "key": "material"
+      },
+      "value": {
+        "material": "grass"
+      }
+    },
+    {
+      "edit": "create_object",
+      "object": "sun",
+      "name": "Sun",
+      "parent": {
+        "scene": "park"
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "sun",
+        "key": "light"
+      },
+      "value": {
+        "text": "directional"
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "sun",
+        "key": "intensity"
+      },
+      "value": {
+        "number": 50000.0
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "sun",
+        "key": "rotation"
+      },
+      "value": {
+        "vector3": [
+          -50.0,
+          30.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "edit": "set_material",
+      "material": "paint",
+      "definition": {
+        "name": "Paint",
+        "colour": "#d9482bff",
+        "metalness": 0.0,
+        "roughness": 0.5
+      }
+    },
+    {
+      "edit": "create_object",
+      "object": "player",
+      "name": "Player",
+      "parent": {
+        "scene": "park"
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "player",
+        "key": "shape"
+      },
+      "value": {
+        "text": "capsule"
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "player",
+        "key": "position"
+      },
+      "value": {
+        "vector3": [
+          0.0,
+          1.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "player",
+        "key": "material"
+      },
+      "value": {
+        "material": "paint"
+      }
+    },
+    {
+      "edit": "create_object",
+      "object": "crate",
+      "name": "Crate",
+      "parent": {
+        "scene": "park"
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "crate",
+        "key": "shape"
+      },
+      "value": {
+        "text": "box"
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "crate",
+        "key": "colour"
+      },
+      "value": {
+        "colour": "#3366ccff"
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "crate",
+        "key": "position"
+      },
+      "value": {
+        "vector3": [
+          2.0,
+          0.5,
+          0.0
+        ]
+      }
+    },
+    {
+      "edit": "create_object",
+      "object": "crate-2",
+      "name": "Crate",
+      "parent": {
+        "scene": "park"
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "crate-2",
+        "key": "shape"
+      },
+      "value": {
+        "text": "box"
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "crate-2",
+        "key": "colour"
+      },
+      "value": {
+        "colour": "#3366ccff"
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "crate-2",
+        "key": "position"
+      },
+      "value": {
+        "vector3": [
+          3.5,
+          0.5,
+          0.0
+        ]
+      }
+    },
+    {
+      "edit": "create_object",
+      "object": "ball",
+      "name": "Ball",
+      "parent": {
+        "scene": "park"
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "ball",
+        "key": "shape"
+      },
+      "value": {
+        "text": "sphere"
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "ball",
+        "key": "position"
+      },
+      "value": {
+        "vector3": [
+          -2.0,
+          0.5,
+          0.0
+        ]
+      }
+    },
+    {
+      "edit": "create_object",
+      "object": "glass",
+      "name": "Glass",
+      "parent": {
+        "scene": "park"
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "glass",
+        "key": "shape"
+      },
+      "value": {
+        "text": "box"
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "glass",
+        "key": "colour"
+      },
+      "value": {
+        "colour": "#88ccff66"
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "glass",
+        "key": "position"
+      },
+      "value": {
+        "vector3": [
+          0.0,
+          0.5,
+          3.0
+        ]
+      }
+    }
+  ],
+  "steps": [
+    {
+      "tool": "apply_look",
+      "arguments": {
+        "preset": "cartoon"
+      },
+      "expect": {
+        "says": "Gave the game the Bold cartoon look: 2 materials turned toon, 3 shapes painted, 2 screen effects, outlines on.",
+        "changes": true,
+        "game_has": "cashel-toon_looks-steps"
+      }
+    },
+    {
+      "tool": "apply_look",
+      "arguments": {
+        "preset": "anime"
+      },
+      "expect": {
+        "says": "Gave the game the Anime look: 2 materials turned toon, 3 shapes painted, 1 screen effect, outlines on.",
+        "changes": true,
+        "game_has": "toon_looks_paint_3366ccff"
+      }
+    },
+    {
+      "tool": "apply_look",
+      "arguments": {
+        "preset": "comic"
+      },
+      "expect": {
+        "says": "Comic book look",
+        "changes": true,
+        "game_has": "cashel-toon_looks-halftone"
+      }
+    },
+    {
+      "tool": "apply_look",
+      "arguments": {
+        "preset": "sketch"
+      },
+      "expect": {
+        "says": "Pencil sketch look",
+        "changes": true,
+        "game_has": "cashel-toon_looks-hatch"
+      }
+    },
+    {
+      "tool": "apply_look",
+      "arguments": {
+        "preset": "custom",
+        "ink": false,
+        "steps": false,
+        "extra": "none",
+        "outline": false,
+        "bands": 4
+      },
+      "expect": {
+        "says": "Gave the game your own toon look: 2 materials turned toon, 3 shapes painted.",
+        "changes": true
+      }
+    },
+    {
+      "tool": "apply_look",
+      "arguments": {
+        "preset": "clay"
+      },
+      "expect": {
+        "says": "Soft clay look",
+        "changes": true
+      }
+    },
+    {
+      "tool": "apply_look",
+      "arguments": {
+        "preset": "watercolour"
+      },
+      "expect": {
+        "stops": "should be one of"
+      }
+    },
+    {
+      "tool": "take_off_look",
+      "expect": {
+        "says": "Took the toon look off",
+        "changes": true
+      }
+    },
+    {
+      "tool": "take_off_look",
+      "expect": {
+        "says": "nothing to take off",
+        "changes": false
+      }
+    }
+  ]
+}

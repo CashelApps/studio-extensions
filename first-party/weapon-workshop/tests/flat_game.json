@@ -1,0 +1,159 @@
+{
+  "about": "A flat game gets the same workshop: a blaster that fires, parts, a bench and the screen",
+  "space": "2d",
+  "start": [
+    {
+      "edit": "create_scene",
+      "scene": "main",
+      "name": "Main"
+    },
+    {
+      "edit": "create_object",
+      "object": "hero",
+      "name": "Hero",
+      "parent": {
+        "scene": "main"
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "hero",
+        "key": "player"
+      },
+      "value": 1
+    }
+  ],
+  "steps": [
+    {
+      "tool": "set_up",
+      "arguments": {
+        "shape": "foam",
+        "style": "pixel",
+        "weapon_name": "Dart popper"
+      },
+      "expect": {
+        "changes": true,
+        "says": "Dart popper",
+        "game_has": "cashel.weapon_workshop.blaster"
+      }
+    },
+    {
+      "tool": "set_up",
+      "arguments": {},
+      "expect": {
+        "changes": false
+      }
+    },
+    {
+      "tool": "shape_part",
+      "arguments": {
+        "kinds": [
+          "drum"
+        ]
+      },
+      "expect": {
+        "changes": true
+      }
+    },
+    {
+      "tool": "rate_weapon",
+      "arguments": {
+        "w_id": "dart_popper"
+      },
+      "expect": {
+        "changes": false
+      }
+    },
+    {
+      "tool": "place",
+      "arguments": {
+        "what": "bench"
+      },
+      "expect": {
+        "changes": true
+      }
+    },
+    {
+      "tool": "draw_missing",
+      "arguments": {},
+      "expect": {
+        "changes": false,
+        "says": "has its picture"
+      }
+    },
+    {
+      "tool": "stand",
+      "arguments": {
+        "shows": "part",
+        "p_id": "drum"
+      },
+      "expect": {
+        "changes": true,
+        "game_has": "weapon_stand_magazine",
+        "says": "Dart popper"
+      }
+    },
+    {
+      "tool": "test_fire",
+      "arguments": {
+        "shows": "part",
+        "p_id": "drum",
+        "p_far": "10"
+      },
+      "expect": {
+        "changes": true,
+        "game_has": "weapon_stand_target_board",
+        "says": "at 10 m land in a patch"
+      }
+    },
+    {
+      "tool": "stand",
+      "arguments": {
+        "shows": "part",
+        "p_id": "drum",
+        "pointer": {
+          "moved": [
+            {
+              "object": "weapon_stand_magazine",
+              "position": [
+                0.4,
+                2.6
+              ]
+            }
+          ]
+        }
+      },
+      "expect": {
+        "changes": true,
+        "says": "sits there now"
+      }
+    },
+    {
+      "tool": "clear_stand",
+      "arguments": {},
+      "expect": {
+        "changes": true
+      }
+    },
+    {
+      "tool": "add_screen",
+      "arguments": {
+        "o_look": "storybook"
+      },
+      "expect": {
+        "changes": true
+      }
+    },
+    {
+      "tool": "add_screen",
+      "arguments": {
+        "o_font": "game"
+      },
+      "expect": {
+        "changes": true
+      }
+    }
+  ]
+}

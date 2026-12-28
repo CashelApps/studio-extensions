@@ -1,0 +1,29 @@
+{
+  "app": "Blender",
+  "find": {
+    "macos": [
+      "/Applications/Blender.app/Contents/MacOS/Blender",
+      "~/Applications/Blender.app/Contents/MacOS/Blender",
+      "~/Library/Application Support/Steam/steamapps/common/Blender/Blender.app/Contents/MacOS/Blender"
+    ],
+    "windows": [
+      "C:/Program Files/Blender Foundation/Blender */blender.exe",
+      "C:/Program Files (x86)/Steam/steamapps/common/Blender/blender.exe"
+    ],
+    "linux": [
+      "blender",
+      "/snap/bin/blender",
+      "~/blender-*/blender",
+      "/opt/blender*/blender"
+    ]
+  },
+  "version": ["--version"],
+  "least": "4.2",
+  "job": ["-b", "--factory-startup", "--disable-autoexec", "--python-exit-code", "1", "-P", "${script}", "--", "${job}"],
+  "open": ["--disable-autoexec", "--python", "${script}", "--", "${job}"],
+  "script": "py",
+  "sends": ["glb"],
+  "brings": ["glb"],
+  "get": "https://www.blender.org/download/",
+  "seconds": 300
+}

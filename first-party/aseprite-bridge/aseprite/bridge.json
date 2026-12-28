@@ -1,0 +1,29 @@
+{
+  "app": "Aseprite",
+  "find": {
+    "macos": [
+      "/Applications/Aseprite.app/Contents/MacOS/aseprite",
+      "~/Applications/Aseprite.app/Contents/MacOS/aseprite",
+      "~/Library/Application Support/Steam/steamapps/common/Aseprite/Aseprite.app/Contents/MacOS/aseprite"
+    ],
+    "windows": [
+      "C:/Program Files/Aseprite/Aseprite.exe",
+      "C:/Program Files (x86)/Steam/steamapps/common/Aseprite/Aseprite.exe",
+      "C:/Program Files/Steam/steamapps/common/Aseprite/Aseprite.exe"
+    ],
+    "linux": [
+      "aseprite",
+      "~/.steam/steam/steamapps/common/Aseprite/aseprite",
+      "~/.local/share/Steam/steamapps/common/Aseprite/aseprite"
+    ]
+  },
+  "version": ["--version"],
+  "least": "1.3",
+  "job": ["-b", "--script-param", "job=${job}", "--script", "${script}"],
+  "open": ["--script-param", "job=${job}", "--script", "${script}"],
+  "script": "lua",
+  "sends": ["png"],
+  "brings": ["png"],
+  "get": "https://www.aseprite.org/",
+  "seconds": 120
+}

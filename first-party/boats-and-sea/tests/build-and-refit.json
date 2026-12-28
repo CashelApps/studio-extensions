@@ -1,0 +1,86 @@
+{
+  "about": "Putting a boat on the water beside a player, refitting it and adding another",
+  "space": "3d",
+  "start": [
+    {"edit": "create_scene", "scene": "sea", "name": "Sea"},
+    {"edit": "create_object", "object": "world", "name": "World", "parent": {"scene": "sea"}},
+    {"edit": "set_setting", "target": {"on": "object", "object": "world", "key": "world"}, "value": {"bool": true}},
+    {"edit": "set_setting", "target": {"on": "object", "object": "world", "key": "global_wind"}, "value": {"vector3": [6.0, 0.0, 0.0]}},
+    {"edit": "create_object", "object": "ocean", "name": "Ocean", "parent": {"scene": "sea"}},
+    {"edit": "set_setting", "target": {"on": "object", "object": "ocean", "key": "water"}, "value": {"text": "ocean"}},
+    {"edit": "set_setting", "target": {"on": "object", "object": "ocean", "key": "shape"}, "value": {"text": "plane"}},
+    {"edit": "set_setting", "target": {"on": "object", "object": "ocean", "key": "scale"}, "value": {"vector3": [2000.0, 1.0, 2000.0]}},
+    {"edit": "create_object", "object": "pier", "name": "Pier", "parent": {"scene": "sea"}},
+    {"edit": "set_setting", "target": {"on": "object", "object": "pier", "key": "shape"}, "value": {"text": "box"}},
+    {"edit": "set_setting", "target": {"on": "object", "object": "pier", "key": "collider"}, "value": {"text": "box"}},
+    {"edit": "set_setting", "target": {"on": "object", "object": "pier", "key": "body"}, "value": {"text": "static"}},
+    {"edit": "set_setting", "target": {"on": "object", "object": "pier", "key": "scale"}, "value": {"vector3": [6.0, 3.0, 6.0]}},
+    {"edit": "set_setting", "target": {"on": "object", "object": "pier", "key": "position"}, "value": {"vector3": [0.0, 0.4, 0.0]}},
+    {"edit": "create_object", "object": "hero", "name": "Hero", "parent": {"scene": "sea"}},
+    {"edit": "set_setting", "target": {"on": "object", "object": "hero", "key": "player"}, "value": {"int": 1}},
+    {"edit": "set_setting", "target": {"on": "object", "object": "hero", "key": "shape"}, "value": {"text": "capsule"}},
+    {"edit": "set_setting", "target": {"on": "object", "object": "hero", "key": "body"}, "value": {"text": "kinematic"}},
+    {"edit": "set_setting", "target": {"on": "object", "object": "hero", "key": "collider"}, "value": {"text": "capsule"}},
+    {"edit": "set_setting", "target": {"on": "object", "object": "hero", "key": "position"}, "value": {"vector3": [0.0, 3.0, 0.0]}}
+  ],
+  "steps": [
+    {
+      "tool": "read_fleet",
+      "expect": {"says": "There are no boats in the game yet", "changes": false}
+    },
+    {
+      "tool": "build_boat",
+      "arguments": {"design": "sloop, length 10, paint #1f5a3c", "name": "Kestrel"},
+      "expect": {"says": "Kestrel, a 10 m sloop", "changes": true, "game_has": "kestrel-look"}
+    },
+    {
+      "tool": "build_boat",
+      "arguments": {"design": "sloop, length 11", "name": "Kestrel"},
+      "expect": {"says": "Kestrel is refitted as an 11 m sloop", "changes": true, "game_has": "sloop, length 11"}
+    },
+    {
+      "tool": "build_boat",
+      "arguments": {"name": "Kestrel", "moors": false},
+      "expect": {"says": "Kestrel is refitted as an 11 m sloop", "changes": true, "game_has": "sloop, length 11"}
+    },
+    {
+      "tool": "build_boat",
+      "arguments": {"name": "Kestrel", "paint": "#7a1f1f"},
+      "expect": {"says": "Kestrel is refitted as an 11 m sloop", "changes": true, "game_has": "sloop, length 11, paint #7a1f1f"}
+    },
+    {
+      "tool": "build_boat",
+      "arguments": {"design": "trawler", "name": "Gannet", "sailing": "hands"},
+      "expect": {"says": "pull the sails in", "changes": true, "game_has": "sheet_in"}
+    },
+    {
+      "tool": "build_boat",
+      "arguments": {"kind": "dinghy", "size": 150, "name": "Puffin", "moors": false},
+      "expect": {"says": "Puffin, a 6.3 m sailing dinghy", "changes": true, "game_has": "seat_exit"}
+    },
+    {
+      "tool": "build_boat",
+      "arguments": {"design": "sloop", "name": "Tern", "sailing": "crew"},
+      "expect": {"says": "Tern, a", "changes": true, "game_has": "tern-look"}
+    },
+    {
+      "tool": "build_boat",
+      "arguments": {"kind": "sloop", "name": "Tern", "sailing": "crew", "size": 120},
+      "expect": {"says": "Tern is refitted as", "changes": true}
+    },
+    {
+      "tool": "read_fleet",
+      "expect": {"says": "4 boats: Kestrel, Gannet, Puffin, Tern", "changes": false}
+    },
+    {
+      "tool": "build_boat",
+      "arguments": {"design": "hovercraft", "name": "Odd"},
+      "expect": {"stops": "isn't a kind of boat here"}
+    },
+    {
+      "tool": "build_boat",
+      "arguments": {"design": "sloop, length 900", "name": "Odd"},
+      "expect": {"stops": "length goes from 1.5 to 90"}
+    }
+  ]
+}

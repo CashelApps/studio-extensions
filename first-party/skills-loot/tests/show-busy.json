@@ -1,0 +1,154 @@
+{
+  "about": "A game with an AI character and a mission of its own makes way for a live view",
+  "start": [
+    {
+      "edit": "create_scene",
+      "scene": "main",
+      "name": "Main"
+    },
+    {
+      "edit": "create_object",
+      "object": "ground",
+      "name": "Ground",
+      "parent": {
+        "scene": "main"
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "ground",
+        "key": "shape"
+      },
+      "value": "box"
+    },
+    {
+      "edit": "create_object",
+      "object": "hero",
+      "name": "Hero",
+      "parent": {
+        "scene": "main"
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "hero",
+        "key": "player"
+      },
+      "value": 1
+    },
+    {
+      "edit": "create_object",
+      "object": "scout",
+      "name": "Scout",
+      "parent": {
+        "scene": "main"
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "scout",
+        "key": "player"
+      },
+      "value": 2
+    },
+    {
+      "edit": "create_object",
+      "object": "workbench",
+      "name": "Workbench",
+      "parent": {
+        "scene": "main"
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "workbench",
+        "key": "shape"
+      },
+      "value": "box"
+    },
+    {
+      "edit": "set_input",
+      "action": "interact",
+      "definition": {
+        "label": "Use",
+        "bindings": [
+          "key:e"
+        ]
+      }
+    },
+    {
+      "edit": "set_ai_player",
+      "player": "scout",
+      "definition": {
+        "name": "Scout",
+        "scene": "main",
+        "object": "scout",
+        "seat": 2,
+        "instructions": "Go to the workbench and use it.",
+        "moves": [
+          {
+            "action": "interact",
+            "description": "Walk to the workbench and use it",
+            "utility": 100
+          }
+        ]
+      }
+    },
+    {
+      "edit": "set_mission",
+      "mission": "wood",
+      "definition": {
+        "title": "Wood",
+        "says": "Bring wood",
+        "steps": [
+          {
+            "id": "go",
+            "says": "Go to the workbench",
+            "goals": [
+              {
+                "goal": "reach",
+                "object": "workbench",
+                "within": 3.0,
+                "says": "Go to the workbench"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "steps": [
+    {
+      "tool": "start",
+      "arguments": {
+        "book": "fantasy",
+        "class": "mage"
+      },
+      "expect": {
+        "changes": true
+      }
+    },
+    {
+      "tool": "show",
+      "arguments": {
+        "of": "ability",
+        "id": "firebolt"
+      },
+      "handed": {
+        "trying": true
+      },
+      "expect": {
+        "says": "uses Firebolt on straw dummies",
+        "game_has": "practice-away"
+      }
+    }
+  ]
+}

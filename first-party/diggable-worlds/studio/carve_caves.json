@@ -1,0 +1,67 @@
+{
+  "type": "object",
+  "properties": {
+    "land": {
+      "type": "string",
+      "maxLength": 64,
+      "description": "Which land, by name or id. Left out, the one that already has layers, else the biggest."
+    },
+    "caves_way": {
+      "type": "string",
+      "enum": [
+        "rooms",
+        "broken",
+        "worn"
+      ],
+      "description": "The kind of caves. rooms when left out."
+    },
+    "caves_near": {
+      "type": "string",
+      "maxLength": 64,
+      "description": "An object to carve them under and around, by name or id. The middle of the land when left out."
+    },
+    "caves_across": {
+      "type": "number",
+      "minimum": 10,
+      "maximum": 400,
+      "description": "How far across they reach, in metres. 100 when left out."
+    },
+    "caves_deep": {
+      "type": "number",
+      "minimum": 6,
+      "maximum": 200,
+      "description": "How far down they go, in metres. 30 when left out."
+    },
+    "caves_roof": {
+      "type": "number",
+      "minimum": 1,
+      "maximum": 50,
+      "description": "How much ground is left above them, in metres. 4 when left out."
+    },
+    "caves_room": {
+      "type": "number",
+      "minimum": 3,
+      "maximum": 40,
+      "description": "How big one room is, in metres. 8 when left out."
+    },
+    "caves_open": {
+      "type": "number",
+      "minimum": 2,
+      "maximum": 80,
+      "description": "How much of the ground is hollow, in percent. 30 when left out."
+    },
+    "caves_ways_in": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 64,
+      "description": "How many openings lead in from the surface. 3 when left out."
+    },
+    "caves_seed": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 1000000,
+      "description": "A different number gives different caves."
+    }
+  },
+  "additionalProperties": false
+}

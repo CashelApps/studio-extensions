@@ -1,0 +1,5 @@
+{
+  "type": "object",
+  "properties": {"give": {"type": "boolean", "description": "Whether the player carries the first weapon it draws. Yes unless you say."}},
+  "additionalProperties": false
+}

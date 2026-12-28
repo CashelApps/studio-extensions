@@ -1,0 +1,77 @@
+/* The page's own look, on top of the Studio's (cashel-page.css). */
+
+:root {
+  --water: #4F86B3;
+  --water-fill: #4F86B340;
+}
+
+:root[data-cashel-mode="dark"] {
+  --water: #7FB2DC;
+  --water-fill: #7FB2DC38;
+}
+
+body {
+  display: grid;
+  gap: calc(var(--cashel-space) * 1.5);
+}
+
+svg {
+  display: block;
+  width: 100%;
+  touch-action: none;
+  user-select: none;
+}
+
+svg text {
+  fill: var(--cashel-text-secondary, #61605F);
+  font-size: 11px;
+}
+
+#bed { height: 220px; }
+#profile { height: 150px; }
+
+.land { fill: var(--cashel-muted, #ECEBE9); stroke: var(--cashel-border-strong, #B2B1AF); stroke-width: 1.5; }
+.water { fill: var(--water-fill); stroke: var(--water); stroke-width: 2; }
+.mouth { fill: none; stroke: var(--cashel-border-strong, #B2B1AF); stroke-width: 1.5; stroke-dasharray: 5 4; }
+.grid { stroke: var(--cashel-border, #E0DFDE); }
+.cross { stroke: var(--cashel-text-secondary, #61605F); }
+
+.handle { cursor: grab; outline: none; }
+.handle[data-way="down"] { cursor: ns-resize; }
+.handle[data-way="across"] { cursor: ew-resize; }
+.handle .reach { fill: transparent; }
+.handle .dot { fill: var(--cashel-card, #FFFFFF); stroke: var(--cashel-accent, #B0562B); stroke-width: 3; }
+.handle:hover .dot,
+.handle.held .dot { fill: var(--cashel-accent, #B0562B); }
+.handle:focus-visible .dot { stroke: var(--cashel-text, #1A1918); stroke-width: 4; }
+
+.mark circle { fill: var(--cashel-card, #FFFFFF); stroke-width: 2; }
+.mark text { font-weight: 600; fill: var(--cashel-text, #1A1918); }
+.mark.uphill circle { stroke: var(--cashel-bad, #A8322A); }
+.mark.falls circle { stroke: var(--water); }
+
+.fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: var(--cashel-space);
+}
+
+.fields label { display: grid; gap: 4px; }
+.fields input { width: 76px; }
+
+.head,
+.foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--cashel-space);
+}
+
+.foot { justify-content: flex-start; }
+.foot p,
+.head h2 { margin: 0; }
+
+figure { margin: 0; }
+figcaption { min-height: 1.45em; }
+#findings { margin: var(--cashel-space) 0 0; padding-left: 20px; }
+#findings:empty { display: none; }

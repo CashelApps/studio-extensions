@@ -1,0 +1,13 @@
+Dialogue and Quest Kit (cashel.dialogue-quests), made by Cashel.
+
+It reads and writes stories in the Yarn Spinner language, as Yarn
+Spinner's public documentation describes Yarn 1, 2 and 3 and the Yarn
+editor's JSON. Yarn Spinner is by Secret Lab Pty. Ltd. and Yarn Spinner
+Pty. Ltd. under the MIT licence (https://github.com/YarnSpinnerTool). No
+code was copied from Yarn Spinner or from any Unity package: the kit is
+written from scratch in Luau for Cashel, and the game's stories are played
+by Cashel's own Yarn Spinner 3 reader. "Yarn Spinner" names the format the
+kit reads; the kit is not made or endorsed by its makers.
+
+Like Cashel Studio and its engine, the kit may not be copied, passed on,
+taken apart, or used to build or train another engine, tool or AI model.

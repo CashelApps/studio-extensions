@@ -1,0 +1,14 @@
+{
+ "viewer": "scene",
+ "trial": {
+  "tool": "show",
+  "values_of": "book",
+  "args": {
+   "of": "item"
+  }
+ },
+ "make": false,
+ "play": true,
+ "tick": 30,
+ "about": "The item on the form as it drops, at each rarity it comes in. Drag to look round it."
+}

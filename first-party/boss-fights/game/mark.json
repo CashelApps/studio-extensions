@@ -1,0 +1,139 @@
+{
+  "label": "Danger mark",
+  "version": 1,
+  "description": "A shape on the ground that fills up, then strikes whoever stands in it. Fighters lay these as they attack; put it on an object of its own and it is a trap that warns, strikes and rests, in any 2D or 3D game.",
+  "settings": {
+    "look": {
+      "label": "Look",
+      "kind": { "kind": "choice", "options": ["clean", "runes", "stripes", "pixels"] },
+      "default": { "text": "clean" },
+      "description": "How the shape is drawn: clean lines, a turning band of runes, danger stripes, or squares for a pixel art game."
+    },
+    "colour": {
+      "label": "Colour",
+      "kind": { "kind": "text", "max_chars": 9 },
+      "default": { "text": "#ff4a2e" },
+      "description": "Its colour, such as #ff4a2e. An attack with a colour of its own uses that."
+    },
+    "shape": {
+      "label": "Shape",
+      "kind": { "kind": "choice", "options": ["circle", "ring", "cone", "line", "cross"] },
+      "default": { "text": "circle" },
+      "description": "A trap's shape. A cone starts at the object and a line lies across it."
+    },
+    "radius": {
+      "label": "Radius",
+      "kind": { "kind": "number", "min": 0.1, "max": 60 },
+      "default": { "number": 2.5 },
+      "description": "How far a trap's circle, ring or cone reaches, metres."
+    },
+    "inner": {
+      "label": "Hole",
+      "kind": { "kind": "number", "min": 0, "max": 59 },
+      "default": { "number": 1.2 },
+      "description": "The safe middle of a trap's ring, metres."
+    },
+    "angle": {
+      "label": "Angle",
+      "kind": { "kind": "number", "min": 5, "max": 360 },
+      "default": { "number": 90 },
+      "description": "How wide a trap's cone opens, degrees."
+    },
+    "length": {
+      "label": "Length",
+      "kind": { "kind": "number", "min": 0.2, "max": 200 },
+      "default": { "number": 8 },
+      "description": "How long a trap's line is, or each arm of its cross, metres."
+    },
+    "width": {
+      "label": "Width",
+      "kind": { "kind": "number", "min": 0.1, "max": 60 },
+      "default": { "number": 1.5 },
+      "description": "How wide a trap's line or cross is, metres."
+    },
+    "tall": {
+      "label": "Height",
+      "kind": { "kind": "number", "min": 0.1, "max": 100 },
+      "default": { "number": 2.5 },
+      "description": "How far above the ground a trap still hits, metres. Somebody higher up is safe."
+    },
+    "turn": {
+      "label": "Turned",
+      "kind": { "kind": "number", "min": -360, "max": 360 },
+      "default": { "number": 0 },
+      "description": "Which way a trap's cone or line points, in degrees from pointing right. In a 3D game its object can be turned instead."
+    },
+    "warn": {
+      "label": "Warning",
+      "kind": { "kind": "number", "min": 0, "max": 60 },
+      "default": { "number": 1.2 },
+      "description": "Seconds a trap fills before it strikes."
+    },
+    "strike": {
+      "label": "Strike",
+      "kind": { "kind": "number", "min": 0.02, "max": 60 },
+      "default": { "number": 0.2 },
+      "description": "Seconds a trap's strike can hit."
+    },
+    "rest": {
+      "label": "Rest",
+      "kind": { "kind": "number", "min": 0, "max": 600 },
+      "default": { "number": 2 },
+      "description": "Seconds a trap waits before it warns again."
+    },
+    "wait": {
+      "label": "First wait",
+      "kind": { "kind": "number", "min": 0, "max": 600 },
+      "default": { "number": 0 },
+      "description": "Seconds before a trap's first warning, so several can take turns."
+    },
+    "damage": {
+      "label": "Damage",
+      "kind": { "kind": "number", "min": 0, "max": 9999 },
+      "default": { "number": 10 },
+      "description": "Points of health a trap's strike takes."
+    },
+    "push": {
+      "label": "Push",
+      "kind": { "kind": "number", "min": 0, "max": 100 },
+      "default": { "number": 5 },
+      "description": "How hard a trap's strike pushes away from its middle, metres a second."
+    },
+    "hurts": {
+      "label": "Hurts",
+      "kind": { "kind": "choice", "options": ["players", "other_teams", "everyone"] },
+      "default": { "text": "players" },
+      "description": "Who a trap strikes: players, everybody of another team, or everyone."
+    },
+    "starts": {
+      "label": "Starts",
+      "kind": { "kind": "choice", "options": ["always", "near", "asked"] },
+      "default": { "text": "always" },
+      "description": "When a trap works: over and over; once somebody it hurts comes within reach; or when a script raises the event boss_mark_go at it."
+    }
+  },
+  "state": {
+    "bf_mark": {
+      "label": "Danger mark",
+      "fields": {
+        "form": { "label": "Shape", "kind": { "kind": "int", "min": 0, "max": 7 }, "default": { "int": 0 } },
+        "size": { "label": "Reach and hole", "kind": { "kind": "vector", "min": 0, "max": 1000, "step": 0.001 }, "default": { "vector": [0, 0] } },
+        "reach": { "label": "Angle and length", "kind": { "kind": "vector", "min": 0, "max": 1000, "step": 0.001 }, "default": { "vector": [0, 0] } },
+        "width": { "label": "Width and height", "kind": { "kind": "vector", "min": 0, "max": 1000, "step": 0.001 }, "default": { "vector": [0, 0] } },
+        "turn": { "label": "Points to", "kind": { "kind": "number", "min": -10, "max": 10, "step": 0.0001 }, "default": { "number": 0 } },
+        "when": { "label": "Shows and strikes on tick", "kind": { "kind": "vector", "min": 0, "max": 1000000000000000.0, "step": 1 }, "default": { "vector": [0, 0] } },
+        "ends": { "label": "Locks and ends on tick", "kind": { "kind": "vector", "min": 0, "max": 1000000000000000.0, "step": 1 }, "default": { "vector": [0, 0] } },
+        "by": { "label": "Fighter", "kind": { "kind": "int", "min": 0, "max": 2147483647 }, "default": { "int": 0 } },
+        "aims": { "label": "Aims at", "kind": { "kind": "int", "min": 0, "max": 2147483647 }, "default": { "int": 0 } },
+        "hit": { "label": "Damage and push", "kind": { "kind": "vector", "min": 0, "max": 1000000, "step": 0.01 }, "default": { "vector": [0, 0] } },
+        "keep": { "label": "Keeps from what it follows", "kind": { "kind": "vector", "min": -1000000, "max": 1000000, "step": 0.001 }, "default": { "vector": [0, 0] } },
+        "how": { "label": "Hurts, follows, attack and flat", "kind": { "kind": "int", "min": 0, "max": 100000 }, "default": { "int": 0 } },
+        "pace": { "label": "Speed and began", "kind": { "kind": "vector", "min": 0, "max": 1000000000000000.0, "step": 0.01 }, "default": { "vector": [0, 0] } },
+        "hue": { "label": "Colour", "kind": { "kind": "int", "min": 0, "max": 16777216 }, "default": { "int": 0 } },
+        "place": { "label": "Ground and stage", "kind": { "kind": "vector", "min": -1000000, "max": 1000000, "step": 0.001 }, "default": { "vector": [0, 0] } },
+        "team": { "label": "Team", "kind": { "kind": "number", "min": -1000000, "max": 1000000, "step": 0.001 }, "default": { "number": 0 } }
+      }
+    }
+  },
+  "hears": ["boss_mark_go"]
+}

@@ -1,0 +1,92 @@
+{
+  "type": "object",
+  "properties": {
+    "course": {
+      "type": "string",
+      "enum": [
+        "upwind",
+        "triangle",
+        "round",
+        "slalom",
+        "out_and_back"
+      ],
+      "description": "The course's shape: `upwind` (beat up into the wind and run home: the course real dinghies race); `triangle` (a beat, then two fast reaches with a turn between them); `round` (an even ring, fair to motor boats and every wind); `slalom` (weave through a row of buoys, round the last and home); `out_and_back` (across the wind to a far buoy and home again, both ways a reach)."
+    },
+    "course_size": {
+      "type": "number",
+      "minimum": 30,
+      "maximum": 3000,
+      "description": "How long the course is, in metres."
+    },
+    "course_laps": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 100,
+      "description": "How many laps the race has."
+    },
+    "course_rivals": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 7,
+      "description": "How many boats the game sails against the players, up to 7."
+    },
+    "course_rival": {
+      "type": "string",
+      "enum": [
+        "the same as yours",
+        "rowboat",
+        "dinghy",
+        "skiff",
+        "speedboat",
+        "sloop",
+        "cutter",
+        "catamaran",
+        "outrigger",
+        "longship",
+        "brig",
+        "trawler",
+        "tug",
+        "lifeboat",
+        "patrol"
+      ],
+      "description": "The boats the rivals sail: the same as yours, or a kind."
+    },
+    "course_wind": {
+      "type": "string",
+      "enum": [
+        "as it blows",
+        "north",
+        "north-east",
+        "east",
+        "south-east",
+        "south",
+        "south-west",
+        "west",
+        "north-west"
+      ],
+      "description": "Where the wind the course is laid to comes from."
+    },
+    "course_countdown": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 30,
+      "description": "How many seconds it counts down once a player takes a helm."
+    },
+    "boat": {
+      "type": "string",
+      "description": "The boat in the game this design refits, by its id. Empty for a new one."
+    },
+    "course_boat": {
+      "type": "string",
+      "description": "The boat it is laid in front of, by its id or name. The one on the page, else the first a player can sail."
+    },
+    "take_away": {
+      "type": "boolean",
+      "description": "Takes the race out of the game instead."
+    },
+    "trial": {
+      "type": "boolean",
+      "description": "Tries it on the stage's copy of the game."
+    }
+  }
+}

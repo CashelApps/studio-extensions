@@ -1,0 +1,327 @@
+{
+  "type": "object",
+  "properties": {
+    "ready": {
+      "type": "string",
+      "description": "A whole battle to start from, in place of writing the armies.",
+      "enum": [
+        "clash",
+        "charge",
+        "last_stand",
+        "horde",
+        "powder",
+        "ambush",
+        "free_for_all",
+        "great_battle"
+      ]
+    },
+    "army_1": {
+      "type": "string",
+      "description": "Army 1 (Blue): its regiments in words, such as \"3 spearmen, 2 archers loose, heavy cavalry of 60, 2 militia after 60, swordsmen general\". Kinds: militia, swordsmen, spearmen, pikemen, heavy infantry, archers, crossbowmen, skirmishers, light cavalry, heavy cavalry, gunners, riflemen, artillery, beasts, giants, horde, or the game's own.",
+      "maxLength": 1000
+    },
+    "army_2": {
+      "type": "string",
+      "description": "Army 2 (Red), in words as army 1.",
+      "maxLength": 1000
+    },
+    "army_3": {
+      "type": "string",
+      "description": "Army 3 (Gold), in words as army 1.",
+      "maxLength": 1000
+    },
+    "army_4": {
+      "type": "string",
+      "description": "Army 4 (Green), in words as army 1.",
+      "maxLength": 1000
+    },
+    "style_1": {
+      "type": "string",
+      "description": "How army 1 lines up.",
+      "enum": [
+        "line",
+        "two_lines",
+        "checkerboard",
+        "strong_centre",
+        "strong_wing",
+        "crescent",
+        "column"
+      ]
+    },
+    "style_2": {
+      "type": "string",
+      "description": "How army 2 lines up.",
+      "enum": [
+        "line",
+        "two_lines",
+        "checkerboard",
+        "strong_centre",
+        "strong_wing",
+        "crescent",
+        "column"
+      ]
+    },
+    "style_3": {
+      "type": "string",
+      "description": "How army 3 lines up.",
+      "enum": [
+        "line",
+        "two_lines",
+        "checkerboard",
+        "strong_centre",
+        "strong_wing",
+        "crescent",
+        "column"
+      ]
+    },
+    "style_4": {
+      "type": "string",
+      "description": "How army 4 lines up.",
+      "enum": [
+        "line",
+        "two_lines",
+        "checkerboard",
+        "strong_centre",
+        "strong_wing",
+        "crescent",
+        "column"
+      ]
+    },
+    "plan_1": {
+      "type": "string",
+      "description": "How army 1 is led when the player doesn't lead it.",
+      "enum": [
+        "none",
+        "hold",
+        "advance",
+        "envelop",
+        "rush"
+      ]
+    },
+    "plan_2": {
+      "type": "string",
+      "description": "How army 2 is led when the player doesn't lead it.",
+      "enum": [
+        "none",
+        "hold",
+        "advance",
+        "envelop",
+        "rush"
+      ]
+    },
+    "plan_3": {
+      "type": "string",
+      "description": "How army 3 is led when the player doesn't lead it.",
+      "enum": [
+        "none",
+        "hold",
+        "advance",
+        "envelop",
+        "rush"
+      ]
+    },
+    "plan_4": {
+      "type": "string",
+      "description": "How army 4 is led when the player doesn't lead it.",
+      "enum": [
+        "none",
+        "hold",
+        "advance",
+        "envelop",
+        "rush"
+      ]
+    },
+    "side_1": {
+      "type": [
+        "string",
+        "integer"
+      ],
+      "description": "Whose side army 1 is on: armies with the same side fight together.",
+      "enum": [
+        "1",
+        "2",
+        "3",
+        "4",
+        1,
+        2,
+        3,
+        4
+      ]
+    },
+    "side_2": {
+      "type": [
+        "string",
+        "integer"
+      ],
+      "description": "Whose side army 2 is on: armies with the same side fight together.",
+      "enum": [
+        "1",
+        "2",
+        "3",
+        "4",
+        1,
+        2,
+        3,
+        4
+      ]
+    },
+    "side_3": {
+      "type": [
+        "string",
+        "integer"
+      ],
+      "description": "Whose side army 3 is on: armies with the same side fight together.",
+      "enum": [
+        "1",
+        "2",
+        "3",
+        "4",
+        1,
+        2,
+        3,
+        4
+      ]
+    },
+    "side_4": {
+      "type": [
+        "string",
+        "integer"
+      ],
+      "description": "Whose side army 4 is on: armies with the same side fight together.",
+      "enum": [
+        "1",
+        "2",
+        "3",
+        "4",
+        1,
+        2,
+        3,
+        4
+      ]
+    },
+    "name_1": {
+      "type": "string",
+      "description": "What army 1 is called.",
+      "maxLength": 40
+    },
+    "name_2": {
+      "type": "string",
+      "description": "What army 2 is called.",
+      "maxLength": 40
+    },
+    "name_3": {
+      "type": "string",
+      "description": "What army 3 is called.",
+      "maxLength": 40
+    },
+    "name_4": {
+      "type": "string",
+      "description": "What army 4 is called.",
+      "maxLength": 40
+    },
+    "lead": {
+      "type": [
+        "string",
+        "integer"
+      ],
+      "description": "Which army the player leads, 1 if unset; 0 to only watch.",
+      "enum": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4",
+        0,
+        1,
+        2,
+        3,
+        4
+      ]
+    },
+    "view": {
+      "type": "string",
+      "description": "How the player sees and leads it: above (a camera that pans, turns and zooms over the field), player (the game's own player gives the orders where they stand), none (leave cameras and players alone), or auto, which keeps a player the game already has.",
+      "enum": [
+        "auto",
+        "above",
+        "player",
+        "none"
+      ]
+    },
+    "gap": {
+      "type": "number",
+      "minimum": 10,
+      "maximum": 2000,
+      "description": "Metres between the two front lines; 90 if unset."
+    },
+    "x": {
+      "type": "number",
+      "minimum": -20000,
+      "maximum": 20000,
+      "description": "The middle of the field, metres; 0 if unset."
+    },
+    "z": {
+      "type": "number",
+      "minimum": -20000,
+      "maximum": 20000,
+      "description": "The middle of the field, metres (in a 2D game, down the picture); 0 if unset."
+    },
+    "turn": {
+      "type": "number",
+      "minimum": -360,
+      "maximum": 360,
+      "description": "Turns the whole field by this many degrees, to the right as a map has it."
+    },
+    "at": {
+      "type": "string",
+      "description": "An object to set the battle up round, in place of x and z.",
+      "maxLength": 120
+    },
+    "replace": {
+      "type": "boolean",
+      "description": "Whether to replace a battle the game already has without asking."
+    },
+    "screens": {
+      "type": "boolean",
+      "description": "Whether to put the battle's screens in the HUD; true if unset."
+    },
+    "look": {
+      "type": "string",
+      "description": "The screens' look.",
+      "enum": [
+        "plain",
+        "pixel",
+        "storybook",
+        "sci_fi",
+        "cartoon"
+      ]
+    },
+    "starts": {
+      "type": "string",
+      "description": "Whether the fight waits for Begin battle, so the player can place regiments first; on_begin if unset and the player leads.",
+      "enum": [
+        "at_once",
+        "on_begin"
+      ]
+    },
+    "per_figure": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 100,
+      "description": "How many soldiers each drawn figure stands for; chosen by the battle's size if unset."
+    },
+    "stage": {
+      "type": "string",
+      "description": "Only for the planner's own live views: takes the rest from what its page shows.",
+      "enum": [
+        "new"
+      ]
+    },
+    "level": {
+      "type": "string",
+      "maxLength": 120,
+      "description": "Which level, in a game of several: its scene's id, its name or its number. Left out, it is the one open in the planner."
+    }
+  },
+  "additionalProperties": false
+}

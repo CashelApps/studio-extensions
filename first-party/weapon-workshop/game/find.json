@@ -1,0 +1,29 @@
+{
+  "label": "Workshop find",
+  "version": 1,
+  "description": "A part or a finish lying in the world: a player who touches it owns it from then on. Put it on an object with a body players can touch.",
+  "settings": {
+    "gives": {
+      "label": "Gives",
+      "description": "The id of the part or finish in the kit.",
+      "kind": {
+        "kind": "text",
+        "max_chars": 48
+      },
+      "default": {
+        "text": ""
+      }
+    },
+    "goes": {
+      "label": "Goes once found",
+      "description": "It leaves play when a player takes it. Off, every player can find it.",
+      "kind": {
+        "kind": "bool"
+      },
+      "default": {
+        "bool": true
+      }
+    }
+  },
+  "state": {}
+}

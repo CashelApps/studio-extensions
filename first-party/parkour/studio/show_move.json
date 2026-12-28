@@ -1,0 +1,12 @@
+{
+  "type": "object",
+  "properties": {
+    "move": { "type": "string", "enum": ["slide", "vault", "wall_run", "wall_climb", "zipline", "grapple", "rail", "roll", "dash"], "description": "The move to show. A wall run if absent." },
+    "object": { "type": "string", "description": "The character to copy, whose own size, speed and tuning it is shown with. Absent, the one that has parkour." },
+    "at": { "type": "array", "minItems": 3, "maxItems": 3, "items": { "type": "number" }, "description": "Where to put it, x, y and z on the ground. Absent, by the character where there is room, or over the level." },
+    "facing": { "type": "number", "minimum": -360, "maximum": 360, "description": "Which way it runs, in degrees turned left from -z. Absent, the way with room." },
+    "style": { "type": "string", "enum": ["arcade", "realistic", "cartoon"], "description": "The style to show a character that has no parkour yet in. Arcade if absent." },
+    "who": { "type": "string", "description": "The character the plugin's own window shows. Leave it out and use object." }
+  },
+  "additionalProperties": false
+}

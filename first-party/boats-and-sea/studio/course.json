@@ -1,0 +1,12 @@
+{
+  "viewer": "scene",
+  "trial": {
+    "tool": "lay_course",
+    "values_of": "dockyard",
+    "args": {
+      "trial": true
+    }
+  },
+  "frame": "changed",
+  "about": "The course laid from your boat's bow on a copy of the game. Play watches the rivals sail it. Nothing changes until you press Make it."
+}

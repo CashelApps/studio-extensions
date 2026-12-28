@@ -1,0 +1,33 @@
+{
+  "about": "In a game seen from the side, solid ground is dug out and the water laid on a map of its own",
+  "space": "2d",
+  "start": [
+    {"edit": "create_scene", "scene": "main", "name": "Main"},
+    {"edit": "create_object", "object": "ground", "name": "Ground", "parent": {"scene": "main"}},
+    {"edit": "set_setting", "target": {"on": "object", "object": "ground", "key": "position"}, "value": {"vector": [-16.0, 9.0]}},
+    {"edit": "set_setting", "target": {"on": "object", "object": "ground", "key": "tiles"}, "value": {"text": "................................/................................/................................/................................/................................/................................/22222222222222222222222222222222/22222222222222222222222222222222/22222222222222222222222222222222/22222222222222222222222222222222/22222222222222222222222222222222/22222222222222222222222222222222/22222222222222222222222222222222/22222222222222222222222222222222/22222222222222222222222222222222/22222222222222222222222222222222/22222222222222222222222222222222/22222222222222222222222222222222"}},
+    {"edit": "set_setting", "target": {"on": "object", "object": "ground", "key": "body"}, "value": {"text": "fixed"}}
+  ],
+  "steps": [
+    {
+      "tool": "carve_river",
+      "socket": "palette",
+      "arguments": {
+        "path": [[-8, 2.5], [8, 2.5]],
+        "water_tile": "7",
+        "depth": 3
+      },
+      "expect": {
+        "says": "its ground is dug out there and the water is on a map of its own, `river`",
+        "changes": true
+      }
+    },
+    {
+      "tool": "check_river",
+      "socket": "palette",
+      "expect": {
+        "changes": false
+      }
+    }
+  ]
+}

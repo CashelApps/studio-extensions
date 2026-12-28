@@ -1,0 +1,33 @@
+{
+  "type": "object",
+  "properties": {
+    "yarn_text": {
+      "type": "string",
+      "maxLength": 400000,
+      "description": "The whole Yarn Spinner story: a .yarn file's text (Yarn 1, 2 or 3) or the Yarn editor's JSON."
+    },
+    "yarn_name": {
+      "type": "string",
+      "maxLength": 64,
+      "description": "The dialogue file's id, such as harbour_talk. Defaults to the first node. Enter an existing id exactly to replace its file."
+    },
+    "yarn_character": {
+      "type": "string",
+      "maxLength": 64,
+      "description": "A character's object id or name to start the story, pressing Talk near them. None unless you say."
+    },
+    "yarn_start": {
+      "type": "string",
+      "maxLength": 64,
+      "description": "The node the character starts at. The story's first node unless you say."
+    },
+    "yarn_starts": {
+      "type": "string",
+      "enum": [
+        "on_press",
+        "when_near"
+      ],
+      "description": "When the character starts talking: on_press (a player presses Talk near them, the default) or when_near (as soon as a player comes near)."
+    }
+  }
+}

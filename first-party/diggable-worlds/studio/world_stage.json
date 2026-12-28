@@ -1,0 +1,12 @@
+{
+  "viewer": "scene",
+  "trial": {
+    "tool": "cut_open",
+    "values_of": "kit",
+    "args": {
+      "shows": "world"
+    }
+  },
+  "about": "The world chosen beside it, under your own land and cut open. Nothing in the game changes until you use it.",
+  "make": false
+}

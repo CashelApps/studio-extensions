@@ -1,0 +1,199 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "levels": {
+      "type": "object",
+      "additionalProperties": true,
+      "description": "How heroes grow. Fields: most, first, growth, formula, skill_points, stat_points, start_skill_points, start_stat_points, heals, sound."
+    },
+    "stats": {
+      "type": "array",
+      "maxItems": 200,
+      "items": {
+        "type": "object",
+        "additionalProperties": true,
+        "required": [
+          "id"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          }
+        }
+      },
+      "description": "Strength, health, mana, luck: whatever heroes have. Fields: id, name, short, about, start, each_level, formula, least, most, raise, raise_by, drives, bar, against, shown, colour, icon."
+    },
+    "classes": {
+      "type": "array",
+      "maxItems": 200,
+      "items": {
+        "type": "object",
+        "additionalProperties": true,
+        "required": [
+          "id"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          }
+        }
+      },
+      "description": "What a hero can be. Fields: id, name, about, stats, each_level, trees, abilities, items, playable, colour, icon, picture."
+    },
+    "trees": {
+      "type": "array",
+      "maxItems": 200,
+      "items": {
+        "type": "object",
+        "additionalProperties": true,
+        "required": [
+          "id"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          }
+        }
+      },
+      "description": "Skill trees. Their skills go in `skills`. Fields: id, name, about, colour, icon."
+    },
+    "skills": {
+      "type": "array",
+      "maxItems": 200,
+      "items": {
+        "type": "object",
+        "additionalProperties": true,
+        "required": [
+          "id"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          }
+        }
+      },
+      "description": "What skill points buy. Fields: id, tree, name, about, at, ranks, cost, needs, needs_level, needs_points, gives, icon, picture."
+    },
+    "abilities": {
+      "type": "array",
+      "maxItems": 200,
+      "items": {
+        "type": "object",
+        "additionalProperties": true,
+        "required": [
+          "id"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          }
+        }
+      },
+      "description": "What heroes and foes use. Fields: id, name, about, kind, amount, heals, targets, type, cost, bar, cooldown, cast, reach, radius, angle, speed, shots, spread, homing, pierces, jumps, lasts, every, falls, push, effect, object, burst, colour, icon, picture, sound, hit_sound, clip, needs_level, everyone."
+    },
+    "buffs": {
+      "type": "array",
+      "maxItems": 200,
+      "items": {
+        "type": "object",
+        "additionalProperties": true,
+        "required": [
+          "id"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          }
+        }
+      },
+      "description": "What a lasting effect gives while it lasts; its id is the effect object's. Fields: id, name, gives."
+    },
+    "rarities": {
+      "type": "array",
+      "maxItems": 200,
+      "items": {
+        "type": "object",
+        "additionalProperties": true,
+        "required": [
+          "id"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          }
+        }
+      },
+      "description": "How rare gear can be, plainest first. Fields: id, name, colour, weight, affixes, power, beam, sound."
+    },
+    "affixes": {
+      "type": "array",
+      "maxItems": 200,
+      "items": {
+        "type": "object",
+        "additionalProperties": true,
+        "required": [
+          "id"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          }
+        }
+      },
+      "description": "What rolled gear can come with. Fields: id, name, goes, stat, from, to, each_level, percent, on, weight, needs_level."
+    },
+    "items": {
+      "type": "array",
+      "maxItems": 200,
+      "items": {
+        "type": "object",
+        "additionalProperties": true,
+        "required": [
+          "id"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          }
+        }
+      },
+      "description": "What can be found, worn and used; the id is the item object's. Fields: id, name, about, kind, colour, icon, gear, damage, damage_each_level, gives, gives_each_level, needs_level, classes, rarity, price."
+    },
+    "loot": {
+      "type": "array",
+      "maxItems": 200,
+      "items": {
+        "type": "object",
+        "additionalProperties": true,
+        "required": [
+          "id"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          }
+        }
+      },
+      "description": "What foes and chests give. Fields: id, name, xp, rolls, nothing, always, drops."
+    },
+    "remove": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "description": "Entries to take out: a list of ids for each section."
+    },
+    "makes": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": true
+      },
+      "description": "What the objects made for new items and effects are like, by id. An item: model, colour, use, stack, weight, health, restores, restores_by, gives. An effect: lasts, stat, a_second, scales, by, damage_type. Left out, it suits the entry."
+    }
+  }
+}

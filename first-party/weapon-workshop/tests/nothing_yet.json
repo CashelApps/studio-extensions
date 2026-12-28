@@ -1,0 +1,60 @@
+{
+  "about": "With no kit, each tool says what to do first and changes nothing",
+  "space": "3d",
+  "start": [
+    {
+      "edit": "create_scene",
+      "scene": "main",
+      "name": "Main"
+    },
+    {
+      "edit": "create_object",
+      "object": "hero",
+      "name": "Hero",
+      "parent": {
+        "scene": "main"
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "hero",
+        "key": "player"
+      },
+      "value": 1
+    }
+  ],
+  "steps": [
+    {
+      "tool": "save_part",
+      "arguments": {
+        "p_name": "Bead"
+      },
+      "expect": {
+        "stops": "set"
+      }
+    },
+    {
+      "tool": "check_balance",
+      "arguments": {},
+      "expect": {
+        "stops": "kit"
+      }
+    },
+    {
+      "tool": "draw_missing",
+      "arguments": {},
+      "expect": {
+        "stops": "kit"
+      }
+    },
+    {
+      "tool": "share_kit",
+      "arguments": {},
+      "expect": {
+        "stops": "kit"
+      }
+    }
+  ]
+}

@@ -1,0 +1,70 @@
+{
+  "type": "object",
+  "properties": {
+    "design": {
+      "type": "string",
+      "maxLength": 400,
+      "description": "The boat in words, in place of the sliders: a kind, then what to change, split by commas, such as `sloop`, `cutter, length 16, sail 180, paint #1f5a3c` or `trawler, power 400, holds 5`. Kinds: raft, rowboat, dinghy, skiff, speedboat, sloop, cutter, catamaran, outrigger, longship, brig, trawler, tug, lifeboat, patrol, barge. Sizes are in metres, kilograms, square metres and kilowatts: length, beam, depth, weight, keel, ballast, sail, mast, masts, power, rudder, holds, walls, pump, crew. Also shape, top, rig, motor, paint, stripe, deck, cloth."
+    },
+    "name": {
+      "type": "string",
+      "maxLength": 40,
+      "description": "The boat's name. A boat of the same name in the game is refitted; a new name adds another."
+    },
+    "row": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "words": {
+          "type": "string"
+        },
+        "fix": {
+          "type": "string"
+        },
+        "object": {
+          "type": "string"
+        }
+      },
+      "description": "A row of the page's table, given by its buttons."
+    },
+    "start": {
+      "type": "string",
+      "enum": [
+        "raft",
+        "rowboat",
+        "dinghy",
+        "skiff",
+        "speedboat",
+        "sloop",
+        "cutter",
+        "catamaran",
+        "outrigger",
+        "longship",
+        "brig",
+        "trawler",
+        "tug",
+        "lifeboat",
+        "patrol",
+        "barge"
+      ],
+      "description": "A kind of boat to start from."
+    },
+    "saved": {
+      "type": "string",
+      "description": "A saved design, by its name."
+    },
+    "open": {
+      "type": "string",
+      "description": "A boat in the game, by its id or name."
+    },
+    "object": {
+      "type": "string",
+      "description": "The object chosen in the Objects tab."
+    }
+  }
+}

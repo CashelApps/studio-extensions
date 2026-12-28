@@ -1,0 +1,8 @@
+{
+  "viewer": "scene",
+  "eyes": "player",
+  "trial": {"tool": "show_play", "values_of": "kit", "args": {"what": "look", "trial": true}},
+  "make": false,
+  "tick": 90,
+  "about": "The talk box, tracker or journal in the look you picked, on a copy of your game. It has a quest of yours when there is one. Put them in the game adds them."
+}

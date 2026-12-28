@@ -1,0 +1,70 @@
+{
+  "label": "Loot drop",
+  "version": 1,
+  "description": "An item that drops as a loot table says: as many as it gave, with its rarity, damage and affixes rolled when it is gear, glowing and labelled by how rare it is. Give it to every item your loot tables drop.",
+  "settings": {},
+  "state": {
+    "rpg_drop": {
+      "label": "Loot drop",
+      "fields": {
+        "landed": {
+          "label": "Whether it has landed",
+          "kind": {
+            "kind": "number",
+            "min": 0,
+            "max": 1,
+            "step": 0.01
+          },
+          "default": {
+            "number": 0
+          }
+        },
+        "level": {
+          "label": "The level it rolls at",
+          "kind": {
+            "kind": "int",
+            "min": 0,
+            "max": 100000
+          },
+          "default": {
+            "int": 0
+          }
+        },
+        "luck": {
+          "label": "The luck it rolls with, in percent",
+          "kind": {
+            "kind": "number",
+            "min": -100,
+            "max": 1000000.0,
+            "step": 0.001
+          },
+          "default": {
+            "number": 0
+          }
+        },
+        "least": {
+          "label": "The lowest rarity it may have",
+          "kind": {
+            "kind": "int",
+            "min": 0,
+            "max": 99
+          },
+          "default": {
+            "int": 0
+          }
+        },
+        "count": {
+          "label": "How many it holds",
+          "kind": {
+            "kind": "int",
+            "min": 0,
+            "max": 1000000
+          },
+          "default": {
+            "int": 0
+          }
+        }
+      }
+    }
+  }
+}

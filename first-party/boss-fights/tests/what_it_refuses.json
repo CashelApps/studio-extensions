@@ -1,0 +1,168 @@
+{
+  "about": "What it can't do, it says in plain words and leaves the game alone",
+  "space": "2d",
+  "start": [
+    {
+      "edit": "create_scene",
+      "scene": "main",
+      "name": "Main"
+    },
+    {
+      "edit": "create_object",
+      "object": "hero",
+      "name": "Hero",
+      "parent": {
+        "scene": "main"
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "hero",
+        "key": "player"
+      },
+      "value": {
+        "int": 1
+      }
+    },
+    {
+      "edit": "replace_module",
+      "module": "encounters",
+      "language": "luau",
+      "source": "-- Notes of my own.\nreturn {\n  book = 1,\n  fighters = {\n    owl = { name = 'Great Owl', role = 'boss', health = 300,\n      attacks = { { id = 'dive', name = 'Dive', shape = 'circle', at = 'target', radius = 2, far = 12, warn = 1.2, damage = 15 } } },\n  },\n  fights = { roost = { name = 'The roost', waves = { { { fighter = 'owl', count = 1 } } } } },\n}\n"
+    }
+  ],
+  "steps": [
+    {
+      "tool": "set_attack",
+      "arguments": {
+        "fighter": "fox",
+        "attack": "dive",
+        "warn": 1
+      },
+      "expect": {
+        "stops": "fox"
+      }
+    },
+    {
+      "tool": "set_attack",
+      "arguments": {
+        "fighter": "owl",
+        "attack": "bite",
+        "warn": 1
+      },
+      "expect": {
+        "stops": "bite"
+      }
+    },
+    {
+      "tool": "set_phase",
+      "arguments": {
+        "fighter": "owl",
+        "phase": 1,
+        "call": "fox"
+      },
+      "expect": {
+        "stops": "fox"
+      }
+    },
+    {
+      "tool": "set_wave",
+      "arguments": {
+        "fight": "cave",
+        "fighter": "owl"
+      },
+      "expect": {
+        "stops": "cave"
+      }
+    },
+    {
+      "tool": "make_arena",
+      "arguments": {
+        "fight": "cave"
+      },
+      "expect": {
+        "stops": "cave"
+      }
+    },
+    {
+      "tool": "place_fighter",
+      "arguments": {
+        "fighter": "fox"
+      },
+      "expect": {
+        "stops": "fox"
+      }
+    },
+    {
+      "tool": "place_fighter",
+      "arguments": {
+        "fighter": "owl",
+        "object": "nobody"
+      },
+      "expect": {
+        "stops": "nobody"
+      }
+    },
+    {
+      "tool": "make_trap",
+      "arguments": {
+        "object": "hero",
+        "remove": true
+      },
+      "expect": {
+        "stops": ""
+      }
+    },
+    {
+      "tool": "write_fights",
+      "arguments": {
+        "fighters": [
+          {
+            "id": "fox",
+            "name": "Fox",
+            "attacks": [
+              {
+                "id": "snap",
+                "next": "nothing"
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stops": "nothing"
+      }
+    },
+    {
+      "tool": "write_fights",
+      "arguments": {
+        "fights": [
+          {
+            "id": "den",
+            "waves": [
+              [
+                {
+                  "fighter": "fox",
+                  "count": 1
+                }
+              ]
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stops": "fox"
+      }
+    },
+    {
+      "tool": "read_fights",
+      "arguments": {},
+      "expect": {
+        "changes": false,
+        "says": "Great Owl"
+      }
+    }
+  ]
+}

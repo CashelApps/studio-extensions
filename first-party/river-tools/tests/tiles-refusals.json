@@ -1,0 +1,50 @@
+{
+  "about": "With no water tile named, a path off the map or no map at all, it says so and changes nothing",
+  "space": "2d",
+  "start": [
+    {"edit": "create_scene", "scene": "main", "name": "Main"},
+    {"edit": "create_object", "object": "ground", "name": "Ground", "parent": {"scene": "main"}},
+    {"edit": "set_setting", "target": {"on": "object", "object": "ground", "key": "position"}, "value": {"vector": [-16.0, 9.0]}},
+    {"edit": "set_setting", "target": {"on": "object", "object": "ground", "key": "tiles"}, "value": {"text": "11111111111111111111111111111111/11111111111111111111111111111111/11111111111111111111111111111111/11111111111111111111111111111111/11111111111111111111111111111111/11111111111111111111111111111111/11111111111111111111111111111111/11111111111111111111111111111111/11111111111111111111111111111111/11111111111111111111111111111111/11111111111111111111111111111111/11111111111111111111111111111111/11111111111111111111111111111111/11111111111111111111111111111111/11111111111111111111111111111111/11111111111111111111111111111111/11111111111111111111111111111111/11111111111111111111111111111111"}}
+  ],
+  "steps": [
+    {
+      "tool": "carve_river",
+      "socket": "palette",
+      "arguments": {
+        "path": [[-8, 9], [-8, -9]]
+      },
+      "expect": {
+        "stops": "Which of `ground`'s tiles is water?"
+      }
+    },
+    {
+      "tool": "carve_river",
+      "socket": "palette",
+      "arguments": {
+        "path": [[40, 9], [40, -9]],
+        "water_tile": "7"
+      },
+      "expect": {
+        "stops": "lies off"
+      }
+    },
+    {
+      "tool": "carve_river",
+      "socket": "palette",
+      "arguments": {
+        "river": 1
+      },
+      "expect": {
+        "stops": "no hills"
+      }
+    },
+    {
+      "tool": "find_rivers",
+      "socket": "palette",
+      "expect": {
+        "changes": false
+      }
+    }
+  ]
+}

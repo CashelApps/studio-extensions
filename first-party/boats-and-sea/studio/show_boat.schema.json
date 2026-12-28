@@ -1,0 +1,276 @@
+{
+  "type": "object",
+  "properties": {
+    "design": {
+      "type": "string",
+      "maxLength": 400,
+      "description": "The boat in words, in place of the sliders: a kind, then what to change, split by commas, such as `sloop`, `cutter, length 16, sail 180, paint #1f5a3c` or `trawler, power 400, holds 5`. Kinds: raft, rowboat, dinghy, skiff, speedboat, sloop, cutter, catamaran, outrigger, longship, brig, trawler, tug, lifeboat, patrol, barge. Sizes are in metres, kilograms, square metres and kilowatts: length, beam, depth, weight, keel, ballast, sail, mast, masts, power, rudder, holds, walls, pump, crew. Also shape, top, rig, motor, paint, stripe, deck, cloth."
+    },
+    "kind": {
+      "type": "string",
+      "enum": [
+        "raft",
+        "rowboat",
+        "dinghy",
+        "skiff",
+        "speedboat",
+        "sloop",
+        "cutter",
+        "catamaran",
+        "outrigger",
+        "longship",
+        "brig",
+        "trawler",
+        "tug",
+        "lifeboat",
+        "patrol",
+        "barge"
+      ],
+      "description": "The kind of boat it is built from: what 100 on the sliders in percent means."
+    },
+    "shape": {
+      "type": "string",
+      "enum": [
+        "round",
+        "vee",
+        "flat",
+        "raft",
+        "twin",
+        "tri"
+      ],
+      "description": "The hull's shape."
+    },
+    "top": {
+      "type": "string",
+      "enum": [
+        "open",
+        "cuddy",
+        "cabin",
+        "wheelhouse",
+        "bridge",
+        "castle",
+        "sealed"
+      ],
+      "description": "What stands on the deck."
+    },
+    "rig": {
+      "type": "string",
+      "enum": [
+        "none",
+        "cat",
+        "sloop",
+        "gaff",
+        "lateen",
+        "lug",
+        "square"
+      ],
+      "description": "Its sails, or none."
+    },
+    "motor": {
+      "type": "string",
+      "enum": [
+        "none",
+        "oars",
+        "outboard",
+        "inboard",
+        "jet"
+      ],
+      "description": "What drives it besides the wind."
+    },
+    "masts": {
+      "type": "string",
+      "enum": [
+        "1",
+        "2",
+        "3"
+      ],
+      "description": "How many masts it has."
+    },
+    "holds": {
+      "type": "string",
+      "enum": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6"
+      ],
+      "description": "How many parts the hull is divided into. A hole floods one at a time."
+    },
+    "size": {
+      "type": "number",
+      "minimum": 25,
+      "maximum": 400,
+      "description": "The boat's length as a percentage of its kind's usual length. The whole boat grows with it."
+    },
+    "beam_share": {
+      "type": "number",
+      "minimum": 25,
+      "maximum": 400,
+      "description": "How wide it is, as a percentage of what this kind of boat has at this size: 100 is usual."
+    },
+    "depth_share": {
+      "type": "number",
+      "minimum": 25,
+      "maximum": 400,
+      "description": "How deep the hull is from deck to keel line, as a percentage of what this kind of boat has at this size: 100 is usual."
+    },
+    "weight_share": {
+      "type": "number",
+      "minimum": 25,
+      "maximum": 400,
+      "description": "How heavy it is, as a percentage of what this kind of boat has at this size: 100 is usual."
+    },
+    "keel_share": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 400,
+      "description": "How far the keel reaches below the hull, as a percentage of what this kind of boat has at this size: 100 is usual."
+    },
+    "sail_share": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 400,
+      "description": "How much sail it carries, as a percentage of what this kind of boat has at this size: 100 is usual."
+    },
+    "mast_share": {
+      "type": "number",
+      "minimum": 25,
+      "maximum": 400,
+      "description": "How tall its masts are, as a percentage of what this kind of boat has at this size: 100 is usual."
+    },
+    "power_share": {
+      "type": "number",
+      "minimum": 25,
+      "maximum": 400,
+      "description": "How strong its motor or its rowers are, as a percentage of what this kind of boat has at this size: 100 is usual."
+    },
+    "rudder_share": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 400,
+      "description": "The rudder's area, as a percentage of what this kind of boat has at this size: 100 is usual."
+    },
+    "pump_share": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 400,
+      "description": "How fast its pump clears water, as a percentage of what this kind of boat has at this size: 100 is usual."
+    },
+    "planing_share": {
+      "type": "number",
+      "minimum": 25,
+      "maximum": 400,
+      "description": "The speed it lifts onto the water at, as a percentage of what this kind of boat has at this size: 100 is usual."
+    },
+    "ballast": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 70,
+      "description": "How much of the boat's weight sits low in its keel, as a percentage. More stands it up straighter."
+    },
+    "crew": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 2000,
+      "description": "The weight in kilograms of crew who lean out to hold the boat up."
+    },
+    "walls": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 100,
+      "description": "How high the walls between holds reach, in percent. Water over the top floods the next one."
+    },
+    "cabin_at": {
+      "type": "number",
+      "minimum": -34,
+      "maximum": 38,
+      "description": "Where the cabin stands along the hull, in percent of its length: below 0 is forward, above it aft."
+    },
+    "paint": {
+      "type": "string",
+      "pattern": "^#[0-9a-fA-F]{6}$",
+      "description": "The hull's colour, such as #1f3a5f."
+    },
+    "stripe": {
+      "type": "string",
+      "pattern": "^#[0-9a-fA-F]{6}$",
+      "description": "The stripe's colour."
+    },
+    "deck": {
+      "type": "string",
+      "pattern": "^#[0-9a-fA-F]{6}$",
+      "description": "The deck's colour."
+    },
+    "cloth": {
+      "type": "string",
+      "pattern": "^#[0-9a-fA-F]{6}$",
+      "description": "The sails' colour."
+    },
+    "wind_force": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 12,
+      "description": "How hard the wind blows, in the Beaufort scale from 0 to 12."
+    },
+    "sail_way": {
+      "type": "string",
+      "enum": [
+        "upwind",
+        "across",
+        "downwind"
+      ],
+      "description": "Which way she sails: up the wind, her fastest way across it, or down it."
+    },
+    "heel": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 180,
+      "description": "How far the boat is leaned over, in degrees."
+    },
+    "hole_hold": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 6,
+      "description": "Which hold the hole is in, counted from the bow."
+    },
+    "hole_size": {
+      "type": "number",
+      "minimum": 5,
+      "maximum": 100,
+      "description": "How big the hole is, in percent of the biggest a blow makes in this boat."
+    },
+    "hole_low": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 100,
+      "description": "How far under the waterline the hole is: 0 is at the water, 100 at the keel."
+    },
+    "hole_crew": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 12,
+      "description": "How many people bail with buckets."
+    },
+    "hole_at": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 100,
+      "description": "How far through the flooding the stage shows, from 0 as it is holed to 100 at the end."
+    },
+    "show": {
+      "type": "string",
+      "enum": [
+        "sailing",
+        "leaning",
+        "holed"
+      ],
+      "description": "What the stage shows: `sailing` (under sail, with how far she gets on every heading), `leaning` (leaned over by `heel`, with her weight and the water's lift) or `holed` (her holds filling)."
+    },
+    "trial": {
+      "type": "boolean",
+      "description": "Tries it on the stage's copy of the game."
+    }
+  }
+}

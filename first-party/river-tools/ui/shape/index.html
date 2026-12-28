@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en-GB">
+  <head>
+    <meta charset="utf-8">
+    <title>Shape the bed</title>
+    <link rel="stylesheet" href="cashel-page.css">
+    <link rel="stylesheet" href="shape.css">
+  </head>
+  <body>
+    <section class="cashel-card" aria-labelledby="bed-title">
+      <h2 id="bed-title">Across the river</h2>
+      <p class="cashel-quiet">Drag a round handle, or type a number. The dashed line is the river at its mouth.</p>
+      <svg id="bed" role="group" aria-label="The river cut across, with a handle for its width, its depth and its banks"></svg>
+      <p id="scale" class="cashel-quiet"></p>
+      <div class="fields">
+        <label>Width at the spring <span><input id="width" type="number" min="1" max="60" step="0.5"> m</span></label>
+        <label>Width at the mouth <span><input id="mouth_width" type="number" min="1" max="120" step="0.5"> m</span></label>
+        <label>Depth <span><input id="depth" type="number" min="0.3" max="12" step="0.1"> m</span></label>
+        <label>Bank slope <span><input id="banks" type="number" min="5" max="70" step="1"> °</span></label>
+      </div>
+    </section>
+
+    <section class="cashel-card" aria-labelledby="ground-title">
+      <div class="head">
+        <h2 id="ground-title">Along the river</h2>
+        <button id="read" type="button">Read the ground again</button>
+      </div>
+      <p id="found" role="status">Reading the ground.</p>
+      <figure id="ground" hidden>
+        <svg id="profile" role="img" aria-labelledby="found"></svg>
+        <figcaption id="here" class="cashel-quiet"></figcaption>
+      </figure>
+      <ol id="findings"></ol>
+    </section>
+
+    <div class="foot">
+      <button id="carve" class="cashel-main" type="button">Carve this river</button>
+      <p id="note" class="cashel-quiet" role="status"></p>
+    </div>
+    <script src="shape.js"></script>
+  </body>
+</html>

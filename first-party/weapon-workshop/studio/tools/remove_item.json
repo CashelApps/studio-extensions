@@ -1,0 +1,9 @@
+{
+  "type": "object",
+  "properties": {
+    "kind": {"type": "string", "enum": ["weapon", "part", "finish", "build", "slot"], "description": "What to take out."},
+    "id": {"type": "string", "description": "Its id."}
+  },
+  "required": ["kind", "id"],
+  "additionalProperties": false
+}

@@ -1,0 +1,9 @@
+{
+  "type": "object",
+  "properties": {
+    "what": {"type": "string", "enum": ["bench", "part", "finish"], "description": "A bench to work at, or a part or a finish to find."},
+    "gives": {"type": "string", "description": "The id of the part or finish it gives."},
+    "style": {"type": "string", "enum": ["field", "sci_fi", "toy", "low_poly", "pixel", "storybook"], "description": "The style the bench is drawn in."}
+  },
+  "additionalProperties": false
+}

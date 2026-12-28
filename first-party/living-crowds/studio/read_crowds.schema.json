@@ -1,0 +1,9 @@
+{
+  "type": "object",
+  "properties": {
+    "crowd": {
+      "type": "string",
+      "description": "The crowd to say more about."
+    }
+  }
+}

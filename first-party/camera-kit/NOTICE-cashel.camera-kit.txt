@@ -1,0 +1,9 @@
+Camera Kit (cashel.camera-kit), made by Cashel.
+
+Its design, virtual camera shots with a priority shown by one director on
+the game's camera, with follow, framing, group, rail and zone modes and
+eased blends between shots, learns from Phantom Camera, a Godot add-on by
+Marcus Skov under the MIT licence (Copyright (c) 2022 Marcus Skov,
+https://github.com/ramokz/phantom-camera), and from the public documents of
+Unity's Cinemachine. No code was copied from either: Camera Kit is written
+from scratch in Luau for Cashel.

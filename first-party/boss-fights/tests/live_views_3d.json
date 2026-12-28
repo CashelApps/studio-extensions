@@ -1,0 +1,132 @@
+{
+  "about": "The window's live views play an attack, a phase, a fighter and a whole fight in a 3D game against a double of its player, who can be seen",
+  "space": "3d",
+  "start": [
+    {
+      "edit": "create_scene",
+      "scene": "main",
+      "name": "Main"
+    },
+    {
+      "edit": "create_object",
+      "object": "hero",
+      "name": "Hero",
+      "parent": {
+        "scene": "main"
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "hero",
+        "key": "player"
+      },
+      "value": {
+        "int": 1
+      }
+    },
+    {
+      "edit": "set_setting",
+      "target": {
+        "on": "object",
+        "object": "hero",
+        "key": "visible"
+      },
+      "value": {
+        "bool": true
+      }
+    }
+  ],
+  "steps": [
+    {
+      "tool": "make_fight",
+      "arguments": {
+        "recipe": "guardian",
+        "name": "The Warden"
+      },
+      "expect": {
+        "changes": true
+      }
+    },
+    {
+      "tool": "rehearse",
+      "arguments": {
+        "shows": "attack",
+        "trial": true
+      },
+      "handed": {
+        "trying": true
+      },
+      "expect": {
+        "changes": false,
+        "says": "on a copy of the game",
+        "game_has": "set visible = true"
+      }
+    },
+    {
+      "tool": "rehearse",
+      "arguments": {
+        "shows": "phase",
+        "trial": true
+      },
+      "handed": {
+        "trying": true
+      },
+      "expect": {
+        "changes": false,
+        "says": "on a copy of the game",
+        "game_has": "set visible = true"
+      }
+    },
+    {
+      "tool": "rehearse",
+      "arguments": {
+        "shows": "fighter",
+        "trial": true
+      },
+      "handed": {
+        "trying": true
+      },
+      "expect": {
+        "changes": false,
+        "says": "on a copy of the game",
+        "game_has": "set visible = true"
+      }
+    },
+    {
+      "tool": "make_fight",
+      "arguments": {
+        "recipe": "patrol",
+        "name": "The Watch",
+        "arena": false
+      },
+      "expect": {
+        "changes": true
+      }
+    },
+    {
+      "tool": "rehearse",
+      "arguments": {
+        "shows": "fight",
+        "trial": true
+      },
+      "handed": {
+        "trying": true
+      },
+      "expect": {
+        "changes": false,
+        "game_has": "boss-fights-stand-in"
+      }
+    },
+    {
+      "tool": "rehearse",
+      "arguments": {
+        "shows": "attack"
+      },
+      "expect": {
+        "stops": "on a copy of the game"
+      }
+    }
+  ]
+}

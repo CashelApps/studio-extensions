@@ -1,0 +1,14 @@
+{
+ "viewer": "scene",
+ "trial": {
+  "tool": "show",
+  "values_of": "book",
+  "args": {
+   "of": "class"
+  }
+ },
+ "make": false,
+ "play": true,
+ "tick": 66,
+ "about": "A hero of the set picked, using what it knows by level 10 on a practice ground. Drag to look round it."
+}
