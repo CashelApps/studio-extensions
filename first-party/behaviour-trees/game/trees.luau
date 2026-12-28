@@ -1359,19 +1359,28 @@ RUN.shoot = function(nd, cx)
 	return S
 end
 
+-- Forward in 3D is local -Z. A target directly above or below gives
+-- no new direction around the vertical axis.
+local function face_way(me, fx, fz)
+	if fx * fx + fz * fz > 1e-4 then
+		local yaw = math.atan2(-fx, -fz)
+		game.set_rotation(me, 0, math.sin(yaw / 2), 0, math.cos(yaw / 2))
+	end
+end
+
 RUN.face = function(_, cx)
 	local t = target_of(cx)
 	if not t then
 		return F
 	end
-	-- A character turns with its own look; anything else in a 3D game is
-	-- turned about its up, the way it turns to face where it walks.
-	if not pcall(game.look_at, cx.me, t, 1) and (cx.mode == GROUND or cx.mode == FLYING) then
-		local tx, _, tz = game.position_xyz(t)
-		local fx, fz = tx - cx.x, tz - cx.z
-		if fx * fx + fz * fz > 1e-4 then
-			local yaw = math.atan2(fx, fz)
-			pcall(game.set_rotation, cx.me, 0, math.sin(yaw / 2), 0, math.cos(yaw / 2))
+	-- A look can be accepted even when there's no character to turn.
+	-- Keep the character's own look and turn a free body ourselves.
+	pcall(game.look_at, cx.me, t, 1)
+	if cx.mode == GROUND or cx.mode == FLYING then
+		local ok, character = pcall(game.has, cx.me, "character")
+		if not (ok and character) then
+			local tx, _, tz = game.position_xyz(t)
+			pcall(face_way, cx.me, tx - cx.x, tz - cx.z)
 		end
 	end
 	return S
@@ -1696,10 +1705,7 @@ function Trees.step(me, dt)
 		if move == FROM_TARGET or move == FROM_GOAL then
 			fx, fz = -fx, -fz
 		end
-		if fx * fx + fz * fz > 1e-4 then
-			local yaw = math.atan2(fx, fz)
-			game.set_rotation(me, 0, math.sin(yaw / 2), 0, math.cos(yaw / 2))
-		end
+		face_way(me, fx, fz)
 	end
 end
 
