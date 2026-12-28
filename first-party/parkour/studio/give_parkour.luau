@@ -160,9 +160,6 @@ function run(input)
 			table.insert(edits, kit.set(id, "player", { int = 1 }))
 		end
 		table.insert(notes, "it can walk, run and jump now")
-	elseif walker.settings.crouch_lowers ~= true then
-		-- A slide goes under what a standing character can't.
-		kit.behave(edits, id, kit.WALK, "move", { crouch_lowers = { bool = true } }, walker)
 	end
 	local walk = walker and walker.settings or {}
 	for action, made in WALKS do
@@ -194,6 +191,23 @@ function run(input)
 	end
 	kit.behave(edits, id, kit.RUNNER, "parkour", settings, runner)
 	local has = kit.reader(now)
+	if walker then
+		local suits = {}
+		if walk.crouch_lowers ~= true then
+			-- A slide goes under what a standing character can't.
+			suits.crouch_lowers = { bool = true }
+		end
+		if walk.climb == true and not runner and has("vault") then
+			-- One that pulls itself up onto a ledge, or hangs from it, would
+			-- stop at each one it is about to vault. Only the first time, so
+			-- a maker who wants both keeps them.
+			suits.climb_height, suits.hang = { number = 0 }, { bool = false }
+			table.insert(notes, "it vaults and runs up to ledges now instead of pulling itself up or hanging from them, and still climbs ladders and the walls marked for climbing")
+		end
+		if next(suits) then
+			kit.behave(edits, id, kit.WALK, "move", suits, walker)
+		end
+	end
 
 	-- The controls two of the moves have of their own.
 	local keys = {}

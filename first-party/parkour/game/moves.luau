@@ -1190,8 +1190,11 @@ function MOVES.carry(s, b, w, world, t, now, dt)
     begin(s, t, now, "none")
     return false
   end
-  if not b.grounded and b.climbs and world:ray(b.x, b.y + b.tall * 0.6, b.z, dx, 0, dz, b.wide + v * dt + 0.35 * t.size) then
-    -- A wall ahead whose edge or ladder its own climbing may take.
+  if not b.grounded and b.climbs and world.looked < 1
+    and world:ray(b.x, b.y + b.tall * 0.6, b.z, dx, 0, dz, b.wide + 2 * v * dt + 0.35 * t.size) then
+    -- A wall ahead whose edge or ladder its own climbing may take. A step
+    -- has no room for this and a look round, so one that looked leaves it
+    -- to the next.
     begin(s, t, now, "none")
     return false
   end

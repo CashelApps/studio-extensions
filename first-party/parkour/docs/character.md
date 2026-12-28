@@ -20,6 +20,12 @@ each one, and online they get less. When parkour wouldn't fit, giving it to
 the character also raises **Call share** on the World, and
 the page says so if you make the steps shorter later.
 
+A character that already climbs, as the one in the third-person start does,
+goes on climbing ladders and the walls marked for it. Ledges are parkour's
+from then on: it vaults them and runs up to the high ones, where it used to
+pull itself up or hang. To have its own way with ledges back, set **Highest
+climb** and **Hangs from ledges** on its Character movement.
+
 The moves are for level ground. On a round planet, where everything falls
 towards one point, the character walks, runs and jumps as it would without
 them, and the page says so.
