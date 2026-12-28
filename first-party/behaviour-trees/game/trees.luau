@@ -1359,6 +1359,20 @@ RUN.shoot = function(nd, cx)
 	return S
 end
 
+-- A character turns with its own look. Check at most once in a think,
+-- even when the tree both faces and moves. A game with no characters
+-- needn't have declared the component.
+local function turns_body(cx)
+	if cx.mode ~= GROUND and cx.mode ~= FLYING then
+		return false
+	end
+	if cx.turns == nil then
+		local ok, character = pcall(game.has, cx.me, "character")
+		cx.turns = not (ok and character)
+	end
+	return cx.turns
+end
+
 -- Forward in 3D is local -Z. A target directly above or below gives
 -- no new direction around the vertical axis.
 local function face_way(me, fx, fz)
@@ -1373,15 +1387,11 @@ RUN.face = function(_, cx)
 	if not t then
 		return F
 	end
-	-- A look can be accepted even when there's no character to turn.
-	-- Keep the character's own look and turn a free body ourselves.
-	pcall(game.look_at, cx.me, t, 1)
-	if cx.mode == GROUND or cx.mode == FLYING then
-		local ok, character = pcall(game.has, cx.me, "character")
-		if not (ok and character) then
-			local tx, _, tz = game.position_xyz(t)
-			pcall(face_way, cx.me, tx - cx.x, tz - cx.z)
-		end
+	if turns_body(cx) then
+		local tx, _, tz = game.position_xyz(t)
+		pcall(face_way, cx.me, tx - cx.x, tz - cx.z)
+	else
+		pcall(game.look_at, cx.me, t, 1)
 	end
 	return S
 end
@@ -1617,7 +1627,7 @@ function Trees.think(me, tick)
 	game.set(me, "bt.pace", st.pace, st.stop)
 	game.set(me, "bt.leg", st.leg)
 	game.set(me, "bt.ready", st.next_hit, st.next_shot)
-	local way = mode + ((set.faces and mode ~= SIDE_ON and mode ~= TOP_DOWN) and 8 or 0)
+	local way = mode + ((st.move ~= STILL and set.faces and turns_body(cx)) and 8 or 0)
 	game.set(me, "bt.how", pack_how(st.move, way, 1, math.min(cx.doing, 1000)))
 	write_memory(me, nm)
 	if mode == ORDERS then
