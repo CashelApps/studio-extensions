@@ -18,6 +18,11 @@ class Licence(unittest.TestCase):
             self.assertIn("](LICENSE)", text, page)
             self.assertIn("](NOTICE)", text, page)
 
+    def test_cashels_own_plugins_are_covered(self):
+        notice = " ".join((ROOT / "NOTICE").read_text(encoding="utf-8").split())
+        self.assertIn("the plugins in a first-party folder", notice)
+        self.assertIn("LICENSE replaces any line in this repository that calls one of these plugins proprietary", notice)
+
 
 if __name__ == "__main__":
     unittest.main()

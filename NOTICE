@@ -4,22 +4,27 @@ Copyright 2026 Cashel contributors
 This notice covers every branch of this repository, including branches
 that have no copy of it.
 
-1. The directory
+1. What you may do
 
-The Cashel Studio Source License in LICENSE applies to the connector
-files, skills, listings, schemas, scripts and pages in this repository.
-You may read, use, change and share them for free. You may not sell them.
-What you make with them is yours to sell.
+The Cashel Studio Source License in LICENSE applies to everything Cashel
+made in this repository: the connector files, skills, listings, schemas,
+scripts and pages, and the plugins in a first-party folder. You may read,
+use, change and share them for free. You may not sell them. What you make
+with them is yours to sell.
 
 2. The plugins made by Cashel
 
-LICENSE does not apply to the plugins in a first-party folder, or to
-copies of their skills in the skills folder. Cashel publishes their source
-so you can read it and check what a plugin does. You may fork it on GitHub
-to suggest a change. You may not otherwise copy it, share it, sell it or
-put it in something else, unless a notice beside a file says you may. Some
-plugins include scripts under the MIT licence, and their notices say which.
-To use one of these plugins, install it through Cashel Studio.
+LICENSE replaces any line in this repository that calls one of these
+plugins proprietary or says you may not copy it or share it. Files that a
+plugin's own notice puts under an open licence, such as MIT scripts and
+fonts, stay under that licence. Its credits to other people still apply.
+
+You may sell a game that has a plugin's files in it because you used the
+plugin to make the game. Cashel gives you that permission as well as the
+ones in LICENSE. You may not sell the plugin, a changed copy of it or
+another plugin made from it. A plugin's files are not Starter Material
+under LICENSE, because they are not meant to be copied into another plugin.
+The code examples in its pages are.
 
 3. Other people's services, plugins and names
 

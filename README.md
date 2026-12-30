@@ -22,6 +22,6 @@ Found a broken entry? [Report it](https://github.com/CashelApps/studio-extension
 
 You may read, use, change and share this directory for free, at home or at work. You may not sell it. What you make with it is yours to sell. The [Cashel Studio Source License](LICENSE) has the terms, and the [notice](NOTICE) says what they cover.
 
-The plugins made by Cashel are different. Their source is here so you can read it and check what a plugin does, and it stays under its own terms. A service or plugin that an entry points to has its owner's terms.
+That includes the plugins made by Cashel. You may sell a game that has one in it, but not the plugin, a changed copy of it or another plugin made from it. A service or plugin that an entry points to has its owner's terms.
 
 To add something, read the [contributor agreement](CONTRIBUTING.md#contributor-agreement) first.
