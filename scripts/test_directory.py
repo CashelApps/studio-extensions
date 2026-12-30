@@ -75,7 +75,7 @@ class Directory(unittest.TestCase):
                 catalog.connector({**c,**override},policy)
 
     def test_local_program_is_frozen(self):
-        row = deepcopy(next(c for c in catalog.build()["connectors"] if c["id"] == "meshy"))
+        row = deepcopy(next(c for c in catalog.build()["connectors"] if c["id"] == "cartwheel"))
         row["setup"]["args"].append("--something")
         with self.assertRaises(ValueError):
             catalog.connector(row, catalog.data(catalog.ROOT/"curation.json"))

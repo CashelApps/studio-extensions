@@ -4,8 +4,8 @@
   "about": "Your Salesforce org's records, such as accounts, contacts and opportunities, to read, and with full access to change.",
   "madeBy": "Salesforce (official, online)",
   "official": true,
-  "needs": "A Salesforce org where an admin has switched the MCP server on (Setup, then API Catalog, then MCP Servers), and an External Client App with the mcp_api and refresh_token scopes, PKCE and JWT access tokens on, and the callback address below. It gives you the client ID. Then you sign in once in your browser. An org that has turned off signing in at login.salesforce.com needs its My Domain address instead: paste Salesforce's own setup for it.",
-  "link": "https://developer.salesforce.com/docs/platform/hosted-mcp-servers/guide/create-external-client-app.html",
+  "needs": "A Salesforce org where an admin has switched the MCP server on (Setup, then API Catalog, then MCP Servers) and registered Cashel Studio in Salesforce's Headless Toolkit App, with the redirect address below. That gives you the client ID. Then you sign in once in your browser. A production org needs Salesforce's usage-based billing on before it can register anything, so what the tools do there can cost money. A sandbox or Developer Edition org doesn't need it. An External Client App you made for this before 8 December 2026 works until 8 December 2027. An org that has turned off signing in at login.salesforce.com needs its My Domain address instead: paste Salesforce's own setup for it.",
+  "link": "https://developer.salesforce.com/docs/platform/hosted-mcp-servers/guide/setup-overview.html",
   "warning": "With Read, change and delete records, Salesforce's tools can change and delete your org's records.",
   "setup": {
     "url": "https://api.salesforce.com/platform/mcp/${user_config.org}/${user_config.server}",
@@ -21,14 +21,14 @@
     {
       "key": "client_id",
       "title": "Client ID",
-      "description": "Your External Client App's consumer key.",
+      "description": "The consumer key your admin gets by registering Cashel Studio.",
       "type": "string",
       "required": true
     },
     {
       "key": "client_secret",
       "title": "Client secret",
-      "description": "Only when your External Client App asks for one (Require Secret for Web Server Flow).",
+      "description": "The consumer secret, only when your org asks for one.",
       "type": "string",
       "sensitive": true,
       "required": false
