@@ -86,3 +86,18 @@ python3 -m unittest discover -s scripts
 ```
 
 The pull request also checks changes to public release packages without executing them. Contributors never edit the generated feed. To withdraw an entry, open a pull request removing its folder and explain why.
+
+## Contributor agreement
+
+Sign off each commit with `git commit -s` to certify the [Developer Certificate of Origin 1.1](https://developercertificate.org/) and to accept the terms below.
+
+You keep the copyright in what you send. By signing off a contribution you also agree to these terms:
+
+1. Cashel, the Licensor named in the [licence](LICENSE), may use, copy, change, share, sell and license your contribution, under any terms and anywhere, for free and for good. It may let others do the same, and pass these rights on. This covers any patent of yours that your contribution needs.
+2. Everyone else receives your contribution under the terms the [notice](NOTICE) gives for the files you change.
+3. You have the right to agree to this. If an employer or anyone else has rights in your work, you have their permission.
+4. You give the contribution as it is, with no warranty.
+
+A contribution is what you add to this repository. For a plugin or a connector, that is its entry. Your plugin stays in your own repository under your own licence, and your service keeps its own terms. A skill is added here whole, so the agreement covers all of it.
+
+Cashel needs the first term because the licence stops everyone else from selling these files. If you do not agree, [open an issue](https://github.com/CashelApps/studio-extensions/issues/new) that describes your idea in place of a pull request.

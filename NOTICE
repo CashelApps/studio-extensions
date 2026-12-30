@@ -1,0 +1,34 @@
+Cashel Studio extensions
+Copyright 2026 Cashel contributors
+
+This notice covers every branch of this repository, including branches
+that have no copy of it.
+
+1. The directory
+
+The Cashel Studio Source License in LICENSE applies to the connector
+files, skills, listings, schemas, scripts and pages in this repository.
+You may read, use, change and share them for free. You may not sell them.
+What you make with them is yours to sell.
+
+2. The plugins made by Cashel
+
+LICENSE does not apply to the plugins in a first-party folder, or to
+copies of their skills in the skills folder. Cashel publishes their source
+so you can read it and check what a plugin does. You may fork it on GitHub
+to suggest a change. You may not otherwise copy it, share it, sell it or
+put it in something else, unless a notice beside a file says you may. Some
+plugins include scripts under the MIT licence, and their notices say which.
+To use one of these plugins, install it through Cashel Studio.
+
+3. Other people's services, plugins and names
+
+An entry describes a service or a plugin that belongs to somebody else.
+Each has its own terms, and nothing here changes them. Its name and logo
+belong to its owner.
+
+4. Cashel's names and artwork
+
+Cashel reserves its names, logos, orbs, crew characters and other brand
+art. No engine, app, service or download of Cashel's is licensed by this
+notice.

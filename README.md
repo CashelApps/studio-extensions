@@ -17,3 +17,11 @@ Each folder has one entry. When a maintainer merges a change, GitHub Actions reb
 For plugins, a review covers the submitted release. The author keeps the package in their own repository. An update needs another pull request. Studio's Marketplace checks still apply before a package can be installed from the Marketplace.
 
 Found a broken entry? [Report it](https://github.com/CashelApps/studio-extensions/issues/new) with the extension ID and steps to reproduce it. Keep sensitive details out of public issues.
+
+## What you may do with it
+
+You may read, use, change and share this directory for free, at home or at work. You may not sell it. What you make with it is yours to sell. The [Cashel Studio Source License](LICENSE) has the terms, and the [notice](NOTICE) says what they cover.
+
+The plugins made by Cashel are different. Their source is here so you can read it and check what a plugin does, and it stays under its own terms. A service or plugin that an entry points to has its owner's terms.
+
+To add something, read the [contributor agreement](CONTRIBUTING.md#contributor-agreement) first.
