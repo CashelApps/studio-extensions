@@ -3,7 +3,7 @@ from pathlib import Path
 import unittest
 
 ROOT = Path(__file__).resolve().parent.parent
-# The Cashel Studio Source License 1.0, the same file Cashel Studio's own source carries.
+# The Cashel Studio Source License 1.0, word for word as Cashel approved it.
 LICENCE = "e7bcbc7b75cfcd5699afb96e116732129de7847a554914672ac17a481ed878bb"
 
 
