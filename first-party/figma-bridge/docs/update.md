@@ -7,7 +7,7 @@ Change the design in Figma, then press **Update all from Figma** in the Screens 
 - A screen whose frame changed elsewhere in its file, but not itself, is left as it is and said to be the same as in Figma.
 - A screen changed in the Studio since it came from Figma, by you or the assistant, is left as it is, so your change isn't lost. That covers a change made while the update was still asking Figma. Say `replace_my_changes` to write over it with the frame. To keep your changes and stop following Figma, [unlink](links.md) the screen.
 - A screen taken out of the game, or whose frame was deleted in Figma, is skipped with a note saying so.
-- What a button sends the game and when a layer shows come from layer names, so anybody who can edit the design can change them. When an update changes any, its answer lists what is new and what is gone. Instructions too long to show in full, and those past the first 64 layers that have any, are compared too, and the answer says when one changed.
+- What a button sends the game and when a layer shows come from layer names, so anybody who can edit the design can change them. When an update changes any, its answer lists what is new and what is gone, and past the first eight screens it names the rest. Instructions too long to show in full, and those past the first 64 layers that have any, are compared too, and the answer says when one changed.
 - Each screen keeps the options it was made with (`fit`, `keep_background`, `pictures`).
 
 ```cashel-call

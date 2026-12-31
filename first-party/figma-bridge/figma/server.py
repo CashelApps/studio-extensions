@@ -42,6 +42,8 @@ MOST_PAGES = 64
 MOST_ASKS = 64
 # How much is said of a layer's name with what it asks for.
 SAID_ASKS = 128
+# How many screens an update says such changes of in full.
+SAID_SCREENS = 8
 # The most pictures one frame may ask Figma for.
 MOST_PICTURES = 64
 PICTURE_TYPES = {b"\x89PNG": "image/png", b"\xff\xd8\xff": "image/jpeg"}
@@ -574,7 +576,7 @@ def update_figma_screens(studio, figma, arguments):
             notes.extend("%s: %s" % (screen, n) for n in made["notes"][:10])
             left.extend("%s: %s" % (screen, convert.quoted(n)) for n in made["left_out"][:8])
             missing.extend("%s: %s" % (screen, convert.quoted(n)) for n in made["missing"][:8])
-            asks.extend(asks_words(screen, before[screen], made))
+            asks.extend((screen, words) for words in asks_words(screen, before[screen], made))
             for font in made["fonts"]:
                 fonts.setdefault(font["family"], set()).update(font["styles"])
             continue
@@ -600,7 +602,12 @@ def update_figma_screens(studio, figma, arguments):
     for skipped in report["skipped"]:
         parts.append("Left %s as it is: %s." % (skipped["screen"], skipped["why"].rstrip(".")))
     if asks:
-        parts.append("The design changed what its layers send the game or when they show. %s." % ". ".join(asks[:8]))
+        parts.append("The design changed what its layers send the game or when they show. %s."
+                     % ". ".join(words for _, words in asks[:SAID_SCREENS]))
+        more = [screen for screen, _ in asks[SAID_SCREENS:]]
+        if more:
+            parts.append("It changed the same in %d more: %s%s." % (
+                len(more), ", ".join(more[:MOST_ASKS]), more_words(len(more) - MOST_ASKS)))
     if left:
         parts.append("Pictures left out for room: %s." % ", ".join(left[:8]))
     if missing:

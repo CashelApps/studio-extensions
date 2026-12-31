@@ -24,6 +24,7 @@ import struct
 import subprocess
 import sys
 import tempfile
+import tracemalloc
 import types
 import unittest
 import warnings
@@ -661,6 +662,13 @@ class Logic(Folder):
             with zipfile.ZipFile(file, "w") as krita:
                 krita.writestr("maindoc.xml", words)
             self.refused("Save it again in Krita", chosen, file)
+        # So can a setting that every element is given.
+        gives = '<!DOCTYPE DOC [<!ATTLIST a b CDATA "%s">]><DOC><IMAGE width="8" height="8"/>%s</DOC>' % (
+            "ha" * 50, "<a/>" * 50)
+        for words in (gives.encode(), gives.encode("utf-16")):
+            with zipfile.ZipFile(file, "w") as krita:
+                krita.writestr("maindoc.xml", words)
+            self.refused("Save it again in Krita", chosen, file)
         # Python and Krita might each read a different one of two.
         with warnings.catch_warnings():
             warnings.simplefilter("ignore")
@@ -675,6 +683,40 @@ class Logic(Folder):
         for width in ("", "wide"):
             save(width=width)
             self.refused("Save it again in Krita", chosen, file)
+
+    def test_krita_unpacks_no_more_than_a_part_says_it_holds(self):
+        file = os.path.join(self.root, "walk.kra")
+        chosen = lambda path: self.scripts["animation"].chosen_file(path, self.own)  # noqa: E731
+        lists = '<DOC><IMAGE width="8" height="8"/></DOC>'
+        large = 48 * 1024 * 1024
+
+        def save(name, ways=zipfile.ZIP_DEFLATED, says=None):
+            with zipfile.ZipFile(file, "w", zipfile.ZIP_DEFLATED) as krita:
+                krita.writestr("maindoc.xml", lists)
+                krita.writestr(name, b" " * large, compress_type=ways)
+            if says is not None:
+                with open(file, "rb") as given:
+                    data = given.read()
+                # The size it says is in the list at the end of the file.
+                self.assertEqual(data.count(struct.pack("<L", large)), 2)
+                with open(file, "wb") as changed:
+                    changed.write(data.replace(struct.pack("<L", large), struct.pack("<L", says)))
+
+        for name in ("walk/layers/layer2.keyframes.xml", "walk/layers/layer2"):
+            with self.subTest(name=name):
+                save(name, says=100)
+                tracemalloc.start()
+                try:
+                    self.refused("Save it again in Krita", chosen, file)
+                    most = tracemalloc.get_traced_memory()[1]
+                finally:
+                    tracemalloc.stop()
+                self.assertLess(most, large // 4)
+        # These two are unpacked without a limit, and Krita uses neither.
+        for ways in (zipfile.ZIP_BZIP2, zipfile.ZIP_LZMA):
+            with self.subTest(ways=ways):
+                save("walk/layers/layer2", ways)
+                self.refused("Save it again in Krita", chosen, file)
 
     def test_krita_reads_the_lists_as_they_were_checked(self):
         again = self.scripts["animation"].again

@@ -36,7 +36,7 @@ NODE_ID = re.compile(r"^(?:I?\d+[:-]\d+)(?:;\d+[:-]\d+)*$")
 TOKEN = re.compile(r"^[A-Za-z0-9_\-.:]{20,256}$")
 PICTURE_HOSTS = (".figma.com", ".figmausercontent.com")
 # Older picture addresses are in Figma's own buckets on Amazon S3.
-PICTURE_BUCKET = re.compile(r"^figma-alpha-api\.s3(?:[.-][a-z0-9-]+)*\.amazonaws\.com$")
+PICTURE_BUCKET = re.compile(r"^figma-alpha-api\.s3(?:[.-][a-z0-9]+)*\.amazonaws\.com$")
 
 
 class FigmaError(Exception):

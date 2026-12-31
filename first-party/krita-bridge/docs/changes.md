@@ -4,6 +4,7 @@
 
 - Added Krita's logo beside the plugin's name.
 - Krita's own small tiles filter now refuses to make no tiles, which could crash Krita.
+- Fixed a Krita file made to unpack to far more than it says using up the computer's memory when it is turned into a sprite sheet. It is refused instead.
 
 ## 1.0.0
 

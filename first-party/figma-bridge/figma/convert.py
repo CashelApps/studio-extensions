@@ -92,6 +92,11 @@ def quoted(name, most=SAID_NAME):
     return '"%s"' % plain(name, most).replace('"', "'")
 
 
+def marked(words):
+    """A short mark of the whole of `words`, for when they are kept cut."""
+    return hashlib.sha256(words.encode("utf-8", "replace")).hexdigest()[:16]
+
+
 def fold(text, mark, column=0, long=SHORT_LINE):
     """`text` broken onto a new line at the next `mark` once a line is over
     `long`: in place of a space, after any other mark."""
@@ -393,6 +398,9 @@ class Converter:
         images = images or {}
         self.drawn = set(drawn)
         self.rules, self.count, self.notes, self.fonts, self.asks = [], 0, [], {}, {}
+        # Only a build with no pictures is counted: they are fit, or dropped,
+        # by what it leaves.
+        self.held = None if images else 0
         body = []
         self._element(self.frame, None, body, images, root=True, depth=0)
         head = ["<style>",
@@ -401,12 +409,27 @@ class Converter:
         head.append("</style>")
         return "\n".join(head + body) + "\n"
 
+    def _holds(self, characters):
+        """Counts what is about to be written, and stops once a screen can't
+        hold it. A design writes some of its parts many times over, such as an
+        outline for each of its paints, so a small one could otherwise fill the
+        computer's memory before anybody saw how large its screen was."""
+        if self.held is None:
+            return
+        self.held += characters
+        if self.held > SCREEN_LIMIT:
+            raise ConvertError("Frame %s makes a screen over the 128 KB a game screen holds. Link a smaller "
+                               "frame, or split it into several screens."
+                               % quoted(self.frame.get("name") or self.frame.get("id")))
+
     def _class(self, declarations, attributes=()):
         """A new rule's class name, followed by any classes the layer's name
         asks for (`[class=glass]`), so the element carries one `class`."""
         self.count += 1
         name = "f%d" % self.count
-        rule = fold(".%s{%s}" % (name, ";".join(declarations)), ";")
+        rule = ".%s{%s}" % (name, ";".join(declarations))
+        self._holds(len(rule))
+        rule = fold(rule, ";")
         # Only one declaration longer than that, such as a gradient of many
         # colours, is broken inside.
         self.rules.extend(fold(line, ",", long=FINGERPRINT_LINE - 100) for line in rule.split("\n"))
@@ -440,8 +463,13 @@ class Converter:
         if asks:
             layer = NAME_ATTRIBUTES.sub("", node.get("name", ""))
             said = plain(asks, SAID_NAME)
-            self.asks[plain(node.get("id"))] = [plain(layer, 40), said] + (
-                [] if said == asks else [hashlib.sha256(asks.encode("utf-8", "replace")).hexdigest()[:16]])
+            # A layer deep inside others has a long id, and two of those can
+            # start the same.
+            whole_id = str(node.get("id"))
+            kept_id = plain(whole_id)
+            if kept_id != whole_id:
+                kept_id += " " + marked(whole_id)
+            self.asks[kept_id] = [plain(layer, 40), said] + ([] if said == asks else [marked(asks)])
         style = self._place(node, parent, root, flow)
         tag = special.get("tag", "div")
         asset = special.get("asset") or self._mapped_asset(node)
@@ -771,6 +799,7 @@ class Converter:
             raise ConvertError("The text layer %s holds more words than a game screen can. Shorten it, or "
                                "link a smaller frame." % quoted(node.get("name")))
         pieces = self._runs(characters, node, base)
+        self._holds(sum(len(html) for html, _ in pieces))
         if any(joins and "<" in part for part, joins in joining(characters)):
             self._note(node, "joining words with a `<` in them are shown as written; "
                              "turn the comparison round, `b > a`, to keep them")
@@ -860,6 +889,13 @@ class Converter:
     def _paths(self, node, geometry, paints, w, h, defs, lines, indent, prefix):
         if not geometry or not paints:
             return
+        outlines = []
+        for path in geometry:
+            d = path.get("path", "")
+            if re.match(r"^[MmLlHhVvCcSsQqTtAaZz0-9eE.,+\-\s]*$", d):
+                outlines.append((d, ' fill-rule="evenodd"' if path.get("windingRule") == "EVENODD" else ""))
+            else:
+                self._note(node, "a path with characters SVG doesn't use was left out")
         for paint in paints:
             fill = None
             kind = paint.get("type")
@@ -873,12 +909,8 @@ class Converter:
                     self._note(node, "a %s paint on a shape can't be drawn, so it is left out"
                                % (kind or "missing").lower())
                 continue
-            for path in geometry:
-                d = path.get("path", "")
-                if not re.match(r"^[MmLlHhVvCcSsQqTtAaZz0-9eE.,+\-\s]*$", d):
-                    self._note(node, "a path with characters SVG doesn't use was left out")
-                    continue
-                rule = ' fill-rule="evenodd"' if path.get("windingRule") == "EVENODD" else ""
+            for d, rule in outlines:
+                self._holds(len(d))
                 lines.append('%s <path fill="%s"%s d="%s"/>' % (indent, fill, rule, fold(d, " ")))
 
     def _svg_gradient(self, node, paint, w, h, defs, prefix):
@@ -900,6 +932,7 @@ class Converter:
             r = math.hypot(h1[0] - h0[0], h1[1] - h0[1]) or 1.0
             defs.append('<radialGradient id="%s" gradientUnits="userSpaceOnUse" cx="%s" cy="%s" r="%s">%s'
                         '</radialGradient>' % (gid, number(h0[0]), number(h0[1]), number(r), stop_lines))
+        self._holds(len(defs[-1]))
         return "url(#%s)" % gid
 
 
