@@ -1,5 +1,9 @@
 # Changes
 
+## 1.0.1
+
+- Added Krita's logo beside the plugin's name.
+
 ## 1.0.0
 
 - Added Edit in Krita, which updates the picture on each save.

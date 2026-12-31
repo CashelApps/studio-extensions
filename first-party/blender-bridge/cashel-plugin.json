@@ -1,10 +1,11 @@
 {
   "id": "cashel.blender-bridge",
   "name": "Bridge for Blender",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "maker": "Cashel",
   "licence": "Proprietary, with its Blender scripts under the MIT licence",
   "description": "Edit a model in Blender or prepare up to 16 GLBs at once. Simplify, retopologise, unwrap, rig, bake or run a trusted add-on. Studio updates the same assets in one undoable change.",
+  "brand": { "logo": "pictures/logo.png" },
   "needs": { "studio_tools": 4, "sockets": 7, "script_api": 1 },
   "docs": "docs",
   "skill": "skills/blender-bridge",

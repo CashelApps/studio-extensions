@@ -29,7 +29,7 @@ import convert  # noqa: E402
 import figma_api  # noqa: E402
 
 NAME = "Bridge for Figma"
-VERSION = "1.0.0"
+VERSION = "1.0.1"
 PROTOCOL = "2025-06-18"
 SCREEN_ID = re.compile(r"^[A-Za-z0-9_-]{1,64}$")
 # Screens a link store holds, and the store keys it uses.

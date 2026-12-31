@@ -1,5 +1,9 @@
 # Changes
 
+## 1.0.1
+
+- Added Figma's logo beside the plugin's name.
+
 ## 1.0.0
 
 - Added making a game screen from a Figma frame: layers become HTML, CSS and SVG kept to Figma's constraints and auto layout, with fills, gradients, strokes, corners, shadows, blurs, text styles and vector shapes, and pictures inside the screen while they fit.
