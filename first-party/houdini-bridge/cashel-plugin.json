@@ -1,11 +1,10 @@
 {
   "id": "cashel.houdini-bridge",
   "name": "Bridge for Houdini",
-  "version": "1.0.1",
+  "version": "1.0.0",
   "maker": "Cashel",
   "licence": "Proprietary",
   "description": "Set a generator's controls and update a model with a Houdini Digital Asset. Requires Houdini 20.5+ and a commercial or eligible Indie licence for hython. Apprentice only imports glTF.",
-  "brand": { "logo": "pictures/logo.png" },
   "needs": { "studio_tools": 4, "sockets": 7, "script_api": 1 },
   "docs": "docs",
   "skill": "skills/houdini-bridge",

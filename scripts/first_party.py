@@ -40,7 +40,7 @@ NOTICES = {
     "figma-bridge": "b61514831286ab33e8d3881de9dee98a13f8ef74b4c439af6d075f9ab3c0fe33",
     "fmod-bridge": "57fa7c1373de326a780ef92aa205be843812577aeeeeb9db8a713da14540295f",
     "gimp-bridge": "11585028171d283e11c527b04e9b020dd42e6cc21cd8e8a2cac7c7959f037fc2",
-    "houdini-bridge": "876df2e86e37d82702243499c568ebeef8d3e2eb113464623c82254fb7b3a761",
+    "houdini-bridge": "f2a0a6a873463d6aec3c44e0e130bd646fc149b0230facf82d9da8be04be9f13",
     "krita-bridge": "866e99fe7af4be6eaae762e8360ef309c4d2355b82e7a51b4f6916bfb57aa9b4",
     "ldtk-bridge": "95e05044de2f0abdc021f580891d7e86630588606241e8ef9e0db6a8be4831ef",
     "magicavoxel-bridge": "3f0109a2eebf82704625bb6f6897cd56d0755bc5c51ad411482371e90bf8fa2a",
