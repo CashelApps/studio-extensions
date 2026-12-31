@@ -26,6 +26,8 @@ MOST_FRAMES = 1024
 MOST_LISTED = 32 * 1024 * 1024
 # The most a Krita file holds when unpacked, in bytes.
 MOST_HELD = 2 * 1000 * 1000 * 1000
+# How much of a part is unpacked at a time, in bytes.
+PIECE = 1024 * 1024
 # The kinds of layer and mask a sheet can show. Krita draws no shapes or
 # text without its window, so a vector layer isn't one.
 DRAWN = {"paintlayer", "grouplayer", "adjustmentlayer", "generatorlayer", "clonelayer", "transparencymask",
@@ -73,6 +75,10 @@ def copied(path, own):
         with zipfile.ZipFile(path) as given, \
                 zipfile.ZipFile(own, "w", zipfile.ZIP_DEFLATED, compresslevel=1) as new:
             parts = [(zipfile.ZipInfo(named(part)).filename, part) for part in given.infolist()]
+            # Krita only stores or deflates a part. Python unpacks the other
+            # ways without a limit, whatever size a part says it has.
+            if any(part.compress_type not in (zipfile.ZIP_STORED, zipfile.ZIP_DEFLATED) for _, part in parts):
+                raise KeyError(path)
             # Of two parts with one name, Krita could open either.
             if len({name.replace("\\", "/").casefold() for name, _ in parts}) != len(parts):
                 raise KeyError(path)
@@ -82,11 +88,16 @@ def copied(path, own):
             kit.require(sum(part.file_size for name, part in parts if is_list(name)) <= MOST_LISTED,
                         "That Krita file lists more layers than this can read.")
             for name, part in parts:
-                if is_list(name):
-                    new.writestr(name, again(given.read(part)))
-                else:
-                    with given.open(part) as one, new.open(name, "w") as other:
-                        shutil.copyfileobj(one, other, 1024 * 1024)
+                # A part can hold far more than the size it says. Reading it a
+                # piece at a time stops at that size, and all at once doesn't.
+                with given.open(part) as one:
+                    if is_list(name):
+                        whole = io.BytesIO()
+                        shutil.copyfileobj(one, whole, PIECE)
+                        new.writestr(name, again(whole.getvalue()))
+                    else:
+                        with new.open(name, "w") as other:
+                            shutil.copyfileobj(one, other, PIECE)
     except OSError:
         kit.require(False, "That Krita file could not be copied for this job. Check that it opens in Krita "
                     "and that this computer has room for a copy, then try again.")
@@ -105,12 +116,12 @@ def again(data):
     """A list written again with the same elements, settings and words, all
     as plain UTF-8 letters, but without the reference pictures, which are no
     part of the drawing and can be other files. Refuses one with words of its
-    own to spell out: a few lines of those can fill the computer's memory.
-    Krita writes none."""
+    own to spell out, or settings of its own to give every element: a few
+    lines of those can fill the computer's memory. Krita writes neither."""
     left_out = 0
 
     def spells(*_):
-        raise ValueError("an entity")
+        raise ValueError("an entity or a default setting")
 
     def starts(name, settings):
         nonlocal left_out
@@ -134,7 +145,7 @@ def again(data):
         return b""
     new = io.StringIO()
     writer, reader = XMLGenerator(new, "utf-8", True), expat.ParserCreate()
-    reader.EntityDeclHandler = spells
+    reader.EntityDeclHandler = reader.AttlistDeclHandler = spells
     # Krita looks for the kind of list here.
     reader.StartDoctypeDeclHandler = lambda name, *_: new.write("<!DOCTYPE %s>\n" % name)
     reader.StartElementHandler = starts

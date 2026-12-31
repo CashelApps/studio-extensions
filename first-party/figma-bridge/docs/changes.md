@@ -5,6 +5,8 @@
 - Added Figma's logo beside the plugin's name.
 - Making a screen now says what its layers send the game and when they show.
 - Fixed an update not saying so when a layer's long instructions changed near their end, or when a layer past the first 64 with instructions changed.
+- Fixed an update leaving out screens past the eighth when it listed what layers send the game.
+- Fixed a small design that repeats one outline or text style many times using up the computer's memory. It is refused as too large as soon as it passes the 128 KB a game screen holds.
 
 ## 1.0.0
 
