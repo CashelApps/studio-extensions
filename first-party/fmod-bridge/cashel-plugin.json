@@ -1,10 +1,11 @@
 {
   "id": "cashel.fmod-bridge",
   "name": "Bridge for FMOD Studio",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "maker": "Cashel",
   "licence": "Proprietary",
   "description": "Bring a live FMOD Studio event into your game, follow its changes and adjust its event master level with separate approval. Uses your existing sound and music assets.",
+  "brand": { "logo": "pictures/logo.png" },
   "needs": {
     "studio_tools": 4,
     "sockets": 7,

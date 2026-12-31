@@ -1,5 +1,9 @@
 # Changes
 
+## 1.1.1
+
+- Added Aseprite's logo beside the plugin's name.
+
 ## 1.1.0
 
 - Renamed to Bridge for Aseprite.

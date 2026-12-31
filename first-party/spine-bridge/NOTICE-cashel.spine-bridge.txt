@@ -7,3 +7,10 @@ adapter independently from the public Spine JSON and atlas format
 documentation. It contains no Spine editor or Spine Runtimes code.
 Use your own licensed editor and artwork you have the right to use.
 This plugin grants no rights to Spine, its runtimes or exported art.
+
+The logo
+
+pictures/logo.png shows the Spine logo beside this plugin's name, only to say
+which program the plugin works with. The logo belongs to Esoteric Software.
+The drawing comes from Simple Icons 16.42.0, which is released under CC0 1.0 and
+names no other licence for this logo. Cashel set it on a white square.

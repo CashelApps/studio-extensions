@@ -1,5 +1,9 @@
 # Changes
 
+## 1.0.1
+
+- Added Audacity's logo beside the plugin's name.
+
 ## 1.0.0
 
 - Added Edit in Audacity, which updates the sound each time you export it over its file.
