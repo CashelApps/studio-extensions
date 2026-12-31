@@ -1,10 +1,11 @@
 {
   "id": "cashel.spine-bridge",
   "name": "Bridge for Spine",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "maker": "Cashel",
   "licence": "Proprietary",
   "description": "Animate a 2D character in Spine. Bring a skin and its animations into Studio once or update the same sprites on each export.",
+  "brand": { "logo": "pictures/logo.png" },
   "needs": {
     "studio_tools": 4,
     "sockets": 7,

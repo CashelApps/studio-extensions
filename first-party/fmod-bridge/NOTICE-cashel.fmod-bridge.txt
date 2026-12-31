@@ -5,3 +5,10 @@ This plugin is not made, endorsed or supported by Firelight Technologies.
 FMOD Studio is a separate program made by Firelight Technologies. This plugin
 uses its public scripting interface with a copy you install and license.
 It includes no vendor software, banks or community connector code.
+
+The logo
+
+pictures/logo.png shows the FMOD logo beside this plugin's name, only to say
+which program the plugin works with. The logo belongs to Firelight Technologies.
+The drawing comes from Simple Icons 16.42.0, which is released under CC0 1.0 and
+names no other licence for this logo. Cashel set it on a white square.
