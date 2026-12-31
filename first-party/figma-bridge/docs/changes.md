@@ -3,6 +3,8 @@
 ## 1.0.1
 
 - Added Figma's logo beside the plugin's name.
+- Making a screen now says what its layers send the game and when they show.
+- Fixed an update not saying so when a layer's long instructions changed near their end, or when a layer past the first 64 with instructions changed.
 
 ## 1.0.0
 

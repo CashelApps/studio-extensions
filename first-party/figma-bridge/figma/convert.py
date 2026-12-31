@@ -439,7 +439,9 @@ class Converter:
                         for key, value in attributes if key.startswith("@") or key in SHOWS)
         if asks:
             layer = NAME_ATTRIBUTES.sub("", node.get("name", ""))
-            self.asks[plain(node.get("id"))] = [plain(layer, 40), plain(asks, 80)]
+            said = plain(asks, SAID_NAME)
+            self.asks[plain(node.get("id"))] = [plain(layer, 40), said] + (
+                [] if said == asks else [hashlib.sha256(asks.encode("utf-8", "replace")).hexdigest()[:16]])
         style = self._place(node, parent, root, flow)
         tag = special.get("tag", "div")
         asset = special.get("asset") or self._mapped_asset(node)

@@ -399,7 +399,8 @@ class Logic(Folder):
         theirs = self.scripts["filter"].theirs
         self.with_filters(wave={"shape": "sine", "horizontalamplitude": 4, "strength": 0.5,
                                 "deep": False, "colour": object(), "filename": ""},
-                          pixelize={"pixelWidth": 10, "pixelHeight": 10})
+                          pixelize={"pixelWidth": 10, "pixelHeight": 10},
+                          smalltiles={"numberOfTiles": 2})
         self.assertEqual(theirs("wave", {"shape": "flat", "horizontalamplitude": 6.0,
                                          "strength": 1, "deep": True})[1],
                          {"shape": "flat", "horizontalamplitude": 6, "strength": 1, "deep": True})
@@ -417,6 +418,9 @@ class Logic(Folder):
                 self.refused(words, theirs, "wave", asked)
         for size in (0, -8):
             self.refused("from 1 to 1000 for pixelWidth", theirs, "pixelize", {"pixelWidth": size})
+        # Krita divides by this one.
+        for tiles in (0, -2, 33):
+            self.refused("from 1 to 32 for numberOfTiles", theirs, "smalltiles", {"numberOfTiles": tiles})
 
     def test_a_repeating_picture_is_drawn_as_far_as_the_filter_looks(self):
         sides = self.scripts["filter"].sides

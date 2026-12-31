@@ -40,6 +40,8 @@ MOST_PICTURE_MAP = 32
 MOST_PAGES = 64
 # How many layers' actions and conditions a screen's link remembers.
 MOST_ASKS = 64
+# How much is said of a layer's name with what it asks for.
+SAID_ASKS = 128
 # The most pictures one frame may ask Figma for.
 MOST_PICTURES = 64
 PICTURE_TYPES = {b"\x89PNG": "image/png", b"\xff\xd8\xff": "image/jpeg"}
@@ -334,7 +336,18 @@ def make_screen(figma, studio, key, node, frame, screen, options, version=None):
     fonts = [{"family": convert.plain(family), "styles": sorted(styles)}
              for family, styles in sorted(converter.fonts.items())]
     return source, {"pictures": len(images), "left_out": left, "missing": got["missing"],
-                    "fonts": fonts, "notes": list(converter.notes), "asks": dict(list(converter.asks.items())[:MOST_ASKS])}
+                    "fonts": fonts, "notes": list(converter.notes), **kept_asks(converter.asks)}
+
+
+def kept_asks(asks):
+    """What a screen's layers send the game or when they show, as its link
+    keeps it: the first ones in words, and a mark of all the rest, so that an
+    update can tell when any of them changed."""
+    layers = list(asks.items())
+    # A layer's name doesn't count: only what it asks for.
+    rest = json.dumps([[layer, ask[1:]] for layer, ask in layers[MOST_ASKS:]]).encode("utf-8", "replace")
+    return {"asks": dict(layers[:MOST_ASKS]), "more_asks": max(0, len(layers) - MOST_ASKS),
+            "rest_of_asks": hashlib.sha256(rest).hexdigest()[:16]}
 
 
 def options_of(arguments, kept=None):
@@ -363,8 +376,8 @@ def font_words(fonts):
             "them in screens/theme.css." % names)
 
 
-def said_names(names):
-    return ", ".join(convert.quoted(name) for name in names[:8])
+def said_names(names, most=convert.SAID_NAME):
+    return ", ".join(convert.quoted(name, most) for name in names[:8])
 
 
 def words_for(made):
@@ -383,16 +396,40 @@ def words_for(made):
 
 def asks_words(screen, before, now):
     """What an update changed in the actions a screen sends or when its layers
-    show, which anybody who can edit the design can change."""
-    if not isinstance(before, dict):
+    show, which anybody who can edit the design can change. `before` is the
+    screen's link as it was, and one from before these were kept has nothing
+    to compare with."""
+    old, new = before.get("asks"), now["asks"]
+    if not isinstance(old, dict):
         return []
     said = []
-    for word, asks, other in (("new", now, before), ("gone", before, now)):
-        changed = ["%s: %s" % tuple(asks[layer]) for layer in asks if asks[layer][1] != other.get(layer, ["", ""])[1]]
+    for word, asks, other in (("new", new, old), ("gone", old, new)):
+        changed = ["%s: %s" % tuple(asks[layer][:2]) for layer in asks
+                   if asks[layer][1] != other.get(layer, ["", ""])[1]]
         if changed:
-            said.append("%s %s%s" % (word, said_names(changed),
-                                     " and %d more" % (len(changed) - 8) if len(changed) > 8 else ""))
+            said.append("%s %s%s" % (word, said_names(changed, SAID_ASKS), more_words(len(changed) - 8)))
+    # Words too long to say are kept short, with a mark of the whole of them.
+    longer = ["%s: %s" % tuple(new[layer][:2]) for layer in new
+              if new[layer][1] == old.get(layer, ["", ""])[1]
+              and len(new[layer]) > 2 and len(old[layer]) > 2 and new[layer][2] != old[layer][2]]
+    if longer:
+        said.append("changed further on than is shown here %s%s" % (said_names(longer, SAID_ASKS), more_words(len(longer) - 8)))
+    if before.get("rest_of_asks") not in (None, now["rest_of_asks"]):
+        said.append("also changed in layers past the first %d, which are too many to list" % MOST_ASKS)
     return ["%s: %s" % (screen, "; ".join(said))] if said else []
+
+
+def more_words(count):
+    return " and %d more" % count if count > 0 else ""
+
+
+def sends_words(made):
+    """What a new screen's layers send the game or when they show."""
+    asks = ["%s: %s" % tuple(ask[:2]) for ask in made["asks"].values()]
+    if not asks:
+        return ""
+    return (" Its layers' names say what they send the game or when they show: %s%s."
+            % (said_names(asks, SAID_ASKS), more_words(len(asks) - 8 + made["more_asks"])))
 
 
 CHANGED_HERE = ("Screen %s has been changed in the Studio since it came from Figma. Say `replace: true` to write "
@@ -442,12 +479,12 @@ def screen_from_figma(studio, figma, arguments):
                      "version": data.get("version"), "modified": data.get("lastModified"),
                      "fingerprint": convert.fingerprint(source), "whole": convert.whole(source),
                      "bytes": len(source.encode("utf-8")), "asks": made["asks"],
-                     "options": options}
+                     "rest_of_asks": made["rest_of_asks"], "options": options}
     studio.keep_links(links, [screen])
     says = "%s screen %s from Figma frame %s." % ("Updated" if existing else "Made", screen,
                                                   convert.quoted(frame.get("name") or node))
     return {"screen": screen, "frame": convert.plain(frame.get("name")), "figma": figma_api.figma_link(key, node),
-            "bytes": len(source.encode("utf-8")), "says": says + words_for(made),
+            "bytes": len(source.encode("utf-8")), "says": says + sends_words(made) + words_for(made),
             "pictures": made["pictures"], "left_out": made["left_out"], "missing": made["missing"],
             "fonts": made["fonts"],
             "notes": made["notes"] + [str(n) for n in notes][:10], "figma_calls": len(figma.calls)}
@@ -525,6 +562,7 @@ def update_figma_screens(studio, figma, arguments):
             links[screen]["whole"] = all_of_it
             links[screen]["bytes"] = len(source.encode("utf-8"))
             links[screen]["asks"] = made["asks"]
+            links[screen]["rest_of_asks"] = made["rest_of_asks"]
             sources[screen] = (source, made)
     # Asking Figma takes a while, and somebody may have worked on a screen
     # meanwhile: what they did there stays.
@@ -536,7 +574,7 @@ def update_figma_screens(studio, figma, arguments):
             notes.extend("%s: %s" % (screen, n) for n in made["notes"][:10])
             left.extend("%s: %s" % (screen, convert.quoted(n)) for n in made["left_out"][:8])
             missing.extend("%s: %s" % (screen, convert.quoted(n)) for n in made["missing"][:8])
-            asks.extend(asks_words(screen, before[screen].get("asks"), made["asks"]))
+            asks.extend(asks_words(screen, before[screen], made))
             for font in made["fonts"]:
                 fonts.setdefault(font["family"], set()).update(font["styles"])
             continue

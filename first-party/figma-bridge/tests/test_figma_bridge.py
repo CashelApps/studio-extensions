@@ -48,6 +48,10 @@ def menu_frame():
     return fixture()["nodes"]["12:34"]["document"]
 
 
+def layers_of(node):
+    return [node] + [layer for child in node.get("children", []) for layer in layers_of(child)]
+
+
 def text_node(ident, characters, **extra):
     node = {"id": ident, "name": extra.pop("name", "Text"), "type": "TEXT",
             "absoluteBoundingBox": {"x": 0, "y": 0, "width": 100, "height": 20},
@@ -816,6 +820,56 @@ class ToolTests(unittest.TestCase):
         del self.studio.store["link:main-menu"]["asks"]
         self.assertNotIn("what its layers send", update("Title [@click=buy]"))
         self.assertIn('main-menu: gone "Title: @click=buy".', update("Title"))
+
+    def test_update_says_when_a_long_name_changes_what_a_layer_does_past_what_is_shown(self):
+        data = self.fake.files[KEY]
+        title = data["nodes"]["12:34"]["document"]["children"][0]
+        long = "Title [v-if='%s' @click=%%s]" % " && ".join("level > %d" % n for n in range(12))
+        title["name"] = long % "start"
+        self.make()
+
+        def update(name):
+            data["version"] += "1"
+            title["name"] = name
+            return run(self.studio, self.figma(), "update_figma_screens")["says"]
+
+        self.assertNotIn("what its layers send", update((long % "start").replace("Title", "Heading")))
+        says = update(long % "quit")
+        self.assertIn('main-menu: changed further on than is shown here "Title: v-if=level > 0', says)
+        # A link from before the mark was kept can't tell, and says nothing.
+        asks = self.studio.store["link:main-menu"]["asks"]
+        asks[title["id"]] = asks[title["id"]][:2]
+        self.assertNotIn("what its layers send", update(long % "buy"))
+        self.assertIn("changed further on", update(long % "quit"))
+
+    def test_update_says_when_a_layer_past_the_first_ones_changes_what_it_does(self):
+        data = self.fake.files[KEY]
+        layers = data["nodes"]["12:34"]["document"]["children"]
+        for n in range(server.MOST_ASKS + 5):
+            layers.append(dict(copy.deepcopy(layers[0]), id="77:%d" % n, name="Item [@click=buy%d]" % n))
+        says = self.make()["says"]
+        # The menu has three of its own first: eight are said, and the rest are counted.
+        self.assertIn('"Item: @click=buy4" and %d more.' % server.MOST_ASKS, says)
+        self.assertEqual(len(self.studio.store["link:main-menu"]["asks"]), server.MOST_ASKS)
+
+        def update(name):
+            data["version"] += "1"
+            layers[-1]["name"] = name
+            return run(self.studio, self.figma(), "update_figma_screens")["says"]
+
+        self.assertIn("main-menu: also changed in layers past the first 64", update("Item [@click=quit]"))
+        self.assertNotIn("what its layers send", update("Thing [@click=quit]"))
+        # A link from before the rest were kept has nothing to compare them with.
+        del self.studio.store["link:main-menu"]["rest_of_asks"]
+        self.assertNotIn("what its layers send", update("Item [@click=buy]"))
+
+    def test_a_new_screen_says_what_its_layers_send(self):
+        self.assertIn('Its layers\' names say what they send the game or when they show: "Play: @click=start", '
+                      '"Continue: v-if=has_save @click=resume", "Quit: @click=quit". ', self.make()["says"])
+        for layer in layers_of(self.fake.files[KEY]["nodes"]["12:34"]["document"]):
+            layer["name"] = layer["name"].split(" [")[0]
+        self.assertNotIn("what they send the game", self.make(replace=True)["says"])
+
 
     def test_update_with_nothing_linked(self):
         with self.assertRaisesRegex(server.ToolError, "No screen of this game was made from Figma"):

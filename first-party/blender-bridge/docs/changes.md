@@ -3,6 +3,7 @@
 ## 1.1.1
 
 - Added Blender's logo beside the plugin's name.
+- Fixed Bake shading in Blender failing in newer versions of Blender, such as 5.2.
 
 ## 1.1.0
 

@@ -3,6 +3,7 @@
 ## 1.0.1
 
 - Added Krita's logo beside the plugin's name.
+- Krita's own small tiles filter now refuses to make no tiles, which could crash Krita.
 
 ## 1.0.0
 
