@@ -42,7 +42,7 @@ NOTICES = {
     "gimp-bridge": "11585028171d283e11c527b04e9b020dd42e6cc21cd8e8a2cac7c7959f037fc2",
     "houdini-bridge": "876df2e86e37d82702243499c568ebeef8d3e2eb113464623c82254fb7b3a761",
     "krita-bridge": "866e99fe7af4be6eaae762e8360ef309c4d2355b82e7a51b4f6916bfb57aa9b4",
-    "ldtk-bridge": "b62fbb9f56b9a12cb89432b51563a61f7eda67e793dc4ecf08c67aa2f35e0104",
+    "ldtk-bridge": "95e05044de2f0abdc021f580891d7e86630588606241e8ef9e0db6a8be4831ef",
     "magicavoxel-bridge": "3f0109a2eebf82704625bb6f6897cd56d0755bc5c51ad411482371e90bf8fa2a",
     "marvelous-designer-bridge": "4524e3bdf753407fdb7e0b0d7c0ee9cb82bc9716981f3645170f34b1df2d7a4d",
     "maya-bridge": "d5ba17e76f529be5f625f67fcc05a1ae48f2b43793dd8c3b2f1fcdf200f211cd",
