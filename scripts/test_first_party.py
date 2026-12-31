@@ -5,6 +5,7 @@ import unittest
 from pathlib import Path
 from shutil import copytree, which
 import subprocess
+from unittest.mock import patch
 from zipfile import ZipFile
 
 from catalog import ROOT, build
@@ -37,6 +38,36 @@ class FirstParty(unittest.TestCase):
                 first_party.check(root)
             first_party.check(root, sync=True)
             first_party.check(root)
+
+    def test_a_bridge_shows_its_apps_logo_and_says_whose_it_is(self):
+        with tempfile.TemporaryDirectory() as scratch:
+            base = Path(scratch) / "krita-bridge"
+            def again():
+                copytree(ROOT / "first-party" / "krita-bridge", base, dirs_exist_ok=True)
+            again()
+            first_party.inspect_source(base)
+            picture = base / "pictures" / "logo.png"
+            good = picture.read_bytes()
+            wide = good[:16] + (512).to_bytes(4, "big") + good[20:]
+            for bad in (b"<svg/>", wide, good + b"\0" * 512 * 1024):
+                picture.write_bytes(bad)
+                with self.assertRaisesRegex(ValueError, "logo|square PNG"):
+                    first_party.inspect_source(base)
+            again()
+            (base / "pictures" / "other.png").write_bytes(good)
+            with self.assertRaisesRegex(ValueError, "unexpected source file"):
+                first_party.inspect_source(base)
+            (base / "pictures" / "other.png").unlink()
+            (base / "cashel-rights.json").write_text("{}\n")
+            with self.assertRaisesRegex(ValueError, "the logo's licence"):
+                first_party.inspect_source(base)
+            again()
+            notice = base / "NOTICE-cashel.krita-bridge.txt"
+            text = notice.read_text(encoding="utf-8").split("The logo\n")[0].encode()
+            notice.write_bytes(text)
+            with patch.dict(first_party.NOTICES, {"krita-bridge": sha256(text).hexdigest()}), \
+                    self.assertRaisesRegex(ValueError, "name the logo in the notice"):
+                first_party.inspect_source(base)
 
     def test_self_consistent_package_must_also_match_reviewed_source(self):
         plugin = ROOT / "first-party" / "camera-kit"

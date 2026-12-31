@@ -82,6 +82,10 @@ REACHES = ("horizRadius", "vertRadius", "halfWidth", "halfHeight", "halfSize", "
            "verticalamplitude")
 BLOCKS = ("pixelWidth", "pixelHeight")
 MOST_REACH = 1000
+# How many small copies Krita divides a picture's width and height into, so
+# never none.
+TILES = ("numberOfTiles",)
+MOST_TILES = 32
 # How much further than that a repeating picture is drawn on each side.
 # Krita rounds a blur's reach up, and some filters say none.
 EDGE = 32
@@ -146,10 +150,10 @@ def theirs(name, asked):
         kit.require(not isinstance(value, str) or PLAIN.fullmatch(value),
                     "Give %s as plain words: letters, digits, spaces and , . _ # + -, at most 200."
                     % key)
-        if key in REACHES or key in BLOCKS:
-            least = 1 if key in BLOCKS else 0
-            kit.require(least <= value <= MOST_REACH, "Choose from %d to %d for %s." % (
-                least, MOST_REACH, key))
+        if key in REACHES or key in BLOCKS or key in TILES:
+            least, most = 0 if key in REACHES else 1, MOST_TILES if key in TILES else MOST_REACH
+            kit.require(least <= value <= most, "Choose from %d to %d for %s." % (
+                least, most, key))
         settings[key] = int(value) if type(usual) is int else value
         told.append("%s %s" % (key, value))
     return name, settings, told

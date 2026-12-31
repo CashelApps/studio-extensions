@@ -1,5 +1,10 @@
 # Changes
 
+## 1.1.1
+
+- Added Blender's logo beside the plugin's name.
+- Fixed Bake shading in Blender failing in newer versions of Blender, such as 5.2.
+
 ## 1.1.0
 
 - Prepare up to 16 models per background call, or process a local folder into new copies.

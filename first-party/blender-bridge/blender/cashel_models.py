@@ -162,22 +162,25 @@ def bake(meshes, args):
     for item in meshes:
         layers = item.data.uv_layers
         job.require(len(layers) < 2, "Leave one of the first two UV layers free for the bake.")
-        old_uv = layers.active
-        layer = layers.new(name="Baked shadows")
-        layers.active = layer
+        # Blender moves a mesh's UV layers when one is added or the mesh is
+        # edited, so each is kept by its name and looked up again.
+        before = layers.active.name if layers.active else None
+        baked = layers.new(name="Baked shadows").name
+        layers.active = layers[baked]
         project(item, 0.04)
         image = bpy.data.images.new("Baked shadows", width=size, height=size, alpha=False)
         image.colorspace_settings.name = "Non-Color"
         if not item.material_slots:
             item.data.materials.append(None)
         for slot in item.material_slots:
-            slot.material = ao_material(slot.material, image, layer.name)
-        job.finished(bpy.ops.object.bake(type="AO", uv_layer=layer.name, use_clear=True,
+            slot.material = ao_material(slot.material, image, baked)
+        job.finished(bpy.ops.object.bake(type="AO", uv_layer=baked, use_clear=True,
                                          margin=max(1, size // 128)),
                      "Ambient occlusion baking needs Cycles and a mesh with surface area.")
         image.pack()
-        if old_uv is not None:
-            layers.active = old_uv
+        if before is not None:
+            layers = item.data.uv_layers
+            layers.active = layers[before]
     return True, f"Baked {len(meshes)} ambient occlusion maps at {size} pixels."
 
 

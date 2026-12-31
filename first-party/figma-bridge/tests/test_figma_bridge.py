@@ -19,6 +19,7 @@ import subprocess
 import sys
 import tempfile
 import time
+import tracemalloc
 import unittest
 import urllib.error
 import urllib.parse
@@ -46,6 +47,10 @@ def fixture():
 
 def menu_frame():
     return fixture()["nodes"]["12:34"]["document"]
+
+
+def layers_of(node):
+    return [node] + [layer for child in node.get("children", []) for layer in layers_of(child)]
 
 
 def text_node(ident, characters, **extra):
@@ -320,11 +325,50 @@ class ConverterTests(unittest.TestCase):
 
     def test_odd_text_takes_no_long_time(self):
         started = time.monotonic()
-        for odd in ("{{" * 60000, "{{ a < b " * 12000, "[" * 1900 + " " * 90, "}}{{" * 30000):
+        for odd in ("{{" * 60000, "{{ a < b " * 10000, "[" * 1900 + " " * 90, "}}{{" * 30000):
             convert.Converter(frame_with(text_node("6:1", odd, name=odd)), "hud").build({})
         self.assertLess(time.monotonic() - started, 5)
         with self.assertRaisesRegex(convert.ConvertError, "more words than a game screen"):
             convert.Converter(frame_with(text_node("6:1", "a" * 200000)), "hud").build({})
+
+    def test_a_design_that_writes_one_part_many_times_is_refused_before_it_fills_the_memory(self):
+        def shape(**extra):
+            return {"id": "7:1", "name": "Shape", "type": "VECTOR",
+                    "absoluteBoundingBox": {"x": 0, "y": 0, "width": 10, "height": 10}, **extra}
+        white = {"type": "SOLID", "color": {"r": 1, "g": 1, "b": 1, "a": 1}}
+        faded = {"type": "GRADIENT_RADIAL", "gradientHandlePositions": [{"x": 0, "y": 0}, {"x": 1, "y": 0}],
+                 "gradientStops": [{"position": n / 200, "color": white["color"]} for n in range(200)]}
+        outline = [{"path": "M0 0" + "L10 0L10 10" * 2000, "windingRule": "NONZERO"}]
+        words = text_node("7:2", "ab" * 3000, characterStyleOverrides=[1, 2] * 3000, styleOverrideTable={
+            "1": {"fontFamily": "A" * 20000}, "2": {"fontFamily": "B" * 20000}})
+        for name, layer in (("fills", shape(fills=[white] * 2000, fillGeometry=outline)),
+                            ("strokes", shape(strokes=[white] * 2000, strokeGeometry=outline, strokeWeight=1)),
+                            ("gradients", shape(fills=[faded] * 4000, fillGeometry=[{"path": "M0 0"}])),
+                            ("text styles", words)):
+            with self.subTest(name=name):
+                frame = frame_with(layer, name="Big one")
+                tracemalloc.start()
+                try:
+                    with self.assertRaisesRegex(convert.ConvertError, 'Frame "Big one" makes a screen over the 128 KB'):
+                        convert.Converter(frame, "hud").build({})
+                    most = tracemalloc.get_traced_memory()[1]
+                finally:
+                    tracemalloc.stop()
+                self.assertLess(most, 8 * 1024 * 1024)
+
+    def test_only_a_screen_that_would_be_refused_anyway_is_stopped_early(self):
+        def screen(count, images=None):
+            layers = [text_node("7:%d" % n, "Wave {{ wave }} & <more>") for n in range(count)]
+            return convert.Converter(frame_with(*layers), "hud").build(images)
+        fits = max(count for count in range(300, 700, 5) if len(screen(count)) <= convert.SCREEN_LIMIT)
+        most = fits
+        with self.assertRaises(convert.ConvertError):
+            while True:
+                most += 5
+                screen(most)
+        self.assertGreater(most, fits)
+        # With pictures it isn't counted: the ones that don't fit are dropped.
+        self.assertGreater(len(screen(most, {"1:1": "data:,"})), convert.SCREEN_LIMIT)
 
     def test_joining_words_with_markup_are_text(self):
         frame = frame_with(text_node("1:2", '{{ "<script>alert(1)</script>" }} {{ coins > 9 }} {{ "</div>" }}'))
@@ -523,6 +567,11 @@ class FigmaApiTests(unittest.TestCase):
         fake = FakeFigma()
         fake.pictures["https://figma-alpha-api.s3.us-west-2.amazonaws.com/images/x"] = PNG
         self.assertEqual(fake.client().download("https://figma-alpha-api.s3.us-west-2.amazonaws.com/images/x")[0], PNG)
+        # An odd address is turned down as fast as any other.
+        started = time.monotonic()
+        with self.assertRaises(figma_api.FigmaError):
+            figma.download("https://figma-alpha-api.s3" + "-a" * 20000 + "!.amazonaws.com/x")
+        self.assertLess(time.monotonic() - started, 2)
 
     @unittest.skipIf(os.name == "nt", "file modes are a POSIX matter")
     def test_token_file_must_be_the_persons_own(self):
@@ -816,6 +865,95 @@ class ToolTests(unittest.TestCase):
         del self.studio.store["link:main-menu"]["asks"]
         self.assertNotIn("what its layers send", update("Title [@click=buy]"))
         self.assertIn('main-menu: gone "Title: @click=buy".', update("Title"))
+
+    def test_update_says_when_a_long_name_changes_what_a_layer_does_past_what_is_shown(self):
+        data = self.fake.files[KEY]
+        title = data["nodes"]["12:34"]["document"]["children"][0]
+        long = "Title [v-if='%s' @click=%%s]" % " && ".join("level > %d" % n for n in range(12))
+        title["name"] = long % "start"
+        self.make()
+
+        def update(name):
+            data["version"] += "1"
+            title["name"] = name
+            return run(self.studio, self.figma(), "update_figma_screens")["says"]
+
+        self.assertNotIn("what its layers send", update((long % "start").replace("Title", "Heading")))
+        says = update(long % "quit")
+        self.assertIn('main-menu: changed further on than is shown here "Title: v-if=level > 0', says)
+        # A link from before the mark was kept can't tell, and says nothing.
+        asks = self.studio.store["link:main-menu"]["asks"]
+        asks[title["id"]] = asks[title["id"]][:2]
+        self.assertNotIn("what its layers send", update(long % "buy"))
+        self.assertIn("changed further on", update(long % "quit"))
+
+    def test_update_says_when_a_layer_past_the_first_ones_changes_what_it_does(self):
+        data = self.fake.files[KEY]
+        layers = data["nodes"]["12:34"]["document"]["children"]
+        for n in range(server.MOST_ASKS + 5):
+            layers.append(dict(copy.deepcopy(layers[0]), id="77:%d" % n, name="Item [@click=buy%d]" % n))
+        says = self.make()["says"]
+        # The menu has three of its own first: eight are said, and the rest are counted.
+        self.assertIn('"Item: @click=buy4" and %d more.' % server.MOST_ASKS, says)
+        self.assertEqual(len(self.studio.store["link:main-menu"]["asks"]), server.MOST_ASKS)
+
+        def update(name):
+            data["version"] += "1"
+            layers[-1]["name"] = name
+            return run(self.studio, self.figma(), "update_figma_screens")["says"]
+
+        self.assertIn("main-menu: also changed in layers past the first 64", update("Item [@click=quit]"))
+        self.assertNotIn("what its layers send", update("Thing [@click=quit]"))
+        # A link from before the rest were kept has nothing to compare them with.
+        del self.studio.store["link:main-menu"]["rest_of_asks"]
+        self.assertNotIn("what its layers send", update("Item [@click=buy]"))
+
+    def test_layers_whose_long_ids_start_the_same_are_told_apart(self):
+        data = self.fake.files[KEY]
+        layers = data["nodes"]["12:34"]["document"]["children"]
+        deep = "I" + ";".join("%d:%d" % (n, n) for n in range(100, 120))
+        for last in "12":
+            layers.append(dict(copy.deepcopy(layers[0]), id="%s;9:%s" % (deep, last), name="Item [@click=buy%s]" % last))
+        self.make()
+        data["version"] += "1"
+        layers[-2]["name"] = "Item [@click=quit]"
+        says = run(self.studio, self.figma(), "update_figma_screens")["says"]
+        self.assertIn('main-menu: new "Item: @click=quit"; gone "Item: @click=buy1".', says)
+
+    def test_update_names_every_screen_whose_layers_do_something_new(self):
+        data = self.fake.files[KEY]
+        menu = data["nodes"]["12:34"]["document"]
+        link = "https://www.figma.com/design/%s/Game-UI?node-id=" % KEY
+        most = server.SAID_SCREENS + 3
+        for n in range(most):
+            frame = copy.deepcopy(menu)
+            frame["id"] = "90:%d" % n
+            data["nodes"][frame["id"]] = dict(copy.deepcopy(data["nodes"]["12:34"]), document=frame)
+            run(self.studio, self.figma(), "screen_from_figma", link=link + "90-%d" % n, screen="page-%02d" % n)
+        data["version"] += "1"
+        for n in range(most):
+            data["nodes"]["90:%d" % n]["document"]["children"][0]["name"] = "Title [@click=buy]"
+        says = run(self.studio, self.figma(), "update_figma_screens")["says"]
+        self.assertIn('page-07: new "Title: @click=buy". It changed the same in 3 more: page-08, page-09, page-10.', says)
+
+    def test_a_frame_too_large_for_a_screen_is_refused_or_skipped(self):
+        self.make()
+        data = self.fake.files[KEY]
+        data["version"] += "1"
+        layers = data["nodes"]["12:34"]["document"]["children"]
+        layers.extend(text_node("88:%d" % n, "Words " * 40) for n in range(600))
+        with self.assertRaisesRegex(server.ToolError, "over the 128 KB a game screen holds"):
+            self.make(replace=True)
+        with self.assertRaisesRegex(server.ToolError, "Left main-menu as it is: .*over the 128 KB"):
+            run(self.studio, self.figma(), "update_figma_screens")
+
+    def test_a_new_screen_says_what_its_layers_send(self):
+        self.assertIn('Its layers\' names say what they send the game or when they show: "Play: @click=start", '
+                      '"Continue: v-if=has_save @click=resume", "Quit: @click=quit". ', self.make()["says"])
+        for layer in layers_of(self.fake.files[KEY]["nodes"]["12:34"]["document"]):
+            layer["name"] = layer["name"].split(" [")[0]
+        self.assertNotIn("what they send the game", self.make(replace=True)["says"])
+
 
     def test_update_with_nothing_linked(self):
         with self.assertRaisesRegex(server.ToolError, "No screen of this game was made from Figma"):

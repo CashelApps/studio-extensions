@@ -1,10 +1,11 @@
 {
   "id": "cashel.figma-bridge",
   "name": "Bridge for Figma",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "maker": "Cashel",
   "licence": "Proprietary",
   "description": "Turn a menu, HUD or shop you designed in Figma into one of the game's own screens, with its pictures, and update it from Figma whenever the design changes. Each update is one change that Undo takes back.",
+  "brand": { "logo": "pictures/logo.png" },
   "needs": {
     "studio_tools": 4,
     "sockets": 7
@@ -14,7 +15,7 @@
   "reaches": {
     "reads_game": "Reads the game's screens, to tell whether one made from Figma was changed in the Studio.",
     "changes_game": "Writes the screens it makes from your Figma frames, and keeps which frame each came from.",
-    "program": "Runs its own small Python program on this computer that reads your Figma designs from Figma's web API with your own Figma token, which stays on this computer."
+    "program": "Runs its own small Python program on this computer that reads your Figma designs from Figma's web API with your own Figma token, which is kept on this computer and sent only to Figma."
   },
   "program": {
     "command": "python3",
